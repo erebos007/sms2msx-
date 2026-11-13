@@ -31,7 +31,7 @@ The runner builds the ROM, starts openMSX with Sony_HB-F1, captures the RAM resu
 
 ## Result
 
-<badge>PASS — openMSX only</badge>
+**PASS — openMSX only**
 
 | Check | Expected | Observed |
 |---|---|---|
