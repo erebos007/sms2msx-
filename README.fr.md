@@ -2,32 +2,37 @@
 
 [Read this page in English](README.md)
 
-Portage de **Penguin Land (Sega Master System)** vers **MSX2**, avec une architecture réutilisable destinée à accueillir d'autres jeux SMS.
+**SMS2MSX** est un framework réutilisable destiné au portage de jeux Sega Master System vers MSX2. Penguin Land constitue le premier portage et le cas de référence actuel.
 
-## Objectifs
+## Architecture du projet
 
-- Cible prioritaire : les systèmes MSX2 équipés d'un V9938 et de 128 Kio de VRAM, notamment le Sony HB-F1.
-- Préserver le code Z80 original lorsque cela réduit les risques et le travail ; il s'agit d'une préférence de conception, pas d'une contrainte absolue.
-- Séparer l'adaptation propre au jeu, le cœur SMS2MSX et le backend MSX2/V9938.
-- Conserver une version de référence non modifiée pour les comparaisons et les tests de régression.
-- Mesurer les coûts de rendu et de transfert avant de figer l'architecture graphique.
+- **Socle commun (racine du dépôt) :** toolchain Z80, environnement openMSX et profils machines, ROM système MSX de référence, dépendances de compilation, outils/tests génériques, cœur SMS2MSX réutilisable et backend MSX2/V9938.
+- **Modules par jeu (`games/<GameName>/`) :** rétro-ingénierie propre au jeu, adaptateurs, extraction/conversion des données, ressources, tests par niveau, recherches et checkpoints.
 
-## Architecture visée
+La racine est le point d'entrée général de SMS2MSX. Les infrastructures communes ne doivent pas être dupliquées dans les répertoires des jeux.
 
-1. **Adaptateur du jeu** — données et comportements spécifiques à Penguin Land.
-2. **Cœur SMS2MSX** — mémoire et banking, VDP abstrait, tiles, sprites, palette, PSG, entrées, interruptions et timing.
+## Cible matérielle
+
+- Cible prioritaire : MSX2 équipé d'un Yamaha V9938 et de 128 Kio de VRAM, notamment le Sony HB-F1.
+- La compatibilité 64 Kio de VRAM est secondaire et ne doit pas contraindre l'architecture, les performances ou la fidélité.
+- Préserver les routines Z80 originales comme référence de comparaison lorsque c'est utile, mais optimiser ou spécialiser lorsque les mesures le justifient.
+
+## Architecture du cœur partagé
+
+1. **Adaptateur du jeu** — données et comportements propres au jeu, isolés dans chaque portage.
+2. **Cœur SMS2MSX** — mémoire/banking, VDP abstrait, tiles, sprites, palette, PSG, entrées, interruptions et timing.
 3. **Backend MSX2** — registres, ports et moteur de commandes du V9938.
 
-## État de référence
+## Portage de référence actuel : Penguin Land
 
-Le dépôt contient désormais un scaffold fonctionnel et un premier backend V9938. La compilation avec z88dk 2.5, le démarrage d'une cartouche ROM2 dans openMSX 21.0, le test de coordonnées SCREEN 5/HMMM, l'accès indépendant aux banques R#14 0 et 2 depuis le backend C et la comparaison octet par octet des 64 commandes HMMM de band0 sont validés avec le profil émulé Sony_HB-F1. Ces résultats concernent l'émulateur et ne constituent pas une validation sur matériel physique.
+Le dépôt contient un premier backend V9938 et un scaffold de développement. La compilation avec z88dk 2.5, le démarrage d'une cartouche ROM2 dans openMSX 21.0, le test de coordonnées SCREEN 5/HMMM, l'accès indépendant aux banques R#14 0 et 2 depuis le backend C et la comparaison octet par octet des 64 commandes HMMM de band0 sont validés avec le profil émulé Sony_HB-F1. Ces résultats concernent l'émulateur et ne constituent pas une validation sur matériel physique.
 
-Voir [État du projet](docs/PROJECT_STATUS.md), [Point de reprise](docs/SESSION_STATE.md), [Environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md) et [Consignes de reprise](NEXT_SESSION.md). Organisation du dépôt et règles de continuité : [Plan du dépôt](docs/REPOSITORY_MAP.md).
+Voir les [portages de jeux](games/README.md), [Penguin Land](games/PenguinLand/README.md), [l'état du projet](docs/PROJECT_STATUS.md), [le point de reprise](docs/SESSION_STATE.md), [l'environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md) et [les consignes de reprise](NEXT_SESSION.md).
 
 ## Conventions de travail
 
 - Le code, la documentation technique, les commentaires, les noms de fichiers et les messages de commit du projet sont rédigés en anglais.
-- Les deux README sont maintenus en parallèle : [English](README.md) · [Français](README.fr.md).
+- Les README anglais et français sont maintenus en parallèle.
 - Tous les commits d'intégration sont effectués directement sur `main`. Aucune branche de travail ni pull request n'est créée sans demande explicite.
 - Les résultats obtenus sur émulateur ou matériel distinguent observations, hypothèses et interprétations.
 - Un test n'est déclaré réussi qu'à partir d'un résultat mesuré et reproductible.
