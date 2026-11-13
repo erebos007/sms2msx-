@@ -27,7 +27,7 @@ Reproduce with:
 tools/run-screen5-probe.sh
 ```
 
-The runner builds the ROM, starts openMSX with Sony_HB-F1, captures the RAM result block, and verifies every byte.
+The runner builds the ROM, starts openMSX with Sony_HB-F1, captures the RAM result block, and verifies every byte. The production SCREEN 5 setup now sets R#8=08h (VR=1), matching the HB-F1 VRAM organization.
 
 ## Result
 
@@ -53,20 +53,19 @@ Raw result block:
 
 For the eight tested coordinates, CPU VRAM byte addressing and HMMM source/destination coordinate mapping agree with the SCREEN 5 G4 rule: two dots per byte, 128 bytes per line, and even X coordinates.
 
-This verifies the tested signature and HMMM coordinate path, but a later bank-isolation probe found that the C data-port path returns bank2 signatures for both bank0 and bank2 reads. Therefore this test is not accepted as proof of independent VRAM bank selection or physical cross-page CPU readback. The separate direct-upload assembly cross-page test is the valid cross-page reference; see [BIOS LDIRVM banking analysis](BIOS_LDIRVM_VRAM_BANKING.md) and [C bank-isolation probe](VRAM_BANK_ISOLATION_C_PROBE_v1.md).
+The separate bank-isolation regression now confirms that the C backend independently reads/writes R#14 banks 0 and 2 when R#8.VR is correctly set. Thus the coordinate/HMMM result is not explained by the earlier bank-aliasing configuration error.
 
-It does **not** yet explain why the previous atlas readback at bank2:0004h matched a repeated motif at byte-column 8 (pixel X=16) rather than the expected byte-column 4 (pixel X=8). The atlas upload origin, source coordinate setup, and exact source data must still be traced.
+The previous atlas discrepancy was traced separately to the Sony BIOS LDIRVM path resetting R#14 to zero. See [BIOS LDIRVM banking analysis](BIOS_LDIRVM_VRAM_BANKING.md).
 
 ## Scope and limitations
 
 - This is an emulator result. No physical Sony HB-F1 measurement has been performed.
-- The test covers eight X positions on one source and destination row; it does not validate all Y boundaries, all page boundaries, overlap behavior, or all 64 band0 commands. Its C data-port readback is also subject to the bank-isolation failure described above.
+- The test covers eight X positions on one source and destination row; it does not validate all Y boundaries, all page boundaries, overlap behavior, or all 64 band0 commands.
 - The command engine timeout path is implemented, but no timeout occurred in this run.
-- The provisional SCREEN 5 register table has not been fully audited against the Yamaha data book.
+- The SCREEN 5 register table is still provisional outside the tested HB-F1 configuration.
 
 ## Next steps
 
-1. Read back the full 6144-byte atlas from bank 2 with the corrected row pitch and compare it byte-for-byte against the upload stream, including the first bytes.
-2. Trace the atlas upload pointer initialization and any leading offset.
-3. Reconcile atlas source coordinates and command-plan SX values.
-4. Run the complete 64-command band0 test using 0x80 row stride and preserve each source/destination block.
+1. Rerun the full 64-command band0 test with R#8.VR=1 and 0x80 row stride.
+2. Preserve the full source/destination readbacks and compare every byte.
+3. Continue with the ring-buffer/atlas renderer only after band0 is byte-exact.
