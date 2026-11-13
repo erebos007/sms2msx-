@@ -134,3 +134,20 @@ The Library is now organized accordingly: /SMS2MSX/PenguinLand/ contains game-sp
 GitHub now has games/README.md and games/PenguinLand/README.md. Four game-specific band0/Level 1 research artefacts were relocated from docs/research/ to games/PenguinLand/research/. Generic V9938/backend research remains under docs/research/. The current GitHub tree was inspected after the changes; all four relocated artefacts and both game READMEs are present.
 
 No build or emulator tests were run during this organizational pass. The previously recorded technical baseline remains unchanged.
+
+
+## Page-3 RAM slot remap diagnostic — 2026-11-13
+
+An isolated Sony HB-F1 diagnostic has been added to investigate the invalid Level 1 runtime capture caused by page 3 mapping to slot 3.0 rather than main RAM slot 3.3.
+
+- `tests/memory/page3_slot_probe.c` uses BIOS ENASLT at 0024h with slot ID 8Fh and address C000h to select expanded slot 3.3.
+- It moves SP to BFF0h (page 2) before calling ENASLT, so the active call stack is not lost when page 3 is remapped.
+- It records RSLREG and the BIOS SLTTBL shadow for primary slot 3 at FCC8h, writes/verifies two complementary 8-byte patterns at C004h..C013h, then publishes markers.
+- Runner: `sh tools/run-page3-slot-probe.sh`; capture script: `tests/memory/capture_page3_slot_probe.tcl`.
+- The probe is included in `tools/validate-toolchain.sh` for ROM2 compile validation.
+
+Commits: probe `ba5af39`, capture `fe51d1d`, runner `0448ebf`, report `053bb1a`, toolchain compile integration `ae19ee5`, SLTTBL shadow correction `c5558f8`, metadata corrections `da6fb81` and `bc73ead`.
+
+**Execution status: NOT RUN.** No PASS is claimed. The probe must first compile with the pinned z88dk and then run under openMSX Sony_HB-F1. The latest CI run #10 failed during the z88dk build stage, before toolchain validation; this is treated as an external toolchain/bootstrap issue and is not being debugged as part of the game-port work.
+
+Next: run the diagnostic, inspect all 21 captured bytes and the BIOS slot shadows, then integrate the verified ENASLT sequence into the 55-band diagnostic. Keep runtime HMMM work paused until page-3 capture is proven.
