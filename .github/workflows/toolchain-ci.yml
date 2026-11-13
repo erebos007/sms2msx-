@@ -47,12 +47,16 @@ jobs:
           sudo sh environment/install-dependencies.sh 2>&1 | tee ci-logs/dependencies.log
 
       - name: Download, verify and build z88dk 2.5
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           sh environment/install-z88dk.sh 2>&1 | tee ci-logs/z88dk-build.log
           sha256sum environment/cache/z88dk-src-2.5.tgz | tee ci-logs/z88dk.sha256
 
       - name: Download, verify and install openMSX 21.0
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           sh environment/install-openmsx.sh 2>&1 | tee ci-logs/openmsx-install.log
