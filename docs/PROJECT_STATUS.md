@@ -1,37 +1,52 @@
-# SMS2MSX — état du projet
+# Project Status
 
-Date : 2026-11-13
+Last updated: 2026-11-13
 
-## Environnement
+## Reference environment
 
-- z88dk 2.5 installé sous `/mnt/data/z88dk-install/z88dk`.
-- openMSX 21.0 installé sous `/mnt/data/openmsx21`.
-- Machine d'émulation de référence : Sony HB-F1.
-- Activation de l'environnement : `. tools/env.sh` (chemins locaux à adapter si l'environnement change).
-- Validation outillage : assemblage Z80, compilation C MSX2, édition de liens ROM2 et démarrage/chargement de la ROM dans openMSX.
+- Target: MSX2 with Yamaha V9938 and 128 KiB VRAM.
+- Reference machine profile: Sony HB-F1.
+- Historical development toolchain: z88dk 2.5 and openMSX 21.0.
+- The current runtime must be checked before relying on historical installation paths or claiming tests have been rerun.
 
-## Backend V9938 — prototype
+## V9938 backend
 
-Sources initiales :
+Source files:
 - `src/backend/msx2/vdp.h`
 - `src/backend/msx2/vdp.c`
 - `tests/vdp/v9938_vram_probe.c`
 
-API prototype : écriture de registres, lecture de status, adressage VRAM, lecture/écriture octet, initialisation SCREEN 5, blank/unblank.
+The current code is an initial direct-port prototype. It provides register writes, status reads, 17-bit VRAM pointer setup, byte reads/writes, and a provisional SCREEN 5 setup.
 
-**Statut : compilé, non encore validé fonctionnellement sur la VRAM.** Le lancement openMSX a confirmé l'initialisation de la machine et le chargement de la ROM2, mais le résultat PASS/FAIL de la sonde n'a pas encore été récupéré.
+### Historical evidence
 
-Points à vérifier avant de considérer le backend fiable :
-1. R#14 et séquence d'adressage VRAM 17 bits.
-2. Lecture VRAM et comportement du read-ahead.
-3. Écritures et lectures aux adresses 00000h, 04000h, 08000h et 1FFFFh.
-4. Sélection du status register via R#15 et discipline d'accès en présence d'IRQ.
-5. Configuration SCREEN 5 complète, recoupée avec le Yamaha V9938 Technical Data Book.
+The research checkpoint contains openMSX 21.0 / Sony_HB-F1 test results showing:
+- Exact CPU-port VRAM signatures in R#14 banks 0, 1, 2, and 7.
+- Exact pointer-address signatures at bank2:0704h and bank0:1700h.
+- No dummy data read was used after programming the VRAM read pointer; adding one shifted the returned stream.
+- One HMMM page1-to-page0 8x8-dot transfer passed byte-for-byte (32/32 bytes) with a 0x80 row stride.
 
-## Prochaine séquence de travail
+These are emulator results only. They are not a physical HB-F1 measurement. The current repository's simple probe has not yet been demonstrated to export and verify its result through a reproducible openMSX test harness.
 
-1. Mettre en place un canal de résultat observable pour les tests openMSX (mémoire RAM, debugger ou sortie contrôlée).
-2. Valider lecture/écriture VRAM sur plusieurs banques.
-3. Tester les coordonnées HMMM et les frontières de page indépendamment.
-4. Reprendre l'analyse des routines Penguin Land encore non classifiées.
-5. Ajouter des tests de non-régression avant toute optimisation.
+See [Session State](SESSION_STATE.md) and [V9938 VRAM/HMMM findings](research/V9938_VRAM_HMMM_FINDINGS.md).
+
+## Unresolved technical issue
+
+The HMMM transfer itself passed for one test rectangle, but the source bytes read from bank2:0004h correspond to a repeated atlas motif at byte-column 8 (pixel X=16), whereas the command used SX=8 (pixel X=8). The coordinate/origin discrepancy is unresolved. Do not modify the atlas plan or attribute the issue to HMMM before running the discriminating SCREEN 5 coordinate probe described in the recovery document.
+
+## Penguin Land code analysis
+
+Research journal v28 identifies:
+- C115h as previous input state, C113h as current input state, and C114h as the intersection/held state.
+- C17Dh as a software restart/return-to-initialization request.
+- Routine 2B96h as a conditional countdown-to-decimal-display service; the counter's semantic unit and exact cadence are not yet established.
+
+Remaining analysis includes input-mask consumers, C2A7h writers, the consumers of C90Bh/C94Bh, and the conditions controlling C110h.
+
+## Immediate priorities
+
+1. Restore or rebuild a reproducible local z88dk/openMSX environment.
+2. Replace the simplistic VRAM probe with a result-bearing diagnostic harness covering bank and pointer boundaries.
+3. Implement the independent SCREEN 5 coordinate/HMMM probe.
+4. Reconcile atlas origin and command SX before rerunning all 64 band0 commands.
+5. Continue the ROM control/input trace only after preserving the above test harness and its outputs.
