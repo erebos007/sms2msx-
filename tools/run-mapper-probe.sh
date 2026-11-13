@@ -35,7 +35,7 @@ report = {
     "mapper_register": "0xFE (page 2)",
     "result_block_sha256": hashlib.sha256(data).hexdigest(),
 }
-(root / "mapper_probe_result.json").write_text(json.dumps(report, indent=2) + "\\n")
+(root / "mapper_probe_result.json").write_text(json.dumps(report, indent=2) + "\n")
 print(json.dumps(report, indent=2))
 if data[1] != 0x5A:
     raise SystemExit("Mapper probe did not observe eight independent segments.")
