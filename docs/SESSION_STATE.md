@@ -26,9 +26,9 @@ Architecture:
 
 - z88dk 2.5 builds the MSX2 ROM2 test images.
 - openMSX 21.0 starts the Sony_HB-F1 machine profile and accepts the ROM2 cartridge.
-- `tools/validate-toolchain.sh`: PASS.
-- `tools/run-screen5-probe.sh`: PASS.
-- `tools/run-bank-isolation-probe.sh`: PASS after the R#8 correction.
+- `sh tools/validate-toolchain.sh`: PASS.
+- `sh tools/run-screen5-probe.sh`: PASS.
+- `sh tools/run-bank-isolation-probe.sh`: PASS after the R#8 correction.
 - No physical Sony HB-F1 hardware test has been performed.
 
 ## Important V9938 correction: R#8.VR
