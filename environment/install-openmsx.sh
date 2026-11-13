@@ -17,7 +17,14 @@ mkdir -p "$CACHE_DIR"
 if [ ! -f "$ARCHIVE" ]; then
   command -v curl >/dev/null 2>&1 || { echo "curl is required" >&2; exit 1; }
   echo "Downloading pinned openMSX 21.0 archive..."
-  if ! curl --fail --location --retry 2 "$URL" --output "$ARCHIVE"; then
+  if [ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]; then
+    MIRROR_OK=0
+    curl --fail --location --retry 2 -H "Authorization: Bearer ${GH_TOKEN:-$GITHUB_TOKEN}" -H "Accept: application/octet-stream" "$URL" --output "$ARCHIVE" && MIRROR_OK=1 || true
+  else
+    MIRROR_OK=0
+    curl --fail --location --retry 2 "$URL" --output "$ARCHIVE" && MIRROR_OK=1 || true
+  fi
+  if [ "$MIRROR_OK" -ne 1 ]; then
     rm -f "$ARCHIVE"
     echo "Project mirror unavailable; trying official openMSX release..."
     curl --fail --location --retry 3 "$OFFICIAL_URL" --output "$ARCHIVE"
