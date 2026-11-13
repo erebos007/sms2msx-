@@ -39,10 +39,10 @@ On Debian 13 / Ubuntu x86-64:
 
 1. Install system dependencies:
    `sudo sh environment/install-dependencies.sh`
-2. Place the exact z88dk 2.5 archive in `environment/cache/z88dk-src-2.5.tgz`, or set `Z88DK_ARCHIVE`.
-3. Install z88dk:
+2. Place the user-provided MSX system ROM archive in `environment/cache/` as described below.
+3. Install z88dk (the installer downloads the pinned archive from the project GitHub Release when it is not cached):
    `sh environment/install-z88dk.sh`
-4. Install openMSX 21.0:
+4. Install openMSX 21.0 (project Release mirror first, official upstream URL as fallback):
    `sh environment/install-openmsx.sh`
 5. Place the user-provided `MSX_System_Roms_and_Bios.zip` in `environment/cache/`, or set `MSX_ROM_ARCHIVE`, then run:
    `sh environment/install-system-roms.sh`
@@ -51,20 +51,17 @@ On Debian 13 / Ubuntu x86-64:
 
 The convenience entry point is `sudo sh environment/setup.sh`. It installs OS packages and then runs all installation and verification steps. The setup is idempotent when the pinned archives are present.
 
-### Archive provenance and known recovery gap
+### Pinned release assets
 
-- openMSX 21.0 archive:
-  `openmsx-21.0-linux-x86_64-bin.zip`
-  SHA-256: `53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a`
-  Official release URL is recorded in `environment/manifest.json`. The exact archive is retained in the shared Library path `/SMS2MSX/Runtime/openMSX/openMSX_21.0/`.
-- MSX system ROM archive:
-  `MSX_System_Roms_and_Bios.zip`
-  SHA-256: `7460bcce12a97de4edb1ae239eaec07ad871ac61c0c59293e7650061ef00637b`
-  This is user-provided material. The installer verifies the archive and the SHA-256 of the eight Philips NMS 8250 / Sony HB-F1 ROM files it extracts. BIOS ROMs are not committed to Git.
-- z88dk 2.5 source archive:
-  `z88dk-src-2.5.tgz`
-  SHA-256 recorded by the previous environment: `2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9`.
-  **Library availability:** the exact archive is present in `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes). The current Files interface has not allowed raw-byte materialization, so the previously recorded SHA-256 still needs independent verification. The installer must not be treated as validated until this archive is materialized and checked.
+The project-owned binary assets are retained in the GitHub Release:
+[SMS2MSX Development Environment 2026.11.13](https://github.com/erebos007/sms2msx-/releases/tag/environment-2026.11.13).
+
+- z88dk 2.5 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction/build.
+- openMSX 21.0 Linux x86-64 archive: downloaded from the project Release first, with the official upstream release as fallback; SHA-256 is checked.
+- Bison 3.8.2, Flex 2.6.4, Modern::Perl and m4 Debian packages are retained as Release assets. The standard dependency installer currently uses Debian/Ubuntu APT to resolve and install the full system dependency set; the Release packages provide durable pinned copies for recovery/offline preparation.
+- Asset URLs and checksums are recorded in `environment/manifest.json`.
+
+MSX system ROMs remain user-provided and are not committed to Git or the Release. Place `MSX_System_Roms_and_Bios.zip` in `environment/cache/`, or set `MSX_ROM_ARCHIVE`. The installer verifies the pinned archive hash and extracted ROM hashes.
 
 ## Environment activation
 
