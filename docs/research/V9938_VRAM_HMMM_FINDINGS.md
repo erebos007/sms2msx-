@@ -72,3 +72,8 @@ The direct-port atlas upload explicitly sets R#14=2 and uploads 6144 bytes to ba
 A separate openMSX probe initialized bank0 with 10h..17h and bank2 with 80h..87h. R#14 and the pointer were selected with explicit Z80 assembly; data reads and writes used the current C backend wrappers. Both readbacks returned 80h..87h. The cause is not yet known.
 
 Consequently, the earlier C SCREEN 5 coordinate/HMMM probe is only a partial result and cannot be used to claim independent CPU access to bank0 and bank2. The direct assembly atlas upload and cross-page HMMM test remain valid reference results. See [VRAM bank-isolation probe v1](VRAM_BANK_ISOLATION_C_PROBE_v1.md).
+
+
+## 10. Direct-assembly bank reference rerun
+
+The archived CPU-port probe v3 was rerun in openMSX 21.0 / Sony_HB-F1. Direct assembly selected R#14 banks 0, 1, 2, and 7, wrote distinct 16-byte signatures at address 0100h, and read all four blocks back exactly. This narrows the C bank-isolation failure to differences in the C/test access path rather than a general inability of the emulator/VDP to distinguish the tested banks. See [direct-assembly reference probe v3](VRAM_BANK_ASM_REFERENCE_v3.md).
