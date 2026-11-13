@@ -58,3 +58,10 @@ Do not attribute the mismatch to HMMM, the upload routine, or a coordinate-origi
 ## 7. Related project analysis
 
 The current input abstraction should normalize the six active-low SMS player inputs before the game core consumes them. The original code tracks previous/current/held states in C115h/C113h/C114h respectively. C17Dh behaves as a restart request. Routine 2B96h is a conditional countdown-to-decimal-display service; its semantic unit and call cadence remain unknown. See the recovery point for details.
+
+
+## 8. Atlas upload and Sony BIOS LDIRVM banking
+
+A new BIOS disassembly shows that the Sony HB-F1 LDIRVM vector 005Ch jumps to 0780h. In its normal path, 0780h calls 07F4h, which writes R#14=0 and programs only the 14-bit address. The runtime branch variables were FCAFh=00h and FAFCh=00h, selecting this path. Thus a 16-bit destination DE=8000h does not select VRAM bank 2; the helper leaves R#14 at zero.
+
+The direct-port atlas upload explicitly sets R#14=2 and uploads 6144 bytes to bank2:0000h. Full readback is byte-identical to the source atlas. A direct-upload HMMM test then copied the expected tile at SX=8/SY=256 to page0 Y=32, 32/32 bytes exact. This resolves the atlas mismatch for the direct-upload path. See [BIOS LDIRVM banking analysis](BIOS_LDIRVM_VRAM_BANKING.md).
