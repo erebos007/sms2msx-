@@ -10,8 +10,7 @@
  *   +0A..+11 HMMM destination readback
  *   +12..+19 expected signatures
  *
- * Historical test evidence exists for openMSX 21.0 / Sony_HB-F1, but this
- * diagnostic must be built and executed again before its result is accepted.
+ * Run tools/run-screen5-probe.sh to build, execute, capture, and verify the test.
  */
 
 #define RESULT ((volatile uint8_t *)0xC000)
