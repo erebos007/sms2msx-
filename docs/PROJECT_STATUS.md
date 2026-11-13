@@ -78,7 +78,7 @@ Reproduce with `tools/run-bank-isolation-probe.sh`. Raw output and metadata are 
 - Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`.
 - Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`.
 
-Method, limitations, and hashes: [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md).
+Method, limitations, and hashes: [Band0 HMMM validation v2](../games/PenguinLand/research/BAND0_HMMM_VALIDATION_v2.md).
 
 ## BIOS LDIRVM banking limitation
 
