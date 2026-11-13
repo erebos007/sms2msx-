@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "platform": "Linux x86_64",
+  "toolchain": {
+    "name": "z88dk",
+    "version": "2.5",
+    "archive": "z88dk-src-2.5.tgz",
+    "archive_sha256": "2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9",
+    "archive_source_url": null,
+    "note": "The previous session recorded this exact archive hash but did not preserve its download URL. Supply the archive in environment/cache or set Z88DK_ARCHIVE; do not substitute a different release."
+  },
+  "emulator": {
+    "name": "openMSX",
+    "version": "21.0",
+    "asset": "openmsx-21.0-linux-x86_64-bin.zip",
+    "download_url": "https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/openmsx-21.0-linux-x86_64-bin.zip",
+    "sha256": "53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a"
+  },
+  "previous_environment": {
+    "z88dk_root": "/mnt/data/z88dk-install/z88dk",
+    "openmsx_root": "/mnt/data/openmsx21",
+    "openmsx_user_data": "/mnt/data/openmsx-user",
+    "dependency_prefix": "/mnt/data/z88dk-deps"
+  },
+  "previous_dependencies": {
+    "bison": "3.8.2",
+    "flex": "2.6.4",
+    "modern_perl": true,
+    "xvfb": true
+  }
+}
