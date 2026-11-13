@@ -84,6 +84,11 @@ The archived 55-band command plan was independently audited offline on 2026-11-1
 
 Important correction: the archived command manifest says preload bands 0..14 and update band `14+n`, but the reference model preloads 0..15 and updates band `15+n` into slot `(15+n)&15`. The latter is consistent with a 256-pixel / 16-band ring: at scroll 16, world band 0 has left the ring and band 16 replaces it. Treat the manifest scheduling fields as stale. This is an offline software-model result only; no full 55-band VDP execution or timing benchmark has been performed. See [55-band command audit](research/LEVEL01_55_BAND_COMMAND_AUDIT.md).
 
+
+## Runtime HMMM band generator
+
+A host-side generator, `tools/generate-hmmm-command-band.py`, now derives one 16-pixel band (64 commands, 960 bytes) from the compact 32 x 110 tilemap. It masks tilemap bit 12 before using the compact atlas index, then derives SX/SY/DX/DY and emits R#32..R#46 in register order. Generating all 55 bands reproduces the archived 52,800-byte command stream byte-for-byte (SHA-256 `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44`). This is host-side equivalence only; Z80 runtime generation and full VDP execution remain untested. See [runtime HMMM band generation](research/LEVEL01_RUNTIME_HMMM_BAND_GENERATION.md).
+
 ## BIOS LDIRVM limitation
 
 The Sony HB-F1 BIOS LDIRVM vector 005Ch jumps to 0780h. The normal path calls 07F4h, which explicitly sets R#14=0 before programming the 14-bit address. The observed runtime variables FCAFh=00h and FAFCh=00h select this path. Passing DE=8000h therefore does not select bank2. Use direct VDP access for banked transfers. See [BIOS LDIRVM analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
@@ -108,7 +113,7 @@ Remaining analysis:
 
 ## Immediate next actions
 
-1. Build and execute the full 55-band HMMM command plan in openMSX; capture VRAM through the now-validated CPU-port readback path and compare byte-for-byte.
+1. Port the validated per-band mapping into Z80 code, then execute the 55-band HMMM stream in openMSX; capture VRAM through the validated CPU-port readback path and compare byte-for-byte.
 2. Measure HMMM completion/wait cost and assess the 8-commands-per-frame budget.
 3. Continue ROM control/input tracing and add regression tests.
 4. Audit R#15 status selection and VDP access concurrency with interrupts.
