@@ -17,7 +17,7 @@ root = Path("build")
 data = (root / "mapper_probe_result.bin").read_bytes()
 assert len(data) == 17, f"unexpected result length: {len(data)}"
 assert data[0] == 0xA5, f"bad result marker: {data[0]:02X}"
-assert data[16] == 0x5A, f"bad completion marker: {data[15]:02X}"
+assert data[16] == 0x5A, f"bad completion marker: {data[16]:02X}"
 report = {
     "machine": "Philips_NMS_8250",
     "emulator": "openMSX",
