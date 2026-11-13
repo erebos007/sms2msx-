@@ -25,7 +25,7 @@ The mapper registers are write-only by specification; the probe does not read po
 
 ## Result block
 
-16 bytes at C000h:
+17 bytes at C000h:
 
 | Offset | Meaning |
 |---:|---|
