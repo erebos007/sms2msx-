@@ -90,3 +90,19 @@ The Sony HB-F1 BIOS configuration retains R#8=08h. Controlled openMSX tests show
 - The complete production C API test passes with bank0 address 0100h and bank2 address 8100h.
 
 Therefore the C data-port wrappers and read-ahead path were not the cause. The production SCREEN 5 setup now uses R#8=08h for the current Sony HB-F1 128 KiB target. Treat this as a board configuration value, not a universal V9938 constant. See [VRAM bank-isolation root-cause report v2](VRAM_BANK_ISOLATION_C_PROBE_v2.md).
+
+
+## 12. Full band0 HMMM byte-exact validation after R#8 correction
+
+The complete 64-command band0 sequence was rerun with the corrected SCREEN 5 R#8=08h setting. The test ROM uses the validated direct atlas upload path and captures the 2048-byte page-0 result through the CPU VDP data port.
+
+An independent expected page was generated from the 6144-byte atlas and the 64 15-byte R#32–R#46 records using the SCREEN 5 row pitch of 128 bytes and 4 bytes per 8-dot tile row. The 64 command rectangles cover all 2048 destination bytes exactly once.
+
+Result in openMSX 21.0 / Sony_HB-F1:
+- 64 commands executed; completion marker C200h:C202h = 0A 00 00.
+- R#8 readback: 08h.
+- 2048 bytes compared; zero mismatches.
+- Expected and actual page-0 SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`.
+- Patched test ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`.
+
+The six tiles that differed in the earlier v1 test (command indices 30–33 and 62–63) now match. This ties the earlier edge/row-transition anomalies to the incorrect R#8.VR configuration, not to an HMMM edge-coordinate defect. Full method, inputs, hashes, and reproduction instructions: [Band0 HMMM validation v2](BAND0_HMMM_VALIDATION_v2.md).
