@@ -9,7 +9,7 @@
  *
  * Result block at C000h is written only after the remap:
  *   00 A5 marker, 01 5A pass, 02 RSLREG primary slot register,
- *   03 secondary slot register at FFFFh, 04..0B test pattern,
+ *   03 BIOS SLTTBL shadow for primary slot 3 (FCC8h), 04..0B test pattern,
  *   0C..13 inverse pattern, 14 5A completion.
  */
 
@@ -29,7 +29,7 @@ int main(void)
         ; Capture the slot-register state after ENASLT.
         call    0138h
         ld      (0C002h),a
-        ld      a,(0FFFFh)
+        ld      a,(0FCC8h)
         ld      (0C003h),a
 
         ; Write and verify a nontrivial pattern in page-3 RAM.
