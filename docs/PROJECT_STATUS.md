@@ -8,9 +8,9 @@ Last updated: 2026-11-13
 - Reference machine profile: Sony HB-F1.
 - Toolchain: z88dk 2.5.
 - Emulator: openMSX 21.0.
-- Toolchain validation: `tools/validate-toolchain.sh`.
-- SCREEN 5 diagnostic: `tools/run-screen5-probe.sh`.
-- VRAM bank regression: `tools/run-bank-isolation-probe.sh`.
+- Toolchain validation: `sh tools/validate-toolchain.sh`.
+- SCREEN 5 diagnostic: `sh tools/run-screen5-probe.sh`.
+- VRAM bank regression: `sh tools/run-bank-isolation-probe.sh`.
 
 ## V9938 backend
 
@@ -62,13 +62,23 @@ Reproduce with `tools/run-bank-isolation-probe.sh`. Raw output and metadata are 
 **Direct atlas upload/readback: PASS in openMSX**
 - 6144 bytes uploaded to R#14 bank 2, address 0000h.
 - Full readback is byte-identical to the source atlas.
-- Source and readback SHA-256: `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531cc6ed61b`.
+- Source and readback SHA-256: `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
 
 **Direct-upload HMMM cross-page copy: PASS in openMSX**
 - Source: bank 2, address 0004h, corresponding to SX=8, SY=256.
 - Destination: bank 0, address 1000h, corresponding to DX=0, DY=32.
 - 8×8 dots; 4 bytes per row; 0x80 row stride.
 - Source and destination: 32/32 bytes identical.
+
+**Full band0 HMMM validation: PASS in openMSX 21.0**
+- 64 HMMM commands executed.
+- All 2048 page-0 destination bytes compared against an independently generated reference.
+- Mismatches: 0.
+- The six tiles that failed in v1 (commands 30–33 and 62–63) now pass with R#8=08h.
+- Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`.
+- Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`.
+
+Method, limitations, and hashes: [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md).
 
 ## BIOS LDIRVM banking limitation
 
@@ -87,7 +97,7 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 
 ## Immediate priorities
 
-1. Rerun the complete 64-command band0 HMMM comparison with corrected R#8 and 0x80 row stride.
-2. Inspect the alternative BIOS LDIRVM path at 079Ch.
+1. Inspect the alternative BIOS LDIRVM path at 079Ch.
+2. Extend the band0 regression to the remaining level bands and verify the 55-band streaming/ring-buffer schedule.
 3. Continue the ROM control/input trace and add regression tests.
 4. Audit status-register selection and interrupt concurrency in the VDP backend.
