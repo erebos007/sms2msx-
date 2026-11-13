@@ -20,9 +20,9 @@ Port of **Penguin Land (Sega Master System)** to **MSX2**, with a reusable archi
 
 ## Current baseline
 
-The repository contains the development scaffold and an initial V9938 backend prototype. The z88dk build and loading a ROM2 cartridge in openMSX have previously been validated. VRAM read/write behavior still requires an observed and reproducible test result: successfully starting the ROM does not validate VRAM access.
+The repository contains a working development scaffold and an initial V9938 backend. The z88dk 2.5 build, ROM2 cartridge startup in openMSX 21.0, SCREEN 5 coordinate/HMMM probe, and independent C-backend access to R#14 banks 0 and 2 have passed in the Sony_HB-F1 emulator profile. These are emulator results, not physical hardware validation.
 
-See [Project status](docs/PROJECT_STATUS.md) and [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md).
+See [Project status](docs/PROJECT_STATUS.md), [Session state](docs/SESSION_STATE.md), and [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md).
 
 ## Working conventions
 
