@@ -118,3 +118,8 @@ Remaining analysis:
 3. Continue ROM control/input tracing and add regression tests.
 4. Audit R#15 status selection and VDP access concurrency with interrupts.
 5. Runtime-test the alternative BIOS LDIRVM branch at 079Ch only after the 55-band test path is stable.
+
+
+## Library inventory correction — 2026-11-13 (supersedes earlier recovery note)
+
+The earlier statement that z88dk 2.5 was absent from the Library was incorrect. A complete recursive Library inventory found `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes), plus Debian packages for Bison 3.8.2, Flex 2.6.4 and libmodern-perl-perl. The archive and packages are visible but their raw bytes could not be materialized through the current Files interface, so their hashes, contents and dependency completeness have not yet been independently checked. Do not report z88dk as missing from the Library; equally, do not report it as restored/built. See [next-session handoff](../NEXT_SESSION.md) for exact paths, tool limitation and recovery steps.
