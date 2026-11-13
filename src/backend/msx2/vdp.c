@@ -24,7 +24,7 @@ static void sms2msx_vdp_set_vram_address(uint32_t address, uint8_t read_mode)
     z80_outp(SMS2MSX_VDP_PORT_CONTROL, (uint8_t)(low & 0xff));
     z80_outp(SMS2MSX_VDP_PORT_CONTROL,
              (uint8_t)(((low >> 8) & 0x3f) | (read_mode ? 0x00 : 0x40)));
-    /* The archived openMSX probe passed without an additional dummy data read. */
+    /* No extra dummy read: the validated openMSX read sequence starts here. */
 }
 
 void sms2msx_vdp_set_vram_write_address(uint32_t address)
@@ -59,9 +59,14 @@ void sms2msx_vdp_unblank(void)
 
 void sms2msx_vdp_set_screen5(void)
 {
+    /*
+     * R#8.VR (bit 3) must match the installed DRAM organization.
+     * The 128 KiB Sony HB-F1 uses the 64K-organized setting (VR=1).
+     * Clearing this bit aliases the tested R#14 banks in openMSX.
+     */
     static const uint8_t regs[][2] = {
         {0,0x06}, {1,0xa0}, {2,0x1f}, {3,0xff}, {4,0x03},
-        {5,0x76}, {6,0x03}, {7,0x00}, {8,0x00}, {9,0x00},
+        {5,0x76}, {6,0x03}, {7,0x00}, {8,0x08}, {9,0x00},
         {10,0x00}, {11,0x00}, {12,0x00}, {13,0x00}, {14,0x00}
     };
     uint8_t i;
