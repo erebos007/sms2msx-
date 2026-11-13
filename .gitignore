@@ -1,0 +1,11 @@
+# Generated binaries and intermediate files
+/build/
+/*.o
+*.bin
+*.rom
+*.map
+*.sym
+
+# Local toolchain configuration
+.env
+.env.local
