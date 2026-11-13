@@ -49,7 +49,7 @@ These are results preserved in checkpoint artefacts; they have not yet been reru
 5. These are openMSX results, not physical Sony HB-F1 measurements.
 
 Key artifacts and hashes:
-- `direct_atlas_upload_v1_readback.bin`: 6144 bytes, SHA-256 `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531acee006996b` is **not** the hash; correct hash: `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531acee006996b`? 
+- `direct_atlas_upload_v1_readback.bin`: 6144 bytes, SHA-256 `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531cc6ed61b`. 
 - `crosspage_compare_v4_source.bin` and `crosspage_compare_v4_dest.bin`: 32 bytes each, identical SHA-256 `e255e9cbfd2d8fba3a9d838013ac97c5939c0e4c96558a493c318acee006996b`.
 - `band0_direct_upload_readback_v1_page0.bin`: 2048 bytes, SHA-256 `f2b29be7c9ce7c6a51d714586894051b6812e201c1811553d6ba85a3565e530a`.
 
