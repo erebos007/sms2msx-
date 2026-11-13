@@ -22,7 +22,7 @@ Portage de **Penguin Land (Sega Master System)** vers **MSX2**, avec une archite
 
 Le dépôt contient désormais un scaffold fonctionnel et un premier backend V9938. La compilation avec z88dk 2.5, le démarrage d'une cartouche ROM2 dans openMSX 21.0, le test de coordonnées SCREEN 5/HMMM, l'accès indépendant aux banques R#14 0 et 2 depuis le backend C et la comparaison octet par octet des 64 commandes HMMM de band0 sont validés avec le profil émulé Sony_HB-F1. Ces résultats concernent l'émulateur et ne constituent pas une validation sur matériel physique.
 
-Voir [État du projet](docs/PROJECT_STATUS.md), [Point de reprise](docs/SESSION_STATE.md) et [Environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md).
+Voir [État du projet](docs/PROJECT_STATUS.md), [Point de reprise](docs/SESSION_STATE.md), [Environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md) et [Consignes de reprise](NEXT_SESSION.md). Organisation du dépôt et règles de continuité : [Plan du dépôt](docs/REPOSITORY_MAP.md).
 
 ## Conventions de travail
 
