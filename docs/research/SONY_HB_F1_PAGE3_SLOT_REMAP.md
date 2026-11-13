@@ -12,7 +12,7 @@ Validate the suspected page-3 mapping fault independently of the VDP/HMMM code. 
 - Before changing page 3, the diagnostic moves SP to BFF0h in page 2.
 - It calls BIOS ENASLT at 0024h with A=8Fh (expanded slot 3.3) and HL=C000h.
 - The stack therefore remains in page 2 while the mapping of page 3 changes.
-- It records RSLREG and the secondary-slot register at FFFFh, writes and verifies two complementary 8-byte patterns in C000h..C013h, then publishes markers.
+- It records RSLREG and the BIOS SLTTBL shadow at FCC8h (primary slot 3), writes and verifies two complementary 8-byte patterns in C000h..C013h, then publishes markers.
 
 ## Result block
 
@@ -20,7 +20,7 @@ Validate the suspected page-3 mapping fault independently of the VDP/HMMM code. 
 - 00: A5h start marker
 - 01: 5Ah success / E1h pattern verification failure
 - 02: RSLREG result after remap
-- 03: secondary slot register readback at FFFFh
+- 03: SLTTBL[3] shadow readback at FCC8h
 - 04..0B: test pattern
 - 0C..13: inverse pattern
 - 14: 5Ah completion marker
