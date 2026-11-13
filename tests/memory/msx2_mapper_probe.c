@@ -18,7 +18,6 @@
 #define TEST_ADDRESS ((volatile uint8_t *)0x8000)
 #define MAPPER_PAGE2_PORT 0xFE
 #define SEGMENT_COUNT 8
-#define RESULT_SIZE 16
 
 static uint8_t read_primary_slot_register(void)
 {
@@ -64,7 +63,6 @@ int main(void)
     uint8_t i;
     uint8_t unique_count = 0;
     uint8_t ok = 1;
-    uint8_t status = 0xE1;
 
     /* The ROM executes in page 1; page 2 is the only remapped CPU page. */
 #asm
