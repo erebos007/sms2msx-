@@ -77,3 +77,16 @@ Consequently, the earlier C SCREEN 5 coordinate/HMMM probe is only a partial res
 ## 10. Direct-assembly bank reference rerun
 
 The archived CPU-port probe v3 was rerun in openMSX 21.0 / Sony_HB-F1. Direct assembly selected R#14 banks 0, 1, 2, and 7, wrote distinct 16-byte signatures at address 0100h, and read all four blocks back exactly. This narrows the C bank-isolation failure to differences in the C/test access path rather than a general inability of the emulator/VDP to distinguish the tested banks. See [direct-assembly reference probe v3](VRAM_BANK_ASM_REFERENCE_v3.md).
+
+
+## 11. R#8.VR and the 128 KiB HB-F1 bank-aliasing failure
+
+The earlier bank-isolation failure was caused by the SCREEN 5 initialization writing R#8=00h. R#8 bit 3 (VR) selects the installed DRAM organization: VR=0 selects 16K×1/16K×4 organization, while VR=1 selects 64K×1/64K×4 organization. The Yamaha/ASCII Technical Data Book defines this in Part 1, Register Functions, R#8, printed page 4.
+
+The Sony HB-F1 BIOS configuration retains R#8=08h. Controlled openMSX tests showed:
+- With the BIOS R#8 setting preserved, banks 0 and 2 return distinct signatures.
+- With the previous SCREEN 5 table forcing R#8=00h, both bank reads return the bank2 signature. This also occurs with a fully direct-assembly access sequence.
+- With the full SCREEN 5 table corrected to R#8=08h, banks 0 and 2 are independent again.
+- The complete production C API test passes with bank0 address 0100h and bank2 address 8100h.
+
+Therefore the C data-port wrappers and read-ahead path were not the cause. The production SCREEN 5 setup now uses R#8=08h for the current Sony HB-F1 128 KiB target. Treat this as a board configuration value, not a universal V9938 constant. See [VRAM bank-isolation root-cause report v2](VRAM_BANK_ISOLATION_C_PROBE_v2.md).
