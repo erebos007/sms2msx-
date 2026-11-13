@@ -67,7 +67,7 @@ The original loader calls Sony BIOS LDIRVM at 005Ch with DE=8000h. Disassembly o
 
 The direct-upload ROM bypasses LDIRVM, sets R#14=2 explicitly, and uploads 6144 bytes to bank2:0000h. Full readback is byte-identical to the source atlas. A subsequent HMMM test using this direct-upload ROM copies the expected tile for SX=8, SY=256 to page 0: 32/32 bytes exact. This validates the assembly direct-upload path. However, the new C bank-isolation probe returned bank2 signatures for both bank0 and bank2 reads, so the C backend's multi-bank access path is not yet validated. The provenance of the old stale/non-atlas bytes observed in bank2 in the BIOS-loaded test is still unproven.
 
-See [Sony BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
+See [Sony BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md), [C bank-isolation probe](research/VRAM_BANK_ISOLATION_C_PROBE_v1.md), and [direct-assembly reference probe](research/VRAM_BANK_ASM_REFERENCE_v3.md).
 
 ### SCREEN 5 coordinate/HMMM diagnostic — partial PASS in openMSX
 
