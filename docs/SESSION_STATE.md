@@ -67,7 +67,7 @@ A separate direct-upload atlas test:
 - Full readback matches the source byte-for-byte.
 - Direct-upload HMMM cross-page 8×8-dot copy: 32/32 bytes exact, 0x80 row stride.
 
-The complete 64-command band0 comparison has now passed after the R#8 correction: 64 commands, 2048 destination bytes, zero mismatches. The six v1 failing records (30–33 and 62–63) now match. Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`. Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`. Full report: [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md).
+The complete 64-command band0 comparison has now passed after the R#8 correction: 64 commands, 2048 destination bytes, zero mismatches. The six v1 failing records (30–33 and 62–63) now match. Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`. Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`. Full report: [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md). Reproduce with `sh tools/run-band0-validation.sh` after making the two local archives available or setting `SMS2MSX_BAND0_ARCHIVE` and `SMS2MSX_CHECKPOINT_ARCHIVE`.
 
 ## BIOS LDIRVM limitation
 
