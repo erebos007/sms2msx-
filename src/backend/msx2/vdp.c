@@ -24,7 +24,7 @@ static void sms2msx_vdp_set_vram_address(uint32_t address, uint8_t read_mode)
     z80_outp(SMS2MSX_VDP_PORT_CONTROL, (uint8_t)(low & 0xff));
     z80_outp(SMS2MSX_VDP_PORT_CONTROL,
              (uint8_t)(((low >> 8) & 0x3f) | (read_mode ? 0x00 : 0x40)));
-    /* No dummy data read: current openMSX/HB-F1 probe indicates first read is addressed byte. */
+    /* The archived openMSX probe passed without an additional dummy data read. */
 }
 
 void sms2msx_vdp_set_vram_write_address(uint32_t address)
