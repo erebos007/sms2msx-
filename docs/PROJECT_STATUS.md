@@ -84,7 +84,7 @@ Method, limitations, and hashes: [Band0 HMMM validation v2](research/BAND0_HMMM_
 
 The Sony HB-F1 BIOS LDIRVM vector 005Ch jumps to 0780h. In the normal transfer path, 0780h calls 07F4h, which explicitly writes R#14=0 before programming the 14-bit VRAM address. Runtime values FCAFh=00h and FAFCh=00h select this path.
 
-Passing DE=8000h therefore does not select bank 2 in this path. Use the direct VDP backend for banked transfers. Full disassembly and evidence: [BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
+Passing DE=8000h therefore does not select bank 2 in this path. The alternative branch at 079Ch appears to derive R#14 from the destination address, but has not yet been functionally tested; see [alternative LDIRVM path analysis](research/BIOS_LDIRVM_ALTERNATE_PATH.md). Use the direct VDP backend for banked transfers until that path is validated. Full disassembly and evidence: [BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
 
 ## Penguin Land code analysis
 
