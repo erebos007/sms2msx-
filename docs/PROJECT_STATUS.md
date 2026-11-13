@@ -13,7 +13,7 @@ Last updated: 2026-11-13
 
 ## V9938 backend
 
-The initial direct-port backend is built and its basic VRAM read/write path is validated in openMSX. The SCREEN 5 coordinate probe confirms CPU-side byte addressing and minimal HMMM coordinate mapping for eight X positions, including X=240 and X=248.
+The initial direct-port backend compiles and the basic test ROM runs. However, the C data-port path has not passed an independent VRAM bank-isolation test. Do not treat the C backend as validated for multi-bank transfers yet.
 
 ### Validation results
 
@@ -24,16 +24,26 @@ The initial direct-port backend is built and its basic VRAM read/write path is v
 - 16 KiB ROM2 image size checks.
 - openMSX Sony HB-F1 initialization and ROM2 cartridge load.
 
-**SCREEN 5 coordinate/HMMM probe: PASS in openMSX 21.0**
+**SCREEN 5 coordinate/HMMM probe: partial PASS in openMSX 21.0**
 - CPU source readback: 8/8 signatures exact.
 - HMMM destination readback: 8/8 signatures exact.
 - X coordinates: 0, 2, 4, 6, 8, 10, 240, 248.
 - Source Y=256, destination Y=32, NX=2 dots, NY=1.
+- A later C bank-isolation probe returned the bank2 signature for both bank0 and bank2 reads. Therefore this test is not accepted as proof of independent bank selection or cross-page CPU readback.
 - Physical Sony HB-F1 validation: not performed.
 
-Full method and hashes: [SCREEN 5 coordinate probe v1](research/SCREEN5_COORDINATE_PROBE_v1.md).
+Full method and caveat: [SCREEN 5 coordinate probe v1](research/SCREEN5_COORDINATE_PROBE_v1.md).
 
-## Atlas upload and HMMM cross-page validation
+**C VRAM bank-isolation probe: FAIL**
+- Bank0 was initialized with 10h..17h.
+- Bank2 was initialized with 80h..87h.
+- Both bank0 and bank2 readbacks returned 80h..87h.
+- The probe uses explicit assembly for R#14/pointer selection and the current C data-port wrappers for reads/writes.
+- Root cause is not yet identified. It may involve the C data-port wrappers, read-ahead handling, or the probe sequence.
+
+See [VRAM bank-isolation probe v1](research/VRAM_BANK_ISOLATION_C_PROBE_v1.md).
+
+## Assembly reference path: atlas upload and HMMM
 
 **Direct atlas upload/readback: PASS in openMSX**
 - 6144 bytes uploaded to R#14 bank 2, address 0000h.
@@ -47,13 +57,15 @@ Full method and hashes: [SCREEN 5 coordinate probe v1](research/SCREEN5_COORDINA
 - Source and destination: 32/32 bytes identical.
 - Source bytes match the expected atlas tile at byte-column 4 (pixel X=8).
 
+These two tests use a direct assembly port path. They do not validate the current C backend's bank-switching implementation.
+
 ## BIOS LDIRVM banking limitation
 
 The Sony HB-F1 BIOS LDIRVM vector 005Ch jumps to 0780h. In the normal transfer path, 0780h calls 07F4h, which explicitly writes R#14=0 before programming the 14-bit VRAM address. Runtime values FCAFh=00h and FAFCh=00h select this path.
 
 Consequently, passing DE=8000h does not select bank 2 in this path; the helper masks the high address and leaves R#14 at zero. The direct VDP backend must explicitly select R#14 for banked transfers. Full disassembly and experimental evidence: [BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
 
-This explains the atlas upload discrepancy with high confidence. The exact provenance of stale/non-atlas data previously observed in bank 2 under the old BIOS-loaded test remains unproven. The alternative BIOS branch at 079Ch still requires inspection.
+This explains why the BIOS LDIRVM path cannot be used as-is for the tested bank2 upload. The alternative BIOS branch at 079Ch still requires inspection.
 
 ## Penguin Land code analysis
 
@@ -66,7 +78,8 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 
 ## Immediate priorities
 
-1. Inspect the alternative BIOS LDIRVM path at 079Ch.
-2. Add a regression test for BIOS LDIRVM bank selection versus direct banked writes.
-3. Rerun all 64 band0 HMMM commands with a 0x80 row stride.
-4. Continue the ROM control/input trace and add regression tests.
+1. Isolate and fix C data-port VRAM bank selection.
+2. Inspect the alternative BIOS LDIRVM path at 079Ch.
+3. Add a regression test proving independent bank0/bank2 access.
+4. Rerun all 64 band0 HMMM commands with a 0x80 row stride.
+5. Continue the ROM control/input trace and add regression tests.
