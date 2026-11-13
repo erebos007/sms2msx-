@@ -73,7 +73,7 @@ The complete 64-command band0 comparison has now passed after the R#8 correction
 
 The Sony HB-F1 BIOS LDIRVM vector 005Ch jumps to 0780h. The normal path calls 07F4h, which explicitly sets R#14=0 before programming the 14-bit address. The observed runtime variables FCAFh=00h and FAFCh=00h select this path. Passing DE=8000h therefore does not select bank2. Use direct VDP access for banked transfers. See [BIOS LDIRVM analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
 
-The alternative branch at 079Ch has not yet been inspected.
+The alternative branch at 079Ch has now been disassembled. It calls 06B3h, which derives R#14 from the destination address (and FAF6h slot state), then uses OTIR. This appears bank-aware but is only a static finding; do not rely on it until a controlled runtime test. See [alternative LDIRVM path analysis](research/BIOS_LDIRVM_ALTERNATE_PATH.md).
 
 ## Penguin Land analysis from journal v28
 
