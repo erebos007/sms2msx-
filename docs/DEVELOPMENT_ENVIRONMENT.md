@@ -62,6 +62,18 @@ The project-owned binary assets are retained in the GitHub Release:
 
 MSX system ROMs remain user-provided and are not committed to Git or the Release. Place `MSX_System_Roms_and_Bios.zip` in `environment/cache/`, or set `MSX_ROM_ARCHIVE`. The installer verifies the pinned archive hash and extracted ROM hashes.
 
+## Automated toolchain validation
+
+GitHub Actions rebuilds the pinned development toolchain on an Ubuntu 22.04 x86-64 runner and compiles the Z80/MSX2/V9938 smoke-test ROMs:
+
+- Workflow: `.github/workflows/toolchain-ci.yml`
+- Trigger: push to `main` affecting environment, tools, source, tests, game code or the workflow itself; also supports manual dispatch.
+- The workflow downloads z88dk and openMSX from the project Release and enforces their pinned SHA-256 values.
+- Build logs and generated smoke-test ROMs are uploaded as a 30-day workflow artifact.
+- Emulator boot is deliberately excluded from this job because the MSX BIOS ROMs are user-provided and are not published with the repository. A separate ROM-equipped emulator test can be added without putting BIOS files in GitHub.
+
+To run it manually, open the repository's **Actions** tab, select **SMS2MSX Toolchain CI**, then choose **Run workflow** on `main`.
+
 ## Environment activation
 
 From the repository root:
