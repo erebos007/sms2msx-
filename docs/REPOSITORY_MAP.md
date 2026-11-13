@@ -2,7 +2,7 @@
 
 ## Project model
 
-SMS2MSX is a reusable Master System-to-MSX2 conversion framework. The repository root is the common entry point and owns all cross-game infrastructure. Each game port is isolated below games/<GameName>/.
+SMS2MSX is a reusable Master System-to-MSX2 conversion framework. The repository root is the common entry point and owns all cross-game infrastructure. Each game port is isolated below games/<GameName>/. Penguin Land is the engineering pilot: real porting requirements and measurements from it drive the incremental design and validation of reusable framework components. This is a bottom-up process, not a speculative generic engine designed in advance.
 
 ```text
 .
@@ -41,7 +41,7 @@ SMS2MSX is a reusable Master System-to-MSX2 conversion framework. The repository
 | Generic CPU, memory and VDP tests | Level-specific rendering/transfer tests |
 | Cross-game architecture research | Per-game research journals and checkpoints |
 
-The root is not a Penguin Land workspace. Penguin Land is the first consumer of the shared converter. Do not move shared openMSX/z88dk/BIOS/dependency assets into its game directory.
+The root is not a Penguin Land workspace, but Penguin Land is more than a passive consumer: it is the pilot used to build the framework. Promote a routine or subsystem into shared code when its behavior is understood and its reusability is demonstrated. Keep game-specific behavior/data in the game module. Do not move shared openMSX/z88dk/BIOS/dependency assets into its game directory. Preserve performance and fidelity; do not impose abstractions without measured or concrete benefit.
 
 ## Library organization
 
