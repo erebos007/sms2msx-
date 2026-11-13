@@ -101,3 +101,8 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 2. Extend the band0 regression to the remaining level bands and verify the 55-band streaming/ring-buffer schedule.
 3. Continue the ROM control/input trace and add regression tests.
 4. Audit status-register selection and interrupt concurrency in the VDP backend.
+
+
+## Library inventory correction — 2026-11-13
+
+The z88dk 2.5 source archive is present in the user Library at `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes), contrary to the earlier recovery paragraph above. The prior search was incomplete. Raw-byte materialization is currently blocked by the Files interface, so archive checksum, source contents and a fresh build remain unverified. The existing “z88dk unavailable” statement should be read as “not restored into this execution environment”, not “absent from Library”. See [next-session handoff](../NEXT_SESSION.md).
