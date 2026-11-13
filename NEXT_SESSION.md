@@ -69,3 +69,29 @@ Important tool limitation encountered: although the files are visible in Library
   - this handoff file (what changed, evidence, blockers, next actions).
 - Every test result must include command, environment, outcome, and relevant hashes/raw artifacts.
 - Never state that a Library or runtime migration is complete until the destination inventory is verified and source/destination checksums match.
+
+## Work completed in this organization pass
+
+- Created this `NEXT_SESSION.md` as the primary successor handoff.
+- Added `docs/REPOSITORY_MAP.md` with repository layout, source-of-truth hierarchy, startup and closeout protocol.
+- Added navigation to both English and French READMEs.
+- Added explicit Library-inventory corrections to `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, `docs/DEVELOPMENT_ENVIRONMENT.md` and the 2026-11-13 environment recovery report.
+- In the Library, moved the former folder `/Projects/SMS2MSX_PenguinLand` to `/SMS2MSX/PenguinLand`. The old parent `/Projects` is now no longer the canonical project location.
+- Attempted to move the root-level source archive and Debian packages into the unified tree, but the Files service rejected those operations as Project attachment/knowledge mutations. Raw-byte materialization was also rejected. No individual files were moved or deleted. The Library is therefore only partially consolidated.
+- GitHub commits made during this pass (all on `main`):
+  - `188c1c7877a76a510bec205cffa5519debd7dc39` — add this handoff.
+  - `aab941879e8ef19b5327b372bfd456af21b0aa77` — repository map.
+  - `479f5ad1a86dcca5810de7549a554d0e9a888e53` — English README navigation.
+  - `5390fee974bd2c09e7b043e65e05aa15294b842a` — French README navigation.
+  - `21119d50db4bc164e5a28da9fddcda6ed0cd7c09` — session state correction.
+  - `0f9dfb70fe6c88a611ef7b6008fc0d788b1d3740` — project status correction.
+  - `412cfc333310180fd8e4de3e702b8c035a569216` — development environment correction.
+  - `0e1a54b719782b148e5baff6be61a4565ede3b84` — recovery report correction.
+- No code, build scripts or tests were run in this organization pass. No claim is made that the build environment has been restored.
+
+## Exact Library paths after the partial move
+
+- Project folder: `/SMS2MSX/PenguinLand/` (formerly `/Projects/SMS2MSX_PenguinLand/`).
+- z88dk source archive: `/SMS2MSX/z88dk-src-2.5.tgz`.
+- Dependency packages: `/SMS2MSX/bison_3.8.2+dfsg-1+b2_amd64.deb`, `/SMS2MSX/flex_2.6.4-8.2+b4_amd64.deb`, `/SMS2MSX/libmodern-perl-perl_1.20241001-1_all.deb`.
+- Other root-level `/SMS2MSX/` items include raw VRAM/ROM test captures, validation reports, screenshots, checkpoint ZIPs and reference documentation. Preserve them; classify by provenance and checksum before any deduplication.
