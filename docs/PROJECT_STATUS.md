@@ -12,7 +12,7 @@ Last updated: 2026-11-13
 - SCREEN 5 diagnostic: `sh tools/run-screen5-probe.sh`.
 - VRAM bank regression: `sh tools/run-bank-isolation-probe.sh`.
 
-## V9938 backend
+## Philips NMS 8250 memory characterization\n\nA non-destructive ROM2 mapper probe has been added under `tests/memory/`. It reads the current page-2 slot identity through RSLREG/EXPTBL/SLTTBL, tests eight page-2 mapper segments through port FEh with byte save/restore, and captures a 16-byte result block. The probe and runner are implemented but **have not yet been built or executed**. Run `sh tools/run-mapper-probe.sh` (or `make mapper-probe`) in the configured z88dk/openMSX environment. Method and limitations: [Philips NMS 8250 mapper probe](research/PHILIPS_NMS8250_MAPPER_PROBE.md).\n\n## V9938 backend
 
 The first direct-port C backend is operational for the tested SCREEN 5 and VRAM bank operations in openMSX. The bank-isolation failure was traced to an incorrect R#8 configuration, not to the C port wrappers.
 
