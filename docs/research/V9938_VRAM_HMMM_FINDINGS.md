@@ -65,3 +65,10 @@ The current input abstraction should normalize the six active-low SMS player inp
 A new BIOS disassembly shows that the Sony HB-F1 LDIRVM vector 005Ch jumps to 0780h. In its normal path, 0780h calls 07F4h, which writes R#14=0 and programs only the 14-bit address. The runtime branch variables were FCAFh=00h and FAFCh=00h, selecting this path. Thus a 16-bit destination DE=8000h does not select VRAM bank 2; the helper leaves R#14 at zero.
 
 The direct-port atlas upload explicitly sets R#14=2 and uploads 6144 bytes to bank2:0000h. Full readback is byte-identical to the source atlas. A direct-upload HMMM test then copied the expected tile at SX=8/SY=256 to page0 Y=32, 32/32 bytes exact. This resolves the atlas mismatch for the direct-upload path. See [BIOS LDIRVM banking analysis](BIOS_LDIRVM_VRAM_BANKING.md).
+
+
+## 9. C backend bank-isolation regression
+
+A separate openMSX probe initialized bank0 with 10h..17h and bank2 with 80h..87h. R#14 and the pointer were selected with explicit Z80 assembly; data reads and writes used the current C backend wrappers. Both readbacks returned 80h..87h. The cause is not yet known.
+
+Consequently, the earlier C SCREEN 5 coordinate/HMMM probe is only a partial result and cannot be used to claim independent CPU access to bank0 and bank2. The direct assembly atlas upload and cross-page HMMM test remain valid reference results. See [VRAM bank-isolation probe v1](VRAM_BANK_ISOLATION_C_PROBE_v1.md).
