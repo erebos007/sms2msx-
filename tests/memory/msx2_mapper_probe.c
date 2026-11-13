@@ -33,21 +33,22 @@ static void write_page2_segment(uint8_t segment)
     z80_outp(MAPPER_PAGE2_PORT, segment);
 }
 
-static uint8_t get_page2_slot_id(uint8_t primary_reg,
-                                 uint8_t *expanded_flag,
-                                 uint8_t *secondary_reg)
+static uint8_t get_slot_id(uint8_t primary_reg, uint8_t page,
+                           uint8_t *expanded_flag, uint8_t *secondary_reg)
 {
-    uint8_t primary = (uint8_t)((primary_reg >> 4) & 0x03);
+    uint8_t shift = (uint8_t)(page * 2);
+    uint8_t primary = (uint8_t)((primary_reg >> shift) & 0x03);
     volatile uint8_t *exptbl = (volatile uint8_t *)0xFCC1;
     volatile uint8_t *slttbl = (volatile uint8_t *)0xFCC5;
     uint8_t expanded = (uint8_t)(exptbl[primary] & 0x80);
     uint8_t subreg = slttbl[primary];
+    uint8_t secondary = (uint8_t)((subreg >> shift) & 0x03);
 
     *expanded_flag = expanded;
     *secondary_reg = subreg;
 
     if (expanded)
-        return (uint8_t)(0x80 | (((subreg >> 4) & 0x03) << 2) | primary);
+        return (uint8_t)(0x80 | (secondary << 2) | primary);
 
     return primary;
 }
@@ -59,7 +60,10 @@ int main(void)
     uint8_t primary_reg;
     uint8_t expanded_flag;
     uint8_t secondary_reg;
-    uint8_t slot_id;
+    uint8_t page2_slot_id;
+    uint8_t page3_slot_id;
+    uint8_t unused_expanded;
+    uint8_t unused_secondary;
     uint8_t i;
     uint8_t unique_count = 0;
     uint8_t ok = 1;
@@ -70,7 +74,8 @@ int main(void)
 #endasm
 
     primary_reg = read_primary_slot_register();
-    slot_id = get_page2_slot_id(primary_reg, &expanded_flag, &secondary_reg);
+    page2_slot_id = get_slot_id(primary_reg, 2, &expanded_flag, &secondary_reg);
+    page3_slot_id = get_slot_id(primary_reg, 3, &unused_expanded, &unused_secondary);
 
     /* Preserve the original byte from each logical segment before writing. */
     for (i = 0; i < SEGMENT_COUNT; ++i) {
@@ -114,11 +119,12 @@ int main(void)
     RESULT[2] = primary_reg;
     RESULT[3] = expanded_flag;
     RESULT[4] = secondary_reg;
-    RESULT[5] = slot_id;
+    RESULT[5] = page2_slot_id;
+    RESULT[6] = page3_slot_id;
     for (i = 0; i < SEGMENT_COUNT; ++i)
-        RESULT[6 + i] = observed[i];
-    RESULT[14] = unique_count;
-    RESULT[15] = 0x5A;
+        RESULT[7 + i] = observed[i];
+    RESULT[15] = unique_count;
+    RESULT[16] = 0x5A;
 
 #asm
     ei
