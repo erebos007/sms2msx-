@@ -1,0 +1,13 @@
+{
+  "machine": "Sony_HB-F1",
+  "emulator": "openMSX 21.0",
+  "result": "PASS",
+  "r8_vr": "1",
+  "r8_value": "08h",
+  "bank0_address": "0x0100",
+  "bank2_address": "0x8100",
+  "bank0_readback_hex": "1011121314151617",
+  "bank2_readback_hex": "8081828384858687",
+  "rom_sha256": "a70b7dd54fc4fa9fdc003fac08c463e13509b649540c18de566ff25234c3f2ca",
+  "result_block_sha256": "9855649ad46850054b8a1d1f588e04e90bd5c42a26d4b9f208a69e48b5217ea7"
+}
