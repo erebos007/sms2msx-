@@ -6,8 +6,10 @@ Last updated: 2026-11-13
 
 - Target: MSX2 with Yamaha V9938 and 128 KiB VRAM.
 - Reference machine profile: Sony HB-F1.
-- Historical development toolchain: z88dk 2.5 and openMSX 21.0.
-- The current runtime must be checked before relying on historical installation paths or claiming tests have been rerun.
+- Toolchain: z88dk 2.5, built from the archived source distribution.
+- Emulator: openMSX 21.0, with the Sony HB-F1 machine profile and system ROMs restored from checkpoint v15.
+- Reproducible local validation: `tools/validate-toolchain.sh`.
+- Reproducible SCREEN 5 diagnostic: `tools/run-screen5-probe.sh`.
 
 ## V9938 backend
 
@@ -19,21 +21,31 @@ Source files:
 
 The backend is an initial direct-port prototype. It provides register writes, status reads, 17-bit VRAM pointer setup, byte reads/writes, and a provisional SCREEN 5 setup.
 
-### Historical evidence
+### Validation results
 
-The research checkpoint contains openMSX 21.0 / Sony_HB-F1 test results showing:
-- Exact CPU-port VRAM signatures in R#14 banks 0, 1, 2, and 7.
-- Exact pointer-address signatures at bank2:0704h and bank0:1700h.
-- No dummy data read was used after programming the VRAM read pointer; adding one shifted the returned stream.
-- One HMMM page1-to-page0 8x8-dot transfer passed byte-for-byte (32/32 bytes) with a 0x80 row stride.
+**Toolchain validation: PASS**
+- Z80 assembler byte comparison.
+- MSX2 C compile/link.
+- V9938 backend and diagnostic ROM builds.
+- 16 KiB ROM2 image size checks.
+- openMSX Sony HB-F1 initialization and ROM2 cartridge load.
 
-These are emulator results only. They are not a physical HB-F1 measurement. The new coordinate/HMMM probe is committed but has not yet been compiled or executed.
+**SCREEN 5 coordinate/HMMM probe: PASS in openMSX 21.0**
+- CPU-side VRAM readback: 8/8 signatures exact.
+- HMMM copies: 8/8 signatures exact.
+- X coordinates: 0, 2, 4, 6, 8, 10, 240, 248.
+- Source Y=256 (page 1), destination Y=32 (page 0).
+- HMMM NX=2 dots, NY=1.
+- Result block status: 5Ah.
+- Physical Sony HB-F1 validation: not performed.
 
-See [Session State](SESSION_STATE.md) and [V9938 VRAM/HMMM findings](research/V9938_VRAM_HMMM_FINDINGS.md).
+Full method and hashes: [SCREEN 5 coordinate probe v1](research/SCREEN5_COORDINATE_PROBE_v1.md).
 
 ## Unresolved technical issue
 
-The HMMM transfer itself passed for one test rectangle, but the source bytes read from bank2:0004h correspond to a repeated atlas motif at byte-column 8 (pixel X=16), whereas the command used SX=8 (pixel X=8). The coordinate/origin discrepancy is unresolved. Do not modify the atlas plan or attribute the issue to HMMM before running the discriminating SCREEN 5 coordinate probe.
+The coordinate probe confirms the expected SCREEN 5 G4 byte mapping and HMMM coordinate mapping at the tested positions. It does not resolve the earlier atlas discrepancy: bank2:0004h matched a repeated motif at atlas byte-column 8 (pixel X=16), while the original command used SX=8 (pixel X=8).
+
+Do not modify the atlas plan or attribute the issue to HMMM before auditing the full atlas upload and pointer initialization.
 
 ## Penguin Land code analysis
 
@@ -46,7 +58,7 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 
 ## Immediate priorities
 
-1. Finish restoring z88dk 2.5 and openMSX 21.0 in the current runtime.
-2. Build and run the committed SCREEN 5 coordinate/HMMM diagnostic.
-3. Reconcile atlas origin and command SX before rerunning all 64 band0 commands.
+1. Read back the complete 6144-byte atlas from bank 2 and compare it with the upload stream.
+2. Trace the atlas upload pointer and reconcile source origin with HMMM SX.
+3. Rerun the complete 64-command band0 comparison with a 0x80 row stride.
 4. Continue the ROM control/input trace and add regression tests.
