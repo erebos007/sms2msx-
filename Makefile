@@ -5,7 +5,7 @@ export PATH := $(ROOT)/bin:$(PATH)
 export ZCCCFG := $(ROOT)/lib/config
 CFLAGS = +msx -subtype=rom2 -create-app -Isrc/backend/msx2
 
-.PHONY: all smoke vdp-probe screen5-probe bank-probe validate clean
+.PHONY: all smoke vdp-probe screen5-probe bank-probe band0-probe validate clean
 all: smoke vdp-probe screen5-probe bank-probe
 
 smoke:
@@ -23,6 +23,9 @@ screen5-probe:
 bank-probe:
 	mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/v9938-vram-bank-isolation tests/vdp/v9938_vram_bank_isolation_probe.c src/backend/msx2/vdp.c
+
+band0-probe:
+	sh tools/run-band0-validation.sh
 
 validate:
 	sh tools/validate-toolchain.sh
