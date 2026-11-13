@@ -1,31 +1,34 @@
 # SMS2MSX
 
-Portage de **Penguin Land (Sega Master System)** vers **MSX2**, avec une architecture réutilisable pour d'autres jeux SMS.
+[Lire cette page en français](README.fr.md)
 
-## Objectifs
+Port of **Penguin Land (Sega Master System)** to **MSX2**, with a reusable architecture intended to support other SMS games.
 
-- Cible prioritaire : MSX2 avec V9938 et 128 KiB de VRAM (notamment Sony HB-F1).
-- Préserver le code Z80 original lorsque cela réduit le risque et le travail, sans en faire une contrainte absolue.
-- Séparer l'adaptation du jeu, le cœur SMS2MSX et le backend MSX2/V9938.
-- Conserver une référence non modifiée pour les comparaisons et les tests de régression.
-- Mesurer les coûts de rendu et de transfert avant de figer l'architecture graphique.
+## Goals
 
-## Architecture visée
+- Primary target: MSX2 systems with a V9938 and 128 KiB of VRAM, including the Sony HB-F1.
+- Preserve the original Z80 code where doing so reduces risk and effort; this is a design preference, not an absolute constraint.
+- Separate game-specific adaptation, the SMS2MSX core, and the MSX2/V9938 backend.
+- Keep an unmodified reference implementation for comparison and regression testing.
+- Measure rendering and transfer costs before committing to the graphics architecture.
 
-1. **Game adapter** — données et particularités de Penguin Land.
-2. **SMS2MSX Core** — mémoire/banking, VDP abstrait, tiles, sprites, palette, PSG, entrées, IRQ et timing.
-3. **MSX2 backend** — registres, ports et commandes V9938.
+## Intended architecture
 
-## État initial
+1. **Game adapter** — Penguin Land data and game-specific behavior.
+2. **SMS2MSX core** — memory and banking, abstract VDP, tiles, sprites, palette, PSG, input, interrupts, and timing.
+3. **MSX2 backend** — V9938 registers, ports, and command engine.
 
-Le dépôt contient le scaffold de développement et le prototype initial du backend V9938. Les compilations z88dk et le chargement d'une ROM2 dans openMSX ont été validés. Le test de lecture/écriture VRAM doit encore être observé et qualifié : le simple démarrage de la ROM ne constitue pas une validation VRAM.
+## Current baseline
 
-Voir [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) et [docs/DEVELOPMENT_ENVIRONMENT.md](docs/DEVELOPMENT_ENVIRONMENT.md).
+The repository contains the development scaffold and an initial V9938 backend prototype. The z88dk build and loading a ROM2 cartridge in openMSX have previously been validated. VRAM read/write behavior still requires an observed and reproducible test result: successfully starting the ROM does not validate VRAM access.
 
-## Règles de travail
+See [Project status](docs/PROJECT_STATUS.md) and [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md).
 
-- `main` conserve les jalons intégrés.
-- Les expérimentations se font sur des branches `work/*` ou `test/*`.
-- Chaque résultat matériel/émulateur doit distinguer observation, hypothèse et interprétation.
-- Aucun test ne doit être déclaré réussi sans résultat mesuré et reproductible.
-- Les journaux de recherche et manifestes d'environnement sont versionnés.
+## Working conventions
+
+- All project code, technical documentation, comments, filenames, and commit messages use English.
+- The two README files are maintained in parallel: [English](README.md) · [Français](README.fr.md).
+- All integration commits are made directly on `main`. No working branches or pull requests are created unless explicitly requested.
+- Emulator and hardware results must distinguish observations, hypotheses, and interpretations.
+- A test is not reported as passing without a measured, reproducible result.
+- Research journals and environment manifests are version-controlled.
