@@ -20,7 +20,7 @@ Port of **Penguin Land (Sega Master System)** to **MSX2**, with a reusable archi
 
 ## Current baseline
 
-The repository contains a working development scaffold and an initial V9938 backend. The z88dk 2.5 build, ROM2 cartridge startup in openMSX 21.0, SCREEN 5 coordinate/HMMM probe, and independent C-backend access to R#14 banks 0 and 2 have passed in the Sony_HB-F1 emulator profile. These are emulator results, not physical hardware validation.
+The repository contains a working development scaffold and an initial V9938 backend. The z88dk 2.5 build, ROM2 cartridge startup in openMSX 21.0, SCREEN 5 coordinate/HMMM probe, independent C-backend access to R#14 banks 0 and 2, and the full 64-command band0 byte comparison have passed in the Sony_HB-F1 emulator profile. These are emulator results, not physical hardware validation.
 
 See [Project status](docs/PROJECT_STATUS.md), [Session state](docs/SESSION_STATE.md), and [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md).
 
