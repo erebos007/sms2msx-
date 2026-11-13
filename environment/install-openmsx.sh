@@ -3,7 +3,8 @@ set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$HERE/tools/env.sh"
 ASSET="openmsx-21.0-linux-x86_64-bin.zip"
-URL="https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/$ASSET"
+URL="https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/$ASSET"
+OFFICIAL_URL="https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/$ASSET"
 EXPECTED_SHA256="53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a"
 CACHE_DIR="${SMS2MSX_CACHE_DIR:-$HERE/environment/cache}"
 ARCHIVE="${OPENMSX_ARCHIVE:-$CACHE_DIR/$ASSET}"
@@ -15,7 +16,12 @@ fi
 mkdir -p "$CACHE_DIR"
 if [ ! -f "$ARCHIVE" ]; then
   command -v curl >/dev/null 2>&1 || { echo "curl is required" >&2; exit 1; }
-  curl --fail --location --retry 3 "$URL" --output "$ARCHIVE"
+  echo "Downloading pinned openMSX 21.0 archive..."
+  if ! curl --fail --location --retry 2 "$URL" --output "$ARCHIVE"; then
+    rm -f "$ARCHIVE"
+    echo "Project mirror unavailable; trying official openMSX release..."
+    curl --fail --location --retry 3 "$OFFICIAL_URL" --output "$ARCHIVE"
+  fi
 fi
 ACTUAL=$(sha256sum "$ARCHIVE" | awk '{print $1}')
 if [ "$ACTUAL" != "$EXPECTED_SHA256" ]; then
