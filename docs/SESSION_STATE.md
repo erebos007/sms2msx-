@@ -31,7 +31,7 @@ Architecture:
 - `sh tools/run-bank-isolation-probe.sh`: PASS after the R#8 correction.
 - No physical Sony HB-F1 hardware test has been performed.
 
-## Important V9938 correction: R#8.VR
+## Philips NMS 8250 mapper diagnostic\n\nA first non-destructive mapper probe is now committed. It identifies the currently selected page-2 slot from BIOS slot tables, tests the first eight 16 KiB segments through mapper port FEh, preserves/restores the test byte in each segment, and restores the standard BIOS page-2 mapping to segment 1. The probe only characterizes the RAM currently selected in page 2; it does not enumerate all slots or all mapper devices. It has **not yet been compiled or run**. Run `sh tools/run-mapper-probe.sh` in the configured local environment and inspect `build/mapper_probe_result.json` plus the raw capture. See `docs/research/PHILIPS_NMS8250_MAPPER_PROBE.md`.\n\n## Important V9938 correction: R#8.VR
 
 The previous SCREEN 5 register table wrote R#8=00h. This cleared bit 3 (`VR`), which selects the DRAM organization:
 - VR=0: 16K × 1-bit or 16K × 4-bit organization.
