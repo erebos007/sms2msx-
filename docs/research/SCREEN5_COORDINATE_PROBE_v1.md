@@ -53,14 +53,14 @@ Raw result block:
 
 For the eight tested coordinates, CPU VRAM byte addressing and HMMM source/destination coordinate mapping agree with the SCREEN 5 G4 rule: two dots per byte, 128 bytes per line, and even X coordinates.
 
-This removes the basic X-coordinate quantization and tested right-edge positions (X=240 and X=248) as likely causes of the earlier atlas discrepancy.
+This verifies the tested signature and HMMM coordinate path, but a later bank-isolation probe found that the C data-port path returns bank2 signatures for both bank0 and bank2 reads. Therefore this test is not accepted as proof of independent VRAM bank selection or physical cross-page CPU readback. The separate direct-upload assembly cross-page test is the valid cross-page reference; see [BIOS LDIRVM banking analysis](BIOS_LDIRVM_VRAM_BANKING.md) and [C bank-isolation probe](VRAM_BANK_ISOLATION_C_PROBE_v1.md).
 
 It does **not** yet explain why the previous atlas readback at bank2:0004h matched a repeated motif at byte-column 8 (pixel X=16) rather than the expected byte-column 4 (pixel X=8). The atlas upload origin, source coordinate setup, and exact source data must still be traced.
 
 ## Scope and limitations
 
 - This is an emulator result. No physical Sony HB-F1 measurement has been performed.
-- The test covers eight X positions on one source and destination row; it does not validate all Y boundaries, all page boundaries, overlap behavior, or all 64 band0 commands.
+- The test covers eight X positions on one source and destination row; it does not validate all Y boundaries, all page boundaries, overlap behavior, or all 64 band0 commands. Its C data-port readback is also subject to the bank-isolation failure described above.
 - The command engine timeout path is implemented, but no timeout occurred in this run.
 - The provisional SCREEN 5 register table has not been fully audited against the Yamaha data book.
 
