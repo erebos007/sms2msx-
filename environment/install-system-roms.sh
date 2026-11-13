@@ -39,15 +39,15 @@ with zipfile.ZipFile(archive) as z:
     for source, target in wanted.items():
         pathlib.Path(dest, target).write_bytes(z.read(source))
 PY
-cat > "$DEST/SMS2MSX-ROM-SHA1.txt" <<'EOF'
-6103b39f1e38d1aa2d84b1c3219c44f1abb5436e  nms8250_basic-bios2.rom
-5c1f9c7fb655e43d38e5dd1fcc6b942b2ff68b02  nms8250_msx2sub.rom
-c3efedda7ab947a06d9345f7b8261076fa7ceeef  nms8250_disk.rom
+cat > "$DEST/SMS2MSX-ROM-SHA256.txt" <<'EOF'
+4bc4ae85ca5f28246cd3e7b7e017d298ddd375603657f84ef2c7954bc2d9b919  nms8250_basic-bios2.rom
+6c6f421a10c428d960b7ecc990f99af1c638147f747bddca7b0bf0e2ab738300  nms8250_msx2sub.rom
+26cf5bbdde918cafb4605267dc415528424ed5b5dcd028076bf72157ed5c37cb  nms8250_disk.rom
 0c672d86ead61a97f49a583b88b7c1905da120645cd44f0c9f2baf4f4631e0b1  hb-f1_basic-bios2.rom
 0f3bd4060cb49f5090ecffbbeceb3578098d786a99e3a269a3201c06e672e4b6  hb-f1_firmware1.rom
 0fe81475371760201f9c01ad5e492885e9c47a85cfb6341b498b0d18dc61446e  hb-f1_firmware2.rom
 11118c2ede9093d0e7d0e5f7431f095d16ad8076bc4c0cedc738b70bed37b119  hb-f1_firmware3.rom
 e0fa9dc73ea196028b6137dd4a0faf0aea994ee650dd71a7c61c9618ba760b38  hb-f1_msx2sub.rom
 EOF
-(cd "$DEST" && sha1sum -c SMS2MSX-ROM-SHA1.txt)
-echo "Philips NMS 8250 and Sony HB-F1 ROMs installed and SHA-1 verified in $DEST"
+(cd "$DEST" && sha256sum -c SMS2MSX-ROM-SHA256.txt)
+echo "Philips NMS 8250 and Sony HB-F1 ROMs installed and SHA-256 verified in $DEST"
