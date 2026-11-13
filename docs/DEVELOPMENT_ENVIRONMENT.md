@@ -60,7 +60,7 @@ The convenience entry point is `sudo sh environment/setup.sh`. It installs OS pa
 - MSX system ROM archive:
   `MSX_System_Roms_and_Bios.zip`
   SHA-256: `7460bcce12a97de4edb1ae239eaec07ad871ac61c0c59293e7650061ef00637b`
-  This is user-provided material. The installer verifies the archive and the SHA-1 of the eight Philips NMS 8250 / Sony HB-F1 ROM files it extracts. BIOS ROMs are not committed to Git.
+  This is user-provided material. The installer verifies the archive and the SHA-256 of the eight Philips NMS 8250 / Sony HB-F1 ROM files it extracts. BIOS ROMs are not committed to Git.
 - z88dk 2.5 source archive:
   `z88dk-src-2.5.tgz`
   SHA-256 recorded by the previous environment: `2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9`.
