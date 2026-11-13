@@ -20,9 +20,9 @@ Portage de **Penguin Land (Sega Master System)** vers **MSX2**, avec une archite
 
 ## État de référence
 
-Le dépôt contient le scaffold de développement et un premier prototype du backend V9938. La compilation avec z88dk et le chargement d'une cartouche ROM2 dans openMSX ont précédemment été validés. Le fonctionnement en lecture/écriture de la VRAM doit encore faire l'objet d'un résultat observé et reproductible : le simple démarrage de la ROM ne valide pas l'accès à la VRAM.
+Le dépôt contient désormais un scaffold fonctionnel et un premier backend V9938. La compilation avec z88dk 2.5, le démarrage d'une cartouche ROM2 dans openMSX 21.0, le test de coordonnées SCREEN 5/HMMM et l'accès indépendant aux banques R#14 0 et 2 depuis le backend C sont validés avec le profil émulé Sony_HB-F1. Ces résultats concernent l'émulateur et ne constituent pas une validation sur matériel physique.
 
-Voir [État du projet](docs/PROJECT_STATUS.md) et [Environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md).
+Voir [État du projet](docs/PROJECT_STATUS.md), [Point de reprise](docs/SESSION_STATE.md) et [Environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md).
 
 ## Conventions de travail
 
