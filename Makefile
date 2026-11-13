@@ -1,12 +1,13 @@
-ROOT ?= /mnt/data/z88dk-install/z88dk
+SMS2MSX_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
+Z88DK_HOME ?= $(SMS2MSX_ROOT)/.tools/z88dk-2.5
 OUT ?= build
-CC = $(ROOT)/bin/zcc
-export PATH := $(ROOT)/bin:$(PATH)
-export ZCCCFG := $(ROOT)/lib/config
-CFLAGS = +msx -subtype=rom2 -create-app -Isrc/backend/msx2
+CC = $(Z88DK_HOME)/bin/zcc
+export PATH := $(Z88DK_HOME)/bin:$(PATH)
+export ZCCCFG := $(Z88DK_HOME)/lib/config
+CFLAGS = +msx -subtype=rom2 -create-app -I$(SMS2MSX_ROOT)/src/backend/msx2
 
 .PHONY: all smoke vdp-probe screen5-probe bank-probe mapper-probe band0-probe validate clean
-all: smoke vdp-probe screen5-probe bank-probe
+all: smoke vdp-probe screen5-probe bank-probe mapper-probe
 
 smoke:
 	mkdir -p $(OUT)
@@ -34,6 +35,7 @@ validate:
 	sh tools/validate-toolchain.sh
 	sh tools/run-screen5-probe.sh
 	sh tools/run-bank-isolation-probe.sh
+	sh tools/run-mapper-probe.sh
 
 clean:
 	rm -f $(OUT)/*.rom $(OUT)/*.bin $(OUT)/*.map $(OUT)/*.sym
