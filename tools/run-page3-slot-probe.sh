@@ -29,7 +29,7 @@ report = {
     "emulator": "openMSX 21.0",
     "result": "PASS",
     "bios_rslreg_after_remap": f"0x{data[2]:02X}",
-    "secondary_slot_register_ffff": f"0x{data[3]:02X}",
+    "slttbl_primary3_shadow_fcc8": f"0x{data[3]:02X}",
     "page3_slot_expected": "primary 3, secondary 3",
     "stack_after_remap": "0xBFF0 (page 2)",
     "pattern_hex": data[4:12].hex(),
