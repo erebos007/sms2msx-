@@ -61,28 +61,28 @@ Key artifacts and hashes:
 - An 8x8-dot tile occupies 4 bytes × 8 rows = 32 bytes; successive rows are 0x80 bytes apart.
 - The V9938 HMMM cross-page transfer itself is not currently implicated in the unresolved atlas discrepancy.
 
-## Atlas upload discrepancy — root cause identified with high confidence
+## Atlas upload discrepancy — BIOS issue identified; C backend bank isolation still open
 
 The original loader calls Sony BIOS LDIRVM at 005Ch with DE=8000h. Disassembly of the HB-F1 BIOS shows that the normal LDIRVM path calls 07F4h, which explicitly writes R#14=0 before programming the 14-bit address. Runtime values FCAFh=00h and FAFCh=00h select this normal path. Therefore the transfer targets bank 0, address 0000h, not bank 2, address 0000h.
 
-The direct-upload ROM bypasses LDIRVM, sets R#14=2 explicitly, and uploads 6144 bytes to bank2:0000h. Full readback is byte-identical to the source atlas. A subsequent HMMM test using this direct-upload ROM copies the expected tile for SX=8, SY=256 to page 0: 32/32 bytes exact. This resolves the earlier atlas-origin discrepancy for the direct-upload path. The provenance of the old stale/non-atlas bytes observed in bank2 in the BIOS-loaded test is still unproven.
+The direct-upload ROM bypasses LDIRVM, sets R#14=2 explicitly, and uploads 6144 bytes to bank2:0000h. Full readback is byte-identical to the source atlas. A subsequent HMMM test using this direct-upload ROM copies the expected tile for SX=8, SY=256 to page 0: 32/32 bytes exact. This validates the assembly direct-upload path. However, the new C bank-isolation probe returned bank2 signatures for both bank0 and bank2 reads, so the C backend's multi-bank access path is not yet validated. The provenance of the old stale/non-atlas bytes observed in bank2 in the BIOS-loaded test is still unproven.
 
 See [Sony BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
 
-### SCREEN 5 coordinate/HMMM diagnostic — PASS in openMSX
+### SCREEN 5 coordinate/HMMM diagnostic — partial PASS in openMSX
 
 `tests/vdp/v9938_screen5_coord_hmmm_probe.c` writes unique signatures at SCREEN 5 X coordinates 0, 2, 4, 6, 8, 10, 240, and 248 on page 1 / Y=256. It reads them back through the CPU port, then issues HMMM NX=2, NY=1 copies to page 0 / Y=32 and reads destinations back.
 
 Result block at CPU RAM C000h: magic A5h, status 5Ah PASS, eight CPU source bytes, eight HMMM destination bytes, and eight expected signatures.
 
-Result: CPU source readback and HMMM destination readback both returned `31 42 53 64 75 86 97 A8`; status byte was `5Ah`. The result is recorded in `docs/research/SCREEN5_COORDINATE_PROBE_v1.md`, with ROM SHA-256 `362354fbd607920935ebb94f65cf6775c144adf5ac296b718bf0af49c9155b4b` and result-block SHA-256 `a68751f0a905b31bb20224a51e66267ff746a6e5eac0942df9bb7ba39df01645`. This is openMSX 21.0 evidence, not a physical HB-F1 test.
+Result: CPU source readback and HMMM destination readback both returned `31 42 53 64 75 86 97 A8`; status byte was `5Ah`. This verifies the tested signatures and coordinates, but a later bank-isolation probe found that the C data-port path returns bank2 data for both bank0 and bank2. Therefore this probe is **not accepted as proof of bank independence or physical cross-page access**. The independent direct-upload assembly HMMM test remains the valid cross-page proof. Details and hashes are in `docs/research/SCREEN5_COORDINATE_PROBE_v1.md` and `docs/research/VRAM_BANK_ISOLATION_C_PROBE_v1.md`.
 
 ### Required next experiment
 
-1. Inspect the alternative BIOS LDIRVM path at 079Ch and determine whether it can support banked VRAM.
-2. Add a regression test proving the BIOS normal path's R#14 behavior and the direct backend's bank2 behavior.
-3. Run the complete 64-command band0 test with row-stride-aware source and destination readback.
-4. Continue measuring the ring-buffer/atlas renderer only after band0 is byte-exact.
+1. Isolate the C data-port bank-selection failure with direct-assembly read/write combinations.
+2. Inspect the alternative BIOS LDIRVM path at 079Ch and determine whether it can support banked VRAM.
+3. Fix and regression-test C backend bank selection before using it for renderer transfers.
+4. Rerun the complete 64-command band0 test with row-stride-aware source and destination readback.
 
 ## Penguin Land code analysis (journal v28)
 
