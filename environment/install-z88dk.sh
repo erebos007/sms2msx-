@@ -4,7 +4,7 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$HERE/tools/env.sh"
 CACHE_DIR="${SMS2MSX_CACHE_DIR:-$HERE/environment/cache}"
 ASSET="z88dk-src-2.5.tgz"
-URL="https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/$ASSET"
+ASSET_API_URL="https://api.github.com/repos/erebos007/sms2msx-/releases/assets/744732878"
 ARCHIVE="${Z88DK_ARCHIVE:-$CACHE_DIR/$ASSET}"
 EXPECTED_SHA256="2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9"
 DEST="$Z88DK_HOME"
@@ -20,10 +20,10 @@ if [ ! -f "$ARCHIVE" ]; then
   command -v curl >/dev/null 2>&1 || { echo "curl is required to retrieve z88dk" >&2; exit 1; }
   echo "Downloading pinned z88dk 2.5 source archive..."
   if [ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]; then
-    curl --fail --location --retry 3 -H "Authorization: Bearer ${GH_TOKEN:-$GITHUB_TOKEN}" -H "Accept: application/octet-stream" "$URL" --output "$ARCHIVE"
+    curl --fail --location --retry 3 -H "Authorization: Bearer ${GH_TOKEN:-$GITHUB_TOKEN}" -H "Accept: application/octet-stream" -H "X-GitHub-Api-Version: 2022-11-28" "$ASSET_API_URL" --output "$ARCHIVE"
   else
-    echo "No GitHub token supplied; private Release downloads may return HTTP 404." >&2
-    curl --fail --location --retry 3 "$URL" --output "$ARCHIVE"
+    echo "A GitHub token is required to download this private Release asset." >&2
+    exit 2
   fi
 fi
 
