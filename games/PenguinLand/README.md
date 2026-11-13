@@ -1,6 +1,6 @@
 # Penguin Land port
 
-This directory contains only the game-specific implementation and research for the Sega Master System version of Penguin Land.
+This directory contains the Penguin Land-specific implementation and research for the Sega Master System port. Penguin Land is also the engineering pilot from which SMS2MSX's reusable architecture is being derived and validated.
 
 ## Scope
 
@@ -9,6 +9,10 @@ This directory contains only the game-specific implementation and research for t
 - Penguin Land game adapter and runtime integration.
 - Level-specific rendering schedules, tilemaps, atlases and generated command streams.
 - Game-specific regression tests, emulator captures and checkpoints.
+
+## Relationship to SMS2MSX development
+
+Use concrete requirements and measurements from this port to identify reusable framework capabilities. When a component is proven to be game-independent, promote it into the shared SMS2MSX core/backend and add generic tests there. Keep game-specific policies, data and exceptions in this module. Avoid speculative generalization and do not degrade the pilot port's performance or fidelity merely to force an abstraction.
 
 ## Shared SMS2MSX facilities
 
