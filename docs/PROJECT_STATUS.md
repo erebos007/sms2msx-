@@ -13,13 +13,7 @@ Last updated: 2026-11-13
 
 ## V9938 backend
 
-Source files:
-- `src/backend/msx2/vdp.h`
-- `src/backend/msx2/vdp.c`
-- `tests/vdp/v9938_vram_probe.c`
-- `tests/vdp/v9938_screen5_coord_hmmm_probe.c`
-
-The backend is an initial direct-port prototype. It provides register writes, status reads, 17-bit VRAM pointer setup, byte reads/writes, and a provisional SCREEN 5 setup.
+The initial direct-port backend is built and its basic VRAM read/write path is validated in openMSX. The SCREEN 5 coordinate probe confirms CPU-side byte addressing and minimal HMMM coordinate mapping for eight X positions, including X=240 and X=248.
 
 ### Validation results
 
@@ -31,21 +25,35 @@ The backend is an initial direct-port prototype. It provides register writes, st
 - openMSX Sony HB-F1 initialization and ROM2 cartridge load.
 
 **SCREEN 5 coordinate/HMMM probe: PASS in openMSX 21.0**
-- CPU-side VRAM readback: 8/8 signatures exact.
-- HMMM copies: 8/8 signatures exact.
+- CPU source readback: 8/8 signatures exact.
+- HMMM destination readback: 8/8 signatures exact.
 - X coordinates: 0, 2, 4, 6, 8, 10, 240, 248.
-- Source Y=256 (page 1), destination Y=32 (page 0).
-- HMMM NX=2 dots, NY=1.
-- Result block status: 5Ah.
+- Source Y=256, destination Y=32, NX=2 dots, NY=1.
 - Physical Sony HB-F1 validation: not performed.
 
 Full method and hashes: [SCREEN 5 coordinate probe v1](research/SCREEN5_COORDINATE_PROBE_v1.md).
 
-## Unresolved technical issue
+## Atlas upload and HMMM cross-page validation
 
-The coordinate probe confirms the expected SCREEN 5 G4 byte mapping and HMMM coordinate mapping at the tested positions. It does not resolve the earlier atlas discrepancy: bank2:0004h matched a repeated motif at atlas byte-column 8 (pixel X=16), while the original command used SX=8 (pixel X=8).
+**Direct atlas upload/readback: PASS in openMSX**
+- 6144 bytes uploaded to R#14 bank 2, address 0000h.
+- Full readback is byte-identical to the source atlas.
+- Source and readback SHA-256: `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531cc6ed61b`.
 
-Do not modify the atlas plan or attribute the issue to HMMM before auditing the full atlas upload and pointer initialization.
+**Direct-upload HMMM cross-page copy: PASS in openMSX**
+- Source: bank 2, address 0004h, corresponding to SX=8, SY=256.
+- Destination: bank 0, address 1000h, corresponding to DX=0, DY=32.
+- 8x8 dots; 4 bytes per row; 0x80 row stride.
+- Source and destination: 32/32 bytes identical.
+- Source bytes match the expected atlas tile at byte-column 4 (pixel X=8).
+
+## BIOS LDIRVM banking limitation
+
+The Sony HB-F1 BIOS LDIRVM vector 005Ch jumps to 0780h. In the normal transfer path, 0780h calls 07F4h, which explicitly writes R#14=0 before programming the 14-bit VRAM address. Runtime values FCAFh=00h and FAFCh=00h select this path.
+
+Consequently, passing DE=8000h does not select bank 2 in this path; the helper masks the high address and leaves R#14 at zero. The direct VDP backend must explicitly select R#14 for banked transfers. Full disassembly and experimental evidence: [BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
+
+This explains the atlas upload discrepancy with high confidence. The exact provenance of stale/non-atlas data previously observed in bank 2 under the old BIOS-loaded test remains unproven. The alternative BIOS branch at 079Ch still requires inspection.
 
 ## Penguin Land code analysis
 
@@ -58,7 +66,7 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 
 ## Immediate priorities
 
-1. Read back the complete 6144-byte atlas from bank 2 and compare it with the upload stream.
-2. Trace the atlas upload pointer and reconcile source origin with HMMM SX.
-3. Rerun the complete 64-command band0 comparison with a 0x80 row stride.
+1. Inspect the alternative BIOS LDIRVM path at 079Ch.
+2. Add a regression test for BIOS LDIRVM bank selection versus direct banked writes.
+3. Rerun all 64 band0 HMMM commands with a 0x80 row stride.
 4. Continue the ROM control/input trace and add regression tests.
