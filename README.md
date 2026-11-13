@@ -2,14 +2,14 @@
 
 [Lire cette page en français](README.fr.md)
 
-**SMS2MSX** is a reusable conversion framework for porting Sega Master System games to MSX2. Penguin Land is the first game port and current reference workload.
+**SMS2MSX** is a reusable conversion framework for porting Sega Master System games to MSX2. Penguin Land is the pilot port used to discover, design, implement and validate the reusable SMS2MSX framework. The framework is extracted incrementally from requirements proven by this real game, rather than designed around speculative abstractions.
 
 ## Project architecture
 
 - **Shared framework (repository root):** Z80 toolchain, openMSX runtime and machine profiles, MSX reference ROMs, build dependencies, generic tools/tests, reusable SMS2MSX core and MSX2/V9938 backend.
 - **Per-game modules (`games/<GameName>/`):** game-specific reverse engineering, adapters, data extraction/conversion, assets, level-specific tests, research and checkpoints.
 
-The root is the general SMS2MSX entry point. Shared infrastructure must not be duplicated inside an individual game module.
+The root is the general SMS2MSX entry point. Penguin Land is both a game-specific module and the framework's engineering pilot: its concrete porting requirements drive the design of reusable components. Shared infrastructure must not be duplicated inside an individual game module.
 
 ## Hardware target
 
@@ -23,7 +23,7 @@ The root is the general SMS2MSX entry point. Shared infrastructure must not be d
 2. **SMS2MSX core** — memory/banking, abstract VDP, tiles, sprites, palette, PSG, input, interrupts and timing.
 3. **MSX2 backend** — V9938 registers, ports and command engine.
 
-## Current reference port: Penguin Land
+## Framework development pilot: Penguin Land
 
 The repository contains an initial V9938 backend and a development scaffold. The z88dk 2.5 build, ROM2 cartridge startup in openMSX 21.0, SCREEN 5 coordinate/HMMM probe, independent C-backend access to R#14 banks 0 and 2, and the full 64-command band0 byte comparison have passed in the Sony_HB-F1 emulator profile. These are emulator results, not physical hardware validation.
 
