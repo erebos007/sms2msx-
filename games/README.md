@@ -15,4 +15,4 @@ A game module may depend on shared facilities but must not vendor or fork them w
 
 ## Current ports
 
-- [Penguin Land](PenguinLand/README.md) — first port and current reference workload.
+- [Penguin Land](PenguinLand/README.md) — pilot port used to derive and validate the shared framework.
