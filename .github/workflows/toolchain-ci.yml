@@ -90,7 +90,7 @@ jobs:
           {
             echo "## SMS2MSX toolchain CI"
             echo
-            echo "- Commit: `$GITHUB_SHA`"
+            echo "- Commit: $GITHUB_SHA"
             echo "- Runner: Ubuntu 22.04 x86-64"
             echo "- Assets: pinned GitHub Release; installers enforce SHA-256"
             echo "- Build tests: Z80 assembler, MSX2 ROM2, V9938 backend and diagnostic ROMs"
