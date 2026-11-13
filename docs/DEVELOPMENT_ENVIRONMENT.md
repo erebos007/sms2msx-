@@ -1,58 +1,103 @@
-# SMS2MSX – environnement de développement
+# SMS2MSX — Development environment
 
-## Toolchain
+## Pinned environment
 
-- z88dk source archive 2.5
-- Racine active : `/mnt/data/z88dk-install/z88dk`
-- Configuration MSX : `lib/config/msx.cfg`
-- Cible MSX2 ROM : `+msx -subtype=rom2`
-- Assembleur : `z88dk-z80asm`
-- Compilateur C : `zcc` avec `sccz80`
-- Outils auxiliaires : `z88dk-appmake`, `z88dk-ticks`, `z88dk-dis`, `z88dk-gdb`
+The project uses a deliberately pinned Linux x86-64 environment:
 
-## Activation
+| Component | Version | Installation |
+|---|---:|---|
+| z88dk | 2.5 | Build from the exact archived source tarball |
+| openMSX | 21.0 | Official Linux x86-64 binary archive |
+| Xvfb | Distribution package | Headless emulator runs |
+| Bison / Flex | 3.8.2 / 2.6.4 in the previous build | Distribution packages |
+| Modern::Perl | Distribution Perl module | Distribution package |
 
-```sh
-. /mnt/data/SMS2MSX/tools/env.sh
+The authoritative versions and hashes are in `environment/manifest.json`.
+
+## Directory layout
+
+The installation is local to the checkout and is excluded from Git:
+
+```text
+.tools/
+  z88dk-2.5/
+  openmsx-21.0/
+  openmsx-user/
+    systemroms/
+environment/
+  cache/
+    z88dk-src-2.5.tgz
+    openmsx-21.0-linux-x86_64-bin.zip
+    MSX_System_Roms_and_Bios.zip
 ```
 
-## Validation reproductible
+Override paths with `Z88DK_HOME`, `OPENMSX_HOME`, `OPENMSX_SYSTEM_DATA`, `OPENMSX_USER_DATA`, or `SMS2MSX_TOOLS_ROOT`.
+
+## Rebuilding the environment
+
+On Debian 13 / Ubuntu x86-64:
+
+1. Install system dependencies:
+   `sudo sh environment/install-dependencies.sh`
+2. Place the exact z88dk 2.5 archive in `environment/cache/z88dk-src-2.5.tgz`, or set `Z88DK_ARCHIVE`.
+3. Install z88dk:
+   `sh environment/install-z88dk.sh`
+4. Install openMSX 21.0:
+   `sh environment/install-openmsx.sh`
+5. Place the user-provided `MSX_System_Roms_and_Bios.zip` in `environment/cache/`, or set `MSX_ROM_ARCHIVE`, then run:
+   `sh environment/install-system-roms.sh`
+6. Verify and execute smoke tests:
+   `sh environment/verify-environment.sh`
+
+The convenience entry point is `sudo sh environment/setup.sh`. It installs OS packages and then runs all installation and verification steps. The setup is idempotent when the pinned archives are present.
+
+### Archive provenance and known recovery gap
+
+- openMSX 21.0 archive:
+  `openmsx-21.0-linux-x86_64-bin.zip`
+  SHA-256: `53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a`
+  Official release URL is recorded in `environment/manifest.json`. The exact archive is also retained in the project Library under `Runtime/openMSX_21.0/`.
+- MSX system ROM archive:
+  `MSX_System_Roms_and_Bios.zip`
+  SHA-256: `7460bcce12a97de4edb1ae239eaec07ad871ac61c0c59293e7650061ef00637b`
+  This is user-provided material. The installer verifies the archive and the SHA-1 of the eight Philips NMS 8250 / Sony HB-F1 ROM files it extracts. BIOS ROMs are not committed to Git.
+- z88dk 2.5 source archive:
+  `z88dk-src-2.5.tgz`
+  SHA-256 recorded by the previous environment: `2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9`.
+  **Recovery gap:** the previous session did not preserve the archive's download URL or include the tarball in the current Library checkpoint. The installer refuses a different archive rather than silently substituting another z88dk version. The exact tarball must be recovered from the previous build cache or supplied separately.
+
+## Environment activation
+
+From the repository root:
 
 ```sh
-/mnt/data/SMS2MSX/tools/validate-toolchain.sh
+. tools/env.sh
 ```
 
-Le script vérifie l'assemblage Z80 octet par octet, compile un programme C MSX2 et vérifie que l'image ROM2 fait exactement 16 KiB.
+The environment variables and paths are derived from the checkout. No global PATH or system library modifications are performed.
 
-## openMSX
-
-openMSX 21.0 est disponible sous `/mnt/data/openmsx21/bin`. Le BIOS Sony HB-F1 fourni dans le checkpoint SMS2MSX v15 a été extrait dans `/mnt/data/openmsx-user/systemroms`.
-
-Le test d'intégration lance `Sony_HB-F1`, insère la ROM2 et laisse l'émulateur fonctionner deux secondes avant fermeture Tcl. Cela valide le chargement de la machine et de la cartouche, pas encore le comportement fonctionnel du programme.
-
-## Limites connues
-
-- Les exécutables hôtes ont été compilés avec `-O0` pendant le dépannage.
-- Flex est exposé via `/mnt/data/z88dk-deps/usr/bin`, sans installation globale du paquet.
-- L'environnement est conservé dans le conteneur de travail ; il ne constitue pas une installation native sur le PC de l'utilisateur.
-- Le test openMSX est headless via Xvfb ; l'absence de périphérique audio ALSA produit des avertissements sans empêcher le test.
-
-## Provenance
-
-Archive : `z88dk-src-2.5.tgz`  
-SHA-256 : `2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9`
-
-Dépendances ajoutées à partir des paquets fournis : Modern::Perl, Bison 3.8.2, Flex 2.6.4.
-
-## Premier backend V9938
-
-Le module expérimental est dans `src/backend/msx2/vdp.c` et son API dans `vdp.h`.
-Le test `tests/vdp/v9938_vram_probe.c` produit `build/vdp-probe.rom`.
-
-Construction :
+## Reproducible validation
 
 ```sh
-make vdp-probe
+sh tools/validate-toolchain.sh
+sh tools/run-screen5-probe.sh
+sh tools/run-bank-isolation-probe.sh
+sh tools/run-mapper-probe.sh
 ```
 
-Le test sonde quatre adresses VRAM réparties sur les 128 KiB. À ce stade, le binaire est compilé et chargé dans openMSX Sony HB-F1 ; l'observation automatisée du résultat de lecture VRAM reste à faire.
+The toolchain validator checks the Z80 assembler byte-for-byte, compiles MSX2 ROM2 images (including the mapper diagnostic), checks 16 KiB ROM sizes, and starts the Sony HB-F1 profile when its BIOS files are installed.
+
+The Philips mapper probe additionally requires the NMS 8250 ROM set. Its raw capture and JSON report are written under `build/`.
+
+## openMSX runtime notes
+
+The official openMSX 21.0 binary has been extracted and checked on Debian 13 x86-64. Its `ldd` output has no missing shared libraries. Both `Philips_NMS_8250` and `Sony_HB-F1` profiles have started headlessly under Xvfb with the matching user ROMs.
+
+ALSA warnings in a headless container are expected when no audio device is exposed; they do not prevent emulator startup.
+
+## Scope and safety
+
+- The environment is local to the checkout; generated binaries, caches, BIOS files and user state are not committed.
+- Do not replace the host glibc to accommodate a newer openMSX snapshot.
+- Do not silently upgrade z88dk or openMSX: toolchain changes require explicit regression runs.
+- BIOS ROMs remain user-supplied and outside the repository.
