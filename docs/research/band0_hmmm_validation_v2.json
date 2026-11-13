@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "emulator": "openMSX 21.0",
+  "machine": "Sony_HB-F1",
+  "r8": "08h",
+  "runtime_marker_c200_c202": "0a0000",
+  "commands": 64,
+  "destination_bytes": 2048,
+  "mismatches": 0,
+  "expected_page0_sha256": "dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2",
+  "actual_page0_sha256": "dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2",
+  "patched_rom_sha256": "cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a",
+  "atlas_sha256": "d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b",
+  "command_table_sha256": "a2f39457c7cf0e89a94d4101a5299eb38f276457d5df9ab84037d3f067dd04da",
+  "base_validation_archive_sha256": "b9535929ee67bfb80e5360d4967b69a9f12f5c95e257f71fb899e9e8baf8b5fd",
+  "checkpoint_archive_sha256": "05ec024df337f9141d5d0fdfe56d1950c3784814138f0fb04ae3a017b61a4773",
+  "mismatched_command_indices_v1": [30, 31, 32, 33, 62, 63],
+  "mismatched_command_indices_v2": []
+}
