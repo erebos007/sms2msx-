@@ -25,9 +25,9 @@ bank-probe:
 	$(CC) $(CFLAGS) -o $(OUT)/v9938-vram-bank-isolation tests/vdp/v9938_vram_bank_isolation_probe.c src/backend/msx2/vdp.c
 
 validate:
-	tools/validate-toolchain.sh
-	tools/run-screen5-probe.sh
-	tools/run-bank-isolation-probe.sh
+	sh tools/validate-toolchain.sh
+	sh tools/run-screen5-probe.sh
+	sh tools/run-bank-isolation-probe.sh
 
 clean:
 	rm -f $(OUT)/*.rom $(OUT)/*.bin $(OUT)/*.map $(OUT)/*.sym
