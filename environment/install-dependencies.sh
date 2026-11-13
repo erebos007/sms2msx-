@@ -13,7 +13,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
   build-essential gcc g++ make cmake pkg-config git curl ca-certificates \
-  perl libperl-dev bison flex ragel re2c ccache dos2unix texinfo texi2html \
+  perl libperl-dev libmodern-perl-perl bison flex ragel re2c ccache dos2unix texinfo texi2html \
   cpanminus libboost-all-dev zlib1g-dev libzstd-dev \
   unzip zip xz-utils tar gzip python3 \
   xvfb xauth \
