@@ -1,6 +1,6 @@
 # Session State / Recovery Point
 
-Last updated: 2026-11-13  
+Last updated: 2026-11-13 (55-band offline audit)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
 
@@ -26,8 +26,8 @@ Architecture:
 
 - z88dk 2.5 builds the MSX2 ROM2 test images.
 - openMSX 21.0 starts the Sony_HB-F1 machine profile and accepts the ROM2 cartridge.
-- `sh sh tools/validate-toolchain.sh`: PASS.
-- `sh sh tools/run-screen5-probe.sh`: PASS.
+- `sh tools/validate-toolchain.sh`: PASS (previously recorded result; not rerun in this session).
+- `sh tools/run-screen5-probe.sh`: PASS (previously recorded result; not rerun in this session).
 - `sh sh tools/run-bank-isolation-probe.sh`: PASS after the R#8 correction.
 - No physical Sony HB-F1 hardware test has been performed.
 
@@ -68,6 +68,17 @@ A separate direct-upload atlas test:
 - Direct-upload HMMM cross-page 8×8-dot copy: 32/32 bytes exact, 0x80 row stride.
 
 The complete 64-command band0 comparison has now passed after the R#8 correction: 64 commands, 2048 destination bytes, zero mismatches. The six v1 failing records (30–33 and 62–63) now match. Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`. Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`. Full report: [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md). Reproduce with `sh tools/run-band0-validation.sh` after making the two local archives available or setting `SMS2MSX_BAND0_ARCHIVE` and `SMS2MSX_CHECKPOINT_ARCHIVE`.
+
+## Level 1 command plan and ring-buffer audit
+
+The archived 55-band command plan was independently audited offline on 2026-11-13:
+- 52,800 bytes = 55 × 64 × 15-byte records.
+- All 3,520 records use HMMM R#46=D0h and copy 8×8 dots.
+- Each band's 64 destination rectangles cover exactly its 2,048-byte physical ring slot, with no gaps or overlap.
+- The software reference simulation compares 41 scroll positions (0..640 pixels in 16-pixel steps) against a direct full-map renderer; all 41 views are byte-identical.
+- Command-plan SHA-256: `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44`.
+
+Important correction: the archived command manifest says preload bands 0..14 and update band `14+n`, but the reference model preloads 0..15 and updates band `15+n` into slot `(15+n)&15`. The latter is consistent with a 256-pixel / 16-band ring: at scroll 16, world band 0 has left the ring and band 16 replaces it. Treat the manifest scheduling fields as stale. This is an offline software-model result only; no full 55-band VDP execution or timing benchmark has been performed. See [55-band command audit](research/LEVEL01_55_BAND_COMMAND_AUDIT.md).
 
 ## BIOS LDIRVM limitation
 
