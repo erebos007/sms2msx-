@@ -3,7 +3,7 @@ set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$HERE/tools/env.sh"
 ASSET="openmsx-21.0-linux-x86_64-bin.zip"
-URL="https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/$ASSET"
+ASSET_API_URL="https://api.github.com/repos/erebos007/sms2msx-/releases/assets/744735483"
 OFFICIAL_URL="https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/$ASSET"
 EXPECTED_SHA256="53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a"
 CACHE_DIR="${SMS2MSX_CACHE_DIR:-$HERE/environment/cache}"
@@ -19,10 +19,10 @@ if [ ! -f "$ARCHIVE" ]; then
   echo "Downloading pinned openMSX 21.0 archive..."
   if [ -n "${GH_TOKEN:-${GITHUB_TOKEN:-}}" ]; then
     MIRROR_OK=0
-    curl --fail --location --retry 2 -H "Authorization: Bearer ${GH_TOKEN:-$GITHUB_TOKEN}" -H "Accept: application/octet-stream" "$URL" --output "$ARCHIVE" && MIRROR_OK=1 || true
+    curl --fail --location --retry 2 -H "Authorization: Bearer ${GH_TOKEN:-$GITHUB_TOKEN}" -H "Accept: application/octet-stream" -H "X-GitHub-Api-Version: 2022-11-28" "$ASSET_API_URL" --output "$ARCHIVE" && MIRROR_OK=1 || true
   else
     MIRROR_OK=0
-    curl --fail --location --retry 2 "$URL" --output "$ARCHIVE" && MIRROR_OK=1 || true
+    curl --fail --location --retry 2 "$ASSET_API_URL" --output "$ARCHIVE" && MIRROR_OK=1 || true
   fi
   if [ "$MIRROR_OK" -ne 1 ]; then
     rm -f "$ARCHIVE"
