@@ -83,3 +83,8 @@ The system dependency bootstrap is committed but could not be run because APT ne
 - Machine startup under openMSX: PASS for both profiles.
 - z88dk 2.5: not restored; exact source archive still required.
 - Mapper diagnostic ROM: not yet built or run.
+
+
+## Superseding correction — Library inventory (2026-11-13)
+
+The “z88dk 2.5 — still blocked” section above is based on an incomplete Library search and is incorrect as a statement about Library availability. A complete recursive inventory found `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes), plus `bison_3.8.2+dfsg-1+b2_amd64.deb` (1,169,636 bytes), `flex_2.6.4-8.2+b4_amd64.deb` (423,136 bytes), and `libmodern-perl-perl_1.20241001-1_all.deb` (11,896 bytes). These files are visible in Library listings. However, the current Files interface rejected raw-byte materialization for all four files, so their hashes, archive contents, package dependency closure and actual z88dk build remain unverified. The accurate state is: **source archive and some dependencies are present in Library; toolchain has not yet been restored and validated in this execution environment.** Follow [NEXT_SESSION.md](../../NEXT_SESSION.md).
