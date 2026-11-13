@@ -67,7 +67,7 @@ The v4 HMMM test used source bank 2, address 0004h, and command SX=8, SY=256. Th
 
 Do not assume an HMMM defect or change the command plan without a discriminating test.
 
-### New diagnostic added (not yet compiled or run)
+### SCREEN 5 coordinate/HMMM diagnostic — PASS in openMSX
 
 `tests/vdp/v9938_screen5_coord_hmmm_probe.c` writes unique signatures at SCREEN 5 X coordinates 0, 2, 4, 6, 8, 10, 240, and 248 on page 1 / Y=256. It reads them back through the CPU port, then issues HMMM NX=2, NY=1 copies to page 0 / Y=32 and reads destinations back.
 
@@ -78,15 +78,14 @@ Result block at CPU RAM C000h:
 - C00A..C011: HMMM destination readback
 - C012..C019: expected signatures
 
-This probe is designed to isolate coordinate quantization and edge behavior. It is not evidence until built, run, and its RAM block is captured.
+Result: CPU source readback and HMMM destination readback both returned `31 42 53 64 75 86 97 A8`; status byte was `5Ah`. The result is recorded in `docs/research/SCREEN5_COORDINATE_PROBE_v1.md`, with ROM SHA-256 `362354fbd607920935ebb94f65cf6775c144adf5ac296b718bf0af49c9155b4b` and result-block SHA-256 `a68751f0a905b31bb20224a51e66267ff746a6e5eac0942df9bb7ba39df01645`. This is openMSX 21.0 evidence, not a physical HB-F1 test.
 
 ### Required next experiment
 
-1. Restore a complete z88dk 2.5 toolchain and openMSX 21.0 environment.
-2. Build the new diagnostic ROM.
-3. Execute it on openMSX Sony_HB-F1 and capture C000h–C019h using a saved TCL script.
-4. If coordinate copies pass, run separate 8-row edge tests with 0x80 row stride.
-5. Only after coordinate mapping is established, rerun the 64-command band0 byte comparison.
+1. Read back the full 6144-byte atlas from bank 2 using the validated 0x80 row stride.
+2. Compare it byte-for-byte against the exact upload stream, including leading bytes and pointer initialization.
+3. Reconcile the atlas upload origin with command SX values.
+4. Run the complete 64-command band0 test with row-stride-aware source and destination readback.
 
 ## Penguin Land code analysis (journal v28)
 
@@ -119,7 +118,7 @@ When C110h == 1, routine 2B96h decrements C11Ch by 2, beginning from 6400h. It c
 
 ## Toolchain recovery status
 
-The current runtime did not contain the previous binary installation. z88dk 2.5 source was unpacked to `/mnt/data/z88dk`; Flex, Bison, and Modern::Perl packages were installed from local archives. A parallel source build produced several host tools and `zcc`, but the build of `z88dk-z80asm` repeatedly exceeded the execution time limit and is incomplete. openMSX 21.0 was extracted to `/mnt/data/openmsx21`; the executable exists, but the Sony HB-F1 system ROM setup still needs to be restored from the checkpoint. No current project ROM build or emulation test has been run.
+The current runtime did not contain the previous binary installation. z88dk 2.5 source was unpacked to `/mnt/data/z88dk`; Flex, Bison, and Modern::Perl packages were installed from local archives. The generated `cpu_rules_action.c` (6.7 MiB) exceeded the initial build time limit at `-O3`; compiling that object at `-O0` allowed the assembler build to complete. The toolchain now builds the project ROMs successfully. openMSX 21.0 was extracted to `/mnt/data/openmsx21`; the Sony HB-F1 machine profile and five system ROMs were restored from checkpoint v15 and their SHA-1 values match the profile. `tools/validate-toolchain.sh` and `tools/run-screen5-probe.sh` both pass in the current runtime.
 
 ## Immediate execution order
 
