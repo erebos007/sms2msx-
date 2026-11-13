@@ -65,16 +65,17 @@ These are shared assets despite remaining at the root. Do not move them into Pen
 
 The empty /SMS2MSX/Runtime/z88dk-source directory is a leftover from the initial mistaken layout; remove it only after checking it remains empty. /SMS2MSX/Toolchain/z88dk/ is currently an empty placeholder. No files were deleted during the moves.
 
-## z88dk and dependency recovery correction
+## z88dk and dependency recovery — GitHub Release established
 
-The previous claim that z88dk 2.5 was absent from the Library was wrong. The archive exists at /SMS2MSX/z88dk-src-2.5.tgz. The dependency packages listed above are also present. However, the Files service rejected raw-byte materialization and individual file moves for these Library assets. Their archive hashes, contents, package dependency closure and fresh build have therefore not been verified in this session.
+The user uploaded the pinned development assets to the public GitHub Release [environment-2026.11.13](https://github.com/erebos007/sms2msx-/releases/tag/environment-2026.11.13). The Release API was inspected and confirmed all six assets are uploaded. z88dk (58,950,343 bytes) and openMSX (10,061,071 bytes) have the expected SHA-256 digests; four Debian packages (Bison, Flex, libmodern-perl-perl and m4) are also present.
 
-Accurate status:
-- z88dk source archive: present in Library; not restored/verified in this execution environment.
-- Bison/Flex/Modern::Perl packages: present in Library; package metadata/dependency closure not checked.
-- openMSX 21.0: archive previously hash-verified and headless-tested for Philips NMS 8250 and Sony HB-F1.
-- BIOS archive: previously hash-verified; ROM sets previously extracted and tested with the corresponding openMSX profiles.
-- Do not report a fresh z88dk build or toolchain smoke test as completed.
+The repository bootstrap was updated on main:
+- environment/manifest.json now records Release URLs and SHA-256 values for all six assets.
+- environment/install-z88dk.sh downloads the pinned archive automatically when it is not cached, then verifies SHA-256 before extraction/build.
+- environment/install-openmsx.sh uses the project Release mirror first, official upstream as fallback, and verifies SHA-256.
+- docs/DEVELOPMENT_ENVIRONMENT.md documents the Release-based recovery path.
+
+Important: this confirms the Release metadata and published asset digests, not a fresh download/build in this session. The system dependency installer still uses Debian/Ubuntu APT for the complete dependency closure; the four uploaded .deb files are retained as pinned recovery assets. BIOS/system ROMs remain user-provided and are not in the Release.
 
 ## GitHub organization completed in this pass
 
@@ -101,8 +102,8 @@ Accurate status:
 
 ## Ordered next actions
 
-1. **Restore z88dk source bytes.** Resolve the Library materialization limitation (e.g. export/download through the Library UI or an authorized raw-file path). Recompute SHA-256 and inspect the tarball before building.
-2. Inspect .deb metadata and determine the full build dependency closure. Do not assume the three visible packages are sufficient.
+1. **Validate Release-based bootstrap.** Run environment/install-dependencies.sh, then install-z88dk.sh and install-openmsx.sh from a clean checkout/cache. Confirm downloaded SHA-256 values and inspect build logs.
+2. Inspect the four retained .deb packages and compare their package versions with the installed APT versions; determine whether an explicit offline dependency path is worthwhile.
 3. Restore the pinned toolchain under checkout-local .tools/ and run sh tools/validate-toolchain.sh.
 4. Run the generic VDP tests and the Philips mapper probe; preserve raw logs, ROM hashes and captures.
 5. Resume Penguin Land-specific work in games/PenguinLand: resolve page-3 RAM mapping, validate the 55-band runtime HMMM stream and measure command scheduling.
@@ -119,6 +120,13 @@ Accurate status:
 - Distinguish emulator evidence from physical hardware evidence.
 - Never claim an archive was restored, a test passed or a migration completed without checking it.
 
+
+## Latest environment recovery closeout
+
+- User published the pinned z88dk/openMSX archives and four dependency .deb files in Release environment-2026.11.13. Release metadata and asset SHA-256 digests were checked against the expected values.
+- Updated manifest and z88dk/openMSX installers to retrieve assets automatically from the Release with checksum validation; openMSX retains upstream fallback.
+- Updated development environment documentation. No fresh download, dependency installation, z88dk compilation or emulator regression test has yet been run after these changes.
+- Latest commits from this recovery pass: manifest `0bfb9e1`, z88dk installer `7631ea1`, openMSX installer `987f820`, environment docs `df5e070`.
 
 ## Latest organization pass closeout
 
