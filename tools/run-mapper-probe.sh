@@ -15,9 +15,9 @@ from pathlib import Path
 import hashlib, json
 root = Path("build")
 data = (root / "mapper_probe_result.bin").read_bytes()
-assert len(data) == 16, f"unexpected result length: {len(data)}"
+assert len(data) == 17, f"unexpected result length: {len(data)}"
 assert data[0] == 0xA5, f"bad result marker: {data[0]:02X}"
-assert data[15] == 0x5A, f"bad completion marker: {data[15]:02X}"
+assert data[16] == 0x5A, f"bad completion marker: {data[15]:02X}"
 report = {
     "machine": "Philips_NMS_8250",
     "emulator": "openMSX",
@@ -28,8 +28,9 @@ report = {
     "page2_slot_expanded": bool(data[3]),
     "page2_secondary_slot_register": f"0x{data[4]:02X}",
     "page2_slot_id": f"0x{data[5]:02X}",
-    "segment_readback": [f"0x{x:02X}" for x in data[6:14]],
-    "distinct_segments_observed": data[14],
+    "page3_slot_id": f"0x{data[6]:02X}",
+    "segment_readback": [f"0x{x:02X}" for x in data[7:15]],
+    "distinct_segments_observed": data[15],
     "tested_segments": 8,
     "tested_address": "0x8000",
     "mapper_register": "0xFE (page 2)",
