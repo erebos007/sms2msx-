@@ -1,0 +1,34 @@
+# SMS2MSX
+
+[Read this page in English](README.md)
+
+Portage de **Penguin Land (Sega Master System)** vers **MSX2**, avec une architecture réutilisable destinée à accueillir d'autres jeux SMS.
+
+## Objectifs
+
+- Cible prioritaire : les systèmes MSX2 équipés d'un V9938 et de 128 Kio de VRAM, notamment le Sony HB-F1.
+- Préserver le code Z80 original lorsque cela réduit les risques et le travail ; il s'agit d'une préférence de conception, pas d'une contrainte absolue.
+- Séparer l'adaptation propre au jeu, le cœur SMS2MSX et le backend MSX2/V9938.
+- Conserver une version de référence non modifiée pour les comparaisons et les tests de régression.
+- Mesurer les coûts de rendu et de transfert avant de figer l'architecture graphique.
+
+## Architecture visée
+
+1. **Adaptateur du jeu** — données et comportements spécifiques à Penguin Land.
+2. **Cœur SMS2MSX** — mémoire et banking, VDP abstrait, tiles, sprites, palette, PSG, entrées, interruptions et timing.
+3. **Backend MSX2** — registres, ports et moteur de commandes du V9938.
+
+## État de référence
+
+Le dépôt contient le scaffold de développement et un premier prototype du backend V9938. La compilation avec z88dk et le chargement d'une cartouche ROM2 dans openMSX ont précédemment été validés. Le fonctionnement en lecture/écriture de la VRAM doit encore faire l'objet d'un résultat observé et reproductible : le simple démarrage de la ROM ne valide pas l'accès à la VRAM.
+
+Voir [État du projet](docs/PROJECT_STATUS.md) et [Environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md).
+
+## Conventions de travail
+
+- Le code, la documentation technique, les commentaires, les noms de fichiers et les messages de commit du projet sont rédigés en anglais.
+- Les deux README sont maintenus en parallèle : [English](README.md) · [Français](README.fr.md).
+- Tous les commits d'intégration sont effectués directement sur `main`. Aucune branche de travail ni pull request n'est créée sans demande explicite.
+- Les résultats obtenus sur émulateur ou matériel distinguent observations, hypothèses et interprétations.
+- Un test n'est déclaré réussi qu'à partir d'un résultat mesuré et reproductible.
+- Les journaux de recherche et les manifestes d'environnement sont versionnés.
