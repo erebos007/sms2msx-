@@ -7,7 +7,7 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 sh "$HERE/environment/install-dependencies.sh"
-echo "2/4: Install pinned z88dk 2.5 (requires the exact cached source archive)."
+echo "2/4: Install pinned z88dk 2.5 (downloads the verified source archive if not cached)."
 sh "$HERE/environment/install-z88dk.sh"
 echo "3/4: Install pinned openMSX 21.0."
 sh "$HERE/environment/install-openmsx.sh"
