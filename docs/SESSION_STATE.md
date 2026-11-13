@@ -61,31 +61,28 @@ Key artifacts and hashes:
 - An 8x8-dot tile occupies 4 bytes × 8 rows = 32 bytes; successive rows are 0x80 bytes apart.
 - The V9938 HMMM cross-page transfer itself is not currently implicated in the unresolved atlas discrepancy.
 
-## Unresolved issue: atlas origin versus HMMM SX
+## Atlas upload discrepancy — root cause identified with high confidence
 
-The v4 HMMM test used source bank 2, address 0004h, and command SX=8, SY=256. The source readback matched the software atlas at byte-column 8 (pixel X=16), not byte-column 4 (pixel X=8). Multiple atlas columns share the same motif, so this does not yet prove the exact origin or which subsystem is wrong.
+The original loader calls Sony BIOS LDIRVM at 005Ch with DE=8000h. Disassembly of the HB-F1 BIOS shows that the normal LDIRVM path calls 07F4h, which explicitly writes R#14=0 before programming the 14-bit address. Runtime values FCAFh=00h and FAFCh=00h select this normal path. Therefore the transfer targets bank 0, address 0000h, not bank 2, address 0000h.
 
-Do not assume an HMMM defect or change the command plan without a discriminating test.
+The direct-upload ROM bypasses LDIRVM, sets R#14=2 explicitly, and uploads 6144 bytes to bank2:0000h. Full readback is byte-identical to the source atlas. A subsequent HMMM test using this direct-upload ROM copies the expected tile for SX=8, SY=256 to page 0: 32/32 bytes exact. This resolves the earlier atlas-origin discrepancy for the direct-upload path. The provenance of the old stale/non-atlas bytes observed in bank2 in the BIOS-loaded test is still unproven.
+
+See [Sony BIOS LDIRVM banking analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
 
 ### SCREEN 5 coordinate/HMMM diagnostic — PASS in openMSX
 
 `tests/vdp/v9938_screen5_coord_hmmm_probe.c` writes unique signatures at SCREEN 5 X coordinates 0, 2, 4, 6, 8, 10, 240, and 248 on page 1 / Y=256. It reads them back through the CPU port, then issues HMMM NX=2, NY=1 copies to page 0 / Y=32 and reads destinations back.
 
-Result block at CPU RAM C000h:
-- C000: magic A5h
-- C001: 5Ah PASS or E1h FAIL
-- C002..C009: CPU source readback
-- C00A..C011: HMMM destination readback
-- C012..C019: expected signatures
+Result block at CPU RAM C000h: magic A5h, status 5Ah PASS, eight CPU source bytes, eight HMMM destination bytes, and eight expected signatures.
 
 Result: CPU source readback and HMMM destination readback both returned `31 42 53 64 75 86 97 A8`; status byte was `5Ah`. The result is recorded in `docs/research/SCREEN5_COORDINATE_PROBE_v1.md`, with ROM SHA-256 `362354fbd607920935ebb94f65cf6775c144adf5ac296b718bf0af49c9155b4b` and result-block SHA-256 `a68751f0a905b31bb20224a51e66267ff746a6e5eac0942df9bb7ba39df01645`. This is openMSX 21.0 evidence, not a physical HB-F1 test.
 
 ### Required next experiment
 
-1. Read back the full 6144-byte atlas from bank 2 using the validated 0x80 row stride.
-2. Compare it byte-for-byte against the exact upload stream, including leading bytes and pointer initialization.
-3. Reconcile the atlas upload origin with command SX values.
-4. Run the complete 64-command band0 test with row-stride-aware source and destination readback.
+1. Inspect the alternative BIOS LDIRVM path at 079Ch and determine whether it can support banked VRAM.
+2. Add a regression test proving the BIOS normal path's R#14 behavior and the direct backend's bank2 behavior.
+3. Run the complete 64-command band0 test with row-stride-aware source and destination readback.
+4. Continue measuring the ring-buffer/atlas renderer only after band0 is byte-exact.
 
 ## Penguin Land code analysis (journal v28)
 
@@ -118,7 +115,7 @@ When C110h == 1, routine 2B96h decrements C11Ch by 2, beginning from 6400h. It c
 
 ## Toolchain recovery status
 
-The current runtime did not contain the previous binary installation. z88dk 2.5 source was unpacked to `/mnt/data/z88dk`; Flex, Bison, and Modern::Perl packages were installed from local archives. The generated `cpu_rules_action.c` (6.7 MiB) exceeded the initial build time limit at `-O3`; compiling that object at `-O0` allowed the assembler build to complete. The toolchain now builds the project ROMs successfully. openMSX 21.0 was extracted to `/mnt/data/openmsx21`; the Sony HB-F1 machine profile and five system ROMs were restored from checkpoint v15 and their SHA-1 values match the profile. `tools/validate-toolchain.sh` and `tools/run-screen5-probe.sh` both pass in the current runtime.
+The current runtime did not contain the previous binary installation. z88dk 2.5 source was unpacked to `/mnt/data/z88dk`; Flex, Bison, and Modern::Perl packages were installed from local archives. The generated `cpu_rules_action.c` (6.7 MiB) exceeded the initial build time limit at `-O3`; compiling that object at `-O0` allowed the assembler build to complete. The toolchain now builds the project ROMs successfully. openMSX 21.0 was extracted to `/mnt/data/openmsx21`; the Sony HB-F1 machine profile and five system ROMs were restored from checkpoint v15 and their SHA-1 values match the profile. `tools/validate-toolchain.sh` and `tools/run-screen5-probe.sh` pass. The full 6144-byte atlas upload/readback was rerun and is byte-identical; a direct-upload HMMM cross-page test also passed 32/32 bytes.
 
 ## Immediate execution order
 
