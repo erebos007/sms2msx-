@@ -11,7 +11,7 @@ R#8 bit 3, named **VR**, selects the VRAM DRAM organization:
 - VR=0: 16K × 1-bit or 16K × 4-bit organization.
 - VR=1: 64K × 1-bit or 64K × 4-bit organization.
 
-The Yamaha/ASCII V9938 Technical Data Book documents this in Part 1, Register Functions, R#8, printed page 4 (PDF lines 313–325): https://www.bitsavers.org/pdf/yamaha/Yamaha_V9938_MSX-Video_Technical_Data_Book_Aug85.pdf
+The Yamaha/ASCII V9938 Technical Data Book documents this in Part 1, Register Functions, R#8, printed page 4 (PDF page 17): https://www.bitsavers.org/pdf/yamaha/Yamaha_V9938_MSX-Video_Technical_Data_Book_Aug85.pdf
 
 The Sony HB-F1 BIOS startup configuration retains R#8=08h (VR=1). The previous backend SCREEN 5 table overwrote it with R#8=00h. With that setting, bank 0 and bank 2 accesses aliased in the tests. Restoring R#8=08h makes the two banks independent through the direct-assembly path and through the complete C backend API.
 
@@ -35,7 +35,7 @@ The first row preserves the BIOS-provided R#8 value. The single-register isolati
 Run:
 
 ```sh
-tools/run-bank-isolation-probe.sh
+sh tools/run-bank-isolation-probe.sh
 ```
 
 The test:
