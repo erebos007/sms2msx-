@@ -123,3 +123,14 @@ Remaining analysis:
 ## Library inventory correction — 2026-11-13 (supersedes earlier recovery note)
 
 The earlier statement that z88dk 2.5 was absent from the Library was incorrect. A complete recursive Library inventory found `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes), plus Debian packages for Bison 3.8.2, Flex 2.6.4 and libmodern-perl-perl. The archive and packages are visible but their raw bytes could not be materialized through the current Files interface, so their hashes, contents and dependency completeness have not yet been independently checked. Do not report z88dk as missing from the Library; equally, do not report it as restored/built. See [next-session handoff](../NEXT_SESSION.md) for exact paths, tool limitation and recovery steps.
+
+
+## SMS2MSX multi-game organization — 2026-11-13
+
+The repository root is the shared converter/framework; each game has its own module under games/. Penguin Land is the first game module, not the owner of the shared runtime. Shared compiler/emulator/BIOS/dependencies, MSX2/V9938 backend, generic tools and generic tests remain at the root. Game-specific reverse engineering, assets, level tests and research belong under games/PenguinLand/.
+
+The Library is now organized accordingly: /SMS2MSX/PenguinLand/ contains game-specific work; shared openMSX moved to /SMS2MSX/Runtime/openMSX/openMSX_21.0/; shared BIOS/ROMs moved to /SMS2MSX/Reference_ROMs/; the dependency folder is /SMS2MSX/Dependencies/; and /SMS2MSX/Toolchain/z88dk/ is the intended source/toolchain location. The root-level z88dk archive and Debian packages could not be moved by the Library interface and remain shared root assets. Generic hardware captures also remain at root pending supported moves.
+
+GitHub now has games/README.md and games/PenguinLand/README.md. Four game-specific band0/Level 1 research artefacts were relocated from docs/research/ to games/PenguinLand/research/. Generic V9938/backend research remains under docs/research/. The current GitHub tree was inspected after the changes; all four relocated artefacts and both game READMEs are present.
+
+No build or emulator tests were run during this organizational pass. The previously recorded technical baseline remains unchanged.
