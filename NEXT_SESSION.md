@@ -118,3 +118,14 @@ Accurate status:
 - Record exact commands, measured outcomes, checksums and raw artifact locations.
 - Distinguish emulator evidence from physical hardware evidence.
 - Never claim an archive was restored, a test passed or a migration completed without checking it.
+
+
+## Latest organization pass closeout
+
+- Confirmed the intended architecture with the user: SMS2MSX root is the general multi-game framework; PenguinLand is a game-specific subdirectory. Shared toolchain/runtime/dependencies/BIOS/backend/tests remain common.
+- Library folder moves completed: shared openMSX archive/profile data now live at /SMS2MSX/Runtime/openMSX/openMSX_21.0/; shared system ROMs at /SMS2MSX/Reference_ROMs/; the prior Dependencies folder at /SMS2MSX/Dependencies/. The former /Projects/SMS2MSX_PenguinLand/ is /SMS2MSX/PenguinLand/.
+- GitHub structure added: games/README.md and games/PenguinLand/README.md. Four game-specific research files moved under games/PenguinLand/research/. Shared backend research remains under docs/research/.
+- README.md and README.fr.md now describe the multi-game framework. docs/REPOSITORY_MAP.md defines the scope boundary. docs/SESSION_STATE.md and docs/PROJECT_STATUS.md reflect the organization.
+- Latest verified GitHub main HEAD at closeout: 74c82d01a18d17405b64421ad8ecfe20c20b2876.
+- No source code or build scripts were changed in this pass; no build or emulator test was run.
+- Remaining Library limitation: individual source archive and Debian package files cannot currently be moved or materialized through the Files interface. They remain at /SMS2MSX/ root as shared resources, which is semantically correct; the Toolchain/z88dk/ and Dependencies/ folders are organizational placeholders until the files can be moved.
