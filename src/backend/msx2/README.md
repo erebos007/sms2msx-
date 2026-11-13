@@ -31,7 +31,7 @@ The Sony HB-F1 BIOS configuration uses R#8=`08h`. The previous SCREEN 5 setup in
 
 This value is board-specific, not a universal V9938 constant. If additional hardware configurations are supported, VRAM organization should become an explicit backend/board configuration.
 
-Primary reference: Yamaha/ASCII *V9938 MSX-VIDEO Technical Data Book*, Part 1, Register Functions, R#8, printed page 4:
+Primary reference: Yamaha/ASCII *V9938 MSX-VIDEO Technical Data Book*, Part 1, Register Functions, R#8, printed page 4 (PDF page 17):
 https://www.bitsavers.org/pdf/yamaha/Yamaha_V9938_MSX-Video_Technical_Data_Book_Aug85.pdf
 
 ## VRAM read-pointer behavior
