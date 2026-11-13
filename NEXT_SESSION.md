@@ -90,6 +90,15 @@ Important: this confirms the Release metadata and published asset digests, not a
 - Updated SESSION_STATE and PROJECT_STATUS links.
 - Updated DEVELOPMENT_ENVIRONMENT and environment/manifest.json with shared Library paths and the corrected z88dk availability state.
 
+## Automated CI added — 2026-11-13
+
+- Added `.github/workflows/toolchain-ci.yml`: Ubuntu 22.04 x86-64 runner installs dependencies, downloads and SHA-256 verifies pinned z88dk 2.5 and openMSX 21.0 assets from the project Release, verifies installation, compiles Z80/MSX2/V9938 smoke-test ROMs, and uploads logs/ROMs as a 30-day artifact.
+- Workflow supports push-to-main path filters and manual dispatch from GitHub Actions.
+- Added explicit `m4` to `environment/install-dependencies.sh`.
+- `tools/validate-toolchain.sh` now runs the openMSX boot stage only when `SMS2MSX_RUN_OPENMSX=1`. CI sets it to 0 because the proprietary/user-provided BIOS archive is intentionally not part of GitHub. Emulator boot remains a separate validation requirement.
+- The workflow has been committed but **has not yet been observed running**. Next action: GitHub repository → Actions → SMS2MSX Toolchain CI → Run workflow on `main`; inspect job result and download its artifact. Do not report CI as passing until an actual run succeeds.
+- Current limitations: the workflow validates the Linux x86-64 toolchain and compilation, not physical hardware or BIOS-dependent emulator startup.
+
 ## Current technical baseline
 
 - Primary target: MSX2 with V9938 and 128 KiB VRAM, Sony HB-F1 reference.
