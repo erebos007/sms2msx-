@@ -37,7 +37,7 @@ mkdir -p "$(dirname "$DEST")"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 tar -xzf "$ARCHIVE" -C "$TMP"
-ROOT=$(find "$TMP" -mindepth 1 -maxdepth 2 -type f -name build.sh -printf '%h\\n' | head -n 1)
+ROOT=$(find "$TMP" -mindepth 1 -maxdepth 2 -type f -name build.sh -printf '%h\n' | head -n 1)
 if [ -z "$ROOT" ]; then
   echo "Could not locate z88dk build.sh in archive." >&2
   exit 4
