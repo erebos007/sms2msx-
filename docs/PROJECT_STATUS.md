@@ -39,7 +39,7 @@ Full method and caveat: [SCREEN 5 coordinate probe v1](research/SCREEN5_COORDINA
 - Bank2 was initialized with 80h..87h.
 - Both bank0 and bank2 readbacks returned 80h..87h.
 - The probe uses explicit assembly for R#14/pointer selection and the current C data-port wrappers for reads/writes.
-- Root cause is not yet identified. It may involve the C data-port wrappers, read-ahead handling, or the probe sequence.
+- A separate direct-assembly reference probe v3 was rerun successfully in the same openMSX profile and distinguished banks 0, 1, 2, and 7. The C-path failure is therefore narrowed to the C/test access path, but its exact cause remains unknown.
 
 See [VRAM bank-isolation probe v1](research/VRAM_BANK_ISOLATION_C_PROBE_v1.md).
 
