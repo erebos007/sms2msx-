@@ -1,0 +1,14 @@
+{
+  "machine": "Sony_HB-F1",
+  "emulator": "openMSX 21.0",
+  "result": "PASS",
+  "test_coordinates_x_dots": [0, 2, 4, 6, 8, 10, 240, 248],
+  "source_y": 256,
+  "destination_y": 32,
+  "hmmm_nx_dots": 2,
+  "hmmm_ny": 1,
+  "cpu_readback_hex": "31425364758697a8",
+  "hmmm_readback_hex": "31425364758697a8",
+  "rom_sha256": "362354fbd607920935ebb94f65cf6775c144adf5ac296b718bf0af49c9155b4b",
+  "result_block_sha256": "a68751f0a905b31bb20224a51e66267ff746a6e5eac0942df9bb7ba39df01645"
+}
