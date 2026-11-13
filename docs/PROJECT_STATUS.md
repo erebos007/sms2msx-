@@ -112,3 +112,8 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 ## Library inventory correction — 2026-11-13
 
 The z88dk 2.5 source archive is present in the user Library at `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes), contrary to the earlier recovery paragraph above. The prior search was incomplete. Raw-byte materialization is currently blocked by the Files interface, so archive checksum, source contents and a fresh build remain unverified. The existing “z88dk unavailable” statement should be read as “not restored into this execution environment”, not “absent from Library”. See [next-session handoff](../NEXT_SESSION.md).
+
+
+## Sony HB-F1 page-3 RAM remap diagnostic
+
+A standalone diagnostic now explicitly selects expanded slot 3.3 for page 3 using BIOS ENASLT (0024h, A=8Fh, HL=C000h). It moves the stack to BFF0h in page 2 before remapping page 3, then records RSLREG and SLTTBL[3] (FCC8h) and verifies two complementary patterns in page-3 RAM. Run `sh tools/run-page3-slot-probe.sh`. The probe is included in toolchain compile validation. **Not yet built or executed; no result is claimed.** See [Sony HB-F1 page-3 slot remap diagnostic](research/SONY_HB_F1_PAGE3_SLOT_REMAP.md).
