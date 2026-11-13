@@ -101,3 +101,8 @@ ALSA warnings in a headless container are expected when no audio device is expos
 - Do not replace the host glibc to accommodate a newer openMSX snapshot.
 - Do not silently upgrade z88dk or openMSX: toolchain changes require explicit regression runs.
 - BIOS ROMs remain user-supplied and outside the repository.
+
+
+## Library inventory correction — 2026-11-13
+
+The z88dk 2.5 archive is in the user Library at `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes); the three packages listed in the manifest are also present under `/SMS2MSX/`. The recovery-gap paragraph above is obsolete with respect to Library availability. The current Files interface did not authorize raw-byte materialization, so checksum verification, archive inspection and dependency closure are still pending. See [next-session handoff](../NEXT_SESSION.md).
