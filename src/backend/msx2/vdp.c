@@ -1,0 +1,73 @@
+#include "vdp.h"
+#include <arch/z80.h>
+
+void sms2msx_vdp_write_register(uint8_t reg, uint8_t value)
+{
+    z80_outp(SMS2MSX_VDP_PORT_CONTROL, value);
+    z80_outp(SMS2MSX_VDP_PORT_CONTROL, (uint8_t)(0x80 | (reg & 0x3f)));
+}
+
+uint8_t sms2msx_vdp_read_status(uint8_t status_register)
+{
+    uint8_t value;
+    sms2msx_vdp_write_register(15, (uint8_t)(status_register & 0x0f));
+    value = z80_inp(SMS2MSX_VDP_PORT_CONTROL);
+    return value;
+}
+
+static void sms2msx_vdp_set_vram_address(uint32_t address, uint8_t read_mode)
+{
+    uint8_t high = (uint8_t)((address >> 14) & 0x07);
+    uint16_t low = (uint16_t)(address & 0x3fff);
+
+    sms2msx_vdp_write_register(14, high);
+    z80_outp(SMS2MSX_VDP_PORT_CONTROL, (uint8_t)(low & 0xff));
+    z80_outp(SMS2MSX_VDP_PORT_CONTROL,
+             (uint8_t)(((low >> 8) & 0x3f) | (read_mode ? 0x00 : 0x40)));
+    /* No dummy data read: current openMSX/HB-F1 probe indicates first read is addressed byte. */
+}
+
+void sms2msx_vdp_set_vram_write_address(uint32_t address)
+{
+    sms2msx_vdp_set_vram_address(address, 0);
+}
+
+void sms2msx_vdp_set_vram_read_address(uint32_t address)
+{
+    sms2msx_vdp_set_vram_address(address, 1);
+}
+
+void sms2msx_vdp_write_vram_byte(uint8_t value)
+{
+    z80_outp(SMS2MSX_VDP_PORT_DATA, value);
+}
+
+uint8_t sms2msx_vdp_read_vram_byte(void)
+{
+    return z80_inp(SMS2MSX_VDP_PORT_DATA);
+}
+
+void sms2msx_vdp_blank(void)
+{
+    sms2msx_vdp_write_register(1, 0xa0);
+}
+
+void sms2msx_vdp_unblank(void)
+{
+    sms2msx_vdp_write_register(1, 0xe0);
+}
+
+void sms2msx_vdp_set_screen5(void)
+{
+    static const uint8_t regs[][2] = {
+        {0,0x06}, {1,0xa0}, {2,0x1f}, {3,0xff}, {4,0x03},
+        {5,0x76}, {6,0x03}, {7,0x00}, {8,0x00}, {9,0x00},
+        {10,0x00}, {11,0x00}, {12,0x00}, {13,0x00}, {14,0x00}
+    };
+    uint8_t i;
+
+    sms2msx_vdp_write_register(1, 0xa0);
+    for (i = 0; i < sizeof(regs)/sizeof(regs[0]); ++i)
+        sms2msx_vdp_write_register(regs[i][0], regs[i][1]);
+    sms2msx_vdp_write_register(1, 0xe0);
+}
