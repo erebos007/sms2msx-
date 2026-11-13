@@ -26,9 +26,9 @@ Architecture:
 
 - z88dk 2.5 builds the MSX2 ROM2 test images.
 - openMSX 21.0 starts the Sony_HB-F1 machine profile and accepts the ROM2 cartridge.
-- `sh tools/validate-toolchain.sh`: PASS.
-- `sh tools/run-screen5-probe.sh`: PASS.
-- `sh tools/run-bank-isolation-probe.sh`: PASS after the R#8 correction.
+- `sh sh tools/validate-toolchain.sh`: PASS.
+- `sh sh tools/run-screen5-probe.sh`: PASS.
+- `sh sh tools/run-bank-isolation-probe.sh`: PASS after the R#8 correction.
 - No physical Sony HB-F1 hardware test has been performed.
 
 ## Important V9938 correction: R#8.VR
@@ -67,7 +67,7 @@ A separate direct-upload atlas test:
 - Full readback matches the source byte-for-byte.
 - Direct-upload HMMM cross-page 8×8-dot copy: 32/32 bytes exact, 0x80 row stride.
 
-The complete 64-command band0 comparison has **not** yet been rerun after the R#8 correction. It is the next major VDP experiment.
+The complete 64-command band0 comparison has now passed after the R#8 correction: 64 commands, 2048 destination bytes, zero mismatches. The six v1 failing records (30–33 and 62–63) now match. Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`. Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`. Full report: [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md).
 
 ## BIOS LDIRVM limitation
 
@@ -93,7 +93,7 @@ Remaining analysis:
 
 ## Immediate next actions
 
-1. Re-run all 64 band0 HMMM commands using the corrected R#8 setting and 0x80 row stride; preserve source/destination readbacks.
-2. Inspect the alternative BIOS LDIRVM branch at 079Ch.
+1. Inspect the alternative BIOS LDIRVM branch at 079Ch.
+2. Extend the band0 regression to the remaining level bands and verify the 55-band streaming/ring-buffer schedule.
 3. Continue ROM control/input tracing and add regression tests.
 4. Audit R#15 status selection and VDP access concurrency with interrupts.
