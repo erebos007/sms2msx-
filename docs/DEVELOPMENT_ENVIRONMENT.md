@@ -39,8 +39,7 @@ On Debian 13 / Ubuntu x86-64:
 
 1. Install system dependencies:
    `sudo sh environment/install-dependencies.sh`
-2. Place the user-provided MSX system ROM archive in `environment/cache/` as described below.
-3. Install z88dk (the installer downloads the pinned archive from the project GitHub Release when it is not cached):
+2. Install z88dk (the installer downloads the pinned archive from the project GitHub Release when it is not cached):
    `sh environment/install-z88dk.sh`
 4. Install openMSX 21.0 (project Release mirror first, official upstream URL as fallback):
    `sh environment/install-openmsx.sh`
