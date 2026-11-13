@@ -27,5 +27,15 @@
     "flex": "2.6.4",
     "modern_perl": true,
     "xvfb": true
+  },
+  "system_roms": {
+    "name": "MSX_System_Roms_and_Bios.zip",
+    "archive_sha256": "7460bcce12a97de4edb1ae239eaec07ad871ac61c0c59293e7650061ef00637b",
+    "source": "User-provided project Library archive",
+    "extracted_sets": [
+      "Philips NMS 8250",
+      "Sony HB-F1"
+    ],
+    "note": "ROM images are not committed to Git; installer verifies archive SHA-256 and extracted ROM SHA-1 values."
   }
 }
