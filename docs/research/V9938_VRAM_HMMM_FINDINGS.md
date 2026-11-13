@@ -1,0 +1,60 @@
+# V9938 VRAM and HMMM Findings
+
+Status date: 2026-11-13  
+Evidence base: historical openMSX 21.0 / Sony_HB-F1 runs archived in checkpoint v15 and research journal v28. These results have not yet been rerun in the current session.
+
+## 1. CPU access to VRAM
+
+The V9938 CPU data port is #98 and control/status port is #99. R#14 selects the 16 KiB VRAM bank; the low 14-bit address is loaded through the two-write control sequence. The archived tests returned exact signatures for R#14 banks 0, 1, 2, and 7, plus nontrivial pointers at bank2:0704h and bank0:1700h.
+
+The passing read sequence did not insert a dummy read after setting the read pointer. The variant with a dummy read shifted the returned stream by one byte. This behavior is established for the tested openMSX setup; physical hardware confirmation is still absent.
+
+## 2. SCREEN 5 byte geometry
+
+SCREEN 5 is GRAPHIC 4: 256 dots horizontally, 4 bits per dot, 128 bytes per scanline. The byte address within a page is:
+
+`page_base + y * 128 + floor(x / 2)`
+
+A 8x8-dot tile is 4 bytes per row × 8 rows = 32 bytes. Readback must advance 0x80 bytes per row, not 0x100.
+
+## 3. HMMM coordinate quantization
+
+The Yamaha/ASCII V9938 Technical Data Book (August 1985), §4.3.1–4.3.2, printed pages 62–63, states that in GRAPHIC 4 the least significant bit of SX, DX, and NX is discarded. Coordinates and width are in dots; the transfer unit is a byte.
+
+Consequences:
+- Use even SX and DX.
+- An effective one-byte transfer requires NX=2 dots; NX=1 is quantized to zero.
+- NX=8 dots copies 4 bytes per row.
+- DX=240 and DX=248 with NX=8 remain within the 0..255 dot coordinate range.
+
+Primary reference: https://www.bitsavers.org/pdf/yamaha/Yamaha_V9938_MSX-Video_Technical_Data_Book_Aug85.pdf
+
+## 4. Cross-page HMMM result
+
+An archived openMSX test copied an 8x8-dot rectangle from page 1 (SX=8, SY=256) to page 0 (DX=0, DY=32), NX=8, NY=8. The test read 4 bytes from each row on both sides, stepping by 0x80. Result: 32/32 bytes identical.
+
+This validates that specific source-to-destination transfer. It does not validate that the selected source coordinate corresponds to the intended atlas tile.
+
+## 5. Atlas discrepancy
+
+The source readback from bank2:0004h matched a repeated tile pattern at byte-column 8 (pixel X=16) in the software atlas, not byte-column 4 (pixel X=8) originally expected. Because the same 32-byte motif appears at multiple columns, the source's exact provenance remains unresolved.
+
+The following are supported:
+- The direct atlas upload readback is byte-identical to the 6144-byte captured upload stream.
+- The v4 HMMM source and destination readbacks are byte-identical.
+- The relationship between command SX=8 and physical VRAM source bytes is not reconciled.
+
+Do not attribute the mismatch to HMMM, the upload routine, or a coordinate-origin bug until a discriminating probe is run.
+
+## 6. Next discriminating probe
+
+- Fill page 1 at X=0,2,4,6,8,10 on one row with unique byte signatures.
+- Read back each signature through the CPU VDP port.
+- Execute NX=2, NY=1 HMMM copies from each even X to independent destinations.
+- Read back each destination.
+- Repeat at X=240 and X=248 and verify all rows with 0x80 stride.
+- Then rerun the complete 64-command band0 comparison.
+
+## 7. Related project analysis
+
+The current input abstraction should normalize the six active-low SMS player inputs before the game core consumes them. The original code tracks previous/current/held states in C115h/C113h/C114h respectively. C17Dh behaves as a restart request. Routine 2B96h is a conditional countdown-to-decimal-display service; its semantic unit and call cadence remain unknown. See the recovery point for details.
