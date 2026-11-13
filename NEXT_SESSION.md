@@ -6,7 +6,7 @@ Authoritative branch: main
 
 ## Project architecture — authoritative
 
-SMS2MSX is a reusable Master System-to-MSX2 conversion framework. The repository and Library root are the shared entry points. Penguin Land is one game module, not the owner of the common runtime.
+SMS2MSX is a reusable Master System-to-MSX2 conversion framework. The repository and Library root are the shared entry points. Penguin Land is the engineering pilot: we use its concrete porting needs and measurements to discover, design and validate shared framework capabilities incrementally. It is a game-specific module, but not merely a downstream consumer. Avoid speculative abstractions; promote code to the shared core/backend when its game-independent behavior is demonstrated. Do not compromise performance or fidelity to force generalization.
 
 Shared at project root:
 - z88dk toolchain and build dependencies.
@@ -122,7 +122,7 @@ Accurate status:
 
 ## Latest organization pass closeout
 
-- Confirmed the intended architecture with the user: SMS2MSX root is the general multi-game framework; PenguinLand is a game-specific subdirectory. Shared toolchain/runtime/dependencies/BIOS/backend/tests remain common.
+- Confirmed the intended development model with the user: SMS2MSX root is the general multi-game framework; PenguinLand is a game-specific subdirectory and the engineering pilot from which reusable framework components are derived. Shared toolchain/runtime/dependencies/BIOS/backend/tests remain common. Generalize incrementally from proven PenguinLand requirements, not speculatively.
 - Library folder moves completed: shared openMSX archive/profile data now live at /SMS2MSX/Runtime/openMSX/openMSX_21.0/; shared system ROMs at /SMS2MSX/Reference_ROMs/; the prior Dependencies folder at /SMS2MSX/Dependencies/. The former /Projects/SMS2MSX_PenguinLand/ is /SMS2MSX/PenguinLand/.
 - GitHub structure added: games/README.md and games/PenguinLand/README.md. Four game-specific research files moved under games/PenguinLand/research/. Shared backend research remains under docs/research/.
 - README.md and README.fr.md now describe the multi-game framework. docs/REPOSITORY_MAP.md defines the scope boundary. docs/SESSION_STATE.md and docs/PROJECT_STATUS.md reflect the organization.
