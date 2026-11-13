@@ -146,3 +146,15 @@ Important: this confirms the Release metadata and published asset digests, not a
 - Latest verified GitHub main HEAD at closeout: 74c82d01a18d17405b64421ad8ecfe20c20b2876.
 - No source code or build scripts were changed in this pass; no build or emulator test was run.
 - Remaining Library limitation: individual source archive and Debian package files cannot currently be moved or materialized through the Files interface. They remain at /SMS2MSX/ root as shared resources, which is semantically correct; the Toolchain/z88dk/ and Dependencies/ folders are organizational placeholders until the files can be moved.
+
+
+## Latest page-3 RAM mapping work — 2026-11-13
+
+The next concrete task is to resolve the invalid 55-band diagnostic capture, where page 3 was observed mapped to expanded slot 3.0 instead of main RAM slot 3.3. A standalone probe has been committed:
+- `tests/memory/page3_slot_probe.c` calls BIOS ENASLT (0024h) with slot ID 8Fh / address C000h to select slot 3.3.
+- It relocates SP to BFF0h in page 2 before remapping page 3, avoiding loss of the active stack.
+- It records RSLREG and SLTTBL[3] shadow at FCC8h, verifies two complementary patterns in C000h page-3 RAM, and publishes a 21-byte result block.
+- Run with `sh tools/run-page3-slot-probe.sh`; capture is in `tests/memory/capture_page3_slot_probe.tcl`.
+- The ROM2 compile is now part of `tools/validate-toolchain.sh`.
+
+The diagnostic has **not yet been compiled or run**. Latest CI run #10 (`43520911598`) failed during the z88dk build stage before validation; do not claim the new probe compiled. Do not spend time debugging z88dk itself. First obtain a working pinned toolchain/runner, compile and run this isolated probe on openMSX Sony_HB-F1, inspect the raw 21-byte block and SLTTBL shadow, then apply the validated remap to the 55-band runtime ROM. Resume HMMM timing and ring-buffer validation only after CPU-port capture is reliable.
