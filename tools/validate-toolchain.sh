@@ -18,6 +18,10 @@ zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o screen5-probe \
   "$HERE/tests/vdp/v9938_screen5_coord_hmmm_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s screen5-probe.rom
 test "$(wc -c < screen5-probe.rom)" -eq 16384
+zcc +msx -subtype=rom2 -create-app -o page3-slot-probe \
+  "$HERE/tests/memory/page3_slot_probe.c"
+test -s page3-slot-probe.rom
+test "$(wc -c < page3-slot-probe.rom)" -eq 16384
 if [ "${SMS2MSX_RUN_OPENMSX:-0}" = "1" ] && command -v openmsx >/dev/null 2>&1 && command -v xvfb-run >/dev/null 2>&1; then
   test -f "$OPENMSX_SYSTEM_DATA/machines/Sony_HB-F1.xml"
   test -f "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_basic-bios2.rom"
