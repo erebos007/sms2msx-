@@ -9,3 +9,7 @@
 # Local toolchain configuration
 .env
 .env.local
+
+# Reproducible local toolchain and cached user-provided assets
+/.tools/
+/environment/cache/
