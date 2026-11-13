@@ -1,21 +1,51 @@
 {
   "schema_version": 1,
   "platform": "Linux x86_64",
+  "release": {
+    "tag": "environment-2026.11.13",
+    "url": "https://github.com/erebos007/sms2msx-/releases/tag/environment-2026.11.13"
+  },
   "toolchain": {
     "name": "z88dk",
     "version": "2.5",
     "archive": "z88dk-src-2.5.tgz",
     "archive_sha256": "2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9",
-    "archive_source_url": null,
-    "note": "The previous session recorded this exact archive hash but did not preserve its download URL. Supply the archive in environment/cache or set Z88DK_ARCHIVE; do not substitute a different release."
+    "archive_source_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/z88dk-src-2.5.tgz"
   },
   "emulator": {
     "name": "openMSX",
     "version": "21.0",
     "asset": "openmsx-21.0-linux-x86_64-bin.zip",
-    "download_url": "https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/openmsx-21.0-linux-x86_64-bin.zip",
+    "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/openmsx-21.0-linux-x86_64-bin.zip",
+    "official_download_url": "https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/openmsx-21.0-linux-x86_64-bin.zip",
     "sha256": "53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a"
   },
+  "dependency_assets": [
+    {
+      "name": "bison",
+      "asset": "bison_3.8.2+dfsg-1+b2_amd64.deb",
+      "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/bison_3.8.2%2Bdfsg-1%2Bb2_amd64.deb",
+      "sha256": "ce6eb1f7aad18850e32d223a68f54bcbe756d74f138c8ec5460ad9d220f4d335"
+    },
+    {
+      "name": "flex",
+      "asset": "flex_2.6.4-8.2+b4_amd64.deb",
+      "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/flex_2.6.4-8.2+b4_amd64.deb",
+      "sha256": "75f963765232c356d0a2fb70e780dfa9de2425aca036ec60eefb7fc98a2c905b"
+    },
+    {
+      "name": "modern_perl",
+      "asset": "libmodern-perl-perl_1.20241001-1_all.deb",
+      "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/libmodern-perl-perl_1.20241001-1_all.deb",
+      "sha256": "3b3181ec890116f7f6457839e85b69efc7a32db4c78accbec7f7d55cc1f7e3e1"
+    },
+    {
+      "name": "m4",
+      "asset": "m4_1.4.19-8_amd64.deb",
+      "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/m4_1.4.19-8_amd64.deb",
+      "sha256": "221b3e224708c1da2a1a88b6824380593579b2254ae7d914afa14cbd5d343334"
+    }
+  ],
   "previous_environment": {
     "z88dk_root": "/mnt/data/z88dk-install/z88dk",
     "openmsx_root": "/mnt/data/openmsx21",
@@ -25,13 +55,15 @@
   "previous_dependencies": {
     "bison": "3.8.2",
     "flex": "2.6.4",
+    "m4": "1.4.19",
     "modern_perl": true,
     "xvfb": true
   },
   "system_roms": {
     "name": "MSX_System_Roms_and_Bios.zip",
     "archive_sha256": "7460bcce12a97de4edb1ae239eaec07ad871ac61c0c59293e7650061ef00637b",
-    "source": "User-provided shared SMS2MSX Library archive",\n    "library_path": "/SMS2MSX/Reference_ROMs/MSX_System_Roms_and_Bios.zip",
+    "source": "User-provided shared SMS2MSX Library archive",
+    "library_path": "/SMS2MSX/Reference_ROMs/MSX_System_Roms_and_Bios.zip",
     "extracted_sets": [
       "Philips NMS 8250",
       "Sony HB-F1"
