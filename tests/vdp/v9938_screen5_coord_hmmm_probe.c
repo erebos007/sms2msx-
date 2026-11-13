@@ -37,14 +37,16 @@ static void vram_write(uint32_t address, uint8_t value)
     sms2msx_vdp_write_vram_byte(value);
 }
 
-static void wait_command_engine(void)
+static uint8_t wait_command_engine(void)
 {
-    while (sms2msx_vdp_read_status(2) & 0x01) {
+    uint16_t timeout = 0xffff;
+    while ((sms2msx_vdp_read_status(2) & 0x01) && --timeout) {
         /* CE=1 while the command engine is executing. */
     }
+    return timeout != 0;
 }
 
-static void hmmm_copy_one_byte(uint16_t x)
+static uint8_t hmmm_copy_one_byte(uint16_t x)
 {
     /* SCREEN 5 page 1 begins at physical VRAM address 08000h.
        Page 0 row 32 begins at 01000h. Coordinates are in dots. */
@@ -63,7 +65,7 @@ static void hmmm_copy_one_byte(uint16_t x)
     sms2msx_vdp_write_register(44, 0x00);             /* CLR */
     sms2msx_vdp_write_register(45, 0x00);             /* DIX=0, DIY=0 */
     sms2msx_vdp_write_register(46, 0xD0);             /* HMMM */
-    wait_command_engine();
+    return wait_command_engine();
 }
 
 int main(void)
@@ -71,6 +73,10 @@ int main(void)
     uint8_t i;
     uint8_t ok = 1;
 
+    /* Keep the BIOS VDP interrupt handler away from R#15/status polling. */
+#asm
+    di
+#endasm
     sms2msx_vdp_set_screen5();
     sms2msx_vdp_blank();
 
@@ -89,7 +95,11 @@ int main(void)
 
     /* Then copy one byte per coordinate using the minimum G4 width. */
     for (i = 0; i < TEST_COUNT; ++i) {
-        hmmm_copy_one_byte(test_x[i]);
+        if (!hmmm_copy_one_byte(test_x[i])) {
+            RESULT[0] = 0xA5;
+            RESULT[1] = 0xE2; /* command engine timeout */
+            for (;;) { }
+        }
     }
 
     /* Destination is page 0, Y=32: byte address 01000h + X/2. */
