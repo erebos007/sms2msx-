@@ -56,7 +56,7 @@ The convenience entry point is `sudo sh environment/setup.sh`. It installs OS pa
 - openMSX 21.0 archive:
   `openmsx-21.0-linux-x86_64-bin.zip`
   SHA-256: `53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a`
-  Official release URL is recorded in `environment/manifest.json`. The exact archive is also retained in the project Library under `Runtime/openMSX_21.0/`.
+  Official release URL is recorded in `environment/manifest.json`. The exact archive is retained in the shared Library path `/SMS2MSX/Runtime/openMSX/openMSX_21.0/`.
 - MSX system ROM archive:
   `MSX_System_Roms_and_Bios.zip`
   SHA-256: `7460bcce12a97de4edb1ae239eaec07ad871ac61c0c59293e7650061ef00637b`
@@ -64,7 +64,7 @@ The convenience entry point is `sudo sh environment/setup.sh`. It installs OS pa
 - z88dk 2.5 source archive:
   `z88dk-src-2.5.tgz`
   SHA-256 recorded by the previous environment: `2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9`.
-  **Recovery gap:** the previous session did not preserve the archive's download URL or include the tarball in the current Library checkpoint. The installer refuses a different archive rather than silently substituting another z88dk version. The exact tarball must be recovered from the previous build cache or supplied separately.
+  **Library availability:** the exact archive is present in `/SMS2MSX/z88dk-src-2.5.tgz` (58,950,343 bytes). The current Files interface has not allowed raw-byte materialization, so the previously recorded SHA-256 still needs independent verification. The installer must not be treated as validated until this archive is materialized and checked.
 
 ## Environment activation
 
