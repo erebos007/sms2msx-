@@ -5,8 +5,8 @@ export PATH := $(ROOT)/bin:$(PATH)
 export ZCCCFG := $(ROOT)/lib/config
 CFLAGS = +msx -subtype=rom2 -create-app -Isrc/backend/msx2
 
-.PHONY: all smoke vdp-probe screen5-probe validate clean
-all: smoke vdp-probe screen5-probe
+.PHONY: all smoke vdp-probe screen5-probe bank-probe validate clean
+all: smoke vdp-probe screen5-probe bank-probe
 
 smoke:
 	mkdir -p $(OUT)
@@ -20,9 +20,14 @@ screen5-probe:
 	mkdir -p $(OUT)
 	$(CC) $(CFLAGS) -o $(OUT)/v9938-screen5-coord-hmmm tests/vdp/v9938_screen5_coord_hmmm_probe.c src/backend/msx2/vdp.c
 
+bank-probe:
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $(OUT)/v9938-vram-bank-isolation tests/vdp/v9938_vram_bank_isolation_probe.c src/backend/msx2/vdp.c
+
 validate:
 	tools/validate-toolchain.sh
 	tools/run-screen5-probe.sh
+	tools/run-bank-isolation-probe.sh
 
 clean:
 	rm -f $(OUT)/*.rom $(OUT)/*.bin $(OUT)/*.map $(OUT)/*.sym
