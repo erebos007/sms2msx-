@@ -136,7 +136,7 @@ void main(void) __naked {
 penguin_page3_unexpanded:
     ld      a,c
 penguin_page3_slot_ready:
-    ld      b,a
+    ld      (0C030h),a
 
     ; Decode the currently selected page-2 slot.
     call    0138h
@@ -167,6 +167,10 @@ penguin_page3_slot_ready:
 penguin_page2_unexpanded:
     ld      a,c
 penguin_page2_slot_ready:
+    ld      (0C031h),a
+    ld      a,(0C030h)
+    ld      b,a
+    ld      a,(0C031h)
     cp      b
     jr      z,penguin_page2_ready
     ld      a,b
