@@ -55,11 +55,16 @@ void runtime_main(void) {
     RESULT[8]=(uint8_t)0xff;
     RESULT[9]=(uint8_t)0xff;
     sms2msx_vdp_set_screen5();
+    RESULT[1]=0x10;
     sms2msx_vdp_blank();
+    RESULT[1]=0x11;
     upload_atlas();
+    RESULT[1]=0x20;
     /* Select S#2 once; poll CE directly as in the validated V9938 path. */
     sms2msx_vdp_write_register(15,2);
+    RESULT[1]=0x30;
     for(band=0;band<BANDS;++band) {
+        RESULT[1]=(uint8_t)(0x40+band);
         uint16_t mi=(uint16_t)band*2U*COLS, ti=0;
         for(row=0;row<2;++row) {
             for(x=0;x<COLS;++x) {
@@ -79,6 +84,8 @@ void runtime_main(void) {
                     for(;;){}
                 }
                 ++count;
+                RESULT[2]=(uint8_t)count;
+                RESULT[3]=(uint8_t)(count>>8);
                 for(sy=0;sy<8;++sy) {
                     sms2msx_vdp_set_vram_read_address(dst+(uint32_t)sy*128UL);
                     for(j=0;j<4;++j) {
