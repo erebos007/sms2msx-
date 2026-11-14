@@ -42,16 +42,17 @@ static uint8_t hmmm(uint16_t sx,uint16_t sy,uint16_t dx,uint16_t dy) {
     sms2msx_vdp_write_register(46,0xd0);
     return wait_ce();
 }
-int main(void) {
+void runtime_main(void) {
     uint8_t band,row,x,sy,j;
     uint16_t count=0,errors=0,first_tile=0xffff;
     uint8_t first_band=0xff;
-#asm
-    di
-#endasm
-    RESULT[0]=RESULT[1]=0;
-    RESULT[2]=RESULT[3]=RESULT[4]=RESULT[5]=0;
-    RESULT[6]=0xff; RESULT[7]=RESULT[8]=0xff; RESULT[9]=0xff;
+    RESULT[0]=(uint8_t)0xa5;
+    RESULT[1]=0;
+    RESULT[2]=0; RESULT[3]=0; RESULT[4]=0; RESULT[5]=0;
+    RESULT[6]=(uint8_t)0xff;
+    RESULT[7]=(uint8_t)0xff;
+    RESULT[8]=(uint8_t)0xff;
+    RESULT[9]=(uint8_t)0xff;
     sms2msx_vdp_set_screen5();
     sms2msx_vdp_blank();
     upload_atlas();
@@ -94,13 +95,90 @@ int main(void) {
     RESULT[4]=(uint8_t)errors; RESULT[5]=(uint8_t)(errors>>8);
     RESULT[6]=first_band; RESULT[7]=(uint8_t)first_tile;
     RESULT[8]=(uint8_t)(first_tile>>8);
-    RESULT[0]=0xa5; RESULT[1]=errors?0xe3:0x5a;
+    RESULT[1]=errors?0xe3:0x5a;
     sms2msx_vdp_unblank();
-    for(;;) {
+    for(;;) {}
+}
+
+void main(void) __naked {
 #asm
-        di
-        halt
+    di
+    ; Decode page-3's BIOS-selected slot ID (primary + optional secondary).
+    call    0138h
+    and     0C0h
+    rrca
+    rrca
+    rrca
+    rrca
+    rrca
+    rrca
+    ld      c,a
+    ld      hl,0FCC1h
+    ld      e,c
+    ld      d,0
+    add     hl,de
+    ld      a,(hl)
+    bit     7,a
+    jr      z,penguin_page3_unexpanded
+    ld      hl,0FCC5h
+    ld      e,c
+    ld      d,0
+    add     hl,de
+    ld      a,(hl)
+    rrca
+    rrca
+    rrca
+    rrca
+    and     0Ch
+    or      080h
+    or      c
+    jr      penguin_page3_slot_ready
+penguin_page3_unexpanded:
+    ld      a,c
+penguin_page3_slot_ready:
+    ld      b,a
+
+    ; Decode the currently selected page-2 slot.
+    call    0138h
+    and     030h
+    rrca
+    rrca
+    rrca
+    rrca
+    ld      c,a
+    ld      hl,0FCC1h
+    ld      e,c
+    ld      d,0
+    add     hl,de
+    ld      a,(hl)
+    bit     7,a
+    jr      z,penguin_page2_unexpanded
+    ld      hl,0FCC5h
+    ld      e,c
+    ld      d,0
+    add     hl,de
+    ld      a,(hl)
+    rrca
+    rrca
+    and     0Ch
+    or      080h
+    or      c
+    jr      penguin_page2_slot_ready
+penguin_page2_unexpanded:
+    ld      a,c
+penguin_page2_slot_ready:
+    cp      b
+    jr      z,penguin_page2_ready
+    ld      a,b
+    ld      hl,08000h
+    call    0024h
+penguin_page2_ready:
+    ; Keep the C runtime stack in the verified page-2 RAM slot.
+    ld      sp,0BFF0h
+    call    _runtime_main
+penguin_main_halt:
+    di
+    halt
+    jr      penguin_main_halt
 #endasm
-    }
-    return 0;
 }
