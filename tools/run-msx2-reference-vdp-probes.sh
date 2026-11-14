@@ -26,6 +26,9 @@ run_probe() {
 run_probe screen5 "$ROM_DIR/screen5-probe.rom" tests/vdp/capture_screen5_probe.tcl
 run_probe vram_bank_isolation "$ROM_DIR/vram-bank-isolation-probe.rom" tests/vdp/capture_vram_bank_isolation.tcl
 
+sh tools/run-penguinland-55band-runtime-probe-rom.sh \
+  "$ROM_DIR/penguinland-55band-runtime-probe.rom"
+
 python3 - <<'PY'
 from pathlib import Path
 import hashlib, json
