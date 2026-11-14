@@ -88,3 +88,29 @@ sh tools/run-msx2-reference-vdp-probes.sh build/toolchain-smoke
 The CI workflow is the authoritative end-to-end execution path because it stages the ROM artifact from the matching ROM Build run and runs the diagnostics in a clean Ubuntu 24.04 environment.
 
 Raw logs and binary captures are retained in the GitHub Actions artifacts listed above (30-day retention).
+
+
+## Generic BIOS slot discovery and page-2 stack mapping — PASS
+
+Added in source commit `922035d0e6a869603849fbbc33f71683941870b6`, ROM Build #25 (`43622854418`), Diagnostics #26 (`43622923232`).
+
+- Job: `132532359094` — success.
+- Machine: `C-BIOS_MSX2_64K`, openMSX 22.0.
+- The diagnostic derives the active page-3 slot from BIOS `RSLREG` (`0138h`), `EXPTBL` (`FCC1h`), and `SLTTBL` (`FCC5h`); it does not encode a manufacturer-specific slot ID.
+- Detected page-3 RAM slot: `8Bh` = expanded primary slot 3, secondary slot 2.
+- `EXPTBL[3]=80h`; `SLTTBL[3]=A0h`.
+- Initial page-2 slot ID: `01h`.
+- Page 2 was remapped to `8Bh` with BIOS `ENASLT` (`0024h`), only because its initial slot differed from the detected page-3 RAM slot.
+- After mapping, both page 2 and page 3 resolve to `8Bh`; stack relocated to `BFF0h`.
+- The page-3 write/read/restore test and the published pattern/inverse signatures both passed.
+- Result-block SHA-256: `ec7cd6164198e15bff53c1598e04489f86f4c145c1cf613adf4aaeccad2ee738`.
+- Evidence artifact: `sms2msx-msx2-reference-profile-26`, ID `14125101904`.
+
+### Scope limitation
+
+This diagnostic uses the BIOS-selected current page-3 slot as its RAM candidate and verifies it by a reversible write/read test. It does not enumerate arbitrary slots to discover RAM if the BIOS has not already mapped RAM into page 3. That is sufficient for the current C-BIOS reference profile and keeps the probe from writing to unrelated slots or memory-mapped devices.
+
+References for the BIOS slot tables and cartridge-side RAM discovery conventions:
+- https://www.msx.org/wiki/System_variables%2C_code_%26_hooks_in_RAM_after_boot
+- https://direct.msx.org/wiki/Develop_a_program_in_cartridge_ROM
+- https://map.grauw.nl/resources/msxsystemvars.php
