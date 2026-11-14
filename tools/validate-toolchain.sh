@@ -7,10 +7,11 @@ cd "$HERE/build/toolchain-smoke"
 z88dk-z80asm -b -oassembler-smoke.bin "$HERE/tests/cpu/z80_assembler_smoke.asm"
 printf '\363\076\102\062\000\300\373\311' > expected.bin
 cmp assembler-smoke.bin expected.bin
+python3 "$HERE/tools/test-hmmm-command-generator.py"
 zcc +msx -subtype=rom2 -create-app -o msx2-smoke "$HERE/tests/cpu/msx2_rom_smoke.c"
 test -s msx2-smoke.rom
 test "$(wc -c < msx2-smoke.rom)" -eq 16384
-zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o vdp-probe \
+zcc +msx -subtype=rom2 -create-app -I"$HERE/src/backend/msx2" -o vdp-probe \
   "$HERE/tests/vdp/v9938_vram_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s vdp-probe.rom
 test "$(wc -c < vdp-probe.rom)" -eq 16384
