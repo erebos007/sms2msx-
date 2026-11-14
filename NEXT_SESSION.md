@@ -158,3 +158,87 @@ The next concrete task is to resolve the invalid 55-band diagnostic capture, whe
 - The ROM2 compile is now part of `tools/validate-toolchain.sh`.
 
 The diagnostic has **not yet been compiled or run**. Latest CI run #10 (`43520911598`) failed during the z88dk build stage before validation; do not claim the new probe compiled. Do not spend time debugging z88dk itself. First obtain a working pinned toolchain/runner, compile and run this isolated probe on openMSX Sony_HB-F1, inspect the raw 21-byte block and SLTTBL shadow, then apply the validated remap to the 55-band runtime ROM. Resume HMMM timing and ring-buffer validation only after CPU-port capture is reliable.
+
+
+## Handoff — CI/toolchain workflow refactor — 2026-11-14
+
+### Objective and design decision
+
+The immediate engineering task was to stop rebuilding z88dk for every openMSX diagnostic iteration. The intended pipeline is now split into three independent responsibilities:
+
+1. **Toolchain CI**: install/cache and verify the pinned z88dk/openMSX environment.
+2. **ROM Build**: compile smoke-test and diagnostic ROMs, then publish them as a run-specific Actions artifact.
+3. **openMSX Diagnostics**: download the ROM artifact from the successful ROM Build run and execute it; it must not install/build z88dk or compile the diagnostic C source.
+
+This separation is specifically intended to shorten the edit → run → capture → analyze loop. Keep build, execution, instrumentation and analysis independently runnable. Do not reintroduce z88dk installation into the diagnostic workflow.
+
+### Files changed on main
+
+- `.github/workflows/toolchain-ci.yml`
+  - Reduced to environment installation/cache and verification.
+  - Uses separate `actions/cache@v4` entries for `.tools/z88dk-2.5` and `.tools/openmsx-22.0`.
+  - Removed the invalid `zcc +msx -version` invocation after run #35 showed that zcc interprets it as usage/help and exits non-zero. Replaced with executable presence check.
+- `.github/workflows/rom-build.yml` (new)
+  - Installs dependencies, restores/builds the two toolchains from independent caches, verifies environment and runs `tools/validate-toolchain.sh`.
+  - Publishes build outputs as `sms2msx-rom-build-<run_number>`.
+  - Trigger paths include source/tests/tools/environment and, since commit `eee3176`, `.github/workflows/openmsx-diagnostics.yml` as well.
+- `.github/workflows/openmsx-diagnostics.yml`
+  - Triggered by successful `SMS2MSX ROM Build` completion (or manual dispatch).
+  - Checks out the source commit from the triggering build, restores only the openMSX cache, installs the private Sony HB-F1 BIOS secrets and verifies all five SHA-1 hashes.
+  - Downloads the ROM Build artifact using `gh run download`, then calls the probe script with an explicit prebuilt ROM path.
+  - No z88dk install/build and no C compilation in this workflow.
+- `tools/run-page3-slot-probe.sh`
+  - Now accepts an optional ROM path (default remains the local build path).
+  - Fails clearly if the supplied ROM is missing/empty; runs openMSX and validates the 21-byte result block.
+- `tools/validate-toolchain.sh` still compiles the page3 probe into `build/toolchain-smoke/page3-slot-probe.rom` (because it changes directory to `build/toolchain-smoke` before invoking zcc). This actual output location is important when examining the artifact/download path.
+
+### Commits relevant to this refactor
+
+- `1376d7a` — refactor Toolchain CI.
+- `09ea254` — add ROM Build workflow.
+- `30c8baf` — first decoupled openMSX Diagnostics workflow.
+- `04e1303` — make page3 script accept a prebuilt ROM.
+- `9edb30c` — first attempted ROM artifact path correction (still wrong).
+- `e06996c` — changed diagnostic input to `build/page3-slot-probe/page3-slot-probe.rom`; this was based on an incorrect assumption about artifact layout and must be re-evaluated from run #4 logs/artifact.
+- `faeb711` — remove invalid zcc version option from Toolchain CI.
+- `eee3176` — make ROM Build trigger when the diagnostic workflow changes.
+
+### Verified GitHub Actions evidence
+
+- ROM Build run #2, ID `43608480334`, commit `04e1303`: **success**. Its log confirms all four ROM builds, including the page3 probe, completed and the artifact `sms2msx-rom-build-2` was uploaded (artifact ID `14119019713`). The log shows the page3 build output is under `build/toolchain-smoke/page3-slot-probe.rom`.
+- Toolchain CI run #35, ID `43608471038`, commit `1376d7a`: **failure**, specifically because `zcc +msx -version` is not a valid version flag; it printed usage and returned 1. This was fixed in `faeb711`.
+- Toolchain CI run #36, ID `43611181217`, commit `faeb711`: **success**. It verified the pinned tool paths and machine profiles. Independent z88dk and openMSX caches were saved successfully (z88dk ~130 MB; openMSX ~10 MB).
+- Diagnostics run #3, ID `43610586943`, commit `9edb30c`: **failure**. It restored openMSX cache, downloaded the ROM artifact, installed the BIOS and passed all five SHA-1 checks, then failed with:
+  `Missing or empty diagnostic ROM: build/toolchain-smoke/page3-slot-probe.rom`.
+  At that run's workflow revision, the script was passed the wrong location. This failure occurred before openMSX execution; it says nothing about page3 mapping.
+- ROM Build run #3, ID `43611196905`, commit `eee3176`: **success**. It is the source build expected to trigger Diagnostics run #4.
+- Diagnostics run #4, ID `43611276938`, commit `eee3176`: last observed **in progress** at handoff; job ID `132496645926`. Inspect its job logs/steps before changing anything. This run is intended to test the latest artifact path correction. Do not assume it passed.
+
+### Next actions — do these in order
+
+1. Inspect Diagnostics run #4 (`43611276938`, job `132496645926`) using GitHub Actions job logs/step summaries. Determine exactly where `gh run download --dir build` extracts the artifact.
+   - The ROM Build artifact is uploaded with paths including `build/toolchain-smoke/*.rom`. Since the upload log reported the workspace as the artifact root, do not guess whether download creates `build/toolchain-smoke` or `build/build/toolchain-smoke`; inspect the artifact listing or add a deterministic listing step (`find build -maxdepth 4 -type f -print`) before the probe.
+   - The true ROM filename from the compile log is `page3-slot-probe.rom`, not `page3_slot_probe.rom`.
+2. Correct the diagnostic workflow's supplied path based on observed extraction layout. Prefer simplifying artifact layout to avoid nesting ambiguity:
+   - In ROM Build, upload with `if-no-files-found: error`, but use explicit artifact staging: copy the required ROM into a dedicated directory such as `ci-artifacts/page3-slot-probe.rom`, then upload that directory under a known artifact root.
+   - In Diagnostics, download to a dedicated directory and pass that exact path to the script.
+   - Alternatively use `actions/download-artifact@v4` with `run-id` and `github-token` to make cross-run artifact extraction explicit; ensure the artifact name matches the build run number.
+3. Once the correct ROM is found, run Diagnostics until openMSX executes and the Python result parser runs. Preserve `openmsx.log`, raw 21-byte result block, text hex dump and JSON report even on failure.
+4. The current Tcl capture is still time-based (`after realtime 10`) and is not deterministic. It previously yielded a 21-byte all-zero block, which caused `bad marker: 00`. Do not infer that the slot mapping is wrong from this. After confirming ROM execution, replace the arbitrary delay with deterministic debugger instrumentation:
+   - breakpoint at main entry PC `406Dh`;
+   - capture initial PC/registers/slot state;
+   - breakpoint at return from BIOS `ENASLT` (expected PC `4079h`);
+   - capture registers and slot state;
+   - observe writes to `C000h` and the result block.
+   Use Tcl/openMSX debugger commands supported by the installed openMSX 22.0; validate command syntax rather than guessing.
+5. Only after a nonzero, correctly marked 21-byte block is captured should the probe be considered successful. Then interpret RSLREG and SLTTBL[3] shadow and compare expected slot mapping. A CI green build is not proof that the RAM mapping itself is correct.
+
+### Operational details / constraints
+
+- Repository: `erebos007/sms2msx-`, branch `main`.
+- Use GitHub connector functions for repo operations and workflow logs; do not use web search for private repo data.
+- Pinned tools: z88dk 2.5, openMSX 22.0; runner Ubuntu 24.04.
+- `tools/env.sh` defines tool roots under `.tools/`.
+- BIOS secrets: `HB_F1_BASIC_BIOS2_B64`, `HB_F1_MSX2SUB_B64`, `HB_F1_FIRMWARE1_B64`, `HB_F1_FIRMWARE2_B64`, `HB_F1_FIRMWARE3_B64`. Never write BIOS ROMs into Git or upload them as artifacts.
+- Expected BIOS SHA-1 values are already embedded in the diagnostic workflow and documented above in project context; keep verifying them.
+- User explicitly expects this handoff document to be maintained so a successor can continue without re-investigating. Update this section with the final status of run #4 and any subsequent commits before ending the session.
