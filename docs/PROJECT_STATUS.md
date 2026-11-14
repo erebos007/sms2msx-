@@ -1,16 +1,18 @@
 # Project Status
 
-Last updated: 2026-11-14 (page-3 RAM remap validated)
+Last updated: 2026-11-14 (generic 64K MSX2 profile added; CI pending)
 
 ## Reference environment
 
-- Target: MSX2 with Yamaha V9938 and 128 KiB VRAM.
-- Reference machine profile: Sony HB-F1.
+- **Normative target:** MSX2, 64 KiB main RAM, Yamaha V9938 and 128 KiB VRAM.
+- **Generic emulator profile:** `C-BIOS_MSX2_64K`, derived from the upstream openMSX C-BIOS MSX2 machine description with its memory mapper set to 64 KiB. The profile is defined in `tests/openmsx/machines/C-BIOS_MSX2_64K.xml`.
+- **Secondary compatibility profile:** Sony HB-F1 with its OEM BIOS/firmware.
 - Toolchain: z88dk 2.5.
-- Emulator: openMSX 21.0.
-- Toolchain validation: `sh tools/validate-toolchain.sh`.
-- SCREEN 5 diagnostic: `sh tools/run-screen5-probe.sh`.
-- VRAM bank regression: `sh tools/run-bank-isolation-probe.sh`.
+- Emulator in current CI: openMSX 22.0.
+- Generic profile boot/configuration validation: `sh tools/run-msx2-reference-profile.sh <ROM2-image>` (CI added; execution result pending).
+- Existing Sony-specific page-3 slot probe remains a compatibility test, not a platform requirement.
+
+The generic profile configuration statically declares a 64 KiB MemoryMapper, V9938 and 128 KiB VRAM. Its first CI gate validates those declarations and boots a ROM2 cartridge. Functional VDP/HMMM regression coverage on this profile is the next step; prior Sony-only PASS results must not be interpreted as generic-profile validation.
 
 ## Philips NMS 8250 memory characterization\n\nA non-destructive ROM2 mapper probe has been added under `tests/memory/`. It reads the current page-2 slot identity through RSLREG/EXPTBL/SLTTBL, tests eight page-2 mapper segments through port FEh with byte save/restore, and captures a 16-byte result block. The probe and runner are implemented but **have not yet been built or executed**. Run `sh tools/run-mapper-probe.sh` (or `make mapper-probe`) in the configured z88dk/openMSX environment. Method and limitations: [Philips NMS 8250 mapper probe](research/PHILIPS_NMS8250_MAPPER_PROBE.md).\n\n## Development environment recovery (2026-11-13)
 
