@@ -200,3 +200,16 @@ C-BIOS reference profile result: detected page-3 RAM slot `8Bh` (primary 3 / sec
 Limitation: candidate RAM is the BIOS-selected page-3 slot; the diagnostic does not scan arbitrary slots. See `docs/research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md`.
 
 A cross-profile attempt on Sony HB-F1 (Diagnostics #28) did not produce the result marker; no slot inference can be made from that capture. The generic probe has been removed from Sony CI. Sony remains covered by its dedicated OEM page-3 remap test. A general RDSLT/WRSLT slot-search routine is future work if the common runtime must discover RAM when the BIOS-selected page-3 slot is not writable.
+
+
+## Clean CI matrix rerun — 2026-11-14
+
+ROM Build #28 `43623508863`: **success**. openMSX Diagnostics #29 `43623575079`: **success**.
+
+- Generic MSX2 reference job `132534387431`: PASS, including SCREEN 5/HMMM, VRAM bank isolation and generic page-3 RAM candidate probe.
+- Sony HB-F1 OEM job `132534387189`: PASS, dedicated page-3 remap.
+- Generic artifact ID `14125013522`; Sony artifact ID `14125103075`.
+
+The experimental generic-probe-on-Sony step that caused Diagnostics #28 to fail has been removed. The current CI matrix is green. The generic probe remains scoped to the generic reference profile; the Sony OEM-specific diagnostic remains separate.
+
+Next main path: 55-band Penguin Land HMMM runtime validation. The original asset archives/checkpoint are not present in the current container or Library search results, so byte-exact game validation is blocked until those assets are made available. Do not substitute synthetic assets for the actual reference data.
