@@ -32,8 +32,17 @@ mkdir -p "$DEST"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 unzip -q "$ARCHIVE" -d "$TMP"
-test -x "$TMP/bin/openmsx"
-cp -a "$TMP/." "$DEST/"
+
+# Release archives may contain a versioned top-level directory.
+OPENMSX_BIN=$(find "$TMP" -type f -path '*/bin/openmsx' -perm /111 -print -quit)
+if [ -z "$OPENMSX_BIN" ]; then
+  echo "Could not locate executable bin/openmsx in archive. Archive contents:" >&2
+  find "$TMP" -maxdepth 4 -print >&2
+  exit 4
+fi
+OPENMSX_ROOT=${OPENMSX_BIN%/bin/openmsx}
+echo "Detected openMSX archive root: $OPENMSX_ROOT"
+cp -a "$OPENMSX_ROOT/." "$DEST/"
 mkdir -p "$OPENMSX_USER_DATA"
 test -x "$DEST/bin/openmsx"
 test -d "$DEST/share"
