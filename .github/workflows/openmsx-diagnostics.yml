@@ -50,7 +50,7 @@ jobs:
         run: |
           set -eu
           mkdir -p build/reference-profile
-          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \\
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/reference-profile
 
       - name: Boot generic MSX2 reference profile
