@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-11-14 (generic 64K MSX2 profile added; CI pending)
+Last updated: 2026-11-14 (generic MSX2 reference and Sony HB-F1 CI validation passed)
 
 ## Reference environment
 
@@ -9,10 +9,10 @@ Last updated: 2026-11-14 (generic 64K MSX2 profile added; CI pending)
 - **Secondary compatibility profile:** Sony HB-F1 with its OEM BIOS/firmware.
 - Toolchain: z88dk 2.5.
 - Emulator in current CI: openMSX 22.0.
-- Generic profile boot/configuration validation: `sh tools/run-msx2-reference-profile.sh <ROM2-image>` (CI added; execution result pending).
+- Generic profile boot/configuration validation: PASS in openMSX 22.0 CI, ROM Build #23 / Diagnostics #24.
 - Existing Sony-specific page-3 slot probe remains a compatibility test, not a platform requirement.
 
-The generic profile configuration statically declares a 64 KiB MemoryMapper, V9938 and 128 KiB VRAM. Its first CI gate validates those declarations and boots a ROM2 cartridge. Functional VDP/HMMM regression coverage on this profile is the next step; prior Sony-only PASS results must not be interpreted as generic-profile validation.
+The generic profile configuration statically declares a 64 KiB MemoryMapper, V9938 and 128 KiB VRAM. CI now verifies the C-BIOS ROM hashes, boots the profile with a ROM2 cartridge, and passes SCREEN 5 CPU addressing, HMMM copy and VRAM bank-isolation probes. Sony HB-F1 page-3 RAM remapping also passes as a separate OEM test. These are openMSX 22.0 results, not physical hardware validation. Full methods, run IDs, captures and hashes: [Generic MSX2 reference profile validation](research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md).
 
 ## Philips NMS 8250 memory characterization\n\nA non-destructive ROM2 mapper probe has been added under `tests/memory/`. It reads the current page-2 slot identity through RSLREG/EXPTBL/SLTTBL, tests eight page-2 mapper segments through port FEh with byte save/restore, and captures a 16-byte result block. The probe and runner are implemented but **have not yet been built or executed**. Run `sh tools/run-mapper-probe.sh` (or `make mapper-probe`) in the configured z88dk/openMSX environment. Method and limitations: [Philips NMS 8250 mapper probe](research/PHILIPS_NMS8250_MAPPER_PROBE.md).\n\n## Development environment recovery (2026-11-13)
 
@@ -121,3 +121,21 @@ The z88dk 2.5 source archive is present in the user Library at `/SMS2MSX/z88dk-s
 A standalone diagnostic now validates the Sony HB-F1 page-3 RAM mapping on openMSX 22.0. The first attempt exposed that page 2 was mapped to primary slot 0 (FCC7h=00h), so moving SP to BFF0h there corrupted the ENASLT return address. The corrected sequence first maps page 2 to expanded slot 3.3 using ENASLT (A=8Fh, HL=8000h) while the original stack remains in page-3 RAM, then moves SP to BFF0h and maps page 3 to slot 3.3 (HL=C000h). The probe verifies two complementary 8-byte patterns and publishes a 21-byte result block.
 
 **PASS — openMSX 22.0 / Sony_HB-F1:** ROM Build #15 (run 43617937989) and Diagnostics #16 (run 43618023233). Result block: `a55af4f013273b4d5f617589ecd8c4b2a09e8a765a`; SHA-256: `434240033d0572cbd7ed0274710dd88a570ff2d7f403de726767cd8128317f4c`. RSLREG=F4h; SLTTBL[3] shadow FCC8h=F0h. This is emulator-only evidence and does not yet validate the 55-band HMMM runtime. See [Sony HB-F1 page-3 slot remap diagnostic](research/SONY_HB_F1_PAGE3_SLOT_REMAP.md).
+
+
+## Generic MSX2 and Sony HB-F1 CI validation — 2026-11-14
+
+**PASS — ROM Build #23** (`43621816768`) and **PASS — openMSX Diagnostics #24** (`43622335641`), source commit `3770283794c15fba5d023492d10a63923ae61822`.
+
+Generic `C-BIOS_MSX2_64K` profile under openMSX 22.0:
+- 64 KiB main RAM, V9938, 128 KiB VRAM profile guard: PASS.
+- C-BIOS main/logo/sub-ROM SHA-1 verification: PASS.
+- ROM2 boot/load: PASS.
+- SCREEN 5 CPU readback and HMMM destination readback: both `31425364758697a8`, PASS.
+- VRAM bank 0 signature `1011121314151617` and bank 2 signature `8081828384858687`, independent and exact: PASS.
+
+Sony HB-F1 page-3 RAM remap probe in the same diagnostics run: PASS; RSLREG=F4h, FCC8h=F0h, expected primary 3 / secondary 3.
+
+Evidence artifacts: generic profile `sms2msx-msx2-reference-profile-24` (ID `14124343156`); Sony diagnostics `sms2msx-openmsx-diagnostic-24` (ID `14123829855`). Emulator-only evidence; no physical machine test. The Philips NMS 8250 is not in the immediate test sequence.
+
+Detailed report: [Generic MSX2 reference profile validation](research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md).
