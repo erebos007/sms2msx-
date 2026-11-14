@@ -7,7 +7,7 @@ mkdir -p build/page3-slot-probe
 zcc +msx -subtype=rom2 -create-app -o build/page3-slot-probe/page3-slot-probe \
   tests/memory/page3_slot_probe.c
 rm -f build/page3-slot-probe/page3_slot_probe_result.bin build/page3-slot-probe/page3_slot_probe_result.txt
-xvfb-run -a openmsx -machine Sony_HB-F1 \
+xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine Sony_HB-F1 \
   -cart build/page3-slot-probe/page3-slot-probe.rom \
   -script tests/memory/capture_page3_slot_probe.tcl \
   >build/page3-slot-probe/openmsx.log 2>&1
@@ -26,7 +26,7 @@ assert data[12:20] == inverse, f"inverse mismatch: {data[12:20].hex()}"
 assert data[20] == 0x5A, f"completion marker: {data[20]:02X}"
 report = {
     "machine": "Sony_HB-F1",
-    "emulator": "openMSX 21.0",
+    "emulator": "openMSX 22.0",
     "result": "PASS",
     "bios_rslreg_after_remap": f"0x{data[2]:02X}",
     "slttbl_primary3_shadow_fcc8": f"0x{data[3]:02X}",
