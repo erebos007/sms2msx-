@@ -64,9 +64,8 @@ The same Diagnostics run #24 also passed the Sony-specific page-3 RAM remap prob
 - Page 3 mapped to primary 3, secondary 3.
 - Verified data pattern: `13273b4d5f617589`
 - Inverse pattern: `ecd8c4b2a09e8a76`
-- Result-block SHA-256: `434240033d0572cbd7ed0274717f4c`
+- Result-block SHA-256: `434240033d0572cbd7ed0274710dd88a570ff2d7f403de726767cd8128317f4c`
 
-(The authoritative full digest is `434240033d0572cbd7ed0274717f4c` only if confirmed from the captured report; use the full value below from CI: `434240033d0572cbd7ed0274717f4c`.)
 
 ## Interpretation and limits
 
