@@ -1,6 +1,6 @@
 # Session State / Recovery Point
 
-Last updated: 2026-11-14 (page-3 RAM remap validated in openMSX)  
+Last updated: 2026-11-14 (generic MSX2 VDP and Sony page-3 CI validation passed)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
 
@@ -153,3 +153,37 @@ Commits: probe `ba5af39`, capture `fe51d1d`, runner `0448ebf`, report `053bb1a`,
 **Execution status: NOT RUN.** No PASS is claimed. The probe must first compile with the pinned z88dk and then run under openMSX Sony_HB-F1. The latest CI run #10 failed during the z88dk build stage, before toolchain validation; this is treated as an external toolchain/bootstrap issue and is not being debugged as part of the game-port work.
 
 Next: run the diagnostic, inspect all 21 captured bytes and the BIOS slot shadows, then integrate the verified ENASLT sequence into the 55-band diagnostic. Keep runtime HMMM work paused until page-3 capture is proven.
+
+## Latest CI closeout — generic MSX2 reference and Sony HB-F1 — 2026-11-14
+
+Current source commit tested: `3770283794c15fba5d023492d10a63923ae61822`.
+
+- ROM Build #23, run `43621816768`: **success**; z88dk 2.5 toolchain validation and all ROM2 diagnostic builds passed; artifact `sms2msx-rom-build-23` published.
+- openMSX Diagnostics #24, run `43622335641`: **success**.
+- Generic profile job `132530566229`: **success**.
+- Sony HB-F1 job `132530566007`: **success**.
+- Generic evidence artifact `sms2msx-msx2-reference-profile-24`, ID `14124343156`.
+- Sony evidence artifact `sms2msx-openmsx-diagnostic-24`, ID `14123829855`.
+
+### Generic profile now functionally validated
+
+The custom `C-BIOS_MSX2_64K` profile booted under openMSX 22.0 with the 64 KiB main RAM / V9938 / 128 KiB VRAM declaration and all three C-BIOS ROM SHA-1 checks passing. The ROM2 cartridge loaded.
+
+- SCREEN 5 CPU VRAM readback and HMMM destination readback both equal `31425364758697a8` (8/8 signatures exact).
+- VRAM bank 0 readback: `1011121314151617`.
+- VRAM bank 2 readback: `8081828384858687`.
+- Both bank signatures are independent and exact.
+- SCREEN 5 result SHA-256: `a68751f0a905b31bb20224a51e66267ff746a6e5eac0942df9bb7ba39df01645`.
+- VRAM bank result SHA-256: `9855649ad46850054b8a1d1f588e04e90bd5c42a26d4b9f208a69e48b5217ea7`.
+
+### Sony HB-F1 page-3 result reconfirmed
+
+The same Diagnostics #24 run passed the OEM page-3 probe: RSLREG=F4h, SLTTBL shadow FCC8h=F0h, expected RAM slot primary 3 / secondary 3, complementary patterns exact. Result-block SHA-256: `434240033d0572cbd7ed0274710dd88a570ff2d7f403de726767cd8128317f4c`.
+
+Full report: `docs/research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md`.
+
+### Interpretation and next engineering step
+
+The generic profile is now a working functional VDP baseline, not merely a boot check. Sony HB-F1 remains a separate OEM compatibility test. All evidence is openMSX 22.0 only; no physical hardware compatibility is established.
+
+Do not add the Philips NMS 8250 as an immediate target. Resume the main engineering path: apply the proven two-stage page-2/page-3 RAM mapping to the 55-band Penguin Land runtime diagnostic, execute the HMMM stream, capture VRAM using the validated CPU-port path, and compare against the host reference. Only after byte-exact output should HMMM scheduling and the 8-commands/frame budget be measured.
