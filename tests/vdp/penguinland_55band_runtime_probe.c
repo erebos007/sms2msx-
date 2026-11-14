@@ -15,6 +15,8 @@ static uint16_t first_tile;
 static uint8_t first_band;
 static uint16_t frames;
 static uint8_t max_commands_per_frame;
+static uint8_t vblank_overruns;
+static uint8_t first_vblank_wait;
 
 static void upload_atlas(void)
 {
@@ -33,9 +35,17 @@ static void upload_atlas(void)
 /* S#1 bit 0 is the VDP vertical-interrupt flag; reading it clears the flag. */
 static void wait_vblank(void)
 {
+    uint8_t status;
     sms2msx_vdp_write_register(15,1);
-    while (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 1) {}
-    while (!(z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 1)) {}
+    status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
+    if(!first_vblank_wait && (status&1))
+        ++vblank_overruns;
+    first_vblank_wait=0;
+    while(status&1)
+        status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
+    do {
+        status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
+    } while(!(status&1));
     sms2msx_vdp_write_register(15,2);
 }
 
@@ -101,12 +111,14 @@ void runtime_main(void)
     RESULT[6]=0xff;
     RESULT[7]=RESULT[8]=0xff;
     RESULT[9]=0;
-    RESULT[10]=RESULT[11]=RESULT[12]=0;
+    RESULT[10]=RESULT[11]=RESULT[12]=RESULT[13]=0;
     errors=0;
     first_band=0xff;
     first_tile=0xffff;
     frames=0;
     max_commands_per_frame=0;
+    vblank_overruns=0;
+    first_vblank_wait=1;
 
     sms2msx_vdp_set_screen5();
     sms2msx_vdp_blank();
@@ -152,7 +164,8 @@ void runtime_main(void)
     RESULT[10]=(uint8_t)frames;
     RESULT[11]=(uint8_t)(frames>>8);
     RESULT[12]=max_commands_per_frame;
-    RESULT[1]=(errors || max_commands_per_frame>COMMAND_BUDGET ||
+    RESULT[13]=vblank_overruns;
+    RESULT[1]=(errors || max_commands_per_frame>COMMAND_BUDGET || vblank_overruns ||
                !penguinland_level01_stream_all_complete())?0xe3:0x5a;
     sms2msx_vdp_unblank();
     for(;;) {}
