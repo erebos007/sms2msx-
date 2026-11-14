@@ -1,6 +1,6 @@
 # Session State / Recovery Point
 
-Last updated: 2026-11-13 (55-band offline audit)  
+Last updated: 2026-11-14 (page-3 RAM remap validated in openMSX)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
 
@@ -113,7 +113,7 @@ Remaining analysis:
 
 ## Immediate next actions
 
-1. Port the validated per-band mapping into Z80 code, then execute the 55-band HMMM stream in openMSX; capture VRAM through the validated CPU-port readback path and compare byte-for-byte.
+1. Apply the validated two-stage page-2/page-3 RAM mapping sequence to the 55-band runtime ROM, then execute the HMMM stream in openMSX; capture VRAM through the validated CPU-port readback path and compare byte-for-byte.
 2. Measure HMMM completion/wait cost and assess the 8-commands-per-frame budget.
 3. Continue ROM control/input tracing and add regression tests.
 4. Audit R#15 status selection and VDP access concurrency with interrupts.
