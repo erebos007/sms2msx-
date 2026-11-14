@@ -242,3 +242,61 @@ Checkpoint v10 contains the 6,144-byte atlas, 7,040-byte compact tilemap, 2,880-
 GitHub contains the generator, unit tests and band0 v2 PASS report, but no Penguin Land ROM/asset binaries. The Library v1 band0 report is a historical FAIL (184 bytes); GitHub v2 supersedes it with 64/64 commands and byte-exact 2,048-byte readback.
 
 Next: proceed with the actual 55-band Z80 runtime using the accessible v10 assets. Only request direct attachments of v15/band0 if the unchanged legacy band0 reproduction script needs their exact bytes.
+
+
+## Penguin Land Level 1 — real 55-band V9938 runtime PASS — 2026-11-14
+
+This section supersedes the earlier SESSION_STATE statements that the 55-band runtime was not yet executed or was blocked on missing assets.
+
+### Inputs and repository fixture
+
+The exact 3,543-byte Library archive Level1_V9938_runtime_assets_v1.zip was encoded byte-for-byte as:
+games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64
+
+The generator and host model now accept either the original ZIP or this .b64 representation. The archive contains:
+- Packed 90-pattern bank: 2,880 bytes, SHA-256 1666d737c1d2731994af1e40ee278aba90f536069558a937b459343bb85de22b.
+- Compact 32×110 tilemap: 7,040 bytes, SHA-256 d2c42c1a8ca595fd1dbf66aaf72714dcd61b1db9d5e721995ca0c42fa12d32c7.
+- Reconstructed 6,144-byte page-1 atlas SHA-256 d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b.
+
+### Z80 runtime and bootstrap
+
+tests/vdp/penguinland_55band_runtime_probe.c now:
+- Derives the BIOS-selected page-3 slot from RSLREG, EXPTBL and SLTTBL.
+- Preserves that slot across the second RSLREG call in scratch RAM.
+- Maps page 2 to the detected page-3 RAM slot via ENASLT only if necessary.
+- Moves SP to BFF0h before entering the C runtime, keeping the stack out of the page-3 result block.
+- Selects VDP status register S#2 once and polls CE directly through port 99h.
+- Uploads the actual atlas, executes all 55 × 64 = 3,520 HMMM commands and checks every 8×8 tile through the CPU VRAM port.
+
+The 10-byte result block is A5 5A C0 0D 00 00 FF FF FF FF. It encodes completion marker A5, PASS status 5A, 3,520 commands (C0 0D little-endian), and zero mismatches.
+
+### CI evidence
+
+Source commit: 622fb0f862febc689f751ee0092f02c9446fefb4.
+ROM Build #64: run 43629993472 — success.
+openMSX Diagnostics #65: run 43630083948 — success.
+Generic job: 132554583022 — success.
+Sony HB-F1 OEM job: 132554583150 — success.
+
+Generic runtime result on C-BIOS_MSX2_64K / openMSX 22.0:
+- Commands: 3,520 / 3,520.
+- Destination bytes compared: 112,640.
+- Mismatches: 0.
+- First bad band/tile: none.
+- ROM SHA-256: 2b5ae096aef12d6b79fd651c323051e40d37aed86ba61bb2c5207dea2fc02b0c.
+- Result-block SHA-256: 10113c91d2c30b53bc8ec6ff7a9f7ea38eae153b956211f3b8dc2330053991e9.
+
+Generic artifact ID 14127208988; Sony artifact ID 14127577285. The same run also passed SCREEN 5/HMMM readback, VRAM bank isolation and generic page-3 RAM discovery. Sony's dedicated OEM page-3 remap test passed independently.
+
+### Evidence boundary and next work
+
+The real asset atlas/tilemap copy path and ring destination geometry are now byte-exact on the generic openMSX reference profile. This is emulator evidence, not physical hardware evidence.
+
+Still unvalidated:
+- Integration into the actual scrolling/game runtime.
+- Frame-by-frame preload/update scheduling, including the corrected preload bands 0..15 and subsequent slot (15+n)&15.
+- HMMM execution-time distribution and the 8-commands/frame budget.
+- Sprites, palette and full gameplay rendering.
+- Physical MSX2 compatibility.
+
+Next: integrate the verified HMMM path into the game runtime, preserve the corrected 16-band ring schedule, then instrument command completion time and frame budget. Do not claim physical hardware validation.
