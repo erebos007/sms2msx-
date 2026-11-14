@@ -139,3 +139,14 @@ Sony HB-F1 page-3 RAM remap probe in the same diagnostics run: PASS; RSLREG=F4h,
 Evidence artifacts: generic profile `sms2msx-msx2-reference-profile-24` (ID `14124343156`); Sony diagnostics `sms2msx-openmsx-diagnostic-24` (ID `14123829855`). Emulator-only evidence; no physical machine test. The Philips NMS 8250 is not in the immediate test sequence.
 
 Detailed report: [Generic MSX2 reference profile validation](research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md).
+
+
+## Generic RAM slot discovery regression — 2026-11-14
+
+**PASS** — ROM Build #25 (`43622854418`), Diagnostics #26 (`43622923232`), source `922035d0e6a869603849fbbc33f71683941870b6`.
+
+The generic probe derives the active page-3 RAM slot from `RSLREG`, `EXPTBL` and `SLTTBL`; no Sony-specific slot ID is compiled into the probe. On `C-BIOS_MSX2_64K`, it detected slot `8Bh` (primary 3 / secondary 2), remapped page 2 from `01h` to `8Bh` via `ENASLT`, preserved page 3, and moved the stack to `BFF0h`. RAM write/read/restore and signature checks passed.
+
+Evidence artifact: `sms2msx-msx2-reference-profile-26` (ID `14125101904`). Detailed result and limitations: [validation report](research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md).
+
+This probe trusts the BIOS-selected page-3 slot as the RAM candidate and verifies it; it does not scan arbitrary slots. Sony HB-F1 cross-profile execution of this generic probe is being added separately.
