@@ -14,6 +14,9 @@ with zipfile.ZipFile(p,"w",compression=zipfile.ZIP_STORED) as z:
 PY
 python3 tools/generate-penguinland-55band-probe-assets.py \
   build/penguinland-probe-smoke/synthetic-assets.zip
+python3 tools/test-penguinland-55band-assets.py \
+  build/penguinland-probe-smoke/synthetic-assets.zip \
+  --report build/penguinland-probe-smoke/host-model.json
 zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
   -o build/penguinland-probe-smoke/runtime-probe \
   tests/vdp/penguinland_55band_runtime_probe.c src/backend/msx2/vdp.c
