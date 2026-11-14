@@ -12,6 +12,6 @@ mkdir -p build/generated
 python3 tools/generate-penguinland-55band-probe-assets.py "$ASSET_ZIP"
 zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
   -o build/penguinland-55band-runtime-probe \
-  tests/vdp/penguinland_55band_runtime_probe.c src/backend/msx2/vdp.c
+  tests/vdp/penguinland_55band_runtime_probe.c games/PenguinLand/runtime/level01_stream.c src/backend/msx2/vdp.c
 sh tools/run-penguinland-55band-runtime-probe-rom.sh \
   build/penguinland-55band-runtime-probe.rom
