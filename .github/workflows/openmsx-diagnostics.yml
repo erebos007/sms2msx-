@@ -51,7 +51,7 @@ jobs:
           set -eu
           mkdir -p build/toolchain-smoke build/page3-slot-probe
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build
+            --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/page3-slot-probe
 
       - name: Install private Sony HB-F1 BIOS files
         env:
