@@ -14,11 +14,11 @@
   },
   "emulator": {
     "name": "openMSX",
-    "version": "21.0",
-    "asset": "openmsx-21.0-linux-x86_64-bin.zip",
-    "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/openmsx-21.0-linux-x86_64-bin.zip",
-    "official_download_url": "https://github.com/openMSX/openMSX/releases/download/RELEASE_21_0/openmsx-21.0-linux-x86_64-bin.zip",
-    "sha256": "53cc1e9dc3a97b0ff56d1a1572b3ffdbba4fcaee3eb78c4391b9b1443f92284a"
+    "version": "22.0",
+    "asset": "openmsx-22.0-linux-x86_64-bin.zip",
+    "download_url": "https://github.com/erebos007/sms2msx-/releases/download/environment-2026.11.13/openmsx-22.0-linux-x86_64-bin.zip",
+    "official_download_url": "https://github.com/openMSX/openMSX/releases/download/RELEASE_22_0/openmsx-22.0-linux-x86_64-bin.zip",
+    "sha256": "25b3ac129a98dc522537100b188f4cea6d494195ce40c9b4321636458e36c26e"
   },
   "dependency_assets": [
     {
