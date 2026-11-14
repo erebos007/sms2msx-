@@ -7,6 +7,7 @@ The project uses a deliberately pinned Linux x86-64 environment:
 | Component | Version | Installation |
 |---|---:|---|
 | z88dk | 2.5 | Build from the exact archived source tarball |
+| Boost headers | 1.79.0 | Pinned source archive; supplied ahead of system headers for SDCC |
 | openMSX | 21.0 | Official Linux x86-64 binary archive |
 | Xvfb | Distribution package | Headless emulator runs |
 | Bison / Flex | 3.8.2 / 2.6.4 in the previous build | Distribution packages |
@@ -20,7 +21,7 @@ The installation is local to the checkout and is excluded from Git:
 
 ```text
 .tools/
-  z88dk-2.5/
+  boost-1.79.0/\n  z88dk-2.5/
   openmsx-21.0/
   openmsx-user/
     systemroms/
@@ -39,7 +40,7 @@ On Debian 13 / Ubuntu x86-64:
 
 1. Install system dependencies:
    `sudo sh environment/install-dependencies.sh`
-2. Install z88dk (the installer downloads the pinned archive from the project GitHub Release when it is not cached):
+2. Install z88dk (the installer downloads and verifies Boost 1.79.0 headers and the pinned z88dk archive when they are not cached):
    `sh environment/install-z88dk.sh`
 4. Install openMSX 21.0 (project Release mirror first, official upstream URL as fallback):
    `sh environment/install-openmsx.sh`
@@ -55,7 +56,7 @@ The convenience entry point is `sudo sh environment/setup.sh`. It installs OS pa
 The project-owned binary assets are retained in the GitHub Release:
 [SMS2MSX Development Environment 2026.11.13](https://github.com/erebos007/sms2msx-/releases/tag/environment-2026.11.13).
 
-- z88dk 2.5 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction/build.
+- Boost 1.79.0 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction. Its headers take precedence over system Boost headers while building SDCC.\n- z88dk 2.5 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction/build.
 - openMSX 21.0 Linux x86-64 archive: downloaded from the project Release first, with the official upstream release as fallback; SHA-256 is checked.
 - Bison 3.8.2, Flex 2.6.4, Modern::Perl and m4 Debian packages are retained as Release assets. The standard dependency installer currently uses Debian/Ubuntu APT to resolve and install the full system dependency set; the Release packages provide durable pinned copies for recovery/offline preparation.
 - Asset URLs and checksums are recorded in `environment/manifest.json`.
