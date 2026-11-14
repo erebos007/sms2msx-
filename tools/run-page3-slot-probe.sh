@@ -4,11 +4,18 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$HERE/tools/env.sh"
 cd "$HERE"
 mkdir -p build/page3-slot-probe
-zcc +msx -subtype=rom2 -create-app -o build/page3-slot-probe/page3-slot-probe \
-  tests/memory/page3_slot_probe.c
+ROM=${1:-build/page3-slot-probe/page3-slot-probe.rom}
+if [ ! -s "$ROM" ]; then
+  echo "Missing or empty diagnostic ROM: $ROM" >&2
+  exit 2
+fi
+case "$ROM" in
+  /*) ;;
+  *) ROM="$HERE/$ROM" ;;
+esac
 rm -f build/page3-slot-probe/page3_slot_probe_result.bin build/page3-slot-probe/page3_slot_probe_result.txt
 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine Sony_HB-F1 \
-  -cart build/page3-slot-probe/page3-slot-probe.rom \
+  -cart "$ROM" \
   -script tests/memory/capture_page3_slot_probe.tcl \
   >build/page3-slot-probe/openmsx.log 2>&1
 python3 - <<'PY'
@@ -36,6 +43,6 @@ report = {
     "inverse_pattern_hex": data[12:20].hex(),
     "result_block_sha256": hashlib.sha256(data).hexdigest(),
 }
-(root / "page3_slot_probe_result.json").write_text(json.dumps(report, indent=2) + "\n")
+(root / "page3_slot_probe_result.json").write_text(json.dumps(report, indent=2) + "\\n")
 print(json.dumps(report, indent=2))
 PY
