@@ -41,4 +41,10 @@ zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
 test -s build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets.rom
 real_size=$(wc -c < build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets.rom)
 test "$real_size" -eq 16384
-echo "PASS: synthetic and real-asset 55-band runtime diagnostics compile to 16 KiB ROM2 images."
+zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
+  -o build/toolchain-smoke/penguinland-scroll-bench-real-assets \
+  tests/vdp/penguinland_scroll_bench.c games/PenguinLand/runtime/level01_stream.c src/backend/msx2/vdp.c
+test -s build/toolchain-smoke/penguinland-scroll-bench-real-assets.rom
+bench_size=$(wc -c < build/toolchain-smoke/penguinland-scroll-bench-real-assets.rom)
+test "$bench_size" -eq 16384
+echo "PASS: synthetic and real-asset 55-band probes plus the real-asset scrolling benchmark compile to 16 KiB ROM2 images."

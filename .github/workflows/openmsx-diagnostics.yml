@@ -19,7 +19,7 @@ jobs:
     if: github.event_name == 'workflow_run'
     name: Validate generic MSX2 reference profile (64 KiB RAM / 128 KiB VRAM)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout source commit used by ROM Build
         uses: actions/checkout@v4
@@ -81,6 +81,13 @@ jobs:
           mkdir -p ci-logs
           sh tools/run-generic-page3-ram-probe.sh build/reference-profile/generic-page3-ram-probe.rom 2>&1 | tee ci-logs/generic-page3-ram-probe.log
 
+      - name: Run Penguin Land vertical scrolling benchmark on generic MSX2
+        run: |
+          set -o pipefail
+          sh tools/run-penguinland-scroll-bench.sh \
+            build/reference-profile/penguinland-scroll-bench-real-assets.rom C-BIOS_MSX2_64K \
+            2>&1 | tee ci-logs/penguinland-scroll-bench-generic.log
+
       - name: Publish generic profile evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -102,12 +109,16 @@ jobs:
             build/screen5_probe_result.bin
             build/vram_bank_isolation_result.bin
             build/msx2_reference_vdp_probes.json
+            build/openmsx_penguinland_scroll_bench.log
+            build/penguinland_scroll_bench_result.bin
+            build/penguinland_scroll_bench_result.txt
+            build/penguinland_scroll_bench_result.json
 
   page3-slot-probe:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
     name: Run Sony HB-F1 compatibility diagnostic against built ROM
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout source commit used by ROM Build
         uses: actions/checkout@v4
@@ -187,6 +198,13 @@ jobs:
           timeout 60s sh tools/run-page3-slot-probe.sh \
             build/page3-slot-probe/page3-slot-probe.rom 2>&1 | tee ci-logs/page3-slot-probe.log
 
+      - name: Run Penguin Land vertical scrolling benchmark on Sony HB-F1
+        run: |
+          set -o pipefail
+          sh tools/run-penguinland-scroll-bench.sh \
+            build/page3-slot-probe/penguinland-scroll-bench-real-assets.rom Sony_HB-F1 \
+            2>&1 | tee ci-logs/penguinland-scroll-bench-hb-f1.log
+
       - name: Publish diagnostic evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -206,3 +224,7 @@ jobs:
             build/generic_page3_ram_probe_result.bin
             build/generic_page3_ram_probe_result.txt
             build/generic_page3_ram_probe_result.json
+            build/openmsx_penguinland_scroll_bench.log
+            build/penguinland_scroll_bench_result.bin
+            build/penguinland_scroll_bench_result.txt
+            build/penguinland_scroll_bench_result.json

@@ -46,6 +46,37 @@ yet establish the maximum safe budget on physical MSX2 hardware. A band takes
 16 pump calls at this budget, so the game must prefetch sufficiently early for
 its actual scroll speed.
 
+## Independent vertical-scroll benchmark
+
+`tests/vdp/penguinland_scroll_bench.c` exercises this scheduler without a
+game engine. It scrolls the actual 32×110 Level 1 map through V9938 R#23 at
+0.5, 1.0, 1.25, 1.5 and 2.0 pixels per frame. Every frame it checks that all
+world bands intersecting the 212-line viewport have the correct generation in
+their physical ring slot. It also records ready-slot count, deferred requests,
+completion-to-visibility slack and VBlank overruns.
+
+The benchmark is run against both `C-BIOS_MSX2_64K` and `Sony_HB-F1` in CI.
+The scheduler source remains unchanged; this is an external consumer test.
+
+Timing model for the 256-pixel ring and 212-line viewport:
+- A band becomes recyclable when its 16-pixel range has left the top of the
+  viewport.
+- Its replacement first enters the bottom of the viewport 29 pixels later:
+  for world band 16, the old band 0 leaves at scroll Y=16 and band 16 first
+  appears at Y=45.
+- A band takes 16 VBlank pump calls at four HMMM commands per frame.
+- The sustained producer/consumer limit is therefore 1 pixel per frame.
+  The initial 29-pixel visibility lead can absorb transient latency, but it
+  cannot compensate for a producer that is slower than the long-term
+  consumption rate.
+
+The benchmark treats 0.5 and 1.0 px/frame as sustainable controls and expects
+higher rates to expose at least one not-yet-loaded band over the complete
+880-pixel map. A benchmark PASS means these expected classifications are
+observed, all 55 bands are still processed (3,520 HMMM commands), and no
+VBlank batch overrun or scheduler fault occurs. This is an emulator
+characterization, not a physical-hardware timing guarantee.
+
 ## Tilemap addressing
 
 The compact tilemap contains 32×110 16-bit entries. Each band has two rows,
