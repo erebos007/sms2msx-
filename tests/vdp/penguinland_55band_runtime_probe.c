@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <arch/z80.h>
 #include "penguinland_level01_assets.h"
 #include "../../src/backend/msx2/vdp.h"
 
@@ -9,7 +10,7 @@
 
 static uint8_t wait_ce(void) {
     uint16_t t=0xffff;
-    while ((sms2msx_vdp_read_status(2)&1) && --t) {}
+    while ((z80_inp(0x99)&1) && --t) {}
     return t!=0;
 }
 static void upload_atlas(void) {
@@ -56,6 +57,8 @@ void runtime_main(void) {
     sms2msx_vdp_set_screen5();
     sms2msx_vdp_blank();
     upload_atlas();
+    /* Select S#2 once; poll CE directly as in the validated V9938 path. */
+    sms2msx_vdp_write_register(15,2);
     for(band=0;band<BANDS;++band) {
         uint16_t mi=(uint16_t)band*2U*COLS, ti=0;
         for(row=0;row<2;++row) {
