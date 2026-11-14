@@ -466,3 +466,53 @@ Detailed report: games/PenguinLand/research/LEVEL01_55_BAND_RUNTIME_PROBE.md.
 7. Physical MSX2 validation remains outstanding; openMSX evidence must not be presented as hardware validation.
 
 Do not spend time trying to materialize the v15 checkpoint or historical band0 ZIP unless an unchanged legacy reproduction workflow specifically requires them; the accessible v10/runtime asset pack has been sufficient for the completed 55-band test.
+
+
+## Latest handoff — 2026-11-14: corrected 55-band streaming scheduler PASS
+
+The previous 55-band runtime report was superseded after finding a verifier bug: its tilemap byte offset omitted the two-byte entry stride for bands after band 0. Do not use the earlier zero-mismatch result as evidence of correct 55-band mapping.
+
+### Current implementation
+
+- Scheduler module: games/PenguinLand/runtime/level01_stream.c and .h.
+- API and integration contract: games/PenguinLand/runtime/README.md.
+- Corrected runtime report: games/PenguinLand/research/LEVEL01_55_BAND_RUNTIME_PROBE.md.
+- Actual Level 1 asset archive preserved as games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64.
+
+The module queues initial bands 0..15, then accepts sequential scroll steps 1..39 and loads band 15+n into ring slot (15+n)&15. The corrected verifier uses the full two-byte tilemap-entry stride.
+
+### Latest CI evidence
+
+ROM Build #89: run 43632385213 — PASS.
+openMSX Diagnostics #90: run 43632484155 — PASS.
+Source commit tested: ff03b1412c9436a2496637bff21433b7456a44f4.
+
+Generic profile C-BIOS_MSX2_64K / openMSX 22.0:
+- 55 bands / 3,520 HMMM commands.
+- 112,640 destination bytes read back and compared.
+- 0 mismatches.
+- Initial preload 16 bands.
+- Four HMMM commands per VBlank-synchronized pump call.
+- 880 scheduler pump invocations.
+- 0 HMMM-batch VBlank overruns.
+- ROM SHA-256: 9b38e5e69caeed7fb527debe986d2db3bd8383aea1673a52f42390692a35b4c5.
+- Result block SHA-256: e39969b7d42d521dda614628c91beeb32733d54f00cb3196e190669c72c4a55c.
+
+An eight-command budget caused 184 VBlank overruns in 440 pump calls. Four is the measured safe baseline; do not reinstate eight without a new deadline test.
+
+The result block is at E000h:
+A5 5A C0 0D 00 00 FF FF 10 70 03 04 00
+
+The 880 value counts pump invocations, not total elapsed frames, because diagnostic VRAM readback can consume additional frames between calls. The overrun check isolates the HMMM batch itself.
+
+The same diagnostics run passed SCREEN 5/HMMM, VRAM bank isolation, generic page-3 RAM discovery and the dedicated Sony HB-F1 OEM page-3 remap. Artifacts: generic ID 14129076365; Sony ID 14128886524.
+
+### Next engineering tasks
+
+1. Integrate the streaming module with the actual scroll-position state machine; the repository still lacks a complete game engine/scroll renderer.
+2. Measure intended game scroll speed and calculate prefetch lead distance. At four commands/frame, one 64-command band takes 16 pump calls.
+3. Validate slot handoff during real scroll transitions, not only sequential requests.
+4. Add timing instrumentation for HMMM batches on physical hardware when available.
+5. Integrate sprites, palette and gameplay after the tile/ring handoff is stable.
+6. Keep C-BIOS_MSX2_64K as the normative generic CI profile and Sony HB-F1 as the secondary OEM profile.
+7. Physical MSX2 validation remains outstanding.
