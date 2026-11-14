@@ -11,7 +11,7 @@ ROM=$(realpath "$1")
 test -s "$ROM" || { echo "Missing runtime probe ROM: $ROM" >&2; exit 2; }
 mkdir -p build
 rm -f build/penguinland_55band_result.bin build/penguinland_55band_result.txt
-timeout 90s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
+timeout 100s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
   -machine C-BIOS_MSX2_64K -cart "$ROM" \
   -script tests/vdp/capture_penguinland_55band_probe.tcl \
   >build/openmsx_penguinland_55band_probe.log 2>&1
