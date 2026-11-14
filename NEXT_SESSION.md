@@ -364,3 +364,16 @@ The failed experimental attempt to run the generic probe on Sony (Diagnostics #2
 ### Next
 
 Resume 55-band Penguin Land HMMM runtime validation. The two required archives `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` and `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` are not present in the active container or found in the Library. Do not claim the actual runtime test is complete without them. A host-side synthetic unit test for the command-band generator can be added independently while waiting for the original assets.
+
+
+## HMMM generator host regression — 2026-11-14
+
+ROM Build #29 `43623779765` passed the new 5-test Python suite for `generate-hmmm-command-band.py` (55 bands, 3,520 records, 52,800 bytes, exact ring-slot coverage, atlas bounds, metadata masking, invalid input handling). Diagnostics #30 `43623875367` passed on both generic MSX2 reference and Sony HB-F1 dedicated OEM profiles.
+
+This test uses a synthetic tilemap and is not V9938 runtime evidence. Next: implement/execute the real 55-band HMMM runtime against the archived Penguin Land data, compare VRAM byte-for-byte with the host reference, then measure HMMM wait cost and the 8-commands/frame budget.
+
+Blocked inputs not present in the current container or Library:
+- `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip`
+- `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip`
+
+Please make those original archives available before claiming the real runtime validation. Do not replace them with synthetic data for the final equivalence check.
