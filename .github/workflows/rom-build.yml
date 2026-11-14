@@ -66,6 +66,13 @@ jobs:
           mkdir -p ci-logs
           sh tools/validate-toolchain.sh 2>&1 | tee ci-logs/toolchain-validation.log
 
+      - name: Stage ROM artifacts with stable flat paths
+        run: |
+          set -eu
+          mkdir -p ci-artifacts
+          cp build/toolchain-smoke/*.rom ci-artifacts/
+          cp build/toolchain-smoke/*.bin ci-artifacts/ 2>/dev/null || true
+
       - name: Publish ROM build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -73,13 +80,4 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           path: |
-            build/toolchain-smoke/*.rom
-            build/toolchain-smoke/*.bin
-            build/toolchain-smoke/*.map
-            build/toolchain-smoke/*.sym
-            build/toolchain-smoke/*.noi
-            build/page3-slot-probe/*.rom
-            build/page3-slot-probe/*.map
-            build/page3-slot-probe/*.sym
-            build/page3-slot-probe/*.noi
-            ci-logs/
+            ci-artifacts/
