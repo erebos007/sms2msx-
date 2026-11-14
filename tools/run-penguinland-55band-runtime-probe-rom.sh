@@ -11,7 +11,7 @@ ROM=$(realpath "$1")
 test -s "$ROM" || { echo "Missing runtime probe ROM: $ROM" >&2; exit 2; }
 mkdir -p build
 rm -f build/penguinland_55band_result.bin build/penguinland_55band_result.txt
-timeout 100s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
+timeout 150s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
   -machine C-BIOS_MSX2_64K -cart "$ROM" \
   -script tests/vdp/capture_penguinland_55band_probe.tcl \
   >build/openmsx_penguinland_55band_probe.log 2>&1
@@ -32,8 +32,8 @@ assert data[7:9]==b"\xff\xff", f"first bad tile: {data[7:9].hex()}"
 frames=data[10]|(data[11]<<8)
 max_per_frame=data[12]
 assert data[9]==16, f"initial preload bands: {data[9]}, expected 16"
-assert frames==440, f"frame count: {frames}, expected 440 at 8 commands/frame"
-assert max_per_frame==8, f"maximum commands in a frame: {max_per_frame}, expected 8"
+assert frames==880, f"frame count: {frames}, expected 880 at 4 commands/frame"
+assert max_per_frame==4, f"maximum commands in a frame: {max_per_frame}, expected 4"
 overruns=data[13]
 assert overruns==0, f"VBlank overruns detected: {overruns}"
 rom=Path(os.environ["ROM_PATH"])
@@ -42,7 +42,7 @@ report={
  "band_count":55,"commands_executed":commands,
  "destination_bytes_compared":commands*32,"mismatches":errors,
  "initial_preload_bands":data[9],"frames_used":frames,
- "max_commands_per_frame":max_per_frame,"command_budget_per_frame":8,
+ "max_commands_per_frame":max_per_frame,"command_budget_per_frame":4,
  "missed_vblanks":overruns,
  "first_bad_band":None,"first_bad_tile":None,
  "rom_sha256":hashlib.sha256(rom.read_bytes()).hexdigest(),
