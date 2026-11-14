@@ -8,7 +8,7 @@ The project uses a deliberately pinned Linux x86-64 environment:
 |---|---:|---|
 | z88dk | 2.5 | Build from the exact archived source tarball |
 | Boost headers | 1.79.0 | Pinned source archive; supplied ahead of system headers for SDCC |
-| openMSX | 21.0 | Official Linux x86-64 binary archive |
+| openMSX | 22.0 | Official Linux x86-64 prebuilt binary archive |
 | Xvfb | Distribution package | Headless emulator runs |
 | Bison / Flex | 3.8.2 / 2.6.4 in the previous build | Distribution packages |
 | Modern::Perl | Distribution Perl module | Distribution package |
@@ -22,13 +22,13 @@ The installation is local to the checkout and is excluded from Git:
 ```text
 .tools/
   boost-1.79.0/\n  z88dk-2.5/
-  openmsx-21.0/
+  openmsx-22.0/
   openmsx-user/
     systemroms/
 environment/
   cache/
     z88dk-src-2.5.tgz
-    openmsx-21.0-linux-x86_64-bin.zip
+    openmsx-22.0-linux-x86_64-bin.zip
     MSX_System_Roms_and_Bios.zip
 ```
 
@@ -42,7 +42,7 @@ On Debian 13 / Ubuntu x86-64:
    `sudo sh environment/install-dependencies.sh`
 2. Install z88dk (the installer downloads and verifies Boost 1.79.0 headers and the pinned z88dk archive when they are not cached):
    `sh environment/install-z88dk.sh`
-4. Install openMSX 21.0 (project Release mirror first, official upstream URL as fallback):
+4. Install openMSX 22.0 (official upstream prebuilt binary; SHA-256 verified):
    `sh environment/install-openmsx.sh`
 5. Place the user-provided `MSX_System_Roms_and_Bios.zip` in `environment/cache/`, or set `MSX_ROM_ARCHIVE`, then run:
    `sh environment/install-system-roms.sh`
@@ -57,7 +57,7 @@ The project-owned binary assets are retained in the GitHub Release:
 [SMS2MSX Development Environment 2026.11.13](https://github.com/erebos007/sms2msx-/releases/tag/environment-2026.11.13).
 
 - Boost 1.79.0 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction. Its headers take precedence over system Boost headers while building SDCC.\n- z88dk 2.5 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction/build.
-- openMSX 21.0 Linux x86-64 archive: downloaded from the project Release first, with the official upstream release as fallback; SHA-256 is checked.
+- openMSX 22.0 Linux x86-64 archive: downloaded from the official upstream release; SHA-256 is checked.
 - Bison 3.8.2, Flex 2.6.4, Modern::Perl and m4 Debian packages are retained as Release assets. The standard dependency installer currently uses Debian/Ubuntu APT to resolve and install the full system dependency set; the Release packages provide durable pinned copies for recovery/offline preparation.
 - Asset URLs and checksums are recorded in `environment/manifest.json`.
 
@@ -65,7 +65,7 @@ MSX system ROMs remain user-provided and are not committed to Git or the Release
 
 ## Automated toolchain validation
 
-GitHub Actions rebuilds the pinned development toolchain on an Ubuntu 22.04 x86-64 runner and compiles the Z80/MSX2/V9938 smoke-test ROMs:
+GitHub Actions rebuilds the pinned development toolchain on an Ubuntu 24.04 x86-64 runner and compiles the Z80/MSX2/V9938 smoke-test ROMs:
 
 - Workflow: `.github/workflows/toolchain-ci.yml`
 - Trigger: push to `main` affecting environment, tools, source, tests, game code or the workflow itself; also supports manual dispatch.
@@ -100,7 +100,7 @@ The Philips mapper probe additionally requires the NMS 8250 ROM set. Its raw cap
 
 ## openMSX runtime notes
 
-The official openMSX 21.0 binary has been extracted and checked on Debian 13 x86-64. Its `ldd` output has no missing shared libraries. Both `Philips_NMS_8250` and `Sony_HB-F1` profiles have started headlessly under Xvfb with the matching user ROMs.
+The official openMSX 22.0 binary is pinned by SHA-256. CI records its runtime library resolution and executes `openmsx --version` on Ubuntu 24.04. Machine-profile boot validation remains a separate step requiring the user-provided BIOS ROMs.
 
 ALSA warnings in a headless container are expected when no audio device is exposed; they do not prevent emulator startup.
 
