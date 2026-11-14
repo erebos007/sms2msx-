@@ -7,7 +7,7 @@ cd "$HERE"
 ROM=${1:-build/page3-slot-probe/msx2-smoke.rom}
 PROFILE="$HERE/tests/openmsx/machines/C-BIOS_MSX2_64K.xml"
 LOG="$HERE/build/openmsx-msx2-reference-profile.log"
-mkdir -p "$OPENMSX_USER_DATA/machines" "$HERE/build"
+mkdir -p "$OPENMSX_USER_DATA/machines" "$OPENMSX_USER_DATA/systemroms" "$HERE/build"
 
 if [ ! -s "$ROM" ]; then
   echo "Missing or empty ROM2 smoke image: $ROM" >&2
@@ -27,6 +27,21 @@ assert mapper is not None and mapper.findtext("size") == "64"
 print("PASS: profile declares V9938, 128 KiB VRAM and 64 KiB main RAM.")
 PY
 
+# Stage the unmodified, redistributable C-BIOS ROMs from the openMSX distribution
+# into the user system-ROM pool so the custom machine XML resolves by SHA-1.
+for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
+  source_rom=$(find "$OPENMSX_HOME" -type f -name "$rom" -print -quit)
+  test -n "$source_rom" || { echo "Missing bundled C-BIOS ROM: $rom" >&2; exit 3; }
+  cp "$source_rom" "$OPENMSX_USER_DATA/systemroms/$rom"
+done
+(
+  cd "$OPENMSX_USER_DATA/systemroms"
+  sha1sum -c <<'EOF'
+f929bd1d720b0ef7092c9add8accd0d56fc9c8a3  cbios_main_msx2.rom
+d4e5b98ce23573669fb44447582d656e390791c0  cbios_logo_msx2.rom
+2fcb40413e7d373f0f2dbdc815ce18746ddf3684  cbios_sub.rom
+EOF
+)
 cp "$PROFILE" "$OPENMSX_USER_DATA/machines/C-BIOS_MSX2_64K.xml"
 timeout 20s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
   -machine C-BIOS_MSX2_64K -cart "$ROM" \
