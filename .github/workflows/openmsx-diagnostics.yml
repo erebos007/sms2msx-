@@ -86,7 +86,7 @@ jobs:
           set -o pipefail
           mkdir -p ci-logs
           timeout 60s sh tools/run-page3-slot-probe.sh \
-            build/page3-slot-probe/page3-slot-probe.rom 2>&1 | tee ci-logs/page3-slot-probe.log
+            build/toolchain-smoke/page3-slot-probe.rom 2>&1 | tee ci-logs/page3-slot-probe.log
 
       - name: Publish diagnostic evidence
         if: always()
