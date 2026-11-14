@@ -352,7 +352,7 @@ The probe derives the current page-3 RAM slot from RSLREG/EXPTBL/SLTTBL, detecte
 
 A cross-profile attempt against Sony HB-F1 in Diagnostics #28 failed at the result marker (00h); no valid slot inference is available from that capture. The generic probe has been removed from Sony CI. Sony remains covered by its dedicated OEM page-3 remap diagnostic. The generic probe uses BIOS-selected page-3 RAM as its candidate and does not scan arbitrary slots. If common runtime support for different initial mappings is required, implement a reversible RDSLT/WRSLT RAM search as a separate validated step before integration.
 
-After the cross-profile check, return to the Penguin Land 55-band HMMM runtime path. The required original asset archives are not present in the current container or Library search results; do not synthesize or claim byte-exact Penguin Land results without the actual asset pack/checkpoint.
+After the cross-profile check, return to the Penguin Land 55-band HMMM runtime path. The original archives have now been located in the Library (see the 2026-11-14 inventory below). Do not claim runtime execution until the VDP-side capture is performed.
 
 
 ## Current green CI state — 2026-11-14
@@ -363,7 +363,7 @@ The failed experimental attempt to run the generic probe on Sony (Diagnostics #2
 
 ### Next
 
-Resume 55-band Penguin Land HMMM runtime validation. The two required archives `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` and `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` are not present in the active container or found in the Library. Do not claim the actual runtime test is complete without them. A host-side synthetic unit test for the command-band generator can be added independently while waiting for the original assets.
+Resume 55-band Penguin Land HMMM runtime validation. The exact archives `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` and `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` are present in the Library, but Files currently refuses raw-byte materialization for those two Project files. Do not describe them as missing. The accessible `CHECKPOINT_v10_2026-11-12.zip`, `Level1_V9938_runtime_assets_v1.zip`, and `HMMM_atlas_command_plan_v2.zip` already provide the atlas, compact tilemap, 90 patterns and complete 55-band command stream needed to begin the runtime path.
 
 
 ## HMMM generator host regression — 2026-11-14
@@ -372,8 +372,53 @@ ROM Build #29 `43623779765` passed the new 5-test Python suite for `generate-hmm
 
 This test uses a synthetic tilemap and is not V9938 runtime evidence. Next: implement/execute the real 55-band HMMM runtime against the archived Penguin Land data, compare VRAM byte-for-byte with the host reference, then measure HMMM wait cost and the 8-commands/frame budget.
 
-Blocked inputs not present in the current container or Library:
-- `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip`
-- `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip`
+Library inputs located on 2026-11-14:
+- `/SMS2MSX/SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` (31,062,358 bytes) — found, but raw-byte materialization currently denied by Files.
+- `/SMS2MSX/BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` (10,059 bytes) — found, but raw-byte materialization currently denied by Files.
+- `/SMS2MSX/PenguinLand/CHECKPOINT_v10_2026-11-12.zip` (12,310,633 bytes) — raw bytes available and materialized in the current session.
+- `/SMS2MSX/PenguinLand/Level1_V9938_runtime_assets_v1.zip` (3,543 bytes) — raw bytes available.
+- `/SMS2MSX/PenguinLand/HMMM_atlas_command_plan_v2.zip` (15,232 bytes) — raw bytes available.
 
-Please make those original archives available before claiming the real runtime validation. Do not replace them with synthetic data for the final equivalence check.
+The accessible v10 checkpoint contains the exact atlas and the nested 55-band command plan. Full stream SHA-256 `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44`; regeneration from the archived 32×110 tilemap reproduces all 52,800 bytes exactly. Its first 960-byte band SHA-256 is `a2f39457c7cf0e89a94d4101a5299eb38f276457d5df9ab84037d3f067dd04da`.
+
+GitHub contains the generator, host tests and validation reports, but no Penguin Land binary assets/ROMs in the repository tree or release assets. Proceed with the accessible v10 assets for 55-band runtime implementation. The exact v15 and band0 archives are only needed if reproducing the existing `run-band0-validation.sh` workflow unchanged; ask for those archives as conversation attachments if their raw bytes remain inaccessible. Do not replace real assets with synthetic data for final byte-equivalence checks.
+
+
+## Penguin Land asset discovery — Library/GitHub audit — 2026-11-14
+
+### Library inventory
+
+Found under `/SMS2MSX/PenguinLand` and `/SMS2MSX`:
+- `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` — 31,062,358 bytes (exact requested checkpoint).
+- `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` — 10,059 bytes (exact requested band0 archive).
+- `CHECKPOINT_v10_2026-11-12.zip` — 12,310,633 bytes.
+- `Level1_V9938_runtime_assets_v1.zip` — 3,543 bytes.
+- `HMMM_atlas_command_plan_v2.zip` — 15,232 bytes.
+- `PenguinLand_MSX2_HMMM_atlas_test_v5.zip` and `PenguinLand_HB-F1_openMSX_validation_v1.zip`.
+- Research journals through v28 and handoff v15.
+
+Raw materialization of the exact v15 checkpoint and band0 zip was denied by Files ("no authorized raw-byte materialization path"). This is an access/materialization limitation, not a missing Library item. The v10 checkpoint, runtime-assets zip and command-plan zip were successfully materialized.
+
+### Verified content from accessible checkpoint v10
+
+- Atlas `level01_hmmm_atlas_page1.bin`: 6,144 bytes, SHA-256 `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+- Compact tilemap: 7,040 bytes, SHA-256 `d2c42c1a8ca595fd1dbf66aaf72714dcd61b1db9d5e721995ca0c42fa12d32c7`.
+- Packed patterns: 2,880 bytes, SHA-256 `1666d737c1d2731994af1e40ee278aba90f536069558a937b459343bb85de22b`.
+- 55-band command stream: 52,800 bytes, SHA-256 `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44`.
+- Re-generating all records from the compact tilemap reproduces the 52,800-byte stream exactly; band 0 (960 bytes) SHA-256 `a2f39457c7cf0e89a94d4101a5299eb38f276457d5df9ab84037d3f067dd04da`.
+
+The archived plan manifest has stale ring preload/update fields (0..14 and 14+n). The executable reference model and the repo audit agree on the corrected 16-band rule: preload 0..15; at step n>=1 load band 15+n into slot (15+n)&15. Keep the corrected rule.
+
+### Band0 status cross-check
+
+- Library `BAND0_DIRECT_UPLOAD_VALIDATION_v1.md` describes v1 as **FAIL**: 184 bytes mismatch, commands 30–33 and 62–63.
+- GitHub `games/PenguinLand/research/BAND0_HMMM_VALIDATION_v2.md` documents the corrected R#8=08h test as **PASS**, 64/64 commands and 2,048/2,048 bytes exact, with expected/actual SHA-256 `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`.
+- Handoff v15 predates that correction and still describes the earlier atlas-origin discrepancy; treat the v2 validation report as the later band0 result.
+
+### GitHub inventory
+
+The repository tree contains only the Penguin Land README, three research reports, one JSON validation report, and the HMMM generator/test tooling. It contains no .ROM/.SMS/.BIN/.ZIP game assets. The only GitHub release found is the development-environment release (toolchain/openMSX dependencies), not a game-data release.
+
+### Next action
+
+Use the accessible v10 atlas/tilemap/55-band stream to implement the actual Z80 runtime diagnostic and execute it on the generic MSX2 profile. The exact v15 and band0 zip are already identified, but if the existing band0 reproduction script is to be run unchanged and raw materialization remains denied, ask the user to attach those two archives directly to the conversation.
