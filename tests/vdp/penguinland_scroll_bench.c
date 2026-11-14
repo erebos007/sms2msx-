@@ -216,6 +216,9 @@ static void run_scenario(uint8_t scenario)
     if (!penguinland_level01_stream_preload_complete() && !scenario_fault)
         scenario_fault = 4;
 
+    /* The blank initial fill is not part of the scrolling readiness metric. */
+    min_ready_slots = ready_slots();
+
     sms2msx_vdp_unblank();
     display_active = 1;
 
