@@ -160,7 +160,7 @@ uint8_t penguinland_level01_stream_pump(uint8_t max_commands)
     if (g_fault || max_commands == 0)
         return 0;
 
-    /* The frame scheduler may have selected S#1 for VBlank polling. */
+    /* The frame scheduler may have selected S#0 for VBlank polling. */
     sms2msx_vdp_write_register(15, 2);
     while (executed < max_commands) {
         if (!g_active && !start_next_band())
