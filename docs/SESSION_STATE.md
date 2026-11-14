@@ -213,3 +213,12 @@ ROM Build #28 `43623508863`: **success**. openMSX Diagnostics #29 `43623575079`:
 The experimental generic-probe-on-Sony step that caused Diagnostics #28 to fail has been removed. The current CI matrix is green. The generic probe remains scoped to the generic reference profile; the Sony OEM-specific diagnostic remains separate.
 
 Next main path: 55-band Penguin Land HMMM runtime validation. The original asset archives/checkpoint are not present in the current container or Library search results, so byte-exact game validation is blocked until those assets are made available. Do not substitute synthetic assets for the actual reference data.
+
+
+## HMMM host-side regression and current CI — 2026-11-14
+
+Added `tools/test-hmmm-command-generator.py` to toolchain validation. ROM Build #29 `43623779765`: **PASS**, 5 tests in 0.060 s. All 55 synthetic bands are checked: 3,520 records, 52,800 bytes, exact 256×16 destination coverage per ring slot, source bounds, ring wrap, bit-12 metadata handling and invalid-input rejection.
+
+Diagnostics #30 `43623875367`: **PASS**; generic MSX2 reference job and Sony HB-F1 dedicated OEM job both succeeded.
+
+This is host-side structural validation only. It does not execute the 55-band stream on the V9938 and does not replace comparison against the actual archived Penguin Land tilemap/atlas. The required archives are not available in the current container or Library search; real runtime validation remains blocked until they are supplied.
