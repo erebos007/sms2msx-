@@ -209,3 +209,45 @@ The same diagnostics run passed SCREEN 5/HMMM readback, VRAM bank isolation, gen
 This supersedes the earlier statements above that the real 55-band runtime was outstanding or blocked on unavailable assets. The v15 checkpoint and historical band0 archive remain found in the Library but are not needed for this runtime test.
 
 **Remaining scope:** the test validates the actual atlas/tilemap HMMM copy path and ring geometry, not the live scrolling scheduler, frame-by-frame preload/update timing, the 8-commands/frame budget, sprites, palette integration, complete game runtime, or physical MSX2 hardware. Next: integrate the corrected 16-band preload/update schedule into the game runtime and measure HMMM timing.
+
+
+## Penguin Land Level 1 — corrected 55-band streaming scheduler — 2026-11-14
+
+**PASS — corrected real-asset mapping and four-command VBlank budget.**
+
+The earlier 55-band runtime section above is superseded. Its verifier used a tilemap byte offset of band × 2 × 32 instead of band × 2 × 32 × 2. That made the comparison for bands after band 0 reference the wrong tilemap rows. The previous zero-mismatch claim must not be used as proof of correct 55-band mapping.
+
+A reusable scheduler is now implemented:
+- games/PenguinLand/runtime/level01_stream.h
+- games/PenguinLand/runtime/level01_stream.c
+- games/PenguinLand/runtime/README.md
+
+It queues preload bands 0..15, then accepts sequential scroll-step requests n=1..39, loading world band 15+n into slot (15+n)&15. It bounds each pump call to the caller-specified command budget and polls VDP S#2 CE.
+
+The corrected verifier now uses the full two-byte tilemap-entry stride. It also synchronizes on V9938 S#0 bit 7 for VBlank and checks the HMMM batch deadline before diagnostic VRAM readback.
+
+### Measured result
+
+ROM Build #89 (43632385213) and openMSX Diagnostics #90 (43632484155) passed on source commit ff03b1412c9436a2496637bff21433b7456a44f4.
+
+- Generic C-BIOS_MSX2_64K / openMSX 22.0: PASS.
+- Sony HB-F1 dedicated OEM compatibility job: PASS.
+- 55 bands, 3,520 HMMM commands.
+- 112,640 destination bytes compared; 0 mismatches.
+- Initial preload: 16 bands.
+- Four HMMM commands per VBlank-synchronized pump call.
+- 880 scheduler pump calls.
+- 0 HMMM-batch VBlank overruns.
+- ROM SHA-256 9b38e5e69caeed7fb527debe986d2db3bd8383aea1673a52f42390692a35b4c5.
+- Result-block SHA-256 e39969b7d42d521dda614628c91beeb32733d54f00cb3196e190669c72c4a55c.
+
+An eight-command budget was also measured: 184 VBlank overruns in 440 pump calls. Keep four commands as the current measured safe baseline; do not assume eight is viable.
+
+The 880 count is pump invocations, not total elapsed frames, because the diagnostic readback phase can consume additional frames between pump calls. The deadline check measures only the HMMM batch.
+
+Generic artifact: sms2msx-msx2-reference-profile-90 (ID 14129076365).
+Sony artifact: sms2msx-openmsx-diagnostic-90 (ID 14128886524).
+
+### Remaining scope
+
+The V9938 atlas/tilemap copy path, 16-slot ring preload and sequential band update requests are validated in openMSX. The repository still lacks the complete game engine/scroll renderer. Integration with the actual scroll-position state machine, prefetch distance versus game scroll speed, sprite/palette integration and physical MSX2 validation remain open.
