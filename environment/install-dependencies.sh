@@ -12,7 +12,7 @@ esac
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends \
-  build-essential gcc g++ make cmake pkg-config git curl ca-certificates subversion \
+  build-essential gcc g++ make cmake pkg-config git curl ca-certificates \
   perl libperl-dev libmodern-perl-perl bison flex m4 ragel re2c ccache dos2unix texinfo texi2html \
   cpanminus zlib1g-dev libzstd-dev \
   unzip zip xz-utils tar gzip python3 \
