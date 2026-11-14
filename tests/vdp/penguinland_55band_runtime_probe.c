@@ -31,16 +31,16 @@ static void upload_atlas(void)
     }
 }
 
-/* S#1 bit 0 is the VDP vertical-interrupt flag; reading it clears the flag. */
+/* S#0 bit 7 is the VDP vertical-scan flag; reading S#0 clears it. */
 static void wait_vblank(void)
 {
     uint8_t status;
-    sms2msx_vdp_write_register(15,1);
+    sms2msx_vdp_write_register(15,0);
     /* Clear any flag left by the previous diagnostic readback. */
     status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
     do {
         status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
-    } while(!(status&1));
+    } while(!(status&0x80));
     sms2msx_vdp_write_register(15,2);
 }
 
@@ -92,7 +92,7 @@ static void pump_one_frame(void)
         RESULT[1]=0xe5;
     /* Check the HMMM batch deadline before the intentionally expensive readback. */
     sms2msx_vdp_write_register(15,1);
-    if(z80_inp(SMS2MSX_VDP_PORT_CONTROL)&1)
+    if(z80_inp(SMS2MSX_VDP_PORT_CONTROL)&0x80)
         ++vblank_overruns;
     {
         uint8_t completed;
