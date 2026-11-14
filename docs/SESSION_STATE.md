@@ -15,7 +15,9 @@ Authoritative branch: `main`
 
 ## Objective and architecture
 
-Port Sega Master System **Penguin Land** to MSX2, initially targeting the Yamaha V9938 with 128 KiB VRAM (Sony HB-F1 reference). Preserve original Z80 logic when useful, but allow necessary optimizations and game-specific replacements. Keep an unmodified reference for regression comparisons.
+Port Sega Master System **Penguin Land** to the full standard MSX2 target class: **64 KiB main RAM, Yamaha V9938 and 128 KiB VRAM**. The normative emulator profile is the generic C-BIOS-based `C-BIOS_MSX2_64K`; Sony HB-F1 is a secondary OEM compatibility profile only. No shared runtime behavior may require Sony-specific slot identities, firmware routines or extra RAM.
+
+Preserve original Z80 logic when useful, but allow necessary optimizations and game-specific replacements. Keep an unmodified reference for regression comparisons.
 
 Architecture:
 1. Game adapter: Penguin Land data and game-specific behavior.
