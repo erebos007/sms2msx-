@@ -353,3 +353,14 @@ The probe derives the current page-3 RAM slot from RSLREG/EXPTBL/SLTTBL, detecte
 A cross-profile attempt against Sony HB-F1 in Diagnostics #28 failed at the result marker (00h); no valid slot inference is available from that capture. The generic probe has been removed from Sony CI. Sony remains covered by its dedicated OEM page-3 remap diagnostic. The generic probe uses BIOS-selected page-3 RAM as its candidate and does not scan arbitrary slots. If common runtime support for different initial mappings is required, implement a reversible RDSLT/WRSLT RAM search as a separate validated step before integration.
 
 After the cross-profile check, return to the Penguin Land 55-band HMMM runtime path. The required original asset archives are not present in the current container or Library search results; do not synthesize or claim byte-exact Penguin Land results without the actual asset pack/checkpoint.
+
+
+## Current green CI state — 2026-11-14
+
+ROM Build #28 `43623508863` and Diagnostics #29 `43623575079` both passed. Generic reference job `132534387431` passed boot, SCREEN 5/HMMM, VRAM bank isolation and generic page-3 RAM candidate detection. Sony HB-F1 job `132534387189` passed the dedicated OEM page-3 remap test. Artifacts: generic `14125013522`, Sony `14125103075`.
+
+The failed experimental attempt to run the generic probe on Sony (Diagnostics #28) is documented; that step was removed. Current supported CI matrix is green.
+
+### Next
+
+Resume 55-band Penguin Land HMMM runtime validation. The two required archives `BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` and `SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` are not present in the active container or found in the Library. Do not claim the actual runtime test is complete without them. A host-side synthetic unit test for the command-band generator can be added independently while waiting for the original assets.
