@@ -350,6 +350,6 @@ Generic page-3 RAM detection has passed on `C-BIOS_MSX2_64K` (openMSX 22.0), Dia
 
 The probe derives the current page-3 RAM slot from RSLREG/EXPTBL/SLTTBL, detected `8Bh` (primary 3 / secondary 2), remapped page 2 from `01h` to `8Bh` via ENASLT, and moved SP to `BFF0h`. Pattern checks passed. Artifact ID `14125101904`; result SHA-256 `ec7cd6164198e15bff53c1598e04489f86f4c145c1cf613adf4aaeccad2ee738`.
 
-The same generic probe is now also scheduled against Sony HB-F1 to exercise secondary slot 3.3 without hardcoding it. Check Diagnostics #28 before proceeding. The probe uses BIOS-selected page-3 RAM as its candidate; it does not scan arbitrary slots.
+A cross-profile attempt against Sony HB-F1 in Diagnostics #28 failed at the result marker (00h); no valid slot inference is available from that capture. The generic probe has been removed from Sony CI. Sony remains covered by its dedicated OEM page-3 remap diagnostic. The generic probe uses BIOS-selected page-3 RAM as its candidate and does not scan arbitrary slots. If common runtime support for different initial mappings is required, implement a reversible RDSLT/WRSLT RAM search as a separate validated step before integration.
 
 After the cross-profile check, return to the Penguin Land 55-band HMMM runtime path. The required original asset archives are not present in the current container or Library search results; do not synthesize or claim byte-exact Penguin Land results without the actual asset pack/checkpoint.
