@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   generic-msx2-reference:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
     name: Validate generic MSX2 reference profile (64 KiB RAM / 128 KiB VRAM)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
