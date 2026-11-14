@@ -6,6 +6,7 @@ CACHE_DIR="${SMS2MSX_CACHE_DIR:-$HERE/environment/cache}"
 ASSET="z88dk-src-2.5.tgz"
 ASSET_API_URL="https://api.github.com/repos/erebos007/sms2msx-/releases/assets/744732878"
 ARCHIVE="${Z88DK_ARCHIVE:-$CACHE_DIR/$ASSET}"
+mkdir -p "$CACHE_DIR"
 EXPECTED_SHA256="2f82eb4f71d27528f3b1902046bac2f77e7326b4a2d836febe284d32a4ec31f9"
 DEST="$Z88DK_HOME"
 
