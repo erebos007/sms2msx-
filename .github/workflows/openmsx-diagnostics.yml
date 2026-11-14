@@ -1,0 +1,108 @@
+name: SMS2MSX openMSX Diagnostics
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/openmsx-diagnostics.yml"
+      - "tests/memory/**"
+      - "tools/run-page3-slot-probe.sh"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sms2msx-openmsx-diagnostics-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  page3-slot-probe:
+    name: Run Sony HB-F1 page-3 diagnostic
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: sudo sh environment/install-dependencies.sh
+
+      # Cache the complete installed toolchain. z88dk is built only on a cache miss.
+      - name: Restore z88dk and openMSX
+        id: toolchain-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .tools/z88dk-2.5
+            .tools/openmsx-22.0
+          key: sms2msx-linux-toolchain-z88dk-2.5-openmsx-22.0-v1
+
+      - name: Install z88dk 2.5 (cache miss only)
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh environment/install-z88dk.sh
+
+      - name: Install openMSX 22.0 (cache miss only)
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh environment/install-openmsx.sh
+
+      - name: Verify cached toolchain
+        run: |
+          . tools/env.sh
+          zcc +msx -v 2>&1 | head -n 8
+          "$OPENMSX_HOME/bin/openmsx" --version
+
+      - name: Install private Sony HB-F1 BIOS files
+        env:
+          HB_F1_BASIC_BIOS2_B64: ${{ secrets.HB_F1_BASIC_BIOS2_B64 }}
+          HB_F1_MSX2SUB_B64: ${{ secrets.HB_F1_MSX2SUB_B64 }}
+          HB_F1_FIRMWARE1_B64: ${{ secrets.HB_F1_FIRMWARE1_B64 }}
+          HB_F1_FIRMWARE2_B64: ${{ secrets.HB_F1_FIRMWARE2_B64 }}
+          HB_F1_FIRMWARE3_B64: ${{ secrets.HB_F1_FIRMWARE3_B64 }}
+        run: |
+          set -eu
+          for value in "$HB_F1_BASIC_BIOS2_B64" "$HB_F1_MSX2SUB_B64" "$HB_F1_FIRMWARE1_B64" "$HB_F1_FIRMWARE2_B64" "$HB_F1_FIRMWARE3_B64"; do
+            test -n "$value" || { echo "Missing Sony HB-F1 BIOS secret" >&2; exit 1; }
+          done
+          . tools/env.sh
+          mkdir -p "$OPENMSX_SYSTEM_DATA/systemroms"
+          printf '%s' "$HB_F1_BASIC_BIOS2_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_basic-bios2.rom"
+          printf '%s' "$HB_F1_MSX2SUB_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_msx2sub.rom"
+          printf '%s' "$HB_F1_FIRMWARE1_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_firmware1.rom"
+          printf '%s' "$HB_F1_FIRMWARE2_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_firmware2.rom"
+          printf '%s' "$HB_F1_FIRMWARE3_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_firmware3.rom"
+          cd "$OPENMSX_SYSTEM_DATA/systemroms"
+          sha1sum -c <<'EOF'
+          0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd  hb-f1_basic-bios2.rom
+          b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33  hb-f1_msx2sub.rom
+          9db72bb78792595a12499c821048504dc96ef848  hb-f1_firmware1.rom
+          aa78fc9bcd2343f84cf790310a768ee47f90c841  hb-f1_firmware2.rom
+          58accf41a90693874b86ce98d8d43c27beb8b6dc  hb-f1_firmware3.rom
+          EOF
+
+      - name: Compile and run page-3 probe
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          timeout 90s sh tools/run-page3-slot-probe.sh 2>&1 | tee ci-logs/page3-slot-probe.log
+
+      - name: Publish diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sms2msx-openmsx-diagnostic-${{ github.run_number }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ci-logs/
+            build/page3-slot-probe/*.rom
+            build/page3-slot-probe/*.bin
+            build/page3-slot-probe/*.txt
+            build/page3-slot-probe/*.json
+            build/page3-slot-probe/openmsx.log
