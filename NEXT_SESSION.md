@@ -150,14 +150,25 @@ Important: this confirms the Release metadata and published asset digests, not a
 
 ## Latest page-3 RAM mapping work — 2026-11-13
 
-The next concrete task is to resolve the invalid 55-band diagnostic capture, where page 3 was observed mapped to expanded slot 3.0 instead of main RAM slot 3.3. A standalone probe has been committed:
-- `tests/memory/page3_slot_probe.c` calls BIOS ENASLT (0024h) with slot ID 8Fh / address C000h to select slot 3.3.
-- It relocates SP to BFF0h in page 2 before remapping page 3, avoiding loss of the active stack.
-- It records RSLREG and SLTTBL[3] shadow at FCC8h, verifies two complementary patterns in C000h page-3 RAM, and publishes a 21-byte result block.
-- Run with `sh tools/run-page3-slot-probe.sh`; capture is in `tests/memory/capture_page3_slot_probe.tcl`.
-- The ROM2 compile is now part of `tools/validate-toolchain.sh`.
+The standalone Sony HB-F1 page-3 RAM diagnostic is now **PASS in openMSX 22.0**. The earlier assumption that page 2 was safe RAM was wrong: the BIOS slot shadow showed FCC7h=00h (primary slot 0) while FCC8h=F0h (primary slot 3). The original code moved SP to BFF0h without mapping page 2, so the BIOS ENASLT RET consumed FFFFh and the capture was invalid.
 
-The diagnostic has **not yet been compiled or run**. Latest CI run #10 (`43520911598`) failed during the z88dk build stage before validation; do not claim the new probe compiled. Do not spend time debugging z88dk itself. First obtain a working pinned toolchain/runner, compile and run this isolated probe on openMSX Sony_HB-F1, inspect the raw 21-byte block and SLTTBL shadow, then apply the validated remap to the 55-band runtime ROM. Resume HMMM timing and ring-buffer validation only after CPU-port capture is reliable.
+Corrected sequence in `tests/memory/page3_slot_probe.c`:
+1. While the original stack remains in page-3 RAM, call ENASLT (A=8Fh, HL=8000h) to map page 2 to expanded slot 3.3.
+2. Move SP to BFF0h in page 2.
+3. Call ENASLT again (A=8Fh, HL=C000h) to map page 3 to slot 3.3.
+4. Verify complementary patterns in page-3 RAM and publish the 21-byte result block.
+
+Verified evidence:
+- ROM Build #15, run ID `43617937989`: PASS.
+- openMSX Diagnostics #16, run ID `43618023233`: PASS.
+- Source commit for the test: `00a5b5289b7e4e642af79d72af9fa5e5162af82c`.
+- Result block: `a55af4f013273b4d5f617589ecd8c4b2a09e8a765a`.
+- Result SHA-256: `434240033d0572cbd7ed0274710dd88a570ff2d7f403de726767cd8128317f4c`.
+- RSLREG after remap: F4h; SLTTBL[3] shadow FCC8h: F0h.
+- Actions artifact `sms2msx-openmsx-diagnostic-16`, artifact ID `14123300344`, contains the raw binary, JSON report, openMSX log, and instruction trace.
+- Technical report: `docs/research/SONY_HB_F1_PAGE3_SLOT_REMAP.md`.
+
+The probe validates page-3 RAM mapping and CPU read/write access in the Sony HB-F1 openMSX model. It does **not** validate the 55-band HMMM stream or physical hardware.
 
 
 ## Handoff — CI/toolchain workflow refactor — 2026-11-14
@@ -259,3 +270,21 @@ This separation is specifically intended to shorten the edit → run → capture
   - ROM Build runs #4/#5 (`43611381757` / `43611384635`): queued immediately after the flat-staging fix; not yet validated.
 - Next successor must inspect the newest successful ROM Build artifact and Diagnostics run triggered from that exact run. If the staged flat artifact still doesn't extract as expected, add `find build -maxdepth 4 -type f -print` immediately after download and inspect the log; do not infer extraction paths.
 - Current objective remains **unvalidated**: no CI run has yet started openMSX for this page3 probe since the workflow split. Once the path is fixed, the next likely blocker is the time-based Tcl capture (`after realtime 10`) that previously yielded an all-zero 21-byte block. Instrument deterministic breakpoints only after confirming that the ROM is present and emulator starts.
+
+
+## Latest verified page-3 RAM mapping closeout — 2026-11-14
+
+- The page-3 diagnostic is now valid and passing. The failure was a bad stack placement, not evidence of an ENASLT defect: page 2 initially mapped to primary slot 0, not RAM.
+- Fixed CPU instruction tracing in `tests/memory/capture_page3_slot_probe.tcl`: use the documented `cpu_trace` Tcl procedure and `debug trace list`, not `set cputrace on` as the only capture mechanism.
+- Added logging for slot shadows FCC7h/FCC8h and the stack bytes around BFEEh.
+- Applied the two-stage ENASLT mapping in the diagnostic C source; the ROM Build and openMSX Diagnostics workflows both pass.
+- Follow-up commits:
+  - `9177f47` — capture BIOS ENASLT instruction trace.
+  - `c8f4e36` — log page-2 slot and return-address stack bytes.
+  - `00a5b52` — map page-2 RAM before moving the diagnostic stack.
+  - `d9052bb` — document verified page-3 remap result.
+  - `e2fe1e1` — update session recovery point.
+  - `3980009` — update project status.
+- Workflow architecture remains split: ROM Build produces the diagnostic ROM artifact; openMSX Diagnostics downloads and runs it without z88dk installation or compilation.
+- Next engineering action: apply the proven page-2/page-3 mapping sequence to the 55-band runtime diagnostic, then rerun CPU-port VRAM capture and compare the full output against the host-generated reference. Only after byte-exact validation should HMMM scheduling/timing be assessed.
+- Keep the distinction explicit: current evidence is openMSX 22.0 / Sony_HB-F1 only; no physical hardware validation.
