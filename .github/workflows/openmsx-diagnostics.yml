@@ -45,20 +45,21 @@ jobs:
       - name: Download ROM Build artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
-          SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -eu
           mkdir -p build/reference-profile
-          state=""
+          artifact=""
           for attempt in $(seq 1 60); do
-            state=$(gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-              --json status,conclusion --jq '.status + ":" + (.conclusion // "")')
-            [ "$state" = "completed:success" ] && break
-            case "$state" in completed:*) echo "ROM Build ended with $state" >&2; exit 1;; esac
+            artifact=$(gh run list --workflow "SMS2MSX ROM Build" --branch main \
+              --commit "$SOURCE_SHA" --status success --limit 1 \
+              --json databaseId,number)
+            [ "$artifact" != "[]" ] && break
             sleep 5
           done
-          [ "$state" = "completed:success" ] || { echo "Timed out waiting for ROM Build: $state" >&2; exit 1; }
+          [ "$artifact" != "[]" ] || { echo "No successful ROM Build found for $SOURCE_SHA" >&2; exit 1; }
+          SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.[0].databaseId')
+          SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.[0].number')
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/reference-profile
 
@@ -100,7 +101,7 @@ jobs:
             build/msx2_reference_vdp_probes.json
 
   page3-slot-probe:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
     name: Run Sony HB-F1 compatibility diagnostic against built ROM
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -134,21 +135,17 @@ jobs:
         run: |
           set -eu
           mkdir -p build/toolchain-smoke build/page3-slot-probe
-          if [ -z "$SOURCE_RUN_ID" ]; then
-            SOURCE_RUN_ID=$(gh run list --workflow "SMS2MSX ROM Build" --branch main \
-              --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-            SOURCE_RUN_NUMBER=$(gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-              --json number --jq '.number')
-          fi
-          state=""
+          artifact=""
           for attempt in $(seq 1 60); do
-            state=$(gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-              --json status,conclusion --jq '.status + ":" + (.conclusion // "")')
-            [ "$state" = "completed:success" ] && break
-            case "$state" in completed:*) echo "ROM Build ended with $state" >&2; exit 1;; esac
+            artifact=$(gh run list --workflow "SMS2MSX ROM Build" --branch main \
+              --commit "$SOURCE_SHA" --status success --limit 1 \
+              --json databaseId,number)
+            [ "$artifact" != "[]" ] && break
             sleep 5
           done
-          [ "$state" = "completed:success" ] || { echo "Timed out waiting for ROM Build: $state" >&2; exit 1; }
+          [ "$artifact" != "[]" ] || { echo "No successful ROM Build found for $SOURCE_SHA" >&2; exit 1; }
+          SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.[0].databaseId')
+          SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.[0].number')
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/page3-slot-probe
 
