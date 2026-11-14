@@ -8,7 +8,7 @@
 #define PATTERNS 90
 #define COLS 32
 #define BANDS 55
-#define COMMAND_BUDGET 8
+#define COMMAND_BUDGET 4
 
 static uint16_t errors;
 static uint16_t first_tile;
@@ -48,7 +48,7 @@ static void verify_band(uint8_t band)
 {
     uint8_t row,x,y,j;
     uint16_t tile=0;
-    uint16_t map_index=(uint16_t)band*2U*COLS;
+    uint16_t map_index=(uint16_t)band*2U*COLS*2U;
     for(row=0;row<2;++row) {
         for(x=0;x<COLS;++x) {
             uint16_t entry=(uint16_t)penguin_tilemap[map_index] |
