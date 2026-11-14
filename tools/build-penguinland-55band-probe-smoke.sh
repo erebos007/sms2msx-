@@ -30,4 +30,15 @@ zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
 test -s build/toolchain-smoke/penguinland-55band-runtime-probe.rom
 size=$(wc -c < build/toolchain-smoke/penguinland-55band-runtime-probe.rom)
 test "$size" -eq 16384
-echo "PASS: Penguin Land 55-band runtime diagnostic compiles to a 16 KiB ROM2."
+python3 tools/generate-penguinland-55band-probe-assets.py \
+  games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64
+python3 tools/test-penguinland-55band-assets.py \
+  games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64 \
+  --report build/penguinland-probe-smoke/real-assets-host-model.json
+zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
+  -o build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets \
+  tests/vdp/penguinland_55band_runtime_probe.c src/backend/msx2/vdp.c
+test -s build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets.rom
+real_size=$(wc -c < build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets.rom)
+test "$real_size" -eq 16384
+echo "PASS: synthetic and real-asset 55-band runtime diagnostics compile to 16 KiB ROM2 images."
