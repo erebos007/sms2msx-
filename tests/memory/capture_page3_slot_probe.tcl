@@ -10,6 +10,8 @@ set ::probe_log [open $::probe_log_path w]
 fconfigure $::probe_log -buffering line
 set ::probe_entry_seen 0
 set ::probe_enaslt_seen 0
+set ::probe_bios_enaslt_seen 0
+set ::probe_reset_seen 0
 
 proc probe_log {message} {
     puts $::probe_log $message
@@ -41,8 +43,20 @@ proc on_probe_entry {} {
     set ::probe_entry_seen 1
     probe_log "PAGE3_DIAG MAIN_ENTRY_REACHED"
     log_probe_state "MAIN_ENTRY"
+    set bios_id [debug breakpoint create -address 0x0024 -once true -command {on_bios_enaslt_entry}]
+    set reset_id [debug breakpoint create -address 0x0000 -once true -command {on_reset_vector}]
     set id [debug breakpoint create -address 0x4079 -once true -command {on_enaslt_return}]
-    probe_log "PAGE3_DIAG ENASLT_RETURN_BREAKPOINT_ID=$id"
+    probe_log "PAGE3_DIAG BIOS_ENASLT_BREAKPOINT_ID=$bios_id RESET_BREAKPOINT_ID=$reset_id ENASLT_RETURN_BREAKPOINT_ID=$id"
+}
+
+proc on_bios_enaslt_entry {} {
+    set ::probe_bios_enaslt_seen 1
+    log_probe_state "BIOS_ENASLT_ENTRY"
+}
+
+proc on_reset_vector {} {
+    set ::probe_reset_seen 1
+    log_probe_state "RESET_VECTOR"
 }
 
 proc on_enaslt_return {} {
@@ -58,6 +72,7 @@ proc probe_watchdog {} {
         log_probe_state "WATCHDOG_NO_ENTRY"
         save_probe_result "watchdog_no_entry"
     } elseif {!$::probe_enaslt_seen} {
+        probe_log "PAGE3_DIAG WATCHDOG_FLAGS bios_enaslt_seen=$::probe_bios_enaslt_seen reset_seen=$::probe_reset_seen"
         probe_log "PAGE3_DIAG WATCHDOG_NO_ENASLT_RETURN expected_PC=0x4079"
         log_probe_state "WATCHDOG_NO_ENASLT_RETURN"
         save_probe_result "watchdog_no_enaslt_return"
