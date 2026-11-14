@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-11-13
+Last updated: 2026-11-14 (page-3 RAM remap validated)
 
 ## Reference environment
 
@@ -104,7 +104,7 @@ Remaining analysis includes input-mask consumers, C2A7h writers, the consumers o
 ## Immediate priorities
 
 1. Inspect the alternative BIOS LDIRVM path at 079Ch.
-2. Extend the band0 regression to the remaining level bands and verify the 55-band streaming/ring-buffer schedule.
+2. Apply the validated page-2/page-3 RAM mapping sequence to the 55-band runtime ROM, then extend the band0 regression to the remaining level bands and verify the 55-band streaming/ring-buffer schedule.
 3. Continue the ROM control/input trace and add regression tests.
 4. Audit status-register selection and interrupt concurrency in the VDP backend.
 
@@ -116,4 +116,6 @@ The z88dk 2.5 source archive is present in the user Library at `/SMS2MSX/z88dk-s
 
 ## Sony HB-F1 page-3 RAM remap diagnostic
 
-A standalone diagnostic now explicitly selects expanded slot 3.3 for page 3 using BIOS ENASLT (0024h, A=8Fh, HL=C000h). It moves the stack to BFF0h in page 2 before remapping page 3, then records RSLREG and SLTTBL[3] (FCC8h) and verifies two complementary patterns in page-3 RAM. Run `sh tools/run-page3-slot-probe.sh`. The probe is included in toolchain compile validation. **Not yet built or executed; no result is claimed.** See [Sony HB-F1 page-3 slot remap diagnostic](research/SONY_HB_F1_PAGE3_SLOT_REMAP.md).
+A standalone diagnostic now validates the Sony HB-F1 page-3 RAM mapping on openMSX 22.0. The first attempt exposed that page 2 was mapped to primary slot 0 (FCC7h=00h), so moving SP to BFF0h there corrupted the ENASLT return address. The corrected sequence first maps page 2 to expanded slot 3.3 using ENASLT (A=8Fh, HL=8000h) while the original stack remains in page-3 RAM, then moves SP to BFF0h and maps page 3 to slot 3.3 (HL=C000h). The probe verifies two complementary 8-byte patterns and publishes a 21-byte result block.
+
+**PASS — openMSX 22.0 / Sony_HB-F1:** ROM Build #15 (run 43617937989) and Diagnostics #16 (run 43618023233). Result block: `a55af4f013273b4d5f617589ecd8c4b2a09e8a765a`; SHA-256: `434240033d0572cbd7ed0274710dd88a570ff2d7f403de726767cd8128317f4c`. RSLREG=F4h; SLTTBL[3] shadow FCC8h=F0h. This is emulator-only evidence and does not yet validate the 55-band HMMM runtime. See [Sony HB-F1 page-3 slot remap diagnostic](research/SONY_HB_F1_PAGE3_SLOT_REMAP.md).
