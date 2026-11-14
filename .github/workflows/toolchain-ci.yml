@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build-toolchain:
-    name: Rebuild pinned toolchain and compile smoke tests
+    name: Rebuild toolchain, compile and run MSX diagnostics
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
@@ -70,13 +70,59 @@ jobs:
           sh environment/verify-environment.sh 2>&1 | tee ci-logs/environment-verify.log
 
       - name: Compile Z80, MSX2 and V9938 smoke-test ROMs
-        env:
-          SMS2MSX_RUN_OPENMSX: "0"
         run: |
           set -o pipefail
           sh tools/validate-toolchain.sh 2>&1 | tee ci-logs/toolchain-validation.log
 
-      - name: Publish build logs and generated ROMs
+      # BIOS files are injected as individual Actions secrets. They are never
+      # written to the repository or included in uploaded artifacts.
+      - name: Install private Sony HB-F1 BIOS files
+        env:
+          HB_F1_BASIC_BIOS2_B64: ${{ secrets.HB_F1_BASIC_BIOS2_B64 }}
+          HB_F1_MSX2SUB_B64: ${{ secrets.HB_F1_MSX2SUB_B64 }}
+          HB_F1_FIRMWARE1_B64: ${{ secrets.HB_F1_FIRMWARE1_B64 }}
+          HB_F1_FIRMWARE2_B64: ${{ secrets.HB_F1_FIRMWARE2_B64 }}
+          HB_F1_FIRMWARE3_B64: ${{ secrets.HB_F1_FIRMWARE3_B64 }}
+        run: |
+          set -eu
+          if [ -z "$HB_F1_BASIC_BIOS2_B64" ] || [ -z "$HB_F1_MSX2SUB_B64" ] || \
+             [ -z "$HB_F1_FIRMWARE1_B64" ] || [ -z "$HB_F1_FIRMWARE2_B64" ] || \
+             [ -z "$HB_F1_FIRMWARE3_B64" ]; then
+            echo "SKIP: Sony HB-F1 BIOS Actions secrets are incomplete." | tee ci-logs/sony-bios-status.txt
+            echo "Configure all five secrets described in docs/testing/OPENMSX_CI_BIOS_SETUP.md." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          . tools/env.sh
+          mkdir -p "$OPENMSX_SYSTEM_DATA/systemroms"
+          printf '%s' "$HB_F1_BASIC_BIOS2_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_basic-bios2.rom"
+          printf '%s' "$HB_F1_MSX2SUB_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_msx2sub.rom"
+          printf '%s' "$HB_F1_FIRMWARE1_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_firmware1.rom"
+          printf '%s' "$HB_F1_FIRMWARE2_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_firmware2.rom"
+          printf '%s' "$HB_F1_FIRMWARE3_B64" | base64 --decode > "$OPENMSX_SYSTEM_DATA/systemroms/hb-f1_firmware3.rom"
+
+          cd "$OPENMSX_SYSTEM_DATA/systemroms"
+          sha1sum -c <<'EOF'
+          0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd  hb-f1_basic-bios2.rom
+          b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33  hb-f1_msx2sub.rom
+          9db72bb78792595a12499c821048504dc96ef848  hb-f1_firmware1.rom
+          aa78fc9bcd2343f84cf790310a768ee47f90c841  hb-f1_firmware2.rom
+          58accf41a90693874b86ce98d8d43c27beb8b6dc  hb-f1_firmware3.rom
+          EOF
+          echo "PASS: Sony HB-F1 BIOS files installed and SHA-1 verified." | tee "$GITHUB_WORKSPACE/ci-logs/sony-bios-status.txt"
+
+      - name: Run Sony HB-F1 page-3 slot diagnostic
+        run: |
+          set -eu
+          if ! grep -q '^PASS:' ci-logs/sony-bios-status.txt 2>/dev/null; then
+            echo "SKIP: Sony HB-F1 diagnostic requires all five BIOS secrets." | tee ci-logs/page3-slot-probe-status.txt
+            exit 0
+          fi
+          set -o pipefail
+          timeout 45s sh tools/run-page3-slot-probe.sh 2>&1 | tee ci-logs/page3-slot-probe.log
+          echo "PASS: Sony HB-F1 page-3 diagnostic completed." | tee ci-logs/page3-slot-probe-status.txt
+
+      - name: Publish build logs, ROMs and diagnostic results
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -87,6 +133,10 @@ jobs:
             ci-logs/
             build/toolchain-smoke/*.rom
             build/toolchain-smoke/*.bin
+            build/page3-slot-probe/*.rom
+            build/page3-slot-probe/*.txt
+            build/page3-slot-probe/*.json
+            build/page3-slot-probe/openmsx.log
 
       - name: Write job summary
         if: always()
@@ -96,10 +146,20 @@ jobs:
             echo
             echo "- Commit: $GITHUB_SHA"
             echo "- Runner: Ubuntu 24.04 x86-64"
-            echo "- Assets: pinned GitHub Release; installers enforce SHA-256"
+            echo "- Toolchain: z88dk 2.5; openMSX 22.0"
             echo "- Build tests: Z80 assembler, MSX2 ROM2, V9938 backend and diagnostic ROMs"
-            echo "- openMSX binary: installed and version-checked"
-            echo "- Emulator boot: not run in this job because BIOS ROMs are user-provided and are not stored in GitHub"
+            if grep -q '^PASS:' ci-logs/sony-bios-status.txt 2>/dev/null; then
+              echo "- Sony HB-F1 BIOS: installed in runner and SHA-1 verified (not uploaded)"
+            else
+              echo "- Sony HB-F1 BIOS: not configured; emulator diagnostic skipped"
+            fi
+            if grep -q '^PASS:' ci-logs/page3-slot-probe-status.txt 2>/dev/null; then
+              echo "- Sony HB-F1 page-3 slot diagnostic: PASS"
+            elif grep -q '^SKIP:' ci-logs/page3-slot-probe-status.txt 2>/dev/null; then
+              echo "- Sony HB-F1 page-3 slot diagnostic: SKIPPED"
+            else
+              echo "- Sony HB-F1 page-3 slot diagnostic: not completed (inspect logs)"
+            fi
             echo
-            echo "Download the workflow artifact for full logs and generated test ROMs."
+            echo "Download the workflow artifact for logs, generated ROMs and diagnostic results."
           } >> "$GITHUB_STEP_SUMMARY"
