@@ -127,3 +127,17 @@ The generic probe has therefore been removed from the Sony CI job. The supported
 - Sony HB-F1: dedicated OEM page-3 remap probe, which passed in Diagnostics #26 (`43622923232`) and earlier run #24 (`43622335641`).
 
 If the common runtime must discover RAM on machines whose initial page-3 mapping is not already writable RAM, implement a separate, reversible RDSLT/WRSLT slot-search routine and validate it independently before integrating it into runtime code. Do not interpret the failed Sony attempt as a successful generic RAM discovery test.
+
+
+## Clean matrix rerun after removing the unsupported Sony cross-probe — PASS
+
+ROM Build #28 (`43623508863`) and Diagnostics #29 (`43623575079`) completed successfully on 2026-11-14.
+
+- Generic profile job `132534387431`: **success**.
+- Sony HB-F1 dedicated OEM job `132534387189`: **success**.
+- Generic profile artifact `sms2msx-msx2-reference-profile-29`, ID `14125013522`.
+- Sony diagnostic artifact `sms2msx-openmsx-diagnostic-29`, ID `14125103075`.
+
+The generic job again passed boot, SCREEN 5/HMMM, VRAM bank isolation and the BIOS-table-based page-3 RAM candidate probe (slot `8Bh`, page 2 initial slot `01h`, page 2 mapped to `8Bh`, SHA-256 `ec7cd6164198e15bff53c1598e04489f86f4c145c1cf613adf4aaeccad2ee738`).
+
+The Sony job passed the existing dedicated OEM page-3 remap diagnostic (slot 3.3, SHA-256 `434240033d0572cbd7ed0274710dd88a570ff2d7f403de726767cd8128317f4c`). The experimental generic-probe-on-Sony step from Diagnostics #28 was removed; that failed attempt remains documented above as a scope limitation, not a current CI regression.
