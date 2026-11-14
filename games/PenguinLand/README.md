@@ -29,9 +29,21 @@ Do not duplicate the shared toolchain, emulator, BIOS sets, MSX2/V9938 backend o
 - [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md)
 - [55-band command audit](research/LEVEL01_55_BAND_COMMAND_AUDIT.md)
 - [Runtime HMMM band generation](research/LEVEL01_RUNTIME_HMMM_BAND_GENERATION.md)
+- [Level 1 55-band HMMM runtime probe](research/LEVEL01_55_BAND_RUNTIME_PROBE.md)
 
 The detailed Penguin Land research journal, source ROM checkpoints and large raw captures are retained in the user Library under SMS2MSX/PenguinLand/. Consult NEXT_SESSION.md for the exact current journal/checkpoint version and continuity instructions.
 
 ## Porting constraints
 
 The primary target remains MSX2 with 128 KiB VRAM. Compatibility with 64 KiB VRAM is secondary and must not force architectural compromises or reduce rendering performance/fidelity. Preserve original Z80 routines as a comparison baseline where useful, but optimize or specialize when measurements justify it.
+
+
+## Current V9938 runtime evidence — 2026-11-14
+
+The actual Level 1 90-pattern bank and compact tilemap have passed the 55-band
+HMMM runtime probe on the generic C-BIOS_MSX2_64K profile in openMSX 22.0:
+3,520 commands, 112,640 destination bytes compared, zero mismatches. The
+compact source archive is preserved in the private repository as a base64
+fixture under assets/. This validates the atlas upload and ring-slot HMMM copy
+path; live scrolling cadence, frame-budget measurement and physical MSX2
+hardware validation remain open.
