@@ -22,6 +22,10 @@ zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o vram-bank-isolation-pro
   "$HERE/tests/vdp/v9938_vram_bank_isolation_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s vram-bank-isolation-probe.rom
 test "$(wc -c < vram-bank-isolation-probe.rom)" -eq 16384
+zcc +msx -subtype=rom2 -create-app -o generic-page3-ram-probe \\
+  "$HERE/tests/memory/generic_page3_ram_probe.c"
+test -s generic-page3-ram-probe.rom
+test "$(wc -c < generic-page3-ram-probe.rom)" -eq 16384
 zcc +msx -subtype=rom2 -create-app -o page3-slot-probe \
   "$HERE/tests/memory/page3_slot_probe.c"
 test -s page3-slot-probe.rom

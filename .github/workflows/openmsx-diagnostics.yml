@@ -64,6 +64,12 @@ jobs:
           set -o pipefail
           sh tools/run-msx2-reference-vdp-probes.sh build/reference-profile 2>&1 | tee ci-logs/msx2-reference-vdp-probes.log
 
+      - name: Run generic page-3 RAM slot detection and stack-page regression
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          sh tools/run-generic-page3-ram-probe.sh build/reference-profile/generic-page3-ram-probe.rom 2>&1 | tee ci-logs/generic-page3-ram-probe.log
+
       - name: Publish generic profile evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,6 +85,10 @@ jobs:
             build/screen5_probe_result.bin
             build/vram_bank_isolation_result.bin
             build/msx2_reference_vdp_probes.json
+            build/openmsx_generic_page3_ram_probe.log
+            build/generic_page3_ram_probe_result.bin
+            build/generic_page3_ram_probe_result.txt
+            build/generic_page3_ram_probe_result.json
 
   page3-slot-probe:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
