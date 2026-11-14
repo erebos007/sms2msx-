@@ -82,6 +82,10 @@ jobs:
             build/openmsx-msx2-reference-profile.log
             build/openmsx_screen5.log
             build/openmsx_vram_bank_isolation.log
+            build/openmsx_penguinland_55band_probe.log
+            build/penguinland_55band_result.bin
+            build/penguinland_55band_result.txt
+            build/penguinland_55band_runtime_result.json
             build/screen5_probe_result.bin
             build/vram_bank_isolation_result.bin
             build/msx2_reference_vdp_probes.json
