@@ -37,7 +37,7 @@ python3 tools/test-penguinland-55band-assets.py \
   --report build/penguinland-probe-smoke/real-assets-host-model.json
 zcc +msx -subtype=rom2 -create-app -Ibuild/generated -Isrc/backend/msx2 \
   -o build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets \
-  tests/vdp/penguinland_55band_runtime_probe.c src/backend/msx2/vdp.c
+  tests/vdp/penguinland_55band_runtime_probe.c games/PenguinLand/runtime/level01_stream.c src/backend/msx2/vdp.c
 test -s build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets.rom
 real_size=$(wc -c < build/toolchain-smoke/penguinland-55band-runtime-probe-real-assets.rom)
 test "$real_size" -eq 16384
