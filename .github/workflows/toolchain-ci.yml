@@ -24,7 +24,7 @@ concurrency:
 jobs:
   build-toolchain:
     name: Rebuild pinned toolchain and compile smoke tests
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     steps:
@@ -54,13 +54,13 @@ jobs:
           sh environment/install-z88dk.sh 2>&1 | tee ci-logs/z88dk-build.log
           sha256sum environment/cache/z88dk-src-2.5.tgz | tee ci-logs/z88dk.sha256
 
-      - name: Download, verify and install openMSX 21.0
+      - name: Download, verify and install openMSX 22.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           sh environment/install-openmsx.sh 2>&1 | tee ci-logs/openmsx-install.log
-          sha256sum environment/cache/openmsx-21.0-linux-x86_64-bin.zip | tee ci-logs/openmsx.sha256
+          sha256sum environment/cache/openmsx-22.0-linux-x86_64-bin.zip | tee ci-logs/openmsx.sha256
           . tools/env.sh
           "$OPENMSX_HOME/bin/openmsx" --version | tee ci-logs/openmsx-version.txt
 
@@ -95,7 +95,7 @@ jobs:
             echo "## SMS2MSX toolchain CI"
             echo
             echo "- Commit: $GITHUB_SHA"
-            echo "- Runner: Ubuntu 22.04 x86-64"
+            echo "- Runner: Ubuntu 24.04 x86-64"
             echo "- Assets: pinned GitHub Release; installers enforce SHA-256"
             echo "- Build tests: Z80 assembler, MSX2 ROM2, V9938 backend and diagnostic ROMs"
             echo "- openMSX binary: installed and version-checked"
