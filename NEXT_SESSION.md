@@ -342,3 +342,14 @@ This is emulator validation under openMSX 22.0, not physical hardware validation
 ### Next action
 
 Resume Penguin Land runtime validation. Apply the verified two-stage ENASLT page-2/page-3 mapping sequence to the 55-band runtime diagnostic, execute the HMMM stream under openMSX, capture VRAM via the validated CPU-port readback path, and compare byte-for-byte against the host-generated reference. Then measure HMMM wait cost and assess the 8-commands-per-frame budget. Do not broaden the machine matrix before this path is stable.
+
+
+## Latest memory-mapping diagnostic — 2026-11-14
+
+Generic page-3 RAM detection has passed on `C-BIOS_MSX2_64K` (openMSX 22.0), Diagnostics #26 `43622923232`, job `132532359094`.
+
+The probe derives the current page-3 RAM slot from RSLREG/EXPTBL/SLTTBL, detected `8Bh` (primary 3 / secondary 2), remapped page 2 from `01h` to `8Bh` via ENASLT, and moved SP to `BFF0h`. Pattern checks passed. Artifact ID `14125101904`; result SHA-256 `ec7cd6164198e15bff53c1598e04489f86f4c145c1cf613adf4aaeccad2ee738`.
+
+The same generic probe is now also scheduled against Sony HB-F1 to exercise secondary slot 3.3 without hardcoding it. Check Diagnostics #28 before proceeding. The probe uses BIOS-selected page-3 RAM as its candidate; it does not scan arbitrary slots.
+
+After the cross-profile check, return to the Penguin Land 55-band HMMM runtime path. The required original asset archives are not present in the current container or Library search results; do not synthesize or claim byte-exact Penguin Land results without the actual asset pack/checkpoint.
