@@ -516,3 +516,57 @@ The same diagnostics run passed SCREEN 5/HMMM, VRAM bank isolation, generic page
 5. Integrate sprites, palette and gameplay after the tile/ring handoff is stable.
 6. Keep C-BIOS_MSX2_64K as the normative generic CI profile and Sony HB-F1 as the secondary OEM profile.
 7. Physical MSX2 validation remains outstanding.
+
+
+---
+
+## Latest handoff — 2026-11-15: live scrolling benchmark PASS
+
+**Current source commit:** `8de506abdcfdb662eec5b84b5f4a69d040bc8a9d`
+
+The independent vertical-scroll benchmark is complete. It exercises
+`games/PenguinLand/runtime/level01_stream.c` without changing the scheduler,
+using the real Level 1 assets and V9938 R#23 scrolling.
+
+### Latest CI
+
+- ROM Build #95: run 43653750454 — SUCCESS.
+- openMSX Diagnostics #96: run 43653821646 — SUCCESS.
+- Generic `C-BIOS_MSX2_64K`: PASS.
+- Sony `Sony_HB-F1`: PASS.
+- Artifacts: generic 14137850831; Sony 14137870401.
+
+### Measured conclusion
+
+With 64 HMMM commands per 16-pixel band and a four-command-per-frame
+VBlank budget, the sustained ceiling is **1 pixel/frame**.
+
+- 0.5 px/frame: sustainable, 21 px minimum deadline slack.
+- 1.0 px/frame: sustainable, 13 px minimum deadline slack.
+- 1.25 px/frame: first exposed band 19.
+- 1.5 px/frame: first exposed band 17.
+- 2.0 px/frame: first exposed band 16.
+- All scenarios: 3,520 commands, 15 minimum ready slots, zero VBlank overruns.
+
+The 256-pixel ring is 44 pixels taller than the 212-line viewport, but the
+usable lead from slot release to replacement visibility is 29 pixels:
+band 0 leaves at scroll Y=16 and band 16 first appears at Y=45. This absorbs
+latency but does not change the 1 px/frame throughput limit.
+
+Full measurements and metric definitions:
+`docs/research/PENGUINLAND_VERTICAL_SCROLL_BENCHMARK_2026-11-15.md`.
+
+### Next engineering actions
+
+1. Analyze the original Penguin Land ROM/disassembly to determine the actual
+   vertical scroll speed and cadence in pixels/frame.
+2. Compare that speed with the measured 1 px/frame ceiling.
+3. If it is faster, optimize the 64-HMMM-per-band transfer plan. Do not simply
+   raise the pump budget to eight: the previous test measured 184 VBlank
+   overruns in 440 calls at eight commands.
+4. Integrate the unchanged scheduler into the real scroll-position state
+   machine only after the required speed and transfer budget are reconciled.
+5. Plan HMMM arbitration for sprites/palette; at 1 px/frame all four commands
+   are already consumed by tile streaming.
+6. Keep generic MSX2 as the normative profile and HB-F1 as the secondary OEM
+   profile. Physical hardware validation remains outstanding.

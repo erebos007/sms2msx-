@@ -251,3 +251,43 @@ Sony artifact: sms2msx-openmsx-diagnostic-90 (ID 14128886524).
 ### Remaining scope
 
 The V9938 atlas/tilemap copy path, 16-slot ring preload and sequential band update requests are validated in openMSX. The repository still lacks the complete game engine/scroll renderer. Integration with the actual scroll-position state machine, prefetch distance versus game scroll speed, sprite/palette integration and physical MSX2 validation remain open.
+
+
+## Penguin Land Level 1 — independent live vertical-scroll benchmark — 2026-11-15
+
+**PASS — both generic MSX2 and Sony HB-F1 profiles.** The scheduler module
+was consumed unchanged by a new independent scrolling ROM. Full report:
+`docs/research/PENGUINLAND_VERTICAL_SCROLL_BENCHMARK_2026-11-15.md`.
+
+ROM Build #95 (run 43653750454) and openMSX Diagnostics #96 (run 43653821646)
+passed on source commit `8de506abdcfdb662eec5b84b5f4a69d040bc8a9d`.
+
+- Generic `C-BIOS_MSX2_64K` (64 KiB RAM / V9938 / 128 KiB VRAM): PASS.
+- Sony `Sony_HB-F1`: PASS.
+- Both profiles: 55 bands / 3,520 HMMM commands in every speed scenario.
+- Both profiles: zero VBlank overruns and zero scheduler faults.
+- Sustainable rates: 0.5 and 1.0 pixels/frame.
+- Unsustainable rates: 1.25, 1.5 and 2.0 pixels/frame, with first exposed
+  world bands 19, 17 and 16 respectively.
+- Minimum ready ring slots during scrolling: 15.
+
+The benchmark uses V9938 R#23 for vertical display scrolling, checks the
+generation of every visible ring-buffer band each frame, and refuses to
+overwrite a slot while it is visible. It is an isolated scheduler-consumer
+test, not the full game renderer.
+
+The current four-HMMM/frame budget therefore supports at most 1 pixel/frame
+sustained scrolling. At that rate it uses all four HMMM commands every frame;
+there is no spare HMMM budget for sprites or other VDP work. If the original
+game scrolls faster, optimize the per-band transfer plan rather than simply
+raising the command budget: eight commands/frame previously caused 184
+VBlank overruns in 440 calls.
+
+CI evidence:
+- Generic artifact `sms2msx-msx2-reference-profile-96` (ID 14137850831).
+- Sony artifact `sms2msx-openmsx-diagnostic-96` (ID 14137870401).
+- Scrolling ROM SHA-256 `915627766c89352428bb49989fd183f0c0298db4f0c348380a0595f57cdb2356`.
+- Result block SHA-256 `785b60a750ab8926933870a422295a9326818a1d5b13fb8b7ad39eb076d3b483`.
+
+This supersedes the prior next-step notes that the live scrolling benchmark
+was still outstanding. Physical hardware validation remains open.

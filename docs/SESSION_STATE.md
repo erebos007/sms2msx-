@@ -361,3 +361,32 @@ The 880 value is pump invocations, not total elapsed frames: the byte-readback p
 3. Keep four commands per frame as the tested safe baseline. Do not assume eight is viable.
 4. Add sprite/palette integration and full gameplay tests after the scroll handoff is implemented.
 5. Physical MSX2 timing and compatibility remain unvalidated.
+
+
+## Penguin Land Level 1 — live vertical-scroll benchmark PASS — 2026-11-15
+
+The independent scrolling consumer test is complete and passed on both
+`C-BIOS_MSX2_64K` and `Sony_HB-F1` using openMSX 22.0. The scheduler source
+was not modified.
+
+Report: `docs/research/PENGUINLAND_VERTICAL_SCROLL_BENCHMARK_2026-11-15.md`.
+
+- Actual R#23 vertical scroll through the 32×110 Level 1 map.
+- 16-pixel bands, 16-slot / 256-pixel ring, 212-line viewport.
+- 64 HMMM commands per band, four per VBlank-synchronized frame.
+- 0.5 and 1.0 px/frame: no missing visible bands.
+- 1.25 / 1.5 / 2.0 px/frame: throughput misses, first exposed bands 19 / 17 / 16.
+- Every scenario on both profiles: 3,520 commands, 15 minimum ready slots,
+  zero VBlank overruns, zero scheduler faults.
+- CI: ROM Build #95 run 43653750454; Diagnostics #96 run 43653821646.
+- Artifacts: generic 14137850831; Sony 14137870401.
+
+The measured sustained ceiling is 1 px/frame. At that speed the four-command
+budget is fully occupied every frame. Determine the original ROM's actual
+scroll speed next; if it exceeds this ceiling, optimize HMMM count per band
+or the transfer strategy before game-loop integration. Do not simply increase
+the budget to eight: the earlier probe measured 184 VBlank overruns in 440
+calls.
+
+Still outstanding: integration into the complete game engine/scroll renderer,
+sprite and palette arbitration, and physical MSX2/HB-F1 validation.
