@@ -41,7 +41,7 @@ report={
  "machine":"C-BIOS_MSX2_64K","emulator":"openMSX 22.0","result":"PASS",
  "band_count":55,"commands_executed":commands,
  "destination_bytes_compared":commands*32,"mismatches":errors,
- "initial_preload_bands":data[9],"frames_used":frames,
+ "initial_preload_bands":data[9],"scheduler_pump_calls":frames,
  "max_commands_per_frame":max_per_frame,"command_budget_per_frame":4,
  "missed_vblanks":overruns,
  "first_bad_band":None,"first_bad_tile":None,
