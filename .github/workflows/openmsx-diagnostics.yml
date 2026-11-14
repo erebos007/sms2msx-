@@ -130,8 +130,7 @@ jobs:
       - name: Download ROM Build artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
-          SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           set -eu
           mkdir -p build/toolchain-smoke build/page3-slot-probe
