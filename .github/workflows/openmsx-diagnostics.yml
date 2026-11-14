@@ -97,6 +97,8 @@ jobs:
             build/penguinland_55band_result.bin
             build/penguinland_55band_result.txt
             build/penguinland_55band_runtime_result.json
+            build/penguinland_55band_real_asset_runtime_result.json
+            build/penguinland_55band_real_asset_result.bin
             build/screen5_probe_result.bin
             build/vram_bank_isolation_result.bin
             build/msx2_reference_vdp_probes.json
