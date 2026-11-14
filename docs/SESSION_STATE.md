@@ -222,3 +222,23 @@ Added `tools/test-hmmm-command-generator.py` to toolchain validation. ROM Build 
 Diagnostics #30 `43623875367`: **PASS**; generic MSX2 reference job and Sony HB-F1 dedicated OEM job both succeeded.
 
 This is host-side structural validation only. It does not execute the 55-band stream on the V9938 and does not replace comparison against the actual archived Penguin Land tilemap/atlas. The required archives are not available in the current container or Library search; real runtime validation remains blocked until they are supplied.
+
+
+## Penguin Land Library/GitHub audit — 2026-11-14
+
+Correction: the Penguin Land assets are present in the Library. Exact requested files:
+- `/SMS2MSX/SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` — 31,062,358 bytes.
+- `/SMS2MSX/BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` — 10,059 bytes.
+
+Raw materialization of those two archives is currently denied by Files. However, these are not missing. Accessible alternatives were materialized:
+- `CHECKPOINT_v10_2026-11-12.zip`
+- `Level1_V9938_runtime_assets_v1.zip`
+- `HMMM_atlas_command_plan_v2.zip`
+
+Checkpoint v10 contains the 6,144-byte atlas, 7,040-byte compact tilemap, 2,880-byte packed patterns and 52,800-byte 55-band command stream. Independent regeneration from the real tilemap matches the complete command stream exactly:
+- full stream SHA-256 `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44`;
+- first band (960 bytes) SHA-256 `a2f39457c7cf0e89a94d4101a5299eb38f276457d5df9ab84037d3f067dd04da`.
+
+GitHub contains the generator, unit tests and band0 v2 PASS report, but no Penguin Land ROM/asset binaries. The Library v1 band0 report is a historical FAIL (184 bytes); GitHub v2 supersedes it with 64/64 commands and byte-exact 2,048-byte readback.
+
+Next: proceed with the actual 55-band Z80 runtime using the accessible v10 assets. Only request direct attachments of v15/band0 if the unchanged legacy band0 reproduction script needs their exact bytes.
