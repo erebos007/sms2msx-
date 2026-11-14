@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   generic-msx2-reference:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_run'
     name: Validate generic MSX2 reference profile (64 KiB RAM / 128 KiB VRAM)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -50,6 +50,15 @@ jobs:
         run: |
           set -eu
           mkdir -p build/reference-profile
+          state=""
+          for attempt in $(seq 1 60); do
+            state=$(gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --json status,conclusion --jq '.status + ":" + (.conclusion // "")')
+            [ "$state" = "completed:success" ] && break
+            case "$state" in completed:*) echo "ROM Build ended with $state" >&2; exit 1;; esac
+            sleep 5
+          done
+          [ "$state" = "completed:success" ] || { echo "Timed out waiting for ROM Build: $state" >&2; exit 1; }
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/reference-profile
 
@@ -125,8 +134,22 @@ jobs:
         run: |
           set -eu
           mkdir -p build/toolchain-smoke build/page3-slot-probe
-          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/page3-slot-probe
+          if [ -n "$SOURCE_RUN_ID" ]; then
+            state=""
+            for attempt in $(seq 1 60); do
+              state=$(gh run view "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+                --json status,conclusion --jq '.status + ":" + (.conclusion // "")')
+              [ "$state" = "completed:success" ] && break
+              case "$state" in completed:*) echo "ROM Build ended with $state" >&2; exit 1;; esac
+              sleep 5
+            done
+            [ "$state" = "completed:success" ] || { echo "Timed out waiting for ROM Build: $state" >&2; exit 1; }
+            gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/page3-slot-probe
+          else
+            echo "workflow_dispatch requires an existing ROM Build artifact; provide it in build/page3-slot-probe." >&2
+            exit 2
+          fi
 
       - name: Install private Sony HB-F1 BIOS files
         env:
