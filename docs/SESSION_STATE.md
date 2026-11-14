@@ -187,3 +187,16 @@ Full report: `docs/research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14
 The generic profile is now a working functional VDP baseline, not merely a boot check. Sony HB-F1 remains a separate OEM compatibility test. All evidence is openMSX 22.0 only; no physical hardware compatibility is established.
 
 Do not add the Philips NMS 8250 as an immediate target. Resume the main engineering path: apply the proven two-stage page-2/page-3 RAM mapping to the 55-band Penguin Land runtime diagnostic, execute the HMMM stream, capture VRAM using the validated CPU-port path, and compare against the host reference. Only after byte-exact output should HMMM scheduling and the 8-commands/frame budget be measured.
+
+
+## Generic RAM slot detection regression — 2026-11-14
+
+Source commit tested: `922035d0e6a869603849fbbc33f71683941870b6`; ROM Build #25 `43622854418`; Diagnostics #26 `43622923232`; generic job `132532359094`: **PASS**.
+
+The new generic probe uses BIOS RSLREG/EXPTBL/SLTTBL to decode the current page-3 slot, verifies page-3 RAM with a reversible pattern test, then maps page 2 to that RAM slot with ENASLT only if needed. It does not hardcode Sony's 3.3 slot.
+
+C-BIOS reference profile result: detected page-3 RAM slot `8Bh` (primary 3 / secondary 2); initial page-2 slot `01h`; page 2 remapped to `8Bh`; page 3 remained `8Bh`; stack moved to `BFF0h`; signatures exact. Result SHA-256 `ec7cd6164198e15bff53c1598e04489f86f4c145c1cf613adf4aaeccad2ee738`.
+
+Limitation: candidate RAM is the BIOS-selected page-3 slot; the diagnostic does not scan arbitrary slots. See `docs/research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md`.
+
+A second execution against Sony HB-F1 is being added to validate the same generic logic against secondary slot 3.3 as well as C-BIOS secondary slot 3.2.
