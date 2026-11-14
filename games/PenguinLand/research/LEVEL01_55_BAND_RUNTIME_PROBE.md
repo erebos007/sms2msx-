@@ -72,7 +72,7 @@ This host-side result is independent of the openMSX runtime result below.
 
 ## V9938 runtime result
 
-<badge>PASS</badge> — actual Level 1 assets, C-BIOS_MSX2_64K, openMSX 22.0.
+**PASS** — actual Level 1 assets, C-BIOS_MSX2_64K, openMSX 22.0.
 
 ROM Build #64: run 43629993472.
 openMSX Diagnostics #65: run 43630083948.
