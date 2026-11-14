@@ -15,9 +15,9 @@ timeout 90s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
   -machine C-BIOS_MSX2_64K -cart "$ROM" \
   -script tests/vdp/capture_penguinland_55band_probe.tcl \
   >build/openmsx_penguinland_55band_probe.log 2>&1
-python3 - <<'PY'
+ROM_PATH="$ROM" python3 - <<'PY'
 from pathlib import Path
-import hashlib, json
+import hashlib, json, os
 root=Path("build")
 data=(root/"penguinland_55band_result.bin").read_bytes()
 assert len(data)==10, f"unexpected result size: {len(data)}"
@@ -29,9 +29,7 @@ assert commands==3520, f"executed {commands} HMMM commands, expected 3520"
 assert errors==0, f"{errors} destination bytes differ from packed source patterns"
 assert data[6]==0xFF, f"first bad band: {data[6]}"
 assert data[7:9]==b"\xff\xff", f"first bad tile: {data[7:9].hex()}"
-rom=Path("build/penguinland-55band-runtime-probe.rom")
-if not rom.exists():
-    rom=Path("build/toolchain-smoke/penguinland-55band-runtime-probe.rom")
+rom=Path(os.environ["ROM_PATH"])
 report={
  "machine":"C-BIOS_MSX2_64K","emulator":"openMSX 22.0","result":"PASS",
  "band_count":55,"commands_executed":commands,
