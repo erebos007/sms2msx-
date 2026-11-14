@@ -1,6 +1,6 @@
 # Next-session handoff
 
-Last updated: 2026-11-13
+Last updated: 2026-11-14
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
 
@@ -22,6 +22,28 @@ Per game under games/<GameName>/ in GitHub and /SMS2MSX/<GameName>/ in Library:
 - Level-specific rendering/transfer tests, captures and checkpoints.
 
 Do not move or duplicate shared openMSX/z88dk/BIOS/dependency assets into PenguinLand.
+
+## Normative hardware target and emulator matrix — 2026-11-14
+
+The user has fixed the minimum target class:
+- MSX2 CPU/platform.
+- 64 KiB main RAM.
+- Yamaha V9938.
+- 128 KiB VRAM.
+
+The generic profile is normative; Sony HB-F1 is secondary compatibility coverage. The stock openMSX `C-BIOS_MSX2` machine is **not** a suitable target profile because it has 512 KiB RAM (despite its correct MSX2/V9938/128 KiB VRAM configuration). A project-owned profile derived from the upstream openMSX 22.0 C-BIOS MSX2 XML now exists at `tests/openmsx/machines/C-BIOS_MSX2_64K.xml`, with the MemoryMapper limited to 64 KiB.
+
+Initial CI gate added:
+- `tools/run-msx2-reference-profile.sh` checks the profile declarations and boots a ROM2 image under openMSX 22.0 without proprietary BIOS files.
+- `.github/workflows/openmsx-diagnostics.yml` adds a generic-profile job alongside the existing Sony HB-F1 compatibility job.
+- The generic gate is currently a profile/configuration and cartridge-boot check, **not yet** a functional VDP/HMMM or 55-band test. Do not claim those tests pass on the generic profile until they actually run there.
+
+Next implementation steps:
+1. Confirm the new generic-profile workflow job completes and inspect its full logs/artifact.
+2. Run SCREEN 5 coordinate/HMMM, VDP bank isolation, atlas upload and band0 HMMM functional probes on `C-BIOS_MSX2_64K`.
+3. Refactor memory diagnostics to detect/map the actual RAM slot using standard BIOS slot tables rather than hardcoding Sony primary 3, secondary 3.
+4. Port the 55-band runtime validation to the generic profile first; retain Sony as a second matrix leg.
+5. Ensure CI tests the same generic functional suite on both profiles where machine-specific setup permits; isolate Sony-only slot diagnostics explicitly.
 
 ## Read first
 
