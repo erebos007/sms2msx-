@@ -91,7 +91,7 @@ static void pump_one_frame(void)
     if(executed>COMMAND_BUDGET)
         RESULT[1]=0xe5;
     /* Check the HMMM batch deadline before the intentionally expensive readback. */
-    sms2msx_vdp_write_register(15,1);
+    sms2msx_vdp_write_register(15,0);
     if(z80_inp(SMS2MSX_VDP_PORT_CONTROL)&0x80)
         ++vblank_overruns;
     {
