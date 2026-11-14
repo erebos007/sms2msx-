@@ -170,3 +170,18 @@ Added a host-side Python regression suite for `tools/generate-hmmm-command-band.
 openMSX Diagnostics #30 (`43623875367`) also passed on both supported profiles: generic MSX2 reference and Sony HB-F1 dedicated OEM probe.
 
 This is structural host validation using synthetic tilemap data, not a re-run of the real archived Penguin Land assets and not runtime HMMM execution. The real 55-band runtime remains the next major task and is blocked on the original asset/checkpoint archives.
+
+
+## Penguin Land assets located — 2026-11-14
+
+The previous statement that the Penguin Land archives were absent was incorrect. A Library audit found the exact files:
+- `/SMS2MSX/SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` (31,062,358 bytes).
+- `/SMS2MSX/BAND0_DIRECT_UPLOAD_VALIDATION_v1.zip` (10,059 bytes).
+
+Files currently denies raw-byte materialization for these two Project files. This does not mean the files are missing. A raw-accessible checkpoint v10 and the separate runtime asset/command-plan archives were recovered.
+
+From checkpoint v10, the 6,144-byte atlas, 7,040-byte compact tilemap, 2,880-byte pattern pack and 52,800-byte 55-band command stream were extracted. Re-generation from the real compact tilemap reproduces the full archived command stream byte-for-byte (SHA-256 `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44`); band 0 slice SHA-256 `a2f39457c7cf0e89a94d4101a5299eb38f276457d5df9ab84037d3f067dd04da`.
+
+GitHub stores the generator and validation reports, not the copyrighted game binary assets. The repository's v2 band0 report records 64/64 commands and 2,048/2,048 bytes exact; the Library v1 report records the earlier 184-byte mismatch and is superseded by v2.
+
+The actual 55-band Z80/V9938 runtime test is still outstanding, but the core input assets are available from checkpoint v10; implementation can proceed without waiting for the inaccessible v15 raw archive.
