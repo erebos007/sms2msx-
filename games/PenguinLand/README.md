@@ -40,10 +40,17 @@ The primary target remains MSX2 with 128 KiB VRAM. Compatibility with 64 KiB VRA
 
 ## Current V9938 runtime evidence — 2026-11-14
 
-The actual Level 1 90-pattern bank and compact tilemap have passed the 55-band
-HMMM runtime probe on the generic C-BIOS_MSX2_64K profile in openMSX 22.0:
-3,520 commands, 112,640 destination bytes compared, zero mismatches. The
-compact source archive is preserved in the private repository as a base64
-fixture under assets/. This validates the atlas upload and ring-slot HMMM copy
-path; live scrolling cadence, frame-budget measurement and physical MSX2
-hardware validation remain open.
+The actual Level 1 90-pattern bank and compact tilemap pass the corrected
+55-band HMMM scheduler probe on C-BIOS_MSX2_64K / openMSX 22.0:
+3,520 commands, 112,640 destination bytes compared, zero mismatches.
+The scheduler is in runtime/level01_stream.c; its contract and measured
+four-command-per-frame baseline are documented in runtime/README.md.
+
+The earlier 55-band probe report had a tilemap byte-stride error in its
+verification path and is superseded by the corrected report. Eight HMMM
+commands per pump call caused 184 VBlank overruns in 440 calls. Four commands
+per VBlank-synchronized pump call produced zero HMMM-batch overruns.
+
+The compact source archive is preserved in the private repository as a
+base64 fixture under assets/. A complete game engine/scroll renderer and
+physical MSX2 hardware validation are still outstanding.
