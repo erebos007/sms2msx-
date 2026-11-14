@@ -1,0 +1,36 @@
+#ifndef PENGUINLAND_LEVEL01_STREAM_H
+#define PENGUINLAND_LEVEL01_STREAM_H
+
+#include <stdint.h>
+
+#define PENGUINLAND_LEVEL01_BAND_COUNT 55
+#define PENGUINLAND_LEVEL01_PRELOAD_BANDS 16
+#define PENGUINLAND_LEVEL01_COMMANDS_PER_BAND 64
+#define PENGUINLAND_LEVEL01_MAX_QUEUE 16
+
+/* Initialise the Level 1 streaming scheduler with the compact 32x110 tilemap. */
+void penguinland_level01_stream_init(const uint8_t *tilemap);
+
+/* Queue the mandatory initial world bands 0..15. Returns 1 on acceptance. */
+uint8_t penguinland_level01_stream_request_preload(void);
+
+/*
+ * Queue the band needed at a 16-pixel scroll step (1..39).
+ * Step n loads world band 15+n into physical ring slot (15+n)&15.
+ * A step is accepted only after the previous band has completed.
+ */
+uint8_t penguinland_level01_stream_request_scroll_step(uint8_t step);
+
+/* Execute at most max_commands HMMM copies. Call once per frame. */
+uint8_t penguinland_level01_stream_pump(uint8_t max_commands);
+
+/* Consume the one-band completion event, if any. */
+uint8_t penguinland_level01_stream_take_completed_band(uint8_t *band);
+
+uint8_t penguinland_level01_stream_preload_complete(void);
+uint8_t penguinland_level01_stream_busy(void);
+uint8_t penguinland_level01_stream_all_complete(void);
+uint8_t penguinland_level01_stream_fault(void);
+uint16_t penguinland_level01_stream_command_count(void);
+
+#endif
