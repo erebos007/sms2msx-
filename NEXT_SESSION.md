@@ -242,3 +242,20 @@ This separation is specifically intended to shorten the edit → run → capture
 - BIOS secrets: `HB_F1_BASIC_BIOS2_B64`, `HB_F1_MSX2SUB_B64`, `HB_F1_FIRMWARE1_B64`, `HB_F1_FIRMWARE2_B64`, `HB_F1_FIRMWARE3_B64`. Never write BIOS ROMs into Git or upload them as artifacts.
 - Expected BIOS SHA-1 values are already embedded in the diagnostic workflow and documented above in project context; keep verifying them.
 - User explicitly expects this handoff document to be maintained so a successor can continue without re-investigating. Update this section with the final status of run #4 and any subsequent commits before ending the session.
+
+
+### Follow-up after inspecting Diagnostics run #4
+
+- Diagnostics run #4 (`43611276938`, commit `eee3176`) also **failed before openMSX execution**. The updated argument `build/page3-slot-probe/page3-slot-probe.rom` did not exist.
+- The ROM Build #3 log confirms the ROM is actually generated as `build/toolchain-smoke/page3-slot-probe.rom`. The artifact download step used `gh run download ... --dir build`, but the downloaded path still did not match either assumed path. The prior path changes were therefore guesses, not verified. Do not repeat that approach.
+- Corrective design now committed:
+  - `723f3f8`: ROM Build stages the compiled ROM files into a flat `ci-artifacts/` directory and uploads that directory only. This gives the artifact a predictable, non-nested layout.
+  - `e9dfa47`: Diagnostics downloads that artifact directly into `build/page3-slot-probe` and passes `build/page3-slot-probe/page3-slot-probe.rom` to the runner.
+- These two commits caused two ROM Build runs to queue (`43611381757` and `43611384635`) because each workflow-file update matches its own push path filter. Concurrency should cancel the older run; inspect both before proceeding.
+- Last observed run state at this update:
+  - Toolchain CI #36 (`43611181217`): **success**.
+  - ROM Build #3 (`43611196905`): **success**.
+  - Diagnostics #4 (`43611276938`): **failure**, path not found before emulator start.
+  - ROM Build runs #4/#5 (`43611381757` / `43611384635`): queued immediately after the flat-staging fix; not yet validated.
+- Next successor must inspect the newest successful ROM Build artifact and Diagnostics run triggered from that exact run. If the staged flat artifact still doesn't extract as expected, add `find build -maxdepth 4 -type f -print` immediately after download and inspect the log; do not infer extraction paths.
+- Current objective remains **unvalidated**: no CI run has yet started openMSX for this page3 probe since the workflow split. Once the path is fixed, the next likely blocker is the time-based Tcl capture (`after realtime 10`) that previously yielded an all-zero 21-byte block. Instrument deterministic breakpoints only after confirming that the ROM is present and emulator starts.
