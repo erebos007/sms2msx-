@@ -16,7 +16,6 @@ static uint8_t first_band;
 static uint16_t frames;
 static uint8_t max_commands_per_frame;
 static uint8_t vblank_overruns;
-static uint8_t first_vblank_wait;
 
 static void upload_atlas(void)
 {
@@ -37,12 +36,8 @@ static void wait_vblank(void)
 {
     uint8_t status;
     sms2msx_vdp_write_register(15,1);
+    /* Clear any flag left by the previous diagnostic readback. */
     status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
-    if(!first_vblank_wait && (status&1))
-        ++vblank_overruns;
-    first_vblank_wait=0;
-    while(status&1)
-        status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
     do {
         status=z80_inp(SMS2MSX_VDP_PORT_CONTROL);
     } while(!(status&1));
@@ -95,6 +90,10 @@ static void pump_one_frame(void)
         max_commands_per_frame=executed;
     if(executed>COMMAND_BUDGET)
         RESULT[1]=0xe5;
+    /* Check the HMMM batch deadline before the intentionally expensive readback. */
+    sms2msx_vdp_write_register(15,1);
+    if(z80_inp(SMS2MSX_VDP_PORT_CONTROL)&1)
+        ++vblank_overruns;
     {
         uint8_t completed;
         if(penguinland_level01_stream_take_completed_band(&completed))
@@ -118,7 +117,6 @@ void runtime_main(void)
     frames=0;
     max_commands_per_frame=0;
     vblank_overruns=0;
-    first_vblank_wait=1;
 
     sms2msx_vdp_set_screen5();
     sms2msx_vdp_blank();
