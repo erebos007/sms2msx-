@@ -422,3 +422,47 @@ The repository tree contains only the Penguin Land README, three research report
 ### Next action
 
 Use the accessible v10 atlas/tilemap/55-band stream to implement the actual Z80 runtime diagnostic and execute it on the generic MSX2 profile. The exact v15 and band0 zip are already identified, but if the existing band0 reproduction script is to be run unchanged and raw materialization remains denied, ask the user to attach those two archives directly to the conversation.
+
+
+## Latest handoff — 2026-11-14: 55-band runtime PASS
+
+The previous next-session notes saying that the real 55-band runtime was still outstanding are superseded.
+
+### Completed
+
+- Preserved the exact 3,543-byte Library Level1_V9938_runtime_assets_v1.zip byte-for-byte as games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64 in the private repository.
+- Updated the asset-header generator and host model to accept ZIP or base64 ZIP input.
+- Built a ROM2 runtime probe using the actual 90-pattern bank and 32×110 compact tilemap.
+- Bootstrapped RAM generically using RSLREG/EXPTBL/SLTTBL, ENASLT page-2 mapping and SP=BFF0h before entering the C runtime.
+- Used the proven S#2 CE polling path and executed all 3,520 HMMM commands.
+- Read back and compared 112,640 destination bytes via the VDP CPU port.
+
+### Latest CI evidence
+
+ROM Build #64: run 43629993472 — PASS.
+openMSX Diagnostics #65: run 43630083948 — PASS.
+Source commit: 622fb0f862febc689f751ee0092f02c9446fefb4.
+
+Generic profile: C-BIOS_MSX2_64K, openMSX 22.0.
+- 3,520 / 3,520 HMMM commands.
+- 112,640 bytes compared.
+- 0 mismatches.
+- ROM SHA-256: 2b5ae096aef12d6b79fd651c323051e40d37aed86ba61bb2c5207dea2fc02b0c.
+- Result block: A5 5A C0 0D 00 00 FF FF FF FF.
+- Result-block SHA-256: 10113c91d2c30b53bc8ec6ff7a9f7ea38eae153b956211f3b8dc2330053991e9.
+
+The generic SCREEN 5/HMMM and VRAM-bank regressions passed. Generic page-3 RAM discovery passed. The Sony HB-F1 dedicated OEM page-3 remap job also passed. Artifacts: generic ID 14127208988, Sony ID 14127577285.
+
+Detailed report: games/PenguinLand/research/LEVEL01_55_BAND_RUNTIME_PROBE.md.
+
+### Next engineering tasks
+
+1. Integrate the verified atlas upload and HMMM band-copy path into the actual Penguin Land scrolling runtime.
+2. Implement the corrected ring schedule: preload bands 0..15; at scroll step n>=1, load band 15+n into physical slot (15+n)&15.
+3. Validate that the runtime updates the correct slot at each scroll transition; the current probe executes bands sequentially but does not exercise the live scrolling scheduler.
+4. Measure HMMM command completion time and validate the 8-commands/frame budget under the intended display/interrupt cadence.
+5. Add sprites, palette and gameplay integration tests only after the tile/ring path is stable.
+6. Keep generic C-BIOS_MSX2_64K as the normative CI profile and Sony HB-F1 as the secondary OEM compatibility profile.
+7. Physical MSX2 validation remains outstanding; openMSX evidence must not be presented as hardware validation.
+
+Do not spend time trying to materialize the v15 checkpoint or historical band0 ZIP unless an unchanged legacy reproduction workflow specifically requires them; the accessible v10/runtime asset pack has been sufficient for the completed 55-band test.
