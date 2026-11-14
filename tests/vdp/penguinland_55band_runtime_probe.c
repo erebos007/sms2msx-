@@ -239,9 +239,9 @@ penguin_page2_unexpanded:
     ld      a,c
 penguin_page2_slot_ready:
     ld      (0E031h),a
-    ld      a,(0C030h)
+    ld      a,(0E030h)
     ld      b,a
-    ld      a,(0C031h)
+    ld      a,(0E031h)
     cp      b
     jr      z,penguin_page2_ready
     ld      a,b
