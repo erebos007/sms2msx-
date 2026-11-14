@@ -2,7 +2,9 @@
 """Generate the private real-asset header for the Penguin Land 55-band ROM probe."""
 from pathlib import Path
 import argparse
+import base64
 import hashlib
+import io
 import json
 import zipfile
 
@@ -19,7 +21,12 @@ def main():
     ap.add_argument("--output", type=Path, default=Path("build/generated/penguinland_level01_assets.h"))
     args = ap.parse_args()
 
-    with zipfile.ZipFile(args.asset_zip) as z:
+    if args.asset_zip.suffix == ".b64":
+        archive_data = base64.b64decode(args.asset_zip.read_text().strip(), validate=True)
+        archive = zipfile.ZipFile(io.BytesIO(archive_data))
+    else:
+        archive = zipfile.ZipFile(args.asset_zip)
+    with archive as z:
         patterns = z.read("level01_patterns_v9938_packed_90.bin")
         tilemap = z.read("level01_tilemap_v9938_compact.bin")
 
