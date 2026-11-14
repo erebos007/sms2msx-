@@ -149,4 +149,4 @@ The generic probe derives the active page-3 RAM slot from `RSLREG`, `EXPTBL` and
 
 Evidence artifact: `sms2msx-msx2-reference-profile-26` (ID `14125101904`). Detailed result and limitations: [validation report](research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md).
 
-This probe trusts the BIOS-selected page-3 slot as the RAM candidate and verifies it; it does not scan arbitrary slots. Sony HB-F1 cross-profile execution of this generic probe is being added separately.
+This probe trusts the BIOS-selected page-3 slot as the RAM candidate and verifies it; it does not scan arbitrary slots. A cross-profile attempt on Sony HB-F1 did not produce the result marker and has been removed from Sony CI. The dedicated OEM page-3 remap test remains the Sony check; a general RDSLT/WRSLT RAM search is future work if needed.
