@@ -114,3 +114,16 @@ References for the BIOS slot tables and cartridge-side RAM discovery conventions
 - https://www.msx.org/wiki/System_variables%2C_code_%26_hooks_in_RAM_after_boot
 - https://direct.msx.org/wiki/Develop_a_program_in_cartridge_ROM
 - https://map.grauw.nl/resources/msxsystemvars.php
+
+
+## Cross-profile attempt on Sony HB-F1 — not validated
+
+Diagnostics #28 (`43623212689`), Sony job `132533265673`, attempted to run the same generic page-3 RAM probe on `Sony_HB-F1`. The runner failed because the captured block at C000h began with `00h`, not the expected `A5h` marker. The dedicated Sony page-3 remap step was consequently skipped in that run.
+
+This capture does **not** establish which slot was selected or why the marker was absent. The simplest working hypothesis is that the generic probe's assumption (the BIOS-selected current page-3 slot is a writable RAM candidate) does not hold for this Sony startup state, but that remains unproven from this capture alone.
+
+The generic probe has therefore been removed from the Sony CI job. The supported matrix remains:
+- C-BIOS generic reference profile: generic RAM probe and VDP probes.
+- Sony HB-F1: dedicated OEM page-3 remap probe, which passed in Diagnostics #26 (`43622923232`) and earlier run #24 (`43622335641`).
+
+If the common runtime must discover RAM on machines whose initial page-3 mapping is not already writable RAM, implement a separate, reversible RDSLT/WRSLT slot-search routine and validate it independently before integrating it into runtime code. Do not interpret the failed Sony attempt as a successful generic RAM discovery test.
