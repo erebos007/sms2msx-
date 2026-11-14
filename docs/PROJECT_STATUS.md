@@ -161,3 +161,12 @@ This probe trusts the BIOS-selected page-3 slot as the RAM candidate and verifie
 - Artifacts: generic `sms2msx-msx2-reference-profile-29` (ID `14125013522`); Sony `sms2msx-openmsx-diagnostic-29` (ID `14125103075`).
 
 Diagnostics #28's experimental attempt to run the generic page-3 probe on Sony failed and was removed from that job; the supported matrix is green again with the generic probe restricted to the reference profile and the dedicated Sony OEM probe retained. Details and limitations are in the [validation report](research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md).
+
+
+## HMMM command generator structural tests — 2026-11-14
+
+Added a host-side Python regression suite for `tools/generate-hmmm-command-band.py`, invoked by the ROM Build toolchain validation. ROM Build #29 (`43623779765`) passed: 5 tests in 0.060 s, covering all 55 bands, 3,520 records, 52,800 bytes, atlas bounds, exact per-band destination coverage, ring wrap, metadata masking and invalid inputs.
+
+openMSX Diagnostics #30 (`43623875367`) also passed on both supported profiles: generic MSX2 reference and Sony HB-F1 dedicated OEM probe.
+
+This is structural host validation using synthetic tilemap data, not a re-run of the real archived Penguin Land assets and not runtime HMMM execution. The real 55-band runtime remains the next major task and is blocked on the original asset/checkpoint archives.
