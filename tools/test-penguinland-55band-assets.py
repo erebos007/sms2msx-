@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Host-side real-asset geometry regression for Penguin Land Level 1."""
 from pathlib import Path
-import argparse, hashlib, json, zipfile
+import argparse, base64, hashlib, io, json, zipfile
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("asset_zip",type=Path)
     ap.add_argument("--report",type=Path,default=Path("build/penguinland_55band_host_model.json"))
     a=ap.parse_args()
-    with zipfile.ZipFile(a.asset_zip) as z:
+    if a.asset_zip.suffix == ".b64":
+        archive_data=base64.b64decode(a.asset_zip.read_text().strip(),validate=True)
+        archive=zipfile.ZipFile(io.BytesIO(archive_data))
+    else:
+        archive=zipfile.ZipFile(a.asset_zip)
+    with archive as z:
         patterns=z.read("level01_patterns_v9938_packed_90.bin")
         tilemap=z.read("level01_tilemap_v9938_compact.bin")
     assert len(patterns)==2880 and len(tilemap)==7040
