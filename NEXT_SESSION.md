@@ -310,3 +310,35 @@ This separation is specifically intended to shorten the edit → run → capture
 - Workflow architecture remains split: ROM Build produces the diagnostic ROM artifact; openMSX Diagnostics downloads and runs it without z88dk installation or compilation.
 - Next engineering action: apply the proven page-2/page-3 mapping sequence to the 55-band runtime diagnostic, then rerun CPU-port VRAM capture and compare the full output against the host-generated reference. Only after byte-exact validation should HMMM scheduling/timing be assessed.
 - Keep the distinction explicit: current evidence is openMSX 22.0 / Sony_HB-F1 only; no physical hardware validation.
+
+
+## Handoff — generic MSX2 reference and Sony HB-F1 validation passed — 2026-11-14
+
+### Verified state
+
+Tested source commit: `3770283794c15fba5d023492d10a63923ae61822`.
+
+- ROM Build #23 (`43621816768`): **success**.
+- openMSX Diagnostics #24 (`43622335641`): **success**.
+- Generic profile job (`132530566229`): **success**.
+- Sony HB-F1 page-3 job (`132530566007`): **success**.
+- Generic artifact `sms2msx-msx2-reference-profile-24`, ID `14124343156`.
+- Sony artifact `sms2msx-openmsx-diagnostic-24`, ID `14123829855`.
+
+The generic C-BIOS profile declares 64 KiB main RAM, V9938 and 128 KiB VRAM. CI verifies all C-BIOS ROM hashes, boots the ROM2 cartridge, then passes:
+- SCREEN 5 CPU readback: `31425364758697a8`.
+- SCREEN 5 HMMM destination readback: `31425364758697a8`.
+- VRAM bank 0 signature: `1011121314151617`.
+- VRAM bank 2 signature: `8081828384858687`.
+
+Sony HB-F1 page-3 remap passes in the same Diagnostics run: RSLREG=F4h, FCC8h=F0h, page 3 mapped to primary 3 / secondary 3, patterns exact.
+
+Detailed method, run IDs and SHA-256 values: `docs/research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md`.
+
+### Important scope boundary
+
+This is emulator validation under openMSX 22.0, not physical hardware validation. The generic profile is normative; Sony HB-F1 is a secondary OEM compatibility profile. The Philips NMS 8250 is a possible third compatibility target but is **not immediate work**.
+
+### Next action
+
+Resume Penguin Land runtime validation. Apply the verified two-stage ENASLT page-2/page-3 mapping sequence to the 55-band runtime diagnostic, execute the HMMM stream under openMSX, capture VRAM via the validated CPU-port readback path, and compare byte-for-byte against the host-generated reference. Then measure HMMM wait cost and assess the 8-commands-per-frame budget. Do not broaden the machine matrix before this path is stable.
