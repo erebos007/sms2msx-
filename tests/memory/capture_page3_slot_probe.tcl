@@ -21,7 +21,8 @@ proc probe_log {message} {
 
 proc log_probe_state {label} {
     probe_log "PAGE3_DIAG $label PC=[reg PC] SP=[reg SP] AF=[reg AF] BC=[reg BC] DE=[reg DE] HL=[reg HL]"
-    probe_log "PAGE3_DIAG $label FCC8=[format 0x%02X [debug read memory 0xFCC8]]"
+    probe_log "PAGE3_DIAG $label SLTTBL_FCC7=[format 0x%02X [debug read memory 0xFCC7]] SLTTBL_FCC8=[format 0x%02X [debug read memory 0xFCC8]]"
+    probe_log "PAGE3_DIAG $label STACK_BFED=[format 0x%02X [debug read memory 0xBFED]] STACK_BFEE=[format 0x%02X [debug read memory 0xBFEE]] STACK_BFEF=[format 0x%02X [debug read memory 0xBFEF]]"
 }
 
 proc stop_and_save_cpu_trace {reason} {
