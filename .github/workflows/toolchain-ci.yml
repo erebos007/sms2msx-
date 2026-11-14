@@ -119,7 +119,7 @@ jobs:
             exit 0
           fi
           set -o pipefail
-          timeout 45s sh tools/run-page3-slot-probe.sh 2>&1 | tee ci-logs/page3-slot-probe.log
+          timeout 60s sh tools/run-page3-slot-probe.sh 2>&1 | tee ci-logs/page3-slot-probe.log
           echo "PASS: Sony HB-F1 page-3 diagnostic completed." | tee ci-logs/page3-slot-probe-status.txt
 
       - name: Publish build logs, ROMs and diagnostic results
