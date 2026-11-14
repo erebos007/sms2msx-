@@ -36,7 +36,7 @@ proc on_probe_entry {} {
     set ::probe_entry_seen 1
     puts "PAGE3_DIAG MAIN_ENTRY_REACHED"
     log_probe_state "MAIN_ENTRY"
-    debug breakpoint create -address 0x4079 -once -command {on_enaslt_return}
+    debug breakpoint create -address 0x4079 -once true -command {on_enaslt_return}
 }
 
 proc on_enaslt_return {} {
@@ -63,5 +63,5 @@ proc probe_watchdog {} {
 
 puts "PAGE3_DIAG instrumentation armed; waiting for PC=0x406D"
 flush stdout
-debug breakpoint create -address 0x406D -once -command {on_probe_entry}
+debug breakpoint create -address 0x406D -once true -command {on_probe_entry}
 after realtime 15 {probe_watchdog}
