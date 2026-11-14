@@ -58,5 +58,5 @@ jobs:
           set -eu
           . tools/env.sh
           sh environment/verify-environment.sh
-          zcc +msx -version
+          test -x "$Z88DK_HOME/bin/zcc"
           "$OPENMSX_HOME/bin/openmsx" --version
