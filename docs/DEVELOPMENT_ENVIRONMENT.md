@@ -7,7 +7,6 @@ The project uses a deliberately pinned Linux x86-64 environment:
 | Component | Version | Installation |
 |---|---:|---|
 | z88dk | 2.5 | Build from the exact archived source tarball |
-| Boost headers | 1.79.0 | Pinned source archive; supplied ahead of system headers for SDCC |
 | openMSX | 22.0 | Official Linux x86-64 prebuilt binary archive |
 | Xvfb | Distribution package | Headless emulator runs |
 | Bison / Flex | 3.8.2 / 2.6.4 in the previous build | Distribution packages |
@@ -15,13 +14,15 @@ The project uses a deliberately pinned Linux x86-64 environment:
 
 The authoritative versions and hashes are in `environment/manifest.json`.
 
+The SMS2MSX build uses z88dk's native `sccz80` compiler. The optional patched SDCC compiler (`z88dk-zsdcc`) is not built by the standard installer.
+
 ## Directory layout
 
 The installation is local to the checkout and is excluded from Git:
 
 ```text
 .tools/
-  boost-1.79.0/\n  z88dk-2.5/
+  z88dk-2.5/
   openmsx-22.0/
   openmsx-user/
     systemroms/
@@ -36,11 +37,11 @@ Override paths with `Z88DK_HOME`, `OPENMSX_HOME`, `OPENMSX_SYSTEM_DATA`, `OPENMS
 
 ## Rebuilding the environment
 
-On Debian 13 / Ubuntu x86-64:
+On Ubuntu 24.04 x86-64 (the CI runner) or a compatible Debian/Ubuntu system:
 
 1. Install system dependencies:
    `sudo sh environment/install-dependencies.sh`
-2. Install z88dk (the installer downloads and verifies Boost 1.79.0 headers and the pinned z88dk archive when they are not cached):
+2. Install z88dk (the installer downloads and verifies the pinned z88dk archive when it is not cached):
    `sh environment/install-z88dk.sh`
 4. Install openMSX 22.0 (official upstream prebuilt binary; SHA-256 verified):
    `sh environment/install-openmsx.sh`
@@ -51,12 +52,16 @@ On Debian 13 / Ubuntu x86-64:
 
 The convenience entry point is `sudo sh environment/setup.sh`. It installs OS packages and then runs all installation and verification steps. The setup is idempotent when the pinned archives are present.
 
+### SDCC is intentionally excluded
+
+z88dk 2.5's root Makefile tests `BUILD_SDCC` with GNU make `ifdef`. Setting `BUILD_SDCC=0` still enables the SDCC build because the variable is defined; the build then attempts an SVN checkout of SDCC revision 16639. The installer therefore explicitly unsets both `BUILD_SDCC` and `BUILD_SDCC_HTTP`. This follows z88dk's installation instructions, which say to omit `BUILD_SDCC=1` when zsdcc is not required. Do not add Subversion or Boost solely to support this optional compiler. If SMS2MSX later adopts zsdcc, add a separate, explicit and pinned SDCC build path.
+
 ### Pinned release assets
 
 The project-owned binary assets are retained in the GitHub Release:
 [SMS2MSX Development Environment 2026.11.13](https://github.com/erebos007/sms2msx-/releases/tag/environment-2026.11.13).
 
-- Boost 1.79.0 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction. Its headers take precedence over system Boost headers while building SDCC.\n- z88dk 2.5 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction/build.
+- z88dk 2.5 source archive: downloaded automatically by `install-z88dk.sh`; SHA-256 is checked before extraction/build.
 - openMSX 22.0 Linux x86-64 archive: downloaded from the official upstream release; SHA-256 is checked.
 - Bison 3.8.2, Flex 2.6.4, Modern::Perl and m4 Debian packages are retained as Release assets. The standard dependency installer currently uses Debian/Ubuntu APT to resolve and install the full system dependency set; the Release packages provide durable pinned copies for recovery/offline preparation.
 - Asset URLs and checksums are recorded in `environment/manifest.json`.
