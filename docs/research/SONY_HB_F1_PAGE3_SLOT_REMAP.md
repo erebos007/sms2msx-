@@ -1,6 +1,6 @@
 # Sony HB-F1 page-3 RAM slot remap diagnostic
 
-Date: 2026-11-13
+Date: 2026-11-14
 
 ## Purpose
 
@@ -9,9 +9,10 @@ Validate the suspected page-3 mapping fault independently of the VDP/HMMM code. 
 ## Safety and execution model
 
 - Cartridge code executes from page 1 (ROM2).
-- Before changing page 3, the diagnostic moves SP to BFF0h in page 2.
-- It calls BIOS ENASLT at 0024h with A=8Fh (expanded slot 3.3) and HL=C000h.
-- The stack therefore remains in page 2 while the mapping of page 3 changes.
+- The initial BIOS slot shadow showed page 2 mapped to primary slot 0 (FCC7h=00h), while page 3 was mapped to primary slot 3 (FCC8h=F0h). Page 2 was therefore not safe for the stack.
+- While the original stack is still in page-3 RAM, the diagnostic first calls ENASLT at 0024h with A=8Fh (expanded slot 3.3) and HL=8000h to map page 2 to RAM.
+- It then moves SP to BFF0h in page 2 and calls ENASLT again with HL=C000h to map page 3.
+- This preserves the call/return stack while page 3 changes.
 - It records RSLREG and the BIOS SLTTBL shadow at FCC8h (primary slot 3), writes and verifies two complementary 8-byte patterns in C000h..C013h, then publishes markers.
 
 ## Result block
