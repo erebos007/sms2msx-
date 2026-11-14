@@ -20,7 +20,7 @@ from pathlib import Path
 import hashlib, json, os
 root=Path("build")
 data=(root/"penguinland_55band_result.bin").read_bytes()
-assert len(data)==13, f"unexpected result size: {len(data)}"
+assert len(data)==14, f"unexpected result size: {len(data)}"
 assert data[0]==0xA5, f"missing completion marker: {data.hex()}"
 assert data[1]==0x5A, f"runtime probe status: 0x{data[1]:02X}"
 commands=data[2]|(data[3]<<8)
@@ -34,6 +34,8 @@ max_per_frame=data[12]
 assert data[9]==16, f"initial preload bands: {data[9]}, expected 16"
 assert frames==440, f"frame count: {frames}, expected 440 at 8 commands/frame"
 assert max_per_frame==8, f"maximum commands in a frame: {max_per_frame}, expected 8"
+overruns=data[13]
+assert overruns==0, f"VBlank overruns detected: {overruns}"
 rom=Path(os.environ["ROM_PATH"])
 report={
  "machine":"C-BIOS_MSX2_64K","emulator":"openMSX 22.0","result":"PASS",
@@ -41,6 +43,7 @@ report={
  "destination_bytes_compared":commands*32,"mismatches":errors,
  "initial_preload_bands":data[9],"frames_used":frames,
  "max_commands_per_frame":max_per_frame,"command_budget_per_frame":8,
+ "missed_vblanks":overruns,
  "first_bad_band":None,"first_bad_tile":None,
  "rom_sha256":hashlib.sha256(rom.read_bytes()).hexdigest(),
  "result_block_sha256":hashlib.sha256(data).hexdigest()
