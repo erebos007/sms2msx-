@@ -199,4 +199,4 @@ C-BIOS reference profile result: detected page-3 RAM slot `8Bh` (primary 3 / sec
 
 Limitation: candidate RAM is the BIOS-selected page-3 slot; the diagnostic does not scan arbitrary slots. See `docs/research/GENERIC_MSX2_REFERENCE_PROFILE_VALIDATION_2026-11-14.md`.
 
-A second execution against Sony HB-F1 is being added to validate the same generic logic against secondary slot 3.3 as well as C-BIOS secondary slot 3.2.
+A cross-profile attempt on Sony HB-F1 (Diagnostics #28) did not produce the result marker; no slot inference can be made from that capture. The generic probe has been removed from Sony CI. Sony remains covered by its dedicated OEM page-3 remap test. A general RDSLT/WRSLT slot-search routine is future work if the common runtime must discover RAM when the BIOS-selected page-3 slot is not writable.
