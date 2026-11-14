@@ -27,7 +27,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Install system dependencies
-        run: sudo sh environment/install-dependencies.sh
+        run: sudo sh environment/install-openmsx-runtime-deps.sh
 
       - name: Cache openMSX 22.0
         id: openmsx-cache
@@ -100,5 +100,6 @@ jobs:
             build/page3-slot-probe/*.rom
             build/page3-slot-probe/*.bin
             build/page3-slot-probe/*.txt
+            build/page3-slot-probe/*.log
             build/page3-slot-probe/*.json
             build/page3-slot-probe/openmsx.log
