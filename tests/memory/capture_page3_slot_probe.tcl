@@ -52,10 +52,14 @@ proc on_probe_entry {} {
 proc on_bios_enaslt_entry {} {
     set ::probe_bios_enaslt_seen 1
     log_probe_state "BIOS_ENASLT_ENTRY"
+    probe_log "PAGE3_DIAG CPU_TRACE_START reason=BIOS_ENASLT_ENTRY"
+    set cputrace on
 }
 
 proc on_reset_vector {} {
     set ::probe_reset_seen 1
+    set cputrace off
+    probe_log "PAGE3_DIAG CPU_TRACE_STOP reason=RESET_VECTOR"
     log_probe_state "RESET_VECTOR"
 }
 
@@ -79,6 +83,7 @@ proc probe_watchdog {} {
     }
 }
 
+set cputrace off
 probe_log "PAGE3_DIAG SCRIPT_STARTED machine=[machine]"
 probe_log "PAGE3_DIAG INITIAL_PC=[reg PC] SP=[reg SP]"
 set entry_id [debug breakpoint create -address 0x406D -once true -command {on_probe_entry}]
