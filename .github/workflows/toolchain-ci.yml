@@ -10,7 +10,8 @@ on:
       - "environment/**"
       - "tools/**"
       - "src/**"
-      - "tests/**"
+      - "tests/cpu/**"
+      - "tests/vdp/**"
       - "games/**"
       - "environment/manifest.json"
 
