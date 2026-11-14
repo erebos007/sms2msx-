@@ -156,6 +156,12 @@ jobs:
           58accf41a90693874b86ce98d8d43c27beb8b6dc  hb-f1_firmware3.rom
           EOF
 
+      - name: Run generic RAM slot detection against Sony HB-F1
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          sh tools/run-generic-page3-ram-probe.sh build/page3-slot-probe/generic-page3-ram-probe.rom Sony_HB-F1 2>&1 | tee ci-logs/generic-page3-ram-probe-hbf1.log
+
       - name: Run page-3 probe (no compiler)
         run: |
           set -o pipefail
@@ -178,3 +184,7 @@ jobs:
             build/page3-slot-probe/*.log
             build/page3-slot-probe/*.json
             build/page3-slot-probe/openmsx.log
+            build/openmsx_generic_page3_ram_probe.log
+            build/generic_page3_ram_probe_result.bin
+            build/generic_page3_ram_probe_result.txt
+            build/generic_page3_ram_probe_result.json

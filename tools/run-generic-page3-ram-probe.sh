@@ -5,6 +5,8 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$HERE"
 
 ROM=${1:-build/toolchain-smoke/generic-page3-ram-probe.rom}
+MACHINE=${2:-C-BIOS_MSX2_64K}
+export SMS2MSX_MACHINE="$MACHINE"
 LOG="$HERE/build/openmsx_generic_page3_ram_probe.log"
 mkdir -p "$HERE/build"
 test -s "$ROM" || { echo "Missing generic page-3 RAM probe ROM: $ROM" >&2; exit 2; }
@@ -15,12 +17,12 @@ esac
 rm -f build/generic_page3_ram_probe_result.bin build/generic_page3_ram_probe_result.txt
 
 timeout 40s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
-  -machine C-BIOS_MSX2_64K -cart "$ROM" \
+  -machine "$MACHINE" -cart "$ROM" \
   -script tests/memory/capture_generic_page3_ram_probe.tcl >"$LOG" 2>&1
 
 python3 - <<'PY'
 from pathlib import Path
-import hashlib, json
+import hashlib, json, os
 
 data = Path("build/generic_page3_ram_probe_result.bin").read_bytes()
 pattern = bytes((0x13,0x27,0x3B,0x4D,0x5F,0x61,0x75,0x89))
@@ -47,7 +49,7 @@ assert page3_slot == candidate, f"page 3 slot mismatch: actual={page3_slot:02X} 
 assert page2_slot == candidate, f"page 2 was not mapped to detected RAM: actual={page2_slot:02X} expected={candidate:02X}"
 
 report = {
-    "machine": "C-BIOS_MSX2_64K",
+    "machine": os.environ["SMS2MSX_MACHINE"],
     "emulator": "openMSX 22.0",
     "result": "PASS",
     "rslreg_after_mapping": f"0x{rslreg:02X}",
