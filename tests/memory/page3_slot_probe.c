@@ -4,8 +4,9 @@
  * Page-3 slot remap diagnostic for Sony HB-F1.
  *
  * ENASLT (BIOS 0024h) selects expanded slot 3.3 for address C000h.
- * The stack is moved to BFF0h first, so the ENASLT call/return stack remains
- * in page 2 while page 3 changes underneath the program.
+ * Page 2 is first mapped to the RAM slot while the original stack is still
+ * active in page 3. The stack is then moved to BFF0h, so the second ENASLT
+ * call/return stack remains in mapped RAM while page 3 changes underneath.
  *
  * Result block at C000h is written only after the remap:
  *   00 A5 marker, 01 5A pass, 02 RSLREG primary slot register,
@@ -19,9 +20,15 @@ int main(void)
 {
 #asm
         di
-        ; Keep the active stack outside page 3 before changing its slot.
+        ; Map page 2 to expanded primary 3, secondary 3 while the
+        ; original stack is still in page 3 RAM.
+        ld      a,08Fh
+        ld      hl,08000h
+        call    0024h
+
+        ; Page 2 is now RAM: move the stack there before remapping page 3.
         ld      sp,0BFF0h
-        ; ENASLT(A=slot ID, HL=address): expanded primary 3, secondary 3.
+        ; Map page 3 to expanded primary 3, secondary 3.
         ld      a,08Fh
         ld      hl,0C000h
         call    0024h
