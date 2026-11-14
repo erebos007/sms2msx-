@@ -1,7 +1,7 @@
 # Deterministic page-3 probe instrumentation for openMSX 22.0.
 #
-# All diagnostic evidence is written directly to files. Tcl puts output is
-# not assumed to be present in the process stdout/stderr captured by CI.
+# All diagnostic evidence is written directly to files. CPU instruction
+# tracing uses openMSX's cpu_trace Tcl procedure and debug trace subsystem.
 
 set probe_dir "build/page3-slot-probe"
 file mkdir $probe_dir
@@ -12,6 +12,7 @@ set ::probe_entry_seen 0
 set ::probe_enaslt_seen 0
 set ::probe_bios_enaslt_seen 0
 set ::probe_reset_seen 0
+set ::probe_cpu_trace_active 0
 
 proc probe_log {message} {
     puts $::probe_log $message
@@ -23,7 +24,24 @@ proc log_probe_state {label} {
     probe_log "PAGE3_DIAG $label FCC8=[format 0x%02X [debug read memory 0xFCC8]]"
 }
 
+proc stop_and_save_cpu_trace {reason} {
+    if {!$::probe_cpu_trace_active} {
+        return
+    }
+    cpu_trace
+    set ::probe_cpu_trace_active 0
+    set f [open "$::probe_dir/page3_slot_probe_cpu_trace.log" w]
+    fconfigure $f -buffering line
+    foreach item {instr PC SP AF BC DE HL A F} {
+        puts $f "=== $item ==="
+        puts $f [debug trace list $item]
+    }
+    close $f
+    probe_log "PAGE3_DIAG CPU_TRACE_SAVED reason=$reason"
+}
+
 proc save_probe_result {reason} {
+    stop_and_save_cpu_trace $reason
     set data [debug read_block memory 0xC000 21]
     set f [open "$::probe_dir/page3_slot_probe_result.bin" w]
     fconfigure $f -translation binary -encoding binary
@@ -53,18 +71,23 @@ proc on_bios_enaslt_entry {} {
     set ::probe_bios_enaslt_seen 1
     log_probe_state "BIOS_ENASLT_ENTRY"
     probe_log "PAGE3_DIAG CPU_TRACE_START reason=BIOS_ENASLT_ENTRY"
-    set cputrace on
+    debug trace drop
+    cpu_trace instr PC SP AF BC DE HL A F
+    set ::probe_cpu_trace_active 1
+    # Bound trace growth if ENASLT loops instead of returning.
+    after realtime 1.0 {stop_and_save_cpu_trace "trace_timeout"}
 }
 
 proc on_reset_vector {} {
     set ::probe_reset_seen 1
-    set cputrace off
-    probe_log "PAGE3_DIAG CPU_TRACE_STOP reason=RESET_VECTOR"
+    stop_and_save_cpu_trace "reset_vector"
+    probe_log "PAGE3_DIAG RESET_VECTOR"
     log_probe_state "RESET_VECTOR"
 }
 
 proc on_enaslt_return {} {
     set ::probe_enaslt_seen 1
+    stop_and_save_cpu_trace "enaslt_return"
     probe_log "PAGE3_DIAG ENASLT_RETURN_REACHED"
     log_probe_state "AFTER_ENASLT"
     after realtime 0.5 {save_probe_result "after_enaslt"}
@@ -83,7 +106,6 @@ proc probe_watchdog {} {
     }
 }
 
-set cputrace off
 probe_log "PAGE3_DIAG SCRIPT_STARTED machine=[machine]"
 probe_log "PAGE3_DIAG INITIAL_PC=[reg PC] SP=[reg SP]"
 set entry_id [debug breakpoint create -address 0x406D -once true -command {on_probe_entry}]
