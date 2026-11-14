@@ -185,3 +185,27 @@ From checkpoint v10, the 6,144-byte atlas, 7,040-byte compact tilemap, 2,880-byt
 GitHub stores the generator and validation reports, not the copyrighted game binary assets. The repository's v2 band0 report records 64/64 commands and 2,048/2,048 bytes exact; the Library v1 report records the earlier 184-byte mismatch and is superseded by v2.
 
 The actual 55-band Z80/V9938 runtime test is still outstanding, but the core input assets are available from checkpoint v10; implementation can proceed without waiting for the inaccessible v15 raw archive.
+
+
+## Penguin Land Level 1 — real 55-band V9938 runtime — 2026-11-14
+
+**PASS — actual Library assets executed on the generic MSX2 reference profile.**
+
+ROM Build #64 (run 43629993472) and openMSX Diagnostics #65 (run 43630083948), source commit 622fb0f862febc689f751ee0092f02c9446fefb4.
+
+The private Library archive Level1_V9938_runtime_assets_v1.zip is preserved byte-for-byte as a base64 fixture at games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64. The build creates a second ROM containing the actual 90-pattern bank and 32×110 compact tilemap; the generic openMSX job runs this ROM.
+
+Runtime result on C-BIOS_MSX2_64K / openMSX 22.0:
+- 55 bands / 3,520 HMMM commands executed.
+- 112,640 destination bytes read back through the VDP CPU port.
+- 0 mismatches; no first bad band or tile.
+- ROM SHA-256: 2b5ae096aef12d6b79fd651c323051e40d37aed86ba61bb2c5207dea2fc02b0c.
+- Result block SHA-256: 10113c91d2c30b53bc8ec6ff7a9f7ea38eae153b956211f3b8dc2330053991e9.
+
+The probe derives the page-3 RAM slot from RSLREG/EXPTBL/SLTTBL, maps page 2 to that slot with ENASLT only when needed, and relocates SP to BFF0h before entering C. S#2 is selected once and CE is polled directly, following the previously validated V9938 command path.
+
+The same diagnostics run passed SCREEN 5/HMMM readback, VRAM bank isolation, generic page-3 RAM discovery, and the dedicated Sony HB-F1 OEM page-3 remap job. Evidence artifacts: generic sms2msx-msx2-reference-profile-65 (ID 14127208988), Sony sms2msx-openmsx-diagnostic-65 (ID 14127577285).
+
+This supersedes the earlier statements above that the real 55-band runtime was outstanding or blocked on unavailable assets. The v15 checkpoint and historical band0 archive remain found in the Library but are not needed for this runtime test.
+
+**Remaining scope:** the test validates the actual atlas/tilemap HMMM copy path and ring geometry, not the live scrolling scheduler, frame-by-frame preload/update timing, the 8-commands/frame budget, sprites, palette integration, complete game runtime, or physical MSX2 hardware. Next: integrate the corrected 16-band preload/update schedule into the game runtime and measure HMMM timing.
