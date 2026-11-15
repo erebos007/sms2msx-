@@ -637,3 +637,12 @@ Inspected user-supplied gameplay clip VID_20261115_163533.mp4 (15.47 s, 1280x720
 - Treat the marker as a third gameplay/rendering element, distinct from both Penguin and egg. Its implementation is not yet established: it could be a sprite, a tile/VDP overlay, or another transient render effect. Do not assign it a RAM actor record until the ROM trace or graphics path proves that.
 
 This visual evidence strengthens the interpretation of C400h as the Penguin and C440h as the egg/objective actor. It does not by itself prove that C440h is the egg, nor identify the marker's code path. Next static/runtime investigation: locate marker graphics/pattern references and search for a render routine that uses egg X with a separately computed landing Y; inspect sprite SAT writes and tile/VDP update paths while the egg falls. Gearsystem runtime trace remains required for definitive correlation.
+
+## Projection bar — second clip clarification (2026-11-15)
+
+The second user clip and clarification establish the following visual contract:
+- Normal egg movement: approximately constant vertical separation between egg and bar.
+- Falling: separation changes.
+- Landing: bar moves vertically to restore the usual separation.
+
+Do not treat the bar as a static world-space landing coordinate or a constant-offset visual in every state. It is a distinct visual subsystem with state-dependent vertical positioning/animation; implementation and motion law remain unresolved. Next: frame-by-frame tracking, measure separation/return speed, test X and blink correlation, then correlate SAT/VRAM writes with egg state and impact in Gearsystem.
