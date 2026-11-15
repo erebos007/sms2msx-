@@ -80,6 +80,22 @@ GitHub Actions rebuilds the pinned development toolchain on an Ubuntu 24.04 x86-
 
 To run it manually, open the repository's **Actions** tab, select **SMS2MSX Toolchain CI**, then choose **Run workflow** on `main`.
 
+
+## Gearsystem — reference SMS emulator
+
+Gearsystem 3.9.25 is part of the shared development environment, not a Penguin Land-only dependency. It is installed from the official Ubuntu 24.04 x86-64 release archive with SHA-256 verification by:
+
+```sh
+sh environment/install-gearsystem.sh
+.tools/gearsystem-3.9.25/gearsystem --version
+```
+
+GitHub Actions caches this runtime independently from z88dk and openMSX in the Toolchain CI, ROM Build and openMSX Diagnostics jobs. The installer does not build SDL3 or Gearsystem from source.
+
+Gearsystem's embedded MCP server is the automation/debugging interface. It supports headless execution, ordered controller macros with explicit frame counts, synchronous frame stepping, memory/register/sprite/VDP inspection, trace capture and screenshots. See [Gearsystem integration](GEARSYSTEM_INTEGRATION.md) for the shared workflow and evidence requirements.
+
+The CI install/version check validates runtime availability only. A gameplay regression additionally requires an authorized original SMS ROM input and a deterministic game-specific scenario. Do not claim that a ROM was executed merely because Gearsystem was installed.
+
 ## Environment activation
 
 From the repository root:
