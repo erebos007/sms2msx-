@@ -121,3 +121,19 @@ The current smoke harness validates the MCP protocol and emulator control/captur
 ### First CI execution findings — 2026-11-15
 
 The first three Gearsystem MCP Lab runs reached the installer but failed before MCP startup. The archive download and SHA-256 verification succeeded; extraction did not find the binary because the installer assumed Unix executable mode bits were preserved in the ZIP. The installer now searches for the executable by case-insensitive filename and applies executable permissions after copying it. The corrected workflow run must be observed before treating installation as validated.
+
+
+### SDL3 runtime dependency on Ubuntu 24.04
+
+Gearsystem 3.9.25's Ubuntu desktop binary dynamically links against `libSDL3.so.0`. Ubuntu Noble does not provide the SDL3 runtime package in its standard package index, so the binary cannot be launched on a stock runner without an additional SDL3 runtime. Gearsystem's own upstream Ubuntu 24.04 build workflow builds SDL3 from source.
+
+SMS2MSX now follows that upstream approach:
+- SDL3 version: 3.4.20
+- Source tag: `release-3.4.20`
+- Pinned source commit: `f00dc919ca35b9756316e86c4777392de442f9b2`
+- Installer: `environment/install-sdl3.sh`
+- CI composite action: `.github/actions/setup-gearsystem/action.yml`
+- Install prefix: `.tools/sdl3-3.4.20/`
+- Runtime search path: exported through `LD_LIBRARY_PATH` in the Actions job.
+
+All Gearsystem-enabled workflows use the shared composite action so SDL3 and Gearsystem are provisioned consistently. The first runner failure after fixing ZIP executable discovery exposed the missing SDL3 dependency; the new composite setup addresses it. Await a successful Actions run before treating the setup as validated.
