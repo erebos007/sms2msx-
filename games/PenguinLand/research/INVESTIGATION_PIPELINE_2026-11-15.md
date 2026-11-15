@@ -222,3 +222,16 @@ Inspected user-supplied gameplay clip VID_20261115_163533.mp4 (15.47 s, 1280x720
 - Treat the marker as a third gameplay/rendering element, distinct from both Penguin and egg. Its implementation is not yet established: it could be a sprite, a tile/VDP overlay, or another transient render effect. Do not assign it a RAM actor record until the ROM trace or graphics path proves that.
 
 This visual evidence strengthens the interpretation of C400h as the Penguin and C440h as the egg/objective actor. It does not by itself prove that C440h is the egg, nor identify the marker's code path. Next static/runtime investigation: locate marker graphics/pattern references and search for a render routine that uses egg X with a separately computed landing Y; inspect sprite SAT writes and tile/VDP update paths while the egg falls. Gearsystem runtime trace remains required for definitive correlation.
+
+## Updated visual contract: projection bar — second user clip, 2026-11-15
+
+The second user clip (`VID_20261115_164756.mp4`, 8.60 s) and user clarification establish a more precise behavior than the first clip:
+- Normal egg movement: egg-to-bar vertical separation stays approximately constant.
+- Egg falling: separation is allowed to vary.
+- Egg landing: bar moves vertically to restore the normal separation.
+
+Treat the bar as a distinct visual subsystem with a state-dependent vertical rule. Do not model it as a permanently fixed offset or a static world-space landing coordinate. Implementation remains unresolved (dedicated actor vs SAT/sprite effect vs tile/VDP overlay vs computed transient effect).
+
+Next tests: frame-by-frame egg/bar Y tracking; calculate relative distance and velocity in each phase; check X tracking and blink cadence; correlate marker graphics/VRAM/SAT writes with egg state and impact in Gearsystem. Distinguish fixed-speed return from easing.
+
+Earlier first-clip notes describing a marker near a lower receiving surface remain valid as visual observations, but their simple “landing projection” interpretation is superseded by this state-dependent motion contract.
