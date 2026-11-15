@@ -846,3 +846,10 @@ Initial frame-0 OAM output: Penguin C400h = 8 sprites, bounds X=140..154/Y=56..8
 C440h state transitions select multiple sprite sets: initial 1843h (4 sprites), state20 -> 1858h (2 sprites), states22/24 -> 1AE4h (4 sprites). ROM sites: 179Eh, 186Ah, 196Ah. This supports a multi-state egg/objective actor; exact semantics of later forms are not yet proven.
 
 Validator: 61/61 PASS; mutation 59 PASS / 2 FAIL; truncated ROM 38 PASS / 23 FAIL, no exception.
+
+
+## New visual evidence from user clip — 2026-11-15
+
+User clip VID_20261115_163533.mp4 (15.47 s, ~30 fps) visually shows three separate elements: (1) cyan Penguin, (2) pale round egg moving/falling independently, and (3) a thin pale blinking horizontal marker well below the egg, aligned to its X coordinate and near a lower platform. The marker is consistent with a vertical fall projection / predicted landing position. Do not conflate it with the egg sprite or assume it is a RAM actor. Its implementation (sprite vs tile/VDP overlay vs transient effect) is unresolved.
+
+The Penguin and egg can be at different heights/positions; their coordinates must be tracked independently. This strengthens C400=Penguin and C440=egg hypothesis, but visual identity still needs sprite-pattern/runtime correlation. Next: trace marker graphics and locate code deriving landing Y from egg X/physics/collision map; inspect SAT and tile/VDP writes during falling. Keep marker as separate rendering subsystem until proven otherwise.
