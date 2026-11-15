@@ -76,3 +76,28 @@ The current CI installation/version check proves that the runtime is present and
 ## Evidence boundary
 
 Gearsystem is the reference SMS emulator. openMSX remains the MSX2/V9938 execution environment. Emulator results are not physical hardware results.
+
+## Per-game boot flows and visual feedback
+
+**Do not assume a ROM is gameplay-ready after load or reset.** Startup is game-specific. Some titles require waiting for initialization, pressing Start, navigating title/menu screens, selecting New Game, choosing a level/difficulty, and confirming the selection. Others may enter attract mode or have different controller semantics.
+
+Represent the startup procedure in each game's own scenario/boot adapter. The shared harness must provide only reusable operations and orchestration:
+- load/reset and frame-based execution;
+- ordered button macros with explicit emulated frame durations;
+- screenshot/video capture;
+- CPU, memory, sprite and VDP inspection;
+- phase timeouts and structured event/evidence logging.
+
+Model startup as an observe → classify → act → observe state machine, not just a hard-coded list of button presses and wall-clock delays. Each transition needs a success predicate and timeout. A screenshot or internal state observation must confirm the transition before the next phase begins. If classification is ambiguous, preserve the evidence and stop safely.
+
+### Visual evidence
+
+Gearsystem MCP exposes `get_screenshot` (PNG) and AVI video recording. The screenshot result is image content that a vision-capable assistant can inspect; it is not limited to a textual description. The integration should save the original PNG bytes as an artifact and include the emulated frame number and preceding inputs in its metadata. Video is useful for reviewing boot/menu transitions, while deterministic screenshot checkpoints are preferable for reproducible tests.
+
+Visual classification should be reported with confidence and corroborated with internal state whenever practical. A sent Start press is not proof that a menu was dismissed; a highlighted New Game entry is not proof that it was confirmed; and a gameplay-looking screen is not proof that control has passed to the player. The game-specific adapter must define how it verifies each phase.
+
+Recommended phase vocabulary (omit phases that a title does not have):
+`reset` → `boot` → `title` / `attract` → `menu_navigation` → `new_game_setup` → `gameplay_ready` → `gameplay`.
+
+The shared framework must not contain game-specific menu paths, button sequences, screen templates or state predicates.
+
