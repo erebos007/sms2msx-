@@ -514,3 +514,9 @@ The second user clip and explicit clarification establish:
 - After landing, the bar moves vertically to restore the normal separation.
 
 This supersedes the earlier tentative idea that the bar is merely a marker fixed near a lower receiving surface. Treat it as a distinct visual subsystem with state-dependent vertical positioning. The implementation (sprite/SAT, tile/VDP overlay, or computed effect) and exact motion law remain unproven. Next investigation: frame-level Y tracking, X/blink correlation, and runtime correlation of marker writes with egg fall/impact.
+
+## Framework direction — dual objective
+
+SMS2MSX has two concurrent objectives: deliver faithful individual SMS-to-MSX2 ports and extract a reusable framework that makes later ports easier. Penguin Land is the first real-world pilot, not the universal model for all games. Keep game-specific state machines, physics, actor semantics, level data and quirks in its adapter; keep only proven reusable services in the shared core; isolate V9938/MSX2-specific implementation in the backend. See [FRAMEWORK_ARCHITECTURE.md](FRAMEWORK_ARCHITECTURE.md).
+
+The projection bar investigation must therefore produce both a Penguin Land behavior specification and an explicit framework assessment. Do not promote a generic landing-projection feature until the original behavior and its implementation are understood and a reusable primitive is justified.
