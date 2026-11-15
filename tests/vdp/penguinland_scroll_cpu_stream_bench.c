@@ -81,19 +81,14 @@ static void upload_world_scanline(uint16_t world_y)
 
 static void wait_vblank(void)
 {
-    uint8_t status;
-
     /*
-     * First leave any current VBlank/border interval, then wait for the next
-     * S#0.F edge. This prevents a latched F flag from being mistaken for a
-     * fresh frame boundary.
+     * Poll the level-sensitive S#2.VR transition rather than S#0.F.
+     * The V9938 F/FH/FL flags have a documented polling race; VR is a
+     * level flag covering VBlank and the vertical borders.
      */
     sms2msx_vdp_write_register(15, 2);
     while (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x40) {}
-    sms2msx_vdp_write_register(15, 0);
-    do {
-        status = z80_inp(SMS2MSX_VDP_PORT_CONTROL);
-    } while (!(status & 0x80));
+    while (!(z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x40)) {}
 }
 
 static void wait_active_display(void)
@@ -186,10 +181,10 @@ static void run_scenario(uint8_t scenario)
                     upload_world_scanline((uint16_t)(upload_start + i));
 
                 /*
-                 * S#0.F is cleared by reading it. If it is already set here,
-                 * the upload crossed the next frame boundary.
+                 * S#2.VR is still selected. If it has risen again, active
+                 * display ended before the off-screen rows were ready.
                  */
-                if (sms2msx_vdp_read_status(0) & 0x80) {
+                if (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x40) {
                     if (vblank_overruns != 0xff)
                         ++vblank_overruns;
                     if (first_overrun == INVALID)
