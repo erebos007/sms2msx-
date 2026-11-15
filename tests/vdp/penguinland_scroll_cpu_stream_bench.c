@@ -255,21 +255,37 @@ void runtime_main(void)
      * independently. The appended diagnostic block makes the global marker
      * decision auditable without changing either benchmark scenario.
      */
-    r_pass = RESULT[5];
-    r_overruns = RESULT[6];
-    r_deadline = RESULT[7];
-    r_frames_lo = RESULT[8];
-    r_frames_hi = RESULT[9];
-    r_errors_lo = RESULT[10];
-    r_errors_hi = RESULT[11];
+    /*
+     * Probe the absolute result-memory addresses with Z80 loads/stores.
+     * This bypasses C pointer indexing for the raw snapshot, allowing the
+     * next run to distinguish a C access/codegen issue from a bad capture
+     * or memory mapping issue.
+     */
+#asm
+    ld      a,(0E005h)
+    ld      (0E01Ch),a
+    ld      a,(0E006h)
+    ld      (0E01Dh),a
+    ld      a,(0E007h)
+    ld      (0E01Eh),a
+    ld      a,(0E008h)
+    ld      (0E01Fh),a
+    ld      a,(0E009h)
+    ld      (0E020h),a
+    ld      a,(0E00Ah)
+    ld      (0E021h),a
+    ld      a,(0E00Bh)
+    ld      (0E022h),a
+#endasm
 
-    diagnostic[0] = r_pass;
-    diagnostic[1] = r_overruns;
-    diagnostic[2] = r_deadline;
-    diagnostic[3] = r_frames_lo;
-    diagnostic[4] = r_frames_hi;
-    diagnostic[5] = r_errors_lo;
-    diagnostic[6] = r_errors_hi;
+    /* Now read the assembly snapshot through the original C pointer path. */
+    r_pass = diagnostic[0];
+    r_overruns = diagnostic[1];
+    r_deadline = diagnostic[2];
+    r_frames_lo = diagnostic[3];
+    r_frames_hi = diagnostic[4];
+    r_errors_lo = diagnostic[5];
+    r_errors_hi = diagnostic[6];
 
     predicate_mask = 0;
     if (r_pass != 0) predicate_mask |= 0x01;
