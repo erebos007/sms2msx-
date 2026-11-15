@@ -765,7 +765,7 @@ A first run of the new validator caught a manual actor-state dispatch indexing e
 
 Local ROM validation: **47 PASS / 0 FAIL**. Deliberate mutation test: **45 PASS / 2 FAIL**, exit code 1. The failed first attempt (45 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
 
-Latest CI evidence remains Diagnostics #134, run `43715217695`: generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel mismatches. This does not replace an SMS emulator trace.
+Latest completed CI evidence is Diagnostics #135 (43717347199): generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel-byte mismatches. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae; do not report it as PASS until it completes. This does not replace an SMS emulator trace.
 
 ### Next action
 
@@ -774,7 +774,7 @@ Stage D is BLOCKED pending a scriptable SMS emulator. Find a suitable emulator/d
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `223Fh` gives **45 PASS / 2 FAIL**, exit code 1.
+Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `2237h` was detected by the independent checker (rom_sha256 + down_scroll_increment FAIL); the CLI mutation run remains pending.
 
 Corrected actor model: `C400h` is the player/input candidate (initial X/Y `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial X/Y `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. Exact identity remains unknown.
 
@@ -793,3 +793,11 @@ Next action: run the original SMS ROM in Gearsystem with the symbol file, captur
 The preferred runtime debugger is now identified: Gearsystem (https://github.com/drhelius/Gearsystem), release 3.9.25. It has a headless mode and MCP debugger (Z80 registers, breakpoints, memory reads, disassembly, trace logger, controller input and frame stepping). See the upstream MCP setup documentation (https://github.com/drhelius/Gearsystem/blob/master/MCP_README.md).
 
 The current analysis container cannot download external release binaries (DNS/network unavailable), and Gearsystem's MCP tools are not directly connected to this assistant session. Stage D is therefore BLOCKED on execution/connection, not on emulator selection. Do not substitute openMSX for SMS execution. Next step: arrange a Gearsystem runtime in an environment that can run its MCP server and load the exact 128 KiB ROM, then capture per-frame PC, actor RAM, scroll state, input and all five queue slots.
+
+
+## Parallel investigation update — 2026-11-15
+
+- Static ROM check: independent 47/47 PASS; mutation at 0x2237 detected by SHA and the Down-scroll signature. The committed CLI still needs an end-to-end run.
+- CI: Diagnostics #135 (43717347199) PASS on generic MSX2 and Sony HB-F1. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae.
+- Queue: records are [tag,timer,destination low,destination high]; insertion and ISR service traverse five slots, transition gating only four. Active-scroll ISR bypasses queue service. Fifth-slot semantics remain INCONCLUSIVE.
+- Gearsystem 3.9.25 MCP has HTTP/STDIO and headless operation; use its load_media, frame stepping, breakpoints, memory and trace tools once connected. Runtime trace remains BLOCKED pending execution/connection.

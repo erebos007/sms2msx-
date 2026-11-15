@@ -59,7 +59,7 @@ Exit codes:
 - `0`: all checks pass;
 - `1`: at least one invariant fails (or ROM identity mismatch).
 
-The ROM is intentionally excluded from Git. The script checks the exact known SHA-256, Sega header, main-loop handshake, state-dispatch entries, actor handlers, scroll increments and queue lengths. The mutation test is part of local validator qualification.
+The ROM is intentionally excluded from Git. The script checks the exact known SHA-256, Sega header, main-loop handshake, state-dispatch entries, actor handlers, scroll increments and queue lengths. Qualification so far: an independent checker reproduced all 47 assertions (47/47) and detected a one-byte mutation at 2237h through both the SHA-256 and down_scroll_increment checks. The committed validator CLI itself has not yet been run end-to-end.
 
 ## SMS runtime-trace requirements
 
@@ -92,7 +92,7 @@ The existing GitHub Actions chain is the MSX2 regression pipeline:
 3. both generic MSX2 and Sony HB-F1 profiles run their diagnostic matrix;
 4. artifacts and logs are published for review.
 
-Latest inspected run: Diagnostics #134, run `43715217695`, both jobs PASS. The original SMS ROM is not included in Git, so its static validator is intentionally run against the external local ROM rather than silently using an absent or substituted file in CI.
+Latest completed run: Diagnostics #135 (43717347199), both generic MSX2 and Sony HB-F1 jobs PASS. A newer Diagnostics #141 (43722798530) is in progress against commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae. The original SMS ROM is not included in Git, so its static validator is intentionally run against the external local ROM rather than silently using an absent or substituted file in CI.
 
 ## Journal/update rules
 
@@ -108,7 +108,7 @@ Do not start renderer/gameplay integration until the original actor/camera contr
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `223Fh` gives **45 PASS / 2 FAIL**, exit code 1.
+Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `2237h` was detected by the independent checker (rom_sha256 + down_scroll_increment FAIL); the CLI mutation run remains pending.
 
 Corrected actor model: `C400h` is the player/input candidate (initial X/Y `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial X/Y `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. Exact identity remains unknown.
 
@@ -136,3 +136,11 @@ Relevant upstream references:
 The MCP server supports headless HTTP (loopback default 127.0.0.1:7777/mcp) or STDIO. For a remote/CI environment, headless HTTP is appropriate; for the current assistant environment, however, Gearsystem MCP tools are not directly exposed and the analysis container cannot resolve external hosts to download the release. Therefore the runtime-trace stage is now identified but BLOCKED on emulator execution/connection, not blocked on choosing an emulator.
 
 Do not claim an SMS runtime trace until the emulator has actually loaded this exact ROM and memory/PC traces have been captured. Once Gearsystem is available, use the frame-trace requirements above and automate the cold-boot, idle, directional movement, Down-scroll and state-13 branch scenarios.
+
+
+## Parallel investigation update — 2026-11-15
+
+- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **47/47 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
+- Re-inspected openMSX Diagnostics #135 (43717347199) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae; its outcome is pending.
+- Queue structure refinement: each C186h..C199h record is four bytes [animation tag, timer, VDP destination low, VDP destination high]. 353Bh checks existing destination matches across five slots; 355Bh allocates the first free slot among five; 3581h services all five. The transition predicate at 0152h still scans only four. When the active-scroll ISR branch is taken (0242h), it jumps to deferred map transfer and bypasses the 3581h service call at 0228h, so pending animation records are not advanced during that branch. Whether the fifth slot is deliberately exempted from transition gating or this is an edge-case defect remains INCONCLUSIVE pending runtime test.
+- Gearsystem 3.9.25 MCP documentation was inspected directly. It confirms --mcp-http (loopback endpoint http://127.0.0.1:7777/mcp), --mcp-stdio, --headless, and debugger operations including load_media, debug_step_frame, set_breakpoint, read_memory, get_disassembly and get_trace_log. No executable is installed/connected here; the SMS runtime trace remains BLOCKED on execution/connection. Do not substitute openMSX.
