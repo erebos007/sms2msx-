@@ -381,3 +381,16 @@ The repository contains the standalone HMMM and CPU-stream rendering modules and
 Next: inspect/recover the original Penguin Land game-loop and scroll-state behavior from the SMS ROM/disassembly, then design the MSX2 game adapter around that evidence. Keep HMMM intact as an alternative. Physical MSX2 validation remains outstanding.
 
 Evidence report: [CPU-stream scrolling validation](../games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
+
+
+### Original SMS scroll behavior — control-flow analysis completed
+
+Static analysis of the original Penguin Land SMS ROM now establishes:
+- Normal camera-follow path: **2 px per main-loop frame**, gated by the Y coordinate at `C440h+6 >= 51h`.
+- Separate transition/streaming path: **1 px per frame while Down is held**, selected by `C15Dh=2`.
+- Input state `C113h` is derived from the active-low SMS controller port `DCh`; bit 1 is Down.
+- The main-loop scroll update occurs after the frame ISR writes the current scroll value to SMS VDP R9, producing a one-frame pipeline offset.
+
+The anchor record's exact actor identity and the semantic meaning of the `C186h` transition records remain under investigation. This is static ROM analysis, not live-emulator or physical MSX2 validation.
+
+Report: [Original SMS scroll-control flow](../games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md).
