@@ -1020,10 +1020,17 @@ At the latest poll:
 - Gearsystem MCP Lab now supports the authorized ROM through two GitHub repository secrets: `PENGUINLAND_ROM_GZ_B64_1` and `PENGUINLAND_ROM_GZ_B64_2`. The workflow concatenates/decompresses them to runner-temp, verifies the pinned SHA-256, exports `GEARSYSTEM_TEST_ROM`, runs the MCP harness, then deletes the temporary ROM. Without both secrets, the synthetic redistributable smoke ROM remains the fallback.
 - The MCP harness loads the provided absolute ROM path when configured, otherwise the synthetic ROM. It records screenshots after reset, after 180 emulated frames and after the exploratory controller macro. This is not yet a game-specific boot-flow state machine and must not be reported as a gameplay test.
 - To configure the two secrets, extract the SMS file from the Library archive locally, gzip it deterministically, base64 encode without line wrapping, split the output into 38234-character chunks, and add the first two chunks as the two named repository secrets in GitHub Settings → Secrets and variables → Actions. Example pipeline: `unzip -p 'Penguin Land (USA_ Europe).zip' 'Penguin Land (USA, Europe).sms' | gzip -n -9 | base64 -w0 | fold -w 38234`. The two output lines are secret values; do not paste them into chat, commits, issues or logs. Both are below GitHub's 48 KiB per-secret limit.
-- openMSX generic-profile boot and Penguin Land scroll benchmark TCL scripts now request raw PNG screenshots under `build/screenshots/`; ensure each corresponding workflow artifact includes that directory.
+- openMSX generic-profile boot and Penguin Land scroll benchmark TCL scripts request raw PNG screenshots under `build/screenshots/`; `.github/workflows/openmsx-diagnostics.yml` now includes that directory in both generic-profile and Sony artifact uploads.
 - The Library ROM itself was verified in the working container; GitHub Actions execution with the secret is not yet verified. Do not claim real-ROM MCP load or PNG artifact success until the next Actions run is inspected.
 
 
 ### Secret chunking correction
 
 The gzip/base64 payload is 76,468 characters for the verified Library ROM. Split it into exactly two chunks of 38,234 characters each (not 38,000): `base64 -w0 | fold -w 38234`. Both chunks fit below GitHub's 48 KiB secret limit and are concatenated by the workflow before decoding. Verified locally by round-trip SHA-256 and 131072-byte size.
+
+## Final implementation state for this handoff
+
+- Updated `.github/workflows/gearsystem-mcp-lab.yml`, `tools/gearsystem-mcp-smoke.py`, `.github/workflows/openmsx-diagnostics.yml`, `tools/run-msx2-reference-profile.sh`, both Penguin Land scroll benchmark capture TCL scripts, and `docs/GEARSYSTEM_INTEGRATION.md`.
+- Gearsystem workflow path filters include the changed harness/workflow, so a push to main triggers the updated smoke job. The real-ROM path remains optional until both repository secrets are configured; otherwise the synthetic ROM is used.
+- openMSX artifacts now include `build/screenshots/` for both diagnostic jobs.
+- These changes have been committed to main, but the resulting Actions run and PNG artifacts have not yet been inspected. The next session must check actual run logs/artifacts before marking ROM injection or PNG capture as validated.
