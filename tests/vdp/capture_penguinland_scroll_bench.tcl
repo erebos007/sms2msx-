@@ -8,5 +8,7 @@ after realtime 130 {
     set t [open "build/penguinland_scroll_bench_result.txt" w]
     puts $t [binary encode hex $data]
     close $t
+    file mkdir "build/screenshots"
+    screenshot -raw "build/screenshots/penguinland-scroll-bench.png"
     exit
 }
