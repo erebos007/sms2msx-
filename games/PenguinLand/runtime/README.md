@@ -77,6 +77,35 @@ observed, all 55 bands are still processed (3,520 HMMM commands), and no
 VBlank batch overrun or scheduler fault occurs. This is an emulator
 characterization, not a physical-hardware timing guarantee.
 
+## CPU-stream scanline renderer
+
+A second Level 1 rendering path is now extracted as a runtime module:
+
+- `level01_cpu_stream.h`
+- `level01_cpu_stream.c`
+
+It builds a 128-byte SCREEN 5 scanline from the compact 32x110 tilemap and packed 90-pattern atlas, then writes it to the page-0 256-line ring with OTIR. The initial 256-line ring is prefilled with the display blanked. Each scroll step is synchronized to a fresh VBlank, updates R#23, then waits for active display and uploads only off-screen rows that will be needed by the next step.
+
+Basic API:
+
+1. Configure SCREEN 5 and the VRAM layout.
+2. Call `penguinland_level01_cpu_stream_init(tilemap, patterns, level_height)`.
+3. Call `penguinland_level01_cpu_stream_preload()`.
+4. Call `penguinland_level01_cpu_stream_step(speed)` once per frame, with a step from 1 to 4 pixels.
+5. Read the scroll/fault/deadline accessors; call `penguinland_level01_cpu_stream_stop()` when leaving this renderer.
+
+The call is synchronous and owns the VDP timing window. Do not call it concurrently with other VDP operations or an interrupt handler that changes the VDP status-register selection.
+
+### CPU-stream measurements
+
+The standalone implementation passed in openMSX 22.0 on both `C-BIOS_MSX2_64K` and `Sony_HB-F1` during Diagnostics #110:
+- 2 px/frame: 334 frames, 256 bytes/frame, zero deadline misses, zero overruns and zero final-ring byte mismatches.
+- 4 px/frame: 167 frames, 512 bytes/frame, zero deadline misses, zero overruns and zero final-ring byte mismatches.
+
+Those results were obtained before extraction into the runtime module. The benchmark has now been refactored to call the extracted module, and the build runner explicitly links it. The post-extraction CI regression is pending; see [CPU-stream validation report](../research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
+
+The CPU-stream path is an alternative to the HMMM band scheduler, not a replacement at this stage. It has not yet been connected to a complete playable game loop and has not been validated on physical MSX2 hardware.
+
 ## Tilemap addressing
 
 The compact tilemap contains 32×110 16-bit entries. Each band has two rows,
