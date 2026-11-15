@@ -517,4 +517,6 @@ The original ROM control flow has now been traced far enough to establish the tw
 - `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. The `3220h` gameplay helper explicitly updates this record, making it a strong player/camera-anchor candidate; exact actor identity is not yet fully proven.
 - The ISR writes `C15Bh` to R9 before the main-loop update, giving the software scroll update a one-frame display pipeline delay.
 
-The 2 px/frame gameplay cadence is now the correct reference candidate for the MSX2 camera adapter. The separate 1 px/frame Down-controlled transition must be retained as a distinct state. Static analysis does not yet establish the exact semantics of the transition records or validate physical hardware timing.
+The `C186h` area is a five-slot timed VRAM/tile-animation queue. Each 4-byte record carries an animation tag, timer and VDP destination; the frame ISR's `3581h` service advances all five records and writes four-byte pattern rows selected through `0A30h`. The `0131h` transition predicate checks only the first four entries, not slot five. Its reason and the precise meaning of `C15Dh=2` remain unresolved, so 'level complete' is not yet a proven interpretation.
+
+The 2 px/frame gameplay cadence is now the correct reference candidate for the MSX2 camera adapter. The separate 1 px/frame Down-controlled mode must be retained as a distinct state. This is static ROM analysis, not live-emulator or physical hardware timing validation.
