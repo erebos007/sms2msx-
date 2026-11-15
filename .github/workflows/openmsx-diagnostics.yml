@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   generic-msx2-reference:
-    if: github.event_name == 'workflow_run'
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
     name: Validate generic MSX2 reference profile (64 KiB RAM / 128 KiB VRAM)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -133,7 +133,7 @@ jobs:
             build/penguinland_scroll_cpu_stream_bench_result.json
 
   page3-slot-probe:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     name: Run Sony HB-F1 compatibility diagnostic against built ROM
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -261,3 +261,7 @@ jobs:
             build/penguinland_scroll_grouped_bench_result.bin
             build/penguinland_scroll_grouped_bench_result.txt
             build/penguinland_scroll_grouped_bench_result.json
+            build/openmsx_penguinland_scroll_cpu_stream_bench.log
+            build/penguinland_scroll_cpu_stream_bench_result.bin
+            build/penguinland_scroll_cpu_stream_bench_result.txt
+            build/penguinland_scroll_cpu_stream_bench_result.json
