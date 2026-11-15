@@ -101,3 +101,18 @@ Recommended phase vocabulary (omit phases that a title does not have):
 
 The shared framework must not contain game-specific menu paths, button sequences, screen templates or state predicates.
 
+
+
+## GitHub Actions is the canonical Gearsystem runtime
+
+All Gearsystem execution for SMS2MSX is performed in GitHub Actions. Do not make the project's normal workflow depend on a developer-local MCP process or a ChatGPT-session-local server connection.
+
+- Dedicated workflow: `.github/workflows/gearsystem-mcp-lab.yml`.
+- Shared MCP smoke harness: `tools/gearsystem-mcp-smoke.py`.
+- The workflow installs the pinned Gearsystem release, starts its embedded MCP stdio server as a child process, initializes MCP, discovers tools, advances a frame, requests a screenshot, and uploads the raw evidence bundle.
+- Artifacts are named `gearsystem-mcp-<run_id>-<attempt>` and retained for 30 days.
+- Trigger manually from GitHub Actions → Gearsystem MCP Lab → Run workflow, or through matching pushes to main.
+
+GitHub Actions runners are ephemeral. The MCP server is not a persistent endpoint for later ChatGPT sessions. Cross-session continuity comes from checked-in scenario definitions and downloadable artifacts. A generic scenario runner will execute complete experiments inside each CI job and publish deterministic evidence.
+
+The current smoke harness validates the MCP protocol and emulator control/capture path without a ROM. It is not yet a game-play test. Do not claim PNG delivery until the workflow artifact contains a valid decoded PNG. Do not claim player-input automation until an authorized ROM has been loaded and a deterministic controller scenario has run.
