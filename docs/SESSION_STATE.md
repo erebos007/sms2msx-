@@ -514,7 +514,7 @@ The original ROM control flow has now been traced far enough to establish the tw
 - `C15Dh=0`: normal camera-follow path at `22B9h`; when `C446h >= 51h`, shifts active object Y positions by 2 and increments `C15Bh` by 2. Software cadence: **2 px/frame**.
 - `C15Dh=2`: alternate input-driven path; `C113h & 02h` gates `2237h`, which increments `C15Bh` by **1 px/frame while Down is held**.
 - `C113h` is the active-high controller state derived from SMS port `DCh`; bit 1 is Down.
-- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. Its identity as the player/camera anchor is highly likely but not yet fully proven.
+- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. The `3220h` gameplay helper explicitly updates this record, making it a strong player/camera-anchor candidate; exact actor identity is not yet fully proven.
 - The ISR writes `C15Bh` to R9 before the main-loop update, giving the software scroll update a one-frame display pipeline delay.
 
 The 2 px/frame gameplay cadence is now the correct reference candidate for the MSX2 camera adapter. The separate 1 px/frame Down-controlled transition must be retained as a distinct state. Static analysis does not yet establish the exact semantics of the transition records or validate physical hardware timing.
