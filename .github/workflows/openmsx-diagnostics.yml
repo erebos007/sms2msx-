@@ -110,6 +110,7 @@ jobs:
           if-no-files-found: warn
           path: |
             ci-logs/
+            build/screenshots/
             build/openmsx-msx2-reference-profile.log
             build/openmsx_screen5.log
             build/openmsx_vram_bank_isolation.log
@@ -249,6 +250,7 @@ jobs:
           if-no-files-found: warn
           path: |
             ci-logs/
+            build/screenshots/
             build/page3-slot-probe/*.rom
             build/page3-slot-probe/*.bin
             build/page3-slot-probe/*.txt
