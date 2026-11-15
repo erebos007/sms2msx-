@@ -120,6 +120,9 @@ coordinates are DX=x*8, DY=(b&15)*16+r*8.
 
 ## Current limitation
 
-The repository still has no complete Penguin Land game engine or scrolling
-renderer. This module is a tested streaming component and diagnostic
-integration point, not a claim that the playable game is already integrated.
+The repository still has no complete playable Penguin Land game engine. The
+HMMM band scheduler and CPU-stream scanline renderer are standalone rendering
+components; neither is yet connected to the player/camera state machine,
+collision, sprites, PSG/audio or gameplay loop. The CPU-stream runtime
+extraction is awaiting its post-extraction CI regression, and neither path has
+been validated on physical MSX2 hardware.
