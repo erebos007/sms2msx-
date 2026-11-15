@@ -43,9 +43,9 @@ d4e5b98ce23573669fb44447582d656e390791c0  cbios_logo_msx2.rom
 EOF
 )
 cp "$PROFILE" "$OPENMSX_USER_DATA/machines/C-BIOS_MSX2_64K.xml"
-timeout 20s xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
+timeout 20s env SDL_AUDIODRIVER=dummy xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
   -machine C-BIOS_MSX2_64K -cart "$ROM" \
-  -command "after 3000 {screenshot -raw build/screenshots/msx2-reference-boot.png; exit}" >"$LOG" 2>&1
+  -command "after 3000 {screenshot -raw build/screenshots/msx2-reference-boot.png}; after 3100 {exit}" >"$LOG" 2>&1
 
 if grep -Eiq "fatal error|couldn't find ROM file|error in .*machine" "$LOG"; then
   cat "$LOG" >&2
