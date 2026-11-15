@@ -939,3 +939,18 @@ Recommended generic phases: reset → boot → title/attract → menu_navigation
 
 Before claiming this workflow is operational, validate that the actual Gearsystem MCP screenshot image payload can be retrieved, saved and presented to the assistant in the chosen execution environment, then run at least one complete game-specific boot sequence through gameplay-ready.
 
+
+
+## Gearsystem execution policy — GitHub Actions only (2026-11-15)
+
+The user explicitly selected GitHub Actions as the Gearsystem execution environment to avoid dependence on per-session local process/MCP availability.
+
+- Canonical workflow: `.github/workflows/gearsystem-mcp-lab.yml`.
+- MCP harness: `tools/gearsystem-mcp-smoke.py`.
+- Session bootstrap and operating model: `docs/research/GEARSYSTEM_MCP_SESSION_BOOTSTRAP_2026-11-15.md`.
+- Local VS Code MCP config and local setup script were removed; do not reintroduce them as the primary path.
+- Gearsystem is launched inside the CI job and controlled over its embedded stdio MCP interface. The job must run the experiment and upload evidence; do not try to expose an ephemeral runner as a permanent remote MCP service.
+- First smoke stage checks MCP initialize, tools/list, synchronous frame step and screenshot PNG extraction without loading a ROM.
+- Next: inspect the first workflow run, fix any MCP protocol issues, verify the PNG artifact, then implement a generic scenario runner and authorized homebrew ROM gameplay smoke test.
+
+Remember the project hierarchy: Penguin Land MSX2 port is the primary deliverable; reverse engineering is the engineering means; reusable SMS2MSX engine/framework is the long-term capitalized result; Gearsystem/Actions is supporting infrastructure only.
