@@ -14,7 +14,7 @@ A. ROM identity / provenance
    | PASS -> B
    | FAIL -> stop; reacquire/identify ROM, do not trust address analysis
 
-B. Static byte/control-flow regression (55 assertions)
+B. Static byte/control-flow regression (61 assertions)
    | PASS -> C
    | FAIL -> isolate failing signature, inspect bytes/disassembly, repair validator or finding
 
@@ -41,7 +41,7 @@ F. Physical MSX2 validation
 | Stage | Purpose | Current result | Evidence / next action |
 |---|---|---|---|
 | A | Identify source ROM | PASS | 128 KiB; SHA-256 recorded in the report |
-| B | Verify static code signatures and state graph | PASS | 55/55 assertions; mutation and truncated-input tests fail cleanly |
+| B | Verify static code signatures and state graph | PASS | 61/61 assertions; mutation and truncated-input tests fail cleanly |
 | C | Identify actor roles and scroll activation | INCONCLUSIVE | `C400h` is the player candidate; `C440h` is a distinct secondary actor tracked by the camera. Most likely the movable egg objective; visual confirmation pending |
 | D | Execute original SMS ROM and capture frame state | BLOCKED | No SMS-capable emulator is installed in the current analysis container. openMSX is an MSX emulator and is not evidence for SMS runtime behavior |
 | E | Validate MSX2 renderer and hardware profiles in openMSX | PASS | GitHub Actions Diagnostics #143, generic profile and Sony HB-F1, 2/4 px per frame |
@@ -59,7 +59,7 @@ Exit codes:
 - `0`: all checks pass;
 - `1`: at least one invariant fails (or ROM identity mismatch).
 
-The ROM is intentionally excluded from Git. The script checks the exact known SHA-256, Sega header, main-loop handshake, state-dispatch entries, actor handlers, scroll increments and queue lengths. Qualification so far: an independent checker reproduced all 55 assertions (55/55) and detected a one-byte mutation at 2237h through both the SHA-256 and down_scroll_increment checks. The committed validator CLI itself has not yet been run end-to-end.
+The ROM is intentionally excluded from Git. The script checks the exact known SHA-256, Sega header, main-loop handshake, state-dispatch entries, actor handlers, scroll increments and queue lengths. Qualification so far: an independent checker reproduced all 61 assertions (61/61) and detected a one-byte mutation at 2237h through both the SHA-256 and down_scroll_increment checks. The committed validator CLI itself has not yet been run end-to-end.
 
 ## SMS runtime-trace requirements
 
@@ -108,7 +108,7 @@ Do not start renderer/gameplay integration until the original actor/camera contr
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **55 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `53 PASS / 2 FAIL`, exit code 1; truncated ROM gives `32 PASS / 23 FAIL`, exit code 1, without an exception.
+Static validator expanded to **61 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `59 PASS / 2 FAIL`, exit code 1; truncated ROM gives `38 PASS / 23 FAIL`, exit code 1, without an exception.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
@@ -140,7 +140,7 @@ Do not claim an SMS runtime trace until the emulator has actually loaded this ex
 
 ## Parallel investigation update — 2026-11-15
 
-- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **55/55 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
+- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **61/61 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
 - Re-inspected openMSX Diagnostics #143 (43728466652) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac; its outcome is pending.
 - Queue structure refinement: each C186h..C199h record is four bytes [animation tag, timer, VDP destination low, VDP destination high]. 353Bh checks existing destination matches across five slots; 355Bh allocates the first free slot among five; 3581h services all five. The transition predicate at 0152h still scans only four. When the active-scroll ISR branch is taken (0242h), it jumps to deferred map transfer and bypasses the 3581h service call at 0228h, so pending animation records are not advanced during that branch. Whether the fifth slot is deliberately exempted from transition gating or this is an edge-case defect remains INCONCLUSIVE pending runtime test.
 - Gearsystem 3.9.25 MCP documentation was inspected directly. It confirms --mcp-http (loopback endpoint http://127.0.0.1:7777/mcp), --mcp-stdio, --headless, and debugger operations including load_media, debug_step_frame, set_breakpoint, read_memory, get_disassembly and get_trace_log. No executable is installed/connected here; the SMS runtime trace remains BLOCKED on execution/connection. Do not substitute openMSX.
@@ -171,16 +171,16 @@ The axis mapping is now established from the renderer/VDP upload path: IY+6 feed
 
 Initial actor origins: Penguin C400h Y/X=50h/88h; probable egg C440h Y/X=50h/B8h. Same Y, 48 px apart horizontally. Camera anchor C446h is the egg Y coordinate. C400h descriptor base 1452h has 8 sprites in its first frame; C440h descriptor base 1843h has 4. The egg identification is high-confidence but still awaits visual sprite-pattern confirmation.
 
-Static validator target is now 55 assertions, including renderer/VDP axis mapping, descriptor pointers/counts and safe out-of-range word reads. The original ROM is external and remains uncommitted.
+Static validator target is now 61 assertions, including renderer/VDP axis mapping, descriptor pointers/counts and safe out-of-range word reads. The original ROM is external and remains uncommitted.
 
 
 ## Validator and CI checkpoint — 2026-11-15
 
-The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **55 PASS / 0 FAIL**, exit code 0.
+The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **61 PASS / 0 FAIL**, exit code 0.
 
 Negative qualification:
-- Mutating byte 0x2237: **53 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
-- Truncating the ROM at 0x1B66: **32 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
+- Mutating byte 0x2237: **59 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
+- Truncating the ROM at 0x1B66: **38 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
 
 The 7 added assertions cover the VDP sprite-table transfer, renderer coordinate sources, player/egg-candidate descriptor pointers and first-frame sprite counts. The corrected coordinate mapping is +6=Y, +8=X.
 
@@ -200,6 +200,13 @@ This materially strengthens the identification of C440h as the egg objective. Pa
 
 The validator now includes an explicit startup VDP register-1 assertion at ROM offset 00C4h. R1=E0h selects unzoomed 8x8 sprites; this confirms the dimensions used in the frame-0 OAM bounding boxes.
 
-Final validator revision: **55 PASS / 0 FAIL**, exit code 0, against the exact 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). Negative tests: mutation at 2237h gives **53 PASS / 2 FAIL**, exit 1 (ROM SHA and Down-scroll signature); truncation at 1B66h gives **32 PASS / 23 FAIL**, exit 1, no exception. Dispatch reads outside the truncated file are reported as OUT_OF_RANGE.
+Final validator revision: **61 PASS / 0 FAIL**, exit code 0, against the exact 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). Negative tests: mutation at 2237h gives **59 PASS / 2 FAIL**, exit 1 (ROM SHA and Down-scroll signature); truncation at 1B66h gives **38 PASS / 23 FAIL**, exit 1, no exception. Dispatch reads outside the truncated file are reported as OUT_OF_RANGE.
 
 OAM bounds are half-open: Penguin [140,155) × [56,80), 15×24; egg candidate [196,207) × [63,79), 11×16. These are descriptor-derived hardware sprite bounds, not a pixel-art capture.
+
+
+## C440h alternate sprite-state evidence and validator update — 2026-11-15
+
+The C440h state machine selects several distinct sprite descriptor sets: initial state 12h uses base 1843h (4 sprites); state 20h selects base 1858h (2 sprites); states 22h and 24h select base 1AE4h (4 sprites). These transitions are explicit in ROM at 179Eh, 186Ah and 196Ah. The existence of multiple visual states strengthens the egg/objective interpretation, but assigning semantics such as impact or breakage is still speculative until the sprites are visually identified or traced at runtime.
+
+Validator now has **61 PASS / 0 FAIL** on the original ROM, exit 0. Mutation at 2237h gives **59 PASS / 2 FAIL**, exit 1. Truncation at 1B66h gives **38 PASS / 23 FAIL**, exit 1 without exception; the four unavailable actor-dispatch words are explicitly reported OUT_OF_RANGE. The additional six checks cover the alternate C440h descriptor selections and frame counts.

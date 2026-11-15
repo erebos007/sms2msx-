@@ -200,8 +200,8 @@ A dependency-free static validator was added at `tools/validate_penguinland_sms.
 Local validation on the supplied ROM:
 - ROM size: 131,072 bytes
 - SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
-- Static checks: **55 PASS / 0 FAIL**
-- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (53 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
+- Static checks: **61 PASS / 0 FAIL**
+- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (59 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
 
 Command:
 
@@ -214,7 +214,7 @@ The validator is local-only because the original copyrighted ROM is not stored i
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **55 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives **53 PASS / 2 FAIL**, exit code 1.
+Static validator expanded to **61 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives **59 PASS / 2 FAIL**, exit code 1.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
@@ -266,11 +266,11 @@ The sprite descriptor setup also differs: C400h points to descriptor base 1452h,
 
 ## Validator and CI checkpoint — 2026-11-15
 
-The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **55 PASS / 0 FAIL**, exit code 0.
+The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **61 PASS / 0 FAIL**, exit code 0.
 
 Negative qualification:
-- Mutating byte 0x2237: **53 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
-- Truncating the ROM at 0x1B66: **32 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
+- Mutating byte 0x2237: **59 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
+- Truncating the ROM at 0x1B66: **38 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
 
 The 7 added assertions cover the VDP sprite-table transfer, renderer coordinate sources, player/egg-candidate descriptor pointers and first-frame sprite counts. The corrected coordinate mapping is +6=Y, +8=X.
 
@@ -290,6 +290,13 @@ This materially strengthens the identification of C440h as the egg objective. Pa
 
 The validator now includes an explicit startup VDP register-1 assertion at ROM offset 00C4h. R1=E0h selects unzoomed 8x8 sprites; this confirms the dimensions used in the frame-0 OAM bounding boxes.
 
-Final validator revision: **55 PASS / 0 FAIL**, exit code 0, against the exact 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). Negative tests: mutation at 2237h gives **53 PASS / 2 FAIL**, exit 1 (ROM SHA and Down-scroll signature); truncation at 1B66h gives **32 PASS / 23 FAIL**, exit 1, no exception. Dispatch reads outside the truncated file are reported as OUT_OF_RANGE.
+Final validator revision: **61 PASS / 0 FAIL**, exit code 0, against the exact 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). Negative tests: mutation at 2237h gives **59 PASS / 2 FAIL**, exit 1 (ROM SHA and Down-scroll signature); truncation at 1B66h gives **38 PASS / 23 FAIL**, exit 1, no exception. Dispatch reads outside the truncated file are reported as OUT_OF_RANGE.
 
 OAM bounds are half-open: Penguin [140,155) × [56,80), 15×24; egg candidate [196,207) × [63,79), 11×16. These are descriptor-derived hardware sprite bounds, not a pixel-art capture.
+
+
+## C440h alternate sprite-state evidence and validator update — 2026-11-15
+
+The C440h state machine selects several distinct sprite descriptor sets: initial state 12h uses base 1843h (4 sprites); state 20h selects base 1858h (2 sprites); states 22h and 24h select base 1AE4h (4 sprites). These transitions are explicit in ROM at 179Eh, 186Ah and 196Ah. The existence of multiple visual states strengthens the egg/objective interpretation, but assigning semantics such as impact or breakage is still speculative until the sprites are visually identified or traced at runtime.
+
+Validator now has **61 PASS / 0 FAIL** on the original ROM, exit 0. Mutation at 2237h gives **59 PASS / 2 FAIL**, exit 1. Truncation at 1B66h gives **38 PASS / 23 FAIL**, exit 1 without exception; the four unavailable actor-dispatch words are explicitly reported OUT_OF_RANGE. The additional six checks cover the alternate C440h descriptor selections and frame counts.

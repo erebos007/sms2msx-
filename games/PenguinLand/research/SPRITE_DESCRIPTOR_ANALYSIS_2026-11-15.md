@@ -73,3 +73,17 @@ Run:
 python3 tools/dump_penguinland_sprite_descriptors.py "/path/to/Penguin Land (USA, Europe).sms" --json build/penguinland_sprite_descriptors.json
 
 The ROM is intentionally not committed.
+
+
+## C440h alternate sprite states
+
+The C440h state machine also changes its sprite descriptor set in later states:
+
+| State | Code that selects the descriptor | Descriptor base | Frame-0 pointer | Sprite count |
+|---:|---:|---:|---:|---:|
+| 11h / initial state 12h | 1491h | 1843h | 1845h | 4 |
+| 20h | 179Eh | 1858h | 185Ch | 2 |
+| 22h | 186Ah | 1AE4h | 1AE6h | 4 |
+| 24h | 196Ah | 1AE4h | 1AE6h | 4 |
+
+This is additional evidence that C440h is a multi-state objective object rather than a static decoration. The descriptor changes are facts from the ROM; interpreting the alternate forms as egg movement/impact/breakage stages remains a hypothesis until their graphics and runtime transitions are observed.
