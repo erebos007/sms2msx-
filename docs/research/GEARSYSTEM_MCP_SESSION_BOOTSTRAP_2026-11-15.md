@@ -87,3 +87,12 @@ The initial Gearsystem MCP Lab run failed in the installer after a successful do
 ## SDL3 runner dependency
 
 The Gearsystem executable requires `libSDL3.so.0`, absent from stock Ubuntu 24.04. We now build SDL3 3.4.20 from its pinned upstream commit and install it under `.tools/sdl3-3.4.20/`. A shared composite action installs dependencies, builds/caches SDL3, exports `LD_LIBRARY_PATH`, then installs/verifies Gearsystem. See `.github/actions/setup-gearsystem/action.yml` and `environment/install-sdl3.sh`.
+
+
+## MCP test evolution — synthetic ROM
+
+The first no-ROM MCP test proved initialize and tools/list but correctly failed on frame stepping and screenshot because Gearsystem reported "No media loaded". Artifact 14174825654 was retrieved and inspected; its screenshot response contained that explicit error and no PNG.
+
+The smoke harness now generates a self-authored 32 KiB SMS ROM with a Sega header and a simple controller-port polling loop (port $DC -> RAM $C000), verifies its SHA-256, loads it through MCP, resets, advances frames, runs a deterministic controller macro, and requests a screenshot. This is an infrastructure test ROM, not a game or a replacement for the Penguin Land investigation.
+
+Run 43746455565 was the latest observed run and was still in the SDL3/Gearsystem provisioning step. Poll it and verify the ROM load, macro and PNG artifact before marking the full MCP path as passed.
