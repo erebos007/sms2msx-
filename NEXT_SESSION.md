@@ -954,3 +954,23 @@ The user explicitly selected GitHub Actions as the Gearsystem execution environm
 - Next: inspect the first workflow run, fix any MCP protocol issues, verify the PNG artifact, then implement a generic scenario runner and authorized homebrew ROM gameplay smoke test.
 
 Remember the project hierarchy: Penguin Land MSX2 port is the primary deliverable; reverse engineering is the engineering means; reusable SMS2MSX engine/framework is the long-term capitalized result; Gearsystem/Actions is supporting infrastructure only.
+
+
+## Gearsystem Actions bootstrap — live CI checkpoint 2026-11-15
+
+User explicitly redirected the implementation: use GitHub Actions for Gearsystem, not local per-session MCP deployment. All emulator execution should occur in Actions. The runner launches the Gearsystem stdio MCP server as a child process; the harness executes a complete batch scenario and uploads evidence. The runner is ephemeral, so do not attempt to expose it as a persistent remote MCP endpoint. Continuity is via checked-in scenario definitions plus artifacts.
+
+New files:
+- .github/workflows/gearsystem-mcp-lab.yml — manual and push-triggered Gearsystem MCP lab.
+- tools/gearsystem-mcp-smoke.py — initializes MCP, lists tools, performs one synchronous frame step, calls screenshot, extracts PNG and writes report.
+- docs/research/GEARSYSTEM_MCP_SESSION_BOOTSTRAP_2026-11-15.md — Actions-only operating model and next steps.
+
+Local MCP config and local setup script were removed after the user clarified Actions-only preference.
+
+Live CI findings:
+- Runs 43745868027, 43745908023, 43745954201 failed at the Gearsystem installation step; no MCP test ran.
+- Exact cause from run 43745954201 logs: download succeeded and SHA-256 matched, but installer printed Gearsystem executable not found in archive.
+- Installer environment/install-gearsystem.sh now searches by case-insensitive filename instead of relying on ZIP executable mode bits and then chmods the copied binary.
+- Corrected run 43746005341 was queued at last check. Poll it, inspect job logs and artifact, and fix any subsequent protocol/screenshot issue. Do not claim success until the run completes and a valid PNG is in the artifact.
+
+The project objective hierarchy is explicit: Penguin Land MSX2 port first; reverse engineering as the means; reusable SMS2MSX porting engine/framework as the longer-term result; Gearsystem CI is only enabling infrastructure.
