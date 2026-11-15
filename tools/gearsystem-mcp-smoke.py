@@ -146,16 +146,36 @@ def main() -> int:
         report["checks"]["tools_list"] = "passed"
         report["tool_count"] = len(tools)
 
-        # Generate and load an original, redistributable 32 KiB SMS test ROM.
-        rom_path = OUT / "sms2msx-smoke.sms"
-        generated = subprocess.run(
-            [sys.executable, str(ROOT / "tests" / "gearsystem" / "generate_smoke_rom.py"), str(rom_path)],
-            check=True, capture_output=True, text=True,
-        )
-        rom_info = json.loads(generated.stdout)
-        rom_info["sha256_verified"] = hashlib.sha256(rom_path.read_bytes()).hexdigest() == rom_info["sha256"]
-        if not rom_info["sha256_verified"]:
-            raise RuntimeError("Generated SMS smoke ROM SHA-256 verification failed")
+        # Prefer the authorized game ROM staged by the Actions workflow. Never copy
+        # that copyrighted input into the uploaded artifact directory.
+        supplied_rom = os.environ.get("GEARSYSTEM_TEST_ROM")
+        if supplied_rom:
+            rom_path = Path(supplied_rom).resolve()
+            if not rom_path.is_file():
+                raise RuntimeError(f"Configured Gearsystem test ROM is missing: {rom_path}")
+            actual_sha256 = hashlib.sha256(rom_path.read_bytes()).hexdigest()
+            expected_sha256 = "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310"
+            if actual_sha256 != expected_sha256:
+                raise RuntimeError(f"Penguin Land ROM SHA-256 mismatch: {actual_sha256}")
+            rom_info = {
+                "source": "authorized GitHub Actions secret",
+                "filename": rom_path.name,
+                "size_bytes": rom_path.stat().st_size,
+                "sha256": actual_sha256,
+                "sha256_verified": True,
+            }
+        else:
+            # Fallback: original, redistributable 32 KiB SMS smoke ROM.
+            rom_path = OUT / "sms2msx-smoke.sms"
+            generated = subprocess.run(
+                [sys.executable, str(ROOT / "tests" / "gearsystem" / "generate_smoke_rom.py"), str(rom_path)],
+                check=True, capture_output=True, text=True,
+            )
+            rom_info = json.loads(generated.stdout)
+            rom_info["source"] = "generated synthetic smoke ROM"
+            rom_info["sha256_verified"] = hashlib.sha256(rom_path.read_bytes()).hexdigest() == rom_info["sha256"]
+            if not rom_info["sha256_verified"]:
+                raise RuntimeError("Generated SMS smoke ROM SHA-256 verification failed")
         report["rom"] = rom_info
         load = client.request("tools/call", {
             "name": "load_media", "arguments": {"file_path": str(rom_path)},
@@ -166,11 +186,29 @@ def main() -> int:
 
         reset = client.request("tools/call", {"name": "debug_reset", "arguments": {}})
         report["checks"]["reset"] = "passed"
+        # Capture the reset screen, then let the title/boot sequence advance for
+        # three emulated seconds before applying a small exploratory input macro.
+        report["captures"] = []
+        def capture(stage: str) -> None:
+            shot = client.request("tools/call", {"name": "get_screenshot", "arguments": {}})
+            response_path = OUT / f"screenshot-{stage}-response.json"
+            response_path.write_text(json.dumps(shot, indent=2), encoding="utf-8")
+            before = len(report["screenshots"])
+            save_png_payloads(shot, report["screenshots"])
+            report["captures"].append({
+                "stage": stage,
+                "png_files": report["screenshots"][before:],
+            })
+            if len(report["screenshots"]) == before:
+                raise RuntimeError(f"Gearsystem did not return a decodable PNG at stage {stage}")
+
+        capture("after-reset")
         step = client.request("tools/call", {
-            "name": "debug_step_frame", "arguments": {"frames": 2, "mode": "sync"},
+            "name": "debug_step_frame", "arguments": {"frames": 180, "mode": "sync"},
         })
         report["checks"]["frame_step"] = "passed"
         report["frame_step_result"] = step
+        capture("after-180-frames")
 
         macro = client.request("tools/call", {
             "name": "controller_macro",
@@ -181,14 +219,7 @@ def main() -> int:
         })
         report["checks"]["controller_macro"] = "passed"
         report["controller_macro_result"] = macro
-
-        shot = client.request("tools/call", {
-            "name": "get_screenshot", "arguments": {},
-        })
-        (OUT / "screenshot-response.json").write_text(
-            json.dumps(shot, indent=2), encoding="utf-8",
-        )
-        save_png_payloads(shot, report["screenshots"])
+        capture("after-controller-macro")
         report["checks"]["screenshot_call"] = "passed"
         report["checks"]["png_extracted"] = bool(report["screenshots"])
         report["status"] = "passed" if report["screenshots"] else "failed"
