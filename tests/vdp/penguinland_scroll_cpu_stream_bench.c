@@ -82,12 +82,24 @@ static void upload_world_scanline(uint16_t world_y)
 static void wait_vblank(void)
 {
     uint8_t status;
+
+    /*
+     * First leave any current VBlank/border interval, then wait for the next
+     * S#0.F edge. This prevents a latched F flag from being mistaken for a
+     * fresh frame boundary.
+     */
+    sms2msx_vdp_write_register(15, 2);
+    while (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x40) {}
     sms2msx_vdp_write_register(15, 0);
-    /* Clear a possibly latched flag, then wait for the next frame boundary. */
-    status = z80_inp(SMS2MSX_VDP_PORT_CONTROL);
     do {
         status = z80_inp(SMS2MSX_VDP_PORT_CONTROL);
     } while (!(status & 0x80));
+}
+
+static void wait_active_display(void)
+{
+    sms2msx_vdp_write_register(15, 2);
+    while (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x40) {}
 }
 
 static void verify_final_ring(void)
@@ -149,14 +161,12 @@ static void run_scenario(uint8_t scenario)
     while (scroll_y < END_SCROLL_Y) {
         uint16_t next_scroll;
         uint16_t upload_start;
-        uint8_t lines;
 
         /* Scroll position changes only at the VBlank boundary. */
         wait_vblank();
         next_scroll = (uint16_t)(scroll_y + speed);
         if (next_scroll > END_SCROLL_Y)
             next_scroll = END_SCROLL_Y;
-        lines = (uint8_t)(next_scroll - scroll_y);
         scroll_y = next_scroll;
         sms2msx_vdp_write_register(23, (uint8_t)scroll_y);
         ++frame;
@@ -170,6 +180,8 @@ static void run_scenario(uint8_t scenario)
         if (scroll_y < END_SCROLL_Y) {
             upload_start = (uint16_t)(scroll_y + SCREEN_HEIGHT);
             if (upload_start >= RING_LINES) {
+                /* Start the off-screen transfer after active display begins. */
+                wait_active_display();
                 for (i = 0; i < speed; ++i)
                     upload_world_scanline((uint16_t)(upload_start + i));
 
