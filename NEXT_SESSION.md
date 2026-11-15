@@ -974,3 +974,16 @@ Live CI findings:
 - Corrected run 43746005341 was queued at last check. Poll it, inspect job logs and artifact, and fix any subsequent protocol/screenshot issue. Do not claim success until the run completes and a valid PNG is in the artifact.
 
 The project objective hierarchy is explicit: Penguin Land MSX2 port first; reverse engineering as the means; reusable SMS2MSX porting engine/framework as the longer-term result; Gearsystem CI is only enabling infrastructure.
+
+
+## SDL3 prerequisite discovered in Gearsystem Actions (2026-11-15)
+
+The Gearsystem binary now extracts correctly, but the first run after the ZIP discovery fix failed at runtime with: libSDL3.so.0: cannot open shared object file. Gearsystem 3.9.25 dynamically links SDL3. Ubuntu 24.04 (Noble) does not ship libsdl3-0 in its standard package set; Gearsystem upstream itself builds SDL3 from source on Ubuntu 24.04.
+
+Added:
+- environment/install-sdl3.sh — builds SDL3 3.4.20.
+- SDL source tag release-3.4.20 pinned to commit f00dc919ca35b9756316e86c4777392de442f9b2.
+- .github/actions/setup-gearsystem/action.yml — common composite setup: SDL3 build dependencies, SDL3 cache/build, LD_LIBRARY_PATH, Gearsystem cache/install/version check.
+- All Gearsystem-enabled workflows now use the shared action.
+
+The first run using the composite setup was 43746135615 (commit e4de09e); it was still building the runtime at the last poll. Subsequent run 43746217017 was queued; later run(s) include the SDL3 commit pin and harness stderr/error handling. Poll latest Gearsystem MCP Lab run and inspect actual logs/artifacts. Do not claim successful MCP handshake or PNG delivery until observed.
