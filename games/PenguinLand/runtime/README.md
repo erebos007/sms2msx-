@@ -92,9 +92,10 @@ Basic API:
 2. Call `penguinland_level01_cpu_stream_init(tilemap, patterns, level_height)`.
 3. Call `penguinland_level01_cpu_stream_preload()`.
 4. Call `penguinland_level01_cpu_stream_step(speed)` once per frame, with a step from 1 to 4 pixels.
-5. Read the scroll/fault/deadline accessors; call `penguinland_level01_cpu_stream_stop()` when leaving this renderer.
+5. Keep the same speed for the complete scroll run; the first step latches the cadence. Reinitialize before changing it.
+6. Read the scroll/fault/deadline accessors; call `penguinland_level01_cpu_stream_stop()` when leaving this renderer.
 
-The call is synchronous and owns the VDP timing window. Do not call it concurrently with other VDP operations or an interrupt handler that changes the VDP status-register selection.
+The call is synchronous and owns the VDP timing window. Do not call it concurrently with other VDP operations or an interrupt handler that changes the VDP status-register selection. The scroll cadence is fixed for a run: the one-frame prefetch is sized for the selected constant step, so increasing speed mid-run could expose rows before they have been uploaded. The runtime rejects a cadence change. The current map contract is 32×110 tiles (880 pixels high); larger heights are rejected to prevent tilemap over-read.
 
 ### CPU-stream measurements
 
