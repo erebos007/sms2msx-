@@ -152,13 +152,24 @@ The initial no-ROM experiment correctly failed when requesting frame stepping wi
 A small original synthetic SMS ROM has now been added at `tests/gearsystem/generate_smoke_rom.py`. It is a 32 KiB ROM with a Sega header and a tiny Z80 loop that samples controller port $DC and stores the value at RAM $C000. It contains no copyrighted game content. The smoke harness now generates and loads this ROM, resets, advances frames, sends a deterministic controller macro and requests a screenshot. The next run must confirm successful ROM loading and valid PNG extraction before the MCP smoke test is considered passed.
 
 
-## Authorized Penguin Land ROM in GitHub Actions
+## Multi-game ROM registry and CI staging
 
-The Penguin Land USA/Europe SMS ROM is supplied to the runner through two repository Actions secrets, not committed to Git. Configure both secrets as described in the project handoff:
-- `PENGUINLAND_ROM_GZ_B64_1`
-- `PENGUINLAND_ROM_GZ_B64_2`
+ROM selection is data-driven through `tests/gearsystem/rom_manifest.json`. The generic workflow accepts a `game_id` and stages the selected input into the ephemeral runner's `$RUNNER_TEMP`:
 
-The workflow concatenates the two base64 chunks, decompresses the gzip stream into the ephemeral runner's `$RUNNER_TEMP`, verifies SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, and sets `GEARSYSTEM_TEST_ROM`. The MCP harness loads that absolute path, captures PNGs after reset, after 180 emulated frames and after an exploratory controller macro. The ROM is not copied into the uploaded artifact and is deleted after the test. If the secrets are absent, the redistributable synthetic ROM smoke test remains active. This initial game-ROM run is a boot/input/capture probe, not yet a validated Penguin Land boot state machine or gameplay regression.
+- `synthetic`: generated from the original, redistributable fixture source in `tests/gearsystem/generate_smoke_rom.py`.
+- `penguinland`: reserved for the authorized USA/Europe ROM as a private GitHub Release asset.
+
+The private Release contract is:
+- Release tag: `sms-roms`.
+- Asset: `penguinland-us-europe.sms`.
+- Expected size: 131072 bytes.
+- Expected SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+
+Publish the authorized ROM as that asset in the repository's private `sms-roms` Release before selecting `game_id=penguinland`. The registry currently marks this asset as pending; the workflow will fail clearly rather than silently substituting another ROM. The workflow uses its scoped `GITHUB_TOKEN`/ `GH_TOKEN` to download private Release assets, verifies size and SHA-256, and passes only the staged path and metadata to the generic harness. The ROM is deleted after execution and is never committed or uploaded as an Actions artifact.
+
+To register another game, add a manifest entry with its stable `game_id`, variant, Release tag, asset name, exact size and SHA-256. Add game-specific symbols, RAM maps, probes and scenario definitions under `games/<GameName>/`; do not add game-specific hashes or state predicates to the shared harness.
+
+The current MCP harness performs generic load/reset/frame-step/screenshot checks for any selected ROM. Its exploratory controller macro is deliberately restricted to the synthetic fixture. A real game must not receive arbitrary Start/directional input: player input and startup/menu transitions belong in that game's versioned scenario profile, with each transition observed and verified before the next action.
 
 ## openMSX PNG evidence
 
