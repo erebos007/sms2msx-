@@ -23,8 +23,12 @@ if [ ! -x "$GEARSYSTEM_HOME/gearsystem" ]; then
   TMP_DIR=$(mktemp -d)
   trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
   unzip -q "$ARCHIVE" -d "$TMP_DIR"
-  EXECUTABLE=$(find "$TMP_DIR" -type f -name gearsystem -perm -u+x -print -quit)
-  [ -n "$EXECUTABLE" ] || { echo "Gearsystem executable not found in archive" >&2; exit 1; }
+  EXECUTABLE=$(find "$TMP_DIR" -type f -iname 'gearsystem' -print -quit)
+  if [ -z "$EXECUTABLE" ]; then
+    echo "Gearsystem executable not found; archive contents:" >&2
+    find "$TMP_DIR" -maxdepth 5 -type f -printf '%M %p\\n' >&2
+    exit 1
+  fi
   cp "$EXECUTABLE" "$GEARSYSTEM_HOME/gearsystem"
   chmod 755 "$GEARSYSTEM_HOME/gearsystem"
 fi
