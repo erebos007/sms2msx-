@@ -890,3 +890,17 @@ Avoid documentation or abstraction churn. Do not create another architecture doc
 2. Use the second clip to identify repeatable phases (normal egg movement, fall onset, falling, impact, bar return). If frame-level coordinates can be extracted reliably despite the camera/TV perspective, calculate (d=Y_{bar}-Y_{egg}), its per-frame delta, and blink cadence. Do not report approximate pixel values without a reproducible coordinate calibration.
 3. Once a candidate ROM routine or data path is identified, add narrowly scoped validator assertions only for facts proven from ROM bytes. Preserve the current 61-check baseline.
 4. Keep the two deliverables separate: exact Penguin Land behavior contract, and any justified reusable SMS2MSX capability. No speculative generic “landing projection” feature.
+
+## Framework-wide SMS static/dynamic investigation method — 2026-11-15
+
+User clarified that Gearsystem is to be the shared dynamic reference laboratory for **all SMS2MSX game ports**, not a Penguin Land-only tool. Static and dynamic reverse engineering must be interleaved in a closed loop:
+1. Static analysis proposes routines, variables, dispatch paths and hypotheses.
+2. A discriminating, deterministic input scenario is designed.
+3. Gearsystem executes it with frame stepping, controller macros, memory/sprite/VDP inspection, breakpoints and traces.
+4. Runtime observations are correlated back to ROM addresses and static control/data flow.
+5. Static analysis is refined; the behavior contract is updated.
+6. The scenario becomes a repeatable regression test and is replayed against the MSX2 port.
+
+Gearsystem is the preferred reference SMS execution/debugging environment for the framework. Keep the integration game-independent; game-specific symbols, RAM maps, probes and scenario expectations live under each game module. Shared orchestration/capture/normalization tools may be promoted to root only when reuse is demonstrated. Record ROM hash, Gearsystem version, initial state, exact input macro/frame timing, instrumentation and outputs for every dynamic result. Do not substitute openMSX for SMS execution. Gearsystem execution remains blocked until an instance is installed and connected to the assistant's tool environment.
+
+Normative method is documented in `docs/FRAMEWORK_ARCHITECTURE.md`, section "Static and dynamic reverse engineering — framework-wide method".
