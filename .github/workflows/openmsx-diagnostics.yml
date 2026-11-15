@@ -46,10 +46,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || '' }}
+          SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number || '' }}
         run: |
           set -eu
           mkdir -p build/reference-profile
-          artifact=""
+          if [ -z "$SOURCE_RUN_ID" ] || [ -z "$SOURCE_RUN_NUMBER" ]; then
+            artifact=""
           for attempt in $(seq 1 60); do
             candidates=$(gh run list --workflow "SMS2MSX ROM Build" --branch main \
               --status success --limit 20 --json databaseId,number,headSha)
@@ -60,7 +63,9 @@ jobs:
           done
           [ -n "$artifact" ] || { echo "No successful ROM Build found for $SOURCE_SHA" >&2; exit 1; }
           SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.databaseId')
-          SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.number')
+            SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.databaseId')
+            SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.number')
+          fi
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/reference-profile
 
@@ -159,10 +164,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || '' }}
+          SOURCE_RUN_NUMBER: ${{ github.event.workflow_run.run_number || '' }}
         run: |
           set -eu
           mkdir -p build/toolchain-smoke build/page3-slot-probe
-          artifact=""
+          if [ -z "$SOURCE_RUN_ID" ] || [ -z "$SOURCE_RUN_NUMBER" ]; then
+            artifact=""
           for attempt in $(seq 1 60); do
             candidates=$(gh run list --workflow "SMS2MSX ROM Build" --branch main \
               --status success --limit 20 --json databaseId,number,headSha)
@@ -173,7 +181,9 @@ jobs:
           done
           [ -n "$artifact" ] || { echo "No successful ROM Build found for $SOURCE_SHA" >&2; exit 1; }
           SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.databaseId')
-          SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.number')
+            SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.databaseId')
+            SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.number')
+          fi
           gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
             --name "sms2msx-rom-build-$SOURCE_RUN_NUMBER" --dir build/page3-slot-probe
 
