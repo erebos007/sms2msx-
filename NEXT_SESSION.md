@@ -141,6 +141,23 @@ Important: this confirms the Release metadata and published asset digests, not a
 6. Continue the ROM control/input trace from research journal v28; do not infer variable semantics without tracing writers and consumers.
 7. Update SESSION_STATE, PROJECT_STATUS, relevant research and this handoff at each session closeout.
 
+
+## Gearsystem — shared SMS dynamic-analysis environment (2026-11-15)
+
+**Mandatory for every successor:** Gearsystem is the common reference SMS emulator for the entire SMS2MSX multi-game project, not just Penguin Land. Static and dynamic reverse engineering must be interleaved in a closed loop. Read `docs/GEARSYSTEM_INTEGRATION.md` and `docs/research/GEARSYSTEM_CI_BOOTSTRAP_2026-11-15.md` before designing SMS investigation work.
+
+- Pinned Gearsystem 3.9.25 official Ubuntu 24.04 x86-64 release artifact.
+- Installer: `environment/install-gearsystem.sh`; executable: `.tools/gearsystem-3.9.25/gearsystem`.
+- SHA-256: `a9c28d2d556c94d653fff5adb289268490595e623f3fb6dd1b2b991fb885afe6`.
+- Gearsystem installation/cache/version verification has been added to Toolchain CI, ROM Build and both openMSX Diagnostics jobs.
+- Use Gearsystem's embedded MCP interface as the canonical automation boundary. Player input must be scripted as ordered controller macros with explicit emulated frame counts (`tap`, `press`, `release`, `wait`); use synchronous frame stepping for dependent observations.
+- Shared code owns installation, MCP process/transport, input scheduling, frame control, evidence collection and reproducibility metadata. Each game owns its ROM hash, symbols, RAM map, probes, breakpoints and scenario expectations.
+- Required observations include memory, Z80 state, sprite list/images, VDP state, traces and screenshots as relevant.
+- Each result must record ROM SHA-256, Gearsystem version, initial state, exact input sequence/frame counts, instrumentation and outputs.
+- No original SMS ROM is committed to the repository. Do not silently add copyrighted ROMs to CI; use an explicitly authorized secret or user-provided test input for game execution.
+- **Evidence boundary:** installation/version check is not a gameplay test. Do not claim controller injection or live debugging works until an MCP session has actually loaded an authorized ROM and executed a macro.
+- The initial integration commit adds the pinned installer and CI provisioning. The first Actions run still needs to be inspected before marking the VM setup validated.
+
 ## Session protocol
 
 - Read this handoff before doing work.
