@@ -226,6 +226,12 @@ def main() -> int:
         })
         report["checks"]["frame_step"] = "passed"
         report["frame_step_result"] = step
+        report["z80_after_180_frames"] = client.request("tools/call", {
+            "name": "get_z80_status", "arguments": {},
+        })
+        report["vdp_after_180_frames"] = client.request("tools/call", {
+            "name": "get_vdp_registers", "arguments": {},
+        })
         capture("after-180-frames")
 
         if rom_info.get("kind") == "synthetic_fixture":
@@ -277,6 +283,12 @@ def main() -> int:
                 "name": "get_input_state", "arguments": {},
             })
             sample_controller_ram("button1_held")
+            report["z80_button1_held"] = client.request("tools/call", {
+                "name": "get_z80_status", "arguments": {},
+            })
+            report["trace_button1_held"] = client.request("tools/call", {
+                "name": "get_trace_log", "arguments": {"count": 1000},
+            })
 
             release_button1 = client.request("tools/call", {
                 "name": "controller_macro",
@@ -291,7 +303,44 @@ def main() -> int:
                 "name": "get_trace_log", "arguments": {"count": 1000},
             })
             capture("after-controller-macro")
-            report["checks"]["controller_macro"] = "executed_memory_observation_pending_decode"
+
+            def parse_tool_json(result: dict[str, Any]) -> dict[str, Any]:
+                for item in result.get("content", []):
+                    if item.get("type") == "text":
+                        try:
+                            return json.loads(item["text"])
+                        except json.JSONDecodeError:
+                            continue
+                raise RuntimeError("Gearsystem tool response did not contain JSON text")
+
+            ram = {
+                label: int(parse_tool_json(result)["data"], 16)
+                for label, result in report["controller_ram_samples"].items()
+            }
+            right_state = parse_tool_json(report["input_state_right_held"])
+            button1_state = parse_tool_json(report["input_state_button1_held"])
+            released_state = parse_tool_json(report["input_state_after_macro"])
+            right_trace = parse_tool_json(report["trace_right_held"])["lines"]
+            button1_trace = parse_tool_json(report["trace_button1_held"])["lines"]
+            assert ram == {
+                "right_held": 0xF7, "right_released": 0xFF,
+                "button1_held": 0xEF, "button1_released": 0xFF,
+            }, f"Unexpected synthetic RAM input samples: {ram}"
+            assert "right" in right_state["players"][0]["pressed"], right_state
+            assert "1" in button1_state["players"][0]["pressed"], button1_state
+            assert not released_state["players"][0]["pressed"], released_state
+            assert any("-> $F7 " in line for line in right_trace), "No right-button port read observed"
+            assert any("-> $EF " in line for line in button1_trace), "No button-1 port read observed"
+            report["synthetic_input_verification"] = {
+                "port": "$DC",
+                "ram_address": "$C000",
+                "samples": {key: f"${value:02X}" for key, value in ram.items()},
+                "trace_right_reads": len(right_trace),
+                "trace_button1_reads": len(button1_trace),
+                "assertions": "passed",
+            }
+            report["checks"]["controller_macro"] = "passed"
+            report["checks"]["controller_input_to_ram"] = "passed"
         else:
             report["checks"]["controller_macro"] = "not_run_game_profile_required"
             report["input_state_after_macro"] = client.request("tools/call", {
