@@ -763,7 +763,7 @@ A first run of the new validator caught a manual actor-state dispatch indexing e
 - State `13h` checks collision against `C400h`; `C440h` is a distinct secondary object, not the player record. The camera reads its Y coordinate at `C446h`. Exact object identity remains unproven.
 - `16ACh` sets `C15Ah=1/C298h=1`; `1711h` sets `C15Ah=1/C298h=0`; `16FFh` sets the actor state back to `12h`.
 
-Local ROM validation: **47 PASS / 0 FAIL**. Deliberate mutation test: **45 PASS / 2 FAIL**, exit code 1. The failed first attempt (31 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
+Local ROM validation: **47 PASS / 0 FAIL**. Deliberate mutation test: **45 PASS / 2 FAIL**, exit code 1. The failed first attempt (45 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
 
 Latest CI evidence remains Diagnostics #134, run `43715217695`: generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel mismatches. This does not replace an SMS emulator trace.
 
