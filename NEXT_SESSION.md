@@ -1012,3 +1012,13 @@ At the latest poll:
 - Run 43746455565 (older harness revision, commit 61b83647) was still provisioning SDL3/Gearsystem; it does not include the absolute-path correction.
 - Run 43746641197 (latest harness + workflow revision, commit 5019a96) was queued.
 - The latest run must be allowed to complete, then inspect MCP logs and artifact. The full synthetic-ROM MCP path is not yet verified.
+
+
+## Handoff — emulator ROM injection and visual evidence — 2026-11-15
+
+- Located the Library archive `Penguin Land (USA_ Europe).zip`, materialized it for analysis and extracted `Penguin Land (USA, Europe).sms` (131072 bytes). Verified SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`; Sega header `TMR SEGA` at 0x7FF0. Do not commit the commercial ROM or include it in workflow artifacts.
+- Gearsystem MCP Lab now supports the authorized ROM through two GitHub repository secrets: `PENGUINLAND_ROM_GZ_B64_1` and `PENGUINLAND_ROM_GZ_B64_2`. The workflow concatenates/decompresses them to runner-temp, verifies the pinned SHA-256, exports `GEARSYSTEM_TEST_ROM`, runs the MCP harness, then deletes the temporary ROM. Without both secrets, the synthetic redistributable smoke ROM remains the fallback.
+- The MCP harness loads the provided absolute ROM path when configured, otherwise the synthetic ROM. It records screenshots after reset, after 180 emulated frames and after the exploratory controller macro. This is not yet a game-specific boot-flow state machine and must not be reported as a gameplay test.
+- To configure the two secrets, extract the SMS file from the Library archive locally, gzip it deterministically, base64 encode without line wrapping, split the output into 38000-character chunks, and add the first two chunks as the two named repository secrets in GitHub Settings → Secrets and variables → Actions. Example pipeline: `unzip -p 'Penguin Land (USA_ Europe).zip' 'Penguin Land (USA, Europe).sms' | gzip -n -9 | base64 -w0 | fold -w 38000`. The two output lines are secret values; do not paste them into chat, commits, issues or logs. Both are below GitHub's 48 KiB per-secret limit.
+- openMSX generic-profile boot and Penguin Land scroll benchmark TCL scripts now request raw PNG screenshots under `build/screenshots/`; ensure each corresponding workflow artifact includes that directory.
+- The Library ROM itself was verified in the working container; GitHub Actions execution with the secret is not yet verified. Do not claim real-ROM MCP load or PNG artifact success until the next Actions run is inspected.
