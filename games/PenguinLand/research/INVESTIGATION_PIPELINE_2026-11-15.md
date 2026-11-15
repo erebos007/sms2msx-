@@ -92,7 +92,7 @@ The existing GitHub Actions chain is the MSX2 regression pipeline:
 3. both generic MSX2 and Sony HB-F1 profiles run their diagnostic matrix;
 4. artifacts and logs are published for review.
 
-Latest completed run: Diagnostics #143 (43728466652), both generic MSX2 and Sony HB-F1 jobs PASS. A newer Diagnostics #141 (43722798530) is in progress against commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae. The original SMS ROM is not included in Git, so its static validator is intentionally run against the external local ROM rather than silently using an absent or substituted file in CI.
+Latest completed run: Diagnostics #143 (43728466652), both generic MSX2 and Sony HB-F1 jobs PASS. A newer Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac. The original SMS ROM is not included in Git, so its static validator is intentionally run against the external local ROM rather than silently using an absent or substituted file in CI.
 
 ## Journal/update rules
 
@@ -141,7 +141,7 @@ Do not claim an SMS runtime trace until the emulator has actually loaded this ex
 ## Parallel investigation update — 2026-11-15
 
 - Re-ran independent byte-level verification against the mounted 128 KiB ROM: **54/54 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
-- Re-inspected openMSX Diagnostics #143 (43728466652) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae; its outcome is pending.
+- Re-inspected openMSX Diagnostics #143 (43728466652) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac; its outcome is pending.
 - Queue structure refinement: each C186h..C199h record is four bytes [animation tag, timer, VDP destination low, VDP destination high]. 353Bh checks existing destination matches across five slots; 355Bh allocates the first free slot among five; 3581h services all five. The transition predicate at 0152h still scans only four. When the active-scroll ISR branch is taken (0242h), it jumps to deferred map transfer and bypasses the 3581h service call at 0228h, so pending animation records are not advanced during that branch. Whether the fifth slot is deliberately exempted from transition gating or this is an edge-case defect remains INCONCLUSIVE pending runtime test.
 - Gearsystem 3.9.25 MCP documentation was inspected directly. It confirms --mcp-http (loopback endpoint http://127.0.0.1:7777/mcp), --mcp-stdio, --headless, and debugger operations including load_media, debug_step_frame, set_breakpoint, read_memory, get_disassembly and get_trace_log. No executable is installed/connected here; the SMS runtime trace remains BLOCKED on execution/connection. Do not substitute openMSX.
 

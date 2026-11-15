@@ -763,9 +763,9 @@ A first run of the new validator caught a manual actor-state dispatch indexing e
 - State `13h` checks collision against `C400h`; `C440h` is a distinct secondary object, not the player record. The camera reads its Y coordinate at `C446h`. Exact object identity remains unproven.
 - `16ACh` sets `C15Ah=1/C298h=1`; `1711h` sets `C15Ah=1/C298h=0`; `16FFh` sets the actor state back to `12h`.
 
-Local ROM validation: **54 PASS / 0 FAIL**. Deliberate mutation test: **45 PASS / 2 FAIL**, exit code 1. The failed first attempt (45 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
+Local ROM validation: **54 PASS / 0 FAIL**. Deliberate mutation test: **52 PASS / 2 FAIL**, exit code 1. The failed first attempt (52 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
 
-Latest completed CI evidence is Diagnostics #143 (43728466652): generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel-byte mismatches. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae; do not report it as PASS until it completes. This does not replace an SMS emulator trace.
+Latest completed CI evidence is Diagnostics #143 (43728466652): generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel-byte mismatches. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac; do not report it as PASS until it completes. This does not replace an SMS emulator trace.
 
 ### Next action
 
@@ -798,7 +798,7 @@ The current analysis container cannot download external release binaries (DNS/ne
 ## Parallel investigation update — 2026-11-15
 
 - Static ROM check: independent 54/54 PASS; mutation at 0x2237 detected by SHA and the Down-scroll signature. The fetched validator source was executed locally from a byte-for-byte working copy: 54/54 PASS.
-- CI: Diagnostics #143 (43728466652) PASS on generic MSX2 and Sony HB-F1. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae.
+- CI: Diagnostics #143 (43728466652) PASS on generic MSX2 and Sony HB-F1. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac.
 - Queue: records are [tag,timer,destination low,destination high]; insertion and ISR service traverse five slots, transition gating only four. Active-scroll ISR bypasses queue service. Fifth-slot semantics remain INCONCLUSIVE.
 - Gearsystem 3.9.25 MCP has HTTP/STDIO and headless operation; use its load_media, frame stepping, breakpoints, memory and trace tools once connected. Runtime trace remains BLOCKED pending execution/connection.
 

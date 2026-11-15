@@ -201,7 +201,7 @@ Local validation on the supplied ROM:
 - ROM size: 131,072 bytes
 - SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
 - Static checks: **54 PASS / 0 FAIL**
-- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (45 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
+- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (52 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
 
 Command:
 
@@ -214,7 +214,7 @@ The validator is local-only because the original copyrighted ROM is not stored i
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **54 PASS / 0 FAIL** on the original ROM; mutation at `223Fh` gives **45 PASS / 2 FAIL**, exit code 1.
+Static validator expanded to **54 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives **52 PASS / 2 FAIL**, exit code 1.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
