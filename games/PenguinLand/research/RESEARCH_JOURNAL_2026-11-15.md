@@ -70,3 +70,17 @@ Gearsystem is the selected SMS runtime instrument; symbol file `games/PenguinLan
 ## Diagnostics #135
 
 Run `43717347199`: generic and Sony jobs PASS. CPU-stream 2/4 px/frame passed both; zero VBlank misses and pixel mismatches. HMMM 0.5/1 px/frame passed; 1.25/1.5/2 failed as expected. Generic 55-band test: 3,520 commands, 112,640 bytes compared, zero mismatches, zero missed VBlanks. Artifacts: `14163107687` generic, `14163560103` Sony.
+
+
+## Gearsystem emulator/debugger discovery — 2026-11-15
+
+A suitable SMS runtime debugger has been identified: Gearsystem 3.9.25 (drhelius/Gearsystem). The project provides a headless mode and an embedded MCP server with Z80 execution control, breakpoints, memory reads, disassembly, trace logging, controller input, save states and screenshots. This is a substantially better fit than trying to infer runtime behavior from static ROM analysis alone.
+
+Relevant upstream references:
+- https://github.com/drhelius/Gearsystem
+- https://github.com/drhelius/Gearsystem/blob/master/MCP_README.md
+- Release: https://github.com/drhelius/Gearsystem/releases/tag/3.9.25
+
+The MCP server supports headless HTTP (loopback default 127.0.0.1:7777/mcp) or STDIO. For a remote/CI environment, headless HTTP is appropriate; for the current assistant environment, however, Gearsystem MCP tools are not directly exposed and the analysis container cannot resolve external hosts to download the release. Therefore the runtime-trace stage is now identified but BLOCKED on emulator execution/connection, not blocked on choosing an emulator.
+
+Do not claim an SMS runtime trace until the emulator has actually loaded this exact ROM and memory/PC traces have been captured. Once Gearsystem is available, use the frame-trace requirements above and automate the cold-boot, idle, directional movement, Down-scroll and state-13 branch scenarios.
