@@ -92,7 +92,7 @@ class MCPProcess:
 
 def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> None:
     def save(raw: bytes) -> None:
-        if not raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
             return
         digest = hashlib.sha256(raw).hexdigest()
         if digest in seen:
