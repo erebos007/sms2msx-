@@ -4,6 +4,7 @@
 
 #define TILE_COLUMNS 32
 #define PATTERN_COUNT 90
+#define LEVEL_MAP_HEIGHT 880
 
 static const uint8_t *g_tilemap;
 static const uint8_t *g_patterns;
@@ -16,6 +17,7 @@ static uint8_t g_first_overrun_frame;
 static uint8_t g_deadline_clear;
 static uint8_t g_fault;
 static uint8_t g_preloaded;
+static uint8_t g_speed;
 
 /* Keep the OTIR source buffer globally visible to the inline Z80 routine. */
 uint8_t penguinland_level01_cpu_line_buffer[PENGUINLAND_LEVEL01_CPU_LINE_BYTES];
@@ -110,6 +112,7 @@ void penguinland_level01_cpu_stream_init(
     g_deadline_clear = 1;
     g_fault = 0;
     g_preloaded = 0;
+    g_speed = 0;
 }
 
 uint8_t penguinland_level01_cpu_stream_preload(void)
@@ -118,7 +121,7 @@ uint8_t penguinland_level01_cpu_stream_preload(void)
 
     if (!g_tilemap || !g_patterns ||
         g_level_height < PENGUINLAND_LEVEL01_CPU_RING_LINES ||
-        g_fault)
+        g_level_height > LEVEL_MAP_HEIGHT || g_fault)
         return 0;
 
     sms2msx_vdp_blank();
@@ -143,8 +146,12 @@ uint8_t penguinland_level01_cpu_stream_step(uint8_t speed)
 
     if (!g_preloaded || g_fault || speed == 0 ||
         speed > PENGUINLAND_LEVEL01_CPU_MAX_SPEED ||
+        (g_speed != 0 && speed != g_speed) ||
         g_scroll_y >= g_max_scroll)
         return 0;
+
+    if (g_speed == 0)
+        g_speed = speed;
 
     next_scroll = (uint16_t)(g_scroll_y + speed);
     if (next_scroll > g_max_scroll)
