@@ -153,6 +153,9 @@ def main() -> int:
             check=True, capture_output=True, text=True,
         )
         rom_info = json.loads(generated.stdout)
+        rom_info["sha256_verified"] = hashlib.sha256(rom_path.read_bytes()).hexdigest() == rom_info["sha256"]
+        if not rom_info["sha256_verified"]:
+            raise RuntimeError("Generated SMS smoke ROM SHA-256 verification failed")
         report["rom"] = rom_info
         load = client.request("tools/call", {
             "name": "load_media", "arguments": {"file_path": str(rom_path)},
