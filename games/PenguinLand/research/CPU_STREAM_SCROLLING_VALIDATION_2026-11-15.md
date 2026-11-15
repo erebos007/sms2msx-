@@ -104,6 +104,12 @@ The CPU-stream benchmark has been refactored to call this runtime module. Its fi
 
 **Runtime extraction status at the time of this report:** committed to `main`; post-extraction ROM Build/openMSX execution is pending. Do not treat the earlier benchmark PASS as proof that the extracted module has already passed its regression run.
 
+## Post-extraction source review
+
+A follow-up code review identified an important prefetch contract: the runtime uploads only the number of rows required by the selected per-frame scroll step. Changing from 2 to 4 pixels/frame in the middle of a run could therefore reveal rows before they have been transferred. The runtime now latches the first selected speed and rejects cadence changes until reinitialization. It also rejects map heights above the actual 880-pixel / 32×110-tile Level 1 asset, preventing a caller from requesting a scan range beyond the tilemap.
+
+These are source-level safeguards. The extracted module still requires its post-extraction ROM build and openMSX regression before it can be called validated.
+
 ## Operational constraints and risks
 
 1. `penguinland_level01_cpu_stream_step()` is synchronous and owns the VDP timing window: it waits for a fresh VBlank, writes R#23, waits for active display, then performs the bounded OTIR transfer. The game loop must not concurrently access the VDP or change the VDP status-register selection from an interrupt handler during this call.
