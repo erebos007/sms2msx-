@@ -400,7 +400,7 @@ Report: [Original SMS scroll-control flow](../games/PenguinLand/research/ORIGINA
 
 The original ROM analysis now has a repeatable local validator: `tools/validate_penguinland_sms.py` (47/47 checks pass on the external ROM; a deliberate mutation is detected). The ROM itself is not stored in Git.
 
-Actor dispatch has been corrected: `C400h` state 1 -> `0CC0h`, state 2 -> `0D05h` (player/input candidate); `C440h` states 11h–14h -> `1491h/14F0h/162Bh/1734h`. State 13h checks collision against C400h. Therefore C440h is a distinct secondary object, and the camera scroll gate reads its Y coordinate at C446h. Its exact identity remains unknown.
+Actor dispatch has been corrected: `C400h` state 1 -> `0CC0h`, state 2 -> `0D05h` (player/input candidate); `C440h` states 11h–14h -> `1491h/14F0h/162Bh/1734h`. State 13h checks collision against C400h. Therefore C440h is a distinct secondary object, and the camera scroll gate reads its Y coordinate at C446h. Its most likely the movable egg objective; high-confidence hypothesis pending visual confirmation.
 
 The existing openMSX Diagnostics #134 run (43715217695) passed on both generic MSX2 and Sony HB-F1 profiles, including 2/4 px/frame CPU-stream and HMMM tests. No SMS ROM runtime trace is claimed: a scriptable SMS emulator is still needed. See [investigation pipeline](../games/PenguinLand/research/INVESTIGATION_PIPELINE_2026-11-15.md) and [corrected ROM control-flow report](../games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md).
 
@@ -409,7 +409,7 @@ The existing openMSX Diagnostics #134 run (43715217695) passed on both generic M
 
 Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `2237h` was detected by the independent checker (rom_sha256 + down_scroll_increment FAIL); the CLI mutation run remains pending.
 
-Corrected actor model: `C400h` is the player/input candidate (initial X/Y `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial X/Y `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
+Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
 Queue/ISR: tile collision at `1550h` queues VRAM animation via `C2A2h/C2A3h`; main-loop service `3528h` inserts it. When `C15Ah` is active, ISR takes `0242h -> 2289h -> 022Eh`, skipping `3581h`; the five-slot animation queue freezes. Transition gate `0131h` checks only four entries. Fifth-slot-only behavior needs dynamic validation.
 
@@ -440,7 +440,7 @@ The most coherent current actor model is now:
 - `C440h` = likely movable egg objective pushed by the Penguin through the level. This is a high-confidence functional hypothesis, not yet a visually/runtime-proven fact.
 
 Independent supporting observations:
-1. The initial actor coordinates are `C400h` X/Y = `50h/88h` and `C440h` X/Y = `50h/B8h`: same X and a 48-pixel vertical separation, consistent with the egg starting directly below the Penguin.
+1. The initial actor coordinates are `C400h` Y/X = `50h/88h` and `C440h` Y/X = `50h/B8h`: same Y and a 48-pixel horizontal separation, consistent with the egg starting to the right of the Penguin.
 2. The `C440h` state-13 handler (`162Bh`) checks collision against `C400h`, consistent with an object being pushed/interacting with the player.
 3. The camera threshold reads `C446h`, the Y coordinate of `C440h`. Following the egg is consistent with a level objective whose movement drives vertical progress.
 4. The actor animation descriptors differ: `C400h` references descriptor data at `1452h` (first descriptor: 8 sprites); `C440h` references `1843h` (first descriptor: 4 sprites), with a separate state-20 form using two 2-sprite descriptors. This supports distinct visual entities but does not alone identify the egg.
@@ -450,3 +450,8 @@ Use this model in future reasoning and the provisional MSX2 actor/camera contrac
 ## openMSX Diagnostics #142 — completed
 
 Run `43723347273` completed successfully on commit `addbc285f5c96bcd70e8d77a7019a97d37733592`. Both generic MSX2 (64 KiB RAM / 128 KiB VRAM) and Sony HB-F1 jobs passed. CPU-stream scroll benchmark passed at 2 px/frame (334 frames) and 4 px/frame (167 frames), with zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. The HMMM and VRAM, page-3 RAM/stack, and vertical-scroll tests also passed. This remains openMSX validation, not physical V9938 timing or SMS-ROM runtime execution.
+
+
+## Coordinate-axis correction — 2026-11-15
+
+Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X. C300h is copied to VDP 3F00h (sprite Y table); C360h is copied to 3F80h (sprite X/pattern table). Initial origins: Penguin C400h Y/X=50h/88h; probable egg C440h Y/X=50h/B8h — same Y, egg 48 px to the right. Camera anchor C446h is therefore the egg's Y coordinate. C400h first-frame descriptor has 8 sprites; C440h first-frame descriptor has 4. High-confidence egg hypothesis; visual pattern confirmation still pending.

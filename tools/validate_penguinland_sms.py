@@ -33,7 +33,10 @@ class Checks:
         )
         self.check(name, got == want, actual_detail)
 
-    def word_at(self, address: int) -> int:
+    def word_at(self, address: int) -> int | None:
+        # A truncated or malformed ROM must produce failed checks, not IndexError.
+        if address < 0 or address + 1 >= len(self.rom):
+            return None
         return self.rom[address] | (self.rom[address + 1] << 8)
 
     def run(self):
@@ -62,13 +65,18 @@ class Checks:
         }
         for state, expected in states.items():
             got = self.word_at(table + state * 2)
+            rendered = f"{got:04X}" if got is not None else "OUT_OF_RANGE"
             self.check(f"actor_state_{state:02X}_dispatch", got == expected,
-                       f"state={state:02X} handler={got:04X} expected={expected:04X}")
+                       f"state={state:02X} handler={rendered} expected={expected:04X}")
 
         self.bytes_at(0x0CC0, "FD 36 01 02", "player_init_handler",
                       "C400 state 1 initializes the actor into state 2")
         self.bytes_at(0x0CD0, "FD 36 06 50 FD 36 08 88", "player_initial_coordinates",
-                      "C400 initial integer coordinates are X=50h, Y=88h")
+                      "C400 initial integer coordinates are Y=50h (+6), X=88h (+8)")
+        self.bytes_at(0x0CC0, "FD 36 01 02 FD 36 03 52 FD 36 04 14", "player_sprite_descriptor_pointer",
+                      "C400 points to sprite descriptor base 1452h")
+        self.bytes_at(0x1452, "54 14 08", "player_sprite_descriptor_header",
+                      "C400 frame 0 descriptor points to 1454h and contains 8 sprites")
         self.bytes_at(0x0D05, "AF 32 97 C2 DD 21 80 C5", "player_state2_handler",
                       "C400 state 2 handler performs active gameplay/input processing")
         self.bytes_at(0x0D5C, "3A 14 C1 CB 67", "player_input_edge_tests",
@@ -76,7 +84,11 @@ class Checks:
         self.bytes_at(0x1491, "FD 36 01 12 FD 36 03 43", "actor_11_handler",
                       "C440 state 11h handler initializes the actor into state 12h")
         self.bytes_at(0x14A1, "FD 36 06 50 FD 36 08 B8", "secondary_actor_initial_coordinates",
-                      "C440 initial integer coordinates are X=50h, Y=B8h (48 px below C400)")
+                      "C440 initial integer coordinates are Y=50h (+6), X=B8h (+8), 48 px right of C400")
+        self.bytes_at(0x1491, "FD 36 01 12 FD 36 03 43 FD 36 04 18", "egg_candidate_sprite_descriptor_pointer",
+                      "C440 points to sprite descriptor base 1843h")
+        self.bytes_at(0x1843, "45 18 04", "egg_candidate_sprite_descriptor_header",
+                      "C440 frame 0 descriptor points to 1845h and contains 4 sprites")
         self.bytes_at(0x14F0, "DD 21 80 C5 DD 7E 01 FE 32", "actor_12_handler",
                       "C440 state 12h handler performs movement and collision checks")
         self.bytes_at(0x162B, "CD CB 07 E6 E0 C4 D9 0A", "actor_13_handler",
@@ -99,9 +111,15 @@ class Checks:
         self.bytes_at(0x322F, "FD 21 40 C4 CD 1B 1B", "actor_pair_update_second",
                       "3220 then updates the distinct C440 actor")
         self.bytes_at(0x3246, "3A 46 C4 FE 9C", "camera_anchor_coordinate_read",
-                      "3220 reads C446 and compares it with 9Ch")
+                      "3220 reads C446, the C440 Y coordinate (+6), and compares it with 9Ch")
         self.bytes_at(0x22B9, "3A 46 C4 FE 51", "normal_scroll_anchor_gate",
-                      "Normal scroll path gates on C446 >= 51h")
+                      "Normal scroll path gates on C440 Y coordinate C446 >= 51h")
+        self.bytes_at(0x05F3, "21 00 C3 11 00 7F 06 40 CD 06 06 21 60 C3 11 80 7F 06 80",
+                      "sprite_attribute_table_transfer", "C300 is transferred to VDP 3F00h (Y table); C360 to 3F80h (X/pattern table)")
+        self.bytes_at(0x0694, "FD 7E 0B 87 5F 16 00 FD 6E 03 FD 66 04 19 5E 23 56 D5 21 00 C3 3A 46 C1 5F 16 00 19 D1 D5 FD 4E 06",
+                      "sprite_renderer_y_source", "Renderer uses IY+6 as sprite Y origin and builds C300 Y table")
+        self.bytes_at(0x06C8, "21 60 C3 3A 46 C1 87 5F 16 00 19 D1 D5 1A 47 13 13 1A FD 86 08 77 23 13 1A 77 23",
+                      "sprite_renderer_x_pattern_source", "Renderer uses IY+8 as X origin and builds C360 X/pattern pairs")
         self.bytes_at(0x22C0, "CD 17 23 3A 5B C1 C6 02 32 5B C1",
                       "normal_scroll_increment", "Normal camera-follow advances C15B by 2")
         self.bytes_at(0x2237, "3A 13 C1 E6 02 C8 3A 5B C1 C6 01 32 5B C1",

@@ -514,7 +514,7 @@ The original ROM control flow has now been traced far enough to establish the tw
 - `C15Dh=0`: normal camera-follow path at `22B9h`; when `C446h >= 51h`, shifts active object Y positions by 2 and increments `C15Bh` by 2. Software cadence: **2 px/frame**.
 - `C15Dh=2`: alternate input-driven path; `C113h & 02h` gates `2237h`, which increments `C15Bh` by **1 px/frame while Down is held**.
 - `C113h` is the active-high controller state derived from SMS port `DCh`; bit 1 is Down.
-- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. The `C440h` record is a distinct secondary actor: its state-13 handler checks collision against `C400h`. `C400h` state 2 is the controller/input handler and is the stronger player candidate. The camera reads `C446h`, so it tracks the secondary actor, whose exact identity remains unknown.
+- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. The `C440h` record is a distinct secondary actor: its state-13 handler checks collision against `C400h`. `C400h` state 2 is the controller/input handler and is the stronger player candidate. The camera reads `C446h`, so it tracks the secondary actor, whose most likely the movable egg objective; high-confidence hypothesis pending visual confirmation.
 - The ISR writes `C15Bh` to R9 before the main-loop update, giving the software scroll update a one-frame display pipeline delay.
 
 The `C186h` area is a five-slot timed VRAM/tile-animation queue. Each 4-byte record carries an animation tag, timer and VDP destination; the frame ISR's `3581h` service advances all five records and writes four-byte pattern rows selected through `0A30h`. The `0131h` transition predicate checks only the first four entries, not slot five. Its reason and the precise meaning of `C15Dh=2` remain unresolved, so 'level complete' is not yet a proven interpretation.
@@ -541,7 +541,7 @@ Pipeline routing and exact SMS emulator trace requirements are documented in `ga
 
 Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `2237h` was detected by the independent checker (rom_sha256 + down_scroll_increment FAIL); the CLI mutation run remains pending.
 
-Corrected actor model: `C400h` is the player/input candidate (initial X/Y `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial X/Y `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
+Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
 Queue/ISR: tile collision at `1550h` queues VRAM animation via `C2A2h/C2A3h`; main-loop service `3528h` inserts it. When `C15Ah` is active, ISR takes `0242h -> 2289h -> 022Eh`, skipping `3581h`; the five-slot animation queue freezes. Transition gate `0131h` checks only four entries. Fifth-slot-only behavior needs dynamic validation.
 
@@ -572,7 +572,7 @@ The most coherent current actor model is now:
 - `C440h` = likely movable egg objective pushed by the Penguin through the level. This is a high-confidence functional hypothesis, not yet a visually/runtime-proven fact.
 
 Independent supporting observations:
-1. The initial actor coordinates are `C400h` X/Y = `50h/88h` and `C440h` X/Y = `50h/B8h`: same X and a 48-pixel vertical separation, consistent with the egg starting directly below the Penguin.
+1. The initial actor coordinates are `C400h` Y/X = `50h/88h` and `C440h` Y/X = `50h/B8h`: same Y and a 48-pixel horizontal separation, consistent with the egg starting to the right of the Penguin.
 2. The `C440h` state-13 handler (`162Bh`) checks collision against `C400h`, consistent with an object being pushed/interacting with the player.
 3. The camera threshold reads `C446h`, the Y coordinate of `C440h`. Following the egg is consistent with a level objective whose movement drives vertical progress.
 4. The actor animation descriptors differ: `C400h` references descriptor data at `1452h` (first descriptor: 8 sprites); `C440h` references `1843h` (first descriptor: 4 sprites), with a separate state-20 form using two 2-sprite descriptors. This supports distinct visual entities but does not alone identify the egg.
@@ -582,3 +582,8 @@ Use this model in future reasoning and the provisional MSX2 actor/camera contrac
 ## openMSX Diagnostics #142 — completed
 
 Run `43723347273` completed successfully on commit `addbc285f5c96bcd70e8d77a7019a97d37733592`. Both generic MSX2 (64 KiB RAM / 128 KiB VRAM) and Sony HB-F1 jobs passed. CPU-stream scroll benchmark passed at 2 px/frame (334 frames) and 4 px/frame (167 frames), with zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. The HMMM and VRAM, page-3 RAM/stack, and vertical-scroll tests also passed. This remains openMSX validation, not physical V9938 timing or SMS-ROM runtime execution.
+
+
+## Coordinate-axis correction — 2026-11-15
+
+Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X. C300h is copied to VDP 3F00h (sprite Y table); C360h is copied to 3F80h (sprite X/pattern table). Initial origins: Penguin C400h Y/X=50h/88h; probable egg C440h Y/X=50h/B8h — same Y, egg 48 px to the right. Camera anchor C446h is therefore the egg's Y coordinate. C400h first-frame descriptor has 8 sprites; C440h first-frame descriptor has 4. High-confidence egg hypothesis; visual pattern confirmation still pending.

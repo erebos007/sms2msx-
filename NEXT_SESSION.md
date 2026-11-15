@@ -776,7 +776,7 @@ Stage D is BLOCKED pending a scriptable SMS emulator. Find a suitable emulator/d
 
 Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `2237h` was detected by the independent checker (rom_sha256 + down_scroll_increment FAIL); the CLI mutation run remains pending.
 
-Corrected actor model: `C400h` is the player/input candidate (initial X/Y `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial X/Y `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
+Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
 Queue/ISR: tile collision at `1550h` queues VRAM animation via `C2A2h/C2A3h`; main-loop service `3528h` inserts it. When `C15Ah` is active, ISR takes `0242h -> 2289h -> 022Eh`, skipping `3581h`; the five-slot animation queue freezes. Transition gate `0131h` checks only four entries. Fifth-slot-only behavior needs dynamic validation.
 
@@ -808,3 +808,8 @@ The current analysis container cannot download external release binaries (DNS/ne
 Current working model: `C400h` is the player-controlled Penguin; `C440h` is very likely the movable egg objective pushed through the level. Evidence: same initial X (`50h`) and a 48-pixel Y separation (`88h` vs `B8h`), C440 state-13 collision check against C400, and camera tracking C440 Y at `C446h`. Confidence is high, but visual confirmation by mapping actor descriptor/pattern data or Gearsystem sprite inspection is still required. Do not silently promote the hypothesis to a proven fact.
 
 Diagnostics #142 (`43723347273`) completed PASS on both generic MSX2 and Sony HB-F1. CPU-stream 2 px/frame (334 frames) and 4 px/frame (167 frames): zero VBlank deadline misses and zero pixel-byte mismatches on both. HMMM/VRAM, page-3 RAM/stack and vertical-scroll tests also passed. This is openMSX only.
+
+
+## Coordinate-axis correction — 2026-11-15
+
+Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X. C300h is copied to VDP 3F00h (sprite Y table); C360h is copied to 3F80h (sprite X/pattern table). Initial origins: Penguin C400h Y/X=50h/88h; probable egg C440h Y/X=50h/B8h — same Y, egg 48 px to the right. Camera anchor C446h is therefore the egg's Y coordinate. C400h first-frame descriptor has 8 sprites; C440h first-frame descriptor has 4. High-confidence egg hypothesis; visual pattern confirmation still pending.
