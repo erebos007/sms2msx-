@@ -1119,3 +1119,19 @@ This validates the full automation chain: frame-based macro → effective contro
 The synthetic ROM does not initialize the VDP. The captured PNG proves screenshot transport and extraction, not meaningful visual output. Penguin Land still needs its private Release asset and game-specific boot/gameplay scenarios.
 
 The generic workflow's `workflow_dispatch.game_id` is now a string rather than a fixed choice list; the manifest is the authority for accepted IDs. The Toolchain CI workflow also stages the synthetic fixture before calling the shared harness.
+
+
+## Follow-up validation and openMSX profile issue — 2026-11-15
+
+- Gearsystem MCP Lab run `43754177930` passed after adding explicit input-to-RAM assertions.
+- Toolchain CI run `43754178109` passed, including SDL3/Gearsystem provisioning, synthetic ROM staging, MCP smoke, z88dk/openMSX version checks.
+- The toolchain workflow now stages `synthetic` before invoking the shared MCP harness. The first attempt exposed a shell continuation escaping error; this was corrected and the subsequent run passed.
+- Gearsystem dispatch `game_id` is now a string, validated by the manifest, rather than a hardcoded choice list. This allows new registered game IDs without editing the workflow input options.
+- Synthetic test evidence proves the controller-to-RAM path: Right held gives `$F7` at SMS port `$DC` and WRAM `$C000`; released gives `$FF`; Button 1 held gives `$EF`; released gives `$FF`. `get_input_state` and `get_trace_log` corroborate the observations. The smoke test asserts these values.
+- The synthetic fixture does not initialize the VDP; its PNG is a valid transport/extraction test only, not a visual rendering test.
+
+### Generic openMSX reference-profile boot failure
+
+A separate openMSX Diagnostics run `43754058685` failed in `tools/run-msx2-reference-profile.sh` after 20 seconds. Its log shows C-BIOS ROM hashes verified, then the delayed Tcl command failed with:
+`invalid command name "screenshot -raw build/screenshots/msx2-reference-boot.png; exit"`.
+The issue is the combined screenshot+exit script passed as one delayed command, not a V9938/ROM boot assertion. The script has been changed to schedule screenshot and exit as two separate delayed commands and sets `SDL_AUDIODRIVER=dummy`. This fix is committed in `338528f177e46c259be94f9df8dd78f33859b17a`, but must be validated by the next ROM Build → openMSX Diagnostics run. Do not claim generic profile boot passes until that run is inspected.
