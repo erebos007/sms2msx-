@@ -163,7 +163,7 @@ The condition that selects this alternate state is in `0131h`: when `C110h=1`, `
 2. Preserve the separate +1 px/frame Down-controlled mode if the corresponding end-of-level/transition behavior is part of the port. It is not a fallback or a slower setting of the normal camera path.
 3. Model `C15Ah` and `C15Dh` as explicit game-state gates rather than embedding their behavior in the renderer.
 4. Keep the original one-frame relationship in mind: the main-loop update changes `C15Bh` after the ISR has written R9, so the displayed scroll register is updated on the following frame.
-5. The identity and lifecycle of the `C440h` anchor record, the semantics of the four `C186h` records, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
+5. The exact player role and lifecycle of the `C440h` actor record, the semantics of the four `C186h` records, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
 6. This is static ROM control-flow evidence. It does not establish the exact visual timing of every transition, nor does it validate physical MSX2/V9938 timing.
 
 ## Next trace targets
