@@ -125,3 +125,36 @@ A component is not considered part of the shared framework solely because it was
 ## Long-term success criteria
 
 The framework should make a second and third SMS game cheaper to port by reusing stable infrastructure while allowing very different game architectures and rendering strategies. The goal is not a universal emulator of the Master System, nor a one-size-fits-all game engine: it is a practical porting framework that preserves each game's behavior while exploiting MSX2 hardware effectively.
+
+## Game-specific boot and menu navigation — scenario contract
+
+A game scenario must not assume that reset or ROM load places the game in a playable state. Each title has its own boot sequence, title screen, attract/demo behavior, menu topology, confirmation semantics, and new-game/continue/level-selection flow. These are game-specific and must be modelled explicitly; do not encode Penguin Land's startup sequence in shared infrastructure.
+
+Separate every scenario into named phases, as applicable:
+1. **Cold start / reset** — load ROM, reset and establish a known initial state.
+2. **Boot and initialization** — advance emulated frames while observing startup.
+3. **Title / attract screen** — identify the current screen and whether it is interactive.
+4. **Menu navigation** — issue game-specific button actions and frame waits; selection and confirmation may require distinct inputs.
+5. **New-game setup** — choose mode, player count, level, difficulty or other options where present.
+6. **Gameplay-ready verification** — establish that gameplay has actually begun before running gameplay assertions.
+7. **Gameplay scenario** — execute the intended player behavior and collect observations.
+
+The game module owns this phase sequence and its decision logic. The shared harness owns generic primitives: frame advancement, button macros, screenshot capture, state inspection, timeout handling, and evidence logging.
+
+Do not rely exclusively on fixed delays for menu navigation. Use an observe → classify → act → observe loop. Screenshots are a first-class observation channel; correlate visual evidence with memory/CPU/VDP evidence when possible. A phase transition should have an explicit success predicate (visual, memory, execution, or a documented combination) and a bounded timeout/failure path. If the screen cannot be classified confidently, stop and retain the screenshot rather than blindly sending more inputs.
+
+A game-specific boot script may therefore be a small state machine rather than a flat macro. Keep its decisions and screen signatures in the game module; keep image acquisition and generic input/frame APIs in shared tooling. Record every action and observation with the emulated frame number.
+
+## Visual observation and capture
+
+The agent/researcher must be able to inspect Gearsystem screenshots as actual image content, not merely filenames or textual metadata. The MCP `get_screenshot` tool returns a PNG image payload; the harness should preserve that payload as an image artifact and, where supported, expose it to a vision-capable analysis step. Gearsystem also supports AVI recording, which is useful for reviewing transitions and extracting frame sequences, but single-frame screenshots at known emulated frame numbers are preferable for deterministic checkpoints.
+
+Visual interpretation is evidence with uncertainty, not ground truth about internal implementation. Record:
+- screenshot artifact and frame number;
+- observed screen classification and confidence;
+- visible UI text/highlight/selection/player state where legible;
+- the input immediately preceding the observation;
+- corroborating internal observations, if available.
+
+Never infer that a menu selection succeeded solely because an input was sent. Verify the resulting screen/state before proceeding.
+
