@@ -120,6 +120,8 @@ class Checks:
                       "sprite_renderer_y_source", "Renderer uses IY+6 as sprite Y origin and builds C300 Y table")
         self.bytes_at(0x06C8, "21 60 C3 3A 46 C1 87 5F 16 00 19 D1 D5 1A 47 13 13 1A FD 86 08 77 23 13 1A 77 23",
                       "sprite_renderer_x_pattern_source", "Renderer uses IY+8 as X origin and builds C360 X/pattern pairs")
+        self.bytes_at(0x00C0, "01 01 E0 CD F0 04", "sprite_size_mode",
+                      "VDP register 1 = E0h selects 8x8 sprites without magnification")
         self.bytes_at(0x22C0, "CD 17 23 3A 5B C1 C6 02 32 5B C1",
                       "normal_scroll_increment", "Normal camera-follow advances C15B by 2")
         self.bytes_at(0x2237, "3A 13 C1 E6 02 C8 3A 5B C1 C6 01 32 5B C1",
