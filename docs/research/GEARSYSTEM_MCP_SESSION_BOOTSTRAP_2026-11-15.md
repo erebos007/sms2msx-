@@ -82,3 +82,8 @@ Even after those checks pass, no game-specific gameplay automation is proven unt
 ## CI follow-up — installer correction
 
 The initial Gearsystem MCP Lab run failed in the installer after a successful download and matching SHA-256. The archive's binary did not match the installer's filename/permission assumption. The installer was changed to locate a case-insensitive gearsystem filename without requiring the ZIP executable bit, then copy and chmod it. Verify the next Actions run before proceeding to MCP transport validation.
+
+
+## SDL3 runner dependency
+
+The Gearsystem executable requires `libSDL3.so.0`, absent from stock Ubuntu 24.04. We now build SDL3 3.4.20 from its pinned upstream commit and install it under `.tools/sdl3-3.4.20/`. A shared composite action installs dependencies, builds/caches SDL3, exports `LD_LIBRARY_PATH`, then installs/verifies Gearsystem. See `.github/actions/setup-gearsystem/action.yml` and `environment/install-sdl3.sh`.
