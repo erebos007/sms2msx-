@@ -77,3 +77,8 @@ Even after those checks pass, no game-specific gameplay automation is proven unt
 
 - Gearsystem MCP documentation: https://github.com/drhelius/Gearsystem/blob/master/MCP_README.md
 - Gearsystem 3.9.25 release: https://github.com/drhelius/Gearsystem/releases/tag/3.9.25
+
+
+## CI follow-up — installer correction
+
+The initial Gearsystem MCP Lab run failed in the installer after a successful download and matching SHA-256. The archive's binary did not match the installer's filename/permission assumption. The installer was changed to locate a case-insensitive gearsystem filename without requiring the ZIP executable bit, then copy and chmod it. Verify the next Actions run before proceeding to MCP transport validation.
