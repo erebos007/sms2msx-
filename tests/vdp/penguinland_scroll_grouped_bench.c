@@ -60,7 +60,7 @@ static void record_completion(uint8_t band)
     slot_band[band & 15] = band;
     update_min_ready();
 
-    if (band >= PENGUINLAND_LEVEL01_PRELOAD_BANDS) {
+    if (band >= PENGUINLAND_LEVEL01_GROUPED_PRELOAD_BANDS) {
         deadline = (int16_t)((uint16_t)band * BAND_HEIGHT -
                              (SCREEN_HEIGHT - 1));
         slack = (int16_t)(deadline - (int16_t)scroll_y);

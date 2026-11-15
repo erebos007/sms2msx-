@@ -1,5 +1,5 @@
 #ifndef PENGUINLAND_LEVEL01_STREAM_GROUPED_H
-#define PENGUINLAND_LEVEL01_STREAM_H
+#define PENGUINLAND_LEVEL01_STREAM_GROUPED_H
 
 #include <stdint.h>
 
@@ -16,7 +16,7 @@ uint8_t penguinland_level01_grouped_stream_request_preload(void);
 /*
  * Queue the band needed at a 16-pixel scroll step (1..39).
  * Step n loads world band 15+n into physical ring slot (15+n)&15.
- * A step is accepted only after the previous band has completed.
+ * Requests may queue behind the active band, in strict world-band order.
  */
 uint8_t penguinland_level01_grouped_stream_request_scroll_step(uint8_t step);
 
