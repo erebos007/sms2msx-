@@ -921,3 +921,21 @@ User clarified that Gearsystem is to be the shared dynamic reference laboratory 
 Gearsystem is the preferred reference SMS execution/debugging environment for the framework. Keep the integration game-independent; game-specific symbols, RAM maps, probes and scenario expectations live under each game module. Shared orchestration/capture/normalization tools may be promoted to root only when reuse is demonstrated. Record ROM hash, Gearsystem version, initial state, exact input macro/frame timing, instrumentation and outputs for every dynamic result. Do not substitute openMSX for SMS execution. Gearsystem execution remains blocked until an instance is installed and connected to the assistant's tool environment.
 
 Normative method is documented in `docs/FRAMEWORK_ARCHITECTURE.md`, section "Static and dynamic reverse engineering — framework-wide method".
+
+## Gearsystem boot-flow and visual-analysis clarification — 2026-11-15
+
+The user clarified a mandatory scenario-design rule: **each SMS game has its own startup path before player-controlled gameplay begins.** Loading/resetting a ROM does not imply gameplay readiness. A title may require Start, menu navigation, New Game selection, level/difficulty selection and confirmation; the exact flow is game-specific.
+
+Required architecture:
+- Shared harness: generic frame stepping, controller macros, screenshots/video, internal inspection, phase timeout and evidence logging.
+- Per-game module: boot/menu state machine, button sequence, screen/state predicates, gameplay-ready detection and title-specific timing.
+- Model startup as observe → classify → act → observe. Do not use blind fixed input sequences as the sole proof of transitions.
+- Verify each transition before continuing. If uncertain or timed out, stop and preserve the last screenshot/state instead of issuing arbitrary inputs.
+- Record actions and observations against emulated frame numbers.
+
+Visual analysis is supported: Gearsystem's MCP `get_screenshot` returns PNG image content, and its MCP documentation lists AVI video recording. A vision-capable assistant can inspect returned screenshot images; preserve original PNG/video artifacts and metadata rather than reducing them to text. Screenshot interpretation must carry a confidence level and should be correlated with memory, CPU, sprites or VDP observations where possible. A button command being accepted is not evidence that the game changed screens or entered gameplay.
+
+Recommended generic phases: reset → boot → title/attract → menu_navigation → new_game_setup → gameplay_ready → gameplay. Each game may omit or extend phases. Keep all menu semantics and screen predicates in that game's module.
+
+Before claiming this workflow is operational, validate that the actual Gearsystem MCP screenshot image payload can be retrieved, saved and presented to the assistant in the chosen execution environment, then run at least one complete game-specific boot sequence through gameplay-ready.
+
