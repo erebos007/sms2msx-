@@ -1,6 +1,6 @@
 # Next-session handoff
 
-Last updated: 2026-11-14
+Last updated: 2026-11-15
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
 
@@ -622,3 +622,43 @@ The earlier 1 px/frame ceiling applies to the **four-HMMM-per-frame scheduler pa
 - Current HEAD: `20d10d3c329bf4ee5c2725cd0cb80111971ba299` — “Use VDP S#2.VR level for frame synchronization”.
 - The 212-line + active-display CPU stream implementation is in this commit and its ancestors.
 - Latest diagnostics run #108: `43670381575`, conclusion FAILURE only because CPU-stream marker check failed on both profiles.
+
+## Latest handoff — CPU-stream renderer extraction — 2026-11-15
+
+### Baseline test completed
+
+openMSX Diagnostics #110 (run `43673946366`) completed successfully on both `C-BIOS_MSX2_64K` and `Sony_HB-F1`. The pre-extraction CPU-stream benchmark measured:
+- 2 px/frame: 334 frames, 256 bytes/frame, zero deadline misses, zero overruns, zero final-ring byte mismatches.
+- 4 px/frame: 167 frames, 512 bytes/frame, zero deadline misses, zero overruns, zero final-ring byte mismatches.
+- Identical result-block SHA-256 on both profiles: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`.
+- Completion-marker predicate mask: `0x7F`.
+
+Source commit for the measured standalone implementation: `75a3b360f3cb4d10d9fcb3c808e220b4fb07f2ea`.
+
+### Runtime extraction committed
+
+The CPU scanline builder, OTIR routine, ring prefill, VBlank synchronization, R#23 update and active-display line upload are now in:
+- `games/PenguinLand/runtime/level01_cpu_stream.h`
+- `games/PenguinLand/runtime/level01_cpu_stream.c`
+
+The benchmark now calls the extracted runtime module, the ROM build script links it, and the runner requires both the 2 and 4 px/frame scenarios to pass. See:
+- `games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md`
+- `games/PenguinLand/runtime/README.md`
+- `docs/PROJECT_STATUS.md`
+- `docs/SESSION_STATE.md`
+
+### Immediate next actions — do these before more implementation
+
+1. Inspect GitHub Actions for the ROM Build triggered by the latest main commit. Confirm the extracted module and refactored benchmark compile to a 16 KiB ROM2 image.
+2. Inspect the dependent openMSX Diagnostics run. Require both profiles to pass both speeds; compare result-block hashes and the detailed JSON records.
+3. If compilation or diagnostics fail, fix the runtime module/runner and rerun. Do not treat the original #110 benchmark as proof of the extracted module.
+4. Once post-extraction CI passes, update the CPU-stream report and status docs with the new run IDs, source commit, ROM SHA-256 and result-block SHA-256.
+5. Only then connect the synchronous CPU-stream step API to a camera/game-loop policy. Keep HMMM `level01_stream.c` intact as an alternative until end-to-end game requirements and measurements justify choosing one path.
+
+### Integration constraints
+
+- CPU-stream API: init(tilemap, patterns, level_height), preload(), step(speed), stop(), and state/fault accessors.
+- `step()` owns the VDP timing window (wait VBlank, update R#23, wait active display, upload off-screen rows with OTIR). The caller must not run concurrent VDP operations or a VDP-using ISR during this call.
+- Target data: compact 32x110 tilemap, 90 packed 8x8 patterns, SCREEN 5, 212-line viewport, 256-line page-0 ring, 128 bytes per line.
+- Measured speeds: 2 and 4 px/frame in openMSX only. No physical MSX2 timing validation.
+- The module is a renderer, not a complete playable game engine. Camera/player policy, collision, sprites, PSG/audio and gameplay are still outstanding.
