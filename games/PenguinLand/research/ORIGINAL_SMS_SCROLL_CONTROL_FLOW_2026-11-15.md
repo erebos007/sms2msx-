@@ -170,5 +170,5 @@ The condition that selects this alternate state is in `0131h`: when `C110h=1`, `
 
 - Identify the object type/state at `C440h` and trace its creation, movement and controller update.
 - Trace the conditions leading to `16ACh` and `1711h` to determine exactly when normal camera-follow begins.
-- Decode the five-slot record table at `C186h`; explain why `0131h` tests only the first four entries while `353Bh/3581h` traverse five, then establish the semantic meaning of the `C15Dh=2` transition.
+- Decode the five-slot IRQ-serviced event table at `C186h`, its `0A30h` dispatch table and pointer targets; explain why `0131h` tests only the first four entries while `353Bh/3581h` traverse five, then establish the semantic meaning of the `C15Dh=2` transition.
 - Build a frame-level state trace in an SMS emulator if possible, to correlate the static control flow with actual gameplay and input.
