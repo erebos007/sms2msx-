@@ -41,7 +41,7 @@ class MCPProcess:
         assert self.process.stdin is not None
         self.process.stdin.write(json.dumps({
             "jsonrpc": "2.0", "id": request_id, "method": method, "params": params or {},
-        }, separators=(",", ":")) + "\\n")
+        }, separators=(",", ":")) + "\n")
         self.process.stdin.flush()
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
@@ -67,7 +67,7 @@ class MCPProcess:
         assert self.process.stdin is not None
         self.process.stdin.write(json.dumps({
             "jsonrpc": "2.0", "method": method, "params": {},
-        }) + "\\n")
+        }) + "\n")
         self.process.stdin.flush()
 
     def close(self) -> None:
@@ -86,7 +86,7 @@ def save_png_payloads(value: Any, files: list[str]) -> None:
     if isinstance(value, dict):
         if value.get("type") == "image" and isinstance(value.get("data"), str):
             raw = base64.b64decode(value["data"])
-            if raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            if raw.startswith(b"\x89PNG\r\n\x1a\n"):
                 target = OUT / f"screenshot-{len(files) + 1}.png"
                 target.write_bytes(raw)
                 files.append(str(target))
@@ -99,7 +99,7 @@ def save_png_payloads(value: Any, files: list[str]) -> None:
         # Gearsystem may return a base64 PNG in a text content block.
         try:
             raw = base64.b64decode(value, validate=True)
-            if raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            if raw.startswith(b"\x89PNG\r\n\x1a\n"):
                 target = OUT / f"screenshot-{len(files) + 1}.png"
                 target.write_bytes(raw)
                 files.append(str(target))
