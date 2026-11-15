@@ -531,3 +531,15 @@ The strengthened smoke test verifies more than MCP command acceptance: Right hel
 ## Latest generic openMSX profile revalidation
 
 A later openMSX Diagnostics run (`43754058685`) exposed a defect in the generic profile boot script: its delayed Tcl callback passed screenshot and exit as one command name. The script has been changed to schedule the screenshot and exit separately and to use SDL's dummy audio driver. The fix is committed as `338528f177e46c259be94f9df8dd78f33859b17a`. The subsequent Diagnostics run `43754496509` passed the generic profile boot step; SCREEN 5 HMMM/VRAM regressions and scrolling benchmarks remain in progress. The earlier SCREEN 5/HMMM and VRAM bank probes remain separate prior results.
+
+ 
+## Final validation update — 2026-11-15
+
+Run [`43754496509`](https://github.com/erebos007/sms2msx-/actions/runs/43754496509) completed with success for both diagnostic jobs:
+- Generic MSX2 64 KiB RAM / 128 KiB VRAM: boot, SCREEN 5 HMMM and VRAM-bank regressions, page-3 RAM slot/stack test, vertical scrolling benchmark, CPU-stream scrolling benchmark, evidence publication.
+- Sony HB-F1: BIOS setup, page-3 probe, vertical scrolling benchmark, CPU-stream scrolling benchmark, evidence publication.
+- Artifacts: `sms2msx-openmsx-diagnostic-193` and `sms2msx-msx2-reference-profile-193`.
+
+This closes the immediate regression caused by the boot-script fix. The next step should inspect the actual benchmark reports/artifacts for numerical results and compare the generic profile with HB-F1, rather than relying only on job success. Then resume Gearsystem MCP capability inventory and build the reusable Scenario Engine before starting game-specific Penguin Land scenarios.
+
+The guide audit is durable at `docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md`; its key decisions are preserved above. No code from the guide should be integrated wholesale.
