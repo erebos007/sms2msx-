@@ -170,3 +170,27 @@ Inspected user-supplied gameplay clip VID_20261115_163533.mp4 (15.47 s, 1280x720
 - Treat the marker as a third gameplay/rendering element, distinct from both Penguin and egg. Its implementation is not yet established: it could be a sprite, a tile/VDP overlay, or another transient render effect. Do not assign it a RAM actor record until the ROM trace or graphics path proves that.
 
 This visual evidence strengthens the interpretation of C400h as the Penguin and C440h as the egg/objective actor. It does not by itself prove that C440h is the egg, nor identify the marker's code path. Next static/runtime investigation: locate marker graphics/pattern references and search for a render routine that uses egg X with a separately computed landing Y; inspect sprite SAT writes and tile/VDP update paths while the egg falls. Gearsystem runtime trace remains required for definitive correlation.
+
+## Updated interpretation of the projection bar — second user clip, 2026-11-15
+
+Source: user clip `VID_20261115_164756.mp4` (8.60 s, 1280×720, ~30 fps), plus the user's explicit description of the observed behavior.
+
+**Observed / user-confirmed behavior**
+- During ordinary egg movement, the vertical separation between the egg and the horizontal projection bar remains approximately constant.
+- The separation changes during the egg's fall; the egg and bar therefore do not behave as a single rigidly offset visual.
+- After the egg lands, the bar moves vertically until the usual separation is restored.
+- The bar is therefore dynamically animated/positioned relative to the egg and its motion state. It is not adequately modeled as a permanently fixed offset, nor should it yet be modeled as a static world-space landing coordinate.
+
+**Interpretation (not yet proven by ROM code)**
+- The bar is a distinct visual element with at least a separate vertical positioning rule or animation state.
+- The landing transition likely triggers a vertical return/repositioning behavior. Whether this is easing/interpolation, a fixed-speed animation, a state transition, or a collision/ground-reference update is unknown.
+- Keep the visual contract separate from implementation: do not assume a dedicated RAM actor, sprite SAT entry, tile overlay, or a particular physics formula until static ROM analysis or Gearsystem tracing identifies the mechanism.
+
+**Next discriminating tests**
+1. Track egg Y and bar Y frame-by-frame through normal movement, onset of fall, sustained fall, impact, and post-impact return.
+2. Compare the relative distance (d=Y_{bar}-Y_{egg}) and its per-frame delta in each phase.
+3. Determine whether bar X always follows egg X, and whether its blink cadence is independent of the vertical return.
+4. In ROM analysis/runtime trace, correlate candidate marker pattern/SAT or tile writes with the egg state and landing event.
+5. Distinguish constant-speed return from eased return by measuring per-frame displacement after impact.
+
+Confidence: high for the described visual behavior; low for any specific implementation mechanism. This supersedes the earlier tentative description of the bar as simply a marker fixed near a lower receiving surface.
