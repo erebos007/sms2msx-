@@ -27,7 +27,9 @@ uint8_t penguinland_level01_cpu_stream_preload(void);
  * Advance the vertical scroll by speed pixels (1..4, measured cases 2 and 4).
  * The function synchronizes to VBlank, updates R#23, then prepares newly
  * exposed off-screen ring rows during active display using OTIR.
- * Returns 1 on success; 0 indicates an invalid request or latched fault.
+ * The speed is latched on the first step and must remain constant until
+ * reinitialization. Returns 1 on success; 0 indicates an invalid request,
+ * cadence change or latched fault.
  */
 uint8_t penguinland_level01_cpu_stream_step(uint8_t speed);
 
