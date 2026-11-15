@@ -721,3 +721,27 @@ The v20 research journal's §16 and §26 findings are supported by the ROM bytes
 - The dispatcher at `2289h` performs the deferred map-band transfer (`C160h=1` compressed record or `2` raw terminal block); the precise relationship between that work and the frame IRQ budget still needs measurement.
 
 Next reverse-engineering task: map all incoming control-flow references and callers around `21AAh–2237h` and `22B9h–22C3h`, classify the `C113h` input bit and `C446h` state predicate, and establish how often each path runs relative to the `C112h` frame handshake. Only then choose the production scroll cadence and camera policy for the MSX2 runtime.
+
+
+## Latest original SMS scroll-control trace — 2026-11-15
+
+This section supersedes the earlier "cadence and conditions not yet established" notes above.
+
+Detailed report: `games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md`.
+
+Verified from the ROM at SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`:
+
+- Main loop `00CFh` sets `C112h`, waits for the frame ISR to clear it, then calls `0131h` and dispatches game mode through `026Ah`. The scroll update therefore runs once per main-loop frame, not inside the IRQ.
+- `026Ah` enters the scroll dispatcher `214Fh/215Ch` only while `C15Ah != 0`.
+- `C15Dh` selects three distinct states: 0 -> `22B9h` normal camera-follow; 1 -> `2178h` scroll-window initialization; 2/other -> `21AAh` input-driven streaming.
+- Normal camera-follow (`22B9h`) checks `C446h >= 51h`, calls `2317h` to shift active object Y integer bytes upward by 2, then increments `C15Bh` by 2. This is **2 px per main-loop frame** while the gate remains active.
+- `C446h` is the Y integer/high byte at offset +6 of the object record based at `C440h`. That record is initialized with `C441h=11h`; it is a strong camera-anchor/player candidate, but its identity still needs confirmation.
+- `C113h` is the current active-high controller state. The input routine reads port `DCh`, ORs `C0h`, then complements it. Bit 1 is the SMS Down input.
+- The alternate `2237h` path advances `C15Bh` by **1 px per frame only while Down is held**. It is reached through state 2 after `0131h` finds the four records at `C186h` empty and sets `C15Ah=1/C15Dh=2`. This looks like a level-transition path; its exact game semantics remain to be proven.
+- The ISR writes `C15Bh` to SMS VDP R9 before the main-loop scroll update, so the newly advanced software value is applied by the next frame ISR (one-frame pipeline offset).
+
+### Updated integration decision
+
+Use 2 px/frame as the original gameplay camera-follow reference for the MSX2 game adapter. Preserve the separate 1 px/frame Down-controlled transition path; do not collapse it into a generic speed selector. The 2 px/frame match with the validated CPU-stream benchmark is encouraging but is not end-to-end gameplay validation.
+
+Next ROM work: identify the `C440h` anchor actor conclusively, trace the conditions that set `C15Ah` at `16ACh/1711h`, and decode the four `C186h` transition records. Then build an emulator frame trace to correlate static analysis with live gameplay.
