@@ -504,3 +504,17 @@ CI workflow hardening committed after the tested source revision: `workflow_run`
 **Integration boundary:** repository inspection confirms there is still no complete playable Penguin Land game loop, player state or camera implementation. The two rendering paths are standalone components. Do not bolt the CPU-stream step onto benchmark code or invent a game loop. Next engineering task is to recover/analyze the original SMS ROM's game-loop, input and scroll-state behavior, then implement the MSX2 game adapter and define VDP ownership/frame ordering. `penguinland_level01_cpu_stream_step()` is synchronous and owns VDP timing; no concurrent VDP access or VDP-status-register-changing ISR is allowed during the call. Keep HMMM path intact. Physical MSX2 timing remains unverified.
 
 Detailed report: `games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md`.
+
+
+## Original SMS scroll-control trace — 2026-11-15
+
+The original ROM control flow has now been traced far enough to establish the two scroll cadences. See `games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md`.
+
+- Main-loop frame handshake: `00CFh` sets `C112h`, waits for the IRQ to clear it, then dispatches through `026Ah`. Scroll logic runs once per main-loop frame, after the ISR.
+- `C15Dh=0`: normal camera-follow path at `22B9h`; when `C446h >= 51h`, shifts active object Y positions by 2 and increments `C15Bh` by 2. Software cadence: **2 px/frame**.
+- `C15Dh=2`: alternate input-driven path; `C113h & 02h` gates `2237h`, which increments `C15Bh` by **1 px/frame while Down is held**.
+- `C113h` is the active-high controller state derived from SMS port `DCh`; bit 1 is Down.
+- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. Its identity as the player/camera anchor is highly likely but not yet fully proven.
+- The ISR writes `C15Bh` to R9 before the main-loop update, giving the software scroll update a one-frame display pipeline delay.
+
+The 2 px/frame gameplay cadence is now the correct reference candidate for the MSX2 camera adapter. The separate 1 px/frame Down-controlled transition must be retained as a distinct state. Static analysis does not yet establish the exact semantics of the transition records or validate physical hardware timing.
