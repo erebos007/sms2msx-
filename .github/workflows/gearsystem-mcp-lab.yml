@@ -16,7 +16,6 @@ on:
       - "environment/install-gearsystem.sh"
       - "environment/install-sdl3.sh"
       - ".github/actions/setup-gearsystem/**"
-      - "docs/GEARSYSTEM_INTEGRATION.md"
       - "games/**"
       - "tests/gearsystem/**"
 
