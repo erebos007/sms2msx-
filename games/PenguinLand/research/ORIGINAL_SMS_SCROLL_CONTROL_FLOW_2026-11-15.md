@@ -195,7 +195,7 @@ The earlier claim that `C440h` was a likely player record is withdrawn. The stro
 
 The state-13 handler contains both scroll activation sites: `16ACh` sets `C15Ah=1/C298h=1`; the branch at `1711h` sets `C15Ah=1/C298h=0`. The branch at `16FFh` returns the secondary actor to state `12h` (not state `14h`).
 
-A dependency-free static validator was added at `tools/validate_penguinland_sms.py`. It accepts the original ROM as an external path (the copyrighted ROM is not committed), verifies its size/SHA/header and checks 37 byte-level/control-flow invariants, including actor dispatch, the two scroll paths and the four-versus-five-slot animation queue.
+A dependency-free static validator was added at `tools/validate_penguinland_sms.py`. It accepts the original ROM as an external path (the copyrighted ROM is not committed), verifies its size/SHA/header and checks 47 byte-level/control-flow invariants, including actor dispatch, the two scroll paths and the four-versus-five-slot animation queue.
 
 Local validation on the supplied ROM:
 - ROM size: 131,072 bytes
