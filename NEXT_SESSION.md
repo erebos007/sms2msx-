@@ -987,3 +987,18 @@ Added:
 - All Gearsystem-enabled workflows now use the shared action.
 
 The first run using the composite setup was 43746135615 (commit e4de09e); it was still building the runtime at the last poll. Subsequent run 43746217017 was queued; later run(s) include the SDL3 commit pin and harness stderr/error handling. Poll latest Gearsystem MCP Lab run and inspect actual logs/artifacts. Do not claim successful MCP handshake or PNG delivery until observed.
+
+
+## Latest Gearsystem Actions proof — 2026-11-15
+
+Verified run 43746135615:
+- SDL3 3.4.20 built successfully on Ubuntu 24.04.
+- Gearsystem 3.9.25 launched and --version passed.
+- MCP initialize and tools/list passed; 77 tools advertised.
+- The test then failed because no ROM was loaded; both debug_step_frame and get_screenshot returned MCP isError with "No media loaded". This is a test-sequence defect, not an MCP transport failure.
+
+Artifact 14174825654 was downloaded and inspected. screenshot-response.json confirmed the No media loaded error; no PNG was produced.
+
+To fix the test, added tests/gearsystem/generate_smoke_rom.py, which creates an original 32 KiB SMS test ROM (Z80 loop reads controller port $DC and stores at RAM $C000). The smoke harness now loads it, resets, steps frames, sends a deterministic player macro, then requests and decodes the screenshot. ROM SHA-256 is checked before load.
+
+Current latest run at the time of this handoff: 43746455565 (commit 61b83647), still provisioning SDL3/Gearsystem; its next steps will exercise the synthetic-ROM scenario. The shared composite action now has save-always cache settings for SDL3 and Gearsystem so the cache persists even if a later smoke assertion fails. Poll this run, inspect logs and artifact, and fix the next concrete issue.
