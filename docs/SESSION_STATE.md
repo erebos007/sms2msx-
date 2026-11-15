@@ -524,7 +524,7 @@ The 2 px/frame gameplay cadence is now the correct reference candidate for the M
 
 ## Investigation pipeline and actor-dispatch correction — 2026-11-15
 
-A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it reports **47 PASS / 0 FAIL**. A one-byte mutation in the Down-scroll instruction signature produced **45 PASS / 2 FAIL** and exit code 1.
+A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it all 38 byte signatures, 6 dispatch-table entries and 3 identity/header assertions independently matched (**47/47**). A one-byte Down-scroll mutation was detected by the independent checker. The Python CLI itself still needs one end-to-end invocation.
 
 The first validator run found and corrected a manual actor-state dispatch indexing error. The dispatch table at `1B5Ch` is indexed by `2*state`:
 - `C400h`: state `01h` -> `0CC0h`, state `02h` -> `0D05h` (controller/input handler; player candidate).
