@@ -115,7 +115,7 @@ All Gearsystem execution for SMS2MSX is performed in GitHub Actions. Do not make
 
 GitHub Actions runners are ephemeral. The MCP server is not a persistent endpoint for later ChatGPT sessions. Cross-session continuity comes from checked-in scenario definitions and downloadable artifacts. A generic scenario runner will execute complete experiments inside each CI job and publish deterministic evidence.
 
-The current smoke harness validates the MCP protocol and emulator control/capture path without a ROM. It is not yet a game-play test. Do not claim PNG delivery until the workflow artifact contains a valid decoded PNG. Do not claim player-input automation until an authorized ROM has been loaded and a deterministic controller scenario has run.
+The current smoke harness uses the original redistributable synthetic fixture by default. It validates MCP initialization, ROM loading, reset, synchronous frame stepping, controller macros, input-to-RAM effects, trace observation and PNG extraction. It is not yet a Penguin Land gameplay test: real games must be loaded through the manifest and exercised only by versioned game-specific scenarios. Do not equate the synthetic fixture's black screenshot with successful game rendering.
 
 
 ### First CI execution findings — 2026-11-15
