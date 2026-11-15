@@ -391,6 +391,6 @@ Static analysis of the original Penguin Land SMS ROM now establishes:
 - Input state `C113h` is derived from the active-low SMS controller port `DCh`; bit 1 is Down.
 - The main-loop scroll update occurs after the frame ISR writes the current scroll value to SMS VDP R9, producing a one-frame pipeline offset.
 
-The anchor record's exact actor identity and the semantics of the `C186h` timed VRAM-animation queue remain under investigation. The transition predicate checks only the first four entries, while separate routines traverse five slots through `C196h`. This is static ROM analysis, not live-emulator or physical MSX2 validation.
+The anchor record's exact actor identity remains under investigation. The `C186h` area is a five-slot timed VRAM/tile-animation queue serviced by the frame ISR; the `0131h` transition predicate checks only its first four entries. The fifth-slot exclusion and the meaning of `C15Dh=2` remain unresolved. This is static ROM analysis, not live-emulator or physical MSX2 validation.
 
 Report: [Original SMS scroll-control flow](../games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md).
