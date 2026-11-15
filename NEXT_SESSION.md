@@ -1002,3 +1002,13 @@ Artifact 14174825654 was downloaded and inspected. screenshot-response.json conf
 To fix the test, added tests/gearsystem/generate_smoke_rom.py, which creates an original 32 KiB SMS test ROM (Z80 loop reads controller port $DC and stores at RAM $C000). The smoke harness now loads it, resets, steps frames, sends a deterministic player macro, then requests and decodes the screenshot. ROM SHA-256 is checked before load.
 
 Current latest run at the time of this handoff: 43746455565 (commit 61b83647), still provisioning SDL3/Gearsystem; its next steps will exercise the synthetic-ROM scenario. The shared composite action now has save-always cache settings for SDL3 and Gearsystem so the cache persists even if a later smoke assertion fails. Poll this run, inspect logs and artifact, and fix the next concrete issue.
+
+
+### Last harness correction — 2026-11-15
+
+Gearsystem MCP's load_media schema requires an absolute ROM path. The smoke harness now resolves its artifact/output directory to an absolute path before generating and loading the synthetic ROM. This correction is in commit fbff16e925fb115684bf87983377cae6c3077e64. The Gearsystem Lab path filter no longer runs for documentation-only changes (commit 5019a96b69f489b4ba68e2d70952a0d2df153cc3).
+
+At the latest poll:
+- Run 43746455565 (older harness revision, commit 61b83647) was still provisioning SDL3/Gearsystem; it does not include the absolute-path correction.
+- Run 43746641197 (latest harness + workflow revision, commit 5019a96) was queued.
+- The latest run must be allowed to complete, then inspect MCP logs and artifact. The full synthetic-ROM MCP path is not yet verified.
