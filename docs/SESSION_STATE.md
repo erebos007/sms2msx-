@@ -652,3 +652,9 @@ Do not treat the bar as a static world-space landing coordinate or a constant-of
 Maintain two parallel outcomes for every meaningful Penguin Land investigation: (1) the game-specific porting contract and (2) lessons suitable for the reusable SMS2MSX framework. Penguin Land is the pilot workload, not the framework's design constraint. Classify each recovered behavior as game adapter, shared core, or MSX2/V9938 backend. Do not generalize unverified game-specific hypotheses. Architecture details and promotion gates: [FRAMEWORK_ARCHITECTURE.md](FRAMEWORK_ARCHITECTURE.md).
 
 For the egg projection bar, recover the exact Penguin Land motion/state contract first; separately assess whether it exposes a generic indicator/overlay/effect primitive. These are related but distinct deliverables.
+
+## Mandatory rule for future sessions: preserve coherence without prompting
+
+The assistant/researcher taking over this project is responsible for maintaining its established objectives, architecture and working discipline without asking the project owner to restate them. The dual goal (faithful game ports plus a reusable SMS-to-MSX2 framework, piloted by Penguin Land) was established at project inception; it is not a newly introduced direction.
+
+Avoid documentation and abstraction churn: no new document when an existing journal/status/handoff can be updated; no duplicate summaries; no abstraction without demonstrated reduction in complexity or credible reuse. Record concrete findings, decisions, measured test results and necessary handoff information. Prefer implementation and reproducible validation over speculative architecture. This instruction is persistent and must be read and followed at every project resumption.
