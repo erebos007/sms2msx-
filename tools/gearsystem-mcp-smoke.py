@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import json
+import hashlib
 import os
 import re
 import selectors
@@ -145,12 +146,38 @@ def main() -> int:
         report["checks"]["tools_list"] = "passed"
         report["tool_count"] = len(tools)
 
-        # Verify the actual control and image-observation path without requiring a ROM.
+        # Generate and load an original, redistributable 32 KiB SMS test ROM.
+        rom_path = OUT / "sms2msx-smoke.sms"
+        generated = subprocess.run(
+            [sys.executable, str(ROOT / "tests" / "gearsystem" / "generate_smoke_rom.py"), str(rom_path)],
+            check=True, capture_output=True, text=True,
+        )
+        rom_info = json.loads(generated.stdout)
+        report["rom"] = rom_info
+        load = client.request("tools/call", {
+            "name": "load_media", "arguments": {"file_path": str(rom_path)},
+        })
+        report["checks"]["load_media"] = "passed"
+        media = client.request("tools/call", {"name": "get_media_info", "arguments": {}})
+        report["media_info"] = media
+
+        reset = client.request("tools/call", {"name": "debug_reset", "arguments": {}})
+        report["checks"]["reset"] = "passed"
         step = client.request("tools/call", {
-            "name": "debug_step_frame", "arguments": {"frames": 1, "mode": "sync"},
+            "name": "debug_step_frame", "arguments": {"frames": 2, "mode": "sync"},
         })
         report["checks"]["frame_step"] = "passed"
         report["frame_step_result"] = step
+
+        macro = client.request("tools/call", {
+            "name": "controller_macro",
+            "arguments": {"player": 1, "commands": [
+                {"tap": "1"}, {"wait": 5}, {"press": "right"},
+                {"wait": 5}, {"release": "right"}, {"wait": 1},
+            ]},
+        })
+        report["checks"]["controller_macro"] = "passed"
+        report["controller_macro_result"] = macro
 
         shot = client.request("tools/call", {
             "name": "get_screenshot", "arguments": {},
@@ -161,7 +188,9 @@ def main() -> int:
         save_png_payloads(shot, report["screenshots"])
         report["checks"]["screenshot_call"] = "passed"
         report["checks"]["png_extracted"] = bool(report["screenshots"])
-        report["status"] = "passed" if report["screenshots"] else "partial"
+        report["status"] = "passed" if report["screenshots"] else "failed"
+        if not report["screenshots"]:
+            raise RuntimeError("Gearsystem screenshot call did not yield a decodable PNG payload")
         (OUT / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report, indent=2))
         return 0 if report["screenshots"] else 1
