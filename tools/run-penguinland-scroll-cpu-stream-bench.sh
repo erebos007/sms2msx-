@@ -45,12 +45,14 @@ for i, expected_speed in enumerate((2, 4)):
     assert r[0] == expected_speed, f"scenario {i}: speed {r[0]}"
     frames = r[4] | (r[5] << 8)
     errors = r[6] | (r[7] << 8)
-    if expected_speed == 2:
-        assert r[1] == 1, f"2 px/frame was not sustained: {r.hex()}"
-        assert r[2] == 0, f"2 px/frame crossed the VBlank/border deadline: {r.hex()}"
-        assert errors == 0, f"pixel mismatch in final ring: {r.hex()}"
-        assert frames == 334, f"expected 334 frame steps, got {frames}"
-        assert r[3] == 1, "next VBlank arrived before the off-screen ring upload completed"
+    assert r[1] == 1, f"{expected_speed} px/frame was not sustained: {r.hex()}"
+    assert r[2] == 0, f"{expected_speed} px/frame crossed the VBlank/border deadline: {r.hex()}"
+    assert errors == 0, f"{expected_speed} px/frame pixel mismatch in final ring: {r.hex()}"
+    assert r[3] == 1, f"{expected_speed} px/frame upload missed the next VBlank deadline"
+    expected_frames = 334 if expected_speed == 2 else 167
+    assert frames == expected_frames, (
+        f"{expected_speed} px/frame: expected {expected_frames} frame steps, got {frames}"
+    )
     scenarios.append({
         "speed_px_per_frame": expected_speed,
         "sustainable_within_vertical_retrace": bool(r[1]),
