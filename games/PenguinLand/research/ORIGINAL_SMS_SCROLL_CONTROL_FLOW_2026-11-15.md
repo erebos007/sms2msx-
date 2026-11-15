@@ -163,12 +163,12 @@ The condition that selects this alternate state is in `0131h`: when `C110h=1`, `
 2. Preserve the separate +1 px/frame Down-controlled mode if the corresponding end-of-level/transition behavior is part of the port. It is not a fallback or a slower setting of the normal camera path.
 3. Model `C15Ah` and `C15Dh` as explicit game-state gates rather than embedding their behavior in the renderer.
 4. Keep the original one-frame relationship in mind: the main-loop update changes `C15Bh` after the ISR has written R9, so the displayed scroll register is updated on the following frame.
-5. The exact player role and lifecycle of the `C440h` actor record, the semantics of the four `C186h` records, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
+5. The exact player role and lifecycle of the `C440h` actor record, the semantics of the first four entries in the five-slot `C186h` record table, including why the fifth slot is excluded, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
 6. This is static ROM control-flow evidence. It does not establish the exact visual timing of every transition, nor does it validate physical MSX2/V9938 timing.
 
 ## Next trace targets
 
 - Identify the object type/state at `C440h` and trace its creation, movement and controller update.
 - Trace the conditions leading to `16ACh` and `1711h` to determine exactly when normal camera-follow begins.
-- Decode the four records at `C186h` and confirm the semantic meaning of the `C15Dh=2` transition.
+- Decode the five-slot record table at `C186h`; explain why `0131h` tests only the first four entries while `353Bh/3581h` traverse five, then establish the semantic meaning of the `C15Dh=2` transition.
 - Build a frame-level state trace in an SMS emulator if possible, to correlate the static control flow with actual gameplay and input.
