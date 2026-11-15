@@ -58,9 +58,11 @@ static void record_completion(uint8_t band)
     int16_t deadline;
     int16_t slack;
     slot_band[band & 15] = band;
-    update_min_ready();
+    if (display_active)
+        update_min_ready();
 
-    if (band >= PENGUINLAND_LEVEL01_GROUPED_PRELOAD_BANDS) {
+    if (display_active &&
+        band >= PENGUINLAND_LEVEL01_GROUPED_PRELOAD_BANDS) {
         deadline = (int16_t)((uint16_t)band * BAND_HEIGHT -
                              (SCREEN_HEIGHT - 1));
         slack = (int16_t)(deadline - (int16_t)scroll_y);
@@ -133,10 +135,12 @@ static void frame_step(uint8_t advance_scroll, uint8_t speed, uint8_t check_disp
     if (executed > COMMAND_BUDGET)
         scenario_fault = 5;
 
-    sms2msx_vdp_write_register(15, 0);
-    if (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x80) {
-        if (vblank_overruns != 0xff)
-            ++vblank_overruns;
+    if (check_display && display_active) {
+        sms2msx_vdp_write_register(15, 0);
+        if (z80_inp(SMS2MSX_VDP_PORT_CONTROL) & 0x80) {
+            if (vblank_overruns != 0xff)
+                ++vblank_overruns;
+        }
     }
 
     if (penguinland_level01_grouped_stream_take_completed_band(&completed))
@@ -173,7 +177,7 @@ static void request_due_band(void)
         if (accepted == 2) {
             if (pending_wait != 0xff)
                 ++pending_wait;
-            if (pending_wait > max_request_wait)
+            if (display_active && pending_wait > max_request_wait)
                 max_request_wait = pending_wait;
             return;
         }
@@ -184,7 +188,8 @@ static void request_due_band(void)
     }
 
     slot_band[slot] = INVALID_BAND;
-    update_min_ready();
+    if (display_active)
+        update_min_ready();
     pending_wait = 0;
     ++next_step;
 }
