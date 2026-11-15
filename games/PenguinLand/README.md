@@ -30,6 +30,7 @@ Do not duplicate the shared toolchain, emulator, BIOS sets, MSX2/V9938 backend o
 - [55-band command audit](research/LEVEL01_55_BAND_COMMAND_AUDIT.md)
 - [Runtime HMMM band generation](research/LEVEL01_RUNTIME_HMMM_BAND_GENERATION.md)
 - [Level 1 55-band HMMM runtime probe](research/LEVEL01_55_BAND_RUNTIME_PROBE.md)
+- [CPU-stream scrolling validation and runtime extraction](research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md)
 
 The detailed Penguin Land research journal, source ROM checkpoints and large raw captures are retained in the user Library under SMS2MSX/PenguinLand/. Consult NEXT_SESSION.md for the exact current journal/checkpoint version and continuity instructions.
 
