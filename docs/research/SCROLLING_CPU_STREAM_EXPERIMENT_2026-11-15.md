@@ -50,3 +50,19 @@ The earlier 1 px/frame ceiling applies to the **four-HMMM-per-frame scheduler pa
 - Current HEAD: `20d10d3c329bf4ee5c2725cd0cb80111971ba299` — “Use VDP S#2.VR level for frame synchronization”.
 - The 212-line + active-display CPU stream implementation is in this commit and its ancestors.
 - Latest diagnostics run #108: `43670381575`, conclusion FAILURE only because CPU-stream marker check failed on both profiles.
+
+
+## Marker instrumentation — next diagnostic build
+
+The CPU-stream result block now reserves 12 bytes after the two 12-byte scenario records (total capture: 40 bytes). The target-marker decision snapshots the seven bytes used by the 2 px/frame predicate, evaluates each condition independently, and stores:
+- diagnostic bytes 0–6: raw predicate inputs in evaluation order;
+- byte 7: predicate bitmask (bits 0–6 correspond to pass, zero overruns, deadline clear, frame low, frame high, error low, error high);
+- byte 8: computed target-pass boolean;
+- byte 9: header marker before final assignment;
+- byte 10: stress scenario speed;
+- byte 11: stress scenario pass flag.
+
+Expected diagnostic block for the previously captured scenario records:
+`01 00 01 4E 01 00 00 7F 01 00 04 01`.
+
+This is diagnostic instrumentation only: the scroll loop, OTIR transfer, VDP timing checks, scenario records, and Python acceptance criteria remain unchanged. The next CI run must establish whether the mismatch is in the predicate inputs, predicate evaluation, or result-memory observation.

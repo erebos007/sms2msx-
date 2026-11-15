@@ -21,9 +21,21 @@ from pathlib import Path
 import hashlib, json, os
 
 data = (Path("build") / "penguinland_scroll_cpu_stream_bench_result.bin").read_bytes()
-assert len(data) == 28, f"unexpected result size: {len(data)} ({data.hex()})"
+assert len(data) == 40, f"unexpected result size: {len(data)} ({data.hex()})"
 assert data[0] == 0xA5, f"missing completion marker: {data.hex()}"
-assert data[1] == 0x5A, f"2 px/frame CPU-stream target failed: {data.hex()}"
+diagnostic = data[28:40]
+diag = {
+    "target_record": diagnostic[:7].hex(),
+    "predicate_mask": f"0x{diagnostic[7]:02X}",
+    "target_pass_snapshot": diagnostic[8],
+    "header_marker_before_assignment": diagnostic[9],
+    "stress_speed": diagnostic[10],
+    "stress_pass": diagnostic[11],
+}
+assert data[1] == 0x5A, (
+    f"2 px/frame CPU-stream target failed: {data.hex()}; "
+    f"marker diagnostics: {json.dumps(diag, sort_keys=True)}"
+)
 assert data[2] == 2, f"scenario count: {data[2]}"
 assert data[3] == 128, f"line buffer width: {data[3]}"
 
@@ -68,6 +80,7 @@ report = {
     "scenarios": scenarios,
     "rom_sha256": hashlib.sha256(Path(os.environ["ROM_PATH"]).read_bytes()).hexdigest(),
     "result_block_sha256": hashlib.sha256(data).hexdigest(),
+    "completion_marker_diagnostics": diag,
 }
 Path("build/penguinland_scroll_cpu_stream_bench_result.json").write_text(
     json.dumps(report, indent=2) + "\n"

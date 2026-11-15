@@ -1,6 +1,6 @@
-# Capture the CPU-stream 28-byte scrolling benchmark result.
+# Capture the CPU-stream 40-byte scrolling benchmark result.
 after realtime 130 {
-    set data [debug read_block memory 0xE000 28]
+    set data [debug read_block memory 0xE000 40]
     set f [open "build/penguinland_scroll_cpu_stream_bench_result.bin" w]
     fconfigure $f -translation binary -encoding binary
     puts -nonewline $f $data

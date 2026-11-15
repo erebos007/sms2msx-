@@ -10,7 +10,9 @@
 #define END_SCROLL_Y 668
 #define SCENARIO_COUNT 2
 #define RECORD_SIZE 12
-#define RESULT_SIZE (4 + SCENARIO_COUNT * RECORD_SIZE)
+#define DIAGNOSTIC_OFFSET (4 + SCENARIO_COUNT * RECORD_SIZE)
+#define DIAGNOSTIC_SIZE 12
+#define RESULT_SIZE (DIAGNOSTIC_OFFSET + DIAGNOSTIC_SIZE)
 #define INVALID 0xff
 
 /* Integer scroll speeds: original target 2 px/frame, then a 4 px/frame stress case. */
@@ -227,6 +229,15 @@ void runtime_main(void)
 {
     uint8_t i;
     uint8_t target_pass;
+    uint8_t r_pass;
+    uint8_t r_overruns;
+    uint8_t r_deadline;
+    uint8_t r_frames_lo;
+    uint8_t r_frames_hi;
+    uint8_t r_errors_lo;
+    uint8_t r_errors_hi;
+    uint8_t predicate_mask;
+    volatile uint8_t *diagnostic = RESULT + DIAGNOSTIC_OFFSET;
 
     for (i = 0; i < RESULT_SIZE; ++i)
         RESULT[i] = 0;
@@ -239,9 +250,42 @@ void runtime_main(void)
     for (i = 0; i < SCENARIO_COUNT; ++i)
         run_scenario(i);
 
-    target_pass = RESULT[5] && RESULT[6] == 0 && RESULT[7] == 1 &&
-                  RESULT[8] == 0x4e && RESULT[9] == 0x01 &&
-                  RESULT[10] == 0 && RESULT[11] == 0;
+    /*
+     * Snapshot the target record once, then evaluate each predicate
+     * independently. The appended diagnostic block makes the global marker
+     * decision auditable without changing either benchmark scenario.
+     */
+    r_pass = RESULT[5];
+    r_overruns = RESULT[6];
+    r_deadline = RESULT[7];
+    r_frames_lo = RESULT[8];
+    r_frames_hi = RESULT[9];
+    r_errors_lo = RESULT[10];
+    r_errors_hi = RESULT[11];
+
+    diagnostic[0] = r_pass;
+    diagnostic[1] = r_overruns;
+    diagnostic[2] = r_deadline;
+    diagnostic[3] = r_frames_lo;
+    diagnostic[4] = r_frames_hi;
+    diagnostic[5] = r_errors_lo;
+    diagnostic[6] = r_errors_hi;
+
+    predicate_mask = 0;
+    if (r_pass != 0) predicate_mask |= 0x01;
+    if (r_overruns == 0) predicate_mask |= 0x02;
+    if (r_deadline == 1) predicate_mask |= 0x04;
+    if (r_frames_lo == 0x4e) predicate_mask |= 0x08;
+    if (r_frames_hi == 0x01) predicate_mask |= 0x10;
+    if (r_errors_lo == 0) predicate_mask |= 0x20;
+    if (r_errors_hi == 0) predicate_mask |= 0x40;
+
+    target_pass = (predicate_mask == 0x7f) ? 1 : 0;
+    diagnostic[7] = predicate_mask;
+    diagnostic[8] = target_pass;
+    diagnostic[9] = RESULT[1];  /* Header marker before final assignment. */
+    diagnostic[10] = RESULT[16]; /* Stress scenario speed. */
+    diagnostic[11] = RESULT[17]; /* Stress scenario pass flag. */
     RESULT[1] = target_pass ? 0x5a : 0xe3;
 
     for (;;) {}
