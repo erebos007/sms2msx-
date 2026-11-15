@@ -1080,3 +1080,22 @@ The current MCP smoke harness is not yet the reusable gameplay Scenario Engine. 
 Normative transition loop: `observe → classify → act → observe → verify`. An input action alone never proves a state transition. Capture before/after screenshots and relevant memory/CPU/VDP observations; advance in small emulated-frame increments; verify the target predicate and stability window. A timeout means `not_confirmed`/inconclusive, not automatically that the game failed to transition. Preserve the exact inputs, frame numbers and evidence. Never put Penguin Land addresses or menu assumptions in the shared Core.
 
 Gearsystem remains the common SMS runtime for every game in SMS2MSX. Static and dynamic analysis must continue as an interleaved loop. openMSX remains the separate MSX2/V9938 target emulator.
+
+
+## Penguin Land MSX2 porting guide review — 2026-11-15
+
+The user-provided `penguin_land_sms_to_msx2_porting_guide.md` (666 lines) was reviewed in detail. The full technical audit is committed at `docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md`.
+
+Conclusion: useful as a subsystem checklist and as a proposal for a Graphic 3 / SCREEN 4 tile renderer, but not an executable or verified guide. All three embedded Python programs fail compilation as supplied; the guide has no actual ROM asset offsets, playable build, or regression scenarios. It contributes little novel architecture beyond what SMS2MSX already has.
+
+Important findings:
+- The guide selects Graphic 3 / BASIC SCREEN 4, whereas the current backend is Graphic 4 / BASIC SCREEN 5 with HMMM and CPU-stream. Keep SCREEN 5 primary; only prototype G3 if real asset statistics and benchmarks justify it.
+- V9938 initialization errors: R#0=$04 does not select G3 (M3 is R#0 bit 1); R#8=$0A sets SPD=1 and disables sprites; R#1 bit 5 IE0 is line-interrupt enable, not VBlank IE0.
+- The VRAM address helper hardwires R#14=0 and cannot address the full 128 KiB.
+- The graphics and sprite converters are syntactically/semantically incomplete, omit tilemap handling and report no meaningful fidelity metrics.
+- SMS mapper/page-0/vector/RAM mirror constraints, ASCII16 bank-switch safety, and mapper-specific SRAM need an explicit game memory contract.
+- SN76489-to-AY audio path is a stub; MSX-MUSIC/YM2413 is optional and must be detected.
+- H.TIMI handling must preserve A and account for the existing five-byte hook; pause NMI semantics need inspection.
+- Mode 2 has 32 active sprites (8 per line), versus 64 SMS entries; overlay expansion needs a budget.
+
+Recommended next work: finish the shared Gearsystem harness's memory/input verification; publish the private Penguin Land Release asset when available; then use Gearsystem traces to build the game memory/banking contract and extract actual assets. Use the guide as a checklist, not as code to integrate.
