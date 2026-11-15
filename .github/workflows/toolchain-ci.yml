@@ -8,6 +8,9 @@ on:
       - ".github/workflows/toolchain-ci.yml"
       - "environment/**"
       - "tools/env.sh"
+      - "tools/gearsystem-mcp-smoke.py"
+      - "tools/setup-gearsystem-mcp.sh"
+      - ".vscode/mcp.json"
 
 permissions:
   contents: read
@@ -66,6 +69,9 @@ jobs:
 
       - name: Verify Gearsystem runtime
         run: .tools/gearsystem-3.9.25/gearsystem --version
+
+      - name: Verify Gearsystem MCP stdio endpoint
+        run: python3 tools/gearsystem-mcp-smoke.py
 
       - name: Verify environment and tool versions
         run: |
