@@ -15,7 +15,7 @@
 
 /* Integer scroll speeds: original target 2 px/frame, then a 4 px/frame stress case. */
 static const uint8_t speed_px[SCENARIO_COUNT] = {2, 4};
-static uint8_t penguin_line_buffer[SCREEN_WIDTH_BYTES];
+uint8_t penguin_line_buffer[SCREEN_WIDTH_BYTES];
 static uint16_t errors;
 static uint16_t first_bad_world;
 static uint16_t first_bad_byte;
