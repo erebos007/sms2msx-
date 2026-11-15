@@ -17,7 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_BINARY = ROOT / ".tools" / "gearsystem-3.9.25" / "gearsystem"
-OUT = Path(os.environ.get("GEARSYSTEM_MCP_ARTIFACT_DIR", "ci-artifacts/gearsystem-mcp"))
+OUT = Path(os.environ.get("GEARSYSTEM_MCP_ARTIFACT_DIR", "ci-artifacts/gearsystem-mcp")).resolve()
 REQUIRED_TOOLS = {
     "load_media", "controller_macro", "debug_step_frame", "get_screenshot",
     "read_memory", "get_z80_status", "get_vdp_registers",
