@@ -6,7 +6,9 @@ Date: 2026-11-15
 
 This is a static decode of the initial frame-0 sprite descriptors in the external original ROM. It is not a Gearsystem runtime capture.
 
-The coordinate mapping is established from the Z80 code:
+The coordinate mapping is established from the Z80 code. The startup sequence writes VDP register 1 = E0h at 00C4h; bits 1:0 are zero, selecting 8×8 sprites without magnification, so the bounds below use 8×8 hardware sprite dimensions.
+
+The renderer evidence is:
 - Renderer 0694h writes one byte per sprite to C300h using actor offset +6.
 - It writes X/pattern pairs to C360h using actor offset +8.
 - Upload routine 05F3h copies C300h to VDP address 3F00h and C360h to 3F80h. In SMS Mode 4 these are the sprite Y table and the X/pattern table.
@@ -40,7 +42,7 @@ Coordinates below are the values produced by the renderer before the VDP upload.
 | 6 | 146 | 72 | F8 |
 | 7 | 147 | 72 | 1B |
 
-Hardware sprite bounding rectangle: X=140..154, Y=56..80 (15×24 pixels).
+Hardware sprite bounding rectangle (half-open): [140,155) × [56,80) (15×24 pixels).
 
 ### Egg candidate — C440h
 
@@ -51,7 +53,7 @@ Hardware sprite bounding rectangle: X=140..154, Y=56..80 (15×24 pixels).
 | 2 | 198 | 71 | F7 |
 | 3 | 199 | 71 | 00 |
 
-Hardware sprite bounding rectangle: X=196..207, Y=63..79 (11×16 pixels).
+Hardware sprite bounding rectangle (half-open): [196,207) × [63,79) (11×16 pixels).
 
 ## Interpretation
 
