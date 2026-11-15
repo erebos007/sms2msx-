@@ -88,6 +88,8 @@ The selected R#9 value `$00` requests 192-line NTSC timing. R#9.NT selects PAL/N
 
 The VDP palette byte order in the guide is correct: first byte contains RRR and BBB nibbles, second byte contains GGG. The SMS CRAM extraction `--BBGGRR` is also correct. A simple 2-bit-to-3-bit channel expansion can use the values 0, 2, 5, 7, but that lookup is absent from the supplied script and should be validated against actual target output.
 
+There is also an unresolved palette-capacity mismatch: SMS CRAM contains 32 entries (16 background plus 16 sprite colours), while the V9938 exposes 16 palette registers. The guide converter loops over 32 source entries and therefore emits 64 bytes, but `VDP_Load_Palette` writes only 32 bytes (16 V9938 colours). No 32-to-16 remapping, palette sharing, palette swapping or frame-specific policy is specified. This is a real fidelity issue in both SCREEN 4 and SCREEN 5, not just a bug in the Python script.
+
 The address helper always writes R#14=0. It can therefore address only the first 16 KiB bank. The V9938 uses R#14 bits A16-A14 to select the VRAM bank; a 128 KiB backend needs an explicit bank/high-address input. A 16-bit HL value alone cannot represent the full 17-bit VRAM address space.
 
 The helpers also execute unconditional DI/EI pairs. They can unexpectedly re-enable interrupts when called from a context that entered with interrupts disabled. The shared backend should use an explicit interrupt-state contract and serialize VDP control-port sequences so an interrupt cannot split the two-byte register/address latch protocol.
