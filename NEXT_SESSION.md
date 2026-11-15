@@ -1086,7 +1086,7 @@ Gearsystem remains the common SMS runtime for every game in SMS2MSX. Static and 
 
 The user-provided `penguin_land_sms_to_msx2_porting_guide.md` (666 lines) was reviewed in detail. The full technical audit is committed at `docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md`.
 
-Conclusion: useful as a subsystem checklist and as a proposal for a Graphic 3 / SCREEN 4 tile renderer, but not an executable or verified guide. All three embedded Python programs fail compilation as supplied; the guide has no actual ROM asset offsets, playable build, or regression scenarios. It contributes little novel architecture beyond what SMS2MSX already has.
+Conclusion: useful as a subsystem checklist and as a proposal for a Graphic 3 / SCREEN 4 tile renderer, but not an executable or verified guide. Two embedded Python programs fail compilation; the ROM setup script compiles but fails at runtime due to argument-path and checksum handling. The guide has no actual ROM asset offsets, playable build, or regression scenarios. It contributes little novel architecture beyond what SMS2MSX already has.
 
 Important findings:
 - The guide selects Graphic 3 / BASIC SCREEN 4, whereas the current backend is Graphic 4 / BASIC SCREEN 5 with HMMM and CPU-stream. Keep SCREEN 5 primary; only prototype G3 if real asset statistics and benchmarks justify it.
