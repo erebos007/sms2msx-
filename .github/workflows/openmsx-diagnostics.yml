@@ -26,19 +26,8 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: Cache Gearsystem 3.9.25
-        id: gearsystem-cache
-        uses: actions/cache@v4
-        with:
-          path: .tools/gearsystem-3.9.25
-          key: sms2msx-gearsystem-3.9.25-ubuntu24.04-x64-v1
-
-      - name: Install and verify Gearsystem 3.9.25
-        if: steps.gearsystem-cache.outputs.cache-hit != 'true'
-        run: sh environment/install-gearsystem.sh
-
-      - name: Verify Gearsystem runtime
-        run: .tools/gearsystem-3.9.25/gearsystem --version
+      - name: Provision SDL3 and Gearsystem MCP runtime
+        uses: ./.github/actions/setup-gearsystem
 
       - name: Install system dependencies
         run: sudo sh environment/install-openmsx-runtime-deps.sh
@@ -157,19 +146,8 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Cache Gearsystem 3.9.25
-        id: gearsystem-cache
-        uses: actions/cache@v4
-        with:
-          path: .tools/gearsystem-3.9.25
-          key: sms2msx-gearsystem-3.9.25-ubuntu24.04-x64-v1
-
-      - name: Install and verify Gearsystem 3.9.25
-        if: steps.gearsystem-cache.outputs.cache-hit != 'true'
-        run: sh environment/install-gearsystem.sh
-
-      - name: Verify Gearsystem runtime
-        run: .tools/gearsystem-3.9.25/gearsystem --version
+      - name: Provision SDL3 and Gearsystem MCP runtime
+        uses: ./.github/actions/setup-gearsystem
 
       - name: Install system dependencies
         run: sudo sh environment/install-openmsx-runtime-deps.sh
