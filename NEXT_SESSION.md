@@ -744,4 +744,4 @@ Verified from the ROM at SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283
 
 Use 2 px/frame as the original gameplay camera-follow reference for the MSX2 game adapter. Preserve the separate 1 px/frame Down-controlled transition path; do not collapse it into a generic speed selector. The 2 px/frame match with the validated CPU-stream benchmark is encouraging but is not end-to-end gameplay validation.
 
-Next ROM work: identify the `C440h` anchor actor conclusively, trace the conditions that set `C15Ah` at `16ACh/1711h`, and decode the four `C186h` transition records. Then build an emulator frame trace to correlate static analysis with live gameplay.
+Next ROM work: identify the `C440h` actor's exact role (the `3220h` gameplay helper updates this record, making it a strong player/camera-anchor candidate), trace the conditions that set `C15Ah` at `16ACh/1711h`, and decode the four `C186h` transition records. Then build an emulator frame trace to correlate static analysis with live gameplay.
