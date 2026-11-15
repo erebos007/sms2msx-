@@ -1,9 +1,0 @@
-{
-  "servers": {
-    "gearsystem": {
-      "type": "stdio",
-      "command": "${workspaceFolder}/.tools/gearsystem-3.9.25/gearsystem",
-      "args": ["--mcp-stdio", "--headless", "--portable"]
-    }
-  }
-}
