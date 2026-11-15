@@ -520,3 +520,18 @@ The original ROM control flow has now been traced far enough to establish the tw
 The `C186h` area is a five-slot timed VRAM/tile-animation queue. Each 4-byte record carries an animation tag, timer and VDP destination; the frame ISR's `3581h` service advances all five records and writes four-byte pattern rows selected through `0A30h`. The `0131h` transition predicate checks only the first four entries, not slot five. Its reason and the precise meaning of `C15Dh=2` remain unresolved, so 'level complete' is not yet a proven interpretation.
 
 The 2 px/frame gameplay cadence is now the correct reference candidate for the MSX2 camera adapter. The separate 1 px/frame Down-controlled mode must be retained as a distinct state. This is static ROM analysis, not live-emulator or physical hardware timing validation.
+
+
+## Investigation pipeline and actor-dispatch correction — 2026-11-15
+
+A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it reports **37 PASS / 0 FAIL**. A one-byte mutation in the Down-scroll instruction signature produced **35 PASS / 2 FAIL** and exit code 1.
+
+The first validator run found and corrected a manual actor-state dispatch indexing error. The dispatch table at `1B5Ch` is indexed by `2*state`:
+- `C400h`: state `01h` -> `0CC0h`, state `02h` -> `0D05h` (controller/input handler; player candidate).
+- `C440h`: state `11h` -> `1491h`, `12h` -> `14F0h`, `13h` -> `162Bh`, `14h` -> `1734h`.
+- The state-13 handler tests collision against `C400h`; `C440h` is a distinct secondary object. The camera nevertheless gates on `C446h`, its Y coordinate. Exact object identity remains unproven.
+- `16ACh`: sets `C15Ah=1/C298h=1`; `1711h`: sets `C15Ah=1/C298h=0`; `16FFh`: returns the secondary object to state `12h`.
+
+Pipeline routing and exact SMS emulator trace requirements are documented in `games/PenguinLand/research/INVESTIGATION_PIPELINE_2026-11-15.md`. The original ROM is not committed; the validator is intentionally run locally against the external ROM.
+
+**Current gates:** ROM identity PASS; static analysis PASS; actor semantic identity INCONCLUSIVE; SMS runtime trace BLOCKED (no scriptable SMS emulator in the current environment); MSX2 openMSX regression PASS; physical MSX2 validation BLOCKED pending hardware testing.

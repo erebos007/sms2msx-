@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Static regression checks for the original Penguin Land (SMS) ROM.
+
+The copyrighted ROM is supplied by the user at runtime and is deliberately
+not stored in this repository. All addresses refer to the first 16 KiB ROM
+bank, where the audited routines and dispatch table reside.
+"""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+EXPECTED_SIZE = 131072
+EXPECTED_SHA256 = "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310"
+EXPECTED_SEGA_HEADER = bytes.fromhex("54 4D 52 20 53 45 47 41 00 00 BF 23 01 55 01 4F")
+
+
+class Checks:
+    def __init__(self, rom: bytes):
+        self.rom = rom
+        self.results = []
+
+    def check(self, name: str, ok: bool, detail: str):
+        self.results.append({"name": name, "status": "PASS" if ok else "FAIL", "detail": detail})
+
+    def bytes_at(self, address: int, expected: str, name: str, detail: str):
+        want = bytes.fromhex(expected)
+        got = self.rom[address:address + len(want)]
+        actual_detail = detail if got == want else (
+            f"{detail}; got={got.hex(' ')} expected={want.hex(' ')}"
+        )
+        self.check(name, got == want, actual_detail)
+
+    def word_at(self, address: int) -> int:
+        return self.rom[address] | (self.rom[address + 1] << 8)
+
+    def run(self):
+        rom = self.rom
+        self.check("rom_size", len(rom) == EXPECTED_SIZE,
+                   f"size={len(rom)} expected={EXPECTED_SIZE}")
+        sha = hashlib.sha256(rom).hexdigest()
+        self.check("rom_sha256", sha == EXPECTED_SHA256, f"sha256={sha}")
+        self.check("sega_header", rom[0x7FF0:0x8000] == EXPECTED_SEGA_HEADER,
+                   f"header@7FF0={rom[0x7FF0:0x8000].hex(' ')}")
+
+        self.bytes_at(0x00CF, "3E 01 32 12 C1 FB 3A 12 C1 B7 C2 D4 00",
+                      "main_frame_handshake", "00CF sets C112=1, enables IRQ and waits for ISR clear")
+        self.bytes_at(0x215C, "3A 5D C1 B7 CA B9 22 3D CA 78 21 C3 AA 21",
+                      "scroll_state_dispatch", "C15D=0 -> 22B9; =1 -> 2178; other -> 21AA")
+        self.bytes_at(0x2014, "32 5B C1 3E 0C 32 5C C1 3E 01 32 5D C1 32 5A C1 32 10 C1",
+                      "level_scroll_init", "Level init sets scroll=0, band=12, mode=1, active=1")
+        self.bytes_at(0x2030, "3E 01 32 01 C4 3E 11 32 41 C4",
+                      "initial_actor_states", "Initializes C400 state=1 and C440 state=11h")
+
+        # Dispatch table at 1B5C: handler word = table[state * 2].
+        table = 0x1B5C
+        states = {
+            1: 0x0CC0, 2: 0x0D05,
+            0x11: 0x1491, 0x12: 0x14F0, 0x13: 0x162B, 0x14: 0x1734,
+        }
+        for state, expected in states.items():
+            got = self.word_at(table + state * 2)
+            self.check(f"actor_state_{state:02X}_dispatch", got == expected,
+                       f"state={state:02X} handler={got:04X} expected={expected:04X}")
+
+        self.bytes_at(0x0CC0, "FD 36 01 02", "player_init_handler",
+                      "C400 state 1 initializes the actor into state 2")
+        self.bytes_at(0x0D05, "AF 32 97 C2 DD 21 80 C5", "player_state2_handler",
+                      "C400 state 2 handler performs active gameplay/input processing")
+        self.bytes_at(0x0D5C, "3A 14 C1 CB 67", "player_input_edge_tests",
+                      "C400 state 2 handler tests C114 input-edge bits")
+        self.bytes_at(0x1491, "FD 36 01 12 FD 36 03 43", "actor_11_handler",
+                      "C440 state 11h handler initializes the actor into state 12h")
+        self.bytes_at(0x14F0, "DD 21 80 C5 DD 7E 01 FE 32", "actor_12_handler",
+                      "C440 state 12h handler performs movement and collision checks")
+        self.bytes_at(0x162B, "CD CB 07 E6 E0 C4 D9 0A", "actor_13_handler",
+                      "C440 state 13h handler performs collision/environment processing")
+        self.bytes_at(0x1640, "CD EE 0B 30 6E", "actor_13_checks_c400",
+                      "State 13h handler checks collision against IX=C400 actor")
+        self.bytes_at(0x16AC, "32 5A C1 32 98 C2", "actor_13_activates_scroll",
+                      "One state-13h branch activates C15A and sets C298")
+        self.bytes_at(0x16FF, "FD 36 01 12 FD 36 05 00", "actor_13_returns_state12",
+                      "Other branch returns the IY actor to state 12h and clears fractional Y")
+        self.bytes_at(0x1711, "32 5A C1 AF 32 98 C2", "actor_13_transition_activates_scroll",
+                      "State-13h transition branch activates C15A and clears C298")
+        self.bytes_at(0x1734, "DD 21 00 C4 CD EE 0B", "actor_14_handler",
+                      "C440 state 14h handler tests collision against C400")
+
+        self.bytes_at(0x1FA8, "3A 57 C1 B7 C2 C1 1F 3A 14 C1 E6 30 20 05 CD 20 32",
+                      "frame_actor_update_call", "Main game update calls 3220 when the C114 30h gate is clear")
+        self.bytes_at(0x3220, "FD 21 00 C4 CD 1B 1B 3A 08 C4", "actor_pair_update_first",
+                      "3220 updates the C400 actor first")
+        self.bytes_at(0x322F, "FD 21 40 C4 CD 1B 1B", "actor_pair_update_second",
+                      "3220 then updates the distinct C440 actor")
+        self.bytes_at(0x3246, "3A 46 C4 FE 9C", "camera_anchor_coordinate_read",
+                      "3220 reads C446 and compares it with 9Ch")
+        self.bytes_at(0x22B9, "3A 46 C4 FE 51", "normal_scroll_anchor_gate",
+                      "Normal scroll path gates on C446 >= 51h")
+        self.bytes_at(0x22C0, "CD 17 23 3A 5B C1 C6 02 32 5B C1",
+                      "normal_scroll_increment", "Normal camera-follow advances C15B by 2")
+        self.bytes_at(0x2237, "3A 13 C1 E6 02 C8 3A 5B C1 C6 01 32 5B C1",
+                      "down_scroll_increment", "Alternate path advances C15B by 1 only when C113 bit 1 is set")
+
+        self.bytes_at(0x0152, "21 86 C1 11 04 00 06 04", "transition_checks_four_slots",
+                      "0131 scans four 4-byte entries beginning at C186")
+        self.bytes_at(0x353B, "ED 5B A3 C2 7A F6 40 57 06 05 21 86 C1",
+                      "animation_queue_insert_five_slots", "353B searches five records with stride 4")
+        self.bytes_at(0x355B, "06 05 21 86 C1 11 04 00", "animation_queue_allocate_five_slots",
+                      "353B allocates from five 4-byte slots")
+        self.bytes_at(0x3581, "21 86 C1 06 05 11 04 00", "animation_queue_service_five_slots",
+                      "3581 services all five slots")
+        self.bytes_at(0x35A8, "23 23 5E 23 56 21 30 0A", "animation_pattern_lookup",
+                      "Timed animation uses lookup table at 0A30")
+        self.bytes_at(0x35BE, "C3 8D 23", "animation_vdp_write",
+                      "Animation row is written through 238D")
+
+        failed = sum(1 for item in self.results if item["status"] != "PASS")
+        return {
+            "rom": {"size": len(rom), "sha256": sha},
+            "checks": self.results,
+            "summary": {
+                "passed": len(self.results) - failed,
+                "failed": failed,
+                "result": "PASS" if failed == 0 else "FAIL",
+            },
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rom", type=Path, help="Path to the original Penguin Land SMS ROM")
+    parser.add_argument("--json", type=Path, help="Optional JSON report output path")
+    args = parser.parse_args()
+    result = Checks(args.rom.read_bytes()).run()
+    rendered = json.dumps(result, indent=2)
+    print(rendered)
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(rendered + "\n", encoding="utf-8")
+    return 0 if result["summary"]["failed"] == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

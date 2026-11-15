@@ -121,9 +121,9 @@ If `C446h < 51h`, the routine falls through to `230Fh`, which clears `C15Ah` and
 
 The coordinate helpers at `1B00h` and `1B07h` load 16-bit coordinate pairs from offsets `+5/+6` and `+7/+8`; the movement helper adds the velocity pair at `+15/+16` to the latter. Thus `IY+6` is the integer/high byte of the first coordinate pair, and decrementing it by 2 shifts the object's vertical position by two pixels while retaining the fractional byte at `IY+5`.
 
-`C446h` is `C440h+6`: the same coordinate byte in the object record based at `C440h`. That record is initialized with `C441h=11h` at `2037h`. It is a live gameplay actor record: helper `3220h`, called from the game-mode update at `1FB6h`, explicitly loads `IY=C440h`, updates its animation/movement state and reads `C446h`. This makes it a strong player/camera-anchor candidate. The exact actor role remains an inference because the full creation/state dispatch has not yet been reconstructed.
+`C446h` is `C440h+6`, the integer/high byte of the Y coordinate in the second 64-byte actor record. The state-dispatch table at `1B5Ch` is indexed by `2*state`: `C400h` starts in state `01h` (handler `0CC0h`, which advances it to state `02h`); state `02h` is handled at `0D05h`, where controller-edge bits in `C114h` are processed. This makes `C400h` the strong player-controlled-actor candidate. `C440h` starts in state `11h` (handler `1491h`), then progresses through states `12h` (`14F0h`), `13h` (`162Bh`) and `14h` (`1734h`). The state-13 handler explicitly checks collision against `C400h`, proving that `C440h` is a distinct secondary actor/object, not the player record. The camera scroll logic nevertheless gates on `C446h`, so it tracks this secondary object's vertical position. Its exact gameplay identity (egg, hazard or another object) is not yet proven.
 
-**Finding:** the normal camera-follow path advances the software scroll position by **2 pixels on every main-loop frame** while `C15Ah` is active and the anchor record's Y integer byte is at least `51h`. Confidence: high for the cadence and arithmetic; medium-high for the interpretation of the anchor as the player.
+**Finding:** the normal camera-follow path advances the software scroll position by **2 pixels on every main-loop frame** while `C15Ah` is active and the secondary actor record's Y integer byte is at least `51h`. Confidence: high for cadence, arithmetic and the fact that the tracked record is `C440h`; low for the exact semantic identity of that secondary object.
 
 ## 5. Alternate input-driven path: 1 pixel per frame
 
@@ -165,12 +165,48 @@ The five-slot structure is a timed VRAM/tile-animation queue, not a general call
 2. Preserve the separate +1 px/frame Down-controlled mode if the corresponding end-of-level/transition behavior is part of the port. It is not a fallback or a slower setting of the normal camera path.
 3. Model `C15Ah` and `C15Dh` as explicit game-state gates rather than embedding their behavior in the renderer.
 4. Keep the original one-frame relationship in mind: the main-loop update changes `C15Bh` after the ISR has written R9, so the displayed scroll register is updated on the following frame.
-5. The exact player role and lifecycle of the `C440h` actor record, the semantics of the first four entries in the five-slot `C186h` timed VRAM-animation queue, including why the fifth slot is excluded, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
+5. `C400h` is the strong player-controlled-actor candidate; `C440h` is a distinct secondary object whose state machine is `11h -> 12h -> 13h -> 14h`. The camera tracks `C440h`'s Y coordinate. Its exact game identity and the conditions governing the `16ACh/1711h` activation branches remain follow-up work. The `C186h` queue predicate discrepancy is described below.
 6. This is static ROM control-flow evidence. It does not establish the exact visual timing of every transition, nor does it validate physical MSX2/V9938 timing.
 
 ## Next trace targets
 
-- Identify the object type/state at `C440h` and trace its creation, movement and controller update.
-- Trace the conditions leading to `16ACh` and `1711h` to determine exactly when normal camera-follow begins.
+- Identify the exact gameplay object represented by `C440h` (sprite/tile identity and behavior), and trace its creation and state-machine transitions. Keep `C400h` as the player candidate unless further evidence disproves it.
+- Trace the state-13 branches leading to `16ACh` and `1711h`; distinguish the collision-triggered path (`C298h=1`) from the other transition path (`C298h=0`).
 - Decode the five-slot IRQ-serviced VRAM-animation queue at `C186h`, its `0A30h` animation-pattern lookup table and pointer targets; explain why `0131h` tests only the first four entries while `353Bh/3581h` traverse five, then establish the semantic meaning of the `C15Dh=2` transition.
 - Build a frame-level state trace in an SMS emulator if possible, to correlate the static control flow with actual gameplay and input.
+
+
+## 7. Actor-dispatch correction and automated static regression — 2026-11-15
+
+A first pass of the new ROM validator exposed an off-by-two-state interpretation in the manual reading of the dispatch table. The dispatch routine at `0B44h–0B54h` indexes the table at `1B5Ch` by `2 * (IY+1)`; therefore the table entry for state `11h` is at `1B7Eh`.
+
+Correct mapping, independently checked against the ROM bytes:
+
+| Actor record | State | Handler | Observed role |
+|---|---:|---:|---|
+| `C400h` | `01h` | `0CC0h` | Initializes actor into state `02h` |
+| `C400h` | `02h` | `0D05h` | Active gameplay/input handler; reads `C114h` |
+| `C440h` | `11h` | `1491h` | Initializes secondary actor into state `12h` |
+| `C440h` | `12h` | `14F0h` | Movement/collision processing |
+| `C440h` | `13h` | `162Bh` | Collision/environment handler; tests against `C400h` |
+| `C440h` | `14h` | `1734h` | Further collision/movement handler |
+
+The earlier claim that `C440h` was a likely player record is withdrawn. The stronger current interpretation is that `C400h` is the player-controlled actor and `C440h` is a distinct secondary object whose Y coordinate drives the camera threshold. Its exact identity is not yet proven.
+
+The state-13 handler contains both scroll activation sites: `16ACh` sets `C15Ah=1/C298h=1`; the branch at `1711h` sets `C15Ah=1/C298h=0`. The branch at `16FFh` returns the secondary actor to state `12h` (not state `14h`).
+
+A dependency-free static validator was added at `tools/validate_penguinland_sms.py`. It accepts the original ROM as an external path (the copyrighted ROM is not committed), verifies its size/SHA/header and checks 37 byte-level/control-flow invariants, including actor dispatch, the two scroll paths and the four-versus-five-slot animation queue.
+
+Local validation on the supplied ROM:
+- ROM size: 131,072 bytes
+- SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
+- Static checks: **37 PASS / 0 FAIL**
+- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (35 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
+
+Command:
+
+```sh
+python3 tools/validate_penguinland_sms.py "/path/to/Penguin Land (USA, Europe).sms" --json build/penguinland_sms_static_validation.json
+```
+
+The validator is local-only because the original copyrighted ROM is not stored in the repository. The existing GitHub Actions ROM Build -> openMSX Diagnostics chain remains the automated MSX2 runtime regression path.

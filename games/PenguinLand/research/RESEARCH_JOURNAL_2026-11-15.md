@@ -1,0 +1,54 @@
+# SMS2MSX — Penguin Land research journal (2026-11-15)
+
+## Session goal
+
+Resume original SMS ROM reverse engineering, automate repeatable checks, run the existing MSX2 regression matrix, and maintain durable handoff state.
+
+## Source ROM
+
+- File: `Penguin Land (USA, Europe).sms`
+- Size: 131,072 bytes
+- SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
+- Sega header at `7FF0h`: `TMR SEGA`
+- ROM is retained outside Git; the repo contains only the validator and findings.
+
+## Findings verified this session
+
+1. The main frame handshake and scroll dispatcher remain as previously documented.
+2. Normal scroll state `C15Dh=0` increments `C15Bh` by 2 per main-loop frame when `C446h >= 51h`.
+3. Alternate scroll state `C15Dh=2` increments `C15Bh` by 1 per main-loop frame only while `C113h & 02h` (Down) is set.
+4. Actor state dispatch uses the word table at `1B5Ch`, indexed by twice the state byte.
+5. `C400h` starts in state `01h` -> handler `0CC0h` -> state `02h`; handler `0D05h` processes controller-edge state in `C114h`. It is the player-controlled actor candidate.
+6. `C440h` starts in state `11h` -> `1491h` -> state `12h`; then handlers `14F0h`, `162Bh`, `1734h` cover states `12h`–`14h`. State `13h` checks collision against `C400h`, so it is a distinct secondary actor/object.
+7. The camera gate reads `C446h`, i.e. the secondary actor's Y integer byte. The exact identity of this actor remains unproven; do not call it the player or assume it is an egg without sprite/asset evidence.
+8. State-13 branch at `16ACh` sets `C15Ah=1/C298h=1`; branch at `1711h` sets `C15Ah=1/C298h=0`. The branch at `16FFh` changes the actor state to `12h`.
+9. The `C186h` structure is a five-slot timed VRAM/tile-animation queue. The frame ISR service at `3581h` processes five entries; the transition gate at `0131h` checks only the first four. The fifth-slot exclusion remains unexplained.
+
+## Automated tests
+
+Added `tools/validate_penguinland_sms.py`, a dependency-free byte-level validator. It checks ROM identity and 37 invariants spanning main loop, actor dispatch, scroll paths and animation queue structure.
+
+- Real ROM: **37 PASS / 0 FAIL**.
+- Mutation test (one scroll-path byte corrupted): **35 PASS / 2 FAIL**, process exit code 1.
+- No SMS emulator is currently installed in the analysis container; therefore no live SMS frame trace is claimed.
+
+## Existing MSX2 runtime regression
+
+GitHub Actions openMSX Diagnostics #134 (run `43715217695`) was inspected at job and log level:
+- generic MSX2 reference profile: PASS;
+- Sony HB-F1 profile: PASS;
+- CPU-stream 2 px/frame: 334 frames, 0 VBlank misses, 0 pixel-byte mismatches;
+- CPU-stream 4 px/frame: 167 frames, 0 VBlank misses, 0 pixel-byte mismatches;
+- HMMM scrolling benchmark and SCREEN 5/VRAM regressions: PASS.
+
+These are openMSX results, not physical V9938 timing measurements and not execution of the SMS ROM.
+
+## Next actions
+
+1. Find/install a scriptable SMS emulator (prefer a debugger or Lua/remote scripting interface).
+2. Capture the specified per-frame memory/PC trace for cold boot, no-input, directional movement, Down-scroll and both state-13 branches.
+3. Decode the five queue records and prove why the transition gate excludes slot 5.
+4. Decode the graphics/tile identity of the `C440h` object to establish its semantic role.
+5. Only then write the original-to-MSx2 game/camera adapter contract.
+
+See `INVESTIGATION_PIPELINE_2026-11-15.md` for PASS/FAIL/INCONCLUSIVE/BLOCKED routing.

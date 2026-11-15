@@ -394,3 +394,12 @@ Static analysis of the original Penguin Land SMS ROM now establishes:
 The anchor record's exact actor identity remains under investigation. The `C186h` area is a five-slot timed VRAM/tile-animation queue serviced by the frame ISR; the `0131h` transition predicate checks only its first four entries. The fifth-slot exclusion and the meaning of `C15Dh=2` remain unresolved. This is static ROM analysis, not live-emulator or physical MSX2 validation.
 
 Report: [Original SMS scroll-control flow](../games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md).
+
+
+### Automated investigation pipeline and corrected actor model — 2026-11-15
+
+The original ROM analysis now has a repeatable local validator: `tools/validate_penguinland_sms.py` (37/37 checks pass on the external ROM; a deliberate mutation is detected). The ROM itself is not stored in Git.
+
+Actor dispatch has been corrected: `C400h` state 1 -> `0CC0h`, state 2 -> `0D05h` (player/input candidate); `C440h` states 11h–14h -> `1491h/14F0h/162Bh/1734h`. State 13h checks collision against C400h. Therefore C440h is a distinct secondary object, and the camera scroll gate reads its Y coordinate at C446h. Its exact identity remains unknown.
+
+The existing openMSX Diagnostics #134 run (43715217695) passed on both generic MSX2 and Sony HB-F1 profiles, including 2/4 px/frame CPU-stream and HMMM tests. No SMS ROM runtime trace is claimed: a scriptable SMS emulator is still needed. See [investigation pipeline](../games/PenguinLand/research/INVESTIGATION_PIPELINE_2026-11-15.md) and [corrected ROM control-flow report](../games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md).

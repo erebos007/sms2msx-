@@ -745,3 +745,28 @@ Verified from the ROM at SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283
 Use 2 px/frame as the original gameplay camera-follow reference for the MSX2 game adapter. Preserve the separate 1 px/frame Down-controlled transition path; do not collapse it into a generic speed selector. The 2 px/frame match with the validated CPU-stream benchmark is encouraging but is not end-to-end gameplay validation.
 
 Next ROM work: identify the `C440h` actor's exact role (the `3220h` gameplay helper updates this record, making it a strong player/camera-anchor candidate), trace the conditions that set `C15Ah` at `16ACh/1711h`, and decode the five-slot `C186h` timed VRAM-animation queue, its `0A30h` pattern lookup and the reason the transition gate excludes slot five, then explain why `0131h` tests only its first four entries. Then build an emulator frame trace to correlate static analysis with live gameplay.
+
+
+## Automated investigation pipeline — 2026-11-15 (latest handoff)
+
+Use `games/PenguinLand/research/INVESTIGATION_PIPELINE_2026-11-15.md` as the execution contract. Each stage has explicit PASS / FAIL / INCONCLUSIVE / BLOCKED routing. The local validator is `tools/validate_penguinland_sms.py`; run it against the external original ROM with:
+
+```sh
+python3 tools/validate_penguinland_sms.py "/path/to/Penguin Land (USA, Europe).sms" --json build/penguinland_sms_static_validation.json
+```
+
+### Latest corrected actor model
+
+A first run of the new validator caught a manual actor-state dispatch indexing error. Correct mapping from the table at `1B5Ch` (index = state × 2):
+- `C400h`: state `01h` -> `0CC0h`; state `02h` -> `0D05h` (controller/input handler; player candidate).
+- `C440h`: state `11h` -> `1491h`; `12h` -> `14F0h`; `13h` -> `162Bh`; `14h` -> `1734h`.
+- State `13h` checks collision against `C400h`; `C440h` is a distinct secondary object, not the player record. The camera reads its Y coordinate at `C446h`. Exact object identity remains unproven.
+- `16ACh` sets `C15Ah=1/C298h=1`; `1711h` sets `C15Ah=1/C298h=0`; `16FFh` sets the actor state back to `12h`.
+
+Local ROM validation: **37 PASS / 0 FAIL**. Deliberate mutation test: **35 PASS / 2 FAIL**, exit code 1. The failed first attempt (31 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
+
+Latest CI evidence remains Diagnostics #134, run `43715217695`: generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel mismatches. This does not replace an SMS emulator trace.
+
+### Next action
+
+Stage D is BLOCKED pending a scriptable SMS emulator. Find a suitable emulator/debugger, then automate frame capture of PC, scroll state, input bytes, both actor records and all five animation queue entries. Do not integrate gameplay until the C440 object identity and scroll activation conditions are understood.
