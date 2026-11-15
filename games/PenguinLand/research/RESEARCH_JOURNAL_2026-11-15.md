@@ -194,3 +194,11 @@ Source: user clip `VID_20261115_164756.mp4` (8.60 s, 1280×720, ~30 fps), plus t
 5. Distinguish constant-speed return from eased return by measuring per-frame displacement after impact.
 
 Confidence: high for the described visual behavior; low for any specific implementation mechanism. This supersedes the earlier tentative description of the bar as simply a marker fixed near a lower receiving surface.
+
+## Framework extraction note — 2026-11-15
+
+The project owner clarified the strategic objective: SMS2MSX must serve both as the framework for the Penguin Land MSX2 port and as a reusable engine/framework to make future Master System-to-MSX2 ports easier. Penguin Land is the pilot case and source of concrete requirements, not the universal architecture.
+
+For each investigation, maintain two outputs: a game-specific behavior/adapter contract and an assessment of reusable framework capabilities. Classify responsibilities as game adapter, shared SMS2MSX core, or MSX2/V9938 backend. Avoid premature abstraction: a behavior observed in Penguin Land is not automatically a generic framework feature. See [FRAMEWORK_ARCHITECTURE.md](../../../docs/FRAMEWORK_ARCHITECTURE.md).
+
+The projection bar is a useful example: recover its exact Penguin Land state/motion/rendering behavior, then independently assess whether a generic indicator/overlay/effect primitive is warranted. “Landing projection” is a description of the visible behavior, not yet a framework requirement.
