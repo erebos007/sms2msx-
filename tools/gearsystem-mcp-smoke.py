@@ -91,18 +91,28 @@ class MCPProcess:
 
 
 def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> None:
+    def save(raw: bytes) -> None:
+        if not raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            return
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest in seen:
+            return
+        seen.add(digest)
+        target = OUT / f"screenshot-{len(files) + 1}.png"
+        target.write_bytes(raw)
+        files.append(str(target))
+
     if isinstance(value, dict):
         if value.get("type") == "image" and isinstance(value.get("data"), str):
-            raw = base64.b64decode(value["data"])
-            if raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                target = OUT / f"screenshot-{len(files) + 1}.png"
-                target.write_bytes(raw)
-                files.append(str(target))
+            try:
+                save(base64.b64decode(value["data"]))
+            except Exception:
+                pass
         for child in value.values():
             save_png_payloads(child, files, seen)
     elif isinstance(value, list):
         for child in value:
-            save_png_payloads(child, files)
+            save_png_payloads(child, files, seen)
     elif isinstance(value, str) and len(value) > 100:
         # Gearsystem may return a bare base64 PNG or embed it in a text/data URI.
         candidates = [value]
@@ -112,13 +122,12 @@ def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> None:
         for candidate in candidates:
             try:
                 raw = base64.b64decode(candidate, validate=True)
-                if raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                    target = OUT / f"screenshot-{len(files) + 1}.png"
-                    target.write_bytes(raw)
-                    files.append(str(target))
-                    break
             except Exception:
                 continue
+            before = len(files)
+            save(raw)
+            if len(files) > before:
+                break
 
 
 def main() -> int:
