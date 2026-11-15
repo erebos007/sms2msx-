@@ -853,3 +853,14 @@ Validator: 61/61 PASS; mutation 59 PASS / 2 FAIL; truncated ROM 38 PASS / 23 FAI
 User clip VID_20261115_163533.mp4 (15.47 s, ~30 fps) visually shows three separate elements: (1) cyan Penguin, (2) pale round egg moving/falling independently, and (3) a thin pale blinking horizontal marker well below the egg, aligned to its X coordinate and near a lower platform. The marker is consistent with a vertical fall projection / predicted landing position. Do not conflate it with the egg sprite or assume it is a RAM actor. Its implementation (sprite vs tile/VDP overlay vs transient effect) is unresolved.
 
 The Penguin and egg can be at different heights/positions; their coordinates must be tracked independently. This strengthens C400=Penguin and C440=egg hypothesis, but visual identity still needs sprite-pattern/runtime correlation. Next: trace marker graphics and locate code deriving landing Y from egg X/physics/collision map; inspect SAT and tile/VDP writes during falling. Keep marker as separate rendering subsystem until proven otherwise.
+
+## Second user clip — projection bar behavior (2026-11-15)
+
+The second clip `VID_20261115_164756.mp4` (8.60 s, ~30 fps) plus the user's clarification gives the key behavioral contract:
+- During normal egg movement, vertical egg-to-bar separation remains approximately constant.
+- During egg fall, this separation changes.
+- On landing, the bar moves vertically to restore the usual separation.
+
+This is stronger than the first clip's “marker near a lower surface” observation. Model the bar as a distinct visual subsystem with state-dependent vertical positioning/animation. Do not assume fixed offset at all times, a static world-space landing coordinate, or a separate RAM actor. Implementation is unresolved.
+
+Next: measure egg and bar Y frame-by-frame through fall and impact; calculate separation and return velocity; check X tracking/blink timing; inspect SAT and tile/VDP writes in Gearsystem against egg state/landing.
