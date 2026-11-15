@@ -146,36 +146,23 @@ def main() -> int:
         report["checks"]["tools_list"] = "passed"
         report["tool_count"] = len(tools)
 
-        # Prefer the authorized game ROM staged by the Actions workflow. Never copy
-        # that copyrighted input into the uploaded artifact directory.
+        # ROM selection and integrity verification are centralized in the
+        # manifest-driven staging step. Never copy copyrighted ROM bytes to artifacts.
         supplied_rom = os.environ.get("GEARSYSTEM_TEST_ROM")
-        if supplied_rom:
-            rom_path = Path(supplied_rom).resolve()
-            if not rom_path.is_file():
-                raise RuntimeError(f"Configured Gearsystem test ROM is missing: {rom_path}")
-            actual_sha256 = hashlib.sha256(rom_path.read_bytes()).hexdigest()
-            expected_sha256 = "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310"
-            if actual_sha256 != expected_sha256:
-                raise RuntimeError(f"Penguin Land ROM SHA-256 mismatch: {actual_sha256}")
-            rom_info = {
-                "source": "authorized GitHub Actions secret",
-                "filename": rom_path.name,
-                "size_bytes": rom_path.stat().st_size,
-                "sha256": actual_sha256,
-                "sha256_verified": True,
-            }
-        else:
-            # Fallback: original, redistributable 32 KiB SMS smoke ROM.
-            rom_path = OUT / "sms2msx-smoke.sms"
-            generated = subprocess.run(
-                [sys.executable, str(ROOT / "tests" / "gearsystem" / "generate_smoke_rom.py"), str(rom_path)],
-                check=True, capture_output=True, text=True,
-            )
-            rom_info = json.loads(generated.stdout)
-            rom_info["source"] = "generated synthetic smoke ROM"
-            rom_info["sha256_verified"] = hashlib.sha256(rom_path.read_bytes()).hexdigest() == rom_info["sha256"]
-            if not rom_info["sha256_verified"]:
-                raise RuntimeError("Generated SMS smoke ROM SHA-256 verification failed")
+        metadata_file = os.environ.get("GEARSYSTEM_ROM_METADATA")
+        if not supplied_rom or not metadata_file:
+            raise RuntimeError("GEARSYSTEM_TEST_ROM and GEARSYSTEM_ROM_METADATA must be set by the staging step")
+        rom_path = Path(supplied_rom).resolve()
+        metadata_path = Path(metadata_file).resolve()
+        if not rom_path.is_file() or not metadata_path.is_file():
+            raise RuntimeError("Staged ROM or its metadata file is missing")
+        rom_info = json.loads(metadata_path.read_text(encoding="utf-8"))
+        actual_sha256 = hashlib.sha256(rom_path.read_bytes()).hexdigest()
+        if actual_sha256 != rom_info.get("sha256") or not rom_info.get("sha256_verified"):
+            raise RuntimeError(f"Staged ROM integrity mismatch: {actual_sha256}")
+        if rom_path.stat().st_size != rom_info.get("size_bytes"):
+            raise RuntimeError("Staged ROM size does not match registry metadata")
+        report["game_id"] = rom_info.get("game_id")
         report["rom"] = rom_info
         load = client.request("tools/call", {
             "name": "load_media", "arguments": {"file_path": str(rom_path)},
@@ -210,16 +197,21 @@ def main() -> int:
         report["frame_step_result"] = step
         capture("after-180-frames")
 
-        macro = client.request("tools/call", {
-            "name": "controller_macro",
-            "arguments": {"player": 1, "commands": [
-                {"tap": "1"}, {"wait": 5}, {"press": "right"},
-                {"wait": 5}, {"release": "right"}, {"wait": 1},
-            ]},
-        })
-        report["checks"]["controller_macro"] = "passed"
-        report["controller_macro_result"] = macro
-        capture("after-controller-macro")
+        if rom_info.get("kind") == "synthetic_fixture":
+            # This deterministic input macro is valid only for the original fixture.
+            # Real games must use their versioned game-specific scenario profiles.
+            macro = client.request("tools/call", {
+                "name": "controller_macro",
+                "arguments": {"player": 1, "commands": [
+                    {"tap": "1"}, {"wait": 5}, {"press": "right"},
+                    {"wait": 5}, {"release": "right"}, {"wait": 1},
+                ]},
+            })
+            report["checks"]["controller_macro"] = "passed"
+            report["controller_macro_result"] = macro
+            capture("after-controller-macro")
+        else:
+            report["checks"]["controller_macro"] = "not_run_game_profile_required"
         report["checks"]["screenshot_call"] = "passed"
         report["checks"]["png_extracted"] = bool(report["screenshots"])
         report["status"] = "passed" if report["screenshots"] else "failed"
