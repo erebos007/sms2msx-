@@ -27,7 +27,7 @@ La racine est le point d'entrée général de SMS2MSX. Penguin Land est à la fo
 
 Le dépôt contient un premier backend V9938 et un scaffold de développement. La compilation avec z88dk 2.5, le démarrage d'une cartouche ROM2 dans openMSX 21.0, le test de coordonnées SCREEN 5/HMMM, l'accès indépendant aux banques R#14 0 et 2 depuis le backend C et la comparaison octet par octet des 64 commandes HMMM de band0 sont validés avec le profil émulé Sony_HB-F1. Ces résultats concernent l'émulateur et ne constituent pas une validation sur matériel physique.
 
-Voir les [portages de jeux](games/README.md), [Penguin Land](games/PenguinLand/README.md), [l'état du projet](docs/PROJECT_STATUS.md), [le point de reprise](docs/SESSION_STATE.md), [l'environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md) et [les consignes de reprise](NEXT_SESSION.md).
+Voir les [principes d'architecture et d'extraction du framework](docs/FRAMEWORK_ARCHITECTURE.md), [portages de jeux](games/README.md), [Penguin Land](games/PenguinLand/README.md), [l'état du projet](docs/PROJECT_STATUS.md), [le point de reprise](docs/SESSION_STATE.md), [l'environnement de développement](docs/DEVELOPMENT_ENVIRONMENT.md) et [les consignes de reprise](NEXT_SESSION.md).
 
 ## Conventions de travail
 
