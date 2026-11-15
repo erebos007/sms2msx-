@@ -235,3 +235,9 @@ Treat the bar as a distinct visual subsystem with a state-dependent vertical rul
 Next tests: frame-by-frame egg/bar Y tracking; calculate relative distance and velocity in each phase; check X tracking and blink cadence; correlate marker graphics/VRAM/SAT writes with egg state and impact in Gearsystem. Distinguish fixed-speed return from easing.
 
 Earlier first-clip notes describing a marker near a lower receiving surface remain valid as visual observations, but their simple “landing projection” interpretation is superseded by this state-dependent motion contract.
+
+## Framework extraction track (standing parallel workstream)
+
+Do not treat this investigation as Penguin Land-only reverse engineering. For each recovered mechanism, produce two classifications: (1) Penguin Land adapter requirement and (2) possible reusable SMS2MSX framework service. Keep the game adapter, shared core and MSX2/V9938 backend separate. A reusable abstraction must not contain game-specific actor IDs, RAM addresses, state numbers or assumptions, and must be backed by a behavior contract and deterministic test. See [framework architecture principles](../../../docs/FRAMEWORK_ARCHITECTURE.md).
+
+For the projection bar, first recover the precise game behavior; only then assess whether a generic state-driven indicator, independently animated overlay, or effect scheduler is justified. These are candidate abstractions, not established requirements.
