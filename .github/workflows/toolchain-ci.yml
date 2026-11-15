@@ -67,10 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/sms2msx-gearsystem"
-          python3 tools/stage_gearsystem_rom.py \\
-            --game-id synthetic \\
-            --output "$RUNNER_TEMP/sms2msx-gearsystem/synthetic.sms" \\
-            --metadata "$RUNNER_TEMP/sms2msx-gearsystem/metadata.json"
+          python3 tools/stage_gearsystem_rom.py --game-id synthetic --output "$RUNNER_TEMP/sms2msx-gearsystem/synthetic.sms" --metadata "$RUNNER_TEMP/sms2msx-gearsystem/metadata.json"
           echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/sms2msx-gearsystem/synthetic.sms" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/sms2msx-gearsystem/metadata.json" >> "$GITHUB_ENV"
 
