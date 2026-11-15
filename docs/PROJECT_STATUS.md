@@ -343,3 +343,16 @@ The earlier 1 px/frame ceiling applies to the **four-HMMM-per-frame scheduler pa
 - Current HEAD: `20d10d3c329bf4ee5c2725cd0cb80111971ba299` — “Use VDP S#2.VR level for frame synchronization”.
 - The 212-line + active-display CPU stream implementation is in this commit and its ancestors.
 - Latest diagnostics run #108: `43670381575`, conclusion FAILURE only because CPU-stream marker check failed on both profiles.
+
+## CPU-stream scanline renderer — 2026-11-15
+
+The Level 1 CPU-stream path has been measured separately from the HMMM band scheduler. It synthesizes one 128-byte SCREEN 5 scanline from the compact tilemap/packed pattern data and transfers it to the V9938 with OTIR into a 256-line page-0 ring.
+
+**Baseline result: PASS — openMSX 22.0, Diagnostics #110, run `43673946366`, source commit `75a3b360f3cb4d10d9fcb3c808e220b4fb07f2ea`.** Both the generic `C-BIOS_MSX2_64K` profile and Sony `HB-F1` completed:
+- 2 px/frame: 334 frames, zero deadline misses, zero overruns, zero final-ring byte mismatches.
+- 4 px/frame: 167 frames, zero deadline misses, zero overruns, zero final-ring byte mismatches.
+- Both profiles produced the same 40-byte result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`.
+
+The scanline generator, OTIR routine, ring prefill, VBlank synchronization, R#23 update and active-display upload have now been extracted into `games/PenguinLand/runtime/level01_cpu_stream.c/.h`. The CPU-stream benchmark now calls this runtime module; the build script links it, and the runner asserts both speeds. The extraction/refactor commits are on `main`; **the post-extraction build and openMSX regression are pending**. The earlier #110 PASS is evidence for the pre-extraction implementation, not yet for the extracted module.
+
+The CPU-stream module is an alternative to the existing HMMM band scheduler. It is synchronous and owns the VDP timing window; the caller must prevent concurrent VDP access/status-register changes during a step. It is not yet connected to a complete playable game loop. No physical MSX2 validation is claimed. Detailed measurements, API and limitations: [CPU-stream validation report](../games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
