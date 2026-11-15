@@ -150,3 +150,16 @@ Run `43746135615` established the following on a clean Ubuntu 24.04 runner:
 The initial no-ROM experiment correctly failed when requesting frame stepping with `No media loaded`; screenshot also returned the same error. This confirms that a ROM is required even for screenshot capture.
 
 A small original synthetic SMS ROM has now been added at `tests/gearsystem/generate_smoke_rom.py`. It is a 32 KiB ROM with a Sega header and a tiny Z80 loop that samples controller port $DC and stores the value at RAM $C000. It contains no copyrighted game content. The smoke harness now generates and loads this ROM, resets, advances frames, sends a deterministic controller macro and requests a screenshot. The next run must confirm successful ROM loading and valid PNG extraction before the MCP smoke test is considered passed.
+
+
+## Authorized Penguin Land ROM in GitHub Actions
+
+The Penguin Land USA/Europe SMS ROM is supplied to the runner through two repository Actions secrets, not committed to Git. Configure both secrets as described in the project handoff:
+- `PENGUINLAND_ROM_GZ_B64_1`
+- `PENGUINLAND_ROM_GZ_B64_2`
+
+The workflow concatenates the two base64 chunks, decompresses the gzip stream into the ephemeral runner's `$RUNNER_TEMP`, verifies SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, and sets `GEARSYSTEM_TEST_ROM`. The MCP harness loads that absolute path, captures PNGs after reset, after 180 emulated frames and after an exploratory controller macro. The ROM is not copied into the uploaded artifact and is deleted after the test. If the secrets are absent, the redistributable synthetic ROM smoke test remains active. This initial game-ROM run is a boot/input/capture probe, not yet a validated Penguin Land boot state machine or gameplay regression.
+
+## openMSX PNG evidence
+
+The generic MSX2 profile boot captures a raw PNG at `build/screenshots/msx2-reference-boot.png`. The Penguin Land scroll benchmark scripts also capture raw PNGs at the end of their deterministic runs. Workflows must upload `build/screenshots/` alongside logs and machine-readable result blocks. The images are evidence for visual inspection; passing binary assertions remains a separate functional criterion.
