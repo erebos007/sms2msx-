@@ -1099,3 +1099,23 @@ Important findings:
 - Mode 2 has 32 active sprites (8 per line), versus 64 SMS entries; overlay expansion needs a budget.
 
 Recommended next work: finish the shared Gearsystem harness's memory/input verification; publish the private Penguin Land Release asset when available; then use Gearsystem traces to build the game memory/banking contract and extract actual assets. Use the guide as a checklist, not as code to integrate.
+
+
+## Gearsystem controller-to-RAM verification — 2026-11-15
+
+The strengthened Gearsystem harness passed on run `43754177930` (commit `65d7ba7b`). It now verifies player input effects, not just MCP command acceptance:
+
+- The synthetic ROM polls SMS port `$DC` and stores its latest value at `$C000`.
+- Gearsystem `list_memory_areas` is used to discover the RAM area; the harness reads offset `0000`, corresponding to `$C000` for this fixture.
+- Player 1 Right held for 5 frames: input state reports `right`; trace reads `$F7`; RAM sample is `$F7`.
+- Right released: RAM sample returns to `$FF`.
+- Button 1 held for 5 frames: input state reports `1`; trace reads `$EF`; RAM sample is `$EF`.
+- Button 1 released: RAM sample returns to `$FF`.
+- Both held-state traces contain 100 reads with the expected active-low values. Assertions are part of the CI harness.
+- Z80 status, VDP registers, memory area listing, traces and PNG capture are retained in the artifact.
+
+This validates the full automation chain: frame-based macro → effective controller state → Z80 port read → WRAM mutation → MCP observation. It is the first confirmed input-to-memory test, using the synthetic fixture only.
+
+The synthetic ROM does not initialize the VDP. The captured PNG proves screenshot transport and extraction, not meaningful visual output. Penguin Land still needs its private Release asset and game-specific boot/gameplay scenarios.
+
+The generic workflow's `workflow_dispatch.game_id` is now a string rather than a fixed choice list; the manifest is the authority for accepted IDs. The Toolchain CI workflow also stages the synthetic fixture before calling the shared harness.
