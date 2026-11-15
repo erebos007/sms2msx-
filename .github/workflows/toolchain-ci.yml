@@ -10,6 +10,8 @@ on:
       - "tools/env.sh"
       - ".github/actions/setup-gearsystem/**"
       - "tools/gearsystem-mcp-smoke.py"
+      - "tools/stage_gearsystem_rom.py"
+      - "tests/gearsystem/**"
       - "tools/setup-gearsystem-mcp.sh"
       - ".vscode/mcp.json"
 
@@ -60,8 +62,24 @@ jobs:
       - name: Provision SDL3 and Gearsystem MCP runtime
         uses: ./.github/actions/setup-gearsystem
 
+      - name: Stage synthetic SMS fixture for Gearsystem MCP check
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sms2msx-gearsystem"
+          python3 tools/stage_gearsystem_rom.py \\
+            --game-id synthetic \\
+            --output "$RUNNER_TEMP/sms2msx-gearsystem/synthetic.sms" \\
+            --metadata "$RUNNER_TEMP/sms2msx-gearsystem/metadata.json"
+          echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/sms2msx-gearsystem/synthetic.sms" >> "$GITHUB_ENV"
+          echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/sms2msx-gearsystem/metadata.json" >> "$GITHUB_ENV"
+
       - name: Verify Gearsystem MCP stdio endpoint
-        run: python3 tools/gearsystem-mcp-smoke.py
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$GEARSYSTEM_TEST_ROM" "$GEARSYSTEM_ROM_METADATA"' EXIT
+          python3 tools/gearsystem-mcp-smoke.py
 
       - name: Verify environment and tool versions
         run: |
