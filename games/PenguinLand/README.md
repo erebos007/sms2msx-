@@ -53,5 +53,6 @@ commands per pump call caused 184 VBlank overruns in 440 calls. Four commands
 per VBlank-synchronized pump call produced zero HMMM-batch overruns.
 
 The compact source archive is preserved in the private repository as a
-base64 fixture under assets/. A complete game engine/scroll renderer and
-physical MSX2 hardware validation are still outstanding.
+base64 fixture under assets/. Standalone HMMM-band and CPU-stream scanline
+rendering components exist, but neither is connected to a complete playable
+game loop. Physical MSX2 hardware validation remains outstanding.
