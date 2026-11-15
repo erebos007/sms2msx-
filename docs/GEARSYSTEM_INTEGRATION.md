@@ -192,3 +192,6 @@ Run `43754177930` on commit `65d7ba7b` passed the strengthened harness. This is 
 The asserted input-to-RAM checks are now part of the synthetic smoke test. This demonstrates the complete path: CI macro → Gearsystem controller state → emulated Z80 `IN A,($DC)` → WRAM write at `$C000` → MCP trace/memory observation.
 
 **Scope limit:** the fixture does not initialize the SMS VDP, so its PNG is a valid decoded capture but not a meaningful rendered game screen. The run validates screenshot transport/extraction, not visual rendering. The ROM is synthetic, not Penguin Land; real-game startup and gameplay still require game-specific scenarios.
+
+
+Toolchain CI run `43754178109` also passed after the synthetic ROM staging step was added to `.github/workflows/toolchain-ci.yml`. The Gearsystem provisioning and smoke check are therefore exercised both by the dedicated Gearsystem MCP Lab and by the general pinned-toolchain workflow.
