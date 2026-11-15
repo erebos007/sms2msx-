@@ -102,13 +102,56 @@ The public runtime interface is:
 
 The CPU-stream benchmark has been refactored to call this runtime module. Its final-ring verifier uses a separate test-side scanline builder. The ROM build script now links the runtime module into the benchmark image. The runner has been strengthened to require PASS, zero overruns, zero mismatches, a clear deadline and the expected frame count for both 2 and 4 px/frame.
 
-**Runtime extraction status at the time of this report:** committed to `main`; post-extraction ROM Build/openMSX execution is pending. Do not treat the earlier benchmark PASS as proof that the extracted module has already passed its regression run.
+**Runtime extraction status:** post-extraction ROM Build and openMSX regression both completed successfully. See the post-extraction validation section below.
 
 ## Post-extraction source review
 
 A follow-up code review identified an important prefetch contract: the runtime uploads only the number of rows required by the selected per-frame scroll step. Changing from 2 to 4 pixels/frame in the middle of a run could therefore reveal rows before they have been transferred. The runtime now latches the first selected speed and rejects cadence changes until reinitialization. It also rejects map heights above the actual 880-pixel / 32×110-tile Level 1 asset, preventing a caller from requesting a scan range beyond the tilemap.
 
-These are source-level safeguards. The extracted module still requires its post-extraction ROM build and openMSX regression before it can be called validated.
+These are source-level safeguards. The post-extraction regression subsequently passed on both reference profiles (run #124, detailed below).
+
+## Post-extraction validation (2026-11-15)
+
+Source commit: `45e64120943d2b61013ae9e3333f6a1f4a632cf0`  
+ROM Build #123: run `43702747030` — **success**  
+openMSX Diagnostics #124: run `43702828951` — **success**  
+Emulator: openMSX 22.0
+
+Both diagnostic jobs completed successfully:
+- Generic reference: `C-BIOS_MSX2_64K` (64 KiB main RAM, V9938, 128 KiB VRAM).
+- OEM compatibility: `Sony_HB-F1`.
+
+The CPU-stream benchmark produced identical ROM and result-block hashes on both profiles:
+
+- ROM SHA-256: `dc1cf91e1a8b555886c135c2ea5eaa60dd3bac8d0123bf5ea32dcf3f840ad869`
+- 40-byte result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`
+
+Both scenarios passed on both profiles:
+
+| Metric | 2 px/frame | 4 px/frame |
+|---|---:|---:|
+| Scroll distance | 668 px | 668 px |
+| Frame steps | 334 | 167 |
+| Bytes uploaded per streaming frame | 256 | 512 |
+| VBlank/border overruns | 0 | 0 |
+| Next-VBlank deadline misses | 0 | 0 |
+| Pixel-byte mismatches | 0 | 0 |
+| First overrun frame | none | none |
+| Scenario result | PASS | PASS |
+
+The runner also reported the target completion snapshot as passed and the stress scenario as passed. The generic profile and Sony HB-F1 therefore agree byte-for-byte on the CPU-stream result record. The same workflow also passed the HMMM vertical-scrolling benchmark on both profiles; the generic profile additionally passed SCREEN 5 / VRAM-bank and page-3 RAM-slot/stack-page regressions.
+
+Evidence:
+- ROM Build #123: https://github.com/erebos007/sms2msx-/actions/runs/43702747030
+- Diagnostics #124: https://github.com/erebos007/sms2msx-/actions/runs/43702828951
+
+**Interpretation:** the extracted runtime and its two tested scroll cadences are validated against these two openMSX machine configurations. This does not establish physical V9938 timing margins or guarantee 4 px/frame on real hardware.
+
+## CI orchestration note
+
+Diagnostics #123 failed because its corresponding ROM Build #122 had been cancelled, leaving no ROM artifact to download. This was a workflow orchestration failure, not a runtime regression. Diagnostics #124 subsequently consumed successful ROM Build #123 and passed.
+
+The diagnostics workflow should therefore gate `workflow_run` jobs on the upstream ROM Build conclusion being `success`. The Sony artifact upload should also explicitly include the CPU-stream benchmark outputs, not only its console log, so the machine-readable result record is retained.
 
 ## Operational constraints and risks
 
@@ -119,11 +162,9 @@ These are source-level safeguards. The extracted module still requires its post-
 5. The CPU-stream module is not yet connected to a complete playable game loop. There is no integrated player/camera policy, collision, sprite composition, gameplay update or audio timing.
 6. The existing HMMM scheduler remains intact. Selecting between HMMM and CPU-stream should be based on end-to-end game requirements and hardware measurements, not only this isolated scrolling benchmark.
 
-## Next validation
+## Next development steps
 
-1. Confirm z88dk compiles the extracted runtime module and the refactored benchmark to a 16 KiB ROM2 image.
-2. Run openMSX Diagnostics on both `C-BIOS_MSX2_64K` and `Sony_HB-F1`.
-3. Require both speed scenarios to pass in the shell runner.
-4. Compare raw result blocks and hashes across both profiles.
-5. Only after that, connect the CPU-stream step API to the game camera/game-loop policy and test its interaction with sprites, input, audio and gameplay.
-6. Perform physical MSX2 timing validation before treating 4 px/frame as a hardware guarantee.
+1. Inspect the existing game loop, input handling, camera/player state, sprite composition, collision and audio scheduling before integrating the CPU-stream API.
+2. Define an explicit frame-ordering contract: no concurrent VDP access or status-register selection changes while `penguinland_level01_cpu_stream_step()` owns the VDP timing window.
+3. Integrate camera movement at a fixed cadence (start with 2 px/frame), retaining the HMMM path as a fallback until end-to-end gameplay comparison is available.
+4. Validate the integrated game on both openMSX profiles, then measure timing on physical MSX2/V9938 hardware before making hardware performance guarantees.
