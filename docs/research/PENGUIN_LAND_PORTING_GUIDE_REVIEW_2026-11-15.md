@@ -133,7 +133,22 @@ Keep the ROM-specific offsets, symbols, RAM map, mapper behavior, sprite meaning
 5. Obtain a playable functional baseline with deterministic Gearsystem/openMSX scenarios. Record frame timing, CPU cost, VDP command counts, bytes transferred, missed VBlank deadlines and visual/state mismatches.
 6. Optimize only measured hot paths. Candidate techniques include offline asset conversion, pattern/tile deduplication, precomputed flip variants, lookup tables for expensive transforms, dirty-region updates, batching VDP writes and choosing HMMM versus CPU-stream by workload. Each optimization must preserve the scenario corpus and be compared against the baseline.
 
-The guide does not contain a novel, undocumented Z80 optimization or a measured performance technique. Its main value is as a list of subsystems to investigate. The project's existing HMMM/CPU-stream work is already a more concrete performance foundation.
+The guide itself does not contain a novel, undocumented Z80 optimization or a measured performance technique. Its main value is as a list of subsystems to investigate. The project's existing HMMM/CPU-stream work is already a more concrete performance foundation.
+
+### Additional optimization leads found during the cross-check
+
+These techniques are not in the supplied guide. They are documented by long-time MSX/Z80 developers and should be treated as candidates for measurement, not blindly applied:
+
+- **Fast 16-bit counters:** the MSX Assembly Page demonstrates a 16-bit loop built from an inner `DJNZ` and an outer 8-bit counter. Its steady-state inner loop costs 14 T-states, versus 28 T-states for a conventional `DEC DE / LD A,D / OR E / JP NZ` loop. It is useful for long fixed-count loops but consumes registers and makes iteration counts less obvious.
+- **Unroll VDP command parameter writes:** a 15-byte command block sent with `OTIR` can be emitted as 15 `OUTI` instructions. The cited analysis estimates about 21% less transfer time (5 T-states saved per byte except the last). The VDP's indirect register mechanism via R#17 and port $9B also avoids repeatedly sending register-number/value pairs.
+- **Partially unroll `LDIR`:** a 16-`LDI` sequence plus `JP PE` can be about 19% faster for large transfers, with a break-even around 21 bytes. The generic version uses a self-modifying jump offset; it must be copied to writable RAM or adapted if the source code resides in ROM. It only applies safely when the count/tail is handled correctly.
+- **Batch HMMM geometry:** measured V9938 results show that many small copies cost more than a single larger copy. In the cited 60 Hz, sprites-off example, one large HMMM moved 3616 bytes per interrupt, compared with 2080 bytes for 8×8 copies and 2944 bytes for 16×16 copies. The article attributes much of the penalty to X size. Prefer merging adjacent rectangles when the visual dependency and source layout permit it.
+- **Use HMMV for solid fills:** a single-colour clear/fill should use HMMV rather than HMMM; the cited measurements show HMMV can be around four times as fast as LMMV and twice as fast as HMMM in the tested conditions. This is a potential win for blank/solid tiles and cleared regions.
+- **Exploit command/CPU parallelism carefully:** the VDP command engine is asynchronous. The CPU can do useful work while a command runs, but should not read/write the same VRAM region concurrently. Wait for S#2.CE before reusing the command engine or accessing an overlapping region.
+- **Respect VRAM access timing:** measured V9938 safe intervals are around 15 Z80 T-states in SCREEN 4/5 with display and sprites enabled. VATT measurements also show that timing depends on mode, display and sprite enable state. openMSX can be 1–2 T-states more optimistic than real hardware in default conditions; a test that barely passes in openMSX is not sufficient proof for a physical MSX2.
+- **Benchmark both 50 and 60 Hz:** the VDP command engine has a different per-interrupt budget at 50 and 60 Hz, and the 60 Hz VBlank interval is shorter. The cited command-speed measurements also show fewer bytes per interrupt at 60 Hz. A runtime budget should be expressed in both frames and elapsed time, with explicit PAL/NTSC profiles.
+
+These findings are relevant to the current SCREEN 5 path, not a reason to adopt Graphic 3. The immediate candidates for our existing code are command-block unrolling, HMMM rectangle coalescing, HMMV for solid regions, and VDP/CPU access ownership. Each must be benchmarked against the current validated scheduler and checked on a real V9938 where timing margins are small.
 
 ## 5. Open questions before implementation
 
@@ -154,5 +169,9 @@ The guide does not contain a novel, undocumented Z80 optimization or a measured 
 - MSX Wiki, *MSX-MUSIC programming* (YM2413 detection and optional hardware): https://www.msx.org/wiki/MSX-MUSIC_programming
 - SMS Power, *Palette* and *Tiles*: https://www.smspower.org/Development/Palette and https://www.smspower.org/Development/Tiles
 - SMS Power, *Clock Rate*: https://www.smspower.org/Development/ClockRate
+- MSX Assembly Page, *VDP programming tutorial*: https://map.grauw.nl/articles/vdp_tut.php
+- MSX Assembly Page, *Z80 programming techniques — Loops*: https://map.grauw.nl/articles/fast_loops.php
+- MSX Assembly Page, *VDP commands — speed measurements*: https://map.grauw.nl/articles/vdp_commands_speed.php
+- MSX Game Library, *VRAM access timing / VATT results*: https://aoineko.org/msxgl/index.php?title=VRAM_access_timing
 - MSX Wiki, *System hooks*: https://www.msx.org/wiki/System_hooks
 
