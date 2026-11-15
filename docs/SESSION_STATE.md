@@ -442,3 +442,45 @@ The earlier 1 px/frame ceiling applies to the **four-HMMM-per-frame scheduler pa
 - Current HEAD: `20d10d3c329bf4ee5c2725cd0cb80111971ba299` — “Use VDP S#2.VR level for frame synchronization”.
 - The 212-line + active-display CPU stream implementation is in this commit and its ancestors.
 - Latest diagnostics run #108: `43670381575`, conclusion FAILURE only because CPU-stream marker check failed on both profiles.
+
+## CPU-stream runtime extraction — 2026-11-15
+
+### Verified baseline
+
+The pre-extraction CPU scanline benchmark passed in openMSX 22.0 Diagnostics #110 (run `43673946366`), source commit `75a3b360f3cb4d10d9fcb3c808e220b4fb07f2ea`, on both:
+- `C-BIOS_MSX2_64K` (normative generic profile).
+- `Sony_HB-F1` (secondary OEM profile).
+
+Measured on both profiles:
+- 2 px/frame: 334 frames; 256 bytes uploaded per streaming frame; zero VBlank/border overruns, zero deadline misses and zero final-ring byte mismatches.
+- 4 px/frame: 167 frames; 512 bytes uploaded per streaming frame; zero VBlank/border overruns, zero deadline misses and zero final-ring byte mismatches.
+- Both profiles returned the same result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`.
+- The completion-marker predicate mask was `0x7F`; the 2 px/frame target record was `01 00 01 4E 01 00 00`.
+
+### Runtime extraction now on main
+
+The CPU-stream scanline generation and OTIR path have been extracted into:
+- `games/PenguinLand/runtime/level01_cpu_stream.h`
+- `games/PenguinLand/runtime/level01_cpu_stream.c`
+
+The module exposes init, 256-line prefill, bounded scroll-step, stop and state/fault queries. Its scroll-step owns the VBlank → R#23 update → active-display OTIR sequence. The benchmark has been refactored to call this module, and `tools/build-penguinland-55band-probe-smoke.sh` links it. The shell runner now asserts PASS for both 2 and 4 px/frame.
+
+Relevant commits:
+- Runtime API header: `512fdfb59f42a915ce2714e1f1671694c0be7640`.
+- Runtime implementation: `15cbf65da2e76031f7c39237cb31cf6820e1f78c`.
+- Build integration: `f8fff4743609758d582cbe0eb71fcb2273ce8a92`.
+- Benchmark refactor: `a8e0096bf572413d9bd16a00bfa7b1f7f28c0ddc`.
+- Runner assertions: `3720f25dcd492ff11a3c5c08bbd41cf43056744d`.
+
+**Important:** post-extraction compilation and openMSX regression have not yet been inspected. The #110 result validates the original standalone benchmark implementation, not automatically the extracted runtime module. The next action is to inspect the ROM Build triggered by the latest source changes, then its dependent openMSX Diagnostics run. Fix any build/runtime regressions before describing the extracted module as validated.
+
+### Integration constraints
+
+- The module is a synchronous Level 1 renderer, not a full game engine.
+- It expects SCREEN 5, the 32x110 compact tilemap, 90 packed 8x8 patterns, a 256-line page-0 ring and 212-line viewport.
+- It owns the VDP status-register selection during a step. No concurrent VDP operations or VDP-using ISR may interfere.
+- HMMM `level01_stream.c` remains intact as a separately validated alternative.
+- No player/camera/gameplay, collision, sprite composition, PSG/audio or physical-hardware integration has been completed.
+- Keep the generic MSX2 profile normative; Sony HB-F1 remains secondary compatibility coverage.
+
+Detailed report: `games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md`.
