@@ -27,7 +27,7 @@ The root is the general SMS2MSX entry point. Penguin Land is both a game-specifi
 
 The repository contains an initial V9938 backend and a development scaffold. The z88dk 2.5 build, ROM2 cartridge startup in openMSX 21.0, SCREEN 5 coordinate/HMMM probe, independent C-backend access to R#14 banks 0 and 2, and the full 64-command band0 byte comparison have passed in the Sony_HB-F1 emulator profile. These are emulator results, not physical hardware validation.
 
-See [game ports](games/README.md), [Penguin Land](games/PenguinLand/README.md), [Project status](docs/PROJECT_STATUS.md), [Session state](docs/SESSION_STATE.md), [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md), and [Next-session handoff](NEXT_SESSION.md).
+See [framework architecture and extraction principles](docs/FRAMEWORK_ARCHITECTURE.md), [game ports](games/README.md), [Penguin Land](games/PenguinLand/README.md), [Project status](docs/PROJECT_STATUS.md), [Session state](docs/SESSION_STATE.md), [Development environment](docs/DEVELOPMENT_ENVIRONMENT.md), and [Next-session handoff](NEXT_SESSION.md).
 
 ## Working conventions
 
