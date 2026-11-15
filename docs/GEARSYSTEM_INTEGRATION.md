@@ -174,3 +174,21 @@ The current MCP harness performs generic load/reset/frame-step/screenshot checks
 ## openMSX PNG evidence
 
 The generic MSX2 profile boot captures a raw PNG at `build/screenshots/msx2-reference-boot.png`. The Penguin Land scroll benchmark scripts also capture raw PNGs at the end of their deterministic runs. Workflows must upload `build/screenshots/` alongside logs and machine-readable result blocks. The images are evidence for visual inspection; passing binary assertions remains a separate functional criterion.
+
+
+### Verified synthetic controller-to-RAM test — 2026-11-15
+
+Run `43754177930` on commit `65d7ba7b` passed the strengthened harness. This is the first verified end-to-end player-input test, not merely a successful MCP call:
+
+- Gearsystem 3.9.25 loaded the original 32 KiB synthetic SMS fixture.
+- The harness discovered the RAM area dynamically through `list_memory_areas` (it did not hardcode Gearsystem's area ID).
+- It held player 1 Right for 5 frames, observed `get_input_state` reporting `right`, and read `$F7` from SMS controller port `$DC` in the trace and from the fixture's RAM byte at `$C000`.
+- After release and 2 frames, RAM returned to `$FF`.
+- It held player 1 Button 1 for 5 frames, observed the pressed state, and read `$EF` from `$DC` and `$C000`.
+- After release and 2 frames, RAM returned to `$FF`.
+- Both held-state traces contained 100 port reads with the expected active-low value.
+- The harness also captured Z80 status, VDP registers, memory areas and screenshots. Identical PNG payloads are deduplicated in the artifact while each capture stage remains recorded.
+
+The asserted input-to-RAM checks are now part of the synthetic smoke test. This demonstrates the complete path: CI macro → Gearsystem controller state → emulated Z80 `IN A,($DC)` → WRAM write at `$C000` → MCP trace/memory observation.
+
+**Scope limit:** the fixture does not initialize the SMS VDP, so its PNG is a valid decoded capture but not a meaningful rendered game screen. The run validates screenshot transport/extraction, not visual rendering. The ROM is synthetic, not Penguin Land; real-game startup and gameplay still require game-specific scenarios.
