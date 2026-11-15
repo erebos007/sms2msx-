@@ -5,7 +5,7 @@ Source reviewed: user-provided `penguin_land_sms_to_msx2_porting_guide.md` (666 
 
 ## Executive assessment
 
-**Verdict: useful as a topic checklist and an alternative rendering proposal; not usable as an implementation guide in its current form.** It does not provide a working end-to-end port, verified conversion tools, ROM asset offsets, a build, or a gameplay test. All three embedded Python programs fail compilation as supplied. Several Z80/MSX2 hardware details are incomplete or incorrect.
+**Verdict: useful as a topic checklist and an alternative rendering proposal; not usable as an implementation guide in its current form.** It does not provide a working end-to-end port, verified conversion tools, ROM asset offsets, a build, or a gameplay test. Two of the three embedded Python programs fail compilation as supplied; the ROM setup script compiles but has runtime errors. Several Z80/MSX2 hardware details are incomplete or incorrect.
 
 The document adds little that is genuinely new to SMS2MSX's current architecture. The main useful ideas are:
 - split the source ROM into physical banks and preserve a byte-identical reconstruction invariant;
@@ -32,9 +32,10 @@ The guide's `sjasmplus` proposal is also not a reason to replace the pinned z88d
 
 The byte-exact reconstruction idea is sound and should be retained as a quality gate for any source-level disassembly. It prevents labels, code/data classification and instruction edits from silently changing unrelated bytes.
 
-The supplied implementation is not yet suitable:
+The supplied implementation is not yet suitable. The setup script compiles, but:
 - `rom_path = sys.argv` assigns the complete argument list rather than the first filename.
 - `struct.unpack("<H", ...)` returns a tuple; the code formats that tuple as an integer checksum.
+The two converter scripts do not compile as supplied because their pixel-array initializers are malformed; they also contain further scalar/list and CLI argument defects.
 - `num_banks = len(rom_data) // 0x4000` silently ignores a partial final bank instead of rejecting an unsupported ROM size.
 - the mapper-write scan is a byte-pattern scan, not instruction-aware analysis. It can match data and cannot establish the runtime logical address of a physical ROM-bank offset.
 - all physical banks numbered 2 through 7 are emitted at the same logical `ORG $8000`. The generated assembly therefore does not provide eight independent, correctly addressed bank images.
