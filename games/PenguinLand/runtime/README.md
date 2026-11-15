@@ -103,7 +103,7 @@ The standalone implementation passed in openMSX 22.0 on both `C-BIOS_MSX2_64K` a
 - 2 px/frame: 334 frames, 256 bytes/frame, zero deadline misses, zero overruns and zero final-ring byte mismatches.
 - 4 px/frame: 167 frames, 512 bytes/frame, zero deadline misses, zero overruns and zero final-ring byte mismatches.
 
-Those results were obtained before extraction into the runtime module. The benchmark has now been refactored to call the extracted module, and the build runner explicitly links it. The post-extraction CI regression is pending; see [CPU-stream validation report](../research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
+**Post-extraction regression: PASS** — ROM Build #123 (`43702747030`) and openMSX Diagnostics #124 (`43702828951`), source commit `45e64120943d2b61013ae9e3333f6a1f4a632cf0`. Both `C-BIOS_MSX2_64K` and `Sony_HB-F1` passed at 2 and 4 px/frame. Both profiles produced ROM SHA-256 `dc1cf91e1a8b555886c135c2ea5eaa60dd3bac8d0123bf5ea32dcf3f840ad869` and identical result-block SHA-256 `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`. Each scenario had zero deadline misses, overruns and pixel-byte mismatches. Full evidence: [CPU-stream validation report](../research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
 
 The CPU-stream path is an alternative to the HMMM band scheduler, not a replacement at this stage. It has not yet been connected to a complete playable game loop and has not been validated on physical MSX2 hardware.
 
@@ -124,6 +124,5 @@ coordinates are DX=x*8, DY=(b&15)*16+r*8.
 The repository still has no complete playable Penguin Land game engine. The
 HMMM band scheduler and CPU-stream scanline renderer are standalone rendering
 components; neither is yet connected to the player/camera state machine,
-collision, sprites, PSG/audio or gameplay loop. The CPU-stream runtime
-extraction is awaiting its post-extraction CI regression, and neither path has
-been validated on physical MSX2 hardware.
+collision, sprites, PSG/audio or gameplay loop. The CPU-stream runtime extraction passed post-extraction CI on both reference
+profiles. Neither path has been validated on physical MSX2 hardware.
