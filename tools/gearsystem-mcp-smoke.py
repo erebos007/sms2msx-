@@ -6,6 +6,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import re
 import selectors
 import subprocess
 import sys
@@ -25,9 +26,10 @@ REQUIRED_TOOLS = {
 class MCPProcess:
     def __init__(self, binary: Path, timeout: float = 20.0) -> None:
         self.timeout = timeout
+        self.stderr_file = (OUT / "gearsystem-stderr.log").open("w", encoding="utf-8")
         self.process = subprocess.Popen(
             [str(binary), "--mcp-stdio", "--headless", "--portable"],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.stderr_file,
             text=True, encoding="utf-8", bufsize=1,
         )
         assert self.process.stdin is not None and self.process.stdout is not None
@@ -60,7 +62,10 @@ class MCPProcess:
             if message.get("id") == request_id:
                 if "error" in message:
                     raise RuntimeError(f"MCP {method} failed: {message['error']}")
-                return message.get("result", {})
+                result = message.get("result", {})
+                if result.get("isError"):
+                    raise RuntimeError(f"MCP tool {method} returned isError: {result}")
+                return result
         raise TimeoutError(f"Timed out waiting for MCP method {method}")
 
     def notify(self, method: str) -> None:
@@ -72,6 +77,7 @@ class MCPProcess:
 
     def close(self) -> None:
         self.selector.close()
+        self.stderr_file.close()
         if self.process.stdin:
             self.process.stdin.close()
         try:
@@ -96,15 +102,21 @@ def save_png_payloads(value: Any, files: list[str]) -> None:
         for child in value:
             save_png_payloads(child, files)
     elif isinstance(value, str) and len(value) > 100:
-        # Gearsystem may return a base64 PNG in a text content block.
-        try:
-            raw = base64.b64decode(value, validate=True)
-            if raw.startswith(b"\x89PNG\r\n\x1a\n"):
-                target = OUT / f"screenshot-{len(files) + 1}.png"
-                target.write_bytes(raw)
-                files.append(str(target))
-        except Exception:
-            pass
+        # Gearsystem may return a bare base64 PNG or embed it in a text/data URI.
+        candidates = [value]
+        if "base64," in value:
+            candidates.append(value.split("base64,", 1)[1].strip())
+        candidates.extend(re.findall(r"[A-Za-z0-9+/=]{200,}", value))
+        for candidate in candidates:
+            try:
+                raw = base64.b64decode(candidate, validate=True)
+                if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+                    target = OUT / f"screenshot-{len(files) + 1}.png"
+                    target.write_bytes(raw)
+                    files.append(str(target))
+                    break
+            except Exception:
+                continue
 
 
 def main() -> int:
