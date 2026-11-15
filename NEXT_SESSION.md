@@ -824,3 +824,10 @@ Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X.
 - C400 descriptor 1452h first frame count 8; C440 descriptor 1843h first frame count 4.
 - Diagnostics #143 (43728466652) PASS on generic MSX2 and Sony HB-F1; CPU-stream 2/4 px/frame zero VBlank misses and zero pixel mismatches. Artifacts: 14167921249 generic, 14167786425 Sony. ROM Build #143 (43729126430) PASS. Diagnostics #144 (43729212325) is in progress on c7b0737477b101e42f10be13c52dcdfd4092e7ac.
 - Next: extract/identify sprite pattern data for descriptor bases 1452h/1843h; then Gearsystem runtime trace when available. Do not treat openMSX as SMS runtime evidence.
+
+
+## Sprite descriptor decode — 2026-11-15
+
+Run tools/dump_penguinland_sprite_descriptors.py against the external ROM. Report: games/PenguinLand/research/SPRITE_DESCRIPTOR_ANALYSIS_2026-11-15.md.
+
+Initial frame-0 OAM output: Penguin C400h = 8 sprites, bounds X=140..154/Y=56..80; egg candidate C440h = 4 sprites, bounds X=196..207/Y=63..79. Same actor-origin Y=50h, egg 48 px to the right. The C440h camera anchor is its Y coordinate C446h. This is high-confidence egg identification; exact pixels still require Gearsystem. No SMS runtime trace has yet been captured.
