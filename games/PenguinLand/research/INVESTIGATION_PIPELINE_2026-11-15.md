@@ -14,7 +14,7 @@ A. ROM identity / provenance
    | PASS -> B
    | FAIL -> stop; reacquire/identify ROM, do not trust address analysis
 
-B. Static byte/control-flow regression (37 assertions)
+B. Static byte/control-flow regression (47 assertions)
    | PASS -> C
    | FAIL -> isolate failing signature, inspect bytes/disassembly, repair validator or finding
 
@@ -41,7 +41,7 @@ F. Physical MSX2 validation
 | Stage | Purpose | Current result | Evidence / next action |
 |---|---|---|---|
 | A | Identify source ROM | PASS | 128 KiB; SHA-256 recorded in the report |
-| B | Verify static code signatures and state graph | PASS | 37/37 assertions; mutation test correctly fails |
+| B | Verify static code signatures and state graph | PASS | 47/47 assertions; mutation test correctly fails |
 | C | Identify actor roles and scroll activation | INCONCLUSIVE | `C400h` is the player candidate; `C440h` is a distinct secondary actor tracked by the camera. Exact object identity remains unknown |
 | D | Execute original SMS ROM and capture frame state | BLOCKED | No SMS-capable emulator is installed in the current analysis container. openMSX is an MSX emulator and is not evidence for SMS runtime behavior |
 | E | Validate MSX2 renderer and hardware profiles in openMSX | PASS | GitHub Actions Diagnostics #134, generic profile and Sony HB-F1, 2/4 px per frame |

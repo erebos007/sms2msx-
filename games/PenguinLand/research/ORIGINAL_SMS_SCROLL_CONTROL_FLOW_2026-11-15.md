@@ -200,8 +200,8 @@ A dependency-free static validator was added at `tools/validate_penguinland_sms.
 Local validation on the supplied ROM:
 - ROM size: 131,072 bytes
 - SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
-- Static checks: **37 PASS / 0 FAIL**
-- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (35 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
+- Static checks: **47 PASS / 0 FAIL**
+- Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (45 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
 
 Command:
 

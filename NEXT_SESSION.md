@@ -735,7 +735,7 @@ Verified from the ROM at SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283
 - `026Ah` enters the scroll dispatcher `214Fh/215Ch` only while `C15Ah != 0`.
 - `C15Dh` selects three distinct states: 0 -> `22B9h` normal camera-follow; 1 -> `2178h` scroll-window initialization; 2/other -> `21AAh` input-driven streaming.
 - Normal camera-follow (`22B9h`) checks `C446h >= 51h`, calls `2317h` to shift active object Y integer bytes upward by 2, then increments `C15Bh` by 2. This is **2 px per main-loop frame** while the gate remains active.
-- `C446h` is the Y integer/high byte at offset +6 of the object record based at `C440h`. That record is initialized with `C441h=11h`; it is a strong camera-anchor/player candidate, but its identity still needs confirmation.
+- `C446h` is the Y integer/high byte at offset +6 of the object record based at `C440h`. The `C440h` record is a distinct secondary actor; the state-13 handler checks collision against `C400h`. The camera tracks its Y coordinate at `C446h`; exact identity is unproven.
 - `C113h` is the current active-high controller state. The input routine reads port `DCh`, ORs `C0h`, then complements it. Bit 1 is the SMS Down input.
 - The alternate `2237h` path advances `C15Bh` by **1 px per frame only while Down is held**. It is reached through state 2 after `0131h` finds the first four records at `C186h` empty and sets `C15Ah=1/C15Dh=2`. Other routines insert and service five 4-byte records through `C196h`; `3581h` is called from the frame ISR and services timed VRAM/tile-animation records: it advances an animation tag, selects a four-byte pattern row through the `0A30h` lookup table and writes it via `238Dh`. Why the transition gate ignores the fifth, IRQ-serviced slot is unresolved. Do not yet label this definitively as level completion.
 - The ISR writes `C15Bh` to SMS VDP R9 before the main-loop scroll update, so the newly advanced software value is applied by the next frame ISR (one-frame pipeline offset).
@@ -744,7 +744,7 @@ Verified from the ROM at SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283
 
 Use 2 px/frame as the original gameplay camera-follow reference for the MSX2 game adapter. Preserve the separate 1 px/frame Down-controlled transition path; do not collapse it into a generic speed selector. The 2 px/frame match with the validated CPU-stream benchmark is encouraging but is not end-to-end gameplay validation.
 
-Next ROM work: identify the `C440h` actor's exact role (the `3220h` gameplay helper updates this record, making it a strong player/camera-anchor candidate), trace the conditions that set `C15Ah` at `16ACh/1711h`, and decode the five-slot `C186h` timed VRAM-animation queue, its `0A30h` pattern lookup and the reason the transition gate excludes slot five, then explain why `0131h` tests only its first four entries. Then build an emulator frame trace to correlate static analysis with live gameplay.
+Next ROM work: identify the exact gameplay object represented by the `C440h` secondary actor; `C400h` is the stronger player/input candidate, trace the conditions that set `C15Ah` at `16ACh/1711h`, and decode the five-slot `C186h` timed VRAM-animation queue, its `0A30h` pattern lookup and the reason the transition gate excludes slot five, then explain why `0131h` tests only its first four entries. Then build an emulator frame trace to correlate static analysis with live gameplay.
 
 
 ## Automated investigation pipeline — 2026-11-15 (latest handoff)
@@ -763,7 +763,7 @@ A first run of the new validator caught a manual actor-state dispatch indexing e
 - State `13h` checks collision against `C400h`; `C440h` is a distinct secondary object, not the player record. The camera reads its Y coordinate at `C446h`. Exact object identity remains unproven.
 - `16ACh` sets `C15Ah=1/C298h=1`; `1711h` sets `C15Ah=1/C298h=0`; `16FFh` sets the actor state back to `12h`.
 
-Local ROM validation: **37 PASS / 0 FAIL**. Deliberate mutation test: **35 PASS / 2 FAIL**, exit code 1. The failed first attempt (31 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
+Local ROM validation: **47 PASS / 0 FAIL**. Deliberate mutation test: **45 PASS / 2 FAIL**, exit code 1. The failed first attempt (31 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
 
 Latest CI evidence remains Diagnostics #134, run `43715217695`: generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel mismatches. This does not replace an SMS emulator trace.
 

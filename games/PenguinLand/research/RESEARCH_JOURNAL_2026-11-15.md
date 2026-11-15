@@ -28,8 +28,8 @@ Resume original SMS ROM reverse engineering, automate repeatable checks, run the
 
 Added `tools/validate_penguinland_sms.py`, a dependency-free byte-level validator. It checks ROM identity and 37 invariants spanning main loop, actor dispatch, scroll paths and animation queue structure.
 
-- Real ROM: **37 PASS / 0 FAIL**.
-- Mutation test (one scroll-path byte corrupted): **35 PASS / 2 FAIL**, process exit code 1.
+- Real ROM: **47 PASS / 0 FAIL**.
+- Mutation test (one scroll-path byte corrupted): **45 PASS / 2 FAIL**, process exit code 1.
 - No SMS emulator is currently installed in the analysis container; therefore no live SMS frame trace is claimed.
 
 ## Existing MSX2 runtime regression

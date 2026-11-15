@@ -398,7 +398,7 @@ Report: [Original SMS scroll-control flow](../games/PenguinLand/research/ORIGINA
 
 ### Automated investigation pipeline and corrected actor model — 2026-11-15
 
-The original ROM analysis now has a repeatable local validator: `tools/validate_penguinland_sms.py` (37/37 checks pass on the external ROM; a deliberate mutation is detected). The ROM itself is not stored in Git.
+The original ROM analysis now has a repeatable local validator: `tools/validate_penguinland_sms.py` (47/47 checks pass on the external ROM; a deliberate mutation is detected). The ROM itself is not stored in Git.
 
 Actor dispatch has been corrected: `C400h` state 1 -> `0CC0h`, state 2 -> `0D05h` (player/input candidate); `C440h` states 11h–14h -> `1491h/14F0h/162Bh/1734h`. State 13h checks collision against C400h. Therefore C440h is a distinct secondary object, and the camera scroll gate reads its Y coordinate at C446h. Its exact identity remains unknown.
 

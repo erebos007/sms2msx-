@@ -514,7 +514,7 @@ The original ROM control flow has now been traced far enough to establish the tw
 - `C15Dh=0`: normal camera-follow path at `22B9h`; when `C446h >= 51h`, shifts active object Y positions by 2 and increments `C15Bh` by 2. Software cadence: **2 px/frame**.
 - `C15Dh=2`: alternate input-driven path; `C113h & 02h` gates `2237h`, which increments `C15Bh` by **1 px/frame while Down is held**.
 - `C113h` is the active-high controller state derived from SMS port `DCh`; bit 1 is Down.
-- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. The `3220h` gameplay helper explicitly updates this record, making it a strong player/camera-anchor candidate; exact actor identity is not yet fully proven.
+- `C446h` is the high/integer byte of the Y coordinate at offset +6 in the record based at `C440h`. The `C440h` record is a distinct secondary actor: its state-13 handler checks collision against `C400h`. `C400h` state 2 is the controller/input handler and is the stronger player candidate. The camera reads `C446h`, so it tracks the secondary actor, whose exact identity remains unknown.
 - The ISR writes `C15Bh` to R9 before the main-loop update, giving the software scroll update a one-frame display pipeline delay.
 
 The `C186h` area is a five-slot timed VRAM/tile-animation queue. Each 4-byte record carries an animation tag, timer and VDP destination; the frame ISR's `3581h` service advances all five records and writes four-byte pattern rows selected through `0A30h`. The `0131h` transition predicate checks only the first four entries, not slot five. Its reason and the precise meaning of `C15Dh=2` remain unresolved, so 'level complete' is not yet a proven interpretation.
@@ -524,7 +524,7 @@ The 2 px/frame gameplay cadence is now the correct reference candidate for the M
 
 ## Investigation pipeline and actor-dispatch correction — 2026-11-15
 
-A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it reports **37 PASS / 0 FAIL**. A one-byte mutation in the Down-scroll instruction signature produced **35 PASS / 2 FAIL** and exit code 1.
+A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it reports **47 PASS / 0 FAIL**. A one-byte mutation in the Down-scroll instruction signature produced **45 PASS / 2 FAIL** and exit code 1.
 
 The first validator run found and corrected a manual actor-state dispatch indexing error. The dispatch table at `1B5Ch` is indexed by `2*state`:
 - `C400h`: state `01h` -> `0CC0h`, state `02h` -> `0D05h` (controller/input handler; player candidate).
