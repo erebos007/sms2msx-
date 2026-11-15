@@ -65,6 +65,37 @@ For each behavior discovered in a source game:
 
 Record facts, hypotheses, inferences and unresolved questions separately. Never convert an unverified Penguin Land hypothesis into a framework requirement.
 
+## Static and dynamic reverse engineering — framework-wide method
+
+Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.
+
+- **Static analysis** recovers program structure and candidate semantics: ROM layout, Z80 control/data flow, routines, tables, RAM variables, banking, hardware access and likely invariants. It is broad, repeatable and useful before execution, but inferred behavior must remain labelled until validated.
+- **Dynamic analysis** observes actual execution under controlled inputs: frame-by-frame state, CPU/VDP activity, memory changes, sprite output, timing, collisions and state transitions. It establishes which static paths execute and exposes context-dependent behavior, but a trace covers only the scenarios exercised.
+- **Visual/gameplay observation** supplies externally visible behavior and test oracles. It must be correlated with internal state rather than treated as a substitute for it.
+
+Use a closed investigative loop, not two independent phases:
+
+1. **Form candidates statically:** identify routines, state variables, dispatch tables, hardware writes and competing explanations.
+2. **Design a discriminating scenario:** choose controller inputs, initial/save state, frame duration, breakpoints, watches and trace filters that distinguish those explanations.
+3. **Execute dynamically:** replay the scenario deterministically; capture inputs, frame numbers, relevant RAM, CPU/VDP traces, sprite state and screenshots as appropriate.
+4. **Correlate:** map observed events back to ROM addresses, symbols, RAM fields and static control-flow paths. Reject or revise hypotheses that do not match.
+5. **Refine static analysis:** follow newly discovered callers, writers, consumers and exceptional branches; update the behavior contract.
+6. **Turn the scenario into a regression test:** retain the input macro, setup state, observation points and expected invariants so the result can be replayed after implementation changes.
+7. **Port and compare:** run equivalent scenarios against the MSX2 implementation and compare observable behavior, allowing documented hardware-specific differences and tolerances.
+
+### Shared SMS runtime laboratory
+
+Gearsystem is the preferred reference SMS execution/debugging environment for the whole SMS2MSX framework. It is not a Penguin Land-specific tool. Use it as the common dynamic laboratory for every supported source game, with game-specific symbol files, probes, scenario scripts and interpretation kept under that game's module.
+
+The Gearsystem MCP interface provides controller injection and macros, frame stepping, save states, Z80 status, memory and VRAM inspection, breakpoints, trace logging, sprite inspection, screenshots and video capture. The emulator is a reference execution instrument, not part of the SMS2MSX runtime and not a replacement for static ROM analysis.
+
+Keep the investigation tooling layered:
+- shared, game-independent scenario execution, frame/input recording, capture orchestration and result normalization belong in shared tools when their reuse is demonstrated;
+- ROM symbols, RAM maps, breakpoints, actor interpretation and expected behavior belong to the individual game module;
+- emulator-specific control remains isolated behind the Gearsystem integration so another debugger/emulator can be added without contaminating game adapters.
+
+Every dynamic claim must record the exact ROM identity (hash), emulator/version, initial state, input sequence and frame timing, instrumentation configuration, and captured outputs. Never infer that an untested branch is impossible merely because it did not appear in one scenario. Static-only conclusions and dynamic observations must remain distinguishable in reports.
+
 ## Current case study: Penguin Land projection bar
 
 The egg and its projection bar are a concrete example of why the separation matters.
