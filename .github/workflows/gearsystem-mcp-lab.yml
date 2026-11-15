@@ -37,6 +37,26 @@ jobs:
       - name: Provision SDL3 and Gearsystem MCP runtime
         uses: ./.github/actions/setup-gearsystem
 
+      - name: Stage authorized Penguin Land ROM (optional)
+        env:
+          PENGUINLAND_ROM_GZ_B64_1: ${{ secrets.PENGUINLAND_ROM_GZ_B64_1 }}
+          PENGUINLAND_ROM_GZ_B64_2: ${{ secrets.PENGUINLAND_ROM_GZ_B64_2 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "${PENGUINLAND_ROM_GZ_B64_1:-}" && -n "${PENGUINLAND_ROM_GZ_B64_2:-}" ]]; then
+            rom="$RUNNER_TEMP/penguinland.sms"
+            printf '%s%s' "$PENGUINLAND_ROM_GZ_B64_1" "$PENGUINLAND_ROM_GZ_B64_2" | base64 --decode | gzip --decompress > "$rom"
+            echo "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310  $rom" | sha256sum --check --status
+            echo "GEARSYSTEM_TEST_ROM=$rom" >> "$GITHUB_ENV"
+            echo "Authorized Penguin Land ROM staged and SHA-256 verified."
+          elif [[ -z "${PENGUINLAND_ROM_GZ_B64_1:-}" && -z "${PENGUINLAND_ROM_GZ_B64_2:-}" ]]; then
+            echo "Penguin Land secrets not configured; synthetic ROM smoke test will run."
+          else
+            echo "Both PENGUINLAND_ROM_GZ_B64_1 and _2 secrets must be configured together." >&2
+            exit 1
+          fi
+
       - name: Run MCP protocol, frame-step and screenshot checks
         id: mcp-smoke
         shell: bash
@@ -51,6 +71,7 @@ jobs:
             .tools/gearsystem-3.9.25/gearsystem --version
             python3 tools/gearsystem-mcp-smoke.py
           } 2>&1 | tee ci-artifacts/gearsystem-mcp/console.log
+          rm -f "${GEARSYSTEM_TEST_ROM:-}"
 
       - name: Upload Gearsystem MCP evidence
         if: always()
