@@ -786,3 +786,10 @@ Gearsystem is the selected SMS runtime instrument; symbol file `games/PenguinLan
 
 
 Next action: run the original SMS ROM in Gearsystem with the symbol file, capture the frame-level actor/scroll/queue trace, and specifically test a fifth-slot-only tile animation. Do not integrate the game loop until the C440 object role and camera contract are established.
+
+
+### SMS emulator selected — Gearsystem 3.9.25
+
+The preferred runtime debugger is now identified: Gearsystem (https://github.com/drhelius/Gearsystem), release 3.9.25. It has a headless mode and MCP debugger (Z80 registers, breakpoints, memory reads, disassembly, trace logger, controller input and frame stepping). See the upstream MCP setup documentation (https://github.com/drhelius/Gearsystem/blob/master/MCP_README.md).
+
+The current analysis container cannot download external release binaries (DNS/network unavailable), and Gearsystem's MCP tools are not directly connected to this assistant session. Stage D is therefore BLOCKED on execution/connection, not on emulator selection. Do not substitute openMSX for SMS execution. Next step: arrange a Gearsystem runtime in an environment that can run its MCP server and load the exact 128 KiB ROM, then capture per-frame PC, actor RAM, scroll state, input and all five queue slots.
