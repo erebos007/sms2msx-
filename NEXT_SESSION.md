@@ -662,3 +662,45 @@ The benchmark now calls the extracted runtime module, the ROM build script links
 - Target data: compact 32x110 tilemap, 90 packed 8x8 patterns, SCREEN 5, 212-line viewport, 256-line page-0 ring, 128 bytes per line.
 - Measured speeds: 2 and 4 px/frame in openMSX only. No physical MSX2 timing validation.
 - The module is a renderer, not a complete playable game engine. Camera/player policy, collision, sprites, PSG/audio and gameplay are still outstanding.
+
+
+---
+
+## Latest handoff — 2026-11-15 — CPU-stream extraction validated
+
+The pending-validation instructions in earlier sections are superseded.
+
+### Completed
+
+- ROM Build #123 (`43702747030`) passed for source commit `45e64120943d2b61013ae9e3333f6a1f4a632cf0`.
+- openMSX Diagnostics #124 (`43702828951`) passed on generic `C-BIOS_MSX2_64K` and Sony `HB-F1`.
+- CPU-stream ROM SHA-256 on both profiles: `dc1cf91e1a8b555886c135c2ea5eaa60dd3bac8d0123bf5ea32dcf3f840ad869`.
+- Identical 40-byte result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`.
+- 2 px/frame: 334 frames, 256 bytes/frame, zero overruns/deadline misses/pixel mismatches.
+- 4 px/frame: 167 frames, 512 bytes/frame, zero overruns/deadline misses/pixel mismatches.
+- HMMM scrolling benchmark also passed on both profiles.
+- Validation report updated: `games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md`.
+- Runtime README and `docs/PROJECT_STATUS.md` / `docs/SESSION_STATE.md` updated.
+
+### CI hardening
+
+- `.github/workflows/openmsx-diagnostics.yml` now runs workflow_run diagnostics only if the upstream ROM Build concluded `success` (manual Sony diagnostic dispatch remains allowed).
+- Sony diagnostic artifact now includes CPU-stream `.log`, `.bin`, `.txt` and `.json` outputs.
+- Diagnostics #123's earlier failure was due to ROM Build #122 being cancelled before artifact publication; it was not a renderer regression.
+
+### Current technical boundary
+
+There is no complete playable Penguin Land game loop/player/camera implementation in the repository. The HMMM scheduler and CPU-stream renderer are independent rendering components. The CPU-stream runtime is validated in openMSX, but not integrated into gameplay and not validated on physical MSX2 hardware.
+
+### Next action
+
+Recover and inspect the original SMS ROM/disassembly and the latest available Penguin Land research journal for:
+1. main-loop/frame cadence and VBlank ownership;
+2. input state and player update path;
+3. camera/vertical-scroll state, scroll trigger and speed in pixels/frame;
+4. level transition and map-boundary behavior;
+5. sprite and PSG/audio update ordering.
+
+Then define a real MSX2 game-loop/player/camera adapter and explicit VDP ownership around `penguinland_level01_cpu_stream_step()`. Start with 2 px/frame only as a benchmarked candidate, not as a claim about original-game cadence. Preserve `level01_stream.c` as the HMMM alternative. Do not fabricate gameplay state or treat benchmark harness code as the game engine.
+
+Physical MSX2 timing remains a separate validation requirement.
