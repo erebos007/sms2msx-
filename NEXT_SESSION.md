@@ -864,3 +864,9 @@ The second clip `VID_20261115_164756.mp4` (8.60 s, ~30 fps) plus the user's clar
 This is stronger than the first clip's “marker near a lower surface” observation. Model the bar as a distinct visual subsystem with state-dependent vertical positioning/animation. Do not assume fixed offset at all times, a static world-space landing coordinate, or a separate RAM actor. Implementation is unresolved.
 
 Next: measure egg and bar Y frame-by-frame through fall and impact; calculate separation and return velocity; check X tracking/blink timing; inspect SAT and tile/VDP writes in Gearsystem against egg state/landing.
+
+## Framework-level objective (standing instruction)
+
+SMS2MSX is a reusable SMS-to-MSX2 porting framework, not just the Penguin Land port. Every investigation should yield (a) a precise game-specific contract for the Penguin Land adapter and (b) a separate assessment of reusable framework capabilities. Keep game adapter, shared SMS2MSX core and MSX2/V9938 backend boundaries explicit. Do not encode Penguin Land actor IDs, RAM addresses, state numbers or assumptions in shared code. Read [docs/FRAMEWORK_ARCHITECTURE.md](docs/FRAMEWORK_ARCHITECTURE.md) before making architecture decisions.
+
+For the projection bar: determine its exact game-specific state/motion/rendering behavior, then decide whether the implementation points to a reusable generic primitive. Do not assume the framework needs a feature called “landing projection”; that is only the visible Penguin Land behavior so far.
