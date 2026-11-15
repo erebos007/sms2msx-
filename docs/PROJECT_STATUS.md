@@ -520,3 +520,14 @@ This supersedes the earlier tentative idea that the bar is merely a marker fixed
 SMS2MSX has two concurrent objectives: deliver faithful individual SMS-to-MSX2 ports and extract a reusable framework that makes later ports easier. Penguin Land is the first real-world pilot, not the universal model for all games. Keep game-specific state machines, physics, actor semantics, level data and quirks in its adapter; keep only proven reusable services in the shared core; isolate V9938/MSX2-specific implementation in the backend. See [FRAMEWORK_ARCHITECTURE.md](FRAMEWORK_ARCHITECTURE.md).
 
 The projection bar investigation must therefore produce both a Penguin Land behavior specification and an explicit framework assessment. Do not promote a generic landing-projection feature until the original behavior and its implementation are understood and a reusable primitive is justified.
+
+
+## Shared SMS analysis environment — Gearsystem (2026-11-15)
+
+Gearsystem 3.9.25 is now provisioned in GitHub Actions through the shared SDL3/Gearsystem composite action. The ROM registry and staging tool are generic across games; the default fixture is a redistributable 32 KiB SMS ROM. The dedicated Gearsystem MCP Lab and general Toolchain CI both pass.
+
+The strengthened smoke test verifies more than MCP command acceptance: Right held/released produces `$F7/$FF` at SMS port `$DC` and RAM `$C000`; Button 1 held/released produces `$EF/$FF`. `get_input_state`, input trace entries and WRAM reads agree. This validates scripted player input and its observable effect on the emulated Z80 program. It is a synthetic-fixture result, not yet a Penguin Land gameplay result. See [Gearsystem integration](GEARSYSTEM_INTEGRATION.md).
+
+## Latest generic openMSX profile revalidation
+
+A later openMSX Diagnostics run (`43754058685`) exposed a defect in the generic profile boot script: its delayed Tcl callback passed screenshot and exit as one command name. The script has been changed to schedule the screenshot and exit separately and to use SDL's dummy audio driver. The fix is committed as `338528f177e46c259be94f9df8dd78f33859b17a`; the subsequent ROM Build → Diagnostics run must be inspected before marking the current boot script validated. The earlier SCREEN 5/HMMM and VRAM bank probes remain separate prior results.
