@@ -61,7 +61,8 @@ jobs:
         id: mcp-smoke
         shell: bash
         run: |
-          set -o pipefail
+          set -euo pipefail
+          trap 'if [[ -n "${GEARSYSTEM_TEST_ROM:-}" ]]; then rm -f "$GEARSYSTEM_TEST_ROM"; fi' EXIT
           mkdir -p ci-artifacts/gearsystem-mcp
           {
             echo "commit=${GITHUB_SHA}"
@@ -71,7 +72,6 @@ jobs:
             .tools/gearsystem-3.9.25/gearsystem --version
             python3 tools/gearsystem-mcp-smoke.py
           } 2>&1 | tee ci-artifacts/gearsystem-mcp/console.log
-          rm -f "${GEARSYSTEM_TEST_ROM:-}"
 
       - name: Upload Gearsystem MCP evidence
         if: always()
