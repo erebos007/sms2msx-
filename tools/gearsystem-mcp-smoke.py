@@ -90,29 +90,30 @@ class MCPProcess:
             self.process.wait(timeout=5)
 
 
-def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> None:
-    def save(raw: bytes) -> None:
+def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> bool:
+    def save(raw: bytes) -> bool:
         if not raw.startswith(b"\x89PNG\r\n\x1a\n"):
-            return
+            return False
         digest = hashlib.sha256(raw).hexdigest()
-        if digest in seen:
-            return
-        seen.add(digest)
-        target = OUT / f"screenshot-{len(files) + 1}.png"
-        target.write_bytes(raw)
-        files.append(str(target))
+        if digest not in seen:
+            seen.add(digest)
+            target = OUT / f"screenshot-{len(files) + 1}.png"
+            target.write_bytes(raw)
+            files.append(str(target))
+        return True
 
+    found = False
     if isinstance(value, dict):
         if value.get("type") == "image" and isinstance(value.get("data"), str):
             try:
-                save(base64.b64decode(value["data"]))
+                found = save(base64.b64decode(value["data"])) or found
             except Exception:
                 pass
         for child in value.values():
-            save_png_payloads(child, files, seen)
+            found = save_png_payloads(child, files, seen) or found
     elif isinstance(value, list):
         for child in value:
-            save_png_payloads(child, files, seen)
+            found = save_png_payloads(child, files, seen) or found
     elif isinstance(value, str) and len(value) > 100:
         # Gearsystem may return a bare base64 PNG or embed it in a text/data URI.
         candidates = [value]
@@ -124,10 +125,10 @@ def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> None:
                 raw = base64.b64decode(candidate, validate=True)
             except Exception:
                 continue
-            before = len(files)
-            save(raw)
-            if len(files) > before:
+            if save(raw):
+                found = True
                 break
+    return found
 
 
 def main() -> int:
@@ -205,12 +206,14 @@ def main() -> int:
             response_path = OUT / f"screenshot-{stage}-response.json"
             response_path.write_text(json.dumps(shot, indent=2), encoding="utf-8")
             before = len(report["screenshots"])
-            save_png_payloads(shot, report["screenshots"], screenshot_hashes)
+            png_valid = save_png_payloads(shot, report["screenshots"], screenshot_hashes)
             report["captures"].append({
                 "stage": stage,
-                "png_files": report["screenshots"][before:],
+                "png_payload_valid": png_valid,
+                "new_png_files": report["screenshots"][before:],
+                "unique_png_count": len(report["screenshots"]),
             })
-            if len(report["screenshots"]) == before:
+            if not png_valid:
                 raise RuntimeError(f"Gearsystem did not return a decodable PNG at stage {stage}")
 
         warmup = client.request("tools/call", {
@@ -249,6 +252,7 @@ def main() -> int:
         client.request("tools/call", {
             "name": "set_trace_log", "arguments": {"enabled": False},
         })
+        report["screenshot_sha256"] = sorted(screenshot_hashes)
         report["checks"]["screenshot_call"] = "passed"
         report["checks"]["png_extracted"] = bool(report["screenshots"])
         report["checks"]["screenshot_payloads_deduplicated"] = len(report["screenshots"]) == len(screenshot_hashes)
