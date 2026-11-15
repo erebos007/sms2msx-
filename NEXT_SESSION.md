@@ -704,3 +704,20 @@ Recover and inspect the original SMS ROM/disassembly and the latest available Pe
 Then define a real MSX2 game-loop/player/camera adapter and explicit VDP ownership around `penguinland_level01_cpu_stream_step()`. Start with 2 px/frame only as a benchmarked candidate, not as a claim about original-game cadence. Preserve `level01_stream.c` as the HMMM alternative. Do not fabricate gameplay state or treat benchmark harness code as the game engine.
 
 Physical MSX2 timing remains a separate validation requirement.
+
+
+### Original SMS scroll-control facts recovered for integration planning
+
+The original ROM is present in Library and was materialized for analysis:
+- File: `Penguin Land (USA, Europe).sms`, 131,072 bytes.
+- Recomputed SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310` (matches the prior journal value).
+
+The v20 research journal's §16 and §26 findings are supported by the ROM bytes inspected in this session:
+- Main frame IRQ service at `01F0h` reads `C15Bh` and writes it to SMS VDP R9, then calls `025Ah`, `05F1h`, `06EFh`, `2B96h` and conditional services. The main loop waits on software handshake `C112h`; the IRQ clears it after the frame-service batch.
+- `C15Bh` is the fine vertical scroll value; it wraps at `E0h` (224 pixels). `C15Ch` tracks the 16-pixel streaming band index.
+- Code at `2237h` first tests `(C113h & 02h)`. If set, it increments `C15Bh` by 1, wraps at `E0h`, and schedules a band when the low nibble becomes zero.
+- The path beginning around `22B9h` checks state at `C446h`, calls `2317h`, then its continuation at `22C3h` increments `C15Bh` by 2 and applies the same wrap / 16-pixel band scheduling.
+- The cadence and conditions selecting these two paths are **not yet established**. Do not infer that the original game scrolls at a constant 2 px/frame from the second path alone.
+- The dispatcher at `2289h` performs the deferred map-band transfer (`C160h=1` compressed record or `2` raw terminal block); the precise relationship between that work and the frame IRQ budget still needs measurement.
+
+Next reverse-engineering task: map all incoming control-flow references and callers around `21AAh–2237h` and `22B9h–22C3h`, classify the `C113h` input bit and `C446h` state predicate, and establish how often each path runs relative to the `C112h` frame handshake. Only then choose the production scroll cadence and camera policy for the MSX2 runtime.
