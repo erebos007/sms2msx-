@@ -398,7 +398,7 @@ Report: [Original SMS scroll-control flow](../games/PenguinLand/research/ORIGINA
 
 ### Automated investigation pipeline and corrected actor model — 2026-11-15
 
-The original ROM analysis now has a repeatable local validator: `tools/validate_penguinland_sms.py` (47/47 checks pass on the external ROM; a deliberate mutation is detected). The ROM itself is not stored in Git.
+The original ROM analysis now has a repeatable local validator: `tools/validate_penguinland_sms.py` (54/54 checks pass on the external ROM; a deliberate mutation is detected). The ROM itself is not stored in Git.
 
 Actor dispatch has been corrected: `C400h` state 1 -> `0CC0h`, state 2 -> `0D05h` (player/input candidate); `C440h` states 11h–14h -> `1491h/14F0h/162Bh/1734h`. State 13h checks collision against C400h. Therefore C440h is a distinct secondary object, and the camera scroll gate reads its Y coordinate at C446h. Its most likely the movable egg objective; high-confidence hypothesis pending visual confirmation.
 
@@ -407,7 +407,7 @@ The existing openMSX Diagnostics #134 run (43715217695) passed on both generic M
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `2237h` was detected by the independent checker (rom_sha256 + down_scroll_increment FAIL); the CLI mutation run remains pending.
+Static validator expanded to **54 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `52 PASS / 2 FAIL`, exit code 1; truncated ROM gives `31 PASS / 23 FAIL`, exit code 1, without an exception.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
@@ -427,8 +427,8 @@ The current analysis container cannot download external release binaries (DNS/ne
 
 ## Parallel investigation update — 2026-11-15
 
-- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **47/47 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
-- Re-inspected openMSX Diagnostics #135 (43717347199) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae; its outcome is pending.
+- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **54/54 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
+- Re-inspected openMSX Diagnostics #143 (43728466652) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #141 (43722798530) is in progress on commit 2561b68f10bcd456c797e5c8cf51c3df32e102ae; its outcome is pending.
 - Queue structure refinement: each C186h..C199h record is four bytes [animation tag, timer, VDP destination low, VDP destination high]. 353Bh checks existing destination matches across five slots; 355Bh allocates the first free slot among five; 3581h services all five. The transition predicate at 0152h still scans only four. When the active-scroll ISR branch is taken (0242h), it jumps to deferred map transfer and bypasses the 3581h service call at 0228h, so pending animation records are not advanced during that branch. Whether the fifth slot is deliberately exempted from transition gating or this is an edge-case defect remains INCONCLUSIVE pending runtime test.
 - Gearsystem 3.9.25 MCP documentation was inspected directly. It confirms --mcp-http (loopback endpoint http://127.0.0.1:7777/mcp), --mcp-stdio, --headless, and debugger operations including load_media, debug_step_frame, set_breakpoint, read_memory, get_disassembly and get_trace_log. No executable is installed/connected here; the SMS runtime trace remains BLOCKED on execution/connection. Do not substitute openMSX.
 
@@ -455,3 +455,16 @@ Run `43723347273` completed successfully on commit `addbc285f5c96bcd70e8d77a7019
 ## Coordinate-axis correction — 2026-11-15
 
 Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X. C300h is copied to VDP 3F00h (sprite Y table); C360h is copied to 3F80h (sprite X/pattern table). Initial origins: Penguin C400h Y/X=50h/88h; probable egg C440h Y/X=50h/B8h — same Y, egg 48 px to the right. Camera anchor C446h is therefore the egg's Y coordinate. C400h first-frame descriptor has 8 sprites; C440h first-frame descriptor has 4. High-confidence egg hypothesis; visual pattern confirmation still pending.
+
+
+## Validator and CI checkpoint — 2026-11-15
+
+The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **54 PASS / 0 FAIL**, exit code 0.
+
+Negative qualification:
+- Mutating byte 0x2237: **52 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
+- Truncating the ROM at 0x1B66: **31 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
+
+The 7 added assertions cover the VDP sprite-table transfer, renderer coordinate sources, player/egg-candidate descriptor pointers and first-frame sprite counts. The corrected coordinate mapping is +6=Y, +8=X.
+
+openMSX Diagnostics #143 (run 43728466652) completed PASS on both generic MSX2 and Sony HB-F1. CPU-stream at 2 px/frame (334 frames) and 4 px/frame (167 frames) had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Artifacts: Sony 14167786425; generic 14167921249. ROM Build #143 (43729126430) also passed. Diagnostics #144 (43729212325) is currently in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac.

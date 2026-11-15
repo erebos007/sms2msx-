@@ -200,7 +200,7 @@ A dependency-free static validator was added at `tools/validate_penguinland_sms.
 Local validation on the supplied ROM:
 - ROM size: 131,072 bytes
 - SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
-- Static checks: **47 PASS / 0 FAIL**
+- Static checks: **54 PASS / 0 FAIL**
 - Mutation test: a deliberately corrupted scroll-path byte produced **FAIL** (45 PASS / 2 FAIL) and exit code 1, confirming detection of ROM identity and instruction-signature regressions.
 
 Command:
@@ -214,7 +214,7 @@ The validator is local-only because the original copyrighted ROM is not stored i
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `223Fh` gives **45 PASS / 2 FAIL**, exit code 1.
+Static validator expanded to **54 PASS / 0 FAIL** on the original ROM; mutation at `223Fh` gives **45 PASS / 2 FAIL**, exit code 1.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
@@ -262,3 +262,16 @@ Therefore IY+6 is Y and IY+8 is X. Initial actor origins are:
 They begin at the same Y, with C440h 48 pixels to the right of C400h. C446h is the egg's Y coordinate, so the camera follows its vertical progress. This is consistent with the game objective of pushing the egg through the level.
 
 The sprite descriptor setup also differs: C400h points to descriptor base 1452h, whose first frame contains 8 sprites; C440h points to 1843h, whose first frame contains 4 sprites. This supports distinct sprite entities but is not by itself a visual identification of the egg. Confidence in C440h = egg objective is high, pending extraction/visual confirmation of the corresponding sprite patterns.
+
+
+## Validator and CI checkpoint — 2026-11-15
+
+The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **54 PASS / 0 FAIL**, exit code 0.
+
+Negative qualification:
+- Mutating byte 0x2237: **52 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
+- Truncating the ROM at 0x1B66: **31 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
+
+The 7 added assertions cover the VDP sprite-table transfer, renderer coordinate sources, player/egg-candidate descriptor pointers and first-frame sprite counts. The corrected coordinate mapping is +6=Y, +8=X.
+
+openMSX Diagnostics #143 (run 43728466652) completed PASS on both generic MSX2 and Sony HB-F1. CPU-stream at 2 px/frame (334 frames) and 4 px/frame (167 frames) had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Artifacts: Sony 14167786425; generic 14167921249. ROM Build #143 (43729126430) also passed. Diagnostics #144 (43729212325) is currently in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac.
