@@ -62,7 +62,6 @@ jobs:
             sleep 5
           done
           [ -n "$artifact" ] || { echo "No successful ROM Build found for $SOURCE_SHA" >&2; exit 1; }
-          SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.databaseId')
             SOURCE_RUN_ID=$(printf '%s' "$artifact" | jq -r '.databaseId')
             SOURCE_RUN_NUMBER=$(printf '%s' "$artifact" | jq -r '.number')
           fi
