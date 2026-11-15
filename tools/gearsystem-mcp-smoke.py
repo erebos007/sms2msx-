@@ -229,26 +229,77 @@ def main() -> int:
         capture("after-180-frames")
 
         if rom_info.get("kind") == "synthetic_fixture":
-            # This deterministic input macro is valid only for the original fixture.
-            # Real games must use their versioned game-specific scenario profiles.
-            macro = client.request("tools/call", {
+            # The fixture samples active-low SMS port $DC into RAM $C000.
+            # Hold each button across frame stepping, then verify both the
+            # effective controller state and the game-visible RAM sample.
+            area_text = next(
+                item["text"] for item in report["memory_areas"].get("content", [])
+                if item.get("type") == "text"
+            )
+            areas = json.loads(area_text)["areas"]
+            ram_area = next(area for area in areas if area["name"] == "RAM" and area["size"] >= 0x2000)
+            report["synthetic_ram_area"] = ram_area
+
+            def sample_controller_ram(label: str) -> None:
+                report.setdefault("controller_ram_samples", {})[label] = client.request(
+                    "tools/call", {
+                        "name": "read_memory",
+                        "arguments": {"area": ram_area["id"], "offset": "0000", "size": 1},
+                    },
+                )
+
+            press_right = client.request("tools/call", {
                 "name": "controller_macro",
-                "arguments": {"player": 1, "commands": [
-                    {"tap": "1"}, {"wait": 5}, {"press": "right"},
-                    {"wait": 5}, {"release": "right"}, {"wait": 1},
-                ]},
+                "arguments": {"player": 1, "commands": [{"press": "right"}, {"wait": 5}]},
             })
-            report["checks"]["controller_macro"] = "passed"
-            report["controller_macro_result"] = macro
+            report["right_press_macro"] = press_right
+            report["input_state_right_held"] = client.request("tools/call", {
+                "name": "get_input_state", "arguments": {},
+            })
+            sample_controller_ram("right_held")
+            report["trace_right_held"] = client.request("tools/call", {
+                "name": "get_trace_log", "arguments": {"count": 1000},
+            })
+
+            release_right = client.request("tools/call", {
+                "name": "controller_macro",
+                "arguments": {"player": 1, "commands": [{"release": "right"}, {"wait": 2}]},
+            })
+            report["right_release_macro"] = release_right
+            sample_controller_ram("right_released")
+
+            press_button1 = client.request("tools/call", {
+                "name": "controller_macro",
+                "arguments": {"player": 1, "commands": [{"press": "1"}, {"wait": 5}]},
+            })
+            report["button1_press_macro"] = press_button1
+            report["input_state_button1_held"] = client.request("tools/call", {
+                "name": "get_input_state", "arguments": {},
+            })
+            sample_controller_ram("button1_held")
+
+            release_button1 = client.request("tools/call", {
+                "name": "controller_macro",
+                "arguments": {"player": 1, "commands": [{"release": "1"}, {"wait": 2}]},
+            })
+            report["button1_release_macro"] = release_button1
+            sample_controller_ram("button1_released")
+            report["input_state_after_macro"] = client.request("tools/call", {
+                "name": "get_input_state", "arguments": {},
+            })
+            report["trace_after_macro"] = client.request("tools/call", {
+                "name": "get_trace_log", "arguments": {"count": 1000},
+            })
             capture("after-controller-macro")
+            report["checks"]["controller_macro"] = "executed_memory_observation_pending_decode"
         else:
             report["checks"]["controller_macro"] = "not_run_game_profile_required"
-        report["input_state_after_macro"] = client.request("tools/call", {
-            "name": "get_input_state", "arguments": {},
-        })
-        report["trace_after_macro"] = client.request("tools/call", {
-            "name": "get_trace_log", "arguments": {"count": 1000},
-        })
+            report["input_state_after_macro"] = client.request("tools/call", {
+                "name": "get_input_state", "arguments": {},
+            })
+            report["trace_after_macro"] = client.request("tools/call", {
+                "name": "get_trace_log", "arguments": {"count": 1000},
+            })
         client.request("tools/call", {
             "name": "set_trace_log", "arguments": {"enabled": False},
         })
