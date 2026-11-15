@@ -484,3 +484,23 @@ Relevant commits:
 - Keep the generic MSX2 profile normative; Sony HB-F1 remains secondary compatibility coverage.
 
 Detailed report: `games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md`.
+
+
+## Latest session update — 2026-11-15 — CPU-stream extraction regression PASS
+
+This section supersedes the pending post-extraction validation statements earlier in this file.
+
+- ROM Build #123 (`43702747030`): success.
+- openMSX Diagnostics #124 (`43702828951`): success on generic `C-BIOS_MSX2_64K` and Sony `HB-F1`.
+- Source commit tested: `45e64120943d2b61013ae9e3333f6a1f4a632cf0`.
+- CPU-stream ROM SHA-256: `dc1cf91e1a8b555886c135c2ea5eaa60dd3bac8d0123bf5ea32dcf3f840ad869` on both profiles.
+- Result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867` on both profiles.
+- 2 px/frame: 334 frames / 256 bytes per streaming frame; zero overruns, deadline misses and pixel-byte mismatches.
+- 4 px/frame: 167 frames / 512 bytes per streaming frame; zero overruns, deadline misses and pixel-byte mismatches.
+- HMMM scrolling benchmark also passed on both profiles.
+
+CI workflow hardening committed after the tested source revision: `workflow_run` diagnostics now require upstream ROM Build conclusion `success`; Sony artifact upload now includes CPU-stream log, BIN, TXT and JSON. The previous Diagnostics #123 failure was an orchestration race caused by a cancelled ROM Build #122 artifact, not a runtime regression.
+
+**Integration boundary:** repository inspection confirms there is still no complete playable Penguin Land game loop, player state or camera implementation. The two rendering paths are standalone components. Do not bolt the CPU-stream step onto benchmark code or invent a game loop. Next engineering task is to recover/analyze the original SMS ROM's game-loop, input and scroll-state behavior, then implement the MSX2 game adapter and define VDP ownership/frame ordering. `penguinland_level01_cpu_stream_step()` is synchronous and owns VDP timing; no concurrent VDP access or VDP-status-register-changing ISR is allowed during the call. Keep HMMM path intact. Physical MSX2 timing remains unverified.
+
+Detailed report: `games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md`.
