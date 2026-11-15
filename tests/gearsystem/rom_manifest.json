@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "description": "SMS2MSX Gearsystem ROM registry. Original game ROMs are private GitHub Release assets and are never stored in Git or Actions artifacts.",
+  "private_release_tag": "sms-roms",
+  "games": {
+    "synthetic": {
+      "kind": "synthetic_fixture",
+      "description": "Original redistributable 32 KiB SMS controller-sampling fixture.",
+      "generator": "tests/gearsystem/generate_smoke_rom.py",
+      "expected_size_bytes": 32768
+    },
+    "penguinland": {
+      "kind": "github_release_asset",
+      "title": "Penguin Land (USA, Europe)",
+      "variant": "USA/Europe",
+      "release_tag": "sms-roms",
+      "asset_name": "penguinland-us-europe.sms",
+      "size_bytes": 131072,
+      "sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+      "scenario_profile": "games/PenguinLand/gearsystem/profile.json",
+      "status": "asset_pending"
+    }
+  }
+}
