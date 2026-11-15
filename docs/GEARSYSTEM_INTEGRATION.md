@@ -137,3 +137,16 @@ SMS2MSX now follows that upstream approach:
 - Runtime search path: exported through `LD_LIBRARY_PATH` in the Actions job.
 
 All Gearsystem-enabled workflows use the shared composite action so SDL3 and Gearsystem are provisioned consistently. The first runner failure after fixing ZIP executable discovery exposed the missing SDL3 dependency; the new composite setup addresses it. Await a successful Actions run before treating the setup as validated.
+
+
+### Verified Actions runtime and MCP handshake — 2026-11-15
+
+Run `43746135615` established the following on a clean Ubuntu 24.04 runner:
+- SDL3 3.4.20 built and installed successfully.
+- Gearsystem 3.9.25 executable started and returned its version.
+- Embedded MCP `initialize` succeeded.
+- `tools/list` succeeded and returned 77 tools, including load_media, controller_macro, debug_step_frame and get_screenshot.
+
+The initial no-ROM experiment correctly failed when requesting frame stepping with `No media loaded`; screenshot also returned the same error. This confirms that a ROM is required even for screenshot capture.
+
+A small original synthetic SMS ROM has now been added at `tests/gearsystem/generate_smoke_rom.py`. It is a 32 KiB ROM with a Sega header and a tiny Z80 loop that samples controller port $DC and stores the value at RAM $C000. It contains no copyrighted game content. The smoke harness now generates and loads this ROM, resets, advances frames, sends a deterministic controller macro and requests a screenshot. The next run must confirm successful ROM loading and valid PNG extraction before the MCP smoke test is considered passed.
