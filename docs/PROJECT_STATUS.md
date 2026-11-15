@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-11-14 (generic MSX2 reference and Sony HB-F1 CI validation passed)
+Last updated: 2026-11-15 (CPU-stream runtime extraction validated on generic MSX2 and Sony HB-F1 in openMSX)
 
 ## Reference environment
 
@@ -353,6 +353,31 @@ The Level 1 CPU-stream path has been measured separately from the HMMM band sche
 - 4 px/frame: 167 frames, zero deadline misses, zero overruns, zero final-ring byte mismatches.
 - Both profiles produced the same 40-byte result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`.
 
-The scanline generator, OTIR routine, ring prefill, VBlank synchronization, R#23 update and active-display upload have now been extracted into `games/PenguinLand/runtime/level01_cpu_stream.c/.h`. The CPU-stream benchmark now calls this runtime module; the build script links it, and the runner asserts both speeds. The extraction/refactor commits are on `main`; **the post-extraction build and openMSX regression are pending**. The earlier #110 PASS is evidence for the pre-extraction implementation, not yet for the extracted module.
+The scanline generator, OTIR routine, ring prefill, VBlank synchronization, R#23 update and active-display upload have now been extracted into `games/PenguinLand/runtime/level01_cpu_stream.c/.h`. The CPU-stream benchmark now calls this runtime module; the build script links it, and the runner asserts both speeds. The extraction/refactor commits are on `main`. **Post-extraction validation: PASS** — ROM Build #123 (`43702747030`) and Diagnostics #124 (`43702828951`), source commit `45e64120943d2b61013ae9e3333f6a1f4a632cf0`. Both generic `C-BIOS_MSX2_64K` and Sony `HB-F1` jobs passed at 2 and 4 px/frame. Both profiles produced ROM SHA-256 `dc1cf91e1a8b555886c135c2ea5eaa60dd3bac8d0123bf5ea32dcf3f840ad869` and identical 40-byte result-block SHA-256 `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`; zero overruns, deadline misses and pixel-byte mismatches in both scenarios.
 
 The CPU-stream module is an alternative to the existing HMMM band scheduler. It is synchronous and owns the VDP timing window; the caller must prevent concurrent VDP access/status-register changes during a step. It is not yet connected to a complete playable game loop. No physical MSX2 validation is claimed. Detailed measurements, API and limitations: [CPU-stream validation report](../games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
+
+
+## Penguin Land CPU-stream runtime extraction — post-extraction validation PASS (2026-11-15)
+
+The extracted `games/PenguinLand/runtime/level01_cpu_stream.c/.h` has passed its own compiled ROM and openMSX regression; this supersedes the earlier pending-validation note above.
+
+- ROM Build #123: run `43702747030`, success.
+- openMSX Diagnostics #124: run `43702828951`, success.
+- Tested profiles: generic `C-BIOS_MSX2_64K` (64 KiB RAM / V9938 / 128 KiB VRAM) and secondary Sony `HB-F1`.
+- Source commit tested: `45e64120943d2b61013ae9e3333f6a1f4a632cf0`.
+- CPU-stream ROM SHA-256 on both profiles: `dc1cf91e1a8b555886c135c2ea5eaa60dd3bac8d0123bf5ea32dcf3f840ad869`.
+- Identical 40-byte result-block SHA-256: `b7f9333f62dce8b6816ca9cade6cb51138eef7af2286c0d3d6432316a2289867`.
+- 2 px/frame: 334 frames, 256 bytes uploaded per streaming frame; zero overruns, deadline misses and pixel-byte mismatches.
+- 4 px/frame: 167 frames, 512 bytes uploaded per streaming frame; zero overruns, deadline misses and pixel-byte mismatches.
+- The independent HMMM scrolling benchmark also passed on both profiles.
+
+The validation is openMSX evidence only. No claim is made about physical V9938 timing margins.
+
+### Current integration boundary
+
+The repository contains the standalone HMMM and CPU-stream rendering modules and their benchmark consumers, but no complete playable Penguin Land game loop or player/camera implementation to connect them to. The integration task therefore cannot be implemented as a simple call-site patch: first add or recover the game-loop/player/camera layer, then define VDP ownership and frame ordering around the synchronous CPU-stream call. Do not fabricate game state or use benchmark code as a substitute for the real game.
+
+Next: inspect/recover the original Penguin Land game-loop and scroll-state behavior from the SMS ROM/disassembly, then design the MSX2 game adapter around that evidence. Keep HMMM intact as an alternative. Physical MSX2 validation remains outstanding.
+
+Evidence report: [CPU-stream scrolling validation](../games/PenguinLand/research/CPU_STREAM_SCROLLING_VALIDATION_2026-11-15.md).
