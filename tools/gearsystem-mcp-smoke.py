@@ -21,6 +21,7 @@ OUT = Path(os.environ.get("GEARSYSTEM_MCP_ARTIFACT_DIR", "ci-artifacts/gearsyste
 REQUIRED_TOOLS = {
     "load_media", "controller_macro", "debug_step_frame", "get_screenshot",
     "read_memory", "get_z80_status", "get_vdp_registers",
+    "list_memory_areas", "get_input_state", "set_trace_log", "get_trace_log",
 }
 
 
@@ -89,7 +90,7 @@ class MCPProcess:
             self.process.wait(timeout=5)
 
 
-def save_png_payloads(value: Any, files: list[str]) -> None:
+def save_png_payloads(value: Any, files: list[str], seen: set[str]) -> None:
     if isinstance(value, dict):
         if value.get("type") == "image" and isinstance(value.get("data"), str):
             raw = base64.b64decode(value["data"])
@@ -98,7 +99,7 @@ def save_png_payloads(value: Any, files: list[str]) -> None:
                 target.write_bytes(raw)
                 files.append(str(target))
         for child in value.values():
-            save_png_payloads(child, files)
+            save_png_payloads(child, files, seen)
     elif isinstance(value, list):
         for child in value:
             save_png_payloads(child, files)
@@ -176,12 +177,26 @@ def main() -> int:
         # Capture the reset screen, then let the title/boot sequence advance for
         # three emulated seconds before applying a small exploratory input macro.
         report["captures"] = []
+        screenshot_hashes: set[str] = set()
+        report["memory_areas"] = client.request("tools/call", {
+            "name": "list_memory_areas", "arguments": {},
+        })
+        report["input_state_after_reset"] = client.request("tools/call", {
+            "name": "get_input_state", "arguments": {},
+        })
+        trace_start = client.request("tools/call", {
+            "name": "set_trace_log", "arguments": {
+                "enabled": True, "output": "memory", "memory_size": "100K",
+                "filters": ["input.reads", "input.changes"],
+            },
+        })
+        report["trace_start"] = trace_start
         def capture(stage: str) -> None:
             shot = client.request("tools/call", {"name": "get_screenshot", "arguments": {}})
             response_path = OUT / f"screenshot-{stage}-response.json"
             response_path.write_text(json.dumps(shot, indent=2), encoding="utf-8")
             before = len(report["screenshots"])
-            save_png_payloads(shot, report["screenshots"])
+            save_png_payloads(shot, report["screenshots"], screenshot_hashes)
             report["captures"].append({
                 "stage": stage,
                 "png_files": report["screenshots"][before:],
@@ -189,7 +204,11 @@ def main() -> int:
             if len(report["screenshots"]) == before:
                 raise RuntimeError(f"Gearsystem did not return a decodable PNG at stage {stage}")
 
-        capture("after-reset")
+        warmup = client.request("tools/call", {
+            "name": "debug_step_frame", "arguments": {"frames": 1, "mode": "sync"},
+        })
+        report["post_reset_warmup"] = warmup
+        capture("after-reset-one-frame")
         step = client.request("tools/call", {
             "name": "debug_step_frame", "arguments": {"frames": 180, "mode": "sync"},
         })
@@ -212,8 +231,18 @@ def main() -> int:
             capture("after-controller-macro")
         else:
             report["checks"]["controller_macro"] = "not_run_game_profile_required"
+        report["input_state_after_macro"] = client.request("tools/call", {
+            "name": "get_input_state", "arguments": {},
+        })
+        report["trace_after_macro"] = client.request("tools/call", {
+            "name": "get_trace_log", "arguments": {"count": 1000},
+        })
+        client.request("tools/call", {
+            "name": "set_trace_log", "arguments": {"enabled": False},
+        })
         report["checks"]["screenshot_call"] = "passed"
         report["checks"]["png_extracted"] = bool(report["screenshots"])
+        report["checks"]["screenshot_payloads_deduplicated"] = len(report["screenshots"]) == len(screenshot_hashes)
         report["status"] = "passed" if report["screenshots"] else "failed"
         if not report["screenshots"]:
             raise RuntimeError("Gearsystem screenshot call did not yield a decodable PNG payload")
