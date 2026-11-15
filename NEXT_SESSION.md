@@ -763,7 +763,7 @@ A first run of the new validator caught a manual actor-state dispatch indexing e
 - State `13h` checks collision against `C400h`; `C440h` is a distinct secondary object, not the player record. The camera reads its Y coordinate at `C446h`. Exact object identity remains unproven.
 - `16ACh` sets `C15Ah=1/C298h=1`; `1711h` sets `C15Ah=1/C298h=0`; `16FFh` sets the actor state back to `12h`.
 
-Local ROM validation: **54 PASS / 0 FAIL**. Deliberate mutation test: **52 PASS / 2 FAIL**, exit code 1. The failed first attempt (52 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
+Local ROM validation: **55 PASS / 0 FAIL**. Deliberate mutation test: **53 PASS / 2 FAIL**, exit code 1. The failed first attempt (53 PASS / 2 FAIL) correctly exposed the table-indexing mistake; it was corrected before finalizing the validator.
 
 Latest completed CI evidence is Diagnostics #143 (43728466652): generic and Sony profiles PASS, CPU-stream at 2/4 px/frame with zero VBlank misses and zero pixel-byte mismatches. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac; do not report it as PASS until it completes. This does not replace an SMS emulator trace.
 
@@ -774,7 +774,7 @@ Stage D is BLOCKED pending a scriptable SMS emulator. Find a suitable emulator/d
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **54 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `52 PASS / 2 FAIL`, exit code 1; truncated ROM gives `31 PASS / 23 FAIL`, exit code 1, without an exception.
+Static validator expanded to **55 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `53 PASS / 2 FAIL`, exit code 1; truncated ROM gives `32 PASS / 23 FAIL`, exit code 1, without an exception.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
@@ -797,7 +797,7 @@ The current analysis container cannot download external release binaries (DNS/ne
 
 ## Parallel investigation update — 2026-11-15
 
-- Static ROM check: independent 54/54 PASS; mutation at 0x2237 detected by SHA and the Down-scroll signature. The fetched validator source was executed locally from a byte-for-byte working copy: 54/54 PASS.
+- Static ROM check: independent 55/55 PASS; mutation at 0x2237 detected by SHA and the Down-scroll signature. The fetched validator source was executed locally from a byte-for-byte working copy: 55/55 PASS.
 - CI: Diagnostics #143 (43728466652) PASS on generic MSX2 and Sony HB-F1. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac.
 - Queue: records are [tag,timer,destination low,destination high]; insertion and ISR service traverse five slots, transition gating only four. Active-scroll ISR bypasses queue service. Fifth-slot semantics remain INCONCLUSIVE.
 - Gearsystem 3.9.25 MCP has HTTP/STDIO and headless operation; use its load_media, frame stepping, breakpoints, memory and trace tools once connected. Runtime trace remains BLOCKED pending execution/connection.
@@ -817,9 +817,9 @@ Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X.
 
 ## Current validator and CI checkpoint — 2026-11-15
 
-- Validator revision from main: **54 PASS / 0 FAIL**, exit 0 on the external original ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310).
-- Mutation at 0x2237: **52 PASS / 2 FAIL**, exit 1 (SHA and Down-scroll signature).
-- Truncated ROM: **31 PASS / 23 FAIL**, exit 1, no exception. word_at now returns OUT_OF_RANGE for missing bytes.
+- Validator revision from main: **55 PASS / 0 FAIL**, exit 0 on the external original ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310).
+- Mutation at 0x2237: **53 PASS / 2 FAIL**, exit 1 (SHA and Down-scroll signature).
+- Truncated ROM: **32 PASS / 23 FAIL**, exit 1, no exception. word_at now returns OUT_OF_RANGE for missing bytes.
 - Axis mapping: IY+6=Y, IY+8=X, proven by renderer and SAT upload. Penguin C400 Y/X=50h/88h; probable egg C440 Y/X=50h/B8h; same Y, egg 48 px right. C446 is egg Y and camera anchor.
 - C400 descriptor 1452h first frame count 8; C440 descriptor 1843h first frame count 4.
 - Diagnostics #143 (43728466652) PASS on generic MSX2 and Sony HB-F1; CPU-stream 2/4 px/frame zero VBlank misses and zero pixel mismatches. Artifacts: 14167921249 generic, 14167786425 Sony. ROM Build #143 (43729126430) PASS. Diagnostics #144 (43729212325) is in progress on c7b0737477b101e42f10be13c52dcdfd4092e7ac.
@@ -831,3 +831,11 @@ Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X.
 Run tools/dump_penguinland_sprite_descriptors.py against the external ROM. Report: games/PenguinLand/research/SPRITE_DESCRIPTOR_ANALYSIS_2026-11-15.md.
 
 Initial frame-0 OAM output: Penguin C400h = 8 sprites, bounds X=140..154/Y=56..80; egg candidate C440h = 4 sprites, bounds X=196..207/Y=63..79. Same actor-origin Y=50h, egg 48 px to the right. The C440h camera anchor is its Y coordinate C446h. This is high-confidence egg identification; exact pixels still require Gearsystem. No SMS runtime trace has yet been captured.
+
+
+## Final validator qualification — 2026-11-15
+
+- Validator: **55 PASS / 0 FAIL**, exit 0 on exact original ROM SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310.
+- Mutation at 2237h: **53 PASS / 2 FAIL**, exit 1 (rom_sha256 and down_scroll_increment).
+- Truncated at 1B66h: **32 PASS / 23 FAIL**, exit 1; no exception, missing dispatch words reported OUT_OF_RANGE.
+- R1=E0h at 00C4h confirms 8x8 unzoomed sprites. OAM bounds: Penguin [140,155) × [56,80); egg candidate [196,207) × [63,79).

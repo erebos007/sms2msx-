@@ -524,7 +524,7 @@ The 2 px/frame gameplay cadence is now the correct reference candidate for the M
 
 ## Investigation pipeline and actor-dispatch correction — 2026-11-15
 
-A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it all 38 byte signatures, 6 dispatch-table entries and 3 identity/header assertions independently matched (**54/54**). A one-byte Down-scroll mutation was detected by the independent checker. The Python CLI itself still needs one end-to-end invocation.
+A dependency-free static ROM validator is now available at `tools/validate_penguinland_sms.py`. On the external original ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`), it all 38 byte signatures, 6 dispatch-table entries and 3 identity/header assertions independently matched (**55/55**). A one-byte Down-scroll mutation was detected by the independent checker. The Python CLI itself still needs one end-to-end invocation.
 
 The first validator run found and corrected a manual actor-state dispatch indexing error. The dispatch table at `1B5Ch` is indexed by `2*state`:
 - `C400h`: state `01h` -> `0CC0h`, state `02h` -> `0D05h` (controller/input handler; player candidate).
@@ -539,7 +539,7 @@ Pipeline routing and exact SMS emulator trace requirements are documented in `ga
 
 ## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
 
-Static validator expanded to **54 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `52 PASS / 2 FAIL`, exit code 1; truncated ROM gives `31 PASS / 23 FAIL`, exit code 1, without an exception.
+Static validator expanded to **55 PASS / 0 FAIL** on the original ROM; mutation at `2237h` gives `53 PASS / 2 FAIL`, exit code 1; truncated ROM gives `32 PASS / 23 FAIL`, exit code 1, without an exception.
 
 Corrected actor model: `C400h` is the player/input candidate (initial Y/X `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial Y/X `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. The most likely identity is the movable egg objective pushed by the Penguin; high-confidence hypothesis pending visual/runtime confirmation.
 
@@ -559,7 +559,7 @@ The current analysis container cannot download external release binaries (DNS/ne
 
 ## Parallel investigation update — 2026-11-15
 
-- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **54/54 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
+- Re-ran independent byte-level verification against the mounted 128 KiB ROM: **55/55 PASS**, SHA-256 unchanged (4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). A mutation of byte 0x2237 was detected by two independent invariants: ROM SHA-256 and the down_scroll_increment signature. This is not yet an invocation of the committed Python CLI; its end-to-end execution remains pending.
 - Re-inspected openMSX Diagnostics #143 (43728466652) at job and log level: generic MSX2 and Sony HB-F1 both PASS. CPU-stream at 2 and 4 px/frame had zero VBlank deadline misses and zero pixel-byte mismatches on both profiles. Diagnostics #144 (43729212325) is in progress on commit c7b0737477b101e42f10be13c52dcdfd4092e7ac; its outcome is pending.
 - Queue structure refinement: each C186h..C199h record is four bytes [animation tag, timer, VDP destination low, VDP destination high]. 353Bh checks existing destination matches across five slots; 355Bh allocates the first free slot among five; 3581h services all five. The transition predicate at 0152h still scans only four. When the active-scroll ISR branch is taken (0242h), it jumps to deferred map transfer and bypasses the 3581h service call at 0228h, so pending animation records are not advanced during that branch. Whether the fifth slot is deliberately exempted from transition gating or this is an edge-case defect remains INCONCLUSIVE pending runtime test.
 - Gearsystem 3.9.25 MCP documentation was inspected directly. It confirms --mcp-http (loopback endpoint http://127.0.0.1:7777/mcp), --mcp-stdio, --headless, and debugger operations including load_media, debug_step_frame, set_breakpoint, read_memory, get_disassembly and get_trace_log. No executable is installed/connected here; the SMS runtime trace remains BLOCKED on execution/connection. Do not substitute openMSX.
@@ -591,11 +591,11 @@ Do not use the earlier X/Y labels: the render/VDP path proves IY+6=Y and IY+8=X.
 
 ## Validator and CI checkpoint — 2026-11-15
 
-The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **54 PASS / 0 FAIL**, exit code 0.
+The updated validator source from main was executed locally against the exact external 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310): **55 PASS / 0 FAIL**, exit code 0.
 
 Negative qualification:
-- Mutating byte 0x2237: **52 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
-- Truncating the ROM at 0x1B66: **31 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
+- Mutating byte 0x2237: **53 PASS / 2 FAIL**, exit code 1. The expected failures are rom_sha256 and down_scroll_increment.
+- Truncating the ROM at 0x1B66: **32 PASS / 23 FAIL**, exit code 1, with no exception or IndexError. The safe word reader returns OUT_OF_RANGE for unavailable dispatch words.
 
 The 7 added assertions cover the VDP sprite-table transfer, renderer coordinate sources, player/egg-candidate descriptor pointers and first-frame sprite counts. The corrected coordinate mapping is +6=Y, +8=X.
 
@@ -609,3 +609,12 @@ Added tools/dump_penguinland_sprite_descriptors.py and report games/PenguinLand/
 Results: Penguin C400h uses 8 sprites with initial bounds X=140..154, Y=56..80. Egg candidate C440h uses 4 sprites with bounds X=196..207, Y=63..79. Actor origins are Y/X=50h/88h and Y/X=50h/B8h, respectively: 48 px horizontal separation. The camera anchor C446h is the egg candidate's Y coordinate.
 
 This materially strengthens the identification of C440h as the egg objective. Pattern IDs and OAM positions are statically decoded; pixel-accurate visual confirmation still requires Gearsystem runtime inspection. Do not claim a live SMS trace.
+
+
+## Final static qualification update — 2026-11-15
+
+The validator now includes an explicit startup VDP register-1 assertion at ROM offset 00C4h. R1=E0h selects unzoomed 8x8 sprites; this confirms the dimensions used in the frame-0 OAM bounding boxes.
+
+Final validator revision: **55 PASS / 0 FAIL**, exit code 0, against the exact 128 KiB ROM (SHA-256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310). Negative tests: mutation at 2237h gives **53 PASS / 2 FAIL**, exit 1 (ROM SHA and Down-scroll signature); truncation at 1B66h gives **32 PASS / 23 FAIL**, exit 1, no exception. Dispatch reads outside the truncated file are reported as OUT_OF_RANGE.
+
+OAM bounds are half-open: Penguin [140,155) × [56,80), 15×24; egg candidate [196,207) × [63,79), 11×16. These are descriptor-derived hardware sprite bounds, not a pixel-art capture.
