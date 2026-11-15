@@ -1,0 +1,60 @@
+name: Gearsystem MCP Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      purpose:
+        description: "Reason for the Gearsystem MCP smoke run"
+        required: false
+        default: "session-bootstrap"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/gearsystem-mcp-lab.yml"
+      - "tools/gearsystem-mcp-smoke.py"
+      - "environment/install-gearsystem.sh"
+      - "docs/GEARSYSTEM_INTEGRATION.md"
+      - "games/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sms2msx-gearsystem-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  mcp-smoke:
+    name: Start Gearsystem and exercise MCP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Gearsystem 3.9.25
+        run: sh environment/install-gearsystem.sh
+
+      - name: Run MCP protocol, frame-step and screenshot checks
+        id: mcp-smoke
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p ci-artifacts/gearsystem-mcp
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "run_id=${GITHUB_RUN_ID}"
+            echo "run_attempt=${GITHUB_RUN_ATTEMPT}"
+            echo "purpose=${{ inputs.purpose }}"
+            .tools/gearsystem-3.9.25/gearsystem --version
+            python3 tools/gearsystem-mcp-smoke.py
+          } 2>&1 | tee ci-artifacts/gearsystem-mcp/console.log
+
+      - name: Upload Gearsystem MCP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gearsystem-mcp-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-artifacts/gearsystem-mcp/
+          if-no-files-found: warn
+          retention-days: 30
