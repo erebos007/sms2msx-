@@ -103,6 +103,18 @@ class Checks:
                       "State-13h transition branch activates C15A and clears C298")
         self.bytes_at(0x1734, "DD 21 00 C4 CD EE 0B", "actor_14_handler",
                       "C440 state 14h handler tests collision against C400")
+        self.bytes_at(0x179E, "FD 36 01 20 FD 36 03 58 FD 36 04 18", "egg_state20_descriptor_select",
+                      "C440 state 20h switches to descriptor base 1858h")
+        self.bytes_at(0x1858, "5C 18", "egg_state20_frame0_pointer",
+                      "State 20h descriptor frame 0 points to 185Ch")
+        self.bytes_at(0x185C, "02", "egg_state20_frame0_sprite_count",
+                      "State 20h alternate egg sprite set contains 2 sprites")
+        self.bytes_at(0x186A, "FD 36 01 22 FD 36 03 E4 FD 36 04 1A", "egg_state22_descriptor_select",
+                      "C440 state 22h switches to descriptor base 1AE4h")
+        self.bytes_at(0x1AE4, "E6 1A 04", "egg_state22_frame0_descriptor_header",
+                      "State 22h descriptor frame 0 points to 1AE6h and contains 4 sprites")
+        self.bytes_at(0x196A, "FD 36 01 24 FD 36 03 E4 FD 36 04 1A", "egg_state24_descriptor_select",
+                      "C440 state 24h reuses descriptor base 1AE4h")
 
         self.bytes_at(0x1FA8, "3A 57 C1 B7 C2 C1 1F 3A 14 C1 E6 30 20 05 CD 20 32",
                       "frame_actor_update_call", "Main game update calls 3220 when the C114 30h gate is clear")
