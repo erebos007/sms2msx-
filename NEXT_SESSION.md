@@ -1137,3 +1137,15 @@ A separate openMSX Diagnostics run `43754058685` failed in `tools/run-msx2-refer
 The issue is the combined screenshot+exit script passed as one delayed command, not a V9938/ROM boot assertion. The script has been changed to schedule screenshot and exit as two separate delayed commands and sets `SDL_AUDIODRIVER=dummy`. This fix is committed in `338528f177e46c259be94f9df8dd78f33859b17a`, but must be validated by the next ROM Build → openMSX Diagnostics run. Do not claim generic profile boot passes until that run is inspected.
 
 Additional guide finding: its palette converter processes 32 SMS CRAM entries and emits 64 bytes, but V9938 has only 16 palette registers and the supplied loader writes 32 bytes. The guide does not specify how the SMS background/sprite palettes (32 colours total) are merged, quantized or swapped into the V9938's 16 colours. See the guide audit for details.
+
+ 
+## Final validation update — 2026-11-15
+
+Run [`43754496509`](https://github.com/erebos007/sms2msx-/actions/runs/43754496509) completed with success for both diagnostic jobs:
+- Generic MSX2 64 KiB RAM / 128 KiB VRAM: boot, SCREEN 5 HMMM and VRAM-bank regressions, page-3 RAM slot/stack test, vertical scrolling benchmark, CPU-stream scrolling benchmark, evidence publication.
+- Sony HB-F1: BIOS setup, page-3 probe, vertical scrolling benchmark, CPU-stream scrolling benchmark, evidence publication.
+- Artifacts: `sms2msx-openmsx-diagnostic-193` and `sms2msx-msx2-reference-profile-193`.
+
+This closes the immediate regression caused by the boot-script fix. The next step should inspect the actual benchmark reports/artifacts for numerical results and compare the generic profile with HB-F1, rather than relying only on job success. Then resume Gearsystem MCP capability inventory and build the reusable Scenario Engine before starting game-specific Penguin Land scenarios.
+
+The guide audit is durable at `docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md`; its key decisions are preserved above. No code from the guide should be integrated wholesale.
