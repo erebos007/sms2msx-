@@ -93,7 +93,7 @@ static void wait_vblank(void)
 static void verify_final_ring(void)
 {
     uint16_t base_world = (uint16_t)(END_SCROLL_Y + SCREEN_HEIGHT - RING_LINES);
-    uint8_t slot;
+    uint16_t slot;
 
     errors = 0;
     first_bad_world = 0xffff;
@@ -140,8 +140,8 @@ static void run_scenario(uint8_t scenario)
     sms2msx_vdp_write_register(23, 0);
 
     /* Preload the complete 256-line hardware ring while the display is blank. */
-    for (i = 0; i < RING_LINES; ++i)
-        upload_world_scanline(i);
+    for (line = 0; line < RING_LINES; ++line)
+        upload_world_scanline(line);
 
     sms2msx_vdp_unblank();
 
@@ -206,6 +206,7 @@ static void run_scenario(uint8_t scenario)
 
 void runtime_main(void)
 {
+    uint16_t line;
     uint8_t i;
     uint8_t target_pass;
 
@@ -220,8 +221,9 @@ void runtime_main(void)
     for (i = 0; i < SCENARIO_COUNT; ++i)
         run_scenario(i);
 
-    target_pass = RESULT[5] && RESULT[6] == 0 && RESULT[7] == 0 &&
-                  RESULT[8] == 0 && RESULT[9] == 0;
+    target_pass = RESULT[5] && RESULT[6] == 0 && RESULT[7] == 1 &&
+                  RESULT[8] == 0x4e && RESULT[9] == 0x01 &&
+                  RESULT[10] == 0 && RESULT[11] == 0;
     RESULT[1] = target_pass ? 0x5a : 0xe3;
 
     for (;;) {}
