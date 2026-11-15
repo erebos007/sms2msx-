@@ -153,7 +153,9 @@ On subsequent calls, `21AAh` jumps to `2237h`. That routine is gated specificall
 
 It advances `C15Bh` by **1 pixel per main-loop frame while Down is held**, wraps at `E0h`, and schedules another 16-pixel band every 16 pixels. At the 55-band terminal condition, `2276h` sets `C15Dh=1`, restores `C15Ch` from `C168h`, and clears `C167h/`C168h; the next dispatch therefore returns to the `2178h` initialization path.
 
-The condition that selects this alternate state is in `0131h`: when `C110h=1`, `C15Ah=0`, `C17Ch=0`, and all four 4-byte records beginning at `C186h` are empty, it sets `C15Ah=1` and `C15Dh=2`. This is consistent with a level-completion/transition state, but the precise game-level meaning of those four records has not yet been established.
+The condition that selects this alternate state is in `0131h`: when `C110h=1`, `C15Ah=0`, `C17Ch=0`, and the first four 4-byte records at `C186h`, `C18Ah`, `C18Eh` and `C192h` are empty, it sets `C15Ah=1` and `C15Dh=2`. The loop uses `B=04h`; it does not inspect a fifth record. Separate routines at `353Bh` and `3581h` traverse five records at a 4-byte stride, establishing a fifth slot at `C196h`.
+
+The five-slot structure is a timed VRAM/tile-animation queue, not a general callback table. `353Bh` inserts an animation tag (`86h` initially), a timer byte and a 16-bit VDP destination address. `3581h` is called from the frame ISR at `0228h`; it services all five records, decrements the timer, advances the animation tag, selects a four-byte pattern row through the lookup table at `0A30h`, and calls `238Dh` to write those bytes to the VDP data port at the recorded destination. The reason `0131h` excludes the fifth, IRQ-serviced slot is unresolved. Consequently, the condition proves only that the first four animation records are empty; it does not prove the entire five-slot queue is empty. A level-completion/transition interpretation remains a hypothesis, not a confirmed semantic label.
 
 **Finding:** the +1 path is a distinct, input-driven transition/scroll mode; it must not be conflated with normal camera-follow scrolling. Confidence: high for the branch and cadence, medium for the inferred transition semantics.
 
@@ -163,7 +165,7 @@ The condition that selects this alternate state is in `0131h`: when `C110h=1`, `
 2. Preserve the separate +1 px/frame Down-controlled mode if the corresponding end-of-level/transition behavior is part of the port. It is not a fallback or a slower setting of the normal camera path.
 3. Model `C15Ah` and `C15Dh` as explicit game-state gates rather than embedding their behavior in the renderer.
 4. Keep the original one-frame relationship in mind: the main-loop update changes `C15Bh` after the ISR has written R9, so the displayed scroll register is updated on the following frame.
-5. The exact player role and lifecycle of the `C440h` actor record, the semantics of the first four entries in the five-slot `C186h` record table, including why the fifth slot is excluded, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
+5. The exact player role and lifecycle of the `C440h` actor record, the semantics of the first four entries in the five-slot `C186h` timed VRAM-animation queue, including why the fifth slot is excluded, and the callers that set `C15Ah` at `16ACh/1711h` remain follow-up work.
 6. This is static ROM control-flow evidence. It does not establish the exact visual timing of every transition, nor does it validate physical MSX2/V9938 timing.
 
 ## Next trace targets
