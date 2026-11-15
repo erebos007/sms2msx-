@@ -32,8 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Gearsystem 3.9.25
-        run: sh environment/install-gearsystem.sh
+      - name: Provision SDL3 and Gearsystem MCP runtime
+        uses: ./.github/actions/setup-gearsystem
 
       - name: Run MCP protocol, frame-step and screenshot checks
         id: mcp-smoke
