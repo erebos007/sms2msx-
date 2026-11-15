@@ -121,7 +121,7 @@ If `C446h < 51h`, the routine falls through to `230Fh`, which clears `C15Ah` and
 
 The coordinate helpers at `1B00h` and `1B07h` load 16-bit coordinate pairs from offsets `+5/+6` and `+7/+8`; the movement helper adds the velocity pair at `+15/+16` to the latter. Thus `IY+6` is the integer/high byte of the first coordinate pair, and decrementing it by 2 shifts the object's vertical position by two pixels while retaining the fractional byte at `IY+5`.
 
-`C446h` is `C440h+6`: the same coordinate byte in the object record based at `C440h`. That record is initialized with `C441h=11h` at `2037h`. It is the camera threshold/anchor record and is a strong candidate for the player-controlled actor; the actor identity should still be confirmed by tracing its creation and input-update routine before treating that label as proven.
+`C446h` is `C440h+6`: the same coordinate byte in the object record based at `C440h`. That record is initialized with `C441h=11h` at `2037h`. It is a live gameplay actor record: helper `3220h`, called from the game-mode update at `1FB6h`, explicitly loads `IY=C440h`, updates its animation/movement state and reads `C446h`. This makes it a strong player/camera-anchor candidate. The exact actor role remains an inference because the full creation/state dispatch has not yet been reconstructed.
 
 **Finding:** the normal camera-follow path advances the software scroll position by **2 pixels on every main-loop frame** while `C15Ah` is active and the anchor record's Y integer byte is at least `51h`. Confidence: high for the cadence and arithmetic; medium-high for the interpretation of the anchor as the player.
 
