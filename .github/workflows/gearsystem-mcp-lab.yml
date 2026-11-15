@@ -52,6 +52,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GAME_ID: ${{ inputs.game_id || 'synthetic' }}
+          PURPOSE: ${{ inputs.purpose || 'session-bootstrap' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -76,7 +77,7 @@ jobs:
             echo "run_id=${GITHUB_RUN_ID}"
             echo "run_attempt=${GITHUB_RUN_ATTEMPT}"
             echo "game_id=${GEARSYSTEM_GAME_ID}"
-            echo "purpose=${{ inputs.purpose }}"
+            echo "purpose=${PURPOSE:-session-bootstrap}"
             .tools/gearsystem-3.9.25/gearsystem --version
             python3 tools/gearsystem-mcp-smoke.py
           } 2>&1 | tee ci-artifacts/gearsystem-mcp/console.log
