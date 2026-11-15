@@ -646,3 +646,9 @@ The second user clip and clarification establish the following visual contract:
 - Landing: bar moves vertically to restore the usual separation.
 
 Do not treat the bar as a static world-space landing coordinate or a constant-offset visual in every state. It is a distinct visual subsystem with state-dependent vertical positioning/animation; implementation and motion law remain unresolved. Next: frame-by-frame tracking, measure separation/return speed, test X and blink correlation, then correlate SAT/VRAM writes with egg state and impact in Gearsystem.
+
+## SMS2MSX dual objective and architecture rule
+
+Maintain two parallel outcomes for every meaningful Penguin Land investigation: (1) the game-specific porting contract and (2) lessons suitable for the reusable SMS2MSX framework. Penguin Land is the pilot workload, not the framework's design constraint. Classify each recovered behavior as game adapter, shared core, or MSX2/V9938 backend. Do not generalize unverified game-specific hypotheses. Architecture details and promotion gates: [FRAMEWORK_ARCHITECTURE.md](FRAMEWORK_ARCHITECTURE.md).
+
+For the egg projection bar, recover the exact Penguin Land motion/state contract first; separately assess whether it exposes a generic indicator/overlay/effect primitive. These are related but distinct deliverables.
