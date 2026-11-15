@@ -87,12 +87,12 @@ jobs:
           sh tools/run-penguinland-scroll-bench.sh \
             build/reference-profile/penguinland-scroll-bench-real-assets.rom C-BIOS_MSX2_64K \
             2>&1 | tee ci-logs/penguinland-scroll-bench-generic.log
-      - name: Run Penguin Land grouped-run scrolling benchmark on generic MSX2
+      - name: Run Penguin Land CPU-stream scrolling benchmark on generic MSX2
         run: |
           set -o pipefail
-          sh tools/run-penguinland-scroll-grouped-bench.sh \
-            build/reference-profile/penguinland-scroll-grouped-bench-real-assets.rom C-BIOS_MSX2_64K \
-            2>&1 | tee ci-logs/penguinland-scroll-grouped-bench-generic.log
+          sh tools/run-penguinland-scroll-cpu-stream-bench.sh \
+            build/reference-profile/penguinland-scroll-cpu-stream-bench-real-assets.rom C-BIOS_MSX2_64K \
+            2>&1 | tee ci-logs/penguinland-scroll-cpu-stream-bench-generic.log
 
       - name: Publish generic profile evidence
         if: always()
@@ -123,6 +123,10 @@ jobs:
             build/penguinland_scroll_grouped_bench_result.bin
             build/penguinland_scroll_grouped_bench_result.txt
             build/penguinland_scroll_grouped_bench_result.json
+            build/openmsx_penguinland_scroll_cpu_stream_bench.log
+            build/penguinland_scroll_cpu_stream_bench_result.bin
+            build/penguinland_scroll_cpu_stream_bench_result.txt
+            build/penguinland_scroll_cpu_stream_bench_result.json
 
   page3-slot-probe:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_run'
@@ -214,12 +218,12 @@ jobs:
           sh tools/run-penguinland-scroll-bench.sh \
             build/page3-slot-probe/penguinland-scroll-bench-real-assets.rom Sony_HB-F1 \
             2>&1 | tee ci-logs/penguinland-scroll-bench-hb-f1.log
-      - name: Run Penguin Land grouped-run scrolling benchmark on Sony HB-F1
+      - name: Run Penguin Land CPU-stream scrolling benchmark on Sony HB-F1
         run: |
           set -o pipefail
-          sh tools/run-penguinland-scroll-grouped-bench.sh \
-            build/page3-slot-probe/penguinland-scroll-grouped-bench-real-assets.rom Sony_HB-F1 \
-            2>&1 | tee ci-logs/penguinland-scroll-grouped-bench-hb-f1.log
+          sh tools/run-penguinland-scroll-cpu-stream-bench.sh \
+            build/page3-slot-probe/penguinland-scroll-cpu-stream-bench-real-assets.rom Sony_HB-F1 \
+            2>&1 | tee ci-logs/penguinland-scroll-cpu-stream-bench-hb-f1.log
 
       - name: Publish diagnostic evidence
         if: always()
