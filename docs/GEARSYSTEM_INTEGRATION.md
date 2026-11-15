@@ -116,3 +116,8 @@ All Gearsystem execution for SMS2MSX is performed in GitHub Actions. Do not make
 GitHub Actions runners are ephemeral. The MCP server is not a persistent endpoint for later ChatGPT sessions. Cross-session continuity comes from checked-in scenario definitions and downloadable artifacts. A generic scenario runner will execute complete experiments inside each CI job and publish deterministic evidence.
 
 The current smoke harness validates the MCP protocol and emulator control/capture path without a ROM. It is not yet a game-play test. Do not claim PNG delivery until the workflow artifact contains a valid decoded PNG. Do not claim player-input automation until an authorized ROM has been loaded and a deterministic controller scenario has run.
+
+
+### First CI execution findings — 2026-11-15
+
+The first three Gearsystem MCP Lab runs reached the installer but failed before MCP startup. The archive download and SHA-256 verification succeeded; extraction did not find the binary because the installer assumed Unix executable mode bits were preserved in the ZIP. The installer now searches for the executable by case-insensitive filename and applies executable permissions after copying it. The corrected workflow run must be observed before treating installation as validated.
