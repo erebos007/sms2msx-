@@ -403,3 +403,16 @@ The original ROM analysis now has a repeatable local validator: `tools/validate_
 Actor dispatch has been corrected: `C400h` state 1 -> `0CC0h`, state 2 -> `0D05h` (player/input candidate); `C440h` states 11h–14h -> `1491h/14F0h/162Bh/1734h`. State 13h checks collision against C400h. Therefore C440h is a distinct secondary object, and the camera scroll gate reads its Y coordinate at C446h. Its exact identity remains unknown.
 
 The existing openMSX Diagnostics #134 run (43715217695) passed on both generic MSX2 and Sony HB-F1 profiles, including 2/4 px/frame CPU-stream and HMMM tests. No SMS ROM runtime trace is claimed: a scriptable SMS emulator is still needed. See [investigation pipeline](../games/PenguinLand/research/INVESTIGATION_PIPELINE_2026-11-15.md) and [corrected ROM control-flow report](../games/PenguinLand/research/ORIGINAL_SMS_SCROLL_CONTROL_FLOW_2026-11-15.md).
+
+
+## 2026-11-15 — latest checkpoint (supersedes earlier preliminary notes)
+
+Static validator expanded to **47 PASS / 0 FAIL** on the original ROM; mutation at `223Fh` gives **45 PASS / 2 FAIL**, exit code 1.
+
+Corrected actor model: `C400h` is the player/input candidate (initial X/Y `50h/88h`, state 2 handler `0D05h`); `C440h` is a distinct secondary actor (initial X/Y `50h/B8h`, states 11h–14h) whose Y coordinate `C446h` drives the camera threshold. Exact identity remains unknown.
+
+Queue/ISR: tile collision at `1550h` queues VRAM animation via `C2A2h/C2A3h`; main-loop service `3528h` inserts it. When `C15Ah` is active, ISR takes `0242h -> 2289h -> 022Eh`, skipping `3581h`; the five-slot animation queue freezes. Transition gate `0131h` checks only four entries. Fifth-slot-only behavior needs dynamic validation.
+
+Diagnostics #135 (`43717347199`) passed on generic MSX2 and Sony HB-F1. CPU-stream 2/4 px/frame passed both with zero VBlank misses and pixel mismatches. Generic 55-band test compared 112,640 bytes with zero mismatches. Artifacts: generic `14163107687`, Sony `14163560103`.
+
+Gearsystem is the selected SMS runtime instrument; symbol file `games/PenguinLand/research/penguinland_sms.sym`. The current container has no Gearsystem binary and no outbound DNS; no live SMS trace is claimed. Keep the ROM outside Git.

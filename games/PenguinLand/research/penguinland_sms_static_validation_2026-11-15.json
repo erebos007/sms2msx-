@@ -1,0 +1,215 @@
+{
+  "rom": {
+    "name": "Penguin Land (USA, Europe).sms",
+    "size": 131072,
+    "sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310"
+  },
+  "checks": [
+    {
+      "name": "rom_size",
+      "status": "PASS"
+    },
+    {
+      "name": "rom_sha256",
+      "status": "PASS"
+    },
+    {
+      "name": "sega_header",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_state_01_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_state_02_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_state_11_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_state_12_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_state_13_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_state_14_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "main_frame_handshake",
+      "status": "PASS"
+    },
+    {
+      "name": "scroll_state_dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "level_scroll_init",
+      "status": "PASS"
+    },
+    {
+      "name": "initial_actor_states",
+      "status": "PASS"
+    },
+    {
+      "name": "player_init_handler",
+      "status": "PASS"
+    },
+    {
+      "name": "player_initial_coordinates",
+      "status": "PASS"
+    },
+    {
+      "name": "player_state2_handler",
+      "status": "PASS"
+    },
+    {
+      "name": "player_input_edge_tests",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_11_handler",
+      "status": "PASS"
+    },
+    {
+      "name": "secondary_actor_initial_coordinates",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_12_handler",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_13_handler",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_13_checks_c400",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_13_activates_scroll",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_13_returns_state12",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_13_transition_activates_scroll",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_14_handler",
+      "status": "PASS"
+    },
+    {
+      "name": "frame_actor_update_call",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_pair_update_first",
+      "status": "PASS"
+    },
+    {
+      "name": "actor_pair_update_second",
+      "status": "PASS"
+    },
+    {
+      "name": "camera_anchor_coordinate_read",
+      "status": "PASS"
+    },
+    {
+      "name": "normal_scroll_anchor_gate",
+      "status": "PASS"
+    },
+    {
+      "name": "normal_scroll_increment",
+      "status": "PASS"
+    },
+    {
+      "name": "down_scroll_increment",
+      "status": "PASS"
+    },
+    {
+      "name": "tile_animation_event_producer",
+      "status": "PASS"
+    },
+    {
+      "name": "tile_animation_event_consumer",
+      "status": "PASS"
+    },
+    {
+      "name": "irq_scroll_mode_branch",
+      "status": "PASS"
+    },
+    {
+      "name": "irq_animation_queue_service_call",
+      "status": "PASS"
+    },
+    {
+      "name": "irq_scroll_mode_skips_queue_service",
+      "status": "PASS"
+    },
+    {
+      "name": "transition_event_and_mode_gate",
+      "status": "PASS"
+    },
+    {
+      "name": "transition_requires_scroll_idle",
+      "status": "PASS"
+    },
+    {
+      "name": "transition_requires_c17c_clear",
+      "status": "PASS"
+    },
+    {
+      "name": "transition_checks_four_slots",
+      "status": "PASS"
+    },
+    {
+      "name": "animation_queue_insert_five_slots",
+      "status": "PASS"
+    },
+    {
+      "name": "animation_queue_allocate_five_slots",
+      "status": "PASS"
+    },
+    {
+      "name": "animation_queue_service_five_slots",
+      "status": "PASS"
+    },
+    {
+      "name": "animation_pattern_lookup",
+      "status": "PASS"
+    },
+    {
+      "name": "animation_vdp_write",
+      "status": "PASS"
+    }
+  ],
+  "summary": {
+    "passed": 47,
+    "failed": 0,
+    "result": "PASS"
+  },
+  "mutation_test": {
+    "mutated_offset": "0x223F",
+    "checks": {
+      "passed": 45,
+      "failed": 2
+    },
+    "failed_checks": [
+      "rom_sha256",
+      "down_scroll_increment"
+    ],
+    "exit_code": 1,
+    "result": "PASS"
+  }
+}

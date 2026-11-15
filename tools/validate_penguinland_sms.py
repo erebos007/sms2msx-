@@ -67,12 +67,16 @@ class Checks:
 
         self.bytes_at(0x0CC0, "FD 36 01 02", "player_init_handler",
                       "C400 state 1 initializes the actor into state 2")
+        self.bytes_at(0x0CD0, "FD 36 06 50 FD 36 08 88", "player_initial_coordinates",
+                      "C400 initial integer coordinates are X=50h, Y=88h")
         self.bytes_at(0x0D05, "AF 32 97 C2 DD 21 80 C5", "player_state2_handler",
                       "C400 state 2 handler performs active gameplay/input processing")
         self.bytes_at(0x0D5C, "3A 14 C1 CB 67", "player_input_edge_tests",
                       "C400 state 2 handler tests C114 input-edge bits")
         self.bytes_at(0x1491, "FD 36 01 12 FD 36 03 43", "actor_11_handler",
                       "C440 state 11h handler initializes the actor into state 12h")
+        self.bytes_at(0x14A1, "FD 36 06 50 FD 36 08 B8", "secondary_actor_initial_coordinates",
+                      "C440 initial integer coordinates are X=50h, Y=B8h (48 px below C400)")
         self.bytes_at(0x14F0, "DD 21 80 C5 DD 7E 01 FE 32", "actor_12_handler",
                       "C440 state 12h handler performs movement and collision checks")
         self.bytes_at(0x162B, "CD CB 07 E6 E0 C4 D9 0A", "actor_13_handler",
@@ -103,6 +107,22 @@ class Checks:
         self.bytes_at(0x2237, "3A 13 C1 E6 02 C8 3A 5B C1 C6 01 32 5B C1",
                       "down_scroll_increment", "Alternate path advances C15B by 1 only when C113 bit 1 is set")
 
+        self.bytes_at(0x1550, "3E 01 32 A2 C2 7D E6 BC 6F 22 A3 C2", "tile_animation_event_producer",
+                      "Tile collision records a pending VRAM animation event and its destination")
+        self.bytes_at(0x3528, "3A A2 C2 B7 C8 CD 3B 35 AF 32 A2 C2", "tile_animation_event_consumer",
+                      "Main-loop service consumes the pending event and inserts it into the queue")
+        self.bytes_at(0x0205, "3A 5A C1 B7 C2 42 02", "irq_scroll_mode_branch",
+                      "When C15A is active, the frame ISR branches around normal per-frame services")
+        self.bytes_at(0x0228, "CD 81 35", "irq_animation_queue_service_call",
+                      "Normal ISR path calls the five-slot animation queue service at 3581")
+        self.bytes_at(0x0242, "CD 89 22 C3 2E 02", "irq_scroll_mode_skips_queue_service",
+                      "Active-scroll ISR performs deferred map transfer and jumps past queue service")
+        self.bytes_at(0x0131, "3A 44 C1 B7 C8 3A 10 C1 3D C2 6B 01", "transition_event_and_mode_gate",
+                      "Transition requires C144 pending and C110 equal to 1")
+        self.bytes_at(0x013D, "3A 5A C1 B7 CA 4C 01 3A 5D C1 B7 C2 6B 01", "transition_requires_scroll_idle",
+                      "Transition gate requires scroll inactive before checking queue state")
+        self.bytes_at(0x014C, "3A 7C C1 B7 20 19", "transition_requires_c17c_clear",
+                      "Transition gate also requires C17C to be zero")
         self.bytes_at(0x0152, "21 86 C1 11 04 00 06 04", "transition_checks_four_slots",
                       "0131 scans four 4-byte entries beginning at C186")
         self.bytes_at(0x353B, "ED 5B A3 C2 7A F6 40 57 06 05 21 86 C1",
