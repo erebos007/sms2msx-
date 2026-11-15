@@ -56,3 +56,8 @@ The compact source archive is preserved in the private repository as a
 base64 fixture under assets/. Standalone HMMM-band and CPU-stream scanline
 rendering components exist, but neither is connected to a complete playable
 game loop. Physical MSX2 hardware validation remains outstanding.
+
+
+## Porting guide review
+
+See [Penguin Land SMS-to-MSX2 porting guide review](../../docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md) for the technical audit and recommendations.
