@@ -66,13 +66,21 @@ void sms2msx_vdp_set_screen5(void)
      */
     static const uint8_t regs[][2] = {
         {0,0x06}, {1,0xa0}, {2,0x1f}, {3,0xff}, {4,0x03},
-        {5,0x76}, {6,0x03}, {7,0x00}, {8,0x08}, {9,0x00},
+        {5,0x76}, {6,0x03}, {7,0x00}, {8,0x08},
         {10,0x00}, {11,0x00}, {12,0x00}, {13,0x00}, {14,0x00}
     };
     uint8_t i;
+    uint8_t native_r9;
+
+    /*
+     * R#9.LN=1 selects the documented 212-line SCREEN 5 viewport.
+     * Preserve NT from the BIOS mirror at FFE8h: 0=60 Hz, 1=50 Hz.
+     */
+    native_r9 = *(volatile uint8_t *)0xffe8;
 
     sms2msx_vdp_write_register(1, 0xa0);
     for (i = 0; i < sizeof(regs)/sizeof(regs[0]); ++i)
         sms2msx_vdp_write_register(regs[i][0], regs[i][1]);
+    sms2msx_vdp_write_register(9, (uint8_t)(0x80 | (native_r9 & 0x02)));
     sms2msx_vdp_write_register(1, 0xe0);
 }

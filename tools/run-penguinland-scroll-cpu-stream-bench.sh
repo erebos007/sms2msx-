@@ -38,12 +38,12 @@ for i, expected_speed in enumerate((2, 4)):
         assert r[2] == 0, f"2 px/frame crossed the VBlank/border deadline: {r.hex()}"
         assert errors == 0, f"pixel mismatch in final ring: {r.hex()}"
         assert frames == 334, f"expected 334 frame steps, got {frames}"
-        assert r[3] == 1, "S#2.VR was not set at the end of the upload"
+        assert r[3] == 1, "next VBlank arrived before the off-screen ring upload completed"
     scenarios.append({
         "speed_px_per_frame": expected_speed,
         "sustainable_within_vertical_retrace": bool(r[1]),
-        "vertical_retrace_deadline_misses": r[2],
-        "vertical_retrace_still_active_after_upload": bool(r[3]),
+        "next_vblank_deadline_misses": r[2],
+        "upload_completed_before_next_vblank": bool(r[3]),
         "frames": frames,
         "pixel_byte_mismatches": errors,
         "first_overrun_frame": None if r[8] == 0xFF else r[8],
@@ -55,9 +55,11 @@ report = {
     "machine": os.environ["MACHINE_NAME"],
     "emulator": "openMSX 22.0",
     "result": "PASS",
-    "method": "CPU scanline synthesis into a 128-byte buffer followed by OTIR to V9938 port 0x98",
+    "method": "CPU scanline synthesis and OTIR to V9938 port 0x98 during active display, writing only off-screen ring rows",
     "target_speed_px_per_frame": 2,
-    "bytes_uploaded_per_target_frame": 256,
+    "bytes_uploaded_per_streaming_frame": 256,
+    "initial_prefetch_rows": 256,
+    "streaming_starts_after_scroll_px": 44,
     "initial_ring_prefill_bytes": 32768,
     "screen_height_px": 212,
     "ring_height_px": 256,

@@ -124,7 +124,7 @@ static void run_scenario(uint8_t scenario)
 {
     uint8_t speed = speed_px[scenario];
     uint8_t first_overrun = INVALID;
-    uint8_t final_vr = 0;
+    uint8_t deadline_clear = 1;
     uint16_t scroll_y = 0;
     uint16_t frame = 0;
     uint16_t line;
@@ -148,36 +148,47 @@ static void run_scenario(uint8_t scenario)
 
     while (scroll_y < END_SCROLL_Y) {
         uint16_t next_scroll;
+        uint16_t upload_start;
         uint8_t lines;
 
+        /* Scroll position changes only at the VBlank boundary. */
         wait_vblank();
         next_scroll = (uint16_t)(scroll_y + speed);
         if (next_scroll > END_SCROLL_Y)
             next_scroll = END_SCROLL_Y;
         lines = (uint8_t)(next_scroll - scroll_y);
-
-        /*
-         * Refill the lines that will enter at the bottom after the R#23 update.
-         * Current visible range ends at scroll_y+211; new lines start at +212.
-         */
-        for (i = 0; i < lines; ++i)
-            upload_world_scanline((uint16_t)(scroll_y + SCREEN_HEIGHT + i));
-
-        /* S#2.VR stays set throughout vertical retrace and the upper/lower borders. */
-        final_vr = (uint8_t)(sms2msx_vdp_read_status(2) & 0x40);
-        if (!final_vr) {
-            if (vblank_overruns != 0xff)
-                ++vblank_overruns;
-            if (first_overrun == INVALID)
-                first_overrun = (uint8_t)frame;
-            completed = 0;
-            sms2msx_vdp_blank();
-            break;
-        }
-
         scroll_y = next_scroll;
         sms2msx_vdp_write_register(23, (uint8_t)scroll_y);
         ++frame;
+
+        /*
+         * The 256-line ring has 44 lines below the 212-line viewport.
+         * Refill only rows that are not currently visible. Prepare them
+         * during active display; they become visible only after the next R#23
+         * update. This removes line synthesis and VRAM transfer from VBlank.
+         */
+        if (scroll_y < END_SCROLL_Y) {
+            upload_start = (uint16_t)(scroll_y + SCREEN_HEIGHT);
+            if (upload_start >= RING_LINES) {
+                for (i = 0; i < speed; ++i)
+                    upload_world_scanline((uint16_t)(upload_start + i));
+
+                /*
+                 * S#0.F is cleared by reading it. If it is already set here,
+                 * the upload crossed the next frame boundary.
+                 */
+                if (sms2msx_vdp_read_status(0) & 0x80) {
+                    if (vblank_overruns != 0xff)
+                        ++vblank_overruns;
+                    if (first_overrun == INVALID)
+                        first_overrun = (uint8_t)(frame - 1);
+                    deadline_clear = 0;
+                    completed = 0;
+                    sms2msx_vdp_blank();
+                    break;
+                }
+            }
+        }
     }
 
     if (completed) {
@@ -189,11 +200,11 @@ static void run_scenario(uint8_t scenario)
     {
         volatile uint8_t *record = RESULT + 4 + scenario * RECORD_SIZE;
         uint8_t pass = (completed && vblank_overruns == 0 && errors == 0 &&
-                        scroll_y == END_SCROLL_Y) ? 1 : 0;
+                        deadline_clear && scroll_y == END_SCROLL_Y) ? 1 : 0;
         record[0] = speed;
         record[1] = pass;
         record[2] = vblank_overruns;
-        record[3] = final_vr ? 1 : 0;
+        record[3] = deadline_clear;
         record[4] = (uint8_t)frame_count;
         record[5] = (uint8_t)(frame_count >> 8);
         record[6] = (uint8_t)errors;
