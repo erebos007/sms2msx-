@@ -127,6 +127,7 @@ static void run_scenario(uint8_t scenario)
     uint8_t final_vr = 0;
     uint16_t scroll_y = 0;
     uint16_t frame = 0;
+    uint16_t line;
     uint8_t i;
     uint8_t completed = 1;
 
@@ -206,7 +207,6 @@ static void run_scenario(uint8_t scenario)
 
 void runtime_main(void)
 {
-    uint16_t line;
     uint8_t i;
     uint8_t target_pass;
 
