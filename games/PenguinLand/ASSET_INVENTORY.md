@@ -286,8 +286,9 @@ their physical offsets are exactly their CPU addresses:
 | 1E6Eh | 1E4Bh | 01E6Eh | `a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761` |
 | 209Ah | 2075h | 0209Ah | `e49435ec47b37d38c5a7f30eb8faf496af424f66dddffc5585e3ba7b7dfeec33` |
 | 3B67h | 3B52h | 03B67h | `a627ba6c57fb9e962c9d3ea9a4d639e8f9d7626affecb6aeb1da76e505a4d64a` |
+| 45E2h | 4573h | 045E2h (bank 1) | `f869b1212894c1e8fbfb2f6392c2cc0efa5eaa63e1e09d387493bee287db5e5a` |
 
-All five tables are 32-byte CRAM writes beginning at CRAM index 0 through
+All six tables are 32-byte CRAM writes beginning at CRAM index 0 through
 the shared helper `05C8h`. Their hashes were independently recomputed from
 the pinned ROM and reproduced by the extractor.
 
