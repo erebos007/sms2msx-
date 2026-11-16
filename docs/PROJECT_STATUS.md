@@ -657,7 +657,7 @@ Expected hashes and provenance are recorded in
 ROM and extracted binary payloads remain outside Git. The partial VRAM image
 zero-fills unpopulated ranges; it is not a full runtime VRAM snapshot.
 
-The remaining 45E2h CRAM source still needs call-site mapper-state resolution before its physical offset can be pinned. Frame-by-frame CRAM mutation timing and runtime VDP upload correlation remain outstanding.
+The 45E2h CRAM source is now mapped to physical offset 045E2h in bank 1 by high-confidence static inference: the load/call sequence resides in bank 1, which is the initial page-1 mapping, and no direct FFFEh mapper write was found. Runtime confirmation remains pending. Frame-by-frame CRAM mutation timing and runtime VDP upload correlation remain outstanding.
 
 The initial VDP extractor is also integrated into the Gearsystem MCP Lab:
 for Penguin Land, the runner verifies all extracted block hashes and
@@ -668,10 +668,9 @@ uploaded. Five host-side tests are now included in the toolchain validation.
 The post-change Actions run has not yet been inspected, so this CI integration
 is implemented but not yet reported as CI-PASS.
 
-The CRAM audit now resolves five of the six 32-byte source tables loaded via
-`CALL 05C8h`. Four additional sources (0492h, 1CB0h, 209Ah, 3B67h) are
-confirmed in fixed bank 0, with exact physical offsets and SHA-256 values.
-The fifth, 1E6Eh, was already verified. The remaining 45E2h source is in the
-banked 4000h–7FFFh window; its mapper bank at call site 4573h is not proven and
-is recorded as unresolved. The extractor and expected manifest now include
-all five fixed-bank CRAM tables plus this explicit unresolved entry.
+The CRAM audit now resolves all six 32-byte source tables loaded via
+`CALL 05C8h`. Five are in fixed bank 0; 45E2h is mapped to bank 1 by
+high-confidence static inference because its `LD HL,45E2h / CALL 05C8h`
+sequence is at physical 4570h in bank 1, the initial page-1 mapping. No direct
+FFFEh mapper write was found. Runtime confirmation remains pending. The
+extractor and expected manifest include all six tables and the mapping note.
