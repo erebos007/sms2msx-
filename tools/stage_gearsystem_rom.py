@@ -100,6 +100,7 @@ def main() -> int:
             "sha256": sha256(output),
             "sha256_verified": True,
             "scenario_profile": entry.get("scenario_profile"),
+            "scenario_profiles": entry.get("scenario_profiles", []),
         }
     else:
         raise SystemExit(f"Unsupported ROM registry kind: {entry['kind']!r}")
