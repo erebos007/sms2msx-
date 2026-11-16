@@ -1453,9 +1453,12 @@ source tables are now physically resolved and hashed:
 All are 32-byte CRAM uploads beginning at index 0. The table at BCC0h remains
 a separate 96-byte indexed triplet table that updates CRAM[0], CRAM[10] and
 CRAM[16]. The sixth 32-byte source, 45E2h at call site 4573h, is mapped to physical
-045E2h in bank 1 by high-confidence static inference: the instruction sequence
-is located at physical 4570h in bank 1, the initial page-1 mapping, and no
-direct FFFEh mapper write was found. Runtime confirmation is still pending.
+045E2h in bank 1. Gearsystem mapper traces now dynamically confirm that
+the 4000h–7FFFh CPU window remains on 8 KiB segments 002/003 (Sega 16 KiB
+bank 1) through the observed startup, Round Select, level-entry and idle
+sequence. However, the exact call at 4573h and the upload of palette_45E2.bin
+have not yet been observed. Do not describe the bank mapping itself as
+unconfirmed; distinguish mapping confirmation from call/upload confirmation.
 
 The extractor/manifest now record ten resolved blocks, six CRAM upload
 sources, the BCC0h triplet table and the static mapping note for 45E2h. Re-run
@@ -1576,3 +1579,139 @@ executed the six registered scenarios. The direction probe captures show:
 - after 30-frame Right hold, center near x=160; after 30-frame release, near x=167.
 
 This indicates bidirectional movement and residual horizontal momentum. These are approximate sprite-center measurements from screenshots; do not yet encode exact values as gameplay assertions.
+
+
+---
+
+## HANDOFF UPDATE — 2026-11-17 00:15 CET
+
+This section supersedes older "pending CI" statements above where they
+conflict. Read this section first when resuming.
+
+### Repository state and latest commits
+
+Repository: `erebos007/sms2msx-`, branch `main`.
+
+Latest known commit at handoff: `6356e551ab` (created 2026-11-16
+23:15:47 UTC). It registers version-2 Gearsystem scenarios with explicit
+sprite-list observations and follows the CI path-filter adjustments.
+
+Recent relevant commits:
+- `d0d5735d7bcf4c16b00bf0f91d2013794f2d6a69`: consolidated Gearsystem
+  findings and updated project/scenario documentation.
+- `ca3b8e037e248313a4e3aa22577fc9fde5d698aa`: narrowed emulator/build
+  workflow path filters to executable/data inputs rather than all game files.
+- `51c9c94f74ea467d11a12899c60b2cf784bbd55c`: scenario v2 changes adding
+  `list_sprites` observations at gameplay-control and direction-probe
+  boundaries. These should allow exact sprite/OAM coordinate inspection
+  rather than estimating centers from screenshots.
+- `6356e551ab`: latest observed HEAD when this handoff was written; workflow
+  runs for this commit are still pending/in progress (see below).
+
+### Latest Actions status — do not claim these are green yet
+
+Latest workflow listing showed:
+- ROM Build run [43977731125](https://github.com/erebos007/sms2msx-/actions/runs/43977731125): `in_progress`, commit `6356e551ab`.
+- Toolchain CI run [43977730955](https://github.com/erebos007/sms2msx-/actions/runs/43977730955): `in_progress`, commit `6356e551ab`.
+- Gearsystem MCP Lab run [43977730961](https://github.com/erebos007/sms2msx-/actions/runs/43977730961): `pending`, commit `6356e551ab`.
+- openMSX Diagnostics run [43977748486](https://github.com/erebos007/sms2msx-/actions/runs/43977748486): `queued`, commit `6356e551ab`.
+- openMSX Diagnostics [43977665422](https://github.com/erebos007/sms2msx-/actions/runs/43977665422), commit `51c9c94f74`: `in_progress`.
+- Gearsystem MCP Lab [43977483739](https://github.com/erebos007/sms2msx-/actions/runs/43977483739), commit `51c9c94f74`: `in_progress`.
+- ROM Build [43977483803](https://github.com/erebos007/sms2msx-/actions/runs/43977483803), commit `51c9c94f74`: SUCCESS.
+- Earlier runs were cancelled as newer commits arrived. Cancellation is expected from rapid pushes/concurrency; it is not a test failure. Inspect the newest completed run for each workflow and its artifacts before making claims.
+
+The Gearsystem post-scenario trace analyzer was added to
+`.github/workflows/gearsystem-mcp-lab.yml`. The first run using this step
+must be inspected to verify that `palette-trace-analysis.json` is actually
+present and correctly populated. A workflow green status alone does not prove
+the post-analysis file exists.
+
+### Confirmed dynamic findings — current evidence level
+
+**Scenario execution infrastructure**
+- Gearsystem MCP Lab [43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057)
+  completed successfully with six scenario directories in artifact
+  `gearsystem-mcp-43976353057-1`.
+- All six reports say `execution_completed`,
+  `gameplay_validation=not_evaluated`, and `assertions=[]`.
+- This is infrastructure/scenario execution PASS, not gameplay PASS.
+
+**Round Select**
+- Up advances 01→02.
+- Down wraps 01→30.
+- Left/Right and Start show no visible Round Select selection change.
+- Button 1 and Button 2 both confirm Round 01 and can start the level after
+  the presentation interval.
+- The 30-frame gameplay-entry captures for third Button 1 and third Button 2
+  are pixel-identical.
+
+**Active gameplay controls**
+- Button 1 = jump.
+- Button 2 = dig.
+- This corrects the earlier working note that had these assignments reversed.
+- Left and Right both move Penguin in the expected direction.
+- Previous screenshot-only estimates: baseline center x≈136; after 30-frame
+  Left hold x≈112 and after release x≈106; after 30-frame Right hold x≈160
+  and after release x≈167. This suggests horizontal momentum/coasting, but
+  these are approximate visual measurements, not exact OAM assertions.
+- Scenario v2 now calls `list_sprites` at baseline and after each action.
+  Inspect the new artifact before using the approximate pixel estimates.
+
+**CRAM and mapper**
+- Four of six 32-byte CRAM tables match extracted source data by SHA-256:
+  0492h (observed twice), 1CB0h, 1E6Eh and 209Ah.
+- 3B67h and 45E2h uploads remain unobserved.
+- Gearsystem mapper traces show 8 KiB segments 002/003 in CPU window
+  4000h–7FFFh remain constant while mapper writes to FFFFh alter the
+  8000h–BFFFh window. This confirms bank-1 mapping during the observed
+  execution interval.
+- It does NOT prove that the exact call at 4573h executed or that
+  palette_45E2.bin was uploaded.
+- Trace run [43974637675](https://github.com/erebos007/sms2msx-/actions/runs/43974637675)
+  is the source evidence. Analyzer:
+  `tools/analyze_gearsystem_palette_trace.py`.
+
+### Next actions — recommended order
+
+1. Poll runs 43977731125, 43977730955, 43977730961 and 43977748486.
+   Inspect run jobs, artifacts and logs. Prefer the latest non-cancelled run
+   per workflow. Confirm that the Gearsystem artifact contains all six
+   scenario directories and that the palette report contains
+   `palette-trace-analysis.json`.
+2. Inspect sprite-list observations from scenario v2:
+   - `round-select-gameplay-controls-probe.json`
+   - `gameplay-direction-probe.json`
+   Compare sprite coordinates and state at baseline, after 4/30 frames,
+   and after directional hold/release. Determine whether `list_sprites`
+   exposes stable OAM positions or only a rendered-sprite summary.
+3. If the sprite-list data is stable, create explicit gameplay assertions:
+   - Button 1 changes Penguin vertical position/airborne state.
+   - Button 2 changes the tile in front/under Penguin (dig event).
+   - Left decreases x; Right increases x.
+   - Direction release produces measured residual drift if repeatable.
+   Avoid hard-coding screenshot pixels until sprite origin/coordinate
+   conventions and frame timing are understood.
+4. Inspect generated `palette-trace-analysis.json`; verify the four known
+   CRAM matches and identify whether additional uploads occur in the
+   extended-idle trace. Then design a targeted scenario for 3B67h and
+   45E2h; do not assume the extended idle will naturally trigger them.
+5. Keep exact 4573h call execution as a separate target. Use Gearsystem
+   instruction trace/disassembly or a targeted breakpoint if supported;
+   stable mapper mapping is not a substitute.
+6. Run the standalone HMMM atlas test v2 ROM in openMSX (Sony HB-F1 and
+   generic C-BIOS MSX2) and verify all 90 patterns render plus HMMM
+   completion polling. Existing HMMM scrolling benchmarks do not validate
+   this separate test ROM.
+7. After verified progress, update `NEXT_SESSION.md`,
+   `docs/PROJECT_STATUS.md`, `docs/GEARSYSTEM_INTEGRATION.md` and
+   `games/PenguinLand/scenarios/README.md` consistently.
+
+### CI path-filter note
+
+The path filters were narrowed because broad `games/**` matching caused
+documentation-only commits to trigger expensive ROM/emulator jobs and rapid
+pushes cancelled earlier runs. The latest workflow definitions should be
+inspected before changing them again. Ensure scenario JSON, relevant asset
+JSON/bin/b64, runtime C/H/ASM/bin/json and tool/test changes still trigger
+the required workflows. Do not assume a glob pattern behaves as intended
+without checking the Actions run list after a representative change.
