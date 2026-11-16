@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-title-start-probe",
+  "version": 1,
+  "purpose": "Exploratory title-screen probe. A post-input capture must be classified before gameplay is claimed.",
+  "steps": [
+    {"type":"wait_frames","frames":180,"label":"cold boot to title"},
+    {"type":"capture","label":"title-screen-before-input"},
+    {"type":"observe","label":"title-screen-state","tools":["get_z80_status","get_vdp_registers","list_sprites","get_input_state"]},
+    {"type":"macro","label":"single Start tap and bounded settling period","commands":[{"tap":"start"},{"wait":90}]},
+    {"type":"capture","label":"after-start-button-probe"},
+    {"type":"observe","label":"post-start-state","tools":["get_z80_status","get_vdp_registers","list_sprites","get_input_state","get_trace_log"],"arguments":{"get_trace_log":{"count":250}}}
+  ]
+}
