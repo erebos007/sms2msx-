@@ -24,10 +24,17 @@ on:
       - "environment/install-sdl3.sh"
       - ".github/actions/setup-gearsystem/**"
       - "tests/gearsystem/**"
-      - "games/**/scenarios/**"
+      - "games/**/scenarios/*.json"
+      - "games/**/scenarios/**/*.json"
       - "games/**/profile*"
-      - "games/**/assets/**"
-      - "games/**/runtime/**"
+      - "games/**/assets/**/*.json"
+      - "games/**/assets/**/*.bin"
+      - "games/**/assets/**/*.b64"
+      - "games/**/runtime/**/*.c"
+      - "games/**/runtime/**/*.h"
+      - "games/**/runtime/**/*.asm"
+      - "games/**/runtime/**/*.bin"
+      - "games/**/runtime/**/*.json"
 
 permissions:
   contents: read
