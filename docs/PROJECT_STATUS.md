@@ -598,3 +598,10 @@ Run [43875730113](https://github.com/erebos007/sms2msx-/actions/runs/43875730113
 
 **Next:** isolated Button 1/Button 2 A/B test, then internal state inspection for gameplay control handoff. This is still not a gameplay correctness PASS.
 
+## Penguin Land multi-scenario CI profile (2026-11-16)
+
+- Added manifest \`scenario_profiles[]\` support and generic workflow iteration. Each scenario writes to its own artifact subdirectory; legacy \`scenario_profile\` remains supported.
+- Penguin Land now runs both the Chimera START01 replay and the isolated Round Select input matrix on each Gearsystem MCP Lab execution.
+- The attempted temporary manifest switch for an A/B-only run was cancelled before execution; the multi-profile workflow replaces that workaround and restores a stable default manifest.
+- Neither scenario is currently a gameplay assertion suite. Their outputs are evidence for later classification and explicit assertions.
+

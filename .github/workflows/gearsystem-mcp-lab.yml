@@ -87,17 +87,26 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SCENARIO=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("scenario_profile") or "")' "$GEARSYSTEM_ROM_METADATA")
-          if [ "$GEARSYSTEM_GAME_ID" = "penguinland" ] && [ -z "$SCENARIO" ]; then
-            echo "ERROR: Penguin Land was staged without a registered scenario profile."
+          SCENARIOS=$(python3 -c 'import json,sys; g=json.load(open(sys.argv[1])); print("\n".join(g.get("scenario_profiles") or ([g["scenario_profile"]] if g.get("scenario_profile") else [])))' "$GEARSYSTEM_ROM_METADATA")
+          if [ "$GEARSYSTEM_GAME_ID" = "penguinland" ] && [ -z "$SCENARIOS" ]; then
+            echo "ERROR: Penguin Land was staged without any registered scenario profile."
             exit 1
           fi
-          if [ -n "$SCENARIO" ]; then
-            test -f "$SCENARIO" || { echo "ERROR: scenario profile not found: $SCENARIO"; exit 1; }
-            mkdir -p ci-artifacts/gearsystem-scenario
-            GEARSYSTEM_SCENARIO_ARTIFACT_DIR=ci-artifacts/gearsystem-scenario \
-              python3 tools/gearsystem-mcp-scenario.py --scenario "$SCENARIO" --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
-              2>&1 | tee ci-artifacts/gearsystem-scenario/console.log
+          if [ -n "$SCENARIOS" ]; then
+            while IFS= read -r SCENARIO; do
+              [ -n "$SCENARIO" ] || continue
+              case "$SCENARIO" in
+                games/*/scenarios/*.json) ;;
+                *) echo "ERROR: scenario path is outside games/*/scenarios/: $SCENARIO"; exit 1 ;;
+              esac
+              test -f "$SCENARIO" || { echo "ERROR: scenario profile not found: $SCENARIO"; exit 1; }
+              SCENARIO_NAME=$(basename "$SCENARIO" .json)
+              SCENARIO_OUT="ci-artifacts/gearsystem-scenario/$SCENARIO_NAME"
+              mkdir -p "$SCENARIO_OUT"
+              GEARSYSTEM_SCENARIO_ARTIFACT_DIR="$SCENARIO_OUT" \
+                python3 tools/gearsystem-mcp-scenario.py --scenario "$SCENARIO" --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
+                2>&1 | tee "$SCENARIO_OUT/console.log"
+            done <<< "$SCENARIOS"
           else
             echo "No game-specific scenario registered for $GEARSYSTEM_GAME_ID; generic MCP smoke only."
           fi

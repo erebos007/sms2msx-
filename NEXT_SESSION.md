@@ -1286,3 +1286,9 @@ Next: verify the next CI run's seven hashes; perform isolated Button 1/Button 2 
 
 Next: run the isolated Button 1/Button 2 A/B probe in the Round Select state; then use internal Z80/RAM/VDP evidence to establish first controllable gameplay frame. After that, capture isolated movement/jump, digging, egg physics, enemy and level-completion movies. Keep infrastructure, scenario execution and gameplay validation as distinct verdicts.
 
+## Handoff — multi-scenario Gearsystem CI
+
+Penguin Land's manifest now declares two scenarios under \`scenario_profiles[]\`: the START01 Chimera replay and the isolated Round Select input matrix. The shared workflow iterates all registered scenario paths, validates that they remain under \`games/*/scenarios/*.json\`, and writes each run to its own artifact subdirectory. The singular \`scenario_profile\` remains a backward-compatible fallback.
+
+Next: inspect the Gearsystem run triggered by the multi-profile workflow change. Review the Button 1 and Button 2 captures in \`round-select-input-probe\`, compare them with the Round Select baseline, and record only what the screenshots and internal observations establish. Then inspect Z80/RAM/VDP state to establish the first controllable gameplay frame.
+

@@ -287,3 +287,13 @@ Run https://github.com/erebos007/sms2msx-/actions/runs/43875730113 completed suc
 
 This closes the CI artifact-integrity issue. It does not turn the replay into a gameplay correctness test.
 
+## Multiple scenario profiles per registered game (2026-11-16)
+
+The Gearsystem MCP Lab now accepts \`scenario_profiles[]\` in each ROM manifest entry and executes every listed scenario in its own artifact subdirectory. The legacy singular \`scenario_profile\` remains a fallback. Paths are restricted to \`games/*/scenarios/*.json\`.
+
+Penguin Land currently registers:
+1. \`start01-chimera-replay.json\` — frame-indexed replay of the Chimera TAS.
+2. \`round-select-input-probe.json\` — isolated directional/Button 1/Button 2 input matrix from a reproducible Round Select state.
+
+This allows the default START01 replay and the Button 1/Button 2 A/B probe to run in the same CI job without temporarily mutating the manifest. Both reports remain execution-only unless explicit behavioral assertions are added.
+
