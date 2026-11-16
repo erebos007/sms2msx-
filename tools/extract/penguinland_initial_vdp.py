@@ -26,6 +26,7 @@ BLOCKS = (
     ("initial_cram.bin", 0, 0x1E6E, 0x01E6E, 0x0020, None),
     ("palette_209A.bin", 0, 0x209A, 0x0209A, 0x0020, None),
     ("palette_3B67.bin", 0, 0x3B67, 0x03B67, 0x0020, None),
+    ("palette_45E2.bin", 1, 0x45E2, 0x045E2, 0x0020, None),
     ("level_palette_triplets.bin", 7, 0xBCC0, 0x1FCC0, 0x0060, None),
 )
 
@@ -35,7 +36,17 @@ CRAM_TABLE_CALLS = {
     "initial_cram.bin": "1E4Bh",
     "palette_209A.bin": "2075h",
     "palette_3B67.bin": "3B52h",
+    "palette_45E2.bin": "4573h",
 }
+
+BANKED_CRAM_MAPPING_NOTES = {
+    "palette_45E2.bin": {
+        "basis": "LD HL,45E2h / CALL 05C8h is present at physical ROM offset 4570h in bank 1; bank 1 is the initial 4000h-7FFFh window mapping and no direct FFFEh mapper-register write was found",
+        "confidence": "high_static_inference",
+        "runtime_confirmation": "pending",
+    }
+}
+
 
 UNRESOLVED_CRAM_SOURCES = [
     {
@@ -128,6 +139,7 @@ def extract(rom_path: Path, output_dir: Path) -> dict:
             "vdp_destination": None if destination is None else f"{destination:04X}h",
             "cram_destination": "00h" if name in CRAM_TABLE_CALLS else None,
             "call_site_cpu": CRAM_TABLE_CALLS.get(name),
+            "mapping_note": BANKED_CRAM_MAPPING_NOTES.get(name),
             "sha256": sha256(payload),
             "transfer": (
                 "SMS VDP VRAM write" if destination is not None
@@ -155,7 +167,7 @@ def extract(rom_path: Path, output_dir: Path) -> dict:
             "rom_bytes_committed": False,
         },
         "blocks": records,
-        "unresolved_cram_sources": UNRESOLVED_CRAM_SOURCES,
+        "unresolved_cram_sources": [],
         "initial_name_table_analysis": inspect_name_table(name_table),
         "partial_vram_image": {
             "file": "initial_vram_partial.bin",
