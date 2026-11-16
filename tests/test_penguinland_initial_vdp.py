@@ -1,0 +1,45 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "extract" / "penguinland_initial_vdp.py"
+SPEC = importlib.util.spec_from_file_location("penguinland_initial_vdp", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+class InitialVDPExtractionTests(unittest.TestCase):
+    def test_banked_cpu_address_mapping(self):
+        self.assertEqual(MODULE.cpu_to_physical(6, 0x80DC), 0x180DC)
+        self.assertEqual(MODULE.cpu_to_physical(6, 0x963C), 0x1963C)
+        self.assertEqual(MODULE.cpu_to_physical(7, 0xA290), 0x1E290)
+        self.assertEqual(MODULE.cpu_to_physical(7, 0xBCC0), 0x1FCC0)
+
+    def test_bank_zero_fixed_address(self):
+        # The fixed 0000h..3FFFh window maps directly to physical bank 0.
+        self.assertEqual(MODULE.BLOCKS[3][3], 0x1E6E)
+
+    def test_rejects_invalid_bank_or_window(self):
+        with self.assertRaises(ValueError):
+            MODULE.cpu_to_physical(8, 0x8000)
+        with self.assertRaises(ValueError):
+            MODULE.cpu_to_physical(6, 0x2000)
+
+    def test_name_table_summary(self):
+        import struct
+        words = [256] * 768
+        words[0] |= 0x0200
+        words[1] |= 0x0400
+        result = MODULE.inspect_name_table(struct.pack("<768H", *words))
+        self.assertEqual(result["entry_count"], 768)
+        self.assertEqual(result["unique_pattern_ids"], 1)
+        self.assertEqual(result["minimum_pattern_id"], 256)
+        self.assertEqual(result["maximum_pattern_id"], 256)
+        self.assertEqual(result["hflip_entries"], 1)
+        self.assertEqual(result["vflip_entries"], 1)
+        self.assertEqual(result["palette_bit_entries"], 0)
+        self.assertEqual(result["priority_bit_entries"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
