@@ -605,3 +605,40 @@ Run [43875730113](https://github.com/erebos007/sms2msx-/actions/runs/43875730113
 - The attempted temporary manifest switch for an A/B-only run was cancelled before execution; the multi-profile workflow replaces that workaround and restores a stable default manifest.
 - Neither scenario is currently a gameplay assertion suite. Their outputs are evidence for later classification and explicit assertions.
 
+## Gearsystem multi-scenario CI — 2026-11-16
+
+The Penguin Land ROM registry contains two scenario profiles:
+- START01 Chimera replay (1,497 input rows; replay execution, no gameplay
+  assertions).
+- Round Select isolated input probe (baseline plus Up, Down, Left, Right,
+  Button 1, Button 2 and Start captures; exploratory, no gameplay assertions).
+
+A staging defect that dropped `scenario_profiles[]` before the workflow runner
+was corrected in `b30e3b4526800228f19c6f367140fa7db50e90ef`. The staging metadata
+now carries both the legacy singular field and the plural list. The workflow
+already iterates over the plural list and writes each scenario into a separate
+artifact directory. A scenario evidence contract is documented in
+`games/PenguinLand/scenarios/README.md`.
+
+**Post-fix Actions validation remains unconfirmed.** The last inspected run
+`43876356247` contained only START01 and predates the staging fix. The
+available GitHub connector did not expose push-triggered run listing in this
+session, and the queried commit status had no entries. Do not claim the
+two-scenario CI test passed until a post-fix artifact contains both
+`start01-chimera-replay` and `round-select-input-probe` reports. Even then,
+the reports' `gameplay_validation=not_evaluated` and empty assertions mean
+only scenario execution is established, not gameplay correctness.
+
+## Penguin Land ROM asset provenance — 2026-11-16
+
+The checked-in `games/PenguinLand/ASSET_INVENTORY.md` now records the initial
+ROM-to-SMS-VDP transfers, palette mutation evidence, historical Library asset
+families and outstanding extraction gaps. The initial transfer records are
+kept explicit as physical ROM offsets, CPU-window addresses and SMS VRAM
+destinations; unresolved physical offsets are not inferred from CPU addresses.
+
+Important distinction retained for follow-up: the 6,144-byte HMMM atlas and
+the 2,880-byte compact 90-pattern CPU-stream pack are separate assets. Their
+byte-level relationship and exact generation pipeline have not yet been
+reconciled. The newest Library checkpoint/journal still needs to be recovered
+and verified before promoting historical v11/v15 notes as current provenance.
