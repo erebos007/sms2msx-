@@ -565,3 +565,14 @@ First startup movie and MP4 were received and inspected. The project pins Gearsy
 
 **Not done:** no generic converter, no START01 Gearsystem replay, no gameplay regression and no CI change/run in this pass. Full decode: [START01 research](../games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md).
 
+## Chimera → Gearsystem compiler and START01 scenario (2026-11-16)
+
+- Added generic \`tools/chimera_to_gearsystem.py\`. It requires the matching core config, supports SMS P1/P2 pad directions and Buttons 1/2, preserves raw analog samples in a sidecar, and rejects active unsupported console/analog inputs.
+- Added four compiler tests. Combined Chimera parser + compiler suite: 8 tests passing locally.
+- Compiled START01 to \`games/PenguinLand/scenarios/start01-chimera-replay.json\`: 20 scenario steps, exactly 1,497 emulated frames, with screenshots at the boundaries around all three input pulses and after the terminal frame.
+- Registered the new replay as the Penguin Land scenario profile. The private ROM Release asset exists and matches the registered 131,072-byte SHA-256.
+- Updated the scenario runner result vocabulary: \`execution_completed\` means the MCP scenario steps ran; \`gameplay_validation=not_evaluated\` and \`assertions=[]\` make clear that no gameplay behavior is proven.
+- Frame-zero alignment after \`debug_reset\` remains an assumption until the first actual replay confirms frame counters and visual checkpoints.
+
+**Next:** inspect the Actions run triggered by this commit; review all seven screenshot checkpoints against Chimera; verify the frame alignment; then run the isolated Button 1/Button 2 A/B probe. Do not call the replay a gameplay regression PASS.
+

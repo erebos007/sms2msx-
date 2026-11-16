@@ -52,7 +52,7 @@ def main():
  ap=argparse.ArgumentParser(); ap.add_argument("--scenario",required=True,type=Path); ap.add_argument("--rom-metadata",required=True,type=Path); a=ap.parse_args()
  OUT.mkdir(parents=True,exist_ok=True); s=json.loads(a.scenario.read_text()); meta=json.loads(a.rom_metadata.read_text())
  if s["game_id"]!=meta["game_id"]: raise SystemExit("Scenario and staged ROM game_id differ")
- report={"scenario_id":s["scenario_id"],"version":s.get("version",1),"game_id":meta["game_id"],"rom":meta,"steps":[],"screenshots":[],"emulated_frames_stepped":0,"status":"running"}
+ report={"scenario_id":s["scenario_id"],"version":s.get("version",1),"game_id":meta["game_id"],"rom":meta,"steps":[],"screenshots":[],"emulated_frames_stepped":0,"status":"running","gameplay_validation":"not_evaluated","assertions":[]}
  c=MCP()
  try:
   init=c.call("initialize",{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"sms2msx-scenario-runner","version":"0.1"}})
@@ -83,9 +83,9 @@ def main():
     if not e["screenshot_files"]: raise RuntimeError(f"No PNG at checkpoint {e['label']}")
    else: raise ValueError(f"Unknown scenario step type: {k}")
    report["steps"].append(e)
-  report["screenshot_sha256"]=sorted(seen); report["status"]="passed"
+  report["screenshot_sha256"]=sorted(seen); report["status"]="execution_completed"
   (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n"); print(json.dumps(report,indent=2)); return 0
  except Exception as ex:
-  report["status"]="failed"; report["error"]=repr(ex); (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n"); raise
+  report["status"]="execution_failed"; report["error"]=repr(ex); (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n"); raise
  finally:c.close()
 if __name__=="__main__":raise SystemExit(main())

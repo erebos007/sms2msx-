@@ -142,3 +142,17 @@ The decoded movie presses Button 1 at the menu transition, whereas the earlier u
 
 Added \`tools/chimera_input_inspect.py\`, which parses the project against the matching core configuration, validates the record/group widths, preserves axis metadata and emits zero-based digital transitions. Four standard-library unit tests pass, including comma-mnemonic handling. No START01 scenario was run in Gearsystem in this pass; this parser is not yet a movie-to-scenario converter or gameplay regression.
 
+## Chimera → Gearsystem conversion (2026-11-16)
+
+The generic converter \`tools/chimera_to_gearsystem.py\` now compiles the decoded movie into the shared Gearsystem scenario schema. It consumes the exact core config, maps SMS P1/P2 directions and Buttons 1/2 to \`controller_macro\`, preserves every raw analog sample in a companion sidecar, and rejects active console controls or analog devices that the current MCP API cannot faithfully express.
+
+START01 output: \`games/PenguinLand/scenarios/start01-chimera-replay.json\`.
+- 20 steps, including seven screenshot checkpoints around the three pulses and after the last input frame.
+- Total scheduled frame advancement: 1,497, covering movie rows 0..1496.
+- Button 1 intervals remain 686–697, 809–820 and 1165–1172.
+- The generated profile's frame-zero convention assumes \`debug_reset\` is immediately before movie frame 0. This is not yet verified; compare the actual Gearsystem frame counter and captures.
+
+The four compiler tests plus four parser tests pass locally (8/8). The registered Penguin Land profile now points to this replay. No Gearsystem CI replay or gameplay assertion has yet been completed.
+
+The scenario runner distinguishes \`execution_completed\` from gameplay validation and reports \`gameplay_validation=not_evaluated\` unless a future assertion layer is implemented. This prevents a successful MCP command sequence from being misreported as gameplay correctness.
+

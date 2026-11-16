@@ -1254,3 +1254,15 @@ Next actions:
 
 The shared Gearsystem role for all SMS2MSX games, static ROM analysis and openMSX MSX2/V9938 validation remain unchanged. No CI change was required or made in this pass.
 
+## Handoff — Chimera compiler implemented; CI replay is next (2026-11-16)
+
+- Generic converter: \`tools/chimera_to_gearsystem.py\`.
+- Tests: \`tests/test_chimera_to_gearsystem.py\`; run all Chimera tests with \`python3 -m unittest discover -s tests -p 'test_chimera*.py' -v\`.
+- The compiler requires the exact matching core \`waterbox.config\`, emits a Gearsystem scenario plus an analog sidecar, and refuses active analog devices or console-level controls that \`controller_macro\` cannot encode.
+- START01 compiled to \`games/PenguinLand/scenarios/start01-chimera-replay.json\`: 20 steps, 1,497 emulated frames, captures before/after each input interval and after the final frame.
+- Manifest now registers this replay profile. The private ROM Release asset is present with the expected size/hash.
+- Scenario runner statuses are now \`execution_completed\` / \`execution_failed\`; \`gameplay_validation\` is explicitly \`not_evaluated\`. Runner completion is not behavioral validation.
+- Reset/frame-zero alignment remains to be confirmed from actual Gearsystem frame counter and screenshot comparison.
+
+Next: inspect the Gearsystem MCP Lab run triggered by this commit; compare its seven PNG checkpoints with Chimera frames; verify frame alignment; then run isolated Button 1 and Button 2 probes and resolve the earlier control mapping discrepancy. Do not claim gameplay PASS from runner completion alone.
+

@@ -243,3 +243,25 @@ Next:
 
 Keep infrastructure readiness, scenario execution and gameplay correctness as separate validation levels.
 
+## Chimera → Gearsystem scenario compiler (2026-11-16)
+
+The generic compiler is \`tools/chimera_to_gearsystem.py\`. It consumes a Chimera project and the exact matching core \`waterbox.config\`, then emits:
+- a Gearsystem scenario JSON compatible with \`tools/gearsystem-mcp-scenario.py\`;
+- an analog sidecar JSON preserving every axis sample and the axis declarations.
+
+Example:
+\`\`\`sh
+python3 tools/chimera_to_gearsystem.py capture.chimeraProject \\
+  --core-config path/to/waterbox.config --game-id penguinland \\
+  --scenario-id penguinland-capture-replay \\
+  --output games/PenguinLand/scenarios/capture-replay.json
+\`\`\`
+
+The compiler currently supports SMS digital pad inputs (P1/P2 directions and buttons 1/2). It rejects active console controls and active analog devices because Gearsystem's current \`controller_macro\` MCP tool cannot faithfully represent them. Analog data is retained in the sidecar even when inactive for the selected pad configuration. Do not drop or reinterpret it.
+
+It compiles each frame-indexed transition to a deterministic sequence of frame waits, captures and press/release macro calls. The terminal input row is consumed. The generated START01 profile has 20 steps and advances exactly 1,497 emulated frames. Its intended event indexes are 686, 698, 809, 821, 1165 and 1173. The reset-to-frame-zero convention remains an explicit assumption pending a real Gearsystem replay/frame-counter check.
+
+The scenario runner now reports \`execution_completed\` or \`execution_failed\`, and sets \`gameplay_validation=not_evaluated\` with an empty \`assertions\` list. A successful runner exit means only that the requested MCP operations completed; it is not a gameplay PASS.
+
+START01 replay profile: [start01-chimera-replay.json](../games/PenguinLand/scenarios/start01-chimera-replay.json). The Penguin Land ROM is staged from the private \`sms-roms\` Release asset and remains absent from Git and workflow artifacts.
+
