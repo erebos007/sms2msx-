@@ -707,3 +707,22 @@ expected source/destination tile-grid coordinates, 8×8 dimensions, R#45=00h
 and R#46=D0h. The command table and embedded ROM payload hashes match the
 archive manifest. No runtime HMMM execution has been performed in this
 continuation.
+
+## GitHub Actions evidence — 2026-11-16
+
+The generic GitHub REST endpoint for repository workflow runs was used to
+retrieve push-triggered runs; the earlier specialized wrapper limitation was
+not a repository/Actions failure.
+
+Verified run pair for commit `7aa600b2`:
+- ROM Build run [43969833438](https://github.com/erebos007/sms2msx-/actions/runs/43969833438): SUCCESS. Job completed successfully; all five initial-VDP tests, all four atlas-packer tests, and five existing HMMM-band tests passed. Toolchain validation, Z80/MSX2 compilation and diagnostic ROM builds also passed.
+- Gearsystem MCP Lab run [43969833433](https://github.com/erebos007/sms2msx-/actions/runs/43969833433): SUCCESS. Gearsystem 3.9.25 initialized, the pinned Penguin Land ROM hash was verified, the initial VDP extraction manifest was generated, and both registered scenario directories were present in artifact `gearsystem-mcp-43969833433-1`.
+
+Artifact inspection confirmed:
+- START01: 1,497 frames, 20 steps, 7 captures.
+- Round Select Input Probe: 2,196 frames, 38 steps, 8 captures.
+- Both reports say `execution_completed`, `gameplay_validation=not_evaluated`, and `assertions=[]`. These are infrastructure/execution PASS results, not gameplay PASS.
+
+The host-side HMMM geometry probe also passed its 55-band/3,520-command model and 112,640-byte comparison. Its report explicitly scopes this as host-side geometry modelling, not V9938 execution. The test output includes both a synthetic fixture and the real Penguin Land assets; their reconstructed atlas hashes differ as expected because they are different inputs.
+
+A later confirmation probe was added in commit `a1c14212`; its Gearsystem run is pending/in progress and must be inspected separately.
