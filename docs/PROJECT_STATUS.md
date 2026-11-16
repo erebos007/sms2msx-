@@ -669,3 +669,12 @@ The four other CRAM source tables identified in the research journal still
 need call-site mapper-state resolution before physical offsets can be pinned.
 Frame-by-frame CRAM mutation timing and runtime VDP upload correlation remain
 outstanding.
+
+The initial VDP extractor is also integrated into the Gearsystem MCP Lab:
+for Penguin Land, the runner verifies all extracted block hashes and
+name-table/partial-VRAM statistics against the checked-in manifest before
+starting the emulator scenarios. Only the JSON provenance report is retained
+as an Actions artifact; ROM bytes and extracted binary slices are not
+uploaded. Five host-side tests are now included in the toolchain validation.
+The post-change Actions run has not yet been inspected, so this CI integration
+is implemented but not yet reported as CI-PASS.
