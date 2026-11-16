@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-round-select-input-probe",
-  "version": 1,
-  "purpose": "Isolated input mapping probe for the ROUND SELECT menu. Each input starts from a fresh reset, 180-frame title boot and a Button 1 transition from GAME START to ROUND SELECT. Captures are exploratory evidence, not gameplay assertions.",
+  "version": 2,
+  "purpose": "Probe isolated inputs after establishing the title-menu ROUND SELECT 01 cursor state. Button 1 is followed by 90 frames before each probe, matching the previously observed response latency. Each input starts from reset and a 180-frame title boot. Captures are exploratory evidence, not gameplay assertions.",
   "steps": [
     {
       "type": "wait_frames",
@@ -12,13 +12,13 @@
     },
     {
       "type": "macro",
-      "label": "enter round select menu",
+      "label": "select ROUND SELECT 01 and allow menu response",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -37,13 +37,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -74,13 +74,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -111,13 +111,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -148,13 +148,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -185,13 +185,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -222,13 +222,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
@@ -259,13 +259,13 @@
     },
     {
       "type": "macro",
-      "label": "re-enter round select before isolated input",
+      "label": "select ROUND SELECT 01 and allow menu response before isolated input",
       "commands": [
         {
           "tap": "1"
         },
         {
-          "wait": 3
+          "wait": 90
         }
       ]
     },
