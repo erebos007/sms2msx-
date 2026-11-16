@@ -365,7 +365,7 @@ Only the JSON provenance manifest is copied into the Actions artifact under
 binary slices and the original ROM are removed from the runner staging area
 and are not uploaded.
 
-The same five host-side unit tests run in `tools/validate-toolchain.sh`.
+Nine host-side unit tests run in `tools/validate-toolchain.sh`: five initial-VDP extractor tests and four HMMM atlas packer tests.
 This adds a deterministic static extraction/integrity gate; it does not
 replace dynamic Gearsystem tracing of runtime VRAM/CRAM uploads, nor does it
 validate game behavior.
