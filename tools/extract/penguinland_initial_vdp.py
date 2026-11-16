@@ -21,9 +21,21 @@ BLOCKS = (
     ("background_patterns.bin", 6, 0x80DC, 0x180DC, 0x1560, 0x2000),
     ("initial_name_table.bin", 6, 0x963C, 0x1963C, 0x0600, 0x3800),
     ("sprite_patterns.bin", 7, 0xA290, 0x1E290, 0x1800, 0x0000),
+    ("palette_0492.bin", 0, 0x0492, 0x00492, 0x0020, None),
+    ("palette_1CB0.bin", 0, 0x1CB0, 0x01CB0, 0x0020, None),
     ("initial_cram.bin", 0, 0x1E6E, 0x01E6E, 0x0020, None),
+    ("palette_209A.bin", 0, 0x209A, 0x0209A, 0x0020, None),
+    ("palette_3B67.bin", 0, 0x3B67, 0x03B67, 0x0020, None),
     ("level_palette_triplets.bin", 7, 0xBCC0, 0x1FCC0, 0x0060, None),
 )
+
+CRAM_TABLE_CALLS = {
+    "palette_0492.bin": "031Eh",
+    "palette_1CB0.bin": "1C83h",
+    "initial_cram.bin": "1E4Bh",
+    "palette_209A.bin": "2075h",
+    "palette_3B67.bin": "3B52h",
+}
 
 
 def sha256(data: bytes) -> str:
@@ -105,11 +117,12 @@ def extract(rom_path: Path, output_dir: Path) -> dict:
             "physical_rom_offset": f"0x{physical:05X}",
             "length_bytes": length,
             "vdp_destination": None if destination is None else f"{destination:04X}h",
-            "cram_destination": "00h" if name == "initial_cram.bin" else None,
+            "cram_destination": "00h" if name in CRAM_TABLE_CALLS else None,
+            "call_site_cpu": CRAM_TABLE_CALLS.get(name),
             "sha256": sha256(payload),
             "transfer": (
-                "SMS VDP VRAM write" if destination is not None and name != "initial_cram.bin"
-                else "SMS VDP CRAM write" if name == "initial_cram.bin"
+                "SMS VDP VRAM write" if destination is not None
+                else "SMS VDP CRAM write" if name in CRAM_TABLE_CALLS
                 else "indexed palette mutation table; not a bulk VDP transfer"
             ),
         })
