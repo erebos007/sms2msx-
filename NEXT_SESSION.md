@@ -1460,3 +1460,27 @@ direct FFFEh mapper write was found. Runtime confirmation is still pending.
 The extractor/manifest now record ten resolved blocks, six CRAM upload
 sources, the BCC0h triplet table and the static mapping note for 45E2h. Re-run
 the five initial-VDP tests, four atlas-packer tests and expected-manifest verification after any changes.
+
+### HMMM atlas layout discrepancy resolved
+
+Historical Library archives were materialized and compared. The 2,880-byte
+compact pattern pack and 6,144-byte HMMM atlas contain the same 90 patterns:
+extracting each tile from the atlas with 128-byte SCREEN 5 scanline stride
+reproduces the compact pack byte-for-byte. The atlas is a 256×48-pixel slab,
+16×6 tile slots on the left half, with 90 used patterns, six zero slots and
+a zero-filled right half. The reverse packer is now in
+`tools/extract/pack_level01_hmmm_atlas.py`.
+
+Pinned layout/hash record:
+`games/PenguinLand/assets/level01_hmmm_atlas_layout_manifest.json`.
+The HMMM test v2 ROM embeds the same atlas at offset 188; palette and command
+payload hashes also match its manifest. Its R#17 setup is corrected to 20h
+(AII=0), but the archive README explicitly says the ROM was not runtime-tested.
+
+Next:
+1. Run `PenguinLand_MSX2_HMMM_atlas_test_v2.rom` in openMSX on Sony_HB-F1
+   and a C-BIOS MSX2 profile; verify all 90 tiles render and inspect HMMM
+   completion polling.
+2. Keep the 5 initial-VDP tests and 4 atlas-packer tests in toolchain CI.
+3. Do not treat static payload equivalence or a successful assembly as
+   runtime V9938 validation.
