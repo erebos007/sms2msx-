@@ -21,7 +21,7 @@ BLOCKS = (
     ("background_patterns.bin", 6, 0x80DC, 0x180DC, 0x1560, 0x2000),
     ("initial_name_table.bin", 6, 0x963C, 0x1963C, 0x0600, 0x3800),
     ("sprite_patterns.bin", 7, 0xA290, 0x1E290, 0x1800, 0x0000),
-    ("initial_cram.bin", 0, 0x1E6E, 0x01E6E, 0x0020, 0x0000),
+    ("initial_cram.bin", 0, 0x1E6E, 0x01E6E, 0x0020, None),
     ("level_palette_triplets.bin", 7, 0xBCC0, 0x1FCC0, 0x0060, None),
 )
 
@@ -95,6 +95,7 @@ def extract(rom_path: Path, output_dir: Path) -> dict:
             "physical_rom_offset": f"0x{physical:05X}",
             "length_bytes": length,
             "vdp_destination": None if destination is None else f"{destination:04X}h",
+            "cram_destination": "00h" if name == "initial_cram.bin" else None,
             "sha256": sha256(payload),
             "transfer": (
                 "SMS VDP VRAM write" if destination is not None and name != "initial_cram.bin"
