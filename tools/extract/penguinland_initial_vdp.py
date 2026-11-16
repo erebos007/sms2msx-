@@ -31,12 +31,16 @@ def sha256(data: bytes) -> str:
 
 
 def cpu_to_physical(bank: int, cpu_address: int) -> int:
-    """Map a 16 KiB banked CPU address in 4000h..BFFFh to ROM offset."""
+    """Map a bank number and its active 16 KiB CPU window to a ROM offset."""
     if bank < 0 or bank > 7:
         raise ValueError("bank must be in 0..7")
-    if not 0x4000 <= cpu_address <= 0xBFFF:
+    if 0x4000 <= cpu_address <= 0x7FFF:
+        window_start = 0x4000
+    elif 0x8000 <= cpu_address <= 0xBFFF:
+        window_start = 0x8000
+    else:
         raise ValueError("banked CPU address must be in 4000h..BFFFh")
-    return bank * 0x4000 + (cpu_address - 0x4000)
+    return bank * 0x4000 + (cpu_address - window_start)
 
 
 def inspect_name_table(data: bytes) -> dict:
