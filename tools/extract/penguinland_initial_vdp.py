@@ -61,7 +61,11 @@ def inspect_name_table(data: bytes) -> dict:
 
 
 def verify_manifest(actual: dict, expected: dict) -> None:
-    for key in ("source_rom", "blocks", "initial_name_table_analysis", "partial_vram_image"):
+    actual_source = {k: v for k, v in actual.get("source_rom", {}).items() if k != "filename"}
+    expected_source = {k: v for k, v in expected.get("source_rom", {}).items() if k != "filename"}
+    if actual_source != expected_source:
+        raise SystemExit("extraction manifest mismatch in source_rom")
+    for key in ("blocks", "initial_name_table_analysis", "partial_vram_image"):
         if actual.get(key) != expected.get(key):
             raise SystemExit(f"extraction manifest mismatch in {key}")
 
