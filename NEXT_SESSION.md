@@ -1,6 +1,6 @@
 # Next-session handoff
 
-Last updated: 2026-11-15
+Last updated: 2026-11-16
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
 
@@ -1149,3 +1149,67 @@ Run [`43754496509`](https://github.com/erebos007/sms2msx-/actions/runs/437544965
 This closes the immediate regression caused by the boot-script fix. The next step should inspect the actual benchmark reports/artifacts for numerical results and compare the generic profile with HB-F1, rather than relying only on job success. Then resume Gearsystem MCP capability inventory and build the reusable Scenario Engine before starting game-specific Penguin Land scenarios.
 
 The guide audit is durable at `docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md`; its key decisions are preserved above. No code from the guide should be integrated wholesale.
+
+
+## Handoff — Gearsystem scenario runner and Penguin Land menu probe (2026-11-16)
+
+### Continuity requirements — mandatory for every successor
+
+This file, `docs/FRAMEWORK_ARCHITECTURE.md`, `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, and `docs/GEARSYSTEM_INTEGRATION.md` are durable project state, not optional background reading. At the start of a resumed session:
+
+1. Read this handoff first, then the architecture, session state, project status and Gearsystem integration documents.
+2. Inspect the current `main` head and relevant GitHub Actions runs, logs and artifacts. Treat repository state and retained evidence as authoritative; do not trust an old handoff status when newer commits/runs exist.
+3. Continue from the exact next action below. Do not repeat completed static analysis or infrastructure work unless new evidence invalidates it.
+4. Before ending a work session, update this handoff and the relevant status/integration documents with commits, run IDs, exact outcomes, artifacts, unresolved questions and next commands/actions.
+5. Never describe a workflow PASS as proof of gameplay. Record separately: infrastructure/protocol pass, scenario execution pass, and game-behavior predicate pass.
+6. Keep the static ↔ dynamic investigation loop mandatory: every significant hypothesis should have a discriminating Gearsystem scenario; every important dynamic observation should be correlated back to ROM/RAM/control flow and preserved as a regression scenario.
+
+### Canonical test architecture
+
+- Gearsystem 3.9.25 is the shared SMS runtime/debug laboratory for **all** SMS2MSX game ports.
+- openMSX is the MSX2/V9938 target laboratory.
+- GitHub Actions is the canonical Gearsystem execution environment; do not make the workflow depend on a developer-local emulator or a session-local MCP server.
+- Shared runner/MCP transport/frame/input/capture/evidence mechanisms stay game-independent. Game boot flow, menu semantics, symbols, RAM maps and predicates stay under `games/<GameName>/`.
+- Normative loop: `observe → classify → act → observe → verify`. Record exact ROM SHA-256, emulator version, initial/reset state, input sequence, frame numbers, instrumentation and raw evidence.
+- A timeout or unclassified screen is inconclusive (`not_confirmed`), not proof that a game failed. Never send further blind inputs after an uncertain transition.
+
+### Verified Gearsystem results
+
+**Run #43 — real Penguin Land exploratory input probe**
+- Run ID: `43782660974`; job ID: `133023153061`; commit: `feea225c17d4cad3c9d2ef3eb3fd34b5b2be8566`.
+- Gearsystem 3.9.25 MCP scenario executed against the registered 131072-byte ROM; SHA-256 verified as `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- Artifact `gearsystem-mcp-43782660974-1`, artifact ID `14189440289`, inspected locally.
+- Visual comparison: before input, `GAME START` is selected; after a single Button 1 tap and 90-frame wait, the menu selection is `ROUND SELECT 01`. This is evidence that Button 1 changed menu state, **not** evidence that gameplay started.
+- Post-input Z80 observation included PC `00D4`, IY `C400`; sprite Y coordinates changed from 133 to 165. Treat these as observations only, not a gameplay-state classification.
+- `get_trace_log` returned disabled/empty (count 0); do not claim input trace evidence for this real-ROM scenario.
+- Scenario report status `passed` means MCP actions/captures completed; it contains no gameplay-ready assertion.
+
+**Run #44 — cache migration**
+- Run ID: `43782996491`; job ID: `133024230364`; commit: `7d06f3a7d0c241a63283a89b9b07b87430e7b6a5`.
+- PASS. SDL3 and Gearsystem caches both restored successfully.
+- No `save-always` warning remains. Node.js 20 deprecation warning and Node dependency warnings (`punycode`, `url.parse`) remain; these are separate maintenance items.
+
+### New scenario runner and isolated input map probe
+
+- `tools/gearsystem-mcp-scenario.py` now supports a `reset` step (commit `bd35ddac4517260296b3d9b4e4d43adc7774af98`). This is a shared primitive, not Penguin Land logic.
+- `games/PenguinLand/scenarios/title-start-probe.json` was changed to scenario ID `penguinland-title-input-map-probe`, version 2 (commit `bc043780c1150cef57bdd6689775640c6616488d`).
+- It captures a baseline title screen and tests each of seven inputs (up, down, left, right, 1, 2, start) independently. Each probe performs reset, waits 180 frames for title boot, taps exactly one input, waits 3 frames, then captures. The scenario makes no gameplay assertions.
+- The Gearsystem workflow originally filtered pushes only for shared tools and `tests/gearsystem/**`; a scenario-only edit under `games/**` would not trigger it. Fixed in commit `bd5a31a262d8c0a6d587b60e42d7456641d053db` by adding `games/**/scenarios/**` and `games/**/profile*` to the push path filters.
+- The new input-map scenario has **not yet been validated by a completed CI run** at the time of this handoff. Inspect the run triggered by commit `bd5a31a...`, then download and visually inspect all eight captures and the JSON report.
+
+### Immediate next actions
+
+1. Find the Gearsystem MCP Lab run triggered by commit `bd5a31a262d8c0a6d587b60e42d7456641d053db`; inspect job steps and complete logs.
+2. Confirm the runner executes all reset/boot/input/capture cycles and uploads baseline + seven distinct checkpoint PNGs. Inspect every image; correlate the menu selection/highlight after each input.
+3. If reset does not restore a consistent title state, fix the reset/boot phase and rerun. Do not infer button semantics from an unverified capture.
+4. Determine navigation versus confirmation semantics from the isolated matrix. Then create a separate game-specific menu state machine using observe/classify/act/observe/verify and explicit transition predicates.
+5. Once gameplay-ready is established, build the first deterministic gameplay scenario. Capture visual state plus relevant Z80/RAM/VDP/sprite observations; enable and configure traces deliberately rather than calling an empty trace log.
+6. Update this handoff and `docs/GEARSYSTEM_INTEGRATION.md` with actual run IDs, evidence and verified button semantics before moving on.
+
+### Current limitations / avoid repeating mistakes
+
+- The scenario runner currently has a simple sequential executor and supports `wait_frames`, `macro`, `capture`, `observe`, and now `reset`. It does **not** yet implement a general `classify` phase, predicate engine, branching, bounded state-machine transitions or automatic `not_confirmed` verdicts.
+- The scenario's `version: 2` currently describes the game-specific input matrix; it does not imply that the runner implements a v2 state-machine engine.
+- The runner's current `observe` step applies one argument map per observation block. Avoid assuming it supports per-tool argument schemas beyond what the code actually implements.
+- Keep ROM private and ephemeral. Upload only the intended report, PNGs, traces and metadata; never upload the commercial ROM.
+- Do not add Penguin Land-specific button/menu/RAM assumptions to shared runner or Core.
