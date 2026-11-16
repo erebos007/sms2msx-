@@ -345,3 +345,10 @@ Expected layout/provenance is pinned in
 `games/PenguinLand/assets/level01_hmmm_atlas_layout_manifest.json`.
 The packer has four unit tests; the complete host-side suite now has nine
 tests (five initial-VDP extractor + four atlas packer).
+
+The 90 HMMM test v2 command descriptors were also decoded independently.
+Every record has the expected source coordinates for its pattern index,
+destination coordinates in a 16×6 grid, NX=NY=8, R#45=00h and R#46=D0h.
+The descriptor table hash and embedded ROM payload hash both match the
+archive manifest. This remains static validation; no HMMM command was run
+in an emulator during this audit.
