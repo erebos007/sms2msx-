@@ -1484,3 +1484,17 @@ Next:
 2. Keep the 5 initial-VDP tests and 4 atlas-packer tests in toolchain CI.
 3. Do not treat static payload equivalence or a successful assembly as
    runtime V9938 validation.
+
+### Pending CI evidence after this continuation
+
+The changes under `tools/**`, `tests/**`, `games/**` and the Gearsystem
+workflow should trigger both:
+- **ROM Build**: verify `toolchain-validation.log` shows all nine host-side
+  tests passing (five initial-VDP + four atlas-packer).
+- **Gearsystem MCP Lab**: verify the pinned initial-VDP extraction manifest
+  check passes and the artifact contains both START01 and Round Select scenario
+  reports, each in its own directory.
+
+The GitHub connector currently returns no push-run listing and empty combined
+commit statuses, so neither workflow may be called PASS until its actual
+Actions run/artifact is inspected.
