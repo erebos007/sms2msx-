@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-gameplay-entry-probe",
+  "version": 1,
+  "purpose": "Follow the documented Button 2 title -> round select -> level confirmation -> transition -> gameplay sequence. Capture each state to establish the first controllable gameplay frame. Exploratory only; no gameplay assertions yet.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot to title menu"
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-before-input"
+    },
+    {
+      "type": "macro",
+      "label": "Button 2 opens round select",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 10
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-first-button-2"
+    },
+    {
+      "type": "macro",
+      "label": "Button 2 confirms default Round 01",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 10
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "level-confirmation-transition-start"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance into level transition"
+    },
+    {
+      "type": "capture",
+      "label": "level-transition-before-entry-input"
+    },
+    {
+      "type": "macro",
+      "label": "Button 2 during transition enters gameplay",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 60
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-entry-candidate-after-button-2"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 60,
+      "label": "allow gameplay scene to settle"
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-entry-settled"
+    }
+  ]
+}
