@@ -30,3 +30,10 @@ the run artifact `gearsystem-mcp-<run_id>-<attempt>`.
 The ROM is fetched from the private `sms-roms` Release, hash-checked, staged
 in the ephemeral runner and deleted after execution. Never commit or upload
 the original ROM.
+
+Before launching Gearsystem scenarios, the Penguin Land workflow now runs the
+hash-pinned initial VDP extractor against the staged ROM and checks the
+generated manifest against `assets/initial_vdp_extraction_manifest.json`.
+The Actions artifact retains the JSON report only; no ROM or extracted binary
+asset is uploaded. This is a static asset-provenance gate, not a gameplay
+assertion.
