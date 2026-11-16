@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-round-select-confirmation-probe",
-  "version": 1,
-  "purpose": "Determine whether Button 1 or Button 2 confirms the selected Round Select entry. Each probe starts from a reset title-screen state, enters Round Select 01 with Button 1, applies one isolated confirmation input, then captures after 4, 30, 60 and 120 frames. Exploratory only; no gameplay assertions.",
+  "version": 2,
+  "purpose": "Determine whether Button 1 or Button 2 confirms the selected Round Select entry. Each probe starts from a reset title-screen state, enters Round Select 01 with Button 1, applies one isolated confirmation input, then captures after 4, 30, 60 and 120 frames. Exploratory only; no gameplay assertions. Version 2 extends each confirmation branch to 240, 344, 345 and 360 frames to bracket the long title-to-gameplay transition observed in the Chimera replay.",
   "steps": [
     {
       "type": "wait_frames",
@@ -64,6 +64,42 @@
     {
       "type": "capture",
       "label": "button-1-after-120-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 120,
+      "label": "extend button-1 transition to 240 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-240-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 104,
+      "label": "extend button-1 transition to 344 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-344-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance button-1 transition to 345 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-345-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 15,
+      "label": "extend button-1 transition to 360 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-360-frames"
     },
     {
       "type": "reset",
@@ -128,6 +164,42 @@
     {
       "type": "capture",
       "label": "button-2-after-120-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 120,
+      "label": "extend button-2 transition to 240 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-240-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 104,
+      "label": "extend button-2 transition to 344 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-344-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance button-2 transition to 345 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-345-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 15,
+      "label": "extend button-2 transition to 360 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-360-frames"
     }
   ]
 }
