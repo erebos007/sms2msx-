@@ -26,7 +26,8 @@ on:
       - "tests/gearsystem/**"
       - "games/**/scenarios/**"
       - "games/**/profile*"
-      - "games/**"
+      - "games/**/assets/**"
+      - "games/**/runtime/**"
 
 permissions:
   contents: read
