@@ -701,3 +701,9 @@ HMMM atlas packer tests, which are covered by the ROM Build workflow's
 inspection: ROM Build must show all nine host-side tests passing; Gearsystem
 MCP Lab must show the initial VDP manifest check and both Penguin Land scenario
 reports. No post-change Actions result has been retrieved in this session.
+
+The 90 HMMM test v2 descriptors were independently decoded and all match the
+expected source/destination tile-grid coordinates, 8×8 dimensions, R#45=00h
+and R#46=D0h. The command table and embedded ROM payload hashes match the
+archive manifest. No runtime HMMM execution has been performed in this
+continuation.
