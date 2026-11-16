@@ -195,3 +195,20 @@ The asserted input-to-RAM checks are now part of the synthetic smoke test. This 
 
 
 Toolchain CI run `43754178109` also passed after the synthetic ROM staging step was added to `.github/workflows/toolchain-ci.yml`. The Gearsystem provisioning and smoke check are therefore exercised both by the dedicated Gearsystem MCP Lab and by the general pinned-toolchain workflow.
+
+
+## Reusable scenario runner — current implementation (2026-11-16)
+
+The dedicated MCP lab now has a JSON-driven shared scenario executor at `tools/gearsystem-mcp-scenario.py`. It owns MCP process lifecycle, tool discovery, ROM loading, reset, frame stepping, controller macros, observations, PNG extraction and a JSON evidence report. Current step types are `reset`, `wait_frames`, `macro`, `observe` and `capture`.
+
+The executor is deliberately sequential at this stage. It does not yet provide a generic screen classifier, predicate evaluator, branching state machine or automatic `not_confirmed` verdict. Do not describe it as a complete gameplay test engine yet.
+
+Game-specific scenario definitions live under `games/<GameName>/scenarios/`. The workflow push path filters include these scenario paths so changing a game profile can trigger the Gearsystem lab without changing shared code.
+
+### Current Penguin Land probe
+
+The current exploratory scenario resets and boots the title screen independently before testing each of seven controller inputs (up/down/left/right/1/2/start), capturing the baseline and each resulting screen. Its purpose is to determine menu input semantics, not to assert gameplay.
+
+Earlier real-ROM evidence showed that tapping Button 1 while `GAME START` was selected changed the visible selection to `ROUND SELECT 01`; this did not establish that a game started. The earlier run's `get_trace_log` was disabled and empty. Do not infer more than the captures support.
+
+The isolated seven-input scenario still requires a completed Actions run and visual inspection of all captures before its findings can be promoted to verified game behavior.
