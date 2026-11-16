@@ -297,3 +297,17 @@ Penguin Land currently registers:
 
 This allows the default START01 replay and the Button 1/Button 2 A/B probe to run in the same CI job without temporarily mutating the manifest. Both reports remain execution-only unless explicit behavioral assertions are added.
 
+
+
+### Multi-scenario manifest propagation correction — 2026-11-16
+
+The workflow reads `scenario_profiles[]` from the staged ROM metadata. A successful run
+(`43876356247`) exposed that `tools/stage_gearsystem_rom.py` copied only the legacy
+singular `scenario_profile`, silently dropping the plural list. The workflow consequently
+ran START01 only even though the manifest registered both START01 and the Round Select
+input probe.
+
+The staging script now preserves `scenario_profiles[]` as well as the singular field
+(commit `b30e3b4526800228f19c6f367140fa7db50e90ef`). The fix is not considered validated
+until a post-fix Actions artifact contains separate report directories for every registered
+scenario. A green job without checking those directories is insufficient.
