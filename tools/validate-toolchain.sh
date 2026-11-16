@@ -8,6 +8,7 @@ z88dk-z80asm -b -oassembler-smoke.bin "$HERE/tests/cpu/z80_assembler_smoke.asm"
 printf '\363\076\102\062\000\300\373\311' > expected.bin
 cmp assembler-smoke.bin expected.bin
 python3 "$HERE/tools/test-hmmm-command-generator.py"
+python3 -m unittest discover -s "$HERE/tests" -p 'test_penguinland_initial_vdp.py' -v
 sh "$HERE/tools/build-penguinland-55band-probe-smoke.sh"
 zcc +msx -subtype=rom2 -create-app -o msx2-smoke "$HERE/tests/cpu/msx2_rom_smoke.c"
 test -s msx2-smoke.rom
