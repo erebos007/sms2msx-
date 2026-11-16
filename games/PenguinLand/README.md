@@ -27,6 +27,9 @@ Do not duplicate the shared toolchain, emulator, BIOS sets, MSX2/V9938 backend o
 ## Assets and ROM provenance
 
 - [Original ROM asset inventory and extraction gaps](ASSET_INVENTORY.md)
+- [Level 1 HMMM atlas layout and byte-exact compact-pack mapping](assets/level01_hmmm_atlas_layout_manifest.json)
+- [Level 1 initial VDP extraction hashes](assets/initial_vdp_extraction_manifest.json)
+- [Level 1 V9938 runtime layouts and scheduler contract](runtime/README.md)
 
 ## Current game-specific research
 
