@@ -370,7 +370,7 @@ This adds a deterministic static extraction/integrity gate; it does not
 replace dynamic Gearsystem tracing of runtime VRAM/CRAM uploads, nor does it
 validate game behavior.
 
-The expected manifest now includes five byte-exact CRAM upload tables, the
-96-byte indexed CRAM triplet table, and the unresolved 45E2h banked source.
-The CI check must preserve that unresolved mapper offset as null; it must not
-silently substitute the CPU address or infer the currently mapped bank.
+The expected manifest now includes six byte-exact CRAM upload tables and the
+96-byte indexed CRAM triplet table. The 45E2h source is mapped to bank 1 by
+high-confidence static inference from its code/data location and the initial
+page-1 mapping; the manifest explicitly marks runtime confirmation pending.
