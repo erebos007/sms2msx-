@@ -1498,3 +1498,9 @@ workflow should trigger both:
 The GitHub connector currently returns no push-run listing and empty combined
 commit statuses, so neither workflow may be called PASS until its actual
 Actions run/artifact is inspected.
+
+The 90 HMMM test v2 command records were independently decoded: source and
+destination coordinates match the 16×6 pattern grid, NX=NY=8, R#45=00h and
+R#46=D0h for every descriptor. Their table hash and embedded ROM payload
+hash match the archive manifest. This is static validation only; next step
+remains to run the 32 KiB test ROM in openMSX and inspect the rendered 90 tiles.
