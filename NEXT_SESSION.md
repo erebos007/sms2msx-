@@ -1504,3 +1504,18 @@ destination coordinates match the 16×6 pattern grid, NX=NY=8, R#45=00h and
 R#46=D0h for every descriptor. Their table hash and embedded ROM payload
 hash match the archive manifest. This is static validation only; next step
 remains to run the 32 KiB test ROM in openMSX and inspect the rendered 90 tiles.
+
+### CI runs now retrieved and verified
+
+The earlier uncertainty about push-triggered workflow visibility is resolved:
+generic GitHub REST listing via the GitHub connector works, even though the
+specialized `fetch_commit_workflow_runs` wrapper only returns PR-triggered
+runs.
+
+For commit `7aa600b2`:
+- ROM Build [43969833438](https://github.com/erebos007/sms2msx-/actions/runs/43969833438): SUCCESS. Five initial-VDP tests + four atlas packer tests + five HMMM-band tests all passed. Toolchain validation and ROM diagnostic builds passed.
+- Gearsystem MCP Lab [43969833433](https://github.com/erebos007/sms2msx-/actions/runs/43969833433): SUCCESS. ROM SHA verified, initial VDP extraction manifest generated, START01 and Round Select scenario reports both present.
+
+Artifact `gearsystem-mcp-43969833433-1` confirms START01 1,497 frames / 20 steps / 7 captures and Round Select 2,196 frames / 38 steps / 8 captures. Both reports explicitly remain `gameplay_validation=not_evaluated`, `assertions=[]`. Gearsystem run success is execution/infrastructure PASS only.
+
+Round Select visual findings: Up selects 02 from 01; Down wraps from 01 to 30; Left/Right and Start show no visible change; Button 1 and Button 2 each show a blue screen at 4 frames, too early to determine the result. A new delayed confirmation probe was registered in `games/PenguinLand/scenarios/round-select-confirmation-probe.json`, with captures at 4/30/60/120 frames for each button. Its run is pending at time of this note; inspect run IDs 43973220942 and 43973232008, preferring the latest run for commit `a1c14212`.
