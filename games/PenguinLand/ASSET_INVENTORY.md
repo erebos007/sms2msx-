@@ -299,3 +299,49 @@ static inference, with runtime confirmation still pending.
 The 96-byte table at CPU BCC0h / physical offset 1FCC0h is a different object:
 32 three-byte records selected by the level index, each updating CRAM[0],
 CRAM[10] and CRAM[16]. It is not a bulk 32-byte CRAM upload.
+
+## HMMM atlas byte-layout reconciliation — 2026-11-16
+
+The historical archives `Level1_V9938_runtime_assets_v1.zip`,
+`HMMM_atlas_command_plan_v2.zip` and `HMMM_atlas_test_v2.zip` were recovered
+from the Library and inspected directly.
+
+| Asset | Size | SHA-256 |
+|---|---:|---|
+| Compact 90-pattern pack | 2,880 | `1666d737c1d2731994af1e40ee278aba90f536069558a937b459343bb85de22b` |
+| HMMM page-1 atlas slab | 6,144 | `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b` |
+| Compact tilemap | 7,040 | `d2c42c1a8ca595fd1dbf66aaf72714dcd61b1db9d5e721995ca0c42fa12d32c7` |
+| 55-band HMMM command plan | 52,800 | `210a213b68477c8d879f43aee563edec4c3b35995a6015ef275fb81964e6cc44` |
+| HMMM test v2 ROM | 32,768 | `063bae0212ad02b50be950558406e389b17475ba6e5eb0b423ec9ca1bda86ce8` |
+
+The size discrepancy is a layout distinction, not a different pattern set:
+
+- Compact pack: 90 tile-major patterns, 32 bytes each, 8 rows ×4 bytes.
+- HMMM atlas: 48 SCREEN 5 scanlines, 128 bytes per scanline (256 pixels),
+  forming a 256×48-pixel VRAM slab at page 1, logical Y=256.
+- The 90 patterns occupy a 16-column ×6-row grid in the left 128 pixels.
+- Atlas right half x=128..255 is zero-filled.
+- Pattern slots 90..95 are zero-filled.
+- Padding is 3,072 bytes for the right half plus 192 bytes for six unused slots.
+
+For pattern `p`, tile coordinates are `tx=p%16`, `ty=p//16`. Its four
+bytes on tile row `r` are at:
+`((ty*8+r)*128)+(tx*4)`.
+
+A repacker extracted all 90 patterns from the 6,144-byte atlas and reproduced
+the 2,880-byte compact pack exactly (SHA-256 match). The reverse packer
+`tools/extract/pack_level01_hmmm_atlas.py` also regenerates the 6,144-byte
+atlas byte-for-byte from the compact pack. This closes the earlier
+layout/padding discrepancy.
+
+The HMMM test v2 ROM embeds the same 6,144-byte atlas at offset 188; the
+embedded payload hash matches the standalone atlas. Its 1,350-byte command
+table at offset 6,332 also matches its manifest. The v2 assembly corrects
+R#17 to 20h so AII=0 and OTIR auto-increments R#32 through R#46. The archive
+explicitly states that this test ROM was **not runtime-tested**; static
+byte-layout validation must not be promoted to emulator or hardware PASS.
+
+Expected layout/provenance is pinned in
+`games/PenguinLand/assets/level01_hmmm_atlas_layout_manifest.json`.
+The packer has four unit tests; the complete host-side suite now has nine
+tests (five initial-VDP extractor + four atlas packer).
