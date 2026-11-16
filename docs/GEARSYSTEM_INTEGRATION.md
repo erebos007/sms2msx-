@@ -374,3 +374,10 @@ The expected manifest now includes six byte-exact CRAM upload tables and the
 96-byte indexed CRAM triplet table. The 45E2h source is mapped to bank 1 by
 high-confidence static inference from its code/data location and the initial
 page-1 mapping; the manifest explicitly marks runtime confirmation pending.
+
+The nine host-side unit tests run in the ROM Build workflow through
+`tools/validate-toolchain.sh`; the Gearsystem MCP Lab is a separate workflow
+that performs the hash-pinned ROM extraction check and dynamic scenario runs.
+Inspect both workflows independently. A green ROM Build does not prove
+Gearsystem scenario execution, and completed Gearsystem scenarios do not
+replace the host-side test suite.
