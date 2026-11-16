@@ -219,3 +219,49 @@ For each ROM-derived asset, the canonical record must include:
 
 Next: recover the latest Library checkpoint/journal, then implement and test
 the ROM-slice extraction pipeline before expanding the asset catalogue.
+
+## Byte-exact initial VDP extraction — 2026-11-16
+
+The source ROM was recovered from the Library and independently checked:
+- Size: 131,072 bytes.
+- SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+
+A reproducible extractor is now in `tools/extract/penguinland_initial_vdp.py`.
+It validates the ROM hash before writing any output, keeps mapper bank, CPU
+window address and physical ROM offset as separate fields, and writes a
+machine-readable manifest. The original ROM and extracted copyrighted byte
+slices are not committed.
+
+The local extraction reproduced these exact slices:
+
+| Asset | Bank / CPU source | Physical ROM offset | Length | SHA-256 |
+|---|---|---:|---:|---|
+| Background patterns | 6 / 80DCh | 180DCh | 5,472 | `78a4940099de08124a670fdcf787f0526967c8a1cef03092880c2219801c6d77` |
+| Initial name table | 6 / 963Ch | 1963Ch | 1,536 | `73beb94d6feb925696894a1d4c78547b8f44124bab34a2035f4152e8c7088b22` |
+| Sprite patterns | 7 / A290h | 1E290h | 6,144 | `e3a2be3b3bb287e163295bb79105496e44877f505bde07450e81fa47338fa036` |
+| Initial CRAM | 0 / 1E6Eh | 01E6Eh | 32 | `a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761` |
+| Level palette triplets | 7 / BCC0h | 1FCC0h | 96 | `634a002bcbed3472f09467e812e59e494f07e928f10198a5ea32449d55d78886` |
+
+The mapper conversion explicitly uses the active CPU window:
+`physical = bank * 0x4000 + (cpu_address - window_start)`, where
+`window_start` is 4000h for 4000h–7FFFh and 8000h for 8000h–BFFFh.
+The fixed bank-0 window 0000h–3FFFh maps directly to physical offsets.
+This distinction was caught and corrected while validating the extractor.
+
+The decoded 768-word initial name table independently reproduces:
+- 171 unique pattern IDs, minimum 256, maximum 426;
+- 74 H-flip entries and 5 V-flip entries;
+- zero palette-bit and zero priority-bit entries.
+
+The generated 16 KiB partial VRAM image has SHA-256
+`7409420efbe56ab219e50eecf2ac62074f14eb0d35c64aaaa29c30ffe38fd95d`.
+It populates only sprite patterns 0000h–17FFh, background patterns
+2000h–355Fh, name table 3800h–3DFFh and the D0h SAT terminator at 3F00h.
+All other bytes are zero-filled placeholders, not a claim about runtime VRAM.
+
+Expected output hashes and provenance are pinned in
+`games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
+Four host-side tests cover bank-window mapping, fixed bank-0 addressing,
+invalid inputs, and name-table flag counting; all four passed locally.
+A full local extraction against the hash-pinned Library ROM also passed
+end-to-end assertions.
