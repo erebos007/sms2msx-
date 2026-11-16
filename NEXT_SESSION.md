@@ -1519,3 +1519,28 @@ For commit `7aa600b2`:
 Artifact `gearsystem-mcp-43969833433-1` confirms START01 1,497 frames / 20 steps / 7 captures and Round Select 2,196 frames / 38 steps / 8 captures. Both reports explicitly remain `gameplay_validation=not_evaluated`, `assertions=[]`. Gearsystem run success is execution/infrastructure PASS only.
 
 Round Select visual findings: Up selects 02 from 01; Down wraps from 01 to 30; Left/Right and Start show no visible change; Button 1 and Button 2 each show a blue screen at 4 frames, too early to determine the result. A new delayed confirmation probe was registered in `games/PenguinLand/scenarios/round-select-confirmation-probe.json`, with captures at 4/30/60/120 frames for each button. Its run is pending at time of this note; inspect run IDs 43973220942 and 43973232008, preferring the latest run for commit `a1c14212`.
+
+### openMSX runtime results now retrieved
+
+[Diagnostics run #262](https://github.com/erebos007/sms2msx-/actions/runs/43970079267)
+completed successfully on openMSX 22.0 for both Sony HB-F1 and generic
+`C-BIOS_MSX2_64K` (64 KiB main RAM / 128 KiB VRAM).
+
+Sony HB-F1:
+- Page-3 slot detection PASS.
+- HMMM 55-band real-asset ring benchmark PASS: 3,520 commands. 0.5 and
+  1.0 px/frame sustainable with zero unloaded-band exposure and zero VBlank
+  overrun. 1.25/1.5/2.0 px/frame correctly classified unsustainable; zero
+  VBlank overrun.
+- CPU-stream real-asset benchmark PASS: 2 px/frame for 334 frames and
+  4 px/frame for 167 frames; zero VBlank deadline misses and zero pixel-byte
+  mismatches.
+
+Generic C-BIOS MSX2 profile independently passed boot, SCREEN 5 HMMM/VRAM
+bank regressions, page-3 RAM slot probe and both scrolling benchmark suites.
+
+Important scope: these are runtime tests of the benchmark ROMs in openMSX,
+not execution of the separate HMMM atlas test v2 ROM. Do not generalize the
+benchmark PASS into Penguin Land gameplay validation. Next: retrieve and
+inspect the delayed Round Select confirmation probe artifact, then run the
+standalone HMMM atlas test v2 ROM in the openMSX diagnostics workflow.
