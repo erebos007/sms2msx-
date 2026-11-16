@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-round-select-confirmation-probe",
-  "version": 2,
-  "purpose": "Determine whether Button 1 or Button 2 confirms the selected Round Select entry. Each probe starts from a reset title-screen state, enters Round Select 01 with Button 1, applies one isolated confirmation input, then captures after 4, 30, 60 and 120 frames. Exploratory only; no gameplay assertions. Version 2 extends each confirmation branch to 240, 344, 345 and 360 frames to bracket the long title-to-gameplay transition observed in the Chimera replay.",
+  "version": 3,
+  "purpose": "Determine whether Button 1 or Button 2 confirms the selected Round Select entry. Each probe starts from a reset title-screen state, enters Round Select 01 with Button 1, applies one isolated confirmation input, then captures after 4, 30, 60 and 120 frames. Exploratory only; no gameplay assertions. Version 2 extends each confirmation branch to 240, 344, 345 and 360 frames to bracket the long title-to-gameplay transition observed in the Chimera replay. Version 3 additionally observes CPU/VDP state after the transition and probes the corresponding button in gameplay, with captures after 4 and 30 frames.",
   "steps": [
     {
       "type": "wait_frames",
@@ -100,6 +100,39 @@
     {
       "type": "capture",
       "label": "button-1-after-360-frames"
+    },
+    {
+      "type": "observe",
+      "label": "button-1-gameplay-state-before-action",
+      "tools": [
+        "get_z80_status",
+        "get_vdp_registers"
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated gameplay Button 1 input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-1-4-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "extend gameplay Button 1 response to 30 frames"
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-1-30-frames"
     },
     {
       "type": "reset",
@@ -200,6 +233,39 @@
     {
       "type": "capture",
       "label": "button-2-after-360-frames"
+    },
+    {
+      "type": "observe",
+      "label": "button-2-gameplay-state-before-action",
+      "tools": [
+        "get_z80_status",
+        "get_vdp_registers"
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated gameplay Button 2 input",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-2-4-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "extend gameplay Button 2 response to 30 frames"
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-2-30-frames"
     }
   ]
 }
