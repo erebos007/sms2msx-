@@ -292,9 +292,11 @@ the shared helper `05C8h`. Their hashes were independently recomputed from
 the pinned ROM and reproduced by the extractor.
 
 The sixth source, 45E2h (call at 4573h), is in the banked CPU window
-4000h–7FFFh. Its physical ROM offset is intentionally left null until the
-active mapper bank at that call site is established. The extractor records
-this unresolved source explicitly and does not guess a bank.
+4000h–7FFFh. Its instruction sequence `LD HL,45E2h / CALL 05C8h` is stored
+at physical offset 4570h in ROM bank 1. Bank 1 is the initial page-1 mapping,
+and no direct write to mapper register FFFEh was found in the ROM. The
+extractor therefore records physical offset 045E2h as a high-confidence
+static inference, with runtime confirmation still pending.
 
 The 96-byte table at CPU BCC0h / physical offset 1FCC0h is a different object:
 32 three-byte records selected by the level index, each updating CRAM[0],
