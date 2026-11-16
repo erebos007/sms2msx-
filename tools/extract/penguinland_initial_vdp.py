@@ -48,15 +48,6 @@ BANKED_CRAM_MAPPING_NOTES = {
 }
 
 
-UNRESOLVED_CRAM_SOURCES = [
-    {
-        "cpu_source": "45E2h",
-        "call_site_cpu": "4573h",
-        "physical_rom_offset": None,
-        "reason": "source is in banked CPU window 4000h-7FFFh; active mapper bank at call site is not yet proven",
-    }
-]
-
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
