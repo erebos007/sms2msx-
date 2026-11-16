@@ -60,6 +60,12 @@ def inspect_name_table(data: bytes) -> dict:
     }
 
 
+def verify_manifest(actual: dict, expected: dict) -> None:
+    for key in ("source_rom", "blocks", "initial_name_table_analysis", "partial_vram_image"):
+        if actual.get(key) != expected.get(key):
+            raise SystemExit(f"extraction manifest mismatch in {key}")
+
+
 def extract(rom_path: Path, output_dir: Path) -> dict:
     rom = rom_path.read_bytes()
     if len(rom) != ROM_SIZE:
@@ -146,8 +152,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rom", type=Path, help="user-supplied Penguin Land USA/Europe SMS ROM")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--expected-manifest", type=Path)
     args = parser.parse_args()
     manifest = extract(args.rom, args.output_dir)
+    if args.expected_manifest:
+        expected = json.loads(args.expected_manifest.read_text(encoding="utf-8"))
+        verify_manifest(manifest, expected)
+        print("PASS: extracted assets match the expected provenance manifest")
     print(json.dumps(manifest, indent=2))
     return 0
 
