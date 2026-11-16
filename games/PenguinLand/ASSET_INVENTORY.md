@@ -274,3 +274,31 @@ Only the JSON manifest is retained in the Actions artifact; source ROM and
 extracted binary payloads are deleted and are not published. This validates
 the deterministic extraction pipeline in CI when the next post-change run is
 inspected. It does not validate runtime VDP uploads or gameplay.
+
+## CRAM table source resolution — 2026-11-16
+
+A direct byte search for each journal-v28 instruction sequence
+`LD HL,source / CALL 05C8h` confirmed the call sites and source addresses.
+Four additional tables are in the fixed bank-0 CPU window 0000h–3FFFh, so
+their physical offsets are exactly their CPU addresses:
+
+| Source | CALL 05C8h at | Physical ROM offset | SHA-256 |
+|---|---:|---:|---|
+| 0492h | 031Eh | 00492h | `192e4cd842ce96d7efa98dcc1d53f43f639aa74b6806d32500a057eb6963d7bc` |
+| 1CB0h | 1C83h | 01CB0h | `987eb112ebfe7bf48aa978a9b148d5e5d2e23448382be0428ce5350e20232543` |
+| 1E6Eh | 1E4Bh | 01E6Eh | `a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761` |
+| 209Ah | 2075h | 0209Ah | `e49435ec47b37d38c5a7f30eb8faf496af424f66dddffc5585e3ba7b7dfeec33` |
+| 3B67h | 3B52h | 03B67h | `a627ba6c57fb9e962c9d3ea9a4d639e8f9d7626affecb6aeb1da76e505a4d64a` |
+
+All five tables are 32-byte CRAM writes beginning at CRAM index 0 through
+the shared helper `05C8h`. Their hashes were independently recomputed from
+the pinned ROM and reproduced by the extractor.
+
+The sixth source, 45E2h (call at 4573h), is in the banked CPU window
+4000h–7FFFh. Its physical ROM offset is intentionally left null until the
+active mapper bank at that call site is established. The extractor records
+this unresolved source explicitly and does not guess a bank.
+
+The 96-byte table at CPU BCC0h / physical offset 1FCC0h is a different object:
+32 three-byte records selected by the level index, each updating CRAM[0],
+CRAM[10] and CRAM[16]. It is not a bulk 32-byte CRAM upload.
