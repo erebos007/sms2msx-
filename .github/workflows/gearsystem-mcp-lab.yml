@@ -125,7 +125,7 @@ jobs:
           fi
 
       - name: Analyze Penguin Land CRAM and mapper trace
-        if: success() && env.GEARSYSTEM_GAME_ID == 'penguinland'
+        if: ${{ success() && env.GEARSYSTEM_GAME_ID == 'penguinland' }}
         shell: bash
         run: |
           set -euo pipefail
