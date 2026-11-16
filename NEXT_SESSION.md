@@ -1455,10 +1455,11 @@ source tables are now physically resolved and hashed:
 
 All are 32-byte CRAM uploads beginning at index 0. The table at BCC0h remains
 a separate 96-byte indexed triplet table that updates CRAM[0], CRAM[10] and
-CRAM[16]. The sixth 32-byte source, 45E2h at call site 4573h, is in the
-banked 4000h–7FFFh window. Its physical offset is deliberately null until
-the active mapper bank is traced.
+CRAM[16]. The sixth 32-byte source, 45E2h at call site 4573h, is mapped to physical
+045E2h in bank 1 by high-confidence static inference: the instruction sequence
+is located at physical 4570h in bank 1, the initial page-1 mapping, and no
+direct FFFEh mapper write was found. Runtime confirmation is still pending.
 
-The extractor/manifest now record nine resolved blocks, the five CRAM upload
-sources, the BCC0h triplet table and the unresolved 45E2h source. Re-run the
-five unit tests and expected-manifest verification after any changes.
+The extractor/manifest now record ten resolved blocks, six CRAM upload
+sources, the BCC0h triplet table and the static mapping note for 45E2h. Re-run
+the five unit tests and expected-manifest verification after any changes.
