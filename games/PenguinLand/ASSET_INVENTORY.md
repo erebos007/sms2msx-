@@ -161,3 +161,61 @@ but the extraction scripts, manifests, hashes and reproduction instructions belo
 - Git: `games/PenguinLand/runtime/level01_stream.c`, `games/PenguinLand/runtime/level01_cpu_stream.c`,
   `games/PenguinLand/runtime/README.md`.
 - Git: `games/PenguinLand/research/LEVEL01_55_BAND_COMMAND_AUDIT.md`.
+
+## Audit checkpoint — 2026-11-16
+
+This inventory consolidates the initial ROM transfer and palette evidence
+available in the historical research material. It does not claim that all
+historical Library assets have been recovered or revalidated in the current
+working environment.
+
+### Provenance boundary
+
+- ROM reference: 131,072 bytes; SHA-256
+  `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- Historical checkpoint v11 is an inventory source, not assumed to be the
+  latest checkpoint. Earlier work identified a newer v15 checkpoint and
+  research journal v28; those exact files must be recovered and hash-checked
+  before treating their contents as current.
+- The inventory's initial VRAM/CRAM transfer notes preserve CPU addresses,
+  physical offsets, mapper context, destination and length separately.
+  An unresolved CPU address must not be converted to a physical ROM offset
+  without the active mapper bank and CPU window at the transfer call site.
+
+### Important unresolved asset distinction
+
+The following are not interchangeable and have not yet been reconciled:
+
+| Asset | Size | Current known role |
+|---|---:|---|
+| HMMM atlas page 1 | 6,144 bytes | SMS-derived atlas staged in V9938 page 1 for HMMM source reads |
+| Compact CPU-stream pattern pack | 2,880 bytes | 90 packed 4bpp 8×8 patterns consumed by the scanline renderer |
+
+Do not assume the size difference is padding, unused slots or a simple
+repacking. Required proof: identify each producer/extractor, compare decoded
+pattern pixels and ordering, map source ROM slices, and verify hashes.
+
+### Reproducible extraction requirements
+
+For each ROM-derived asset, the canonical record must include:
+- source ROM SHA-256;
+- physical offset, length, mapper bank and CPU-window address;
+- extraction script revision and exact command;
+- extracted byte SHA-256;
+- decoded format, dimensions, stride and bit/plane ordering;
+- conversion revision, output hash and validation evidence.
+
+### Current completion state
+
+- Initial VRAM transfer inventory: documented from prior static analysis;
+  byte-exact regeneration from the source ROM has not been rerun in this
+  continuation.
+- Palette call sites and mutation routines: identified in prior analysis;
+  frame-by-frame Gearsystem correlation remains outstanding.
+- 6,144-byte versus 2,880-byte atlas relationship: unresolved.
+- Level records, animated sprite descriptors and PSG/audio extraction:
+  incomplete.
+- No new extractor or binary asset was generated in this continuation.
+
+Next: recover the latest Library checkpoint/journal, then implement and test
+the ROM-slice extraction pipeline before expanding the asset catalogue.
