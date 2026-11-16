@@ -642,3 +642,30 @@ the 2,880-byte compact 90-pattern CPU-stream pack are separate assets. Their
 byte-level relationship and exact generation pipeline have not yet been
 reconciled. The newest Library checkpoint/journal still needs to be recovered
 and verified before promoting historical v11/v15 notes as current provenance.
+
+## Penguin Land initial ROM-to-VDP extraction — 2026-11-16
+
+The original USA/Europe ROM was recovered from the Library and its size and
+SHA-256 were checked against the pinned reference. A new deterministic
+extractor, `tools/extract/penguinland_initial_vdp.py`, now reproduces the
+three initial VRAM transfer blocks, the initial 32-byte CRAM table and the
+96-byte level-indexed palette triplet table. The tool refuses a ROM with a
+different size/hash and emits per-block provenance and SHA-256 values.
+
+Local validation:
+- Four host-side unit tests: PASS.
+- Full extraction against the pinned ROM: PASS.
+- Initial name table: 768 entries, 171 unique pattern IDs (256–426), 74 H-flips,
+  5 V-flips, no palette or priority flags.
+- Generated partial 16 KiB VRAM image SHA-256:
+  `7409420efbe56ab219e50eecf2ac62074f14eb0d35c64aaaa29c30ffe38fd95d`.
+
+Expected hashes and provenance are recorded in
+`games/PenguinLand/assets/initial_vdp_extraction_manifest.json`. The source
+ROM and extracted binary payloads remain outside Git. The partial VRAM image
+zero-fills unpopulated ranges; it is not a full runtime VRAM snapshot.
+
+The four other CRAM source tables identified in the research journal still
+need call-site mapper-state resolution before physical offsets can be pinned.
+Frame-by-frame CRAM mutation timing and runtime VDP upload correlation remain
+outstanding.
