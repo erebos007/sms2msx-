@@ -49,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GAME_ID: ${{ inputs.game_id || 'synthetic' }}
+          GAME_ID: ${{ inputs.game_id || (github.event_name == 'push' && 'penguinland' || 'synthetic') }}
           PURPOSE: ${{ inputs.purpose || 'session-bootstrap' }}
         shell: bash
         run: |
@@ -86,7 +86,12 @@ jobs:
         run: |
           set -euo pipefail
           SCENARIO=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("scenario_profile") or "")' "$GEARSYSTEM_ROM_METADATA")
+          if [ "$GEARSYSTEM_GAME_ID" = "penguinland" ] && [ -z "$SCENARIO" ]; then
+            echo "ERROR: Penguin Land was staged without a registered scenario profile."
+            exit 1
+          fi
           if [ -n "$SCENARIO" ]; then
+            test -f "$SCENARIO" || { echo "ERROR: scenario profile not found: $SCENARIO"; exit 1; }
             mkdir -p ci-artifacts/gearsystem-scenario
             GEARSYSTEM_SCENARIO_ARTIFACT_DIR=ci-artifacts/gearsystem-scenario \
               python3 tools/gearsystem-mcp-scenario.py --scenario "$SCENARIO" --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
