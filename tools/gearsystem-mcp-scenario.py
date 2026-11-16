@@ -65,7 +65,9 @@ def main():
   seen=set()
   for n,st in enumerate(s["steps"],1):
    k=st["type"]; e={"index":n,"type":k,"label":st.get("label","")}
-   if k=="wait_frames":
+   if k=="reset":
+    e["result"]=c.call("tools/call",{"name":"debug_reset","arguments":{}})
+   elif k=="wait_frames":
     f=int(st["frames"]); e["result"]=c.call("tools/call",{"name":"debug_step_frame","arguments":{"frames":f,"mode":"sync"}}); report["emulated_frames_stepped"]+=f
    elif k=="macro":
     cmds=st["commands"]; e["result"]=c.call("tools/call",{"name":"controller_macro","arguments":{"player":st.get("player",1),"commands":cmds}})
