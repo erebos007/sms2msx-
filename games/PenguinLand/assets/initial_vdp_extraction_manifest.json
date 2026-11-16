@@ -159,5 +159,13 @@
       }
     ],
     "all_other_bytes": "zero-filled placeholders; not asserted to match runtime VRAM"
-  }
+  },
+  "unresolved_cram_sources": [
+    {
+      "cpu_source": "45E2h",
+      "call_site_cpu": "4573h",
+      "physical_rom_offset": null,
+      "reason": "source is in banked CPU window 4000h-7FFFh; active mapper bank at call site is not yet proven"
+    }
+  ]
 }
