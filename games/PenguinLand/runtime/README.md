@@ -126,3 +126,44 @@ HMMM band scheduler and CPU-stream scanline renderer are standalone rendering
 components; neither is yet connected to the player/camera state machine,
 collision, sprites, PSG/audio or gameplay loop. The CPU-stream runtime extraction passed post-extraction CI on both reference
 profiles. Neither path has been validated on physical MSX2 hardware.
+
+## Pattern payload layouts: HMMM versus CPU stream
+
+The HMMM renderer and CPU-stream renderer consume the same 90 pattern pixels
+in two different memory layouts. These files are **not interchangeable**:
+
+| Consumer | File layout | Size | Access |
+|---|---|---:|---|
+| HMMM page-1 source atlas | SCREEN 5 scanline-linear slab, 128 bytes per scanline | 6,144 bytes | SX/SY coordinates address tile columns/rows in VRAM |
+| CPU-stream renderer | Tile-major, 32 bytes per 8×8 pattern | 2,880 bytes | `pattern*32 + pixel_row*4` |
+
+### Exact HMMM atlas layout
+
+The HMMM atlas occupies a 256×48-pixel SCREEN 5 region at logical Y=256
+(VRAM page 1, base address 8000h). Its storage is 48 scanlines ×128 bytes.
+The 90 patterns occupy a 16-column ×6-row grid in the left 128 pixels:
+
+- `tile_x = pattern_id % 16`
+- `tile_y = pattern_id // 16`
+- source byte offset for row `r`:
+  `((tile_y*8 + r)*128) + tile_x*4`
+
+The right half (x=128..255) is zero-filled. Slots 90..95 in the final
+six-tile row are also zero-filled. This accounts for the 3,264-byte difference
+between the 6,144-byte atlas and the 2,880-byte compact pack:
+- 3,072 bytes: right half of the 48 full-width scanlines;
+- 192 bytes: six unused 8×8 pattern slots.
+
+This relationship has been verified byte-for-byte: extracting the 90 tiles
+from the 128-byte-stride atlas reproduces the compact 2,880-byte pack exactly.
+The reverse operation is implemented by
+`tools/extract/pack_level01_hmmm_atlas.py`. The pinned hashes and offsets are
+in `../assets/level01_hmmm_atlas_layout_manifest.json`.
+
+The HMMM test v2 assembly uploads the 6,144-byte atlas as one contiguous
+block to VRAM address 8000h. Its static manifest confirms the embedded atlas
+matches the standalone atlas file. The test README also records a correction
+to R#17: AII must be zero (`R#17=20h`) for OTIR to auto-increment from R#32
+through R#46. That ROM passed static checks, but the archive explicitly says
+it was **not runtime-tested**. This byte-layout proof does not change that
+runtime-validation status.
