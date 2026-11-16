@@ -674,3 +674,23 @@ high-confidence static inference because its `LD HL,45E2h / CALL 05C8h`
 sequence is at physical 4570h in bank 1, the initial page-1 mapping. No direct
 FFFEh mapper write was found. Runtime confirmation remains pending. The
 extractor and expected manifest include all six tables and the mapping note.
+
+## HMMM atlas layout proof — 2026-11-16
+
+The earlier 6,144-byte versus 2,880-byte discrepancy is resolved. The
+2,880-byte compact pack is tile-major; the 6,144-byte HMMM atlas is a
+48-scanline SCREEN 5 slab with a 128-byte row stride. All 90 patterns were
+extracted from the atlas using that stride and matched the compact pack
+byte-for-byte. The 3,264-byte difference is exactly 3,072 bytes of zero-filled
+right half plus 192 bytes for six unused slots.
+
+The reverse packer is checked in at
+`tools/extract/pack_level01_hmmm_atlas.py`; its expected hashes and layout
+are pinned in `games/PenguinLand/assets/level01_hmmm_atlas_layout_manifest.json`.
+The 6,144-byte atlas is also embedded byte-for-byte in the HMMM test v2 ROM
+at offset 188. Its command table hash was independently verified.
+
+The HMMM test v2 archive fixes the R#17 auto-increment setup to 20h (AII=0),
+but its README explicitly says the ROM was not runtime-tested. This work
+establishes static asset/layout correctness only. Runtime validation of the
+test ROM and physical V9938 behavior remains open.
