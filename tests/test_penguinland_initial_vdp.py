@@ -29,6 +29,7 @@ class InitialVDPExtractionTests(unittest.TestCase):
         ):
             block = next(item for item in MODULE.BLOCKS if item[0] == name)
             self.assertEqual(block[3], expected)
+        self.assertIsNone(MODULE.UNRESOLVED_CRAM_SOURCES[0]["physical_rom_offset"])
 
     def test_rejects_invalid_bank_or_window(self):
         with self.assertRaises(ValueError):
