@@ -350,3 +350,22 @@ Expected interpretation remains strict: `execution_completed` is runner
 completion, not gameplay PASS. Both reports currently have no gameplay
 assertions by design. Inspect all eight Round Select captures before asserting
 controller semantics.
+
+### ROM-derived VDP asset integrity gate — 2026-11-16
+
+For the registered Penguin Land ROM, the Gearsystem MCP Lab now runs
+`tools/extract/penguinland_initial_vdp.py` immediately after staging and
+SHA-256-verifying the private ROM. The extractor rechecks the ROM identity,
+recreates the initial VRAM/CRAM source slices, and compares their lengths,
+hashes, name-table statistics and partial-VRAM digest with
+`games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
+
+Only the JSON provenance manifest is copied into the Actions artifact under
+`gearsystem-mcp/initial-vdp-extraction/manifest.json`; extracted copyrighted
+binary slices and the original ROM are removed from the runner staging area
+and are not uploaded.
+
+The same five host-side unit tests run in `tools/validate-toolchain.sh`.
+This adds a deterministic static extraction/integrity gate; it does not
+replace dynamic Gearsystem tracing of runtime VRAM/CRAM uploads, nor does it
+validate game behavior.
