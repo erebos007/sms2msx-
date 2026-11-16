@@ -261,7 +261,16 @@ All other bytes are zero-filled placeholders, not a claim about runtime VRAM.
 
 Expected output hashes and provenance are pinned in
 `games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
-Four host-side tests cover bank-window mapping, fixed bank-0 addressing,
-invalid inputs, and name-table flag counting; all four passed locally.
+Five host-side tests cover bank-window mapping, fixed bank-0 addressing,
+invalid inputs, and name-table flag counting; all five passed locally.
 A full local extraction against the hash-pinned Library ROM also passed
 end-to-end assertions.
+
+### CI provenance gate
+
+The Gearsystem MCP Lab now invokes the extractor on the private ROM staged in
+the runner and verifies the output against the checked-in expected manifest.
+Only the JSON manifest is retained in the Actions artifact; source ROM and
+extracted binary payloads are deleted and are not published. This validates
+the deterministic extraction pipeline in CI when the next post-change run is
+inspected. It does not validate runtime VDP uploads or gameplay.
