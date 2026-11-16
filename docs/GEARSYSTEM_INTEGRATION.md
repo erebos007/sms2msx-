@@ -265,3 +265,13 @@ The scenario runner now reports \`execution_completed\` or \`execution_failed\`,
 
 START01 replay profile: [start01-chimera-replay.json](../games/PenguinLand/scenarios/start01-chimera-replay.json). The Penguin Land ROM is staged from the private \`sms-roms\` Release asset and remains absent from Git and workflow artifacts.
 
+### START01 Gearsystem replay — CI run 43874542797 (2026-11-16)
+
+- Run https://github.com/erebos007/sms2msx-/actions/runs/43874542797 completed successfully: Gearsystem provisioning, private ROM staging/hash verification, MCP smoke test, 20-step START01 scenario, artifact upload and ROM cleanup all succeeded.
+- Runtime: Gearsystem 3.9.25; 77 MCP tools. Scenario report: \`execution_completed\`, \`gameplay_validation=not_evaluated\`, \`assertions=[]\`; 1,497 frames advanced and seven PNG checkpoints saved.
+- Visual review: boundary 686 ↔ MP4 685 (GAME START); 698 ↔ 697 (ROUND SELECT 01); 809 ↔ 808 (ROUND SELECT 01); 821 ↔ 820 (black transition); 1165 ↔ 1164 (gameplay scene); 1173 ↔ 1172 (black transition). Final boundary 1497 has no MP4 counterpart.
+- This supports the reset-to-frame-zero scheduling convention and input timing. It remains execution/visual correlation, not a gameplay correctness assertion.
+- Artifact \`gearsystem-mcp-43874542797-1\`, ID \`14228544429\`.
+
+Artifact review found the screenshots were saved but SHA-256 collection was empty because the runner called \`append\` on a set. The follow-up fix uses set insertion and records frame-boundary/video-frame metadata in capture reports.
+

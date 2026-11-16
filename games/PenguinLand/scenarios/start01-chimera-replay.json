@@ -21,25 +21,142 @@
     "system": "sms"
   },
   "steps": [
-    {"type":"wait_frames","frames":686,"label":"advance to Chimera frame 686"},
-    {"type":"capture","label":"before-input-frame-686"},
-    {"type":"macro","label":"apply Chimera input at frame 686","player":1,"commands":[{"press":"1"}]},
-    {"type":"wait_frames","frames":12,"label":"advance to Chimera frame 698"},
-    {"type":"capture","label":"before-input-frame-698"},
-    {"type":"macro","label":"apply Chimera input at frame 698","player":1,"commands":[{"release":"1"}]},
-    {"type":"wait_frames","frames":111,"label":"advance to Chimera frame 809"},
-    {"type":"capture","label":"before-input-frame-809"},
-    {"type":"macro","label":"apply Chimera input at frame 809","player":1,"commands":[{"press":"1"}]},
-    {"type":"wait_frames","frames":12,"label":"advance to Chimera frame 821"},
-    {"type":"capture","label":"before-input-frame-821"},
-    {"type":"macro","label":"apply Chimera input at frame 821","player":1,"commands":[{"release":"1"}]},
-    {"type":"wait_frames","frames":344,"label":"advance to Chimera frame 1165"},
-    {"type":"capture","label":"before-input-frame-1165"},
-    {"type":"macro","label":"apply Chimera input at frame 1165","player":1,"commands":[{"press":"1"}]},
-    {"type":"wait_frames","frames":8,"label":"advance to Chimera frame 1173"},
-    {"type":"capture","label":"before-input-frame-1173"},
-    {"type":"macro","label":"apply Chimera input at frame 1173","player":1,"commands":[{"release":"1"}]},
-    {"type":"wait_frames","frames":324,"label":"finish terminal input frame range"},
-    {"type":"capture","label":"after-final-movie-frame"}
+    {
+      "type": "wait_frames",
+      "frames": 686,
+      "label": "advance to Chimera frame 686"
+    },
+    {
+      "type": "capture",
+      "label": "before-input-frame-686",
+      "frame_boundary": 686,
+      "video_frame_index": 685
+    },
+    {
+      "type": "macro",
+      "label": "apply Chimera input at frame 686",
+      "player": 1,
+      "commands": [
+        {
+          "press": "1"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 12,
+      "label": "advance to Chimera frame 698"
+    },
+    {
+      "type": "capture",
+      "label": "before-input-frame-698",
+      "frame_boundary": 698,
+      "video_frame_index": 697
+    },
+    {
+      "type": "macro",
+      "label": "apply Chimera input at frame 698",
+      "player": 1,
+      "commands": [
+        {
+          "release": "1"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 111,
+      "label": "advance to Chimera frame 809"
+    },
+    {
+      "type": "capture",
+      "label": "before-input-frame-809",
+      "frame_boundary": 809,
+      "video_frame_index": 808
+    },
+    {
+      "type": "macro",
+      "label": "apply Chimera input at frame 809",
+      "player": 1,
+      "commands": [
+        {
+          "press": "1"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 12,
+      "label": "advance to Chimera frame 821"
+    },
+    {
+      "type": "capture",
+      "label": "before-input-frame-821",
+      "frame_boundary": 821,
+      "video_frame_index": 820
+    },
+    {
+      "type": "macro",
+      "label": "apply Chimera input at frame 821",
+      "player": 1,
+      "commands": [
+        {
+          "release": "1"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 344,
+      "label": "advance to Chimera frame 1165"
+    },
+    {
+      "type": "capture",
+      "label": "before-input-frame-1165",
+      "frame_boundary": 1165,
+      "video_frame_index": 1164
+    },
+    {
+      "type": "macro",
+      "label": "apply Chimera input at frame 1165",
+      "player": 1,
+      "commands": [
+        {
+          "press": "1"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 8,
+      "label": "advance to Chimera frame 1173"
+    },
+    {
+      "type": "capture",
+      "label": "before-input-frame-1173",
+      "frame_boundary": 1173,
+      "video_frame_index": 1172
+    },
+    {
+      "type": "macro",
+      "label": "apply Chimera input at frame 1173",
+      "player": 1,
+      "commands": [
+        {
+          "release": "1"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 324,
+      "label": "finish terminal input frame range"
+    },
+    {
+      "type": "capture",
+      "label": "after-final-movie-frame",
+      "frame_boundary": 1497,
+      "video_frame_index": null
+    }
   ]
 }

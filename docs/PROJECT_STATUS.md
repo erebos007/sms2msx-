@@ -576,3 +576,13 @@ First startup movie and MP4 were received and inspected. The project pins Gearsy
 
 **Next:** inspect the Actions run triggered by this commit; review all seven screenshot checkpoints against Chimera; verify the frame alignment; then run the isolated Button 1/Button 2 A/B probe. Do not call the replay a gameplay regression PASS.
 
+## START01 Gearsystem replay result (2026-11-16)
+
+- CI run [43874542797](https://github.com/erebos007/sms2msx-/actions/runs/43874542797) completed successfully. Gearsystem 3.9.25 provisioned, private ROM hash verified, MCP smoke passed, START01 scenario completed, artifact uploaded and ROM removed.
+- Scenario report: \`execution_completed\`, 1,497 frames, seven PNGs, \`gameplay_validation=not_evaluated\`, no assertions.
+- Reviewed all seven screenshots. Pre-input capture at boundary N displays MP4 frame N-1: 686→685, 698→697, 809→808, 821→820, 1165→1164, 1173→1172. Final boundary1497 has no MP4 counterpart.
+- This supports frame alignment and the input schedule; it does not establish gameplay correctness or first controllable frame.
+- Artifact ID \`14228544429\`.
+
+**Follow-up fix:** screenshot PNGs were saved but SHA-256 list was empty due to set/list mismatch. Runner now uses set insertion and records frame boundary/video frame index. A new CI run will verify the fix.
+

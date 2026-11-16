@@ -1266,3 +1266,13 @@ The shared Gearsystem role for all SMS2MSX games, static ROM analysis and openMS
 
 Next: inspect the Gearsystem MCP Lab run triggered by this commit; compare its seven PNG checkpoints with Chimera frames; verify frame alignment; then run isolated Button 1 and Button 2 probes and resolve the earlier control mapping discrepancy. Do not claim gameplay PASS from runner completion alone.
 
+## Handoff — START01 replay completed in Gearsystem CI (2026-11-16)
+
+- Commit \`7e7894905ce1d27c560008b620bfda86fdb6a19e\` contains the converter and registered START01 replay.
+- CI run [43874542797](https://github.com/erebos007/sms2msx-/actions/runs/43874542797) succeeded end-to-end: Gearsystem 3.9.25, private ROM hash verified, MCP smoke, 20-step replay, seven screenshots, artifact upload and cleanup.
+- Report: \`execution_completed\`, 1,497 frames, \`gameplay_validation=not_evaluated\`, no gameplay assertions.
+- Visual review supports boundary N showing MP4 frame N-1: boundaries 686/698/809/821/1165/1173 match MP4 frames 685/697/808/820/1164/1172. Terminal boundary1497 has no video counterpart.
+- Artifact ID \`14228544429\`. Screenshot hashes were missing due to a runner set/list bug; the follow-up fix uses set.add and records frame metadata.
+
+Next: verify the next CI run's seven hashes; perform isolated Button 1/Button 2 A/B; inspect runtime state to establish first controllable gameplay frame; then capture separate movement/jump, digging, egg, enemy and completion probes. Do not claim gameplay PASS from runner completion.
+

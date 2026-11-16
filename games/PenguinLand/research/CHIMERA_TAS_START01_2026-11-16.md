@@ -156,3 +156,13 @@ The four compiler tests plus four parser tests pass locally (8/8). The registere
 
 The scenario runner distinguishes \`execution_completed\` from gameplay validation and reports \`gameplay_validation=not_evaluated\` unless a future assertion layer is implemented. This prevents a successful MCP command sequence from being misreported as gameplay correctness.
 
+## Gearsystem CI replay and visual frame correlation (2026-11-16)
+
+START01 replayed in Gearsystem 3.9.25 through GitHub Actions. Run [43874542797](https://github.com/erebos007/sms2msx-/actions/runs/43874542797) succeeded; ROM SHA-256 verified; all 20 steps completed; 1,497 frames advanced; seven PNGs uploaded. Report status is \`execution_completed\`, with \`gameplay_validation=not_evaluated\` and no assertions.
+
+Visual comparison shows a capture at boundary N displays the preceding rendered frame N-1. Checkpoints match: boundary 686→video685 (GAME START), 698→697 (ROUND SELECT), 809→808 (ROUND SELECT), 821→820 (black), 1165→1164 (gameplay), 1173→1172 (black). Final boundary1497 has no MP4 counterpart because the movie contains one extra terminal input row. This supports frame-zero scheduling, not gameplay correctness.
+
+Artifact: \`gearsystem-mcp-43874542797-1\`, ID \`14228544429\`.
+
+The artifact exposed a hash-reporting bug: screenshots were written but the hash list was empty because list append was used on a set. Follow-up runner fix uses set.add and records frame-boundary/video-frame metadata.
+

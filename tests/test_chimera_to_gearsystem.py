@@ -44,13 +44,13 @@ class ChimeraToGearsystemTests(unittest.TestCase):
         scenario,analog=compile_movie(p,self.core,"synthetic")
         self.assertEqual(scenario["steps"],[
             {"type":"wait_frames","frames":1,"label":"advance to Chimera frame 1"},
-            {"type":"capture","label":"before-input-frame-1"},
+            {"type":"capture","label":"before-input-frame-1","frame_boundary":1,"video_frame_index":0},
             {"type":"macro","label":"apply Chimera input at frame 1","player":1,"commands":[{"press":"up"}]},
             {"type":"wait_frames","frames":2,"label":"advance to Chimera frame 3"},
-            {"type":"capture","label":"before-input-frame-3"},
+            {"type":"capture","label":"before-input-frame-3","frame_boundary":3,"video_frame_index":2},
             {"type":"macro","label":"apply Chimera input at frame 3","player":1,"commands":[{"release":"up"}]},
             {"type":"wait_frames","frames":1,"label":"finish terminal input frame range"},
-            {"type":"capture","label":"after-final-movie-frame"}])
+            {"type":"capture","label":"after-final-movie-frame","frame_boundary":4,"video_frame_index":None}])
         self.assertEqual(scenario["source_movie"]["frame_count"],4)
         self.assertEqual(len(analog["frames"]),4)
 
