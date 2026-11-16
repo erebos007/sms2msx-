@@ -1,15 +1,193 @@
 {
   "schema_version": 1,
   "game_id": "penguinland",
-  "scenario_id": "penguinland-title-start-probe",
-  "version": 1,
-  "purpose": "Exploratory title-screen probe. A post-input capture must be classified before gameplay is claimed.",
+  "scenario_id": "penguinland-title-input-map-probe",
+  "version": 2,
+  "purpose": "Isolated title-menu input mapping probe. Each SMS controller input is tested from a fresh reset and title boot; captures are evidence, not gameplay assertions.",
   "steps": [
-    {"type":"wait_frames","frames":180,"label":"cold boot to title"},
-    {"type":"capture","label":"title-screen-before-input"},
-    {"type":"observe","label":"title-screen-state","tools":["get_z80_status","get_vdp_registers","list_sprites","get_input_state"]},
-    {"type":"macro","label":"single Button 1 confirmation and bounded settling period","commands":[{"tap":"1"},{"wait":90}]},
-    {"type":"capture","label":"after-start-button-probe"},
-    {"type":"observe","label":"post-start-state","tools":["get_z80_status","get_vdp_registers","list_sprites","get_input_state","get_trace_log"],"arguments":{"get_trace_log":{"count":250}}}
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "cold boot to title"
+    },
+    {
+      "type": "capture",
+      "label": "baseline-title-menu"
+    },
+    {
+      "type": "reset",
+      "label": "reset before up probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before up probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated up input",
+      "commands": [
+        {
+          "tap": "up"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-up"
+    },
+    {
+      "type": "reset",
+      "label": "reset before down probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before down probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated down input",
+      "commands": [
+        {
+          "tap": "down"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-down"
+    },
+    {
+      "type": "reset",
+      "label": "reset before left probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before left probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated left input",
+      "commands": [
+        {
+          "tap": "left"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-left"
+    },
+    {
+      "type": "reset",
+      "label": "reset before right probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before right probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated right input",
+      "commands": [
+        {
+          "tap": "right"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-right"
+    },
+    {
+      "type": "reset",
+      "label": "reset before 1 probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before 1 probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated 1 input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-1"
+    },
+    {
+      "type": "reset",
+      "label": "reset before 2 probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before 2 probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated 2 input",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-2"
+    },
+    {
+      "type": "reset",
+      "label": "reset before start probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before start probe"
+    },
+    {
+      "type": "macro",
+      "label": "isolated start input",
+      "commands": [
+        {
+          "tap": "start"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "title-menu-after-start"
+    }
   ]
 }
