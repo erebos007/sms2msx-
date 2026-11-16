@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-palette-45e2-mapper-probe",
-  "version": 2,
-  "purpose": "Trace ROM mapper and VDP CRAM activity from cold boot through Round Select and level entry; inspect the 45E2h palette loader code in physical ROM bank 1. The aim is to corroborate the static bank-1 mapping inference. Exploratory only; no assertions. Version 2 includes the third input that starts gameplay, so the mapper/CRAM trace covers the full level-entry sequence rather than stopping at the pre-game presentation screen.",
+  "version": 3,
+  "purpose": "Trace ROM mapper and VDP CRAM activity from cold boot through Round Select and level entry; inspect the 45E2h palette loader code in physical ROM bank 1. The aim is to corroborate the static bank-1 mapping inference. Exploratory only; no assertions. Version 2 includes the third input that starts gameplay, so the mapper/CRAM trace covers the full level-entry sequence rather than stopping at the pre-game presentation screen. Version 3 adds 600 frames of gameplay idle and a focused disassembly window at 4570h to extend palette event coverage and inspect the exact 45E2h call-site bytes.",
   "steps": [
     {
       "type": "observe",
@@ -96,6 +96,38 @@
       "arguments": {
         "get_trace_log": {
           "count": 1000
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 600,
+      "label": "observe palette and mapper activity during extended gameplay idle"
+    },
+    {
+      "type": "observe",
+      "label": "capture extended gameplay mapper and CRAM trace",
+      "tools": [
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "inspect exact 45E2h call-site bytes in bank 1",
+      "tools": [
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "01",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
         }
       }
     },
