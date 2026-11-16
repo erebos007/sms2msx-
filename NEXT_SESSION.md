@@ -1213,3 +1213,21 @@ This file, `docs/FRAMEWORK_ARCHITECTURE.md`, `docs/SESSION_STATE.md`, `docs/PROJ
 - The runner's current `observe` step applies one argument map per observation block. Avoid assuming it supports per-tool argument schemas beyond what the code actually implements.
 - Keep ROM private and ephemeral. Upload only the intended report, PNGs, traces and metadata; never upload the commercial ROM.
 - Do not add Penguin Land-specific button/menu/RAM assumptions to shared runner or Core.
+
+## Chimera / Gearsystem TAS capture — 2026-11-16
+
+The user has successfully installed Chimera Nightly 2026-11-15 and the Gearsystem core, loaded Penguin Land (USA, Europe), and resolved the apparent read-only playback issue: **TAStudio's “Mode enregistrement” must be enabled** to accept live keyboard input while a project/movie is open. The controller mapping was already configured for keyboard arrows and X/Z; the failure was not the key mapping. Chimera's hotkeys continued to work while gameplay input was blocked.
+
+First user capture received:
+- Project: `penguin-land-usa-europe_START01.chimeraProject`
+- Video: `Penguin Land (USA, Europe).mp4`
+- Project contains `project.json` and `input.input`; no ROM payload is embedded. It pins Gearsystem core version/commit `fbd5a45f9737955bfceb209f56d8d33408698a18`, system SMS, BIOS disabled, and a cartridge file named `penguin-land-usa-europe.sms` by SHA-1 `8762239C339A084DFB8443CC38515301476BDE28`.
+- Project archive SHA-256: `b8b3853efa04e4a172cb6e17f3fd62f1f54d79df53df31c79715f6d98d23ab92`.
+- MP4 SHA-256: `56897e502b18d36302cd064b3b3ef58c2841ccd7beefcf81b97edaf725b4a087`.
+- Video: 256×192, 59.9227 fps, 1496 frames, 24.965 s.
+- TAS input file: 1497 rows. Three 12-frame pulses appear in one player-1 button field at input frames 686–697, 809–820, and 1165–1172 (last pulse 8 frames); confirm exact semantic button identity against Chimera's input-column ordering before using it as an authoritative Button 1/2 mapping.
+- Visual checkpoints: title/menu visible by video frame 135; transition/status screen around frame 951; gameplay screen visible by frame 1223 and persists through frame 1495.
+- This is an initial startup probe, not yet a complete behavioral validation. The attached MP4 and project have been inspected; the ROM itself is not embedded in the project.
+- Detailed findings: `games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md`.
+
+Next: decode `input.input` column semantics against Chimera's Gearsystem input declaration, then convert this TAS movie into a deterministic Gearsystem CI scenario. Keep the next captures short and isolated: movement/jump, digging, egg physics, enemy interaction, level completion.
