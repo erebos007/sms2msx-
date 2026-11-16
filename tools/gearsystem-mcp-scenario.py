@@ -52,7 +52,7 @@ def main():
  ap=argparse.ArgumentParser(); ap.add_argument("--scenario",required=True,type=Path); ap.add_argument("--rom-metadata",required=True,type=Path); a=ap.parse_args()
  OUT.mkdir(parents=True,exist_ok=True); s=json.loads(a.scenario.read_text()); meta=json.loads(a.rom_metadata.read_text())
  if s["game_id"]!=meta["game_id"]: raise SystemExit("Scenario and staged ROM game_id differ")
- report={"scenario_id":s["scenario_id"],"version":s.get("version",1),"game_id":meta["game_id"],"rom":meta,"steps":[],"screenshots":[],"emulated_frames_stepped":0,"status":"running","gameplay_validation":"not_evaluated","assertions":[]}
+ report={"scenario_id":s["scenario_id"],"version":s.get("version",1),"game_id":meta["game_id"],"rom":meta,"steps":[],"screenshots":[],"emulated_frames_stepped":0,"debug_frames_requested":0,"status":"running","gameplay_validation":"not_evaluated","assertions":[]}
  c=MCP()
  try:
   init=c.call("initialize",{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"sms2msx-scenario-runner","version":"0.1"}})
@@ -78,7 +78,11 @@ def main():
     e["observations"]={}
     for name in st["tools"]:
      if name not in tools: raise RuntimeError(f"Unavailable observation tool: {name}")
-     e["observations"][name]=c.call("tools/call",{"name":name,"arguments":st.get("arguments",{}).get(name,{})})
+     args=st.get("arguments",{}).get(name,{})
+     e["observations"][name]=c.call("tools/call",{"name":name,"arguments":args})
+     if name=="debug_step_frame":
+      requested=int(args.get("frames",1)); report["debug_frames_requested"]+=requested
+      e.setdefault("debug_frames_requested",0); e["debug_frames_requested"]+=requested
    elif k=="capture":
     shot=c.call("tools/call",{"name":"get_screenshot","arguments":{}}); before=len(report["screenshots"]); images(shot,report["screenshots"],seen)
     e["screenshot_files"]=report["screenshots"][before:]
