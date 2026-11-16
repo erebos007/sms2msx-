@@ -21,7 +21,8 @@
       "length_bytes": 5472,
       "vdp_destination": "2000h",
       "cram_destination": null,
-      "sha256": "78a4940099de08124a670fdcf787f0526967c8a1cef03092880c2219801c6d77"
+      "sha256": "78a4940099de08124a670fdcf787f0526967c8a1cef03092880c2219801c6d77",
+      "transfer": "SMS VDP VRAM write"
     },
     {
       "file": "initial_name_table.bin",
@@ -31,7 +32,8 @@
       "length_bytes": 1536,
       "vdp_destination": "3800h",
       "cram_destination": null,
-      "sha256": "73beb94d6feb925696894a1d4c78547b8f44124bab34a2035f4152e8c7088b22"
+      "sha256": "73beb94d6feb925696894a1d4c78547b8f44124bab34a2035f4152e8c7088b22",
+      "transfer": "SMS VDP VRAM write"
     },
     {
       "file": "sprite_patterns.bin",
@@ -41,7 +43,8 @@
       "length_bytes": 6144,
       "vdp_destination": "0000h",
       "cram_destination": null,
-      "sha256": "e3a2be3b3bb287e163295bb79105496e44877f505bde07450e81fa47338fa036"
+      "sha256": "e3a2be3b3bb287e163295bb79105496e44877f505bde07450e81fa47338fa036",
+      "transfer": "SMS VDP VRAM write"
     },
     {
       "file": "initial_cram.bin",
@@ -51,7 +54,8 @@
       "length_bytes": 32,
       "vdp_destination": null,
       "cram_destination": "00h",
-      "sha256": "a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761"
+      "sha256": "a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761",
+      "transfer": "SMS VDP CRAM write"
     },
     {
       "file": "level_palette_triplets.bin",
@@ -61,7 +65,8 @@
       "length_bytes": 96,
       "vdp_destination": null,
       "cram_destination": null,
-      "sha256": "634a002bcbed3472f09467e812e59e494f07e928f10198a5ea32449d55d78886"
+      "sha256": "634a002bcbed3472f09467e812e59e494f07e928f10198a5ea32449d55d78886",
+      "transfer": "indexed palette mutation table; not a bulk VDP transfer"
     }
   ],
   "initial_name_table_analysis": {
