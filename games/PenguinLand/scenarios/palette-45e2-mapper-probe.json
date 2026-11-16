@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-mapper-probe",
+  "version": 1,
+  "purpose": "Trace ROM mapper and VDP CRAM activity from cold boot through Round Select and level entry; inspect the 45E2h palette loader code in physical ROM bank 1. The aim is to corroborate the static bank-1 mapping inference. Exploratory only; no assertions.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "start mapper and CRAM trace before cold boot",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram"
+          ],
+          "memory_size": "500K",
+          "disk_size": "50MB",
+          "output": "memory"
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "cold boot through title"
+    },
+    {
+      "type": "observe",
+      "label": "capture startup mapper and CRAM trace",
+      "tools": [
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through title-to-level transition"
+    },
+    {
+      "type": "observe",
+      "label": "capture mapper and CRAM trace through level entry",
+      "tools": [
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "disassemble 45E2h palette loader in physical ROM bank 1",
+      "tools": [
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "01",
+          "start_address": "4560",
+          "end_address": "45A0",
+          "detailed": true
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "capture CPU state after level entry",
+      "tools": [
+        "get_z80_status",
+        "get_vdp_registers"
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "level-entry-screen"
+    }
+  ]
+}
