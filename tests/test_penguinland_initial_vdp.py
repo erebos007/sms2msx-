@@ -15,9 +15,11 @@ class InitialVDPExtractionTests(unittest.TestCase):
         self.assertEqual(MODULE.cpu_to_physical(7, 0xA290), 0x1E290)
         self.assertEqual(MODULE.cpu_to_physical(7, 0xBCC0), 0x1FCC0)
 
-    def test_bank_zero_fixed_address(self):
+    def test_bank_zero_fixed_address_and_cram_destination(self):
         # The fixed 0000h..3FFFh window maps directly to physical bank 0.
         self.assertEqual(MODULE.BLOCKS[3][3], 0x1E6E)
+        # CRAM address zero is not a VRAM destination.
+        self.assertIsNone(MODULE.BLOCKS[3][5])
 
     def test_rejects_invalid_bank_or_window(self):
         with self.assertRaises(ValueError):
