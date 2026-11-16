@@ -543,3 +543,11 @@ Run [`43754496509`](https://github.com/erebos007/sms2msx-/actions/runs/437544965
 This closes the immediate regression caused by the boot-script fix. The next step should inspect the actual benchmark reports/artifacts for numerical results and compare the generic profile with HB-F1, rather than relying only on job success. Then resume Gearsystem MCP capability inventory and build the reusable Scenario Engine before starting game-specific Penguin Land scenarios.
 
 The guide audit is durable at `docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md`; its key decisions are preserved above. No code from the guide should be integrated wholesale.
+
+## Gearsystem / Chimera dynamic reference workflow — 2026-11-16
+
+Chimera Nightly 2026-11-15 with the Gearsystem core is operational on the user's Windows x86-64 machine. The user can load Penguin Land and record keyboard gameplay after enabling TAStudio **Mode enregistrement**. This was the cause of the apparent input lock; the existing keyboard bindings were not the fault.
+
+First startup movie and MP4 were received and inspected. The project pins Gearsystem core commit `fbd5a45f9737955bfceb209f56d8d33408698a18`, SMS system, BIOS disabled and ROM SHA-1 `8762239C339A084DFB8443CC38515301476BDE28`. The MP4 is 1496 frames at 59.9227 fps (~24.965 s). Title/menu, transition and gameplay are visible. The TAS input stream contains three pulses in one player-1 button column; exact semantic mapping still requires validation. Details and hashes: [Chimera TAS START01 capture](../games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md).
+
+**Status:** Chimera capture path demonstrated; movie-to-CI scenario conversion and semantic input decoding are not yet implemented. This is exploratory evidence, not a regression test.
