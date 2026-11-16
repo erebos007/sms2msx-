@@ -24,7 +24,8 @@
         "games/PenguinLand/scenarios/round-select-input-probe.json",
         "games/PenguinLand/scenarios/round-select-confirmation-probe.json",
         "games/PenguinLand/scenarios/palette-45e2-mapper-probe.json",
-        "games/PenguinLand/scenarios/round-select-gameplay-controls-probe.json"
+        "games/PenguinLand/scenarios/round-select-gameplay-controls-probe.json",
+        "games/PenguinLand/scenarios/gameplay-direction-probe.json"
       ]
     }
   }
