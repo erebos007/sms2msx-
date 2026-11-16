@@ -207,15 +207,12 @@ For each ROM-derived asset, the canonical record must include:
 
 ### Current completion state
 
-- Initial VRAM transfer inventory: documented from prior static analysis;
-  byte-exact regeneration from the source ROM has not been rerun in this
-  continuation.
-- Palette call sites and mutation routines: identified in prior analysis;
-  frame-by-frame Gearsystem correlation remains outstanding.
+- Initial VRAM transfer inventory: byte-exact regeneration completed and hashes are pinned in the manifest below.
+- Five fixed-bank CRAM upload tables and the BCC0h indexed mutation table are byte-extracted; one banked source at 45E2h remains unresolved. Frame-by-frame Gearsystem correlation remains outstanding.
 - 6,144-byte versus 2,880-byte atlas relationship: unresolved.
 - Level records, animated sprite descriptors and PSG/audio extraction:
   incomplete.
-- No new extractor or binary asset was generated in this continuation.
+- The deterministic initial VDP extractor and five host-side tests are now in Git; binary outputs remain outside the repository.
 
 Next: recover the latest Library checkpoint/journal, then implement and test
 the ROM-slice extraction pipeline before expanding the asset catalogue.
