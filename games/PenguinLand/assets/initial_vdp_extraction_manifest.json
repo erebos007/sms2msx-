@@ -127,9 +127,14 @@
       "cram_destination": "00h",
       "call_site_cpu": "4573h",
       "mapping_note": {
-        "basis": "LD HL,45E2h / CALL 05C8h is present at physical ROM offset 4570h in bank 1; bank 1 is the initial 4000h-7FFFh window mapping and no direct FFFEh mapper-register write was found",
-        "confidence": "high_static_inference",
-        "runtime_confirmation": "pending"
+        "basis": "LD HL,45E2h / CALL 05C8h is present at physical ROM offset 4570h in Sega 16 KiB bank 1. Gearsystem trace run 43974637675 recorded the six 8 KiB mapper segments as 000/001/002/003/00E/00F or 000/001/002/003/00C/00D; the 4000h-7FFFh window therefore remained segments 002/003 (Sega bank 1) through all observed mapper changes.",
+        "confidence": "high_runtime_mapping_confirmed",
+        "runtime_confirmation": "page-1 mapping confirmed by Gearsystem 3.9.25 trace; execution of the exact 4573h call and upload of palette_45E2.bin have not yet been observed",
+        "trace_run_id": "43974637675",
+        "page1_mapper_segments_8k": [
+          "02",
+          "03"
+        ]
       },
       "sha256": "f869b1212894c1e8fbfb2f6392c2cc0efa5eaa63e1e09d387493bee287db5e5a",
       "transfer": "SMS VDP CRAM write"
