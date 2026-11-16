@@ -23,7 +23,8 @@
       "cram_destination": null,
       "sha256": "78a4940099de08124a670fdcf787f0526967c8a1cef03092880c2219801c6d77",
       "transfer": "SMS VDP VRAM write",
-      "call_site_cpu": null
+      "call_site_cpu": null,
+      "mapping_note": null
     },
     {
       "file": "initial_name_table.bin",
@@ -35,7 +36,8 @@
       "cram_destination": null,
       "sha256": "73beb94d6feb925696894a1d4c78547b8f44124bab34a2035f4152e8c7088b22",
       "transfer": "SMS VDP VRAM write",
-      "call_site_cpu": null
+      "call_site_cpu": null,
+      "mapping_note": null
     },
     {
       "file": "sprite_patterns.bin",
@@ -47,7 +49,8 @@
       "cram_destination": null,
       "sha256": "e3a2be3b3bb287e163295bb79105496e44877f505bde07450e81fa47338fa036",
       "transfer": "SMS VDP VRAM write",
-      "call_site_cpu": null
+      "call_site_cpu": null,
+      "mapping_note": null
     },
     {
       "file": "palette_0492.bin",
@@ -59,7 +62,8 @@
       "cram_destination": "00h",
       "call_site_cpu": "031Eh",
       "sha256": "192e4cd842ce96d7efa98dcc1d53f43f639aa74b6806d32500a057eb6963d7bc",
-      "transfer": "SMS VDP CRAM write"
+      "transfer": "SMS VDP CRAM write",
+      "mapping_note": null
     },
     {
       "file": "palette_1CB0.bin",
@@ -71,7 +75,8 @@
       "cram_destination": "00h",
       "call_site_cpu": "1C83h",
       "sha256": "987eb112ebfe7bf48aa978a9b148d5e5d2e23448382be0428ce5350e20232543",
-      "transfer": "SMS VDP CRAM write"
+      "transfer": "SMS VDP CRAM write",
+      "mapping_note": null
     },
     {
       "file": "initial_cram.bin",
@@ -83,7 +88,8 @@
       "cram_destination": "00h",
       "sha256": "a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761",
       "transfer": "SMS VDP CRAM write",
-      "call_site_cpu": "1E4Bh"
+      "call_site_cpu": "1E4Bh",
+      "mapping_note": null
     },
     {
       "file": "palette_209A.bin",
@@ -95,7 +101,8 @@
       "cram_destination": "00h",
       "call_site_cpu": "2075h",
       "sha256": "e49435ec47b37d38c5a7f30eb8faf496af424f66dddffc5585e3ba7b7dfeec33",
-      "transfer": "SMS VDP CRAM write"
+      "transfer": "SMS VDP CRAM write",
+      "mapping_note": null
     },
     {
       "file": "palette_3B67.bin",
@@ -107,6 +114,24 @@
       "cram_destination": "00h",
       "call_site_cpu": "3B52h",
       "sha256": "a627ba6c57fb9e962c9d3ea9a4d639e8f9d7626affecb6aeb1da76e505a4d64a",
+      "transfer": "SMS VDP CRAM write",
+      "mapping_note": null
+    },
+    {
+      "file": "palette_45E2.bin",
+      "mapper_bank": 1,
+      "cpu_source": "45E2h",
+      "physical_rom_offset": "0x045E2",
+      "length_bytes": 32,
+      "vdp_destination": null,
+      "cram_destination": "00h",
+      "call_site_cpu": "4573h",
+      "mapping_note": {
+        "basis": "LD HL,45E2h / CALL 05C8h is present at physical ROM offset 4570h in bank 1; bank 1 is the initial 4000h-7FFFh window mapping and no direct FFFEh mapper-register write was found",
+        "confidence": "high_static_inference",
+        "runtime_confirmation": "pending"
+      },
+      "sha256": "f869b1212894c1e8fbfb2f6392c2cc0efa5eaa63e1e09d387493bee287db5e5a",
       "transfer": "SMS VDP CRAM write"
     },
     {
@@ -119,7 +144,8 @@
       "cram_destination": null,
       "sha256": "634a002bcbed3472f09467e812e59e494f07e928f10198a5ea32449d55d78886",
       "transfer": "indexed palette mutation table; not a bulk VDP transfer",
-      "call_site_cpu": null
+      "call_site_cpu": null,
+      "mapping_note": null
     }
   ],
   "initial_name_table_analysis": {
@@ -160,12 +186,5 @@
     ],
     "all_other_bytes": "zero-filled placeholders; not asserted to match runtime VRAM"
   },
-  "unresolved_cram_sources": [
-    {
-      "cpu_source": "45E2h",
-      "call_site_cpu": "4573h",
-      "physical_rom_offset": null,
-      "reason": "source is in banked CPU window 4000h-7FFFh; active mapper bank at call site is not yet proven"
-    }
-  ]
+  "unresolved_cram_sources": []
 }
