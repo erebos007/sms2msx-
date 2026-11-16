@@ -21,7 +21,8 @@
       "scenario_profile": "games/PenguinLand/scenarios/start01-chimera-replay.json",
       "scenario_profiles": [
         "games/PenguinLand/scenarios/start01-chimera-replay.json",
-        "games/PenguinLand/scenarios/round-select-input-probe.json"
+        "games/PenguinLand/scenarios/round-select-input-probe.json",
+        "games/PenguinLand/scenarios/round-select-confirmation-probe.json"
       ]
     }
   }
