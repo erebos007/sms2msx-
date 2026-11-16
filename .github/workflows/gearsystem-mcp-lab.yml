@@ -80,11 +80,26 @@ jobs:
             python3 tools/gearsystem-mcp-smoke.py
           } 2>&1 | tee ci-artifacts/gearsystem-mcp/console.log
 
+      - name: Run registered game scenario
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          SCENARIO=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("scenario_profile") or "")' "$GEARSYSTEM_ROM_METADATA")
+          if [ -n "$SCENARIO" ]; then
+            mkdir -p ci-artifacts/gearsystem-scenario
+            GEARSYSTEM_SCENARIO_ARTIFACT_DIR=ci-artifacts/gearsystem-scenario \\
+              python3 tools/gearsystem-mcp-scenario.py --scenario "$SCENARIO" --rom-metadata "$GEARSYSTEM_ROM_METADATA" \\
+              2>&1 | tee ci-artifacts/gearsystem-scenario/console.log
+          else
+            echo "No game-specific scenario registered for $GEARSYSTEM_GAME_ID; generic MCP smoke only."
+          fi
+
       - name: Upload Gearsystem MCP evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gearsystem-mcp-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ci-artifacts/gearsystem-mcp/
+          path: ci-artifacts/gearsystem-mcp/\n            ci-artifacts/gearsystem-scenario/
           if-no-files-found: warn
           retention-days: 30
