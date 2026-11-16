@@ -46,7 +46,20 @@
       "embedded_atlas_matches": true,
       "command_table_offset": 6332,
       "command_table_length": 1350,
-      "command_table_sha256": "e4e0cc1b4d0795247941e902189c1cb5bdcf2cb338a365980ff4919c7f4286f1"
+      "command_table_sha256": "e4e0cc1b4d0795247941e902189c1cb5bdcf2cb338a365980ff4919c7f4286f1",
+      "command_descriptors": {
+        "count": 90,
+        "record_size_bytes": 15,
+        "source_x": "(pattern_id % 16) * 8",
+        "source_y": "256 + (pattern_id // 16) * 8",
+        "destination_x": "(pattern_id % 16) * 8",
+        "destination_y": "(pattern_id // 16) * 8",
+        "nx": 8,
+        "ny": 8,
+        "r45": "00h",
+        "r46": "D0h",
+        "all_descriptors_match": true
+      }
     },
     "tool": "tools/extract/pack_level01_hmmm_atlas.py",
     "tests": "tests/test_level01_hmmm_atlas_packer.py",
