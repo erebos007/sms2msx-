@@ -1276,3 +1276,13 @@ Next: inspect the Gearsystem MCP Lab run triggered by this commit; compare its s
 
 Next: verify the next CI run's seven hashes; perform isolated Button 1/Button 2 A/B; inspect runtime state to establish first controllable gameplay frame; then capture separate movement/jump, digging, egg, enemy and completion probes. Do not claim gameplay PASS from runner completion.
 
+## Handoff — START01 replay and artifact integrity verified (2026-11-16)
+
+- Converter and START01 replay are committed; see \`tools/chimera_to_gearsystem.py\` and \`games/PenguinLand/scenarios/start01-chimera-replay.json\`.
+- Final Gearsystem MCP Lab run [43875730113](https://github.com/erebos007/sms2msx-/actions/runs/43875730113) succeeded end-to-end.
+- Artifact ID \`14229636683\`, \`gearsystem-mcp-43875730113-1\`: 1,497 frames, 20 steps, seven screenshots. All seven reported SHA-256 values match the downloaded PNGs. One duplicate hash is expected because frames at boundaries 698 and 809 show the same Round Select screen.
+- Report: \`execution_completed\`, \`gameplay_validation=not_evaluated\`, no gameplay assertions.
+- Frame-boundary mapping verified visually: 686→MP4 685, 698→697, 809→808, 821→820, 1165→1164, 1173→1172; terminal boundary1497 has no MP4 counterpart.
+
+Next: run the isolated Button 1/Button 2 A/B probe in the Round Select state; then use internal Z80/RAM/VDP evidence to establish first controllable gameplay frame. After that, capture isolated movement/jump, digging, egg physics, enemy and level-completion movies. Keep infrastructure, scenario execution and gameplay validation as distinct verdicts.
+

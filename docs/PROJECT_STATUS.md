@@ -586,3 +586,15 @@ First startup movie and MP4 were received and inspected. The project pins Gearsy
 
 **Follow-up fix:** screenshot PNGs were saved but SHA-256 list was empty due to set/list mismatch. Runner now uses set insertion and records frame boundary/video frame index. A new CI run will verify the fix.
 
+## Final START01 CI replay / artifact verification (2026-11-16)
+
+Run [43875730113](https://github.com/erebos007/sms2msx-/actions/runs/43875730113) completed successfully on commit \`adcf1587e24be378135d7fe83fa58024d19cba91\`.
+
+- Gearsystem 3.9.25 provisioning, private ROM staging and SHA-256 verification, MCP smoke, START01 replay, artifact upload and ROM cleanup all succeeded.
+- 20 scenario steps; 1,497 emulated frames; seven PNG captures.
+- Report: \`execution_completed\`; \`gameplay_validation=not_evaluated\`; no assertions.
+- Downloaded artifact \`gearsystem-mcp-43875730113-1\` (ID \`14229636683\`). All seven per-file SHA-256 entries match the seven PNG files exactly. One duplicate digest is expected: the boundary-698 and boundary-809 screenshots show the same Round Select state.
+- Frame-boundary/video mapping is recorded and visually corroborated: 686→685, 698→697, 809→808, 821→820, 1165→1164, 1173→1172; final boundary1497 has no MP4 frame.
+
+**Next:** isolated Button 1/Button 2 A/B test, then internal state inspection for gameplay control handoff. This is still not a gameplay correctness PASS.
+

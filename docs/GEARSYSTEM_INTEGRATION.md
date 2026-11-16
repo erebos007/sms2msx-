@@ -275,3 +275,15 @@ START01 replay profile: [start01-chimera-replay.json](../games/PenguinLand/scena
 
 Artifact review found the screenshots were saved but SHA-256 collection was empty because the runner called \`append\` on a set. The follow-up fix uses set insertion and records frame-boundary/video-frame metadata in capture reports.
 
+### Final screenshot-integrity verification — CI run 43875730113 (2026-11-16)
+
+Run https://github.com/erebos007/sms2msx-/actions/runs/43875730113 completed successfully after the screenshot-report fixes. Artifact \`gearsystem-mcp-43875730113-1\`, ID \`14229636683\`.
+
+- Scenario status: \`execution_completed\`; gameplay validation: \`not_evaluated\`; assertions: none.
+- 1,497 emulated frames advanced; all 20 scenario steps completed; seven PNG checkpoints uploaded.
+- The report contains seven SHA-256 entries, one per screenshot, and all seven were independently recomputed from the downloaded PNGs: exact match.
+- One hash is duplicated because the captures at boundaries 698 and 809 show the same stable ROUND SELECT 01 screen. The duplicate is retained, not deduplicated.
+- Capture metadata is correct: boundaries 686/698/809/821/1165/1173/1497; matching MP4 frames 685/697/808/820/1164/1172 and no counterpart for the terminal capture.
+
+This closes the CI artifact-integrity issue. It does not turn the replay into a gameplay correctness test.
+
