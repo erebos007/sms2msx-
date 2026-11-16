@@ -14,6 +14,7 @@ class InitialVDPExtractionTests(unittest.TestCase):
         self.assertEqual(MODULE.cpu_to_physical(6, 0x963C), 0x1963C)
         self.assertEqual(MODULE.cpu_to_physical(7, 0xA290), 0x1E290)
         self.assertEqual(MODULE.cpu_to_physical(7, 0xBCC0), 0x1FCC0)
+        self.assertEqual(MODULE.cpu_to_physical(1, 0x45E2), 0x045E2)
 
     def test_bank_zero_fixed_address_and_cram_destination(self):
         # The fixed 0000h..3FFFh window maps directly to physical bank 0.
@@ -26,10 +27,13 @@ class InitialVDPExtractionTests(unittest.TestCase):
             ("palette_1CB0.bin", 0x1CB0),
             ("palette_209A.bin", 0x209A),
             ("palette_3B67.bin", 0x3B67),
+            ("palette_45E2.bin", 0x45E2),
         ):
             block = next(item for item in MODULE.BLOCKS if item[0] == name)
             self.assertEqual(block[3], expected)
-        self.assertIsNone(MODULE.UNRESOLVED_CRAM_SOURCES[0]["physical_rom_offset"])
+        banked = next(block for block in MODULE.BLOCKS if block[0] == "palette_45E2.bin")
+        self.assertEqual(MODULE.BANKED_CRAM_MAPPING_NOTES["palette_45E2.bin"]["confidence"], "high_static_inference")
+        self.assertEqual(MODULE.BANKED_CRAM_MAPPING_NOTES["palette_45E2.bin"]["runtime_confirmation"], "pending")
 
     def test_rejects_invalid_bank_or_window(self):
         with self.assertRaises(ValueError):
