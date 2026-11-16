@@ -124,6 +124,21 @@ jobs:
             echo "No game-specific scenario registered for $GEARSYSTEM_GAME_ID; generic MCP smoke only."
           fi
 
+      - name: Analyze Penguin Land CRAM and mapper trace
+        if: success() && GEARSYSTEM_GAME_ID == 'penguinland'
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="ci-artifacts/gearsystem-scenario/palette-45e2-mapper-probe/report.json"
+          if [ -f "$REPORT" ]; then
+            python3 tools/analyze_gearsystem_palette_trace.py \
+              "$REPORT" \
+              games/PenguinLand/assets/initial_vdp_extraction_manifest.json \
+              --output ci-artifacts/gearsystem-scenario/palette-45e2-mapper-probe/palette-trace-analysis.json
+          else
+            echo "Palette/mapper trace scenario report not found; skipping post-analysis."
+          fi
+
       - name: Upload Gearsystem MCP evidence
         if: always()
         uses: actions/upload-artifact@v4

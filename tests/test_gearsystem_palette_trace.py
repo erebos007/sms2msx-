@@ -52,8 +52,14 @@ class GearsystemPaletteTraceTests(unittest.TestCase):
         self.assertEqual(events[0]["page1_4000_7fff_banks_8k"], [2, 3])
         report = {"steps": [{"observations": {"get_trace_log": {"content": [{"text": json.dumps({"lines": lines})}]}}}]}
         result = MODULE.analyze(report, {"blocks": []})
+        self.assertTrue(result["page1_mapping_observed"])
         self.assertTrue(result["page1_4000_7fff_mapping_stable"])
         self.assertEqual(result["page1_4000_7fff_mappings_8k"], [[2, 3]])
+
+    def test_no_mapper_events_is_not_misreported_as_stable(self):
+        result = MODULE.analyze({"steps": []}, {"blocks": []})
+        self.assertFalse(result["page1_mapping_observed"])
+        self.assertFalse(result["page1_4000_7fff_mapping_stable"])
 
 
 if __name__ == "__main__":

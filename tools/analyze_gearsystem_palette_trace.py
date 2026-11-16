@@ -105,7 +105,8 @@ def analyze(report: dict[str, Any], manifest: dict[str, Any]) -> dict[str, Any]:
         "unobserved_cram_assets": sorted(set(expected.values()) - seen),
         "mapper_event_count": len(mapper_events),
         "mapper_events": mapper_events,
-        "page1_4000_7fff_mapping_stable": len(set(page1_maps)) <= 1,
+        "page1_mapping_observed": bool(page1_maps),
+        "page1_4000_7fff_mapping_stable": bool(page1_maps) and len(set(page1_maps)) == 1,
         "page1_4000_7fff_mappings_8k": [list(x) for x in sorted(set(page1_maps))],
     }
 
