@@ -94,10 +94,7 @@ patterns by:
 - `DX = column * 8`
 - `DY = (band & 15) * 16 + row * 8`
 
-The repository documents a 6,144-byte atlas upload to VRAM page 1. This is a distinct
-VDP-layout artifact from the 2,880-byte compact 90-pattern source. Its exact packing,
-padding/unused slots and relation to the historical archive must be reconciled from the
-actual binary files before either size is treated as interchangeable.
+The 6,144-byte HMMM atlas and 2,880-byte compact 90-pattern pack are now proven to contain the same 90 patterns byte-for-byte after applying the SCREEN 5 128-byte scanline stride. The atlas is a full-width 256×48-pixel slab with the 90 tiles in a 16×6 grid on the left half; the right half and six unused slots are zero-filled. The exact mapping is pinned in `assets/level01_hmmm_atlas_layout_manifest.json`.
 
 Other derived assets:
 - 55-band HMMM command plan: 52,800 bytes, 3,520 records × 15 bytes.
@@ -208,11 +205,11 @@ For each ROM-derived asset, the canonical record must include:
 ### Current completion state
 
 - Initial VRAM transfer inventory: byte-exact regeneration completed and hashes are pinned in the manifest below.
-- Five fixed-bank CRAM upload tables and the BCC0h indexed mutation table are byte-extracted; one banked source at 45E2h remains unresolved. Frame-by-frame Gearsystem correlation remains outstanding.
-- 6,144-byte versus 2,880-byte atlas relationship: unresolved.
+- All six 32-byte CRAM upload tables and the BCC0h indexed mutation table are byte-extracted; the 45E2h source is mapped to bank 1 by high-confidence static inference, with runtime confirmation pending. Frame-by-frame Gearsystem correlation remains outstanding.
+- 6,144-byte HMMM atlas versus 2,880-byte compact pack: exact layout relationship verified; runtime validation of the archived HMMM test ROM remains separate.
 - Level records, animated sprite descriptors and PSG/audio extraction:
   incomplete.
-- The deterministic initial VDP extractor and five host-side tests are now in Git; binary outputs remain outside the repository.
+- The deterministic initial VDP extractor, HMMM atlas packer and nine host-side tests are now in Git; extracted binary outputs remain outside the repository.
 
 Next: recover the latest Library checkpoint/journal, then implement and test
 the ROM-slice extraction pipeline before expanding the asset catalogue.
@@ -258,10 +255,10 @@ All other bytes are zero-filled placeholders, not a claim about runtime VRAM.
 
 Expected output hashes and provenance are pinned in
 `games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
-Five host-side tests cover bank-window mapping, fixed bank-0 addressing,
-invalid inputs, and name-table flag counting; all five passed locally.
-A full local extraction against the hash-pinned Library ROM also passed
-end-to-end assertions.
+Five initial-VDP tests cover bank-window mapping, CRAM/VRAM address separation,
+manifest checks and name-table flags; four atlas-packer tests cover stride,
+zero padding and round-trip packing. All nine passed locally. Full local
+extraction against the hash-pinned Library ROM also passed end-to-end assertions.
 
 ### CI provenance gate
 
