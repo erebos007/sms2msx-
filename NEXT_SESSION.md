@@ -1376,3 +1376,53 @@ no gameplay assertions.
    source ROM offset and destination.
 6. Continue level-record, sprite-animation and PSG driver analysis only after
    locating the authoritative current journal and relevant source assets.
+
+## Handoff update — 2026-11-16 initial ROM extraction
+
+The latest Library inventory was checked directly. The authoritative research
+journal available there is `SMS2MSX_PenguinLand_Research_Journal_v28_2026-11-13.md`
+(151,326 bytes; 2,607 lines). The v15 checkpoint archive exists at
+`/SMS2MSX/SMS2MSX_PenguinLand_CHECKPOINT_v15_2026-11-12.zip` (31,062,358 bytes),
+but raw-byte materialization is not authorized in the current Project context.
+Do not confuse the v11 manifest with the latest journal/checkpoint.
+
+The original ROM itself was materialized from
+`/SMS2MSX/PenguinLand/Penguin Land (USA, Europe).sms` and verified:
+131,072 bytes, SHA-256
+`4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+
+### New reproducible extractor
+
+- Source: `tools/extract/penguinland_initial_vdp.py`.
+- Tests: `tests/test_penguinland_initial_vdp.py` (4 tests).
+- Expected provenance/hashes:
+  `games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
+- The extractor validates source size/hash and distinguishes banked CPU
+  windows 4000h–7FFFh and 8000h–BFFFh. Fixed bank-0 addresses are handled
+  directly. This window distinction was corrected during the first validation.
+- Local test suite: 4/4 PASS.
+- Full extraction from the pinned ROM: PASS; all block sizes and expected
+  name-table statistics match the journal v28.
+- Generated partial VRAM SHA-256:
+  `7409420efbe56ab219e50eecf2ac62074f14eb0d35c64aaaa29c30ffe38fd95d`.
+
+The original ROM and extracted binary payloads are not committed. The partial
+VRAM file is a reconstruction of only the traced blocks plus the SAT
+terminator; unpopulated bytes are zero-filled placeholders.
+
+### Next asset-audit steps
+
+1. Materialize/recover the checkpoint v15 archive by another authorized path;
+   current raw materialization was denied. Preserve its original hash before
+   unpacking.
+2. Compare the extracted initial patterns and name table against checkpoint
+   v15 assets and the historical extraction archives; verify every manifest
+   digest.
+3. Recover the gameplay tile/level extraction archive and its exact scripts.
+4. Resolve physical offsets for the remaining CRAM source tables using
+   call-site mapper state; do not assume they reside in the current bank.
+5. Build a Gearsystem trace scenario for all initial and subsequent VRAM/CRAM
+   uploads, recording frame, mapper state, source CPU address, physical ROM
+   offset and VDP destination.
+6. Continue the 6,144-byte HMMM atlas versus 2,880-byte CPU-stream pack audit;
+   their relationship remains unresolved.
