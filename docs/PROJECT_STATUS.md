@@ -758,16 +758,16 @@ has been ported/validated.
 
 ## Latest verified CI and dynamic input findings — 2026-11-16
 
-- ROM Build [43975841844](https://github.com/erebos007/sms2msx-/actions/runs/43975841844), commit `0b226d0c`: SUCCESS. The host validation ran 18 unit tests: five existing HMMM-band generator tests, five initial-VDP extractor tests, four HMMM atlas packer tests and four Gearsystem palette-trace analyzer tests. Toolchain verification, diagnostic ROM compilation, artifact staging and publication all passed.
+- ROM Build [43976743959](https://github.com/erebos007/sms2msx-/actions/runs/43976743959), commit `a72d1471`: SUCCESS. The host validation ran 19 unit tests: five existing HMMM-band generator tests, five initial-VDP extractor tests, four HMMM atlas packer tests and five Gearsystem palette-trace analyzer tests. Toolchain verification, diagnostic ROM compilation, artifact staging and publication all passed.
 - The preceding failure [43975587232](https://github.com/erebos007/sms2msx-/actions/runs/43975587232) was caused by one stale unit-test expectation (`high_static_inference`) after the manifest was upgraded to `high_runtime_mapping_confirmed`. The test was updated to assert the runtime mapper evidence; the subsequent ROM Build passed.
-- Gearsystem MCP Lab [43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725), commit `1c4cdbf1`: SUCCESS. Artifact `gearsystem-mcp-43975265725-1` contains five separate scenario reports: START01, Round Select input, Round Select confirmation, gameplay Button 1/Button 2, and palette/mapper trace. All five report `execution_completed`, `gameplay_validation=not_evaluated`, and empty assertions.
-- A sixth scenario, `gameplay-direction-probe.json`, has since been registered; its run is pending inspection.
+- Gearsystem MCP Lab [43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057), commit `f5245d5e`: SUCCESS. Artifact `gearsystem-mcp-43976353057-1` contains all six scenario reports: START01, Round Select input, Round Select confirmation, gameplay Button 1/Button 2, gameplay direction and palette/mapper trace. All six report `execution_completed`, `gameplay_validation=not_evaluated`, and empty assertions.
 
 ### Confirmed controller behavior from Gearsystem captures
 
 - Round Select: Up advances 01→02; Down wraps 01→30; Left/Right and Start show no visible selection change.
 - Button 1 and Button 2 both validate Round 01 and enter the level-presentation sequence. After the long presentation, either button as the third input starts gameplay; the 4-frame capture is black and the 30-frame capture is the actual level screen. The two resulting gameplay screenshots were pixel-identical.
 - Once active gameplay has begun, Button 1 produces the jump animation; Button 2 produces the digging animation. This reverses the old working note, which had these assignments swapped. The observation agrees with the published game guide.
+- Left and Right move Penguin in the expected directions. A 30-frame hold moves the sprite center approximately 24 pixels; a further 30-frame release interval shows roughly 6–7 pixels of additional travel, consistent with momentum/coasting.
 - These are visual/dynamic observations, not yet assertion-backed gameplay PASS.
 
 ### Runtime CRAM and mapper trace
@@ -776,4 +776,4 @@ Gearsystem trace run [43974637675](https://github.com/erebos007/sms2msx-/actions
 
 The same trace records six-segment 8 KiB mapper layouts. Across all observed mapper writes, segments 002/003 for CPU window 4000h–7FFFh remained constant; writes to FFFFh changed the 8000h–BFFFh window. This dynamically confirms that Sega 16 KiB bank 1 remained mapped in the source window during the captured startup/level-entry sequence. The exact call at 4573h and upload of palette_45E2.bin are not yet confirmed.
 
-The reusable report parser is `tools/analyze_gearsystem_palette_trace.py`, covered by four unit tests in ROM Build.
+The reusable report parser is `tools/analyze_gearsystem_palette_trace.py`, covered by five unit tests in ROM Build. A Gearsystem post-scenario step now emits `palette-trace-analysis.json`; its first artifact is pending inspection.

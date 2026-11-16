@@ -1550,18 +1550,29 @@ standalone HMMM atlas test v2 ROM in the openMSX diagnostics workflow.
 ### Latest CI evidence and next work — 2026-11-16
 
 Verified:
-- ROM Build [43975841844](https://github.com/erebos007/sms2msx-/actions/runs/43975841844) SUCCESS. Eighteen unit tests passed: 5 HMMM-band, 5 initial-VDP, 4 atlas-packer and 4 Gearsystem trace-analyzer tests. The preceding failure [43975587232](https://github.com/erebos007/sms2msx-/actions/runs/43975587232) was a stale confidence-string assertion; fixed and rerun successfully.
-- Gearsystem MCP Lab [43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725) SUCCESS, with five separate scenario reports and artifacts. All are execution-only; no gameplay assertions yet.
+- ROM Build [43976743959](https://github.com/erebos007/sms2msx-/actions/runs/43976743959) SUCCESS. Nineteen unit tests passed: 5 HMMM-band, 5 initial-VDP, 4 atlas-packer and 5 Gearsystem trace-analyzer tests. The preceding failure [43975587232](https://github.com/erebos007/sms2msx-/actions/runs/43975587232) was a stale confidence-string assertion; fixed and rerun successfully.
+- Gearsystem MCP Lab [43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057) SUCCESS, with all six separate scenario reports and artifacts. All are execution-only; no gameplay assertions yet.
 - openMSX Diagnostics [43970079267](https://github.com/erebos007/sms2msx-/actions/runs/43970079267) SUCCESS on Sony HB-F1 and generic C-BIOS MSX2 (64 KiB main RAM / 128 KiB VRAM), including HMMM and CPU-stream scrolling benchmarks.
 
 Dynamic palette findings:
 - Four of six CRAM tables matched by exact SHA-256 in Gearsystem traces: 0492h, 1CB0h, 1E6Eh and 209Ah. 3B67h and 45E2h remain unobserved.
 - Gearsystem mapper traces show 8 KiB segments 002/003 remain mapped in CPU window 4000h–7FFFh while the 8000h–BFFFh window changes. This confirms the runtime bank mapping for Sega 16 KiB bank 1 during observed startup/level entry, but the exact call at 4573h and upload of palette_45E2.bin remain unobserved.
-- `tools/analyze_gearsystem_palette_trace.py` parses CRAM upload hashes and mapper windows; four unit tests are included in ROM Build.
+- `tools/analyze_gearsystem_palette_trace.py` parses CRAM upload hashes and mapper windows; five unit tests are included in ROM Build. The Gearsystem workflow now runs this parser automatically after the palette trace scenario and writes `palette-trace-analysis.json`; inspect the first run after the analyzer step was added.
 
 Next:
-1. Inspect the latest Gearsystem run after registration of `gameplay-direction-probe.json`; verify left/right movement and coasting.
+1. The direction probe has now run in Gearsystem [43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057): Left and Right both move Penguin, with a small post-release drift. The movement evidence remains visual; add cycle-exact position assertions only after confirming repeatability.
 2. Use the palette trace probe to identify the remaining 3B67h and 45E2h uploads, and determine how/when the 4573h call is reached. Do not equate stable bank mapping with proof that this call executed.
 3. Add explicit gameplay assertions only after movement, jump and dig predicates are stable.
 4. Execute the standalone 32 KiB HMMM atlas test v2 ROM in openMSX on Sony HB-F1 and generic C-BIOS MSX2; inspect all 90 rendered tiles and HMMM completion polling.
 5. Keep static asset provenance, Gearsystem dynamic traces, openMSX V9938 runtime and gameplay validation as separate evidence categories.
+
+
+### Latest gameplay direction result
+
+Run [43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057)
+executed the six registered scenarios. The direction probe captures show:
+- baseline Penguin center near x=136;
+- after 30-frame Left hold, center near x=112; after 30-frame release, near x=106;
+- after 30-frame Right hold, center near x=160; after 30-frame release, near x=167.
+
+This indicates bidirectional movement and residual horizontal momentum. These are approximate sprite-center measurements from screenshots; do not yet encode exact values as gameplay assertions.

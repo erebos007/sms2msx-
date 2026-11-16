@@ -25,10 +25,11 @@ the run artifact `gearsystem-mcp-<run_id>-<attempt>`.
 
 ## Verified run and evidence boundary
 
-[Gearsystem MCP Lab #43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725)
-completed successfully and contains the first five scenarios (the direction
-probe was registered afterward). Artifact
-`gearsystem-mcp-43975265725-1` contains separate reports for all five.
+[Gearsystem MCP Lab #43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057)
+completed successfully and contains all six registered scenarios. Artifact
+`gearsystem-mcp-43976353057-1` contains separate reports for each scenario.
+All six reports say `execution_completed`, `gameplay_validation=not_evaluated`
+and contain no gameplay assertions.
 
 - A successful workflow/job means the registered scenario runner completed.
 - `execution_completed` means the scripted steps ran; it does not mean the
@@ -72,12 +73,17 @@ starts from the same level baseline and tests each button separately:
 
 This corrects the previous working note, which had these two assignments
 reversed. The mapping agrees with the published
-[Penguin Land guide](https://gamefaqs.gamespot.com/sms/588115-penguin-land/faqs/26187).
+[Penguin Land guide](https://gamefaqs.gamespot.com/ps5/487752-like-a-dragon-pirate-yakuza-in-hawaii/faqs/81725/sega-master-system-games).
 The screenshots are exploratory evidence; assertions have not yet been added.
 
-The separate `gameplay-direction-probe.json` now tests left/right movement
-and inertia/coasting; inspect its run artifact before marking direction
-semantics validated.
+The gameplay-direction probe in run
+[43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057)
+shows both directions move Penguin as expected. With 30-frame holds, the
+detected sprite center moves approximately 24 pixels left or right from the
+baseline; during the following 30-frame release interval it drifts a further
+roughly 6–7 pixels in the same direction. This is consistent with horizontal
+momentum/coasting. The values are visual sprite-position estimates, not
+cycle-exact movement measurements.
 
 ## CRAM and mapper trace findings
 
@@ -101,7 +107,10 @@ the exact call at 4573h executed or that palette_45E2.bin was uploaded.
 The trace parser `tools/analyze_gearsystem_palette_trace.py` correlates
 32-byte CRAM writes with hashes in
 `assets/initial_vdp_extraction_manifest.json` and reports mapper-window
-stability. Four unit tests cover the parser.
+stability. Five unit tests cover the parser. A post-scenario Gearsystem
+workflow step has been added to emit `palette-trace-analysis.json`; inspect
+the first run using that step before treating the generated summary as CI
+evidence.
 
 ## ROM handling and CI extraction gate
 

@@ -325,16 +325,16 @@ array alongside the legacy singular `scenario_profile` field.
   `fetch_commit_workflow_runs` wrapper is PR-oriented.
 
 Verified multi-scenario run:
-[Gearsystem MCP Lab #43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725)
-completed successfully on commit `1c4cdbf1`. Artifact
-`gearsystem-mcp-43975265725-1` contains five distinct scenario directories:
+[Gearsystem MCP Lab #43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057)
+completed successfully on commit `f5245d5e`. Artifact
+`gearsystem-mcp-43976353057-1` contains six distinct scenario directories:
 START01, Round Select input, Round Select confirmation, gameplay button
-controls, and palette/mapper trace. Each report says
+controls, gameplay direction and palette/mapper trace. Every report says
 `execution_completed`, `gameplay_validation=not_evaluated`, and
 `assertions=[]`. This verifies staging and scenario execution, not gameplay.
 
-A sixth scenario, `gameplay-direction-probe.json`, was registered afterward;
-its run remains to be inspected.
+The gameplay direction probe shows Left/Right movement and a small post-release
+drift. These are visual observations, not assertion-backed validation.
 
 ### ROM-derived VDP asset integrity gate — 2026-11-16
 
