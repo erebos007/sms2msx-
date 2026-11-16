@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-callsite-breakpoint-probe",
+  "version": 1,
+  "purpose": "Set a Z80 execution breakpoint at CPU address 4573h, the statically identified LD HL,45E2h / CALL 05C8h site. Boot, enter Round Select, confirm Round 01, start gameplay, then synchronously step up to 600 frames. If the call site is reached, the breakpoint should pause the CPU before the CRAM helper call. Inspect PC, breakpoint state, disassembly and CRAM trace. Exploratory only.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "enable mapper/CRAM trace and set execution breakpoint at 4573h",
+      "tools": [
+        "set_trace_log",
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram"
+          ],
+          "memory_size": "500K",
+          "disk_size": "50MB",
+          "output": "memory"
+        },
+        "set_breakpoint": {
+          "address": "4573",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-start-baseline"
+    },
+    {
+      "type": "observe",
+      "label": "step until 4573h breakpoint or 600-frame limit",
+      "tools": [
+        "debug_step_frame"
+      ],
+      "arguments": {
+        "debug_step_frame": {
+          "frames": 600,
+          "mode": "sync"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "inspect CPU PC and breakpoint state",
+      "tools": [
+        "get_z80_status",
+        "list_breakpoints"
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "inspect 4570h-4578h disassembly after execution breakpoint",
+      "tools": [
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "01",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "capture CRAM and mapper trace at breakpoint/timeout",
+      "tools": [
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000
+        }
+      }
+    }
+  ]
+}
