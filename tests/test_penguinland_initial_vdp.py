@@ -39,14 +39,17 @@ class InitialVDPExtractionTests(unittest.TestCase):
 
     def test_manifest_verification(self):
         expected = {
-            "source_rom": {"sha256": "abc"},
+            "source_rom": {"filename": "original.sms", "sha256": "abc"},
             "blocks": [{"sha256": "def"}],
+            "unresolved_cram_sources": [{"physical_rom_offset": None}],
             "initial_name_table_analysis": {"entry_count": 768},
             "partial_vram_image": {"sha256": "123"},
         }
-        MODULE.verify_manifest(expected, expected)
-        changed = dict(expected)
-        changed["blocks"] = [{"sha256": "wrong"}]
+        actual = dict(expected)
+        actual["source_rom"] = {"filename": "input.sms", "sha256": "abc"}
+        MODULE.verify_manifest(actual, expected)
+        changed = dict(actual)
+        changed["unresolved_cram_sources"] = [{"physical_rom_offset": "0x45E2"}]
         with self.assertRaises(SystemExit):
             MODULE.verify_manifest(changed, expected)
 
