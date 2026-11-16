@@ -38,7 +38,7 @@ The Actions artifact retains the JSON report only; no ROM or extracted binary
 asset is uploaded. This is a static asset-provenance gate, not a gameplay
 assertion.
 
-The pinned extraction manifest includes five physically resolved 32-byte
-CRAM upload tables and one explicitly unresolved source at CPU address 45E2h.
-The latter is in the banked 4000h–7FFFh window; until its active mapper bank
-is traced, its physical ROM offset must remain null.
+The pinned extraction manifest includes six 32-byte CRAM upload tables. The
+45E2h source is mapped to physical 045E2h in bank 1 by high-confidence static
+inference from the instruction location and initial page-1 mapping; runtime
+confirmation remains pending.
