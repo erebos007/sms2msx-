@@ -222,3 +222,24 @@ Important operational detail: when a Chimera project/movie is open, enable TAStu
 First Penguin Land startup capture received on 2026-11-16. See `games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md` for file hashes, project/core/ROM metadata, video timing, observed input pulses and visual checkpoints. Do not infer the exact Button 1/Button 2 identity from the compact `input.input` symbols until their column ordering has been checked against the core's input declaration.
 
 Recommended capture policy: short, deterministic, single-purpose movies rather than long, mixed gameplay recordings. Retain both the Chimera project/movie (authoritative frame inputs) and a video (visual interpretation). Convert TAS input streams to versioned scenario definitions; do not manually transcribe timings from MP4.
+
+## Chimera TAS interchange — formal input decode (2026-11-16)
+
+Chimera movies are a source-evidence format for the shared Gearsystem scenario workflow, not yet executable scenarios.
+
+The official format/parser sources are [Chimera project.md](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/docs/project.md), [movie_entry.cpp](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/source/engine/source/movie_entry.cpp), and [movie_entry.hpp](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/source/engine/source/movie_entry.hpp). A movie has one input row per zero-based frame. Each group serializes axes first (signed decimal, comma-terminated), then one-byte button fields. \`.\` is released; any other byte is pressed. Mnemonics are not semantic IDs.
+
+Use the matching core \`waterbox.config\` to distinguish axes and buttons. \`project.json -> inputs.columns\` alone does not encode these types. The new \`tools/chimera_input_inspect.py\` therefore requires \`--core-config\`, preserves raw analog fields and validates the schema instead of guessing.
+
+START01 pins [chimera-core-gearsystem](https://github.com/ToolAssisted-run/chimera-core-gearsystem/commit/fbd5a45f9737955bfceb209f56d8d33408698a18), with Gearsystem submodule \`40b8eebab53007c976eb29755b1ef7925140c37f\`. Its three P1 pulses decode to **Button 1**: 686 press / 698 release; 809 / 821; 1165 / 1173. The adapter maps Button 1 to Gearsystem \`Key_1\`/SMS bit \`0x10\`, Button 2 to \`Key_2\`/\`0x20\`. This conflicts with the earlier stated Button 2 Round Select behavior; retain the discrepancy for an isolated A/B replay.
+
+Project \`port1=pad\`, \`port2=pad\`: Phaser/Paddle/Sports Pad axes are declared but inactive for this run. Keep their raw values; do not convert them to player directions. The MP4 has 1,496 frames (0..1495), the movie 1,497 rows (0..1496). Frames 685→686 and 808→809 visually support same-index alignment. The last input row has no video counterpart; the third press precedes the first sampled gameplay image at frame 1222. Details: [START01 report](../games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md).
+
+Next:
+1. Build a generic converter driven by the exact core schema, preserving every frame, overlapping buttons, raw axes and the final row.
+2. Map held intervals to press/wait/release commands using explicit frame counts.
+3. Run Button 1/Button 2 A/B on the same pinned core.
+4. Replay START01 in Gearsystem with authorized ROM input and assert separate gameplay checkpoints.
+
+Keep infrastructure readiness, scenario execution and gameplay correctness as separate validation levels.
+

@@ -79,3 +79,66 @@ The sampled video supports that the movie reaches the first level. It does not b
 3. Replay the startup scenario in the canonical Gearsystem GitHub Actions MCP lab and capture checkpoints around title → round select → transition → gameplay.
 4. Follow with isolated short movies: movement/jump; digging; egg motion/collision; enemy interaction; level completion.
 5. Retain project/movie and MP4 together. Movie is authoritative for frame inputs; MP4 is visual corroboration.
+
+## Formal input format decode and START01 correlation — 2026-11-16
+
+This section supersedes the earlier provisional statement that the button pulses could not yet be named.
+
+### Chimera format: verified from source
+
+Inspected at Chimera commit \`c98a356509ca690496751b66ba7910495e410a16\`:
+- [docs/project.md](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/docs/project.md)
+- [movie_entry.cpp](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/source/engine/source/movie_entry.cpp)
+- [movie_entry.hpp](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/source/engine/source/movie_entry.hpp)
+- [control_names.hpp](https://github.com/ToolAssisted-run/chimera/blob/c98a356509ca690496751b66ba7910495e410a16/source/engine/source/control_names.hpp)
+
+The project is a ZIP containing \`project.json\` and \`input.input\`. \`project.json -> inputs.columns\` lists serialized groups (console, then players). \`input.input\` has one row per movie frame, starting at frame 0. Within a group, axes precede buttons in declaration order. An axis is a signed decimal integer followed by a comma; padding spaces are permitted. A button is one byte: \`.\` means released, any other byte means pressed. The mnemonic byte is display-only, not a semantic button identifier.
+
+Crucially, the exact core declaration is required to distinguish axes from buttons. The project column names alone do not mark their types. The new inspector therefore consumes the matching core \`waterbox.config\`; it does not guess axis counts from punctuation.
+
+### Exact core mapping
+
+The movie pins [ToolAssisted-run/chimera-core-gearsystem](https://github.com/ToolAssisted-run/chimera-core-gearsystem/commit/fbd5a45f9737955bfceb209f56d8d33408698a18) at commit \`fbd5a45f9737955bfceb209f56d8d33408698a18\`. This is the Chimera core package repository commit, not an upstream Gearsystem commit. That package pins its upstream Gearsystem submodule at \`40b8eebab53007c976eb29755b1ef7925140c37f\`.
+
+Primary sources:
+- [waterbox.config](https://github.com/ToolAssisted-run/chimera-core-gearsystem/blob/fbd5a45f9737955bfceb209f56d8d33408698a18/waterbox/waterbox.config)
+- [waterbox/cinterface.cpp](https://github.com/ToolAssisted-run/chimera-core-gearsystem/blob/fbd5a45f9737955bfceb209f56d8d33408698a18/waterbox/cinterface.cpp)
+- [Gearsystem definitions.h](https://github.com/drhelius/Gearsystem/blob/40b8eebab53007c976eb29755b1ef7925140c37f/src/definitions.h)
+- [Gearsystem Input.h](https://github.com/drhelius/Gearsystem/blob/40b8eebab53007c976eb29755b1ef7925140c37f/src/Input.h)
+
+For SMS, P1's six button columns are Up, Down, Left, Right, Button 1, Button 2. The serialized P1 suffix \`....1.\` therefore means **P1 Button 1** (fifth of six), not Button 2. The adapter maps button offsets +0..+5 to \`Key_Up\`, \`Key_Down\`, \`Key_Left\`, \`Key_Right\`, \`Key_1\`, \`Key_2\`. Gearsystem defines \`Key_1=0x10\`, \`Key_2=0x20\`; the SMS controller port is active-low. This resolves the semantic mapping from the exact pinned core.
+
+### START01 event decode
+
+The 1,497 input rows (frame indexes 0..1496) contain only these digital transitions:
+
+| Frame | Control | Transition |
+|---:|---|---|
+| 686 | P1 Button 1 | Press |
+| 698 | P1 Button 1 | Release |
+| 809 | P1 Button 1 | Press |
+| 821 | P1 Button 1 | Release |
+| 1165 | P1 Button 1 | Press |
+| 1173 | P1 Button 1 | Release |
+
+Held intervals: 686–697 (12 frames), 809–820 (12 frames), 1165–1172 (8 frames). No direction, Button 2, console button or P2 button is active in these intervals.
+
+### Analog columns
+
+The seven SMS axes have range 0..65535 and neutral 32768:
+- Phaser X/Y are absolute screen coordinates, clamped and scaled to screen width/height.
+- Paddle is an absolute knob position, scaled to Gearsystem's 0..256 coordinate.
+- Sports Pad X/Y are velocity-like values: \`(value - 32768) / 4096\`; 32768 means stationary, endpoints mean up to 8 counts/frame.
+
+START01 has \`port1=pad\`, \`port2=pad\`. Thus Phaser, Paddle and Sports Pad handlers are inactive for this run. P1 Phaser X/Paddle vary 970..9021; Phaser Y varies 0..65421; Sports Pad axes remain 32768. Preserve these raw columns in a converter, but do not interpret them as Penguin movement or active analog controls.
+
+### Video alignment and discrepancy
+
+The MP4 has 1,496 frames (0..1495), one fewer than the 1,497 input rows. On overlapping indexes, video frame 685 shows the menu cursor on EDITOR; frame 686 shows ROUND SELECT 01 at the first Button 1 press. Frame 808 still shows ROUND SELECT 01; frame 809 begins the blue transition with the second press. The third press begins at 1165 inside the transition/intro interval; the first sampled gameplay frame is 1222. The exact control-handoff frame is not established. The final input row 1496 has no video counterpart.
+
+The decoded movie presses Button 1 at the menu transition, whereas the earlier user-provided gameplay note assigned Round Select to Button 2. Retain this conflict. Do not relabel the serialized event. Resolve with an isolated Button 1/Button 2 A/B replay on the same core.
+
+### Parser and validation
+
+Added \`tools/chimera_input_inspect.py\`, which parses the project against the matching core configuration, validates the record/group widths, preserves axis metadata and emits zero-based digital transitions. Four standard-library unit tests pass, including comma-mnemonic handling. No START01 scenario was run in Gearsystem in this pass; this parser is not yet a movie-to-scenario converter or gameplay regression.
+

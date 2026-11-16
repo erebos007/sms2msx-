@@ -1231,3 +1231,26 @@ First user capture received:
 - Detailed findings: `games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md`.
 
 Next: decode `input.input` column semantics against Chimera's Gearsystem input declaration, then convert this TAS movie into a deterministic Gearsystem CI scenario. Keep the next captures short and isolated: movement/jump, digging, egg physics, enemy interaction, level completion.
+
+## Handoff — Chimera input format decoded; converter next (2026-11-16)
+
+- Chimera \`input.input\`: one row per zero-based movie frame. Axes are signed decimal fields terminated by commas; buttons are one-byte fields. \`.\` is released, any other byte pressed. Axes precede buttons. Mnemonics are display-only.
+- Exact core package: \`ToolAssisted-run/chimera-core-gearsystem\` commit \`fbd5a45f9737955bfceb209f56d8d33408698a18\`; upstream Gearsystem submodule \`40b8eebab53007c976eb29755b1ef7925140c37f\`.
+- START01 records P1 Button 1 at 686–697, 809–820, 1165–1172. Adapter maps Button 1 → \`Key_1\`/SMS bit \`0x10\`; Button 2 → \`Key_2\`/\`0x20\`.
+- Project \`port1=pad\`, \`port2=pad\`: analog axes are present but device-inactive; preserve raw values, never reinterpret as movement.
+- Input rows 0..1496 (1,497); MP4 frames 0..1495 (1,496). Same-index correlation is supported at the first two transitions; row 1496 is unmatched.
+- Known conflict: prior notes assigned Round Select to Button 2; START01 records Button 1. Resolve with isolated A/B testing; don't rewrite the movie semantics.
+
+Parser added: \`tools/chimera_input_inspect.py\`; tests: \`tests/test_chimera_input_inspect.py\` (4 passing). Run:
+\`python3 -m unittest discover -s tests -p 'test_chimera_input_inspect.py' -v\`
+\`python3 tools/chimera_input_inspect.py movie.chimeraProject --core-config path/to/waterbox.config --events-only\`
+
+Next actions:
+1. Extend this into a generic Chimera → Gearsystem Scenario Engine converter using the exact core schema; preserve all frames, concurrent inputs, axes and the terminal row.
+2. Convert held intervals to press/wait/release with explicit frame counts.
+3. Perform Button 1/Button 2 A/B on the pinned core.
+4. Replay START01 in Gearsystem MCP Lab with authorized ROM input and record checkpoints.
+5. Distinguish runner PASS, actual scenario execution and gameplay assertions.
+
+The shared Gearsystem role for all SMS2MSX games, static ROM analysis and openMSX MSX2/V9938 validation remain unchanged. No CI change was required or made in this pass.
+

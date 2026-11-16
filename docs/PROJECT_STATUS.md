@@ -551,3 +551,17 @@ Chimera Nightly 2026-11-15 with the Gearsystem core is operational on the user's
 First startup movie and MP4 were received and inspected. The project pins Gearsystem core commit `fbd5a45f9737955bfceb209f56d8d33408698a18`, SMS system, BIOS disabled and ROM SHA-1 `8762239C339A084DFB8443CC38515301476BDE28`. The MP4 is 1496 frames at 59.9227 fps (~24.965 s). Title/menu, transition and gameplay are visible. The TAS input stream contains three pulses in one player-1 button column; exact semantic mapping still requires validation. Details and hashes: [Chimera TAS START01 capture](../games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md).
 
 **Status:** Chimera capture path demonstrated; movie-to-CI scenario conversion and semantic input decoding are not yet implemented. This is exploratory evidence, not a regression test.
+
+## Chimera TAS / START01 formal decode (2026-11-16)
+
+- Both uploaded START01 files were still accessible; their SHA-256 values match the existing report.
+- Inspected official Chimera project/parser source and the exact pinned core package commit \`fbd5a45f9737955bfceb209f56d8d33408698a18\`, with Gearsystem submodule \`40b8eebab53007c976eb29755b1ef7925140c37f\`.
+- Three recorded input pulses are P1 Button 1: frames 686–697, 809–820, 1165–1172. Adapter mapping: Button 1 → Gearsystem Key_1/SMS bit \`0x10\`; Button 2 → Key_2/\`0x20\`.
+- The project has \`port1=pad\`, \`port2=pad\`; its analog device paths are inactive. Preserve the axes, do not interpret them as player movement.
+- Input stream: 1,497 rows (0..1496); MP4: 1,496 frames (0..1495). The first two press transitions visually align at identical indexes; row 1496 has no video frame. First sampled gameplay frame is 1222.
+- Added \`tools/chimera_input_inspect.py\` and four unit tests; all pass.
+
+**Open discrepancy:** prior gameplay notes say Button 2 opens Round Select, but START01 records Button 1 there. Keep the conflict and use an isolated A/B test.
+
+**Not done:** no generic converter, no START01 Gearsystem replay, no gameplay regression and no CI change/run in this pass. Full decode: [START01 research](../games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md).
+
