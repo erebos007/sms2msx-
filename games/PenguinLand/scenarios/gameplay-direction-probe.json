@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-gameplay-direction-probe",
-  "version": 1,
-  "purpose": "Measure left/right movement after the level has entered active gameplay. Each direction starts from an identical reset and Round 01 startup sequence. Hold each direction for 30 frames, capture, release, then capture after a further 30 frames. Exploratory only.",
+  "version": 2,
+  "purpose": "Measure left/right movement after the level has entered active gameplay. Each direction starts from an identical reset and Round 01 startup sequence. Hold each direction for 30 frames, capture, release, then capture after a further 30 frames. Exploratory only. Version 2 captures the emulator sprite list at each measurement boundary to obtain exact OAM coordinates in addition to screenshots.",
   "steps": [
     {
       "type": "wait_frames",
@@ -56,6 +56,13 @@
       "label": "left-probe-baseline"
     },
     {
+      "type": "observe",
+      "label": "sprite-list-left-probe-baseline",
+      "tools": [
+        "list_sprites"
+      ]
+    },
+    {
       "type": "macro",
       "label": "hold Left for 30 frames",
       "commands": [
@@ -72,6 +79,13 @@
       "label": "after-left-30-frames-held"
     },
     {
+      "type": "observe",
+      "label": "sprite-list-after-left-30-frames-held",
+      "tools": [
+        "list_sprites"
+      ]
+    },
+    {
       "type": "macro",
       "label": "release Left and coast for 30 frames",
       "commands": [
@@ -86,6 +100,13 @@
     {
       "type": "capture",
       "label": "after-left-release-30-frames"
+    },
+    {
+      "type": "observe",
+      "label": "sprite-list-after-left-release-30-frames",
+      "tools": [
+        "list_sprites"
+      ]
     },
     {
       "type": "reset",
@@ -142,6 +163,13 @@
       "label": "right-probe-baseline"
     },
     {
+      "type": "observe",
+      "label": "sprite-list-right-probe-baseline",
+      "tools": [
+        "list_sprites"
+      ]
+    },
+    {
       "type": "macro",
       "label": "hold Right for 30 frames",
       "commands": [
@@ -158,6 +186,13 @@
       "label": "after-right-30-frames-held"
     },
     {
+      "type": "observe",
+      "label": "sprite-list-after-right-30-frames-held",
+      "tools": [
+        "list_sprites"
+      ]
+    },
+    {
       "type": "macro",
       "label": "release Right and coast for 30 frames",
       "commands": [
@@ -172,6 +207,13 @@
     {
       "type": "capture",
       "label": "after-right-release-30-frames"
+    },
+    {
+      "type": "observe",
+      "label": "sprite-list-after-right-release-30-frames",
+      "tools": [
+        "list_sprites"
+      ]
     }
   ]
 }
