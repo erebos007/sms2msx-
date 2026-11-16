@@ -1302,7 +1302,7 @@ Next: inspect the Gearsystem run triggered by the multi-profile workflow change.
 - Added `games/PenguinLand/ASSET_INVENTORY.md`, a provenance-oriented inventory of the historic source-ROM extractions, CRAM tables/mutations, initial boot graphics, gameplay tiles, level data and current V9938 derivatives. Linked it from `games/PenguinLand/README.md`. Commits: `0340e4a` and `99a300d`.
 - Historical Library checkpoint v11 manifest lists 165 files. It includes the source ROM, initial graphics extraction archives, game-tile extraction archive, level-data archive, CRAM inventories, decoded sheets and multiple V9938 prototypes. It is not assumed to be the latest checkpoint; recover and verify the newest checkpoint before migrating any binary.
 - Established initial boot transfer map in `ASSET_INVENTORY.md`: bank 6 source 80DCh → VRAM 2000h (1560h bytes), bank 6 source 963Ch → VRAM 3800h (0600h bytes), bank 7 source A290h → VRAM 0000h (1800h bytes). Six 32-byte CRAM palette tables and dynamic CRAM paths are also recorded from the historical journal.
-- Important unresolved discrepancy: current runtime consumes a 2,880-byte packed 90-pattern source, while the documented HMMM page-1 atlas upload is 6,144 bytes. These are distinct artifacts until their layout/padding/unused regions are reconciled from actual binaries. Do not conflate them.
+- Resolved layout distinction: the 2,880-byte compact source is tile-major; the 6,144-byte HMMM atlas is a 128-byte-stride SCREEN 5 scanline slab. Repacking/extracting the 90 tiles with that stride is byte-exact. The right half and six unused tile slots are zero-filled.
 - Next asset work: recover the newest checkpoint binaries, verify them against manifests, reproduce the ROM→VRAM/CRAM extraction from the pinned ROM, then trace dynamic VRAM/CRAM writes and enumerate gameplay sprite/audio assets.
 - No new asset extraction binary or extractor has been created in this pass. The inventory document is a map of existing evidence and gaps, not a completed extraction pipeline.
 
@@ -1355,8 +1355,7 @@ no gameplay assertions.
 - The initial ROM-to-VRAM transfer table and palette mutation evidence are
   documented; unresolved CPU-address-to-physical-offset mappings remain
   unresolved.
-- The 6,144-byte HMMM atlas and 2,880-byte compact CPU-stream pattern pack
-  remain distinct until their generation/packing relationship is proven.
+- The 6,144-byte HMMM atlas and 2,880-byte compact CPU-stream pack are now byte-exact alternate layouts of the same 90 patterns; see `games/PenguinLand/assets/level01_hmmm_atlas_layout_manifest.json`.
 - The checkpoint v11 manifest and research journal v15 are historical
   evidence only. Recover the newer checkpoint (previously identified as v15)
   and latest journal (previously identified as v28) from the Library; verify
@@ -1368,8 +1367,7 @@ no gameplay assertions.
 1. Verify the post-fix Gearsystem Actions artifact and inspect Round Select
    captures.
 2. Recover and hash-check the newest Library checkpoint and journal.
-3. Compare the 6,144-byte atlas against the compact 2,880-byte pack using the
-   exact extraction scripts and source ROM offsets; do not assume padding.
+3. Keep the exact atlas/compact layout packer covered by unit tests; validate the archived HMMM test cartridge at runtime before treating its command setup as hardware/emulator PASS.
 4. Build deterministic ROM-slice extraction with mapper-bank, CPU-window,
    physical-offset, length, command and SHA-256 provenance.
 5. Trace Gearsystem VDP/CRAM uploads and correlate frame, mapper state,
@@ -1424,8 +1422,7 @@ terminator; unpopulated bytes are zero-filled placeholders.
 5. Build a Gearsystem trace scenario for all initial and subsequent VRAM/CRAM
    uploads, recording frame, mapper state, source CPU address, physical ROM
    offset and VDP destination.
-6. Continue the 6,144-byte HMMM atlas versus 2,880-byte CPU-stream pack audit;
-   their relationship remains unresolved.
+6. Continue runtime validation of the HMMM test v2 cartridge and trace VDP uploads in Gearsystem; the static atlas layout mapping is already byte-exact.
 
 ### Initial VDP extraction CI gate
 
@@ -1434,7 +1431,7 @@ the staged, hash-verified private Penguin Land ROM and compares the output
 against `games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
 It retains only `ci-artifacts/gearsystem-mcp/initial-vdp-extraction/manifest.json`;
 the ROM and extracted binary slices are not uploaded. The toolchain validation
-also runs the five host-side extractor tests.
+also runs nine host-side tests: five initial-VDP extractor tests and four HMMM atlas packer tests.
 
 This integration is committed but not yet CI-verified. Inspect the Actions run
 triggered by the workflow change and confirm:
@@ -1462,4 +1459,4 @@ direct FFFEh mapper write was found. Runtime confirmation is still pending.
 
 The extractor/manifest now record ten resolved blocks, six CRAM upload
 sources, the BCC0h triplet table and the static mapping note for 45E2h. Re-run
-the five unit tests and expected-manifest verification after any changes.
+the five initial-VDP tests, four atlas-packer tests and expected-manifest verification after any changes.
