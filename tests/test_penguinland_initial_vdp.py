@@ -32,8 +32,10 @@ class InitialVDPExtractionTests(unittest.TestCase):
             block = next(item for item in MODULE.BLOCKS if item[0] == name)
             self.assertEqual(block[3], expected)
         banked = next(block for block in MODULE.BLOCKS if block[0] == "palette_45E2.bin")
-        self.assertEqual(MODULE.BANKED_CRAM_MAPPING_NOTES["palette_45E2.bin"]["confidence"], "high_static_inference")
-        self.assertEqual(MODULE.BANKED_CRAM_MAPPING_NOTES["palette_45E2.bin"]["runtime_confirmation"], "pending")
+        mapping_note = MODULE.BANKED_CRAM_MAPPING_NOTES["palette_45E2.bin"]
+        self.assertEqual(mapping_note["confidence"], "high_runtime_mapping_confirmed")
+        self.assertEqual(mapping_note["page1_mapper_segments_8k"], ["02", "03"])
+        self.assertIn("call", mapping_note["runtime_confirmation"])
 
     def test_rejects_invalid_bank_or_window(self):
         with self.assertRaises(ValueError):
