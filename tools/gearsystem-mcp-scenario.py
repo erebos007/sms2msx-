@@ -41,8 +41,8 @@ def images(v,out,seen):
     b=base64.b64decode(v["data"])
     if b.startswith(b"\x89PNG\r\n\x1a\n"):
      h=hashlib.sha256(b).hexdigest()
-     if h not in seen:
-      seen.add(h); p=OUT/f"screenshot-{len(out)+1}.png"; p.write_bytes(b); out.append(p.name)
+     # Preserve every checkpoint, even when two consecutive frames are pixel-identical.
+     p=OUT/f"screenshot-{len(out)+1}.png"; p.write_bytes(b); out.append(p.name); seen.append(h)
    except Exception:pass
   for x in v.values():images(x,out,seen)
  elif isinstance(v,list):
