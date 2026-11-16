@@ -1394,13 +1394,13 @@ The original ROM itself was materialized from
 ### New reproducible extractor
 
 - Source: `tools/extract/penguinland_initial_vdp.py`.
-- Tests: `tests/test_penguinland_initial_vdp.py` (4 tests).
+- Tests: `tests/test_penguinland_initial_vdp.py` (5 tests).
 - Expected provenance/hashes:
   `games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
 - The extractor validates source size/hash and distinguishes banked CPU
   windows 4000h–7FFFh and 8000h–BFFFh. Fixed bank-0 addresses are handled
   directly. This window distinction was corrected during the first validation.
-- Local test suite: 4/4 PASS.
+- Local test suite: 5/5 PASS.
 - Full extraction from the pinned ROM: PASS; all block sizes and expected
   name-table statistics match the journal v28.
 - Generated partial VRAM SHA-256:
