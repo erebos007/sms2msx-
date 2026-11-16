@@ -24,6 +24,8 @@ on:
       - "environment/install-sdl3.sh"
       - ".github/actions/setup-gearsystem/**"
       - "tests/gearsystem/**"
+      - "games/**/scenarios/**"
+      - "games/**/profile*"
       - "games/**"
 
 permissions:
