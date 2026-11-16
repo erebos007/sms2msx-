@@ -66,6 +66,18 @@ jobs:
           echo "GEARSYSTEM_GAME_ID=$GAME_ID" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_PURPOSE=$PURPOSE" >> "$GITHUB_ENV"
 
+          if [ "$GAME_ID" = "penguinland" ]; then
+            EXTRACT_DIR="$RUNNER_TEMP/sms2msx-rom/initial-vdp"
+            python3 tools/extract/penguinland_initial_vdp.py \
+              "$RUNNER_TEMP/sms2msx-rom/input.sms" \
+              --output-dir "$EXTRACT_DIR" \
+              --expected-manifest games/PenguinLand/assets/initial_vdp_extraction_manifest.json
+            mkdir -p ci-artifacts/gearsystem-mcp/initial-vdp-extraction
+            cp "$EXTRACT_DIR/manifest.json" \
+              ci-artifacts/gearsystem-mcp/initial-vdp-extraction/manifest.json
+            rm -rf "$EXTRACT_DIR"
+          fi
+
       - name: Run MCP protocol, frame-step and screenshot checks
         id: mcp-smoke
         shell: bash
