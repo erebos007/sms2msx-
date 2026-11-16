@@ -64,7 +64,9 @@ def main():
   c.call("tools/call",{"name":"load_media","arguments":{"file_path":str(rom)}}); c.call("tools/call",{"name":"debug_reset","arguments":{}})
   seen=set()
   for n,st in enumerate(s["steps"],1):
-   k=st["type"]; e={"index":n,"type":k,"label":st.get("label","")}\n   for field in ("frame_boundary","video_frame_index"):\n    if field in st:e[field]=st[field]
+   k=st["type"]; e={"index":n,"type":k,"label":st.get("label","")}
+   for field in ("frame_boundary","video_frame_index"):
+    if field in st:e[field]=st[field]
    if k=="reset":
     e["result"]=c.call("tools/call",{"name":"debug_reset","arguments":{}})
    elif k=="wait_frames":
