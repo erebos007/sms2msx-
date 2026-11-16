@@ -1442,3 +1442,23 @@ triggered by the workflow change and confirm:
 2. the uploaded artifact contains `initial-vdp-extraction/manifest.json`;
 3. the Gearsystem scenario artifact still contains both scenario report
    directories.
+
+### CRAM table mapping update
+
+The journal-v28 six-table inventory was checked against the ROM bytes. Five
+source tables are now physically resolved and hashed:
+- 0492h from CALL 05C8h at 031Eh, bank-0 fixed window;
+- 1CB0h from call 1C83h, bank-0 fixed window;
+- 1E6Eh from call 1E4Bh, bank-0 fixed window;
+- 209Ah from call 2075h, bank-0 fixed window;
+- 3B67h from call 3B52h, bank-0 fixed window.
+
+All are 32-byte CRAM uploads beginning at index 0. The table at BCC0h remains
+a separate 96-byte indexed triplet table that updates CRAM[0], CRAM[10] and
+CRAM[16]. The sixth 32-byte source, 45E2h at call site 4573h, is in the
+banked 4000h–7FFFh window. Its physical offset is deliberately null until
+the active mapper bank is traced.
+
+The extractor/manifest now record nine resolved blocks, the five CRAM upload
+sources, the BCC0h triplet table and the unresolved 45E2h source. Re-run the
+five unit tests and expected-manifest verification after any changes.
