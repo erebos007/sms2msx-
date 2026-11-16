@@ -1426,3 +1426,19 @@ terminator; unpopulated bytes are zero-filled placeholders.
    offset and VDP destination.
 6. Continue the 6,144-byte HMMM atlas versus 2,880-byte CPU-stream pack audit;
    their relationship remains unresolved.
+
+### Initial VDP extraction CI gate
+
+The Gearsystem MCP Lab workflow now runs the initial VDP extractor against
+the staged, hash-verified private Penguin Land ROM and compares the output
+against `games/PenguinLand/assets/initial_vdp_extraction_manifest.json`.
+It retains only `ci-artifacts/gearsystem-mcp/initial-vdp-extraction/manifest.json`;
+the ROM and extracted binary slices are not uploaded. The toolchain validation
+also runs the five host-side extractor tests.
+
+This integration is committed but not yet CI-verified. Inspect the Actions run
+triggered by the workflow change and confirm:
+1. the extractor prints `PASS: extracted assets match the expected provenance manifest`;
+2. the uploaded artifact contains `initial-vdp-extraction/manifest.json`;
+3. the Gearsystem scenario artifact still contains both scenario report
+   directories.
