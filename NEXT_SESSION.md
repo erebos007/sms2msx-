@@ -1495,9 +1495,10 @@ workflow should trigger both:
   check passes and the artifact contains both START01 and Round Select scenario
   reports, each in its own directory.
 
-The GitHub connector currently returns no push-run listing and empty combined
-commit statuses, so neither workflow may be called PASS until its actual
-Actions run/artifact is inspected.
+Push-triggered Actions runs are now retrievable through the generic GitHub REST
+workflow-runs endpoint. Use that endpoint when the specialized
+`fetch_commit_workflow_runs` wrapper returns no runs; inspect run jobs and
+artifacts before claiming PASS.
 
 The 90 HMMM test v2 command records were independently decoded: source and
 destination coordinates match the 16×6 pattern grid, NX=NY=8, R#45=00h and
@@ -1518,7 +1519,7 @@ For commit `7aa600b2`:
 
 Artifact `gearsystem-mcp-43969833433-1` confirms START01 1,497 frames / 20 steps / 7 captures and Round Select 2,196 frames / 38 steps / 8 captures. Both reports explicitly remain `gameplay_validation=not_evaluated`, `assertions=[]`. Gearsystem run success is execution/infrastructure PASS only.
 
-Round Select visual findings: Up selects 02 from 01; Down wraps from 01 to 30; Left/Right and Start show no visible change; Button 1 and Button 2 each show a blue screen at 4 frames, too early to determine the result. A new delayed confirmation probe was registered in `games/PenguinLand/scenarios/round-select-confirmation-probe.json`, with captures at 4/30/60/120 frames for each button. Its run is pending at time of this note; inspect run IDs 43973220942 and 43973232008, preferring the latest run for commit `a1c14212`.
+Round Select and gameplay findings have now been expanded by the confirmation and gameplay-control probes. Up advances 01→02; Down wraps 01→30; Left/Right and Start show no visible Round Select change. Button 1 and Button 2 both validate the selected round and both can start gameplay after the presentation sequence. The active gameplay mapping is Button 1 = jump and Button 2 = dig; this corrects the previous working note. See the latest scenario evidence and report IDs in `games/PenguinLand/scenarios/README.md`.
 
 ### openMSX runtime results now retrieved
 
@@ -1544,3 +1545,23 @@ not execution of the separate HMMM atlas test v2 ROM. Do not generalize the
 benchmark PASS into Penguin Land gameplay validation. Next: retrieve and
 inspect the delayed Round Select confirmation probe artifact, then run the
 standalone HMMM atlas test v2 ROM in the openMSX diagnostics workflow.
+
+
+### Latest CI evidence and next work — 2026-11-16
+
+Verified:
+- ROM Build [43975841844](https://github.com/erebos007/sms2msx-/actions/runs/43975841844) SUCCESS. Eighteen unit tests passed: 5 HMMM-band, 5 initial-VDP, 4 atlas-packer and 4 Gearsystem trace-analyzer tests. The preceding failure [43975587232](https://github.com/erebos007/sms2msx-/actions/runs/43975587232) was a stale confidence-string assertion; fixed and rerun successfully.
+- Gearsystem MCP Lab [43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725) SUCCESS, with five separate scenario reports and artifacts. All are execution-only; no gameplay assertions yet.
+- openMSX Diagnostics [43970079267](https://github.com/erebos007/sms2msx-/actions/runs/43970079267) SUCCESS on Sony HB-F1 and generic C-BIOS MSX2 (64 KiB main RAM / 128 KiB VRAM), including HMMM and CPU-stream scrolling benchmarks.
+
+Dynamic palette findings:
+- Four of six CRAM tables matched by exact SHA-256 in Gearsystem traces: 0492h, 1CB0h, 1E6Eh and 209Ah. 3B67h and 45E2h remain unobserved.
+- Gearsystem mapper traces show 8 KiB segments 002/003 remain mapped in CPU window 4000h–7FFFh while the 8000h–BFFFh window changes. This confirms the runtime bank mapping for Sega 16 KiB bank 1 during observed startup/level entry, but the exact call at 4573h and upload of palette_45E2.bin remain unobserved.
+- `tools/analyze_gearsystem_palette_trace.py` parses CRAM upload hashes and mapper windows; four unit tests are included in ROM Build.
+
+Next:
+1. Inspect the latest Gearsystem run after registration of `gameplay-direction-probe.json`; verify left/right movement and coasting.
+2. Use the palette trace probe to identify the remaining 3B67h and 45E2h uploads, and determine how/when the 4573h call is reached. Do not equate stable bank mapping with proof that this call executed.
+3. Add explicit gameplay assertions only after movement, jump and dig predicates are stable.
+4. Execute the standalone 32 KiB HMMM atlas test v2 ROM in openMSX on Sony HB-F1 and generic C-BIOS MSX2; inspect all 90 rendered tiles and HMMM completion polling.
+5. Keep static asset provenance, Gearsystem dynamic traces, openMSX V9938 runtime and gameplay validation as separate evidence categories.

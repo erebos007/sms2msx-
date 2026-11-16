@@ -289,12 +289,24 @@ All six tables are 32-byte CRAM writes beginning at CRAM index 0 through
 the shared helper `05C8h`. Their hashes were independently recomputed from
 the pinned ROM and reproduced by the extractor.
 
-The sixth source, 45E2h (call at 4573h), is in the banked CPU window
-4000h–7FFFh. Its instruction sequence `LD HL,45E2h / CALL 05C8h` is stored
-at physical offset 4570h in ROM bank 1. Bank 1 is the initial page-1 mapping,
-and no direct write to mapper register FFFEh was found in the ROM. The
-extractor therefore records physical offset 045E2h as a high-confidence
-static inference, with runtime confirmation still pending.
+The 45E2h source (call at 4573h) is in the banked CPU window 4000h–7FFFh.
+Its instruction sequence `LD HL,45E2h / CALL 05C8h` is stored at physical
+offset 4570h in Sega 16 KiB bank 1 (bytes: `21 E2 45 CD C8 05`).
+
+Runtime mapper traces from Gearsystem 3.9.25 confirm that the CPU window
+4000h–7FFFh remained mapped to 8 KiB segments 002/003 (Sega 16 KiB bank 1)
+through cold boot, Round Select, level entry and an extended idle interval.
+Writes to mapper address FFFFh changed the 8000h–BFFFh window only; the
+4000h–7FFFh pair remained 002/003. This confirms the bank mapping during the
+observed execution window, but the exact call at 4573h has not yet been seen
+in the instruction trace and the 45E2h table has not yet been matched to a
+runtime CRAM upload.
+
+The runtime CRAM trace currently matches four of the six extracted 32-byte
+tables byte-for-byte: 0492h (observed twice), 1CB0h, 1E6Eh and 209Ah.
+The 3B67h and 45E2h uploads have not yet been observed. Trace evidence and
+analysis tooling are documented in the Gearsystem scenario README and
+`tools/analyze_gearsystem_palette_trace.py`.
 
 The 96-byte table at CPU BCC0h / physical offset 1FCC0h is a different object:
 32 three-byte records selected by the level index, each updating CRAM[0],

@@ -695,12 +695,11 @@ but its README explicitly says the ROM was not runtime-tested. This work
 establishes static asset/layout correctness only. Runtime validation of the
 test ROM and physical V9938 behavior remains open.
 
-The same changes also modify `tools/validate-toolchain.sh` and add the
-HMMM atlas packer tests, which are covered by the ROM Build workflow's
-`tools/**` and `tests/**` path filters. Thus two CI validations are pending
-inspection: ROM Build must show all nine host-side tests passing; Gearsystem
-MCP Lab must show the initial VDP manifest check and both Penguin Land scenario
-reports. No post-change Actions result has been retrieved in this session.
+The ROM Build and Gearsystem MCP Lab results are now retrieved and inspected;
+see the verified run records below. The workflow path filters were narrowed
+in commit `7568ce95521aba7f448528f43a1c8206abbec246` so Markdown documentation
+changes no longer trigger emulator/build runs. Relevant code, assets,
+manifests and scenarios still trigger the appropriate workflows.
 
 The 90 HMMM test v2 descriptors were independently decoded and all match the
 expected source/destination tile-grid coordinates, 8×8 dimensions, R#45=00h
@@ -755,3 +754,26 @@ scrolling benchmark suites. These are actual openMSX runtime validations of
 the benchmark ROMs and 128 KiB VRAM profile. They do **not** mean the separate
 HMMM atlas test v2 cartridge has been executed, nor that Penguin Land gameplay
 has been ported/validated.
+
+
+## Latest verified CI and dynamic input findings — 2026-11-16
+
+- ROM Build [43975841844](https://github.com/erebos007/sms2msx-/actions/runs/43975841844), commit `0b226d0c`: SUCCESS. The host validation ran 18 unit tests: five existing HMMM-band generator tests, five initial-VDP extractor tests, four HMMM atlas packer tests and four Gearsystem palette-trace analyzer tests. Toolchain verification, diagnostic ROM compilation, artifact staging and publication all passed.
+- The preceding failure [43975587232](https://github.com/erebos007/sms2msx-/actions/runs/43975587232) was caused by one stale unit-test expectation (`high_static_inference`) after the manifest was upgraded to `high_runtime_mapping_confirmed`. The test was updated to assert the runtime mapper evidence; the subsequent ROM Build passed.
+- Gearsystem MCP Lab [43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725), commit `1c4cdbf1`: SUCCESS. Artifact `gearsystem-mcp-43975265725-1` contains five separate scenario reports: START01, Round Select input, Round Select confirmation, gameplay Button 1/Button 2, and palette/mapper trace. All five report `execution_completed`, `gameplay_validation=not_evaluated`, and empty assertions.
+- A sixth scenario, `gameplay-direction-probe.json`, has since been registered; its run is pending inspection.
+
+### Confirmed controller behavior from Gearsystem captures
+
+- Round Select: Up advances 01→02; Down wraps 01→30; Left/Right and Start show no visible selection change.
+- Button 1 and Button 2 both validate Round 01 and enter the level-presentation sequence. After the long presentation, either button as the third input starts gameplay; the 4-frame capture is black and the 30-frame capture is the actual level screen. The two resulting gameplay screenshots were pixel-identical.
+- Once active gameplay has begun, Button 1 produces the jump animation; Button 2 produces the digging animation. This reverses the old working note, which had these assignments swapped. The observation agrees with the published game guide.
+- These are visual/dynamic observations, not yet assertion-backed gameplay PASS.
+
+### Runtime CRAM and mapper trace
+
+Gearsystem trace run [43974637675](https://github.com/erebos007/sms2msx-/actions/runs/43974637675) matched four extracted 32-byte CRAM tables by SHA-256: 0492h (twice), 1CB0h, 1E6Eh and 209Ah. The 3B67h and 45E2h tables remain unobserved.
+
+The same trace records six-segment 8 KiB mapper layouts. Across all observed mapper writes, segments 002/003 for CPU window 4000h–7FFFh remained constant; writes to FFFFh changed the 8000h–BFFFh window. This dynamically confirms that Sega 16 KiB bank 1 remained mapped in the source window during the captured startup/level-entry sequence. The exact call at 4573h and upload of palette_45E2.bin are not yet confirmed.
+
+The reusable report parser is `tools/analyze_gearsystem_palette_trace.py`, covered by four unit tests in ROM Build.

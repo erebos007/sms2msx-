@@ -312,44 +312,29 @@ The staging script now preserves `scenario_profiles[]` as well as the singular f
 until a post-fix Actions artifact contains separate report directories for every registered
 scenario. A green job without checking those directories is insufficient.
 
-## Multi-scenario staging fix — 2026-11-16
+## Multi-scenario staging fix — verified 2026-11-16
 
 The Gearsystem MCP Lab now supports the registered `scenario_profiles[]`
-array in addition to the legacy singular `scenario_profile` field.
+array alongside the legacy singular `scenario_profile` field.
 
-- Registry: `tests/gearsystem/rom_manifest.json` lists START01 and the isolated
-  Round Select input probe for Penguin Land.
-- Staging fix: `tools/stage_gearsystem_rom.py` now copies both
-  `scenario_profile` and `scenario_profiles` into the staged ROM metadata.
-- Workflow: `.github/workflows/gearsystem-mcp-lab.yml` reads the plural list,
-  validates every scenario path under `games/*/scenarios/`, and executes each
-  scenario into a separate artifact subdirectory.
-- Scenario contract: `games/PenguinLand/scenarios/README.md` documents the
-  two profiles and the evidence/validation boundary.
+- `tools/stage_gearsystem_rom.py` preserves both fields.
+- `.github/workflows/gearsystem-mcp-lab.yml` validates each scenario path and
+  writes each report into a separate artifact subdirectory.
+- The push-triggered Actions runs are now discoverable through the generic
+  GitHub REST workflow-runs endpoint, even though the specialized
+  `fetch_commit_workflow_runs` wrapper is PR-oriented.
 
-Fix commit: `b30e3b4526800228f19c6f367140fa7db50e90ef`.
-Follow-up documentation commits: `faaf73300666e78c035ff51948bbbf02d59e73cd`
-and `a9d88c0fa4abbaa80b653d3cad873e1cbefe46f6`.
+Verified multi-scenario run:
+[Gearsystem MCP Lab #43975265725](https://github.com/erebos007/sms2msx-/actions/runs/43975265725)
+completed successfully on commit `1c4cdbf1`. Artifact
+`gearsystem-mcp-43975265725-1` contains five distinct scenario directories:
+START01, Round Select input, Round Select confirmation, gameplay button
+controls, and palette/mapper trace. Each report says
+`execution_completed`, `gameplay_validation=not_evaluated`, and
+`assertions=[]`. This verifies staging and scenario execution, not gameplay.
 
-**CI status: NOT VERIFIED after the staging fix.** The previously inspected run
-`43876356247` predates the fix and contained only START01. The GitHub connector
-available in this session exposes PR-associated commit runs but not a listing
-of push-triggered workflow runs; its query returned no runs for the fix and
-follow-up commits. The commit combined-status endpoint also returned no status
-entries for the new documentation-triggered commit. This is an observability
-limitation, not evidence that the workflow failed or passed.
-
-The new scenario README commit changes a path covered by the workflow's
-`games/**` push filter and should request a fresh run. To claim multi-scenario
-execution is validated, inspect a post-fix Actions artifact and confirm both
-directories exist:
-- `gearsystem-scenario/start01-chimera-replay/report.json`
-- `gearsystem-scenario/round-select-input-probe/report.json`
-
-Expected interpretation remains strict: `execution_completed` is runner
-completion, not gameplay PASS. Both reports currently have no gameplay
-assertions by design. Inspect all eight Round Select captures before asserting
-controller semantics.
+A sixth scenario, `gameplay-direction-probe.json`, was registered afterward;
+its run remains to be inspected.
 
 ### ROM-derived VDP asset integrity gate — 2026-11-16
 
@@ -365,15 +350,17 @@ Only the JSON provenance manifest is copied into the Actions artifact under
 binary slices and the original ROM are removed from the runner staging area
 and are not uploaded.
 
-Nine host-side unit tests run in `tools/validate-toolchain.sh`: five initial-VDP extractor tests and four HMMM atlas packer tests.
+Thirteen new host-side unit tests run in `tools/validate-toolchain.sh`: five initial-VDP extractor tests, four HMMM atlas packer tests and four Gearsystem palette-trace analyzer tests. Five existing HMMM-band generator tests also run (18 total).
 This adds a deterministic static extraction/integrity gate; it does not
 replace dynamic Gearsystem tracing of runtime VRAM/CRAM uploads, nor does it
 validate game behavior.
 
-The expected manifest now includes six byte-exact CRAM upload tables and the
-96-byte indexed CRAM triplet table. The 45E2h source is mapped to bank 1 by
-high-confidence static inference from its code/data location and the initial
-page-1 mapping; the manifest explicitly marks runtime confirmation pending.
+The expected manifest includes six byte-exact CRAM upload tables and the
+96-byte indexed CRAM triplet table. Gearsystem mapper traces confirm that the
+4000h–7FFFh window remained on 8 KiB segments 002/003 (Sega 16 KiB bank 1)
+through observed startup and level entry. The 45E2h source is located at
+physical offset 045E2h in that bank. Its exact 4573h call and CRAM upload have
+not yet been observed.
 
 The nine host-side unit tests run in the ROM Build workflow through
 `tools/validate-toolchain.sh`; the Gearsystem MCP Lab is a separate workflow
