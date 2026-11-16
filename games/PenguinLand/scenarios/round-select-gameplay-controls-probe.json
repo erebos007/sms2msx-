@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-round-select-gameplay-controls-probe",
+  "version": 1,
+  "purpose": "Isolate Button 1 and Button 2 behavior after actual gameplay has begun. Both confirmation buttons are first tested as the level-start input; the level is then allowed to render for 30 frames. Each gameplay-button probe starts from a fresh reset and identical Round 01 sequence. Captures after 4 and 30 frames are exploratory, not assertions.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before gameplay Button 1 probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance to level presentation screen"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-baseline-before-button-1"
+    },
+    {
+      "type": "observe",
+      "label": "CPU and VDP state before gameplay Button 1",
+      "tools": [
+        "get_z80_status",
+        "get_vdp_registers"
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated gameplay Button 1 input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-1-4-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "extend gameplay Button 1 response to 30 frames"
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-1-30-frames"
+    },
+    {
+      "type": "reset",
+      "label": "reset before gameplay Button 2 probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before gameplay Button 2 probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance to level presentation screen"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-baseline-before-button-2"
+    },
+    {
+      "type": "observe",
+      "label": "CPU and VDP state before gameplay Button 2",
+      "tools": [
+        "get_z80_status",
+        "get_vdp_registers"
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated gameplay Button 2 input",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-2-4-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "extend gameplay Button 2 response to 30 frames"
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-button-2-30-frames"
+    }
+  ]
+}
