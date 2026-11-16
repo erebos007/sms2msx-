@@ -311,3 +311,42 @@ The staging script now preserves `scenario_profiles[]` as well as the singular f
 (commit `b30e3b4526800228f19c6f367140fa7db50e90ef`). The fix is not considered validated
 until a post-fix Actions artifact contains separate report directories for every registered
 scenario. A green job without checking those directories is insufficient.
+
+## Multi-scenario staging fix — 2026-11-16
+
+The Gearsystem MCP Lab now supports the registered `scenario_profiles[]`
+array in addition to the legacy singular `scenario_profile` field.
+
+- Registry: `tests/gearsystem/rom_manifest.json` lists START01 and the isolated
+  Round Select input probe for Penguin Land.
+- Staging fix: `tools/stage_gearsystem_rom.py` now copies both
+  `scenario_profile` and `scenario_profiles` into the staged ROM metadata.
+- Workflow: `.github/workflows/gearsystem-mcp-lab.yml` reads the plural list,
+  validates every scenario path under `games/*/scenarios/`, and executes each
+  scenario into a separate artifact subdirectory.
+- Scenario contract: `games/PenguinLand/scenarios/README.md` documents the
+  two profiles and the evidence/validation boundary.
+
+Fix commit: `b30e3b4526800228f19c6f367140fa7db50e90ef`.
+Follow-up documentation commits: `faaf73300666e78c035ff51948bbbf02d59e73cd`
+and `a9d88c0fa4abbaa80b653d3cad873e1cbefe46f6`.
+
+**CI status: NOT VERIFIED after the staging fix.** The previously inspected run
+`43876356247` predates the fix and contained only START01. The GitHub connector
+available in this session exposes PR-associated commit runs but not a listing
+of push-triggered workflow runs; its query returned no runs for the fix and
+follow-up commits. The commit combined-status endpoint also returned no status
+entries for the new documentation-triggered commit. This is an observability
+limitation, not evidence that the workflow failed or passed.
+
+The new scenario README commit changes a path covered by the workflow's
+`games/**` push filter and should request a fresh run. To claim multi-scenario
+execution is validated, inspect a post-fix Actions artifact and confirm both
+directories exist:
+- `gearsystem-scenario/start01-chimera-replay/report.json`
+- `gearsystem-scenario/round-select-input-probe/report.json`
+
+Expected interpretation remains strict: `execution_completed` is runner
+completion, not gameplay PASS. Both reports currently have no gameplay
+assertions by design. Inspect all eight Round Select captures before asserting
+controller semantics.
