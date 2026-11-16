@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-gameplay-direction-probe",
+  "version": 1,
+  "purpose": "Measure left/right movement after the level has entered active gameplay. Each direction starts from an identical reset and Round 01 startup sequence. Hold each direction for 30 frames, capture, release, then capture after a further 30 frames. Exploratory only.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before left-direction probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance to level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "left-probe-baseline"
+    },
+    {
+      "type": "macro",
+      "label": "hold Left for 30 frames",
+      "commands": [
+        {
+          "press": "left"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "after-left-30-frames-held"
+    },
+    {
+      "type": "macro",
+      "label": "release Left and coast for 30 frames",
+      "commands": [
+        {
+          "release": "left"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "after-left-release-30-frames"
+    },
+    {
+      "type": "reset",
+      "label": "reset before right-direction probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before right-direction probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance to level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "right-probe-baseline"
+    },
+    {
+      "type": "macro",
+      "label": "hold Right for 30 frames",
+      "commands": [
+        {
+          "press": "right"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "after-right-30-frames-held"
+    },
+    {
+      "type": "macro",
+      "label": "release Right and coast for 30 frames",
+      "commands": [
+        {
+          "release": "right"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "after-right-release-30-frames"
+    }
+  ]
+}
