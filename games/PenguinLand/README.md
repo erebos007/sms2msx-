@@ -24,6 +24,10 @@ Do not duplicate the shared toolchain, emulator, BIOS sets, MSX2/V9938 backend o
 - tests/vdp/ and tests/memory/ — generic hardware/backend tests.
 - docs/research/ — findings applicable to the shared backend or MSX hardware.
 
+## Assets and ROM provenance
+
+- [Original ROM asset inventory and extraction gaps](ASSET_INVENTORY.md)
+
 ## Current game-specific research
 
 - [Band0 HMMM validation v2](research/BAND0_HMMM_VALIDATION_v2.md)
