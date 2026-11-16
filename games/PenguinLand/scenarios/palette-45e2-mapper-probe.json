@@ -2,8 +2,8 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-palette-45e2-mapper-probe",
-  "version": 1,
-  "purpose": "Trace ROM mapper and VDP CRAM activity from cold boot through Round Select and level entry; inspect the 45E2h palette loader code in physical ROM bank 1. The aim is to corroborate the static bank-1 mapping inference. Exploratory only; no assertions.",
+  "version": 2,
+  "purpose": "Trace ROM mapper and VDP CRAM activity from cold boot through Round Select and level entry; inspect the 45E2h palette loader code in physical ROM bank 1. The aim is to corroborate the static bank-1 mapping inference. Exploratory only; no assertions. Version 2 includes the third input that starts gameplay, so the mapper/CRAM trace covers the full level-entry sequence rather than stopping at the pre-game presentation screen.",
   "steps": [
     {
       "type": "observe",
@@ -70,6 +70,22 @@
       "type": "wait_frames",
       "frames": 360,
       "label": "advance through title-to-level transition"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-after-level-start"
     },
     {
       "type": "observe",
