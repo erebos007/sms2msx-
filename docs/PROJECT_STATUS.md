@@ -726,3 +726,32 @@ Artifact inspection confirmed:
 The host-side HMMM geometry probe also passed its 55-band/3,520-command model and 112,640-byte comparison. Its report explicitly scopes this as host-side geometry modelling, not V9938 execution. The test output includes both a synthetic fixture and the real Penguin Land assets; their reconstructed atlas hashes differ as expected because they are different inputs.
 
 A later confirmation probe was added in commit `a1c14212`; its Gearsystem run is pending/in progress and must be inspected separately.
+
+## openMSX runtime evidence — diagnostic run 262
+
+The ROM Build success triggered
+[SMS2MSX openMSX Diagnostics #262](https://github.com/erebos007/sms2msx-/actions/runs/43970079267).
+Both jobs completed successfully on openMSX 22.0:
+
+- Sony HB-F1 profile: page-3 slot probe PASS; Penguin Land HMMM scrolling
+  benchmark PASS; CPU-stream scrolling benchmark PASS.
+- Generic `C-BIOS_MSX2_64K` profile (64 KiB main RAM / 128 KiB VRAM): MSX2
+  boot PASS; SCREEN 5 HMMM/VRAM bank regressions PASS; page-3 RAM slot probe
+  PASS; HMMM scrolling benchmark PASS; CPU-stream scrolling benchmark PASS.
+
+Sony HB-F1 HMMM ring-buffer benchmark, 3,520 HMMM commands:
+- 0.5 px/frame and 1.0 px/frame: sustainable, zero unloaded-band exposures,
+  zero VBlank overruns, maximum request wait 0.
+- 1.25, 1.5 and 2.0 px/frame: correctly classified unsustainable; the test
+  exposes unloaded bands, but reports zero VBlank overruns.
+
+Sony HB-F1 CPU-stream benchmark:
+- 2 px/frame for 334 frames / 668 px: sustainable, zero deadline misses,
+  zero pixel-byte mismatches.
+- 4 px/frame for 167 frames: same zero-miss/zero-mismatch result.
+
+The generic MSX2 job independently passed the same HMMM and CPU-stream
+scrolling benchmark suites. These are actual openMSX runtime validations of
+the benchmark ROMs and 128 KiB VRAM profile. They do **not** mean the separate
+HMMM atlas test v2 cartridge has been executed, nor that Penguin Land gameplay
+has been ported/validated.
