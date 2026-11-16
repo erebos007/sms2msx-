@@ -17,9 +17,18 @@ class InitialVDPExtractionTests(unittest.TestCase):
 
     def test_bank_zero_fixed_address_and_cram_destination(self):
         # The fixed 0000h..3FFFh window maps directly to physical bank 0.
-        self.assertEqual(MODULE.BLOCKS[3][3], 0x1E6E)
+        initial_cram = next(block for block in MODULE.BLOCKS if block[0] == "initial_cram.bin")
+        self.assertEqual(initial_cram[3], 0x1E6E)
         # CRAM address zero is not a VRAM destination.
-        self.assertIsNone(MODULE.BLOCKS[3][5])
+        self.assertIsNone(initial_cram[5])
+        for name, expected in (
+            ("palette_0492.bin", 0x0492),
+            ("palette_1CB0.bin", 0x1CB0),
+            ("palette_209A.bin", 0x209A),
+            ("palette_3B67.bin", 0x3B67),
+        ):
+            block = next(item for item in MODULE.BLOCKS if item[0] == name)
+            self.assertEqual(block[3], expected)
 
     def test_rejects_invalid_bank_or_window(self):
         with self.assertRaises(ValueError):
