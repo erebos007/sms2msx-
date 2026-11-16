@@ -1292,3 +1292,16 @@ Penguin Land's manifest now declares two scenarios under \`scenario_profiles[]\`
 
 Next: inspect the Gearsystem run triggered by the multi-profile workflow change. Review the Button 1 and Button 2 captures in \`round-select-input-probe\`, compare them with the Round Select baseline, and record only what the screenshots and internal observations establish. Then inspect Z80/RAM/VDP state to establish the first controllable gameplay frame.
 
+
+
+## 2026-11-16 — Gearsystem scenario registry fix and Penguin Land asset inventory
+
+- Fixed `tools/stage_gearsystem_rom.py` to propagate both the legacy singular `scenario_profile` and the current `scenario_profiles[]` list into staged ROM metadata. Commit: `b30e3b4526800228f19c6f367140fa7db50e90ef`.
+- Root cause: the workflow loop already supported multiple scenario paths, but the staging script dropped the plural field. The earlier successful run `43876356247` therefore executed START01 only; its artifact contains no Round Select probe directory. Do not report the A/B probe as executed.
+- A new push-triggered run after `b30e3b4` must be inspected. Confirm both `start01-chimera-replay` and `round-select-input-probe` artifact directories and reports. If it does not trigger, dispatch Gearsystem MCP Lab manually with `game_id=penguinland`.
+- Added `games/PenguinLand/ASSET_INVENTORY.md`, a provenance-oriented inventory of the historic source-ROM extractions, CRAM tables/mutations, initial boot graphics, gameplay tiles, level data and current V9938 derivatives. Linked it from `games/PenguinLand/README.md`. Commits: `0340e4a` and `99a300d`.
+- Historical Library checkpoint v11 manifest lists 165 files. It includes the source ROM, initial graphics extraction archives, game-tile extraction archive, level-data archive, CRAM inventories, decoded sheets and multiple V9938 prototypes. It is not assumed to be the latest checkpoint; recover and verify the newest checkpoint before migrating any binary.
+- Established initial boot transfer map in `ASSET_INVENTORY.md`: bank 6 source 80DCh → VRAM 2000h (1560h bytes), bank 6 source 963Ch → VRAM 3800h (0600h bytes), bank 7 source A290h → VRAM 0000h (1800h bytes). Six 32-byte CRAM palette tables and dynamic CRAM paths are also recorded from the historical journal.
+- Important unresolved discrepancy: current runtime consumes a 2,880-byte packed 90-pattern source, while the documented HMMM page-1 atlas upload is 6,144 bytes. These are distinct artifacts until their layout/padding/unused regions are reconciled from actual binaries. Do not conflate them.
+- Next asset work: recover the newest checkpoint binaries, verify them against manifests, reproduce the ROM→VRAM/CRAM extraction from the pinned ROM, then trace dynamic VRAM/CRAM writes and enumerate gameplay sprite/audio assets.
+- No new asset extraction binary or extractor has been created in this pass. The inventory document is a map of existing evidence and gaps, not a completed extraction pipeline.
