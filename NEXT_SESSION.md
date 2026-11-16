@@ -1305,3 +1305,74 @@ Next: inspect the Gearsystem run triggered by the multi-profile workflow change.
 - Important unresolved discrepancy: current runtime consumes a 2,880-byte packed 90-pattern source, while the documented HMMM page-1 atlas upload is 6,144 bytes. These are distinct artifacts until their layout/padding/unused regions are reconciled from actual binaries. Do not conflate them.
 - Next asset work: recover the newest checkpoint binaries, verify them against manifests, reproduce the ROM→VRAM/CRAM extraction from the pinned ROM, then trace dynamic VRAM/CRAM writes and enumerate gameplay sprite/audio assets.
 - No new asset extraction binary or extractor has been created in this pass. The inventory document is a map of existing evidence and gaps, not a completed extraction pipeline.
+
+## Handoff update — 2026-11-16 late session
+
+### Work completed in this continuation
+
+- Re-read the current `main` branch state and verified the registry, ROM
+  staging script, Gearsystem workflow and both Penguin Land scenario JSON files.
+- Confirmed that `tests/gearsystem/rom_manifest.json` registers both
+  `start01-chimera-replay.json` and `round-select-input-probe.json`.
+- Confirmed that `tools/stage_gearsystem_rom.py` emits both
+  `scenario_profile` and `scenario_profiles` into metadata.
+- Confirmed that the workflow iterates over `scenario_profiles[]`, validates
+  scenario paths and creates one artifact subdirectory per scenario.
+- Added `games/PenguinLand/scenarios/README.md` describing the profiles and
+  the evidence boundary (commit `a9d88c0fa4abbaa80b653d3cad873e1cbefe46f6`).
+
+### Gearsystem: unresolved post-fix CI evidence
+
+Do not mark multi-scenario CI as validated yet.
+
+- The previously inspected run `43876356247` predates the staging fix and
+  contained only START01.
+- The staging fix is commit
+  `b30e3b4526800228f19c6f367140fa7db50e90ef`.
+- The scenario README push is covered by the workflow's `games/**` path
+  filter, so it should cause a fresh Gearsystem MCP Lab run.
+- The GitHub connector available to this session does not expose a
+  push-triggered workflow-run listing action. Its PR-associated lookup returned
+  no run records for the fix and follow-up commits; combined commit status
+  also returned an empty status list. This does not establish success or
+  failure.
+
+**Next action:** inspect the Actions run triggered by commit
+`a9d88c0fa4abbaa80b653d3cad873e1cbefe46f6`. Download its
+`gearsystem-mcp-<run>-1` artifact and verify that it contains both:
+- `gearsystem-scenario/start01-chimera-replay/report.json`
+- `gearsystem-scenario/round-select-input-probe/report.json`
+
+Then inspect all eight Round Select captures. Do not turn the observed image
+differences into button semantics without correlating them with the ROM's
+controller reads/state transitions. The two reports are exploratory and have
+no gameplay assertions.
+
+### Asset audit state
+
+- `games/PenguinLand/ASSET_INVENTORY.md` is the canonical GitHub inventory
+  created in this work session.
+- The initial ROM-to-VRAM transfer table and palette mutation evidence are
+  documented; unresolved CPU-address-to-physical-offset mappings remain
+  unresolved.
+- The 6,144-byte HMMM atlas and 2,880-byte compact CPU-stream pattern pack
+  remain distinct until their generation/packing relationship is proven.
+- The checkpoint v11 manifest and research journal v15 are historical
+  evidence only. Recover the newer checkpoint (previously identified as v15)
+  and latest journal (previously identified as v28) from the Library; verify
+  file hashes before using them as current source of truth.
+- No new binary extractor or ROM-derived asset was created in this continuation.
+
+### Recommended next engineering sequence
+
+1. Verify the post-fix Gearsystem Actions artifact and inspect Round Select
+   captures.
+2. Recover and hash-check the newest Library checkpoint and journal.
+3. Compare the 6,144-byte atlas against the compact 2,880-byte pack using the
+   exact extraction scripts and source ROM offsets; do not assume padding.
+4. Build deterministic ROM-slice extraction with mapper-bank, CPU-window,
+   physical-offset, length, command and SHA-256 provenance.
+5. Trace Gearsystem VDP/CRAM uploads and correlate frame, mapper state,
+   source ROM offset and destination.
+6. Continue level-record, sprite-animation and PSG driver analysis only after
+   locating the authoritative current journal and relevant source assets.
