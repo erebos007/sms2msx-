@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-round-select-confirmation-probe",
+  "version": 1,
+  "purpose": "Determine whether Button 1 or Button 2 confirms the selected Round Select entry. Each probe starts from a reset title-screen state, enters Round Select 01 with Button 1, applies one isolated confirmation input, then captures after 4, 30, 60 and 120 frames. Exploratory only; no gameplay assertions.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before button-1 confirmation probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated Button 1 confirmation",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-4-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "extend Button 1 transition to 30 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-30-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "extend Button 1 transition to 60 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-60-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 60,
+      "label": "extend Button 1 transition to 120 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-1-after-120-frames"
+    },
+    {
+      "type": "reset",
+      "label": "reset before Button 2 confirmation probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before button-2 confirmation probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated Button 2 confirmation",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-4-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "extend Button 2 transition to 30 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-30-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "extend Button 2 transition to 60 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-60-frames"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 60,
+      "label": "extend Button 2 transition to 120 frames"
+    },
+    {
+      "type": "capture",
+      "label": "button-2-after-120-frames"
+    }
+  ]
+}
