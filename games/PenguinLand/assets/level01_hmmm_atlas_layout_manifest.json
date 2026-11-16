@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "source": {
+    "file": "level01_patterns_v9938_packed_90.bin",
+    "archive": "Level1_V9938_runtime_assets_v1.zip / HMMM_atlas_command_plan_v2.zip",
+    "bytes": 2880,
+    "sha256": "1666d737c1d2731994af1e40ee278aba90f536069558a937b459343bb85de22b",
+    "layout": "tile-major; 90 patterns; 32 bytes/pattern; 8x8 pixels; SCREEN5 4bpp; 4 bytes per row"
+  },
+  "target": {
+    "file": "level01_hmmm_atlas_page1.bin",
+    "archive": "HMMM_atlas_test_v2.zip",
+    "bytes": 6144,
+    "sha256": "d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b",
+    "layout": "SCREEN5 page-linear scanlines; 128 bytes/scanline; 48 scanlines; 256x48 pixel region"
+  },
+  "mapping": {
+    "tile_columns": 16,
+    "tile_rows": 6,
+    "pattern_count": 90,
+    "used_region": "x=0..127 pixels; y=0..47 pixels",
+    "unused_slots": "pattern indices 90..95, zero-filled",
+    "right_half": "x=128..255 pixels, zero-filled",
+    "source_offset": "pattern_id*32 + row*4",
+    "destination_offset": "((floor(pattern_id/16)*8 + row)*128) + ((pattern_id%16)*4)",
+    "page1_vram_base": "8000h",
+    "logical_screen5_y_base": 256
+  },
+  "padding": {
+    "unused_pattern_slots_bytes": 192,
+    "right_half_bytes": 3072,
+    "total_zero_filled_bytes": 3264,
+    "verified_zero_filled": true
+  },
+  "validation": {
+    "exact_repack": true,
+    "patterns_matched": 90,
+    "patterns_total": 90,
+    "repacked_sha256": "1666d737c1d2731994af1e40ee278aba90f536069558a937b459343bb85de22b",
+    "hmmm_test_rom": {
+      "file": "PenguinLand_MSX2_HMMM_atlas_test_v2.rom",
+      "bytes": 32768,
+      "sha256": "063bae0212ad02b50be950558406e389b17475ba6e5eb0b423ec9ca1bda86ce8",
+      "atlas_offset": 188,
+      "atlas_length": 6144,
+      "embedded_atlas_matches": true,
+      "command_table_offset": 6332,
+      "command_table_length": 1350,
+      "command_table_sha256": "e4e0cc1b4d0795247941e902189c1cb5bdcf2cb338a365980ff4919c7f4286f1"
+    },
+    "tool": "tools/extract/pack_level01_hmmm_atlas.py",
+    "tests": "tests/test_level01_hmmm_atlas_packer.py",
+    "runtime_validation": "The archive's HMMM test v2 README states that this test ROM was not runtime-tested. This layout equivalence is byte-exact static validation only."
+  }
+}
