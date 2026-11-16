@@ -27,6 +27,19 @@ class InitialVDPExtractionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.cpu_to_physical(6, 0x2000)
 
+    def test_manifest_verification(self):
+        expected = {
+            "source_rom": {"sha256": "abc"},
+            "blocks": [{"sha256": "def"}],
+            "initial_name_table_analysis": {"entry_count": 768},
+            "partial_vram_image": {"sha256": "123"},
+        }
+        MODULE.verify_manifest(expected, expected)
+        changed = dict(expected)
+        changed["blocks"] = [{"sha256": "wrong"}]
+        with self.assertRaises(SystemExit):
+            MODULE.verify_manifest(changed, expected)
+
     def test_name_table_summary(self):
         import struct
         words = [256] * 768
