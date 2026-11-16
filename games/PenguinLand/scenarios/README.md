@@ -42,3 +42,28 @@ The pinned extraction manifest includes six 32-byte CRAM upload tables. The
 45E2h source is mapped to physical 045E2h in bank 1 by high-confidence static
 inference from the instruction location and initial page-1 mapping; runtime
 confirmation remains pending.
+
+## Round Select probe observations
+
+Artifact `gearsystem-mcp-43969833433-1`, scenario report
+`round-select-input-probe/report.json`, contains eight captures. Visual
+comparison against the baseline shows:
+
+| Input | Visible result |
+|---|---|
+| Up | Cursor moves from ROUND SELECT 01 to ROUND SELECT 02 |
+| Down | Cursor moves from ROUND SELECT 01 to ROUND SELECT 30 (wrap) |
+| Left / Right | No visible cursor change |
+| Start | No visible change |
+| Button 1 / Button 2 | Blue screen at the 4-frame capture; outcome unresolved because capture is too early |
+
+This is a visual observation, not yet an assertion-backed behavior contract.
+A separate `round-select-confirmation-probe.json` has been registered to
+capture Button 1 and Button 2 at 4, 30, 60 and 120 frames. Its run is pending
+inspection. Do not infer the confirmation button from the four-frame blank
+capture.
+
+Verified multi-scenario CI run:
+[Gearsystem MCP Lab #43969833433](https://github.com/erebos007/sms2msx-/actions/runs/43969833433)
+completed successfully and contains both START01 and Round Select evidence.
+Both reports remain `gameplay_validation=not_evaluated` with empty assertions.
