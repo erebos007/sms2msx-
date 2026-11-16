@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "source_rom": {
+    "filename": "Penguin Land (USA, Europe).sms",
+    "size_bytes": 131072,
+    "sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "variant": "Penguin Land USA/Europe"
+  },
+  "extraction": {
+    "tool": "tools/extract/penguinland_initial_vdp.py",
+    "method": "byte-exact ROM slices from statically traced SMS VDP transfer sites",
+    "rom_bytes_committed": false,
+    "validated_locally": true
+  },
+  "blocks": [
+    {
+      "file": "background_patterns.bin",
+      "mapper_bank": 6,
+      "cpu_source": "80DCh",
+      "physical_rom_offset": "0x180DC",
+      "length_bytes": 5472,
+      "vdp_destination": "2000h",
+      "cram_destination": null,
+      "sha256": "78a4940099de08124a670fdcf787f0526967c8a1cef03092880c2219801c6d77"
+    },
+    {
+      "file": "initial_name_table.bin",
+      "mapper_bank": 6,
+      "cpu_source": "963Ch",
+      "physical_rom_offset": "0x1963C",
+      "length_bytes": 1536,
+      "vdp_destination": "3800h",
+      "cram_destination": null,
+      "sha256": "73beb94d6feb925696894a1d4c78547b8f44124bab34a2035f4152e8c7088b22"
+    },
+    {
+      "file": "sprite_patterns.bin",
+      "mapper_bank": 7,
+      "cpu_source": "A290h",
+      "physical_rom_offset": "0x1E290",
+      "length_bytes": 6144,
+      "vdp_destination": "0000h",
+      "cram_destination": null,
+      "sha256": "e3a2be3b3bb287e163295bb79105496e44877f505bde07450e81fa47338fa036"
+    },
+    {
+      "file": "initial_cram.bin",
+      "mapper_bank": 0,
+      "cpu_source": "1E6Eh",
+      "physical_rom_offset": "0x01E6E",
+      "length_bytes": 32,
+      "vdp_destination": null,
+      "cram_destination": "00h",
+      "sha256": "a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761"
+    },
+    {
+      "file": "level_palette_triplets.bin",
+      "mapper_bank": 7,
+      "cpu_source": "BCC0h",
+      "physical_rom_offset": "0x1FCC0",
+      "length_bytes": 96,
+      "vdp_destination": null,
+      "cram_destination": null,
+      "sha256": "634a002bcbed3472f09467e812e59e494f07e928f10198a5ea32449d55d78886"
+    }
+  ],
+  "initial_name_table_analysis": {
+    "entry_count": 768,
+    "unique_pattern_ids": 171,
+    "minimum_pattern_id": 256,
+    "maximum_pattern_id": 426,
+    "hflip_entries": 74,
+    "vflip_entries": 5,
+    "palette_bit_entries": 0,
+    "priority_bit_entries": 0
+  },
+  "partial_vram_image": {
+    "file": "initial_vram_partial.bin",
+    "size_bytes": 16384,
+    "sha256": "7409420efbe56ab219e50eecf2ac62074f14eb0d35c64aaaa29c30ffe38fd95d",
+    "populated_ranges": [
+      {
+        "start": "0000h",
+        "end_exclusive": "1800h",
+        "source": "sprite_patterns.bin"
+      },
+      {
+        "start": "2000h",
+        "end_exclusive": "3560h",
+        "source": "background_patterns.bin"
+      },
+      {
+        "start": "3800h",
+        "end_exclusive": "3E00h",
+        "source": "initial_name_table.bin"
+      },
+      {
+        "start": "3F00h",
+        "end_exclusive": "3F01h",
+        "source": "SAT terminator D0h"
+      }
+    ],
+    "all_other_bytes": "zero-filled placeholders; not asserted to match runtime VRAM"
+  }
+}
