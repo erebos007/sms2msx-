@@ -212,3 +212,13 @@ The current exploratory scenario resets and boots the title screen independently
 Earlier real-ROM evidence showed that tapping Button 1 while `GAME START` was selected changed the visible selection to `ROUND SELECT 01`; this did not establish that a game started. The earlier run's `get_trace_log` was disabled and empty. Do not infer more than the captures support.
 
 The isolated seven-input scenario still requires a completed Actions run and visual inspection of all captures before its findings can be promoted to verified game behavior.
+
+## Chimera TAS capture workflow — 2026-11-16
+
+Chimera + the official Gearsystem core is now an additional **interactive TAS capture and input-forensics tool** for the SMS reference side. It complements (does not replace) the canonical Gearsystem MCP runtime in GitHub Actions. Use Chimera to capture human gameplay with frame-exact inputs; use CI Gearsystem to replay controlled scenarios and collect machine-readable observations.
+
+Important operational detail: when a Chimera project/movie is open, enable TAStudio **Mode enregistrement** to allow live inputs while the emulation is running or frame-advancing. With it disabled, the session behaves as movie playback; frontend hotkeys may still work, which can misleadingly suggest that game input mapping is broken. The user's keyboard mapping (arrows, X, Z) was already present; enabling recording mode resolved the issue.
+
+First Penguin Land startup capture received on 2026-11-16. See `games/PenguinLand/research/CHIMERA_TAS_START01_2026-11-16.md` for file hashes, project/core/ROM metadata, video timing, observed input pulses and visual checkpoints. Do not infer the exact Button 1/Button 2 identity from the compact `input.input` symbols until their column ordering has been checked against the core's input declaration.
+
+Recommended capture policy: short, deterministic, single-purpose movies rather than long, mixed gameplay recordings. Retain both the Chimera project/movie (authoritative frame inputs) and a video (visual interpretation). Convert TAS input streams to versioned scenario definitions; do not manually transcribe timings from MP4.
