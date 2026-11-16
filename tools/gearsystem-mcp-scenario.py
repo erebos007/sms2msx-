@@ -42,7 +42,7 @@ def images(v,out,seen):
     if b.startswith(b"\x89PNG\r\n\x1a\n"):
      h=hashlib.sha256(b).hexdigest()
      # Preserve every checkpoint, even when two consecutive frames are pixel-identical.
-     p=OUT/f"screenshot-{len(out)+1}.png"; p.write_bytes(b); out.append(p.name); seen.add(h)
+     p=OUT/f"screenshot-{len(out)+1}.png"; p.write_bytes(b); out.append(p.name); seen.append(h)
    except Exception:pass
   for x in v.values():images(x,out,seen)
  elif isinstance(v,list):
@@ -62,7 +62,7 @@ def main():
   if not need<=tools: raise RuntimeError(f"Missing MCP tools: {sorted(need-tools)}")
   rom=Path(os.environ["GEARSYSTEM_TEST_ROM"]).resolve()
   c.call("tools/call",{"name":"load_media","arguments":{"file_path":str(rom)}}); c.call("tools/call",{"name":"debug_reset","arguments":{}})
-  seen=set()
+  seen=[]
   for n,st in enumerate(s["steps"],1):
    k=st["type"]; e={"index":n,"type":k,"label":st.get("label","")}
    for field in ("frame_boundary","video_frame_index"):
@@ -85,7 +85,7 @@ def main():
     if not e["screenshot_files"]: raise RuntimeError(f"No PNG at checkpoint {e['label']}")
    else: raise ValueError(f"Unknown scenario step type: {k}")
    report["steps"].append(e)
-  report["screenshot_sha256"]=sorted(seen); report["status"]="execution_completed"
+  report["screenshot_sha256"]=seen; report["status"]="execution_completed"
   (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n"); print(json.dumps(report,indent=2)); return 0
  except Exception as ex:
   report["status"]="execution_failed"; report["error"]=repr(ex); (OUT/"report.json").write_text(json.dumps(report,indent=2)+"\n"); raise
