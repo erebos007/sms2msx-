@@ -694,3 +694,10 @@ The HMMM test v2 archive fixes the R#17 auto-increment setup to 20h (AII=0),
 but its README explicitly says the ROM was not runtime-tested. This work
 establishes static asset/layout correctness only. Runtime validation of the
 test ROM and physical V9938 behavior remains open.
+
+The same changes also modify `tools/validate-toolchain.sh` and add the
+HMMM atlas packer tests, which are covered by the ROM Build workflow's
+`tools/**` and `tests/**` path filters. Thus two CI validations are pending
+inspection: ROM Build must show all nine host-side tests passing; Gearsystem
+MCP Lab must show the initial VDP manifest check and both Penguin Land scenario
+reports. No post-change Actions result has been retrieved in this session.
