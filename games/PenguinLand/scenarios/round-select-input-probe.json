@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-round-select-input-probe",
+  "version": 1,
+  "purpose": "Isolated input mapping probe for the ROUND SELECT menu. Each input starts from a fresh reset, 180-frame title boot and a Button 1 transition from GAME START to ROUND SELECT. Captures are exploratory evidence, not gameplay assertions.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "cold boot to title"
+    },
+    {
+      "type": "macro",
+      "label": "enter round select menu",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-baseline"
+    },
+    {
+      "type": "reset",
+      "label": "reset before up probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before up probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated up input",
+      "commands": [
+        {
+          "tap": "up"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-up"
+    },
+    {
+      "type": "reset",
+      "label": "reset before down probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before down probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated down input",
+      "commands": [
+        {
+          "tap": "down"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-down"
+    },
+    {
+      "type": "reset",
+      "label": "reset before left probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before left probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated left input",
+      "commands": [
+        {
+          "tap": "left"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-left"
+    },
+    {
+      "type": "reset",
+      "label": "reset before right probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before right probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated right input",
+      "commands": [
+        {
+          "tap": "right"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-right"
+    },
+    {
+      "type": "reset",
+      "label": "reset before button-1 probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before button-1 probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated button-1 input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-button-1"
+    },
+    {
+      "type": "reset",
+      "label": "reset before button-2 probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before button-2 probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated button-2 input",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-button-2"
+    },
+    {
+      "type": "reset",
+      "label": "reset before start probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before start probe"
+    },
+    {
+      "type": "macro",
+      "label": "re-enter round select before isolated input",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "isolated start input",
+      "commands": [
+        {
+          "tap": "start"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "round-select-after-start"
+    }
+  ]
+}
