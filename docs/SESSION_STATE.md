@@ -695,3 +695,21 @@ Gameplay analyzer remains partial: player sprite signature, Button 1 vertical re
 Static gates documented in `games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`: C10Eh must be nonzero and C1B2h zero to enter the 4573h upload path. Their runtime values and semantic meaning remain unverified. Next probe must keep the 4573h breakpoint active continuously from reset while timed controller input navigates boot and Round Select; also inspect C10Eh/C1B2h/C1B3h read-only using the CPU memory area identified by `list_memory_areas`. Do not patch these variables.
 
 The runner supports timed controller press/release during asynchronous breakpoint polling, but a continuous-startup scenario has not yet been authored. Button 2 still needs a VRAM/name-table mutation assertion. Full 55-band streaming remains separate from the isolated HMMM atlas PASS.
+
+
+## Current toolchain authority — corrected 2026-11-17
+
+**Pinned emulator: openMSX 22.0.** Do not use 21.0 as the default or normative runtime for new experiments.
+
+Verified repository configuration:
+- `environment/manifest.json`: openMSX 22.0, archive SHA-256 `25b3ac129a98dc522537100b188f4cea6d494195ce40c9b4321636458e36c26e`.
+- `environment/install-openmsx.sh`: official RELEASE_22_0 binary download with checksum verification.
+- `tools/env.sh`: `OPENMSX_HOME=.tools/openmsx-22.0`.
+- Toolchain CI and openMSX Diagnostics both install/cache `.tools/openmsx-22.0` using cache key `sms2msx-openmsx-22.0-linux-v1`.
+- Prior successful Diagnostics run #262 / 43970079267 validated the generic MSX2 profile and Sony HB-F1 under 22.0.
+
+The isolated HMMM atlas v5 result from 2026-11-17 was mistakenly executed under 21.0. Preserve it as 21.0 evidence, but mark 22.0 parity pending until the exact test is rerun on both profiles. See `games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`.
+
+## Gearsystem runner state — 2026-11-17
+
+Read `docs/GEARSYSTEM_INTEGRATION.md` before extending the scenario framework. The runner supports asynchronous run-to-breakpoint polling and timed controller press/release during the running interval. For Penguin Land palette call-site work, target 4573h was not hit in the 12-second Round 01 v4 run; control breakpoint 00D8h was hit on poll 1. Next experiment: install breakpoint before reset, run continuously from reset, schedule controller inputs during polling. Do not infer global unreachability from the previous timeout. Button 2 terrain mutation remains unevaluated pending VRAM/name-table readback.
