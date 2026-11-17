@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-timer-c11d-write-watchpoint-v1",
+  "version": 1,
+  "purpose": "Identify the original ROM routine that updates the visible Round 01 time value. Install a write watchpoint on C11Dh after active gameplay begins and collect Z80 status and instruction trace around successive writes. Do not modify game RAM.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "watchpoint": "C11D",
+    "memory_area": "rom_ram",
+    "notes": [
+      "The TIME display correlates with C11Dh at baseline 63h (99), 30 s 55h (85), and 60 s 5Eh (94).",
+      "C11Ch:C11Dh is a candidate 16-bit timer/subcounter. The upward change between 30 and 60 seconds may be a time pickup or timer adjustment.",
+      "Watchpoint is write-only and must not write or patch RAM."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "enable instruction trace and install timer-byte write watchpoint",
+      "tools": [
+        "set_trace_log",
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        },
+        "set_breakpoint": {
+          "address": "C11D",
+          "memory_area": "rom_ram",
+          "execute": false,
+          "read": false,
+          "write": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "catch first write to displayed timer byte C11Dh",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "read timer word after first write",
+      "tools": [
+        "read_memory",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "011C",
+          "size": 2
+        },
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "catch next C11Dh update",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "read timer word after second write",
+      "tools": [
+        "read_memory",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "011C",
+          "size": 2
+        },
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        }
+      }
+    }
+  ]
+}
