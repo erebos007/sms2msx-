@@ -802,3 +802,11 @@ Gearsystem trace run [43974637675](https://github.com/erebos007/sms2msx-/actions
 The same trace records six-segment 8 KiB mapper layouts. Across all observed mapper writes, segments 002/003 for CPU window 4000h–7FFFh remained constant; writes to FFFFh changed the 8000h–BFFFh window. This dynamically confirms that Sega 16 KiB bank 1 remained mapped in the source window during the captured startup/level-entry sequence. The exact call at 4573h and upload of palette_45E2.bin are not yet confirmed.
 
 The reusable report parser is `tools/analyze_gearsystem_palette_trace.py`, covered by five unit tests in ROM Build. A Gearsystem post-scenario step now emits `palette-trace-analysis.json`; its first artifact is pending inspection.
+
+## Penguin Land SMS reference analysis — Gearsystem checkpoint 2026-11-17
+
+Gearsystem MCP Lab #43991799130 and ROM Build #43991799127 both pass on commit `fd9e48eb9f60c5b4bbbbc7a99e94079962050c37`. Runtime gameplay sprite assertions remain partial: six pass; Button 2 terrain mutation is not evaluated.
+
+The 45E2h palette call-site probe does not reach 4573h in the tested Round 01 window (118 polls); the 00D8h control breakpoint is hit on the first poll. Static gate analysis is recorded in `games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`: C10Eh nonzero and C1B2h zero are required. Runtime variable reads and continuous-startup breakpoint coverage remain pending. See `NEXT_SESSION.md` for the ordered recovery procedure.
+
+This does not change the verified isolated HMMM atlas result and does not validate the complete 55-band streaming renderer.
