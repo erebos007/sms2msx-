@@ -1972,3 +1972,12 @@ Next: instrument actual VBlank edges and per-pump command counts; test smaller b
 The fresh `R#23` trace is recorded in `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`. It counts openMSX `after frame` callbacks while display-enable is set. The nominal 1.0 / 1.5 / 2.0 logical-step scenarios actually advance about 0.681 / 0.880 / 1.026 pixels per physical VDP frame respectively. At nominal 2.25 and 2.5, the run is blanked after the first exposed band at about 1.213 and 1.389 px/VDP frame. The trace result block is byte-identical to the earlier run.
 
 This supports the interpretation that grouped HMMM remains near 1 px/VDP-frame throughput under this workload; the no-exposure result at nominal 2.0 is not proof of 2 px/frame because the logical frame loop is delayed by pump overruns. Next investigate command setup/CE wait cost and whether a 2D rectangle merge across the two tile rows can reduce command count further. Preserve the user's positive WebMSX visual observation as separate evidence.
+
+
+## Grouped HMMM atlas-layout experiment — 2026-11-17
+
+Read `docs/research/GROUPED_HMMM_ATLAS_REORDER_EXPERIMENT_2026-11-17.md`. A host-side weighted path-cover reordering of the 45 patterns used by Level 1 reduces grouped HMMM commands from 1,794 to 1,524 (−15.05%). The 55-band host render is pixel-identical (SHA-256 `41ecf7d2344b389972b4f8f15abda835b9de62adde5f5fcb6c3eae82047537d3`).
+
+An exploratory ROM patched from ROM Build #316, SHA `75f2137340fc29dab08b0f1b82696c419425ec92c9a9e9ec7a1a41a1716d17b6`, improves band-deadline behavior: no exposure through nominal 2.25 (baseline exposed band20), and the first 2.5 exposure moves from band18 to band23. VBlank overruns still saturate through 2.25, so this is not a 2 px/physical-frame PASS. The experiment ZIP is available in the current conversation as `SMS2MSX_grouped_HMMM_atlas_optimization_experiment_v1.zip`; it is not committed as a production ROM.
+
+Next: integrate the permutation in the asset generator, rebuild from source, profile HMMM CE wait/register setup, then validate both C-BIOS and Sony HB-F1 locally. No Actions were run.

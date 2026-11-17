@@ -889,3 +889,8 @@ Do not claim grouped scrolling is validated at 2 px/frame. The zero exposure cou
 
 
 The independent R#23/actual-frame trace further qualifies this result: nominal 1.0, 1.5 and 2.0 logical-step rates measured only 0.681, 0.880 and 1.026 px per actual VDP frame. The nominal 2.0 zero-exposure result therefore does not establish 2 px/frame throughput. The grouped path appears near 1 px/VDP-frame for this workload; command-engine and register-setup costs need profiling before changing the production scheduler.
+
+
+## 2026-11-17 — Experimental grouped HMMM atlas reordering
+
+A host-side weighted path-cover layout reorders the 45 Level 1 patterns used by the tilemap, reducing grouped HMMM commands from 1,794 to 1,524 (−15.05%) while preserving pixel-identical output. An exploratory ROM patch improves band-deadline behavior: no exposure through nominal 2.25 (baseline exposed band20), and first exposure at 2.5 moves from band18 to23. VBlank-overrun counters still saturate through 2.25, so this does not establish 2 px per physical VDP frame. Full details: `docs/research/GROUPED_HMMM_ATLAS_REORDER_EXPERIMENT_2026-11-17.md`. No production source or CI workflow changed; no Actions were run.

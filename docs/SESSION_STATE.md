@@ -807,3 +807,10 @@ All 1,794 HMMM commands completed without scheduler faults. Nominal 1.0/1.5/2.0 
 ### R#23 frame-cadence trace
 
 A fresh `after frame` / R#23 trace of the same grouped ROM confirms effective average rates of 0.681, 0.880 and 1.026 px per actual VDP frame for nominal 1.0, 1.5 and 2.0 logical-step scenarios. The 2.25 and 2.5 runs blank after first exposure at 1.213 and 1.389 px/VDP frame. See the table and trace interpretation in `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`. This reconciles zero visible band misses at nominal 2.0 with the saturated VBlank-overrun counter: the scroll loop does not achieve its nominal logical rate per actual VDP frame.
+
+
+## 2026-11-17 — Grouped HMMM atlas optimization
+
+See `docs/research/GROUPED_HMMM_ATLAS_REORDER_EXPERIMENT_2026-11-17.md`. Reordering the 45 used patterns in the Level 1 atlas via weighted path cover reduces the grouped command count 1,794 → 1,524 (−15.05%) with pixel-identical host decode. Exploratory ROM SHA-256: `75f2137340fc29dab08b0f1b82696c419425ec92c9a9e9ec7a1a41a1716d17b6`.
+
+On openMSX 22.0 C-BIOS MSX2 64K, no visible band exposure occurs through nominal 2.25; baseline exposed band20 at 2.25. At 2.5, first exposure moves from band18 to23. VBlank-overrun counter still saturates at255 through 2.25. This is an improvement, not a timing PASS. The ROM was patched in-place; production sources were not modified. Next: integrate mapping into generator, rebuild from source, profile CE wait, test both reference profiles. No Actions run.
