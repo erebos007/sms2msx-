@@ -1,6 +1,6 @@
 # Penguin Land Gearsystem scenarios
 
-The Penguin Land ROM registry currently contains six independent scenarios in
+The Penguin Land ROM registry currently contains seven independent scenarios in
 `tests/gearsystem/rom_manifest.json`:
 
 1. `start01-chimera-replay.json` — frame-accurate replay of the 1,497-row
@@ -17,6 +17,10 @@ The Penguin Land ROM registry currently contains six independent scenarios in
    Button 2 after the level has entered active gameplay.
 6. `gameplay-direction-probe.json` — measures left/right movement and
    coasting from identical reset baselines.
+7. `palette-45e2-callsite-execution-probe-v2.json` — uses Gearsystem's
+   run-to-cursor debugger operation to reach the exact 4573h call site, inspect
+   HL/PC, execute the 05C8h palette helper and capture CRAM writes. This
+   replaces the earlier frame-step breakpoint experiment.
 
 The Gearsystem MCP Lab stages the ROM once, then executes every path in
 `scenario_profiles[]` sequentially. Each scenario writes its own evidence
@@ -25,11 +29,13 @@ the run artifact `gearsystem-mcp-<run_id>-<attempt>`.
 
 ## Verified run and evidence boundary
 
-[Gearsystem MCP Lab #43976353057](https://github.com/erebos007/sms2msx-/actions/runs/43976353057)
-completed successfully and contains all six registered scenarios. Artifact
-`gearsystem-mcp-43976353057-1` contains separate reports for each scenario.
-All six reports say `execution_completed`, `gameplay_validation=not_evaluated`
-and contain no gameplay assertions.
+[Gearsystem MCP Lab #43977897895](https://github.com/erebos007/sms2msx-/actions/runs/43977897895)
+completed successfully on commit `ef06308c09d960a70392f2ab0a90a76b06317d95`
+and contains all seven scenarios registered at that commit. Artifact
+`gearsystem-mcp-43977897895-1` contains separate reports for each scenario.
+All seven reports say `execution_completed`, `gameplay_validation=not_evaluated`
+and contain no gameplay assertions. The new run-to-cursor scenario is a
+subsequent change and is pending its own CI execution.
 
 - A successful workflow/job means the registered scenario runner completed.
 - `execution_completed` means the scripted steps ran; it does not mean the
@@ -87,16 +93,15 @@ cycle-exact movement measurements.
 
 ## CRAM and mapper trace findings
 
-The palette trace in run
+The post-scenario analysis in run
+[43977897895](https://github.com/erebos007/sms2msx-/actions/runs/43977897895)
+found four complete 32-byte transfers in its retained trace: one unmatched
+transfer, `palette_0492.bin`, `initial_cram.bin` (source 1E6Eh), and
+`palette_209A.bin`. This particular run did not observe `palette_1CB0.bin`,
+`palette_3B67.bin` or `palette_45E2.bin`. An earlier independent trace
 [43974637675](https://github.com/erebos007/sms2msx-/actions/runs/43974637675)
-matched four extracted 32-byte tables by SHA-256:
-
-- 0492h (observed twice)
-- 1CB0h
-- 1E6Eh
-- 209Ah
-
-The 3B67h and 45E2h uploads have not yet been observed.
+matched 0492h, 1CB0h, 1E6Eh and 209Ah. These trace windows differ; absence
+from the later retained trace is not evidence of a game regression.
 
 Gearsystem reports the six 8 KiB mapper segments. Across the captured mapper
 events, segments 002/003 (CPU window 4000h–7FFFh; Sega 16 KiB bank 1) remained
@@ -123,3 +128,18 @@ initial VDP extractor against the staged ROM and checks the generated
 manifest against `assets/initial_vdp_extraction_manifest.json`. Only the
 JSON provenance report is retained in the Actions artifact; no ROM or
 extracted binary asset is uploaded.
+
+
+## 2026-11-17 debugger-probe correction
+
+The original `palette-45e2-callsite-breakpoint-probe.json` used
+`debug_step_frame` after installing an execution breakpoint. That does not
+prove that the CPU stopped at the breakpoint; the report showed PC=00D8h and
+the breakpoint remained enabled. It is an invalid experiment for establishing
+execution of 4573h.
+
+The replacement scenario uses `debug_run_to_cursor` at logical address
+4573h, then records debugger status, Z80 registers and disassembly. If reached,
+it steps into the CALL 05C8h helper and steps out before collecting the CRAM
+trace. The bounded run-to-cursor probe is registered in the current manifest;
+inspect its first Actions artifact before making any claim about 45E2h.
