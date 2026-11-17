@@ -41,7 +41,7 @@ permissions:
 
 concurrency:
   group: sms2msx-gearsystem-lab-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   mcp-smoke:
@@ -144,6 +144,16 @@ jobs:
               --output ci-artifacts/gearsystem-scenario/palette-45e2-mapper-probe/palette-trace-analysis.json
           else
             echo "Palette/mapper trace scenario report not found; skipping post-analysis."
+          fi
+
+          CALLSITE_REPORT="ci-artifacts/gearsystem-scenario/palette-45e2-callsite-breakpoint-probe-v4/report.json"
+          if [ -f "$CALLSITE_REPORT" ]; then
+            python3 tools/analyze_gearsystem_palette_trace.py \
+              "$CALLSITE_REPORT" \
+              games/PenguinLand/assets/initial_vdp_extraction_manifest.json \
+              --output ci-artifacts/gearsystem-scenario/palette-45e2-callsite-breakpoint-probe-v4/palette-trace-analysis.json
+          else
+            echo "4573h call-site report not found; skipping call-site CRAM analysis."
           fi
 
 
