@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-enemy-timer-long-idle-probe-v1",
+  "version": 1,
+  "purpose": "Correlate the full actor/object pool with OAM and observe the egg-idle hazard beyond 30 seconds. Keep all controls untouched so the egg remains stationary unless original game AI changes it. Capture timer globals and actor records at 30 and 60 seconds.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "cpu_ram_area": 7,
+    "globals_offset": "0100",
+    "globals_size": 256,
+    "actor_pool_offset": "0400",
+    "actor_pool_size": 1536,
+    "notes": [
+      "C400h is the player record; C440h is the egg/objective record.",
+      "C11Ch is a strong candidate 16-bit countdown/subcounter: 63E4h at baseline and decremented by exactly 2 per emulated frame through the 30-second idle probe. Its time-unit conversion remains unverified.",
+      "A four-sprite OAM group 44h-47h moves independently from the egg. Its actor identity is unresolved.",
+      "Cameel was not observed within 1800 idle frames; this probe extends the interval to 3600 frames."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "baseline idle gameplay"
+    },
+    {
+      "type": "observe",
+      "label": "baseline globals, full actor pool and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "baseline full actor/object pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1800,
+      "label": "leave egg stationary for 30 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "idle at 30 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "30-second globals and full actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "30-second full actor/object pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1800,
+      "label": "leave egg stationary for 60 seconds total"
+    },
+    {
+      "type": "capture",
+      "label": "idle at 60 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "60-second globals and full actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "60-second full actor/object pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    }
+  ]
+}
