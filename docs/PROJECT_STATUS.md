@@ -864,3 +864,18 @@ Gearsystem MCP Lab #44088036187 passed on commit 5f3d17ecb14f8a496ff23b95de08ffb
 ## openMSX visual capture
 
 openMSX Diagnostics #313 passed on both generic C-BIOS MSX2 64K and Sony HB-F1. Its existing benchmark screenshots are blank because the benchmark intentionally blanks the display before capture. A separate generic MSX2 SCREEN 2 tile/sprite visual smoke ROM is now integrated into ROM Build and openMSX Diagnostics; its screenshot is captured while the display is active. This is a VDP visual smoke test, not a Penguin Land runtime screenshot.
+
+
+## 2026-11-17 — Visual smoke and scrolling observations
+
+**SCREEN 2 visual smoke: PASS in openMSX 22.0 on the project-owned C-BIOS MSX2 64K profile.** The ROM build matches the existing run #317 artifact byte-for-byte. The previous black screenshot was captured too early: the fixed ten-second delay expired while the ROM was still populating its pattern/color tables and keeping the display blanked. A state-based capture prototype now waits for final VDP register values and name/sprite VRAM markers; the resulting screenshot shows the expected full-screen mosaic. The repository capture script still needs this correction.
+
+**WebMSX visual observations supplied by the user:**
+- SCREEN 2 smoke: renders.
+- Grouped HMMM scrolling ROM: renders and vertical scrolling reported smooth.
+- CPU scanline/OTIR scrolling ROM: renders but vertical scrolling reported uneven.
+- SCREEN 5 probe: renders its diagnostic screen.
+
+The two scrolling methods are not equivalent. Grouped HMMM merges contiguous atlas patterns into VDP commands (maximum four commands/frame). CPU-stream synthesizes 128-byte scanlines in C and uploads them with OTIR during active display (256 bytes/frame at 2 px/frame). Existing openMSX #317 data validates CPU-stream deadlines and VRAM contents at 2 and 4 px/frame, but does not quantify WebMSX frame pacing. The grouped benchmark runner is present but is not yet invoked by the Diagnostics workflow.
+
+Toolchain note: the user-supplied z88dk 2.5 archive and Bison/Flex packages passed their SHA/version checks. z88dk host tools and MSX libraries were built locally in the sandbox. The exact build workaround and checksums are documented in `docs/research/OPENMSX_VISUAL_SMOKE_DIAGNOSIS_2026-11-17.md`. No GitHub Actions were triggered during this investigation.

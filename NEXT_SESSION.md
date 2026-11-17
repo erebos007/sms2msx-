@@ -1937,3 +1937,20 @@ Next actions, in order:
 - `games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`: 21.0 qualification and mandatory 22.0 retest added.
 - `docs/PROJECT_STATUS.md` and `docs/SESSION_STATE.md`: pinned-version correction and runner checkpoint added.
 - Library journal synchronization: append-only supplement uploaded at `/SMS2MSX/PenguinLand/SMS2MSX_PenguinLand_Research_Journal_v29_ADDENDUM_2026-11-17.md`. It supplements v28 without replacing it; it is not a full rewrite of the 2,607-line base journal.
+
+
+## Visual smoke and local toolchain update — 2026-11-17
+
+Read `docs/research/OPENMSX_VISUAL_SMOKE_DIAGNOSIS_2026-11-17.md` before repeating the SCREEN 2 test. The black CI capture was taken at a fixed ten-second delay while the ROM was still generating pattern/color tables; by about 20 seconds the Z80 had reached its final loop, R#1 display-enable was set, and the name/sprite tables were populated. The ROM itself is valid and now renders under the project-owned `C-BIOS_MSX2_64K` profile (64 KiB RAM / V9938 / 128 KiB VRAM).
+
+A state-based Tcl capture prototype has been tested locally. The repository's fixed-delay `tests/vdp/capture_msx2_tile_sprite_visual_smoke.tcl` still needs replacing with the state-based poll, but defer that commit until it can be integrated with the next meaningful test-harness update; changing `tests/**` triggers ROM Build and then Diagnostics workflows.
+
+The user supplied WebMSX captures:
+- SCREEN 2 tile/sprite smoke: rendered.
+- grouped HMMM scroll: rendered; vertical scrolling reported smooth.
+- CPU scanline/OTIR scroll: rendered; vertical scrolling reported uneven.
+- SCREEN 5 probe: rendered.
+
+Do not conclude that CPU-stream is objectively slower from a static screenshot. Its existing openMSX #317 result passes 2 and 4 px/frame with zero deadline misses and zero VRAM readback mismatches. Compare actual frame pacing in WebMSX separately. The grouped benchmark runner exists but is not yet invoked by the current Diagnostics workflow; run/review it locally before considering CI integration.
+
+Local toolchain recovery: the uploaded z88dk archive and Bison/Flex packages passed SHA-256 checks. z88dk host tools and MSX target libraries were built in the sandbox; see the diagnosis report for the temporary Modern::Perl shim and generated CP/M Fcntl object-path workaround. No GitHub Actions were run.

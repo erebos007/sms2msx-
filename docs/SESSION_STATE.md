@@ -784,3 +784,14 @@ The START02 replay screenshots at boundaries 1101, 1105, 1109 and 1173 are in th
 openMSX Diagnostics #313 screenshots penguinland-scroll-bench.png and penguinland-scroll-cpu-stream-bench.png were inspected and are black because the benchmark intentionally blanks the display before result capture. They are not suitable as graphical progress evidence.
 
 A dedicated visual-only ROM is added: tests/vdp/msx2_tile_sprite_visual_smoke.c. It initializes SCREEN 2, fills a 32×24 tilemap with deterministic patterns/colors, and displays three hardware sprites on generic C-BIOS_MSX2_64K. The openMSX workflow builds/runs it and captures build/screenshots/msx2-tile-sprite-visual-smoke.png while the display is active. Inspect the screenshot before reporting it. This is a generic MSX2 VDP smoke test, not a Penguin Land port milestone.
+
+
+## 2026-11-17 — SCREEN 2 visual smoke root cause and local toolchain
+
+The SCREEN 2 visual smoke ROM is confirmed functional. Its local build SHA-256 (`f1b4908564d82bebc418b8f4d8b8cd355d5fdd0bf7651a72cdfdc4f0c7253ce5`) exactly matches the ROM Build #317 artifact. On the project-owned `C-BIOS_MSX2_64K` profile, openMSX 22.0 renders the expected full-screen pattern mosaic after initialization.
+
+The CI black screenshot was a timing false negative: the capture Tcl took its screenshot after a fixed 10 seconds, while the ROM was still executing `pattern_row()` and the display remained blanked. By approximately 20 seconds, the Z80 had reached the final loop, R#1 display-enable was set, and the name/sprite VRAM tables contained their expected markers. Replace the fixed delay with state-based VDP/VRAM polling in the next integrated test-harness update. Do not rerun CI solely for this diagnosis.
+
+The user has also visually tested the grouped HMMM and CPU scanline/OTIR scrolling ROMs in WebMSX. Grouped HMMM was reported smooth; CPU-stream was reported uneven. Existing openMSX #317 CPU-stream measurements pass at 2 and 4 px/frame with zero deadline misses and zero final-ring byte mismatches. This is not a WebMSX frame-pacing measurement. The grouped runner exists but is not currently called by the Diagnostics workflow; review a local result before adding it to CI.
+
+The z88dk 2.5 archive and Bison/Flex uploads passed checksum/version validation. z88dk host tools and MSX libraries were built in the sandbox. The build used a temporary Modern::Perl shim and a generated-object path workaround for CP/M Fcntl; no upstream source files were modified. Detailed hashes, method and limits: `docs/research/OPENMSX_VISUAL_SMOKE_DIAGNOSIS_2026-11-17.md`.
