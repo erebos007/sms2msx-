@@ -212,7 +212,7 @@ The frame-chunked v2 scenario succeeded: 4,265 emulated frames, full actor pool 
 
 The 0x40-byte actor records now correlate with three visible independent groups:
 
-- C600h record (slot 08h) has Y=192 throughout and X=120 → 140 → 142 at 0/30/60 s. Its OAM group is patterns 128h–135h, a 24×16-ish pale creature at X≈108–124 → 128–144 → 130–146. This is a strong candidate for Gangow (medium-high confidence): the sprite is bear-like, and its slow horizontal movement brings it toward Overbite's stationary X≈136. The precise AI target and collision/attack transition still need a controlled player-proximity test.
+- C600h record (slot 08h) has Y=192 throughout and X=120 → 140 → 142 at 0/30/60 s. Its OAM group is patterns 128h–135h, a 24×24 pale creature at X≈108–124 → 128–144 → 130–146. This is a strong candidate for Gangow (medium-high confidence): the sprite is bear-like, and its slow horizontal movement brings it toward Overbite's stationary X≈136. The precise AI target and collision/attack transition still need a controlled player-proximity test.
 - C580h record (slot 06h) has Y=144 and X=224 → 188 → 168. Its OAM group patterns 44h–47h is a 16×16 dark-gold object moving left. This is more consistent with a moving rock/object than Gangow; exact object type remains unconfirmed.
 - C5C0h record (slot 07h) has X=120 and Y=158 → 137 → 130. Its OAM group patterns 36h–43h is a vertical gold block/structure whose visible sprite footprint shortens as it moves. This is consistent with the manual's moving stone-block behavior; exact state/animation mapping remains to be verified.
 
