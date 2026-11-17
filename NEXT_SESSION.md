@@ -1723,7 +1723,7 @@ without checking the Actions run list after a representative change.
 
 This update supersedes the earlier pending HMMM-v2 and Gearsystem-v2 call-site
 notes where they conflict. Repository HEAD at the latest handoff revision:
-`cedc4dafa08209c4362369cff20f5b48d178e958`, branch `main`.
+`156cba772ca1ce55be2fc654eac3e91f2c87c8ae`, branch `main`.
 
 ### Actions state
 
@@ -1731,8 +1731,8 @@ notes where they conflict. Repository HEAD at the latest handoff revision:
 - Toolchain CI, run [43990039192](https://github.com/erebos007/sms2msx-/actions/runs/43990039192): SUCCESS.
   The gameplay sprite analyzer's three unit tests passed in ROM Build validation.
 - Gearsystem MCP Lab, run [43990053156](https://github.com/erebos007/sms2msx-/actions/runs/43990053156): SUCCESS. The v3 asynchronous breakpoint probe did not reach 4573h during its 12-second Round 01 gameplay window; it ended paused at PC=00D8h after timeout.
-- Gearsystem MCP Lab [43990771808](https://github.com/erebos007/sms2msx-/actions/runs/43990771808): IN PROGRESS on the v4 control-breakpoint scenario.
-- Gearsystem MCP Lab [43990784891](https://github.com/erebos007/sms2msx-/actions/runs/43990784891): PENDING on the latest commit, including the post-step CRAM analyzer and call-site analysis output.
+- Gearsystem MCP Lab [43990771808](https://github.com/erebos007/sms2msx-/actions/runs/43990771808): SUCCESS. Artifact `gearsystem-mcp-43990771808-1` is available. The 4573h target was not reached during the 12-second Round 01 gameplay window; the known 00D8h control breakpoint was hit on the first poll.
+- Gearsystem MCP Lab [43990784891](https://github.com/erebos007/sms2msx-/actions/runs/43990784891): PENDING on the latest workflow revision, including the post-step CRAM analyzer and dedicated call-site analysis output.
 - `cancel-in-progress` has been restored to `false` in the Gearsystem workflow.
 
 ### Gearsystem evidence from run 43989412754
@@ -1807,13 +1807,11 @@ Report:
 
 ### Next actions
 
-1. Inspect v4 control breakpoint at 00D8h in Gearsystem run 43990771808 and
-   the latest analysis output in run 43990784891.
-2. If the 00D8h control hits, the breakpoint/polling mechanism is validated;
-   treat 4573h as not reached in the tested Round 01 window and investigate
-   other game states/levels rather than changing the breakpoint mechanism.
-3. Inspect `palette-45e2-callsite-breakpoint-probe-v4/palette-trace-analysis.json`
-   for the 45E2h hash. The analyzer now prefers post-step trace snapshots.
-4. Add VRAM/name-table evidence for Button 2 terrain mutation.
-5. Keep the full 55-band runtime/scrolling validation separate from the
+1. Inspect the call-site analysis output in run 43990784891 and verify that
+   no 45E2h CRAM upload is claimed without the expected 32-byte hash.
+2. Identify the code path/condition that reaches the 4573h block using static
+   control-flow/caller analysis, then design a scenario for that state (do not
+   repeat the Round 01 probe).
+3. Add VRAM/name-table evidence for Button 2 terrain mutation.
+4. Keep the full 55-band runtime/scrolling validation separate from the
    isolated HMMM atlas PASS.
