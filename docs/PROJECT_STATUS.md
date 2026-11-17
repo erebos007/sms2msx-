@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-11-15 (CPU-stream runtime extraction validated on generic MSX2 and Sony HB-F1 in openMSX)
+Last updated: 2026-11-17 (HMMM atlas v5 runtime validation passed on generic C-BIOS MSX2 64K and Sony HB-F1 in openMSX 21.0)
 
 ## Reference environment
 
@@ -87,6 +87,24 @@ Reproduce with `tools/run-bank-isolation-probe.sh`. Raw output and metadata are 
 - Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`.
 
 Method, limitations, and hashes: [Band0 HMMM validation v2](../games/PenguinLand/research/BAND0_HMMM_VALIDATION_v2.md).
+
+
+## Isolated HMMM atlas runtime validation — 2026-11-17
+
+**PASS — HMMM atlas test v5 in openMSX 21.0:**
+- Generic `C-BIOS_MSX2_64K`: 64 KiB RAM, V9938, 128 KiB VRAM.
+- Sony HB-F1: 64 KiB RAM, V9938, 128 KiB VRAM.
+- 90/90 HMMM commands observed in native `vdpcmdtrace`.
+- Final stage marker C200h=`0Ah`; remaining count C201h:C202h=`0000h`.
+- R#1=`40h`; S#2=`0Ch` (CE=0).
+- Physical VRAM page 0 and page 1 were each read back for 6,144 bytes. Both hashes match the source atlas exactly:
+  `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+
+The earlier HMMM test v2 runtime attempt did not complete: only 16 HMMM commands were traced and the display remained disabled. v5 adds stage/count markers, keeps VBlank interrupts disabled around status-register-2 polling, writes key VDP registers directly, and enables display by a direct R#1 update. The exact v2 stop cause has not been isolated.
+
+The Sony HB-F1 run also validates the bank-aware alternative BIOS LDIRVM branch in this test context: FCAFh=`05h`, FAFCh=`04h`, FAF6h=`00h` select the 079Ch branch; R#14=`02h` and page-1 readback matches the atlas. This does not validate the FAF6h-nonzero case or all BIOS states. See [HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md) and [alternative LDIRVM path](research/BIOS_LDIRVM_ALTERNATE_PATH.md).
+
+This is openMSX evidence only. The test does not validate 55-band streaming, complete game rendering, or physical MSX2 hardware.
 
 ## BIOS LDIRVM banking limitation
 
