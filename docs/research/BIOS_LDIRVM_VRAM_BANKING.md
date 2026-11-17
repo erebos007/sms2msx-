@@ -5,11 +5,14 @@ Target: Sony HB-F1 BIOS image restored from checkpoint v15; openMSX 21.0.
 
 ## Executive finding
 
-The standard Sony HB-F1 BIOS `LDIRVM` path used by the original atlas loader is not safe for selecting a VRAM bank above 0 with the 16-bit destination address alone.
+The normal Sony HB-F1 BIOS `LDIRVM` branch is not safe for selecting a VRAM bank above 0 with the 16-bit destination address alone. The BIOS entry at 005Ch dispatches between two paths based on FCAFh and FAFCh:
 
-The BIOS entry at 005Ch jumps to 0780h. In its normal path, the routine calls 07F4h to set the write pointer. That helper explicitly writes zero to VDP register R#14 before programming the 14-bit address. Therefore, with the observed runtime state `FCAF=00h` and `FAFC=00h`, a call `LDIRVM` with `DE=8000h` selects R#14=0 and writes at bank 0, address 0000h; it does not select bank 2.
+- Normal branch: `FCAFh < 4` and `(FAFCh & 08h) == 0`; this calls 07F4h, which explicitly writes zero to R#14.
+- Alternative branch: `FCAFh >= 4` or `(FAFCh & 08h) != 0`; this calls 06B3h, which derives the R#14 bank from the high destination-address bits (with an additional FAF6h slot adjustment when nonzero).
 
-**Confidence: high** for the disassembled BIOS path and observed branch conditions. The conclusion is specific to this Sony HB-F1 BIOS image and the normal LDIRVM branch.
+Therefore, `DE=8000h` selects bank 0 in the normal branch, but can select bank 2 in the alternative branch. The branch condition is part of the transfer contract; the 16-bit address alone is insufficient to predict the result.
+
+**Confidence: high** for the disassembly and the two branch predicates. The alternative path is now runtime-validated in the specific v5 HMMM test context described below; not every FAF6h or slot configuration is validated.
 
 ## Primary evidence: BIOS disassembly
 
@@ -60,11 +63,7 @@ Helper 07F4h:
 
 The helper hard-codes R#14=0. It masks the high address byte to six bits and sets write mode, but it does not derive the R#14 bank from the high VRAM address. For `DE=8000h`, the programmed low 14-bit address is therefore 0000h in bank 0.
 
-The alternative branch at 079Ch is selected when `FCAFh >= 4` or bit 3 of `FAFCh` is set. The Sony HB-F1 runtime values captured in the diagnostic session were:
-- `FCAFh = 00h`
-- `FAFCh = 00h`
-
-Thus the observed execution conditions select the normal path through 07F4h.
+The alternative branch at 079Ch is selected when `FCAFh >= 4` or bit 3 of `FAFCh` is set. In the earlier diagnostic session, `FCAFh=00h` and `FAFCh=00h`, selecting the normal path through 07F4h. The v5 HMMM test later observed `FCAFh=05h`, `FAFCh=04h`, `FAF6h=00h`, selecting the alternative path.
 
 ## Experimental evidence: direct upload
 
@@ -90,7 +89,7 @@ This shows that when the atlas is explicitly uploaded to bank 2, the tested HMMM
 
 ## Interpretation
 
-The previous mismatch observed with the BIOS-loaded test ROM is consistent with the BIOS LDIRVM helper resetting R#14 to zero. The direct-upload path fixes the bank selection and produces the expected source tile for SX=8.
+The earlier mismatch was observed in a different test ROM/state and must not be generalized to every LDIRVM call. In the v5 HMMM test, the post-CHGMOD BIOS state selects the alternative bank-aware path, and the 6,144-byte page-1 readback matches the source atlas exactly. The direct-upload path remains the unambiguous reference for explicit bank selection.
 
 The exact provenance of the stale/non-atlas bytes previously observed at bank2:0004h in the older BIOS-loaded test remains unproven. Do not use that old readback as evidence that the atlas was correctly uploaded to bank 2.
 
@@ -106,3 +105,21 @@ The exact provenance of the stale/non-atlas bytes previously observed at bank2:0
 1. Disassemble and inspect the alternative BIOS path at 079Ch before making claims about all BIOS transfer modes.
 2. Build a small explicit test of BIOS LDIRVM into bank 0 versus a direct VDP write into bank 2.
 3. Keep physical Sony HB-F1 validation separate from openMSX results.
+
+
+## Runtime validation of the alternative branch — 2026-11-17
+
+The corrected HMMM atlas test v5 was run under openMSX 21.0 / Sony_HB-F1.
+At the end of the run, the BIOS variables were FCAFh=`05h`, FAFCh=`04h`
+and FAF6h=`00h`. These values select the alternative branch at 079Ch.
+
+Observed:
+- VDP R#14=`02h`;
+- physical VRAM page 1, offset 10000h, 6,144-byte readback matched the source atlas;
+- 90 HMMM commands executed;
+- physical VRAM page 0, offset 00000h, 6,144-byte readback matched the same source atlas.
+
+Source, page-1 and page-0 SHA-256:
+`d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+
+This proves the alternative branch can select bank 2 and transfer the atlas correctly in this exact test context. It does not validate FAF6h-nonzero adjustment or all BIOS states. See [HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
