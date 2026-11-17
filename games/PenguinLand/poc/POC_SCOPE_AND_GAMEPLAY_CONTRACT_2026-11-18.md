@@ -13,9 +13,8 @@ The first POC should boot directly into Round 01 gameplay (title/round-selection
 ### Level and background
 
 - Level 1 source data is a 16×55 compact map: 440 bytes, eight bytes per band.
-- Each compact cell expands to a 2×2 group of 8×8 SMS name-table tiles.
-- The expanded map is 32×110 tiles (256×880 pixels).
-- The current V9938 asset pack contains 90 packed SCREEN 5 patterns (2,880 bytes) and the 32×110 tilemap (7,040 bytes).
+- The current offline reconstruction expands each compact cell into a 2×2 group of 8×8 name-table tiles, producing a 32×110 map (256×880 pixels). This is the working asset model, not yet a fully proven description of every runtime write: the original renderer's descriptor contains four words while the traced write helper publishes two words per call. Preserve that caveat and validate the second pair before treating the expansion as exact.
+- The current V9938 asset pack contains 90 packed SCREEN 5 patterns (2,880 bytes) and the 32×110 reconstructed tilemap (7,040 bytes). Code-0 cells were selected pseudo-randomly for the offline pack; their runtime selection is not reproduced exactly yet.
 - The current HMMM atlas is 6,144 bytes. Its 90 patterns are byte-identical to the compact pack after accounting for SCREEN 5's 128-byte scanline stride.
 - The grouped-HMMM atlas permutation is experimental. It reduces the command count 1,794 → 1,524 (−15.05%) with host-side pixel equivalence, but the measured runtime still does not satisfy a 2-pixel-per-physical-VDP-frame contract.
 
