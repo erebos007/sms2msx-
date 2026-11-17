@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-enemy-timer-long-idle-probe-v2",
+  "version": 2,
+  "purpose": "Correlate all active actor slots with OAM and observe Cameel beyond 30 seconds. All wait_frames chunks are <=900 to respect the Gearsystem runner frame limit.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "cpu_ram_area": 7,
+    "globals_offset": "0100",
+    "globals_size": 256,
+    "actor_pool_offset": "0400",
+    "actor_pool_size": 1536,
+    "notes": [
+      "C400h player, C440h egg/objective. The actor pool continues in 0x40-byte records through at least C940h.",
+      "C11Ch is a strong countdown/subcounter candidate: 63E4h at baseline and decreases by 2 per emulated frame.",
+      "OAM movement needs correlation with records beyond C4FFh; baseline pool has populated records at C580h, C5C0h, C600h, C8C0h, C900h and C940h.",
+      "No Cameel/drop was observed within the first 1800 idle frames."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "baseline idle gameplay"
+    },
+    {
+      "type": "observe",
+      "label": "baseline globals and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "baseline complete actor pool C400-C9FF",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle first 15 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 30 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "idle at 30 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "30-second globals and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "30-second complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle from 30 to 45 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 60 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "idle at 60 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "60-second globals and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "60-second complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    }
+  ]
+}
