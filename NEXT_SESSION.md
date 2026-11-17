@@ -1723,7 +1723,7 @@ without checking the Actions run list after a representative change.
 
 This update supersedes the earlier pending HMMM-v2 and Gearsystem-v2 call-site
 notes where they conflict. Repository HEAD at the latest handoff revision:
-`219897029ea9b0270bf18bf02e47c19363251a5a`, branch `main`.
+`4f503af15137dfc376734602eb26850e735b2d13`, branch `main`.
 
 ### Actions state
 
@@ -1732,7 +1732,9 @@ notes where they conflict. Repository HEAD at the latest handoff revision:
   The gameplay sprite analyzer's three unit tests passed in ROM Build validation.
 - Gearsystem MCP Lab, run [43990053156](https://github.com/erebos007/sms2msx-/actions/runs/43990053156): SUCCESS. The v3 asynchronous breakpoint probe did not reach 4573h during its 12-second Round 01 gameplay window; it ended paused at PC=00D8h after timeout.
 - Gearsystem MCP Lab [43990771808](https://github.com/erebos007/sms2msx-/actions/runs/43990771808): SUCCESS. Artifact `gearsystem-mcp-43990771808-1` is available. The 4573h target was not reached during the 12-second Round 01 gameplay window; the known 00D8h control breakpoint was hit on the first poll.
-- Gearsystem MCP Lab [43990784891](https://github.com/erebos007/sms2msx-/actions/runs/43990784891): PENDING on the latest workflow revision, including the post-step CRAM analyzer and dedicated call-site analysis output.
+- Gearsystem MCP Lab [43990784891](https://github.com/erebos007/sms2msx-/actions/runs/43990784891): SUCCESS. Artifact `gearsystem-mcp-43990784891-1` contains the dedicated call-site analysis output.
+- Gearsystem MCP Lab [43991799130](https://github.com/erebos007/sms2msx-/actions/runs/43991799130): IN PROGRESS on commit `fd9e48e`, which adds optional controller press/release while the breakpoint polling loop is running.
+- ROM Build [43991799127](https://github.com/erebos007/sms2msx-/actions/runs/43991799127): IN PROGRESS on the same runner change.
 - `cancel-in-progress` has been restored to `false` in the Gearsystem workflow.
 
 ### Gearsystem evidence from run 43989412754
@@ -1760,13 +1762,17 @@ window. The v4 scenario adds a second breakpoint at known VBlank-loop address
 00D8h as a control. This should establish whether the breakpoint mechanism
 itself is working while the 4573h target remains unobserved.
 
-The palette analyzer now prefers `post_step_observations` when present, and
-the workflow will publish a dedicated
-`palette-45e2-callsite-breakpoint-probe-v4/palette-trace-analysis.json` beside
-the original mapper-probe analysis. Inspect run 43990771808 (v4 scenario) and
-43990784891 (latest analyzer/workflow revision). Do not claim 45E2h execution
-unless the report shows PC=4573h, HL=45E2h, a successful step-over and the
-matching 32-byte CRAM hash.
+The palette analyzer prefers `post_step_observations` when present. Run
+43990784891 produced:
+- mapper probe: four complete transfers, three manifest matches
+  (`initial_cram.bin`, `palette_0492.bin`, `palette_209A.bin`) plus one
+  unmatched transfer; 126 mapper events; 8 KiB segments 002/003 stable;
+- 4573h call-site probe: 1,000 trace lines, zero complete CRAM uploads and
+  zero mapper events in that observation window.
+
+The 45E2h asset remains unobserved. Do not claim execution unless a report
+shows PC=4573h, HL=45E2h, a successful step-over and the matching 32-byte CRAM
+hash.
 
 ### New static gate analysis for 45E2h
 
@@ -1833,14 +1839,16 @@ Report:
 
 ### Next actions
 
-1. Inspect the call-site analysis output in run 43990784891 and verify that
-   no 45E2h CRAM upload is claimed without the expected 32-byte hash.
-2. Add a Gearsystem memory-area observation and read C10Eh/C1B2h/C1B3h at
-   reset, Round Select and level entry. Keep the 4573h breakpoint active while
-   using continuous execution across startup phases; do not repeat the same
-   frame-stepped Round 01 probe.
-3. Identify the entry/caller/dispatch path for the routine at 454Ah and the
+1. Verify Gearsystem run 43991799130 and ROM Build 43991799127 after the
+   runner's new controller press/release support.
+2. Add a continuous-startup scenario using `continue_until_breakpoint` with
+   `press_button` / `release_button_after_seconds` so the 4573h breakpoint
+   remains active while navigating boot, Round Select and level entry. Do not
+   use frame-stepped startup for this probe.
+3. Add `list_memory_areas`, identify the CPU `rom_ram` area ID, then read
+   C10Eh/C1B2h/C1B3h after reset, Round Select and level entry.
+4. Identify the entry/caller/dispatch path for the routine at 454Ah and the
    condition that makes C10Eh nonzero.
-4. Add VRAM/name-table evidence for Button 2 terrain mutation.
-5. Keep the full 55-band runtime/scrolling validation separate from the
+5. Add VRAM/name-table evidence for Button 2 terrain mutation.
+6. Keep the full 55-band runtime/scrolling validation separate from the
    isolated HMMM atlas PASS.
