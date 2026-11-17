@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-45e2-branch-state-snapshots-v1",
+  "version": 1,
+  "purpose": "Read the RAM bytes controlling the 45E2h palette upload without modifying them. Capture C10Eh, C1B2h and C1B3h after cold boot, Round Select entry, Round 01 confirmation, and active gameplay. The reads use Gearsystem's physical RAM area identified by list_memory_areas (area 7, 16 KiB RAM mapped at C000h).",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "cold boot to title"
+    },
+    {
+      "type": "observe",
+      "label": "capture 45E2 branch state after title boot",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "010E", "size": 1}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "capture C1B2h latch and C1B3h countdown after title boot",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "01B2", "size": 2}
+      }
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [{"tap": "1"}, {"wait": 90}]
+    },
+    {
+      "type": "observe",
+      "label": "capture C10Eh after Round Select entry",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "010E", "size": 1}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "capture C1B2h/C1B3h after Round Select entry",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "01B2", "size": 2}
+      }
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [{"tap": "1"}, {"wait": 3}]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "observe",
+      "label": "capture C10Eh after Round 01 presentation",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "010E", "size": 1}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "capture C1B2h/C1B3h after Round 01 presentation",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "01B2", "size": 2}
+      }
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [{"tap": "1"}, {"wait": 30}]
+    },
+    {
+      "type": "capture",
+      "label": "active gameplay state for branch-state correlation"
+    },
+    {
+      "type": "observe",
+      "label": "capture C10Eh during active gameplay",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "010E", "size": 1}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "capture C1B2h/C1B3h during active gameplay",
+      "tools": ["read_memory"],
+      "arguments": {
+        "read_memory": {"area": 7, "offset": "01B2", "size": 2}
+      }
+    }
+  ]
+}
