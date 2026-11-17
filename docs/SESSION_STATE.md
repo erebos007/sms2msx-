@@ -829,3 +829,13 @@ Manual cross-check: Penguin Land's core loop is safe egg delivery through a vert
 POC contract updated with explicit dynamic probes for Gangow, Cameel, timer and bonuses. SCREEN 5 remains provisional: current backend exists because of the 256x212 bitmap/HMMM/R#23 ring work; SCREEN 4 (G3 pattern mode) is worth a controlled comparison because the game world is grid-based. Keep game simulation renderer-independent and do not lock mode before an end-to-end comparison.
 
 Gearsystem gameplay probe #44200099356 failed at ROM staging due to a workflow YAML escaping bug: literal backslashes prevented GitHub expressions from expanding, so GH_TOKEN was invalid and GitHub CLI returned HTTP 401. Corrected workflow in commit 5d23bc1e0d35f4a2a24d794f40f20fc6c47a84f2; rerun #44201233877 is in progress. This failure did not execute the ROM scenario and provides no gameplay evidence.
+
+## 2026-11-18 — Dynamic gameplay probes completed
+
+Gearsystem #44201233877 confirms player momentum/coasting, a Button 1 vertical jump arc, and Button 2's input-driven persistent 2×2 name-table mutation (matched no-input control unchanged). Player C400h coordinates are 8.8 fixed-point.
+
+Gearsystem #44201706657: egg C440h remains stationary over30s. Candidate timer word C11C:C11Dh changes 63E4h→55D4h; TIME display goes 99→85. No Cameel by30s.
+
+Gearsystem #44202557132: full actor pool C400h–C9FFh captured at baseline/30s/60s. C600h slot08 with 24×24 pale bear-like OAM group (patterns128h–135h) moves X120→140→142 toward the stationary player's X136; likely Gangow, medium-high confidence. C580h slot06 is a moving dark-gold 16×16 object (likely rock), X224→188→168. C5C0h slot07 is a moving gold vertical block, Y158→137→130. No Cameel by60s. TIME display goes 99→85→94, and C11Dh matches these visible values (63h,55h,5Eh). The upward adjustment needs explanation (clock pickup/time extension or other timer logic); do not implement guessed timer semantics.
+
+Next Gearsystem run #44203051667 has a write watchpoint on C11Dh to locate the ROM timer-update routine. Follow with controlled Gangow proximity tests and Cameel observation beyond60s.
