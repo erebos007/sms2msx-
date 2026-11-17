@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-enemy-timer-idle-probe-v1",
+  "version": 1,
+  "purpose": "Capture original Penguin Land's complete active actor slots, relevant game-global RAM and OAM at fixed idle intervals. Observe Gangow motion, egg stationary timing, Cameel intervention and level countdown without player input. No RAM is forced.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "cpu_ram_area": 7,
+    "globals_offset": "0100",
+    "globals_size": 512,
+    "actor_pool_offset": "0400",
+    "actor_pool_size": 512,
+    "notes": [
+      "Previously observed C400h is the player actor record and C440h is a separate probable egg/objective actor.",
+      "The initial gameplay screenshot displays TIME 99; verify the exact timer source and tick cadence in RAM.",
+      "A four-sprite group at X≈217,Y≈128 moved left during a prior 60-frame player-movement probe. Its identity is not yet proven; track OAM and actor records.",
+      "Cameel's trigger depends on the egg remaining in one place; do not conflate it with the level countdown."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "idle baseline gameplay screen"
+    },
+    {
+      "type": "observe",
+      "label": "baseline memory map, game globals, actor pool and OAM",
+      "tools": [
+        "list_memory_areas",
+        "read_memory",
+        "list_sprites",
+        "get_vdp_registers"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "idle 5 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "idle after 300 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "idle after 300 frames screenshot"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "idle 10 seconds total"
+    },
+    {
+      "type": "observe",
+      "label": "idle after 600 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "idle after 600 frames screenshot"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 600,
+      "label": "idle 20 seconds total"
+    },
+    {
+      "type": "observe",
+      "label": "idle after 1200 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "idle after 1200 frames screenshot"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 600,
+      "label": "idle 30 seconds total"
+    },
+    {
+      "type": "observe",
+      "label": "idle after 1800 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "idle after 1800 frames screenshot"
+    }
+  ]
+}
