@@ -879,3 +879,10 @@ openMSX Diagnostics #313 passed on both generic C-BIOS MSX2 64K and Sony HB-F1. 
 The two scrolling methods are not equivalent. Grouped HMMM merges contiguous atlas patterns into VDP commands (maximum four commands/frame). CPU-stream synthesizes 128-byte scanlines in C and uploads them with OTIR during active display (256 bytes/frame at 2 px/frame). Existing openMSX #317 data validates CPU-stream deadlines and VRAM contents at 2 and 4 px/frame, but does not quantify WebMSX frame pacing. The grouped benchmark runner is present but is not yet invoked by the Diagnostics workflow.
 
 Toolchain note: the user-supplied z88dk 2.5 archive and Bison/Flex packages passed their SHA/version checks. z88dk host tools and MSX libraries were built locally in the sandbox. The exact build workaround and checksums are documented in `docs/research/OPENMSX_VISUAL_SMOKE_DIAGNOSIS_2026-11-17.md`. No GitHub Actions were triggered during this investigation.
+
+
+## 2026-11-17 — Grouped HMMM benchmark qualification
+
+The grouped HMMM benchmark ROM from ROM Build #316 was run locally with openMSX 22.0 on the normative `C-BIOS_MSX2_64K` profile. It completed 1,794 commands without scheduler faults, but the strict timing result is **FAIL** (`A5 E3 05 04`). VBlank-overrun counters saturated at 255 for nominal 1.0, 1.5 and 2.0 px/frame; nominal 2.25 and 2.5 recorded one visible band exposure each and 40/23 overruns. No Actions were run. Full metrics and interpretation: `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`.
+
+Do not claim grouped scrolling is validated at 2 px/frame. The zero exposure counts at nominal 1–2 px/frame are insufficient because the HMMM pump overruns VBlank and logical frame_step cadence may be slower than physical VDP frame cadence. Next work: instrument actual VBlank edges and per-pump command throughput, then test smaller command budgets and lower scroll rates locally. The user's WebMSX observation of visually smooth grouped scrolling remains a separate visual result.

@@ -795,3 +795,10 @@ The CI black screenshot was a timing false negative: the capture Tcl took its sc
 The user has also visually tested the grouped HMMM and CPU scanline/OTIR scrolling ROMs in WebMSX. Grouped HMMM was reported smooth; CPU-stream was reported uneven. Existing openMSX #317 CPU-stream measurements pass at 2 and 4 px/frame with zero deadline misses and zero final-ring byte mismatches. This is not a WebMSX frame-pacing measurement. The grouped runner exists but is not currently called by the Diagnostics workflow; review a local result before adding it to CI.
 
 The z88dk 2.5 archive and Bison/Flex uploads passed checksum/version validation. z88dk host tools and MSX libraries were built in the sandbox. The build used a temporary Modern::Perl shim and a generated-object path workaround for CP/M Fcntl; no upstream source files were modified. Detailed hashes, method and limits: `docs/research/OPENMSX_VISUAL_SMOKE_DIAGNOSIS_2026-11-17.md`.
+
+
+## 2026-11-17 — Grouped HMMM timing result
+
+See `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`. Local openMSX 22.0 run of the grouped benchmark ROM (ROM Build #316, source SHA `7fe0fcbb91e0b3c1bcc92db0507b5116ce7a5276`) on `C-BIOS_MSX2_64K` returned `A5 E3 05 04`, result SHA-256 `78503800d5e7d6a67e0a2fbdcbb3ed49cffdfaaf650c843d09647f5eaa9106b7`.
+
+All 1,794 HMMM commands completed without scheduler faults. Nominal 1.0/1.5/2.0 px/frame scenarios had zero visible band misses but VBlank-overrun counter saturated at 255; 2.25/2.5 had one visible exposure each and 40/23 overruns. Strict benchmark therefore FAILS. Do not infer actual physical px/frame from logical frame_step count when pump overruns. Instrument VBlank edges and per-pump command throughput before changing thresholds or production scheduler. No GitHub Actions were run.

@@ -1954,3 +1954,14 @@ The user supplied WebMSX captures:
 Do not conclude that CPU-stream is objectively slower from a static screenshot. Its existing openMSX #317 result passes 2 and 4 px/frame with zero deadline misses and zero VRAM readback mismatches. Compare actual frame pacing in WebMSX separately. The grouped benchmark runner exists but is not yet invoked by the current Diagnostics workflow; run/review it locally before considering CI integration.
 
 Local toolchain recovery: the uploaded z88dk archive and Bison/Flex packages passed SHA-256 checks. z88dk host tools and MSX target libraries were built in the sandbox; see the diagnosis report for the temporary Modern::Perl shim and generated CP/M Fcntl object-path workaround. No GitHub Actions were run.
+
+
+## Grouped HMMM benchmark result — 2026-11-17
+
+Read `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md` before changing the grouped scheduler or its benchmark. The grouped benchmark ROM from ROM Build #316 (source SHA `7fe0fcbb91e0b3c1bcc92db0507b5116ce7a5276`) was run locally under openMSX 22.0 on `C-BIOS_MSX2_64K`. Result block SHA-256: `78503800d5e7d6a67e0a2fbdcbb3ed49cffdfaaf650c843d09647f5eaa9106b7`.
+
+The ROM completed all 1,794 grouped HMMM commands with no scheduler fault. However, the strict benchmark result is FAIL (`A5 E3 05 04)): VBlank-overrun counts were saturated at 255 for nominal 1.0, 1.5 and 2.0 px/frame; 40 at 2.25 and 23 at 2.5. The first three had no visible band exposure, but they do not pass the VBlank timing contract. Do not call the grouped path validated at 2 px/frame.
+
+The VBlank flag interpretation is supported by the Yamaha V9938 manual: S#0 bit 7 is cleared on read; S#2 bit 0 is CE. The benchmark clears/waits on S#0, runs the HMMM pump, then checks S#0 again. A new flag means another VBlank occurred during the pump. Since scroll_y advances once per logical frame_step, logical px/frame is not necessarily physical px/frame when the pump overruns. The user WebMSX visual observation (grouped demo looks smooth) remains separate evidence and is not contradicted by this timing test.
+
+Next: instrument actual VBlank edges and per-pump command counts; test smaller budgets and 0.5 px/frame locally; isolate command-engine time versus register-write/poll overhead. Do not remove the overrun assertion just to make the test pass. No Actions were run.
