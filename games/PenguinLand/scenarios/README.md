@@ -166,3 +166,17 @@ hit 4573h in the Round 01 gameplay window. The v4 scenario adds a known
 00D8h control breakpoint to establish that the breakpoint/polling mechanism
 itself works. Do not claim 45E2h execution until the v4 artifact shows PC=4573h,
 HL=45E2h, a successful step-over, and the matching 32-byte CRAM hash.
+
+
+## Static gate for the 45E2h upload
+
+The 4573h CALL is guarded by two state conditions in the routine at 454Ah:
+`C10Eh != 0` and `C1B2h == 0`. The code at 0181h initializes C10Eh and
+tests port DDh under two writes to port 3Fh; the 457Fh path maintains a
+C1B2h/C1B3h latch/countdown. These are static findings, not yet correlated
+with runtime RAM values. See
+[45E2h call-site gating analysis](../research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md).
+
+The next probe should read C10Eh, C1B2h and C1B3h from Gearsystem CPU memory
+after reset, Round Select and level entry, and keep the 4573h breakpoint active
+during continuous startup execution. Do not force these variables.
