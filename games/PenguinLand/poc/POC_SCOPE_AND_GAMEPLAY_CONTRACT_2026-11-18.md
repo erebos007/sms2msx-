@@ -226,3 +226,17 @@ C440h (egg) stays at X=B8h,Y=50h in all three samples; Overbite at C400h stays a
 - No Cameel sprite/drop event is observed by 60 seconds with the egg left stationary from the start. This only establishes that the trigger is later than this interval or gated by another condition; it does not establish that Cameel is absent.
 
 Next: trace writes to C11Ch/C11Dh with a Gearsystem write watchpoint; test Gangow with Overbite moved near/far while holding egg fixed; extend egg-idle observation beyond 60 seconds and identify the first Cameel warning/drop phase.
+
+## Timer writer identified — Gearsystem write-watchpoint run #44203051667
+
+A write watchpoint on C11Dh stopped at PC=2BB2h immediately after the instruction at 2BAFh. The trace establishes the normal countdown path:
+
+- 2B96: read C110h; decrement it; return while nonzero (frame/prescaler gate).
+- 2B9B: read C8C2h; if zero, branch to 2BE5h (separate inactive/zero-gate path).
+- 2BA2–2BA7: read C11Ch:C11Dh and return if the 16-bit value is zero.
+- 2BA8–2BAF: reload HL from C11Ch, load DE=FFFEh, ADD HL,DE, then store HL back to C11Ch. This is an exact subtraction of 2 from the 16-bit word.
+- The watchpoint fires on the high-byte write caused by the 16-bit store. Samples show C11C:C11D = 63E2h before the first decrement, then 63E0h; the next update stores 63DEh.
+
+Therefore C11Ch:C11Dh is confirmed as a 16-bit countdown accumulator, decremented by 2 per update when the C110h gate expires and C8C2h is nonzero. C11Dh is strongly correlated with the displayed TIME value (99/85/94 in the idle captures). One visible TIME unit corresponds to 256 accumulator counts, i.e. 128 update calls at 2 counts/call. With one update per emulated frame, that is 128 frames per displayed unit, not one second per unit. The earlier secondary claim of a 99-second real-time limit is therefore not supported; on a 60 Hz profile, 99 units would nominally be about 211 seconds before extensions, subject to verifying the actual region/frame rate and timer initialization.
+
+The routine returns when the 16-bit timer reaches zero; the game-over/expiry consequence is not yet established. The code at 2BE5h is still to be disassembled. The 85→94 rise observed between 30 and 60 seconds requires a separate writer/clock-event explanation; do not assume the counter is purely monotonic.
