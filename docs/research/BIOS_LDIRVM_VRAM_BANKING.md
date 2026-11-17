@@ -122,4 +122,4 @@ Observed:
 Source, page-1 and page-0 SHA-256:
 `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
 
-This proves the alternative branch can select bank 2 and transfer the atlas correctly in this exact test context. It does not validate FAF6h-nonzero adjustment or all BIOS states. See [HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
+This proves the alternative branch can select bank 2 and transfer the atlas correctly in this exact test context. It does not validate FAF6h-nonzero adjustment or all BIOS states. See [HMMM atlas runtime validation](../../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
