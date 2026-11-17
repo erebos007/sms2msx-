@@ -101,3 +101,10 @@ It contains the v2/v5 test ROMs, v5 source and manifest, native VDP traces, scre
 - No physical MSX2 or Sony HB-F1 hardware test has been performed.
 - The v5 test validates the isolated 90-pattern atlas copy, not the 55-band streaming scheduler, full level renderer, sprites, or game timing.
 - The v2 partial run remains a failed experiment; v5 is the corrected validated test artifact.
+
+
+## Tool-version qualification and required retest
+
+**Correction to the validation environment:** this v2/v5 experiment was executed with openMSX 21.0, as recorded in the pinned-input table and runtime section. That was not the project's current normative toolchain. Since 2026-11-14, SMS2MSX has pinned openMSX **22.0** in `environment/manifest.json`, `environment/install-openmsx.sh`, and `tools/env.sh`; both the Toolchain CI and openMSX Diagnostics workflows install/cache `.tools/openmsx-22.0`. The project status also records successful openMSX 22.0 diagnostics on both the generic MSX2 reference profile and Sony HB-F1.
+
+Therefore, retain the results above as valid **openMSX 21.0 exploratory evidence**, but do not treat them as the final regression result for the current pinned environment. The isolated HMMM atlas v5 ROM must be rerun under openMSX 22.0 on both profiles, with the same 90-command trace and full 6,144-byte page-0/page-1 readbacks and hashes. Until that run is captured, the status is: v5 PASS on 21.0; 22.0 parity **pending**; physical hardware **not tested**.
