@@ -1723,7 +1723,7 @@ without checking the Actions run list after a representative change.
 
 This update supersedes the earlier pending HMMM-v2 and Gearsystem-v2 call-site
 notes where they conflict. Repository HEAD at the latest handoff revision:
-`156cba772ca1ce55be2fc654eac3e91f2c87c8ae`, branch `main`.
+`219897029ea9b0270bf18bf02e47c19363251a5a`, branch `main`.
 
 ### Actions state
 
@@ -1768,6 +1768,32 @@ the original mapper-probe analysis. Inspect run 43990771808 (v4 scenario) and
 unless the report shows PC=4573h, HL=45E2h, a successful step-over and the
 matching 32-byte CRAM hash.
 
+### New static gate analysis for 45E2h
+
+Research note:
+`games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`.
+
+The call at 4573h is guarded by:
+- `C10Eh != 0` (otherwise JP Z to 4594h);
+- `C1B2h == 0` (otherwise JR NZ to 457Fh).
+
+Before the upload, code sets `C1B2h=1` and `C1B3h=80h`. The 457Fh path
+decrements C1B3h only when `C114h & 30h == 0`, and clears the latch/counter
+when it reaches zero. The routine at 0181h initializes C10Eh=1, samples port
+DDh under two writes to port 3Fh, and clears C10Eh only if both tests pass.
+
+**Static facts:** these are the exact branch predicates and writes.
+**Hypotheses:** C10Eh may be a hardware/port-detection gate; C1B2h/C1B3h behave
+like a latch/countdown. Their gameplay semantics and runtime values are not
+yet established. This could explain why 4573h was not hit in the Round 01
+window, but it is not yet proven.
+
+Next: use `list_memory_areas` to identify the Gearsystem CPU memory area, then
+read C10Eh/C1B2h/C1B3h after reset, Round Select and level entry. Also keep the
+4573h breakpoint active during continuous startup execution; frame-stepped
+startup may pass the call before the continuous polling window begins. Do not
+write these variables artificially.
+
 ### Gameplay assertion implementation
 
 - Added `tools/analyze_gearsystem_gameplay.py`.
@@ -1809,9 +1835,12 @@ Report:
 
 1. Inspect the call-site analysis output in run 43990784891 and verify that
    no 45E2h CRAM upload is claimed without the expected 32-byte hash.
-2. Identify the code path/condition that reaches the 4573h block using static
-   control-flow/caller analysis, then design a scenario for that state (do not
-   repeat the Round 01 probe).
-3. Add VRAM/name-table evidence for Button 2 terrain mutation.
-4. Keep the full 55-band runtime/scrolling validation separate from the
+2. Add a Gearsystem memory-area observation and read C10Eh/C1B2h/C1B3h at
+   reset, Round Select and level entry. Keep the 4573h breakpoint active while
+   using continuous execution across startup phases; do not repeat the same
+   frame-stepped Round 01 probe.
+3. Identify the entry/caller/dispatch path for the routine at 454Ah and the
+   condition that makes C10Eh nonzero.
+4. Add VRAM/name-table evidence for Button 2 terrain mutation.
+5. Keep the full 55-band runtime/scrolling validation separate from the
    isolated HMMM atlas PASS.
