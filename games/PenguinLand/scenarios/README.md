@@ -180,3 +180,21 @@ with runtime RAM values. See
 The next probe should read C10Eh, C1B2h and C1B3h from Gearsystem CPU memory
 after reset, Round Select and level entry, and keep the 4573h breakpoint active
 during continuous startup execution. Do not force these variables.
+
+
+## Latest CRAM analysis artifact — run 43990784891
+
+The latest Gearsystem artifact includes both analysis outputs:
+
+- `palette-45e2-mapper-probe/palette-trace-analysis.json`: four complete
+  32-byte transfers, three matched assets (`initial_cram.bin`,
+  `palette_0492.bin`, `palette_209A.bin`) and one unmatched transfer.
+  It records 126 mapper events and stable 8 KiB segments 002/003 in the
+  4000h–7FFFh CPU window.
+- `palette-45e2-callsite-breakpoint-probe-v4/palette-trace-analysis.json`:
+  1,000 retained trace lines, zero complete CRAM uploads and zero mapper
+  events in the 4573h observation window. The 45E2h asset remains unobserved.
+
+The latter is a bounded negative observation, not evidence that the table is
+unused globally. See the static branch predicates in
+[PALETTE_45E2_CALLSITE_GATING_2026-11-17.md](../research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md).
