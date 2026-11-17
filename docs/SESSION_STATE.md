@@ -843,3 +843,7 @@ Next Gearsystem run #44203051667 has a write watchpoint on C11Dh to locate the R
 ## 2026-11-18 — Timer routine trace
 
 Gearsystem #44203051667 write-watchpoint on C11Dh confirms the 2B96h routine reads C110h as a per-frame gate, checks C8C2h, tests C11Ch:C11Dh for zero, then subtracts 2 from the 16-bit word and stores it back at 2BAFh. C11Dh is the displayed TIME high byte. One display unit = 256 counts =128 updates/frames, so the timer is not 99 real-time seconds. Zero/expiry behavior and the separate writer causing 85→94 remain open. Next static disassembly run #44203266457 targets 2B90h–2C30h.
+
+## Gangow targeting control
+
+Run #44203154946: matched trials with Overbite X=156 vs X=116 produced identical C600h actor movement X=120→118.5 after15s; egg stayed X=184. This rejects simple long-range horizontal tracking of Overbite. Gangow candidate likely patrols/uses a gated state machine; close-range knockdown/attack remains untested.
