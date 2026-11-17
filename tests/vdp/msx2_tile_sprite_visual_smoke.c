@@ -28,12 +28,13 @@ static uint8_t pattern_row(uint8_t pattern, uint8_t row) {
     return v;
 }
 static void build_tile_tables(void) {
-    uint8_t section, pattern, row, color;
+    uint8_t section, row, color;
+    uint16_t pattern;
     uint8_t bytes[8];
     for (section = 0; section < 3; ++section) {
         for (pattern = 0; pattern < 256; ++pattern) {
             for (row = 0; row < 8; ++row)
-                bytes[row] = pattern_row(pattern, (uint8_t)(row + section * 3));
+                bytes[row] = pattern_row((uint8_t)pattern, (uint8_t)(row + section * 3));
             vram_write_block((uint16_t)(section * 0x800u + pattern * 8u), bytes, 8);
             color = (uint8_t)(((1 + (pattern + section * 3) % 14) << 4) |
                               (1 + ((pattern / 13 + section * 5) % 14)));
