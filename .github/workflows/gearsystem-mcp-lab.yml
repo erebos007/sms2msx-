@@ -146,6 +146,17 @@ jobs:
             echo "Palette/mapper trace scenario report not found; skipping post-analysis."
           fi
 
+
+      - name: Analyze Penguin Land gameplay sprite observations
+        if: ${{ success() && env.GEARSYSTEM_GAME_ID == 'penguinland' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/analyze_gearsystem_gameplay.py \
+            --controls-report ci-artifacts/gearsystem-scenario/round-select-gameplay-controls-probe/report.json \
+            --direction-report ci-artifacts/gearsystem-scenario/gameplay-direction-probe/report.json \
+            --output ci-artifacts/gearsystem-scenario/gameplay-sprite-analysis.json
+
       - name: Upload Gearsystem MCP evidence
         if: always()
         uses: actions/upload-artifact@v4
