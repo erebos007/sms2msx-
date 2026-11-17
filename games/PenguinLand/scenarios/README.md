@@ -1,6 +1,6 @@
 # Penguin Land Gearsystem scenarios
 
-The Penguin Land ROM registry currently contains seven independent scenarios in
+The Penguin Land ROM registry currently contains eight independent scenarios in
 `tests/gearsystem/rom_manifest.json`:
 
 1. `start01-chimera-replay.json` — frame-accurate replay of the 1,497-row
@@ -17,11 +17,12 @@ The Penguin Land ROM registry currently contains seven independent scenarios in
    Button 2 after the level has entered active gameplay.
 6. `gameplay-direction-probe.json` — measures left/right movement and
    coasting from identical reset baselines.
-7. `palette-45e2-callsite-breakpoint-probe-v4.json` — installs an execution
-   breakpoint at 4573h, resumes asynchronously with `debug_continue`, polls
-   `debug_get_status` with a bounded timeout, verifies PC/HL, and steps over
-   the 05C8h palette helper if reached. It then uses the known VBlank-loop
-   address 00D8h as a control breakpoint to validate the polling mechanism.
+7. `palette-45e2-callsite-breakpoint-probe-v4.json` — tests the 4573h target
+   and the 00D8h known-address control breakpoint.
+8. `palette-45e2-continuous-startup-probe-v1.json` — keeps the 4573h breakpoint
+   active across boot, Round Select and level entry, using controller press /
+   release while execution continues instead of frame-stepped startup. It also
+   records Gearsystem memory-area IDs for the C10Eh/C1B2h follow-up.
 
 The Gearsystem MCP Lab stages the ROM once, then executes every path in
 `scenario_profiles[]` sequentially. Each scenario writes its own evidence
@@ -198,3 +199,13 @@ The latest Gearsystem artifact includes both analysis outputs:
 The latter is a bounded negative observation, not evidence that the table is
 unused globally. See the static branch predicates in
 [PALETTE_45E2_CALLSITE_GATING_2026-11-17.md](../research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md).
+
+
+## Continuous startup breakpoint probe
+
+The v1 continuous-startup scenario is intended to close an evidence gap in the
+earlier Round 01 probes: their startup used `debug_step_frame`, which may pass
+an execution breakpoint without stopping. The new scenario uses
+`debug_continue` between phases and presses/releases Button 1 while the CPU is
+running. It captures post-step trace snapshots when 4573h is reached and
+enumerates memory areas for a subsequent read of C10Eh, C1B2h and C1B3h.

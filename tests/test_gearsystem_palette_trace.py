@@ -64,6 +64,19 @@ class GearsystemPaletteTraceTests(unittest.TestCase):
         self.assertEqual(result["cram_upload_count"], 1)
         self.assertEqual(result["cram_uploads"][0]["data_hex"], post_payload.hex())
 
+    def test_overlapping_trace_snapshots_are_deduplicated(self):
+        report = {
+            "steps": [
+                {"observations": {"get_trace_log": {"content": [{
+                    "text": json.dumps({"start": 100, "lines": ["A", "B"]})
+                }]}}},
+                {"observations": {"get_trace_log": {"content": [{
+                    "text": json.dumps({"start": 101, "lines": ["B", "C"]})
+                }]}}},
+            ]
+        }
+        self.assertEqual(MODULE.extract_trace_lines(report), ["A", "B", "C"])
+
     def test_mapper_window_pair_and_stability(self):
         lines = [
             "@0001 [MAP] SEGA ROM Addr:$FFFF Value:$06 Banks:$000/$001/$002/$003/$00C/$00D",

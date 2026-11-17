@@ -156,6 +156,16 @@ jobs:
             echo "4573h call-site report not found; skipping call-site CRAM analysis."
           fi
 
+          CONTINUOUS_REPORT="ci-artifacts/gearsystem-scenario/palette-45e2-continuous-startup-probe-v1/report.json"
+          if [ -f "$CONTINUOUS_REPORT" ]; then
+            python3 tools/analyze_gearsystem_palette_trace.py \
+              "$CONTINUOUS_REPORT" \
+              games/PenguinLand/assets/initial_vdp_extraction_manifest.json \
+              --output ci-artifacts/gearsystem-scenario/palette-45e2-continuous-startup-probe-v1/palette-trace-analysis.json
+          else
+            echo "Continuous-startup call-site report not found; skipping CRAM analysis."
+          fi
+
 
       - name: Analyze Penguin Land gameplay sprite observations
         if: ${{ success() && env.GEARSYSTEM_GAME_ID == 'penguinland' }}

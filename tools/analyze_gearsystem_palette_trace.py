@@ -16,7 +16,11 @@ MAPPER_RE = re.compile(
 
 
 def extract_trace_lines(report: dict[str, Any]) -> list[str]:
-    lines: list[str] = []
+    # Gearsystem returns an absolute sequence number for the first retained
+    # trace line. Merge overlapping snapshots by that sequence so a scenario
+    # can safely collect post-step traces at multiple breakpoints.
+    sequenced: dict[int, str] = {}
+    unsequenced: list[str] = []
     for step in report.get("steps", []):
         # A post-step snapshot supersedes the pre-step snapshot for the same
         # operation; this is important when a debugger step executes a CRAM
@@ -33,8 +37,14 @@ def extract_trace_lines(report: dict[str, Any]) -> list[str]:
                     payload = json.loads(raw)
                 except json.JSONDecodeError:
                     continue
-                lines.extend(x for x in payload.get("lines", []) if isinstance(x, str))
-    return lines
+                snapshot = [x for x in payload.get("lines", []) if isinstance(x, str)]
+                start = payload.get("start")
+                if isinstance(start, int):
+                    for index, line in enumerate(snapshot):
+                        sequenced[start + index] = line
+                else:
+                    unsequenced.extend(snapshot)
+    return [sequenced[index] for index in sorted(sequenced)] + unsequenced
 
 
 def parse_cram_uploads(lines: list[str]) -> list[bytes]:

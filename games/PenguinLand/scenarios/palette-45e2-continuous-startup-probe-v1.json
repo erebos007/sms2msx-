@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-continuous-startup-probe-v1",
+  "version": 1,
+  "purpose": "Keep the 4573h execution breakpoint active continuously from reset through boot, Round Select confirmation and level entry. Use controller_button press/release while the CPU is running; do not use frame-stepped startup. Capture CPU memory-area metadata so the C10Eh/C1B2h/C1B3h state can be read in a follow-up probe.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "enable CPU/mapper/CRAM trace and set 4573h execution breakpoint",
+      "tools": [
+        "set_trace_log",
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions",
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram",
+            "vdp.status"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        },
+        "set_breakpoint": {
+          "address": "4573",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "continuous boot window with 4573h breakpoint active",
+      "address": "4573",
+      "timeout_seconds": 3,
+      "poll_interval_seconds": 0.1,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "02",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        }
+      },
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_disassembly": {
+          "bank": "02",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after continuous boot window"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "press Button 1 and continuously enter Round Select",
+      "address": "4573",
+      "timeout_seconds": 2,
+      "poll_interval_seconds": 0.1,
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.12,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_disassembly": {
+          "bank": "02",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after Round Select entry"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "press Button 1 to confirm Round 01 and continuously advance presentation",
+      "address": "4573",
+      "timeout_seconds": 6,
+      "poll_interval_seconds": 0.1,
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.12,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_disassembly": {
+          "bank": "02",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after Round 01 confirmation/presentation"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "press Button 1 to enter gameplay and continue without frame stepping",
+      "address": "4573",
+      "timeout_seconds": 6,
+      "poll_interval_seconds": 0.1,
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.12,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_disassembly": {
+          "bank": "02",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after continuous gameplay-entry window"
+    },
+    {
+      "type": "observe",
+      "label": "enumerate Gearsystem memory areas and capture final CPU/trace state",
+      "tools": [
+        "list_memory_areas",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "install known VBlank-loop control breakpoint at 00D8h",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "00D8",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "verify breakpoint polling with 00D8h control",
+      "address": "00D8",
+      "timeout_seconds": 2,
+      "poll_interval_seconds": 0.1,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    }
+  ]
+}
