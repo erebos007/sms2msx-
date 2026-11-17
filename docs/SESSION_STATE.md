@@ -802,3 +802,8 @@ The z88dk 2.5 archive and Bison/Flex uploads passed checksum/version validation.
 See `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`. Local openMSX 22.0 run of the grouped benchmark ROM (ROM Build #316, source SHA `7fe0fcbb91e0b3c1bcc92db0507b5116ce7a5276`) on `C-BIOS_MSX2_64K` returned `A5 E3 05 04`, result SHA-256 `78503800d5e7d6a67e0a2fbdcbb3ed49cffdfaaf650c843d09647f5eaa9106b7`.
 
 All 1,794 HMMM commands completed without scheduler faults. Nominal 1.0/1.5/2.0 px/frame scenarios had zero visible band misses but VBlank-overrun counter saturated at 255; 2.25/2.5 had one visible exposure each and 40/23 overruns. Strict benchmark therefore FAILS. Do not infer actual physical px/frame from logical frame_step count when pump overruns. Instrument VBlank edges and per-pump command throughput before changing thresholds or production scheduler. No GitHub Actions were run.
+
+
+### R#23 frame-cadence trace
+
+A fresh `after frame` / R#23 trace of the same grouped ROM confirms effective average rates of 0.681, 0.880 and 1.026 px per actual VDP frame for nominal 1.0, 1.5 and 2.0 logical-step scenarios. The 2.25 and 2.5 runs blank after first exposure at 1.213 and 1.389 px/VDP frame. See the table and trace interpretation in `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`. This reconciles zero visible band misses at nominal 2.0 with the saturated VBlank-overrun counter: the scroll loop does not achieve its nominal logical rate per actual VDP frame.

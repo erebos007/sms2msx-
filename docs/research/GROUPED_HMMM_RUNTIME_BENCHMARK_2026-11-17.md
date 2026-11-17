@@ -75,3 +75,20 @@ Not established:
 5. Once the local harness and thresholds are sound, integrate the state-based capture and grouped benchmark into one meaningful test-harness update. Only then consider one grouped CI run on both reference profiles.
 
 No production code was changed and no GitHub Actions minutes were consumed in this investigation.
+
+
+## Independent R#23 / physical-frame trace
+
+A second local run used `tests/vdp/trace_grouped_r23.tcl` against the same ROM hash. The Tcl `after frame` callback counted actual openMSX display frames and sampled VDP R#23 while R#1 display-enable was active. The result block captured by this trace is byte-identical to the first run (SHA-256 `78503800d5e7d6a67e0a2fbdcbb3ed49cffdfaaf650c843d09647f5eaa9106b7`).
+
+| Nominal scenario | Active VDP-frame interval | Scroll distance | Effective average |
+|---:|---:|---:|---:|
+| 1.00 px/logical step | 554 → 1535 (981 frames) | 668 px | 0.681 px/VDP frame |
+| 1.50 px/logical step | 1795 → 2554 (759 frames) | 668 px | 0.880 px/VDP frame |
+| 2.00 px/logical step | 2814 → 3465 (651 frames) | 668 px | 1.026 px/VDP frame |
+| 2.25 px/logical step | 3725 → 3814 (89 frames) | 108 px before first exposure | 1.213 px/VDP frame |
+| 2.50 px/logical step | 4624 → 4678 (54 frames) | 75 px before first exposure | 1.389 px/VDP frame |
+
+The first three scenarios complete the full 668-pixel traversal. The last two are partial because the benchmark blanks the display after the first visible-band exposure. The R#23 trace independently confirms that nominal logical scroll speed is not physical VDP-frame speed when the HMMM pump overruns. In particular, the nominal 2.0 case advances at about 1.03 px per actual VDP frame, which explains its zero visible band misses despite failing the strict VBlank-overrun contract.
+
+This is strong evidence that the current grouped path is operating near the older ~1 px/VDP-frame throughput envelope in this benchmark, not at the nominal 2 px/VDP-frame rate. This is a benchmark/runtime measurement on the supplied ROM and generic openMSX profile, not a physical MSX measurement or a claim about every gameplay implementation.

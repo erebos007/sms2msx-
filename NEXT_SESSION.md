@@ -1965,3 +1965,10 @@ The ROM completed all 1,794 grouped HMMM commands with no scheduler fault. Howev
 The VBlank flag interpretation is supported by the Yamaha V9938 manual: S#0 bit 7 is cleared on read; S#2 bit 0 is CE. The benchmark clears/waits on S#0, runs the HMMM pump, then checks S#0 again. A new flag means another VBlank occurred during the pump. Since scroll_y advances once per logical frame_step, logical px/frame is not necessarily physical px/frame when the pump overruns. The user WebMSX visual observation (grouped demo looks smooth) remains separate evidence and is not contradicted by this timing test.
 
 Next: instrument actual VBlank edges and per-pump command counts; test smaller budgets and 0.5 px/frame locally; isolate command-engine time versus register-write/poll overhead. Do not remove the overrun assertion just to make the test pass. No Actions were run.
+
+
+### Follow-up — measured grouped-scroll cadence
+
+The fresh `R#23` trace is recorded in `docs/research/GROUPED_HMMM_RUNTIME_BENCHMARK_2026-11-17.md`. It counts openMSX `after frame` callbacks while display-enable is set. The nominal 1.0 / 1.5 / 2.0 logical-step scenarios actually advance about 0.681 / 0.880 / 1.026 pixels per physical VDP frame respectively. At nominal 2.25 and 2.5, the run is blanked after the first exposed band at about 1.213 and 1.389 px/VDP frame. The trace result block is byte-identical to the earlier run.
+
+This supports the interpretation that grouped HMMM remains near 1 px/VDP-frame throughput under this workload; the no-exposure result at nominal 2.0 is not proof of 2 px/frame because the logical frame loop is delayed by pump overruns. Next investigate command setup/CE wait cost and whether a 2D rectangle merge across the two tile rows can reduce command count further. Preserve the user's positive WebMSX visual observation as separate evidence.
