@@ -160,3 +160,28 @@ ROM staging and execution succeeded; the exact USA/Europe ROM SHA-256 was verifi
 ### Timer
 
 The initial gameplay screenshot visibly shows TIME 99. This establishes the displayed starting value in this Round 01 capture, not yet its tick cadence or zero-time consequence. The next scenario leaves the egg and player idle for 30 seconds while sampling global RAM, actor records and OAM to identify the countdown and Cameel's idle trigger.
+
+## Idle probe — first timer and moving-actor observations (Gearsystem run #44201706657)
+
+The original USA/Europe ROM staged with SHA-256 verification. The idle scenario executed 2,465 frames and sampled 1 KiB of CPU RAM from C100h through C4FFh at baseline, +300, +600, +1200 and +1800 frames.
+
+### Countdown candidate
+
+- Round 01 screen starts with a visible TIME field whose leftmost digit is 9.
+- RAM word at C11Ch (little-endian C11C:C11D) changes:
+  - baseline: E4 63 = 63E4h
+  - +300 frames: 8C 61 = 618Ch
+  - +600 frames: 34 5F = 5F34h
+  - +1200 frames: 84 5A = 5A84h
+  - +1800 frames: D4 55 = 55D4h
+- This is an exact decrement of 2 per emulated frame in that 16-bit word. Its high byte begins at 63h (=99 decimal) and falls to 55h (=85 decimal) after 1,800 frames. The screen's leading timer digit changes from 9 to 8 by the final sample.
+- Strong candidate for the level countdown/subsecond accumulator, but its semantic role and conversion to wall-clock seconds are not yet confirmed by code trace. It does not support the secondary claim of a 99-second real-time limit without further analysis. The manual's remaining-time score formula is not enough to infer the timer's physical duration.
+
+### Egg and idle hazard
+
+- C440h egg record remains byte-identical across the 30-second idle window, including Y=5000h and X=B800h: the egg is stationary in this controlled trace.
+- No Cameel bird/drop sequence is visible by 1,800 frames (30 seconds) in this Round 01 setup. This only bounds the trigger as later than the observed interval for this starting state; it does not establish that Cameel is absent or never triggered.
+- The four-sprite OAM group patterns 44h–47h moves left from X=217–225 to X=181–189 over 30 seconds, while the egg remains fixed. It is therefore a moving world actor/object independent of the egg. Its identity (Gangow versus moving rock/other object) is unresolved.
+- C480h is a populated actor record with Y=8000h and X=B800h, but it does not yet correlate unambiguously with the moving OAM group. The current RAM read ends at C4FFh; the remaining actor/object pool must be sampled before assigning identities.
+
+Next probe: read the complete actor/object pool beginning at C400h, keep the egg stationary for a longer interval, and capture OAM at 30/60 seconds. Then correlate the moving actor record and Cameel trigger. Timer code references around C11Ch must be found in the original ROM disassembly before converting its tick rate to seconds or implementing expiry.
