@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-callsite-breakpoint-probe-v4",
+  "version": 4,
+  "purpose": "Probe execution of the 4573h palette call site during Round 01 entry, then validate breakpoint/polling behavior against the known VBlank wait-loop address 00D8h. The target call site and the control breakpoint are reported independently.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "enable CPU/mapper/CRAM trace and set execution breakpoint at 4573h",
+      "tools": [
+        "set_trace_log",
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions",
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram",
+            "vdp.status"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        },
+        "set_breakpoint": {
+          "address": "4573",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 1
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay-start-baseline"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "resume and poll for the 4573h execution breakpoint",
+      "address": "4573",
+      "timeout_seconds": 12,
+      "poll_interval_seconds": 0.1,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "01",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      },
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "install known VBlank-loop control breakpoint at 00D8h",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "00D8",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "verify breakpoint polling using known VBlank-loop address 00D8h",
+      "address": "00D8",
+      "timeout_seconds": 2,
+      "poll_interval_seconds": 0.1,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "arguments": {
+        "get_z80_status": {}
+      }
+    }
+  ]
+}
