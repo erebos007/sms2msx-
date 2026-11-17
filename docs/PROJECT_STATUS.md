@@ -919,3 +919,7 @@ Enemy/object correlation from #44202557132: actor slot C600h is a strong Gangow 
 Timer is not yet decoded: visible TIME values are 99 at start, 85 at30s, 94 at60s. C11Dh correlates exactly with these visible values; the 85→94 increase is consistent with a time extension/clock event or another timer adjustment. C11Ch is a subcounter candidate. A C11Dh write-watchpoint run #44203051667 is now queued to identify the writer and semantics.
 
 SCREEN 5 remains provisional; compare with SCREEN 4 only after the renderer-neutral game model and first playable mechanics are underway.
+
+### Timer semantics — initial code-level confirmation
+
+C11Ch:C11Dh is confirmed as a 16-bit countdown accumulator by Gearsystem write-watchpoint run #44203051667. Routine 2B96h subtracts 2 from the word when its C110h frame gate expires and C8C2h is nonzero; it returns when the word is zero. C11Dh correlates with the visible TIME value. 128 update calls reduce the high byte by one, so the display unit is 128 emulated frames, not one real second. The 99-unit starting value is therefore roughly 211 seconds at 60 Hz before extensions, pending region/frame-rate confirmation. Zero-time consequence and the timer extension writer are still unresolved.
