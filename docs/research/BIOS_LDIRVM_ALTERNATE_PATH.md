@@ -116,3 +116,43 @@ Build a disposable ROM2 diagnostic that:
 5. Restores all modified system variables before returning to the normal BIOS environment.
 
 The standard HB-F1 LDIRVM path remains unsuitable for selecting bank 2 by passing DE=8000h alone.
+
+
+## Runtime validation — 2026-11-17
+
+The alternative branch has now been exercised indirectly but functionally by
+the v5 HMMM atlas test ROM under openMSX 21.0 / Sony_HB-F1.
+
+The test sequence performs `CHGMOD 5`, disables the display, then calls
+BIOS LDIRVM with `DE=8000h` to upload the 6,144-byte atlas to logical page 1.
+After the run, the observed Sony BIOS variables were:
+
+- FCAFh = `05h`
+- FAFCh = `04h`
+- FAF6h = `00h`
+- BIOS R#1 shadow F3E0h = `40h`
+
+FCAFh >= 4 selects the alternative branch at 079Ch. The observed VDP R#14
+was `02h`, consistent with 06B3h deriving the bank from the high address
+bits of DE=8000h. The physical VRAM page-1 readback (offset 10000h, 6,144
+bytes) matched the source atlas exactly:
+
+`d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+
+The test then executed 90 HMMM commands from page 1 to page 0. The physical
+page-0 readback (offset 00000h, 6,144 bytes) had the same SHA-256, proving
+that the source upload and the cross-page HMMM destination both contain the
+expected atlas.
+
+This is a functional PASS for the alternative LDIRVM branch in this specific
+HB-F1 execution context. It does not test the FAF6h-nonzero adjustment path,
+nor does it establish that the branch is selected in every BIOS mode or
+machine. The normal branch through 07F4h remains non-bank-aware and still
+forces R#14=0.
+
+The generic C-BIOS MSX2 64K profile also passed the v5 HMMM test, but that is
+not evidence about the Sony BIOS branch.
+
+Reproduction details, ROM hashes, traces, screenshots and VRAM readbacks:
+[HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
+
