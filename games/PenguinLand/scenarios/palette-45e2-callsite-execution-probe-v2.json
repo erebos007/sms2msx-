@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-callsite-execution-probe-v2",
+  "version": 2,
+  "purpose": "Reach the statically identified CALL 05C8h at logical CPU address 4573h with Gearsystem run-to-cursor, verify HL=45E2h at the call site, execute the palette helper, and inspect the resulting CRAM trace. This replaces the earlier frame-step breakpoint experiment, which did not prove that the breakpoint was reached.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "enable CPU, mapper and CRAM trace",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions",
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram",
+            "vdp.status"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 1
+        }
+      ]
+    },
+    {
+      "type": "run_to_cursor",
+      "label": "run until the 4573h palette call site",
+      "address": "4573",
+      "timeout_seconds": 20,
+      "step_into_out": true,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "01",
+          "start_address": "4570",
+          "end_address": "4578",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 1000
+        }
+      },
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "capture screen after targeted palette probe"
+    }
+  ]
+}
