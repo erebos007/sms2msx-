@@ -2000,3 +2000,15 @@ Enemy AI and timer semantics are not yet reconstructed from disassembly/runtime.
 SCREEN 5 is the current backend, not a final architecture decision. It was chosen for the existing 256x212 4bpp bitmap/HMMM/R#23 ring work. SCREEN 4 (G3, 256x192 pattern mode with sprite mode 2) remains a serious candidate because the level is cell-based. Keep the game model renderer-neutral and prototype/benchmark the same slice in both modes before locking.
 
 Gameplay probe run #44200099356 failed before emulator execution: the workflow YAML had literal backslashes before GitHub expression markers, so GH_TOKEN and GITHUB_REPOSITORY were passed as invalid strings; GitHub CLI returned HTTP 401. This is an orchestration bug, not a ROM or Gearsystem failure. Fixed in commit `5d23bc1e0d35f4a2a24d794f40f20fc6c47a84f2`; corrected rerun #44201233877 is in progress. Inspect its artifact before deriving movement/physics.
+
+## Original SMS gameplay evidence update — 2026-11-18
+
+Successful Gearsystem runs:
+- #44201233877: first player/egg/terrain probe. Player C400h coordinates are 8.8 fixed-point; Right 30 frames moves X 8850h→9E80h; 30-frame release coasts to A600h. Button 1 jump trace: Y 5000h→4940h at 4 frames→4C80h at 30→5000h at 60. Button 2 changes state C401h 02h→04h and persistently mutates a 2×2 name-table footprint; matched no-input control is byte-identical. Four word positions at offsets 668–671 and 732–735 in VRAM name-table snapshot change. This supports terrain interaction, but exact tile semantics/targeting remain to verify.
+- #44201706657: 30-second idle probe. C440h egg remains stationary; global RAM word C11C:C11Dh candidate changes from 63E4h to55D4h. TIME display visible value changes from 99 to85. No Cameel event by30s.
+- #44202557132: 60-second idle probe and complete 1,536-byte actor pool C400h–C9FFh. C600h slot08 has a 24×24 pale bear-like sprite group (patterns128h–135h) and moves X120→140→142 while player remains X136 and egg X184. Strong candidate Gangow (medium-high confidence); verify by player-proximity attack test. C580h slot06 is a moving 16×16 dark-gold object X224→188→168, likely a moving rock. C5C0h slot07 is a vertical gold block X120, Y158→137→130, consistent with moving stone. Cameel not observed by60s.
+- TIME display: 99 baseline, 85 at30s, 94 at60s. C11Dh matches these values (63h,55h,5Eh), so C11Dh is strongly correlated with displayed remaining time. The upward 85→94 change suggests a clock/time-extension or another timer adjustment; cause unresolved. Do not assume a monotonic countdown or fixed seconds conversion. C11Ch is a subcounter candidate, but exact timer semantics still need code trace.
+
+A third long-idle run #44202308734 failed only because a single wait_frames(1800) exceeded the runner limit; v2 chunked it into 900-frame waits and passed. No gameplay evidence is drawn from the failed v1 run.
+
+Current next diagnostic: Gearsystem run #44203051667, write watchpoint on C11Dh to identify the ROM routine updating the displayed timer. Then test Gangow response with Overbite moved near/far while egg stays fixed, and extend Cameel idle test beyond60s.
