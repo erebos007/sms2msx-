@@ -909,3 +909,13 @@ The POC now explicitly models Penguin Land as an egg-delivery physics puzzle. Ov
 SCREEN 5 is a provisional rendering backend, selected because the current implementation already has SCREEN 5 bitmap assets, HMMM atlas and R#23 ring scrolling. SCREEN 4/G3 pattern mode is a credible alternative for a cell-based game. The game adapter/core must remain renderer-neutral; a controlled SCREEN 4 vs SCREEN 5 gameplay slice benchmark is now a decision gate before locking the mode.
 
 Gearsystem probe run #44200099356 failed before ROM execution because the new workflow had escaped GitHub expression syntax in GH_TOKEN/GITHUB_REPOSITORY, resulting in HTTP 401 from GitHub CLI. Fixed in commit 5d23bc1e0d35f4a2a24d794f40f20fc6c47a84f2; corrected run #44201233877 is in progress. No game behavior should be inferred from the failed run.
+
+## 2026-11-18 — Original-game dynamic model progress
+
+Player movement and jump are now measured at deterministic checkpoints (Gearsystem #44201233877): horizontal acceleration/coasting and a roughly 60-frame jump arc. Button 2 produces a persistent four-word/2×2 name-table mutation; a matched no-input run shows no map mutation. Exact terrain semantics and target selection remain open.
+
+Enemy/object correlation from #44202557132: actor slot C600h is a strong Gangow candidate (24×24 pale sprite group, slow horizontal motion toward stationary Overbite); C580h is a moving dark-gold 16×16 object (likely rock); C5C0h is a moving stone-block candidate. Egg C440h remained stationary. Cameel has not appeared by60 seconds of stationary egg state.
+
+Timer is not yet decoded: visible TIME values are 99 at start, 85 at30s, 94 at60s. C11Dh correlates exactly with these visible values; the 85→94 increase is consistent with a time extension/clock event or another timer adjustment. C11Ch is a subcounter candidate. A C11Dh write-watchpoint run #44203051667 is now queued to identify the writer and semantics.
+
+SCREEN 5 remains provisional; compare with SCREEN 4 only after the renderer-neutral game model and first playable mechanics are underway.
