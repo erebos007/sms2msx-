@@ -1,6 +1,6 @@
 # Session State / Recovery Point
 
-Last updated: 2026-11-14 (generic MSX2 VDP and Sony page-3 CI validation passed)  
+Last updated: 2026-11-17 (Gearsystem #112 evidence inspected; HMMM atlas v5 runtime validated on generic MSX2 64K and Sony HB-F1)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
 
@@ -70,6 +70,28 @@ A separate direct-upload atlas test:
 - Direct-upload HMMM cross-page 8×8-dot copy: 32/32 bytes exact, 0x80 row stride.
 
 The complete 64-command band0 comparison has now passed after the R#8 correction: 64 commands, 2048 destination bytes, zero mismatches. The six v1 failing records (30–33 and 62–63) now match. Expected and actual SHA-256: `dd40090c0f75242006aa005bc22256ba55a64286b65dc466f92b398be67e11b2`. Patched ROM SHA-256: `cc302d56c00bdc3b9349ef9fa9811e7213b9ab9ab2e5536e69c727ddfea3cc4a`. Full report: [Band0 HMMM validation v2](../games/PenguinLand/research/BAND0_HMMM_VALIDATION_v2.md). Reproduce with `sh tools/run-band0-validation.sh` after making the two local archives available or setting `SMS2MSX_BAND0_ARCHIVE` and `SMS2MSX_CHECKPOINT_ARCHIVE`.
+
+
+## HMMM atlas v5 runtime validation — 2026-11-17
+
+The isolated HMMM atlas test v5 has now passed under openMSX 21.0 on both:
+- generic `C-BIOS_MSX2_64K` (64 KiB RAM, V9938, 128 KiB VRAM);
+- Sony HB-F1 (64 KiB RAM, V9938, 128 KiB VRAM).
+
+Measured evidence:
+- 90 HMMM commands in native VDP command trace;
+- C200h final marker=`0Ah`;
+- C201h:C202h remaining count=`0000h`;
+- R#1=`40h`, S#2=`0Ch` (CE clear);
+- physical VRAM page 0 and page 1 readbacks, 6,144 bytes each, both match the source atlas SHA-256 `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+
+HMMM test v2 was also executed but did not complete: only 16 HMMM commands were traced and the screen remained disabled. v5 addresses interrupt/status-register interactions by using direct VDP register writes, DI around S#2 polling and direct display enable. The exact v2 stop cause is not isolated.
+
+The Sony run additionally validates the alternative LDIRVM branch for this context: FCAFh=`05h`, FAFCh=`04h`, FAF6h=`00h`, R#14=`02h`, and page-1 VRAM readback matches the atlas. The normal 07F4h branch still forces R#14=0. The FAF6h-nonzero case remains untested.
+
+Full report: [HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md). Evidence bundle: `/SMS2MSX/PenguinLand/Runtime/HMMM_atlas_runtime_validation_2026-11-17.zip`.
+
+This is openMSX 21.0 evidence only, not physical hardware validation or proof of the full 55-band streaming renderer.
 
 ## CPU-port VRAM readback correction
 
