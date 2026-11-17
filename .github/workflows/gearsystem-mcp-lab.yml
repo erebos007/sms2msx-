@@ -41,7 +41,7 @@ permissions:
 
 concurrency:
   group: sms2msx-gearsystem-lab-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   mcp-smoke:
