@@ -117,7 +117,7 @@ A host-side generator, `tools/generate-hmmm-command-band.py`, now derives one 16
 
 The Sony HB-F1 BIOS LDIRVM vector 005Ch jumps to 0780h. The normal path calls 07F4h, which explicitly sets R#14=0 before programming the 14-bit address. The observed runtime variables FCAFh=00h and FAFCh=00h select this path. Passing DE=8000h therefore does not select bank2. Use direct VDP access for banked transfers. See [BIOS LDIRVM analysis](research/BIOS_LDIRVM_VRAM_BANKING.md).
 
-The alternative branch at 079Ch has now been disassembled. It calls 06B3h, which derives R#14 from the destination address (and FAF6h slot state), then uses OTIR. This appears bank-aware but is only a static finding; do not rely on it until a controlled runtime test. See [alternative LDIRVM path analysis](research/BIOS_LDIRVM_ALTERNATE_PATH.md).
+The alternative branch at 079Ch calls 06B3h, which derives R#14 from the destination address (with a FAF6h slot adjustment), then uses OTIR. It is now runtime-validated in the v5 HMMM atlas test context: FCAFh=05h, FAFCh=04h select the branch, R#14=02h, and the page-1 atlas readback matches the source. The FAF6h-nonzero case remains untested. See [alternative LDIRVM path analysis](research/BIOS_LDIRVM_ALTERNATE_PATH.md) and [HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
 
 ## Penguin Land analysis from journal v28
 
