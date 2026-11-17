@@ -1,6 +1,6 @@
 # Next-session handoff
 
-Last updated: 2026-11-16
+Last updated: 2026-11-17 (openMSX baseline and Gearsystem runner state reconciled)
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
 
@@ -124,7 +124,7 @@ Important: this confirms the Release metadata and published asset digests, not a
 ## Current technical baseline
 
 - Primary target: MSX2 with V9938 and 128 KiB VRAM, Sony HB-F1 reference.
-- z88dk 2.5 / openMSX 21.0 are the pinned baseline.
+- z88dk 2.5 / **openMSX 22.0** are the pinned baseline. Earlier 21.0 references in historical reports describe experiments performed before the 22.0 migration; do not use 21.0 for new normative tests.
 - V9938 SCREEN 5 configuration uses R#8=08h for the Sony HB-F1 128 KiB VRAM organization.
 - The SCREEN 5 coordinate/HMMM probe, C-backend R#14 bank 0/2 isolation and full 64-command band0 byte comparison have previously passed in openMSX 21.0 / Sony_HB-F1.
 - No physical hardware validation is claimed.
@@ -1893,3 +1893,47 @@ These are static code facts. The meaning of C10Eh and gameplay semantics of C1B2
 ### Tracking-channel audit
 
 GitHub is the code/CI source of truth. `NEXT_SESSION.md`, `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, `docs/GEARSYSTEM_INTEGRATION.md`, `games/PenguinLand/ASSET_INVENTORY.md` and scenario/research notes are complementary records. The personal Library research journal (last known consolidated version v28, dated 2026-11-13) has **not** been advanced in this session. Do not claim every tracking channel is current until it is reconciled from this handoff.
+
+
+## Authoritative handoff correction — 2026-11-17 (read first)
+
+### Emulator version — important
+
+The project's pinned openMSX version is **22.0**. The migration was committed on 2026-11-14:
+- `1479b3d`: pin official prebuilt openMSX 22.0 archive;
+- `8793cee`: default `OPENMSX_HOME` to `.tools/openmsx-22.0`;
+- `236e7bc`: pin 22.0 and SHA-256 in `environment/manifest.json`;
+- `e468f06`: document Ubuntu 24.04 / openMSX 22.0;
+- `d9246d9`: run page-3 probe with pinned 22.0;
+- `e8aa897`: record successful openMSX 22.0 runtime validation on generic MSX2 and Sony HB-F1.
+
+Current source of truth:
+- `environment/manifest.json`: version 22.0; asset `openmsx-22.0-linux-x86_64-bin.zip`; SHA-256 `25b3ac129a98dc522537100b188f4cea6d494195ce40c9b4321636458e36c26e`.
+- `environment/install-openmsx.sh`: official upstream RELEASE_22_0 download, SHA-256 verification.
+- `tools/env.sh`: `OPENMSX_HOME=.tools/openmsx-22.0`.
+- `.github/workflows/toolchain-ci.yml` and `.github/workflows/openmsx-diagnostics.yml`: cache/install openMSX 22.0.
+- Successful openMSX Diagnostics #262 (run 43970079267) validated generic `C-BIOS_MSX2_64K` and Sony HB-F1 profiles on 22.0.
+
+**Do not use openMSX 21.0 for new reference tests.** The isolated HMMM atlas v5 experiment on 2026-11-17 was accidentally run with 21.0. Its result remains useful exploratory evidence but must be repeated on 22.0 on both profiles before parity is claimed. See `games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`.
+
+### Gearsystem runner / Penguin Land state
+
+Read `docs/GEARSYSTEM_INTEGRATION.md` for the current shared runner contract. It now supports asynchronous `continue_until_breakpoint`, bounded status polling, PC/optional register validation, optional step-over, and timed controller press/release while the emulator continues running.
+
+- Gearsystem MCP Lab #43991799130 and ROM Build #43991799127: PASS on commit `fd9e48eb9f60c5b4bbbbc7a99e94079962050c37`.
+- Gameplay sprite analysis is partial: six assertions pass; Button 2 terrain mutation remains `not_evaluated` until VRAM/name-table bytes are compared.
+- Palette call-site probe v4: target PC=4573h not reached in 118 polls / 12 s; known control PC=00D8h reached on poll 1. This validates breakpoint/polling mechanics for that run only; it does not prove 4573h globally unreachable.
+- Static gates: C10Eh must be nonzero and C1B2h zero to pass the 4573h call-site gates. Semantics remain hypotheses; do not write/patch these variables.
+
+Next actions, in order:
+1. Rerun the isolated HMMM atlas v5 ROM with openMSX 22.0 on generic `C-BIOS_MSX2_64K` and Sony HB-F1. Preserve 90 HMMM trace records and both 6,144-byte page readbacks/hashes.
+2. Run the palette call-site experiment continuously from reset with breakpoint 4573h installed before reset and timed controller press/release events during polling. Keep 00D8h as a control breakpoint.
+3. Use Gearsystem `list_memory_areas` to identify the CPU `rom_ram` area, then read C10Eh/C1B2h/C1B3h after reset, Round Select and level entry. Never write them.
+4. Evaluate Button 2 by enumerating VRAM memory areas and comparing the relevant name-table/VRAM bytes before and after the action; sprite animation alone is insufficient.
+
+### Documentation synchronization performed 2026-11-17
+
+- `docs/GEARSYSTEM_INTEGRATION.md`: asynchronous breakpoint and timed input contract added.
+- `games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`: 21.0 qualification and mandatory 22.0 retest added.
+- `docs/PROJECT_STATUS.md` and `docs/SESSION_STATE.md`: pinned-version correction and runner checkpoint added.
+- Library research journal v28 still needs a new dated supplement/version; do not treat GitHub docs as a substitute for the detailed research journal. No claim is made that the Library journal has already been updated.
