@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-button2-vram-diff-v1",
+  "version": 1,
+  "purpose": "Determine whether gameplay Button 2 mutates terrain in VRAM. Each run resets and enters Round 01 identically. Capture the complete 16 KiB SMS VDP VRAM immediately before input, after a short Button 2 tap, after 30 frames, and after a 30-frame release interval. The VDP register snapshot records the active name-table base. No writes or forced game state are performed.",
+  "steps": [
+    {"type": "wait_frames", "frames": 180, "label": "boot title"},
+    {"type": "macro", "label": "enter Round Select", "commands": [{"tap": "1"}, {"wait": 90}]},
+    {"type": "macro", "label": "confirm Round 01", "commands": [{"tap": "1"}, {"wait": 3}]},
+    {"type": "wait_frames", "frames": 360, "label": "advance through level presentation"},
+    {"type": "macro", "label": "third Button 1 input starts gameplay", "commands": [{"tap": "1"}, {"wait": 30}]},
+    {"type": "capture", "label": "gameplay baseline before Button 2"},
+    {
+      "type": "observe",
+      "label": "capture baseline VDP registers and full VRAM",
+      "tools": ["get_vdp_registers", "read_memory"],
+      "arguments": {"read_memory": {"area": 8, "offset": "0000", "size": 16384}}
+    },
+    {"type": "macro", "label": "tap Button 2", "commands": [{"tap": "2"}, {"wait": 3}]},
+    {"type": "capture", "label": "screen after Button 2 tap"},
+    {
+      "type": "observe",
+      "label": "capture VRAM after Button 2 tap",
+      "tools": ["read_memory"],
+      "arguments": {"read_memory": {"area": 8, "offset": "0000", "size": 16384}}
+    },
+    {"type": "macro", "label": "hold Button 2 for 30 frames", "commands": [{"press": "2"}, {"wait": 30}, {"release": "2"}]},
+    {"type": "capture", "label": "screen after 30-frame Button 2 hold"},
+    {
+      "type": "observe",
+      "label": "capture VRAM after 30-frame Button 2 hold",
+      "tools": ["read_memory"],
+      "arguments": {"read_memory": {"area": 8, "offset": "0000", "size": 16384}}
+    },
+    {"type": "wait_frames", "frames": 30, "label": "release interval after Button 2"},
+    {
+      "type": "observe",
+      "label": "capture VRAM after Button 2 release interval",
+      "tools": ["read_memory"],
+      "arguments": {"read_memory": {"area": 8, "offset": "0000", "size": 16384}}
+    }
+  ]
+}
