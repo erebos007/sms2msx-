@@ -847,3 +847,5 @@ Gearsystem #44203051667 write-watchpoint on C11Dh confirms the 2B96h routine rea
 ## Gangow targeting control
 
 Run #44203154946: matched trials with Overbite X=156 vs X=116 produced identical C600h actor movement X=120→118.5 after15s; egg stayed X=184. This rejects simple long-range horizontal tracking of Overbite. Gangow candidate likely patrols/uses a gated state machine; close-range knockdown/attack remains untested.
+
+Current HEAD verified: 3bcdb6c2eee0aa65cf2ee6ad641db0e958329029. Pending: Gearsystem #44203266457 timer routine disassembly; #44203677497 extended Cameel idle probe through120s. Their results are not yet available.
