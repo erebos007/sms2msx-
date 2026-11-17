@@ -2025,3 +2025,5 @@ The watchpoint stops at PC=2BB2h after the store at 2BAFh. Thus the timer is a 1
 Queued next: Gangow targeting comparison run #44203154946; timer routine static disassembly run #44203266457.
 
 Gangow horizontal-targeting control #44203154946 completed. With Overbite at X=156 (right trial) and X=116 (left trial), the C600h pale bear-like actor moved from X=120 to X=118.5 in both 15-second intervals; egg stayed X=184. It does not continuously track Overbite's horizontal position at long range. Treat as patrol/periodic state machine until a close-proximity test proves the attack behavior. The sprite/record correlation remains a strong Gangow candidate, but close-range knockdown and egg attack are not yet observed.
+
+Current HEAD verified: `3bcdb6c2eee0aa65cf2ee6ad641db0e958329029`. Pending focused Gearsystem runs: #44203266457 (static disassembly of timer routine 2B90h–2C30h, currently in progress) and #44203677497 (Cameel idle trigger to 120 seconds, queued). Inspect both artifacts before claiming timer expiry or Cameel threshold.
