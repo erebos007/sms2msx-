@@ -1936,4 +1936,4 @@ Next actions, in order:
 - `docs/GEARSYSTEM_INTEGRATION.md`: asynchronous breakpoint and timed input contract added.
 - `games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`: 21.0 qualification and mandatory 22.0 retest added.
 - `docs/PROJECT_STATUS.md` and `docs/SESSION_STATE.md`: pinned-version correction and runner checkpoint added.
-- Library research journal v28 still needs a new dated supplement/version; do not treat GitHub docs as a substitute for the detailed research journal. No claim is made that the Library journal has already been updated.
+- Library journal synchronization: append-only supplement uploaded at `/SMS2MSX/PenguinLand/SMS2MSX_PenguinLand_Research_Journal_v29_ADDENDUM_2026-11-17.md`. It supplements v28 without replacing it; it is not a full rewrite of the 2,607-line base journal.
