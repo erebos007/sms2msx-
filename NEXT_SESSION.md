@@ -1715,3 +1715,96 @@ inspected before changing them again. Ensure scenario JSON, relevant asset
 JSON/bin/b64, runtime C/H/ASM/bin/json and tool/test changes still trigger
 the required workflows. Do not assume a glob pattern behaves as intended
 without checking the Actions run list after a representative change.
+
+
+---
+
+## HANDOFF UPDATE — 2026-11-17 01:48 CET
+
+This update supersedes the earlier pending HMMM-v2 and Gearsystem-v2 call-site
+notes where they conflict. Repository HEAD when written:
+`58379d0f1c016fa8db09daaf9aedc1e34e3b13ca`, branch `main`.
+
+### Actions state
+
+- ROM Build #295, run [43990039136](https://github.com/erebos007/sms2msx-/actions/runs/43990039136): SUCCESS.
+- Toolchain CI, run [43990039192](https://github.com/erebos007/sms2msx-/actions/runs/43990039192): SUCCESS.
+  The gameplay sprite analyzer's three unit tests passed in ROM Build validation.
+- Gearsystem MCP Lab, run [43990053156](https://github.com/erebos007/sms2msx-/actions/runs/43990053156): IN PROGRESS when this handoff was written. It runs the v3 asynchronous breakpoint scenario. Do not infer its outcome from the earlier v2 run.
+- The Gearsystem workflow currently has `cancel-in-progress: true` temporarily, to supersede stale experimental call-site runs. Restore `false` after run 43990053156 completes and no superseded Gearsystem run remains active.
+
+### Gearsystem evidence from run 43989412754
+
+Artifact: `gearsystem-mcp-43989412754-1`.
+
+- All seven registered scenarios completed and the artifact contains their reports.
+- The post-scenario gameplay analyzer produced `gameplay-sprite-analysis.json` with overall status `partial`.
+- Six assertions pass: stable eight-sprite player signature, Button 1 vertical response, Left/Right movement, and continued movement after releasing either direction.
+- Button 2 terrain mutation remains `not_evaluated`; the current scenario records sprite observations but not the affected VRAM/name-table cell.
+- The current CRAM trace window contains four complete transfers: one unmatched transfer, `palette_0492.bin`, `initial_cram.bin` (source 1E6Eh), and `palette_209A.bin`. This run did not observe 1CB0h, 3B67h or 45E2h. Earlier run 43974637675 independently matched 0492h, 1CB0h, 1E6Eh and 209Ah; these trace windows differ.
+
+### 45E2h call-site probe correction
+
+Do not treat either earlier experiment as proof that 4573h executed:
+
+- The original frame-step probe installed a breakpoint but then used `debug_step_frame`; it did not establish a breakpoint hit.
+- The v2 `debug_run_to_cursor` tool returned success, but the subsequent debugger status was `paused=false`, `at_breakpoint=false`, PC=053Ah. It did not prove that the CPU stopped at 4573h.
+
+The registered v3 scenario is now
+`games/PenguinLand/scenarios/palette-45e2-callsite-breakpoint-probe-v3.json`.
+It sets an execution breakpoint at 4573h, calls asynchronous `debug_continue`,
+polls `debug_get_status` for up to 12 seconds, and checks PC=4573h / HL=45E2h
+before using `debug_step_over` on CALL 05C8h. Inspect the v3 report in run
+43990053156. If the breakpoint is reached, inspect the post-step trace for the
+32-byte `palette_45E2.bin` SHA-256. The current palette analyzer only scans
+`observations`, not `post_step_observations`; update it to consume the
+post-step trace and add a dedicated call-site analysis output after inspecting
+the first v3 artifact.
+
+### Gameplay assertion implementation
+
+- Added `tools/analyze_gearsystem_gameplay.py`.
+- Added `tests/gearsystem/test_gameplay_analysis.py` (3/3 unit tests PASS).
+- Gearsystem workflow now publishes `gameplay-sprite-analysis.json`.
+- Player sprite cluster: indices 0–7, patterns 4–11, 24×24 px.
+- Button 1: bbox Y=57 → 51 at 4 and 30 frames.
+- Left: X=124 → 102 after 30 held → 94 after 30 released.
+- Right: X=124 → 145 after 30 held → 154 after 30 released.
+- Button 2 still needs a terrain/VRAM mutation assertion. Next, add
+  `list_memory_areas` observations to the gameplay-control scenario, identify
+  the VRAM memory-area ID, then capture the relevant name-table/VRAM bytes
+  before and after Button 2. Do not infer a dig PASS from sprite animation
+  alone.
+
+### HMMM atlas runtime validation — 2026-11-17
+
+Report:
+`games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`.
+
+- HMMM test v2 was executed under Sony HB-F1 but did not complete: only 16
+  HMMM commands were traced and display remained disabled.
+- HMMM test v5 passed under openMSX 21.0 on both `C-BIOS_MSX2_64K` and
+  `Sony_HB-F1`: 90/90 HMMM commands, C200h=0Ah, remaining count=0000h,
+  R#1=40h and S#2 CE=0.
+- Physical VRAM page 0 and page 1 readbacks (6,144 bytes each) match the
+  source atlas byte-for-byte on both profiles:
+  `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+- The Sony run runtime-validates the alternative LDIRVM branch in this
+  specific context: FCAFh=05h, FAFCh=04h, FAF6h=00h, R#14=02h; page-1
+  readback matches the atlas. The FAF6h-nonzero path remains untested.
+- Evidence bundle in Library:
+  `/SMS2MSX/PenguinLand/Runtime/HMMM_atlas_runtime_validation_2026-11-17.zip`.
+- This is openMSX 21.0 evidence, not physical hardware or openMSX 22.0 CI
+  validation. The isolated atlas test does not validate the 55-band streaming
+  scheduler.
+
+### Next actions
+
+1. Poll Gearsystem run 43990053156 and inspect the v3 4573h breakpoint report.
+2. If hit, verify PC/HL and the 45E2h CRAM hash; update the trace analyzer to
+   read post-step observations and publish a dedicated analysis JSON.
+3. Add VRAM/name-table evidence for Button 2 terrain mutation.
+4. Restore Gearsystem workflow `cancel-in-progress: false` after the active
+   v3 run is complete.
+5. Keep the full 55-band runtime/scrolling validation separate from the
+   isolated HMMM atlas PASS.
