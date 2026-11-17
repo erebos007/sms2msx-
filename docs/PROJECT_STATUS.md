@@ -894,3 +894,10 @@ The independent R#23/actual-frame trace further qualifies this result: nominal 1
 ## 2026-11-17 — Experimental grouped HMMM atlas reordering
 
 A host-side weighted path-cover layout reorders the 45 Level 1 patterns used by the tilemap, reducing grouped HMMM commands from 1,794 to 1,524 (−15.05%) while preserving pixel-identical output. An exploratory ROM patch improves band-deadline behavior: no exposure through nominal 2.25 (baseline exposed band20), and first exposure at 2.5 moves from band18 to23. VBlank-overrun counters still saturate through 2.25, so this does not establish 2 px per physical VDP frame. Full details: `docs/research/GROUPED_HMMM_ATLAS_REORDER_EXPERIMENT_2026-11-17.md`. No production source or CI workflow changed; no Actions were run.
+
+
+## 2026-11-18 — First playable Penguin Land POC initiated
+
+A dedicated POC scope/behavior contract is now in `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`. The first implementation gate is deterministic capture of original SMS gameplay state: actor RAM C400h–C47Fh, OAM, horizontal movement/coasting, Button 1 vertical response, Button 2 map/name-table effects and a matched no-input control. The isolated Gearsystem probe workflow run is `44200099356` on commit `c62868f804efacc29604dea918f3b8c8a5d670ec`.
+
+No game-logic implementation is claimed yet. Next: inspect the probe artifact, derive player/secondary actor movement and collision rules, identify a valid diggable terrain case, then implement a direct-to-Level-1 playable vertical slice. Keep the game simulation renderer-independent; preserve the option to compare CPU-stream and grouped-HMMM backends. Palette remains provisional.
