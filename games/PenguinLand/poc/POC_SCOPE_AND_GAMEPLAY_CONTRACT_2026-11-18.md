@@ -240,3 +240,12 @@ A write watchpoint on C11Dh stopped at PC=2BB2h immediately after the instructio
 Therefore C11Ch:C11Dh is confirmed as a 16-bit countdown accumulator, decremented by 2 per update when the C110h gate expires and C8C2h is nonzero. C11Dh is strongly correlated with the displayed TIME value (99/85/94 in the idle captures). One visible TIME unit corresponds to 256 accumulator counts, i.e. 128 update calls at 2 counts/call. With one update per emulated frame, that is 128 frames per displayed unit, not one second per unit. The earlier secondary claim of a 99-second real-time limit is therefore not supported; on a 60 Hz profile, 99 units would nominally be about 211 seconds before extensions, subject to verifying the actual region/frame rate and timer initialization.
 
 The routine returns when the 16-bit timer reaches zero; the game-over/expiry consequence is not yet established. The code at 2BE5h is still to be disassembled. The 85→94 rise observed between 30 and 60 seconds requires a separate writer/clock-event explanation; do not assume the counter is purely monotonic.
+
+## Gangow horizontal-targeting control — Gearsystem run #44203154946
+
+The C600h/Gangow candidate was tested in two matched Round 01 starts:
+- Right-position trial: Overbite X=156, egg X=184; after 15 seconds C600h X=118.5.
+- Left-position trial: Overbite X=116, egg X=184; after 15 seconds C600h X=118.5.
+- Both trials began with C600h X=120. The C600h actor therefore followed the same small leftward movement in both cases, despite a 40-pixel difference in Overbite's horizontal position. The egg remained stationary in both trials.
+
+This rejects the simple hypothesis that the actor continuously tracks Overbite's horizontal coordinate at long range. It is more consistent with a patrol/periodic movement or a state machine whose target changes only at proximity/vertical thresholds. It does not disprove Gangow's documented close-range attack. Next test must bring Overbite into the same vertical region or trigger a close-proximity condition and observe the knockdown/attack states.
