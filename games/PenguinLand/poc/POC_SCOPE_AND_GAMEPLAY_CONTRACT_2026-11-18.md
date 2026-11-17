@@ -203,3 +203,26 @@ The manual's narrative is three lost Penguin Eggs to be rescued and returned to 
 - Gangow knocks Overbite down when Overbite gets too close; once Overbite is out of the way, Gangow can crush the egg. This is more precise than saying it simply seeks the egg.
 - The manual does not specify a numeric fall-height threshold for breaking an egg. Any previously mentioned “three-cell” threshold is not accepted as established; derive the break condition from ROM traces and controlled drops.
 - The manual says not to stop too long or Cameel swoops in, but gives no exact idle threshold. That threshold must be measured.
+
+## Extended idle observation — actor correlation to 60 seconds (Gearsystem run #44202557132)
+
+The frame-chunked v2 scenario succeeded: 4,265 emulated frames, full actor pool C400h–C9FFh at baseline, 30 s and 60 s, plus OAM and global RAM. ROM SHA-256 was verified.
+
+### Actor-to-OAM correlation
+
+The 0x40-byte actor records now correlate with three visible independent groups:
+
+- C600h record (slot 08h) has Y=192 throughout and X=120 → 140 → 142 at 0/30/60 s. Its OAM group is patterns 128h–135h, a 24×16-ish pale creature at X≈108–124 → 128–144 → 130–146. This is a strong candidate for Gangow (medium-high confidence): the sprite is bear-like, and its slow horizontal movement brings it toward Overbite's stationary X≈136. The precise AI target and collision/attack transition still need a controlled player-proximity test.
+- C580h record (slot 06h) has Y=144 and X=224 → 188 → 168. Its OAM group patterns 44h–47h is a 16×16 dark-gold object moving left. This is more consistent with a moving rock/object than Gangow; exact object type remains unconfirmed.
+- C5C0h record (slot 07h) has X=120 and Y=158 → 137 → 130. Its OAM group patterns 36h–43h is a vertical gold block/structure whose visible sprite footprint shortens as it moves. This is consistent with the manual's moving stone-block behavior; exact state/animation mapping remains to be verified.
+
+C440h (egg) stays at X=B8h,Y=50h in all three samples; Overbite at C400h stays at X=88h,Y=50h. This gives a controlled stationary egg/player baseline while Gangow and moving level objects continue their own state updates.
+
+### Level timer and clock behavior
+
+- The displayed TIME field is 99 at baseline, approximately 85 after 30 seconds, and 94 after 60 seconds (the screenshot's right-edge digits are partially clipped but the visible value is consistent with RAM).
+- C11Ch:C11Dh matches the displayed high-byte value at the sampled points: 63E4h initially (99), 55D4h at 30 s (85), 5E66h at 60 s (94). The word changes by -2 per emulated frame over the first 30-second interval, then is reset/adjusted upward during the next interval.
+- The increase 85 → 94 is consistent with a time-extension/clock event or timer reinitialization; the cause is not identified. Do not implement a monotonic countdown from these samples alone. C11Ch is a subcounter candidate and C11Dh the displayed remaining-time value candidate (high confidence for display correlation, medium confidence for exact semantics).
+- No Cameel sprite/drop event is observed by 60 seconds with the egg left stationary from the start. This only establishes that the trigger is later than this interval or gated by another condition; it does not establish that Cameel is absent.
+
+Next: trace writes to C11Ch/C11Dh with a Gearsystem write watchpoint; test Gangow with Overbite moved near/far while holding egg fixed; extend egg-idle observation beyond 60 seconds and identify the first Cameel warning/drop phase.
