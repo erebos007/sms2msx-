@@ -680,3 +680,18 @@ For the egg projection bar, recover the exact Penguin Land motion/state contract
 The assistant/researcher taking over this project is responsible for maintaining its established objectives, architecture and working discipline without asking the project owner to restate them. The dual goal (faithful game ports plus a reusable SMS-to-MSX2 framework, piloted by Penguin Land) was established at project inception; it is not a newly introduced direction.
 
 Avoid documentation and abstraction churn: no new document when an existing journal/status/handoff can be updated; no duplicate summaries; no abstraction without demonstrated reduction in complexity or credible reuse. Record concrete findings, decisions, measured test results and necessary handoff information. Prefer implementation and reproducible validation over speculative architecture. This instruction is persistent and must be read and followed at every project resumption.
+
+
+## Gearsystem runner #303 checkpoint — 2026-11-17
+
+Latest verified runs:
+- Gearsystem MCP Lab #43991799130: SUCCESS, commit `fd9e48eb9f60c5b4bbbbc7a99e94079962050c37`, artifact `gearsystem-mcp-43991799130-1`.
+- ROM Build #43991799127: SUCCESS, same commit, artifact `sms2msx-rom-build-303`.
+
+Gameplay analyzer remains partial: player sprite signature, Button 1 vertical response, Left/Right movement and coasting pass; Button 2 terrain mutation is not evaluated.
+
+45E2h call-site probe v4: 4573h not reached after 118 polls; known 00D8h control breakpoint hit on poll 1. The trace analyzer saw 1,000 lines, zero complete CRAM uploads and zero mapper events. This validates the breakpoint mechanism but not the 45E2h code path.
+
+Static gates documented in `games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`: C10Eh must be nonzero and C1B2h zero to enter the 4573h upload path. Their runtime values and semantic meaning remain unverified. Next probe must keep the 4573h breakpoint active continuously from reset while timed controller input navigates boot and Round Select; also inspect C10Eh/C1B2h/C1B3h read-only using the CPU memory area identified by `list_memory_areas`. Do not patch these variables.
+
+The runner supports timed controller press/release during asynchronous breakpoint polling, but a continuous-startup scenario has not yet been authored. Button 2 still needs a VRAM/name-table mutation assertion. Full 55-band streaming remains separate from the isolated HMMM atlas PASS.
