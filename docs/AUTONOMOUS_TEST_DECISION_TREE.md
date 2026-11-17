@@ -30,6 +30,7 @@ The decision tree is an execution policy, not merely a planning aid. At every ch
 - Do not patch RAM to force a branch until semantics are understood. Forced writes must be isolated, explicitly labelled diagnostics and never production behavior.
 
 ## openMSX rules
+- For visual VDP changes, produce a screenshot artifact from a running graphical ROM, not a post-test blanked display. Inspect the screenshot before reporting it; a black/blank screenshot is not visual evidence. Preserve the exact machine profile, ROM hash and capture point.
 - Normative emulator: openMSX 22.0.
 - Run generic `C-BIOS_MSX2_64K` and Sony HB-F1 when relevant.
 - Distinguish emulator evidence from physical hardware testing.

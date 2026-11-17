@@ -763,3 +763,24 @@ Frame alignment must be checked against MP4 offsets 130, 134, 138 and 202. A ter
 Gearsystem MCP Lab #44080293687 (commit `943270a194f0a769ff9a5e8605ab38de9562b17e`) completed successfully. In the diagnostic-only scenario, C10Eh was set to 01h immediately after the native export detector returned at PC 01A1h. The execution breakpoint at 4573h was reached with HL=45E2h. Step-over executed `CALL 05C8h`; PC advanced to 4576h and HL advanced to 4602h, consistent with consuming 32 bytes from 45E2h through 4601h.
 
 The native trace contains exactly 32 writes to VDP CRAM addresses 00h–1Fh. Values: address 00h=32h, 01h=3Fh, 10h=32h, 11h=3Fh; all other entries are 00h. This confirms the 45E2h call-site and its 32-byte CRAM transfer under the forced C10Eh diagnostic. It is not native Japanese-region emulation. The ROM's normal USA/Europe export path remains unchanged and skips this Japanese-only branch. openMSX Diagnostics #44080489237 passed on generic C-BIOS MSX2 64K and Sony HB-F1.
+
+
+## Button 2 Chimera replay result — 2026-11-17
+
+Gearsystem MCP Lab #44088036187 on commit 5f3d17ecb14f8a496ff23b95de08ffb94a5ebeb3: SUCCESS; artifact gearsystem-mcp-44088036187-1.
+
+The two START02 replays have byte-identical full-VRAM baselines (16,384 bytes) and identical VDP registers. At the target action, four action-only name-table cells change:
+- 3A90h, row 10 col 8: 0421 -> 1C61 at 4 frames, 1D61 at 8 frames, 3801 after 64 released frames.
+- 3A92h, row 10 col 9: 0521 -> 1D61, 1E61, 3901.
+- 3AD0h, row 11 col 8: 0621 -> 1E61, 1F61, 3A01.
+- 3AD2h, row 11 col 9: 0721 -> 1F61, 2061, 3B01.
+
+The matched control has no name-table changes at these cells at 4, 8 or 64 frames. Across the active 0x3800–0x3DFF name table, these are the only action/control differences. They form a 2×2 footprint; no changed map cell outside that footprint was found. Full VRAM differs by 191 bytes at 4 frames, 197 at 8 frames and 156 after 64 frames; this includes changing pattern/animation data. Sprite-list coordinates differ by 3 pixels in X after the action, consistent with movement/input timing. Evidence supports player tile-animation/movement update, not persistent terrain removal. Verdict: BUTTON2_ANIMATES_2X2_NAME_TABLE_FOOTPRINT_NO_TERRAIN_PROOF. Confidence high for absence of observed terrain mutation in this capture; not proof digging never removes terrain under other conditions.
+
+The START02 replay screenshots at boundaries 1101, 1105, 1109 and 1173 are in the artifact. Baseline visual parity with MP4 should be checked before relying on exact frame alignment for pixel-level claims.
+
+## openMSX visual output requirement — 2026-11-17
+
+openMSX Diagnostics #313 screenshots penguinland-scroll-bench.png and penguinland-scroll-cpu-stream-bench.png were inspected and are black because the benchmark intentionally blanks the display before result capture. They are not suitable as graphical progress evidence.
+
+A dedicated visual-only ROM is added: tests/vdp/msx2_tile_sprite_visual_smoke.c. It initializes SCREEN 2, fills a 32×24 tilemap with deterministic patterns/colors, and displays three hardware sprites on generic C-BIOS_MSX2_64K. The openMSX workflow builds/runs it and captures build/screenshots/msx2-tile-sprite-visual-smoke.png while the display is active. Inspect the screenshot before reporting it. This is a generic MSX2 VDP smoke test, not a Penguin Land port milestone.

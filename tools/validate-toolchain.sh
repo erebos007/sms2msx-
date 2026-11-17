@@ -24,6 +24,10 @@ zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o screen5-probe \
   "$HERE/tests/vdp/v9938_screen5_coord_hmmm_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s screen5-probe.rom
 test "$(wc -c < screen5-probe.rom)" -eq 16384
+zcc +msx -subtype=rom2 -create-app -o msx2-tile-sprite-visual-smoke \
+  "$HERE/tests/vdp/msx2_tile_sprite_visual_smoke.c"
+test -s msx2-tile-sprite-visual-smoke.rom
+test "$(wc -c < msx2-tile-sprite-visual-smoke.rom)" -eq 16384
 zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o vram-bank-isolation-probe \
   "$HERE/tests/vdp/v9938_vram_bank_isolation_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s vram-bank-isolation-probe.rom

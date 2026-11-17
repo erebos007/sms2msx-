@@ -77,6 +77,12 @@ jobs:
           mkdir -p ci-logs
           sh tools/run-msx2-reference-profile.sh build/reference-profile/msx2-smoke.rom 2>&1 | tee ci-logs/msx2-reference-profile.log
 
+      - name: Run MSX2 SCREEN 2 tile and hardware-sprite visual smoke test
+        run: |
+          set -o pipefail
+          sh tools/run-msx2-tile-sprite-visual-smoke.sh \
+            build/reference-profile/msx2-tile-sprite-visual-smoke.rom 2>&1 | tee ci-logs/msx2-tile-sprite-visual-smoke.log
+
       - name: Run SCREEN 5 HMMM and VRAM bank regressions on generic profile
         run: |
           set -o pipefail

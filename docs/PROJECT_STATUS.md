@@ -855,3 +855,12 @@ The Gearsystem native I/O trace confirms the export TH-line signature: DDh reads
 Latest verified run pair on commit `943270a194f0a769ff9a5e8605ab38de9562b17e`:
 - Gearsystem MCP Lab #44080293687: SUCCESS.
 - openMSX Diagnostics #44080489237: SUCCESS, generic C-BIOS MSX2 64K and Sony HB-F1.
+
+
+## Button 2 START02 matched replay — 2026-11-17
+
+Gearsystem MCP Lab #44088036187 passed on commit 5f3d17ecb14f8a496ff23b95de08ffb94a5ebeb3. Action and no-input runs have identical full-VRAM baselines. Button 2 causes four action-only name-table cell changes at 3A90h, 3A92h, 3AD0h and 3AD2h (rows 10–11, columns 8–9), exactly a 2×2 footprint; no other active name-table cell changes. The same cells change to further pattern IDs after release, while control remains unchanged. This is consistent with player tile animation, not terrain destruction. No persistent terrain-map mutation outside the player footprint was observed. Verdict: BUTTON2_ANIMATES_2X2_NAME_TABLE_FOOTPRINT_NO_TERRAIN_PROOF.
+
+## openMSX visual capture
+
+openMSX Diagnostics #313 passed on both generic C-BIOS MSX2 64K and Sony HB-F1. Its existing benchmark screenshots are blank because the benchmark intentionally blanks the display before capture. A separate generic MSX2 SCREEN 2 tile/sprite visual smoke ROM is now integrated into ROM Build and openMSX Diagnostics; its screenshot is captured while the display is active. This is a VDP visual smoke test, not a Penguin Land runtime screenshot.
