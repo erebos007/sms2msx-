@@ -47,3 +47,23 @@ Every conclusion states observation, inference, confidence and falsifier.
 
 ## Owner interruption
 Do not ask permission for reversible engineering choices, test sequencing, tool fixes, routine commits or reruns. No progress narration/per-commit updates. Report only meaningful milestones, owner-dependent decisions, physical/user input requirements or unresolvable blockers. Keep chat concise; put detail in repository files and include screenshots for meaningful visual milestones.
+
+
+## 5. Compute and GitHub Actions budget policy
+
+GitHub Actions is a validation environment, not the default development workstation. Preserve the monthly Actions-minute budget by doing as much work as practical in the local ChatGPT sandbox before dispatching remote jobs.
+
+Before adding or triggering a workflow, classify the proposed work:
+
+1. **Sandbox-first:** source inspection, static analysis, binary/ROM parsing, asset extraction, host-side models, report generation, unit tests, script linting, and deterministic data comparisons. Run these locally whenever the required tools and inputs are available.
+2. **Local emulator-first:** run openMSX, Gearsystem, or other emulators in the sandbox when the pinned executable, dependencies, BIOS and ROM inputs are available. Reuse existing built ROM artifacts rather than rebuilding when only runtime behavior is under test.
+3. **Actions-required:** reserve GitHub Actions for checks that materially benefit from a clean reproducible runner, pinned toolchain installation, private repository secrets, cross-job artifact handoff, or hardware/profile matrix coverage that is not available locally.
+4. **Batching:** combine independent tests that share setup and machine profile into one workflow invocation. Avoid one workflow per hypothesis or small code change.
+5. **Trigger discipline:** documentation-only and analysis-only changes must not trigger emulator/build workflows. Review path filters before committing changes that might trigger Actions.
+6. **No redundant reruns:** do not rerun a successful expensive suite merely to reconfirm unchanged code or data. Reuse prior evidence by commit/hash and run only the smallest discriminating test after a change.
+7. **Preflight:** estimate the runner matrix and expected runtime before dispatch. Prefer a single generic-profile run for early development; add Sony HB-F1 or other compatibility profiles only when the tested behavior is relevant to that profile. Run the full matrix at meaningful integration milestones.
+8. **Artifact inspection:** download and inspect existing artifacts before considering a rerun. A workflow PASS does not establish that screenshots, traces or measurement outputs are semantically valid.
+9. **Budget reporting:** track the number and purpose of Actions runs initiated during the session. If local execution is blocked by a missing dependency, first investigate cached archives, existing artifacts and available sandbox installation paths; do not immediately move the work to Actions.
+10. **Network fallback:** if a sandbox download fails, distinguish DNS, transport, URL/access-policy and checksum failures. Ask the owner for an IP address only when a genuine DNS-resolution failure is established and an IP-based retrieval path is viable.
+
+The owner explicitly asked to retain GitHub Actions while rationalizing usage. Do not disable CI wholesale; move exploratory iteration local and keep remote CI for high-value reproducibility and compatibility validation.
