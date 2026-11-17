@@ -810,3 +810,19 @@ Gearsystem MCP Lab #43991799130 and ROM Build #43991799127 both pass on commit `
 The 45E2h palette call-site probe does not reach 4573h in the tested Round 01 window (118 polls); the 00D8h control breakpoint is hit on the first poll. Static gate analysis is recorded in `games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`: C10Eh nonzero and C1B2h zero are required. Runtime variable reads and continuous-startup breakpoint coverage remain pending. See `NEXT_SESSION.md` for the ordered recovery procedure.
 
 This does not change the verified isolated HMMM atlas result and does not validate the complete 55-band streaming renderer.
+
+
+## Environment authority correction — openMSX 22.0 (2026-11-17)
+
+The authoritative pinned emulator is **openMSX 22.0**, not 21.0. This was integrated on 2026-11-14 and is confirmed by:
+- `environment/manifest.json`: version 22.0, archive `openmsx-22.0-linux-x86_64-bin.zip`, SHA-256 `25b3ac129a98dc522537100b188f4cea6d494195ce40c9b4321636458e36c26e`;
+- `environment/install-openmsx.sh`: official RELEASE_22_0 download and SHA-256 verification;
+- `tools/env.sh`: default `OPENMSX_HOME=.tools/openmsx-22.0`;
+- `.github/workflows/toolchain-ci.yml` and `.github/workflows/openmsx-diagnostics.yml`: cache key `sms2msx-openmsx-22.0-linux-v1` and installation/version verification;
+- CI evidence recorded above for openMSX Diagnostics #262 (run 43970079267), PASS on generic `C-BIOS_MSX2_64K` and Sony HB-F1.
+
+The isolated HMMM atlas v5 runtime report dated 2026-11-17 used openMSX 21.0. This is retained as exploratory evidence only and is not current-toolchain parity evidence. A repeat under 22.0 on both profiles is required before closing that validation. See `games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`.
+
+## Gearsystem runner checkpoint — 2026-11-17
+
+The shared scenario runner now supports asynchronous `continue_until_breakpoint` with bounded `debug_get_status` polling, PC/optional register checks, optional step-over, and timed controller press/release actions while polling. `docs/GEARSYSTEM_INTEGRATION.md` describes the contract. Penguin Land probe v4 reached its known control breakpoint 00D8h on poll 1 but did not reach target 4573h in 118 polls / 12 s. This validates the probe mechanism, not global unreachability of the target. Next: continuous run from reset with breakpoint preinstalled and timed controller input; inspect VRAM/name-table mutation for Button 2 separately.
