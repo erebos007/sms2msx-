@@ -1719,7 +1719,7 @@ without checking the Actions run list after a representative change.
 
 ---
 
-## HANDOFF UPDATE — 2026-11-17 01:48 CET
+## HANDOFF UPDATE — 2026-11-17 01:50 CET
 
 This update supersedes the earlier pending HMMM-v2 and Gearsystem-v2 call-site
 notes where they conflict. Repository HEAD at the latest handoff revision:
@@ -1753,7 +1753,7 @@ Do not treat either earlier experiment as proof that 4573h executed:
 - The v2 `debug_run_to_cursor` tool returned success, but the subsequent debugger status was `paused=false`, `at_breakpoint=false`, PC=053Ah. It did not prove that the CPU stopped at 4573h.
 
 The registered scenario is now
-`games/PenguinLand/scenarios/palette-45E2-callsite-breakpoint-probe-v4.json`.
+`games/PenguinLand/scenarios/palette-45e2-callsite-breakpoint-probe-v4.json`.
 Run 43990053156 proved that the breakpoint was installed and the asynchronous
 polling ran, but the target was not hit during the tested Round 01 gameplay
 window. The v4 scenario adds a second breakpoint at known VBlank-loop address
@@ -1807,12 +1807,13 @@ Report:
 
 ### Next actions
 
-1. Poll Gearsystem run 43990053156 and inspect the v3 4573h breakpoint report.
-2. If hit, verify PC/HL and the 45E2h CRAM hash; update the trace analyzer to
-   read post-step observations and publish a dedicated analysis JSON.
-3. Add VRAM/name-table evidence for Button 2 terrain mutation.
-4. Inspect v4 control breakpoint at 00D8h; if it hits, conclude the 4573h call
-   was not reached in the tested window rather than treating the breakpoint
-   method as unverified.
+1. Inspect v4 control breakpoint at 00D8h in Gearsystem run 43990771808 and
+   the latest analysis output in run 43990784891.
+2. If the 00D8h control hits, the breakpoint/polling mechanism is validated;
+   treat 4573h as not reached in the tested Round 01 window and investigate
+   other game states/levels rather than changing the breakpoint mechanism.
+3. Inspect `palette-45e2-callsite-breakpoint-probe-v4/palette-trace-analysis.json`
+   for the 45E2h hash. The analyzer now prefers post-step trace snapshots.
+4. Add VRAM/name-table evidence for Button 2 terrain mutation.
 5. Keep the full 55-band runtime/scrolling validation separate from the
    isolated HMMM atlas PASS.
