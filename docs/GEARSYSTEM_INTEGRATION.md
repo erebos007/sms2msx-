@@ -368,3 +368,18 @@ that performs the hash-pinned ROM extraction check and dynamic scenario runs.
 Inspect both workflows independently. A green ROM Build does not prove
 Gearsystem scenario execution, and completed Gearsystem scenarios do not
 replace the host-side test suite.
+
+
+## Scenario runner: asynchronous breakpoints and timed controller input — 2026-11-17
+
+The shared scenario runner `tools/gearsystem-mcp-scenario.py` now supports a bounded run-to-breakpoint operation:
+
+- `continue_until_breakpoint` issues `debug_continue` and polls `debug_get_status` asynchronously until the expected breakpoint is reached or the configured poll/time bound expires.
+- The runner verifies the reported PC and, when specified, register conditions such as HL; optional step-over can follow a confirmed hit.
+- Controller `press`/`release` actions can be scheduled while the emulator is running and the status poll loop is active. This is required for experiments that must begin at reset and reproduce timed inputs without pausing execution between frame windows.
+- A breakpoint probe must include a known control breakpoint in the same run. A target miss is meaningful only if the control breakpoint demonstrates that breakpoint installation and status polling are functioning.
+- A timeout is a negative observation for that exact scenario/window, not proof that the target code is unreachable.
+
+For Penguin Land, the 2026-11-17 v4 call-site probe targeted PC=4573h and used PC=00D8h as a control. The control was reached on the first poll; 4573h was not reached during 118 polls (12 s). This proves the breakpoint/poll mechanism worked in that run, but not that the palette call site is globally unreachable. Static gating analysis is documented in `games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`.
+
+The next experiment should install the 4573h breakpoint before reset, run continuously from reset, and schedule timed controller press/release actions during polling. Do not repeat the same Round 01 frame-stepped probe. Also enumerate memory areas and identify the CPU RAM region before reading C10Eh/C1B2h/C1B3h; do not write those variables.
