@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-gangow-targeting-probe-v1",
+  "version": 1,
+  "purpose": "Test whether the Gangow candidate at actor slot C600h tracks Overbite's horizontal position or follows an independent patrol. Run matched Round 01 starts with Overbite moved left versus right while keeping the egg undisturbed; sample the full actor pool and OAM before/after 15 seconds.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "player_actor": "C400",
+    "egg_actor": "C440",
+    "gangow_candidate_actor": "C600",
+    "actor_pool_offset": "0400",
+    "actor_pool_size": 1536,
+    "notes": [
+      "C600h slot08 has a 24×24 pale creature sprite group patterns128h-135h and moved X120→140→142 over 60 seconds while Overbite stayed at X136. This is a Gangow candidate, not yet proven.",
+      "The egg at C440h remains at X184,Y80 in the prior idle run. Avoid contact with it during horizontal player repositioning.",
+      "No game RAM is forced; only D-pad input is changed."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before right-side targeting test"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "move Overbite right without touching egg",
+      "commands": [
+        {
+          "press": "right"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "release": "right"
+        },
+        {
+          "wait": 20
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "Overbite right-position baseline"
+    },
+    {
+      "type": "observe",
+      "label": "right-position actor pool and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "hold right-position test for 15 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "right-position after 15 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "right-position after 15 seconds actor pool and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "reset",
+      "label": "reset before left-position targeting control"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before left-side targeting test"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "move Overbite left without touching egg",
+      "commands": [
+        {
+          "press": "left"
+        },
+        {
+          "wait": 20
+        },
+        {
+          "release": "left"
+        },
+        {
+          "wait": 20
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "Overbite left-position baseline"
+    },
+    {
+      "type": "observe",
+      "label": "left-position actor pool and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "hold left-position test for 15 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "left-position after 15 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "left-position after 15 seconds actor pool and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    }
+  ]
+}
