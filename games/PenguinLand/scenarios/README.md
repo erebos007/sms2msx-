@@ -17,10 +17,11 @@ The Penguin Land ROM registry currently contains seven independent scenarios in
    Button 2 after the level has entered active gameplay.
 6. `gameplay-direction-probe.json` — measures left/right movement and
    coasting from identical reset baselines.
-7. `palette-45e2-callsite-breakpoint-probe-v3.json` — installs an execution
+7. `palette-45e2-callsite-breakpoint-probe-v4.json` — installs an execution
    breakpoint at 4573h, resumes asynchronously with `debug_continue`, polls
-   `debug_get_status` with a bounded timeout, verifies PC/HL, then steps over
-   the 05C8h palette helper and captures CRAM writes.
+   `debug_get_status` with a bounded timeout, verifies PC/HL, and steps over
+   the 05C8h palette helper if reached. It then uses the known VBlank-loop
+   address 00D8h as a control breakpoint to validate the polling mechanism.
 
 The Gearsystem MCP Lab stages the ROM once, then executes every path in
 `scenario_profiles[]` sequentially. Each scenario writes its own evidence
@@ -43,8 +44,14 @@ coasting); Button 2 terrain mutation remains `not_evaluated`.
 The v2 run-to-cursor probe in this artifact is **not** evidence that 4573h was
 reached: although `debug_run_to_cursor` returned success, the subsequent
 status was `paused=false`, `at_breakpoint=false`, PC=053Ah, and no disassembly
-was recorded. The v3 asynchronous breakpoint/polling scenario replaces it
-and is pending in Gearsystem MCP Lab #43990053156.
+was recorded. The v3 asynchronous breakpoint/polling scenario ran successfully in
+[Gearsystem MCP Lab #43990053156](https://github.com/erebos007/sms2msx-/actions/runs/43990053156),
+but did not hit 4573h during the 12-second Round 01 gameplay window. The
+breakpoint was installed successfully; the CPU was running during the poll and
+was paused at PC=00D8h when the timeout ended. This is a bounded negative
+observation for that gameplay window, not proof that the call site is never
+executed. The v4 scenario adds a 00D8h control breakpoint and publishes a
+separate call-site CRAM analysis when its artifact is available.
 
 - A successful workflow/job means the registered scenario runner completed.
 - `execution_completed` means the scripted steps ran; it does not mean the
@@ -148,8 +155,9 @@ the breakpoint remained enabled.
 
 The v2 `debug_run_to_cursor` experiment also failed to establish the target:
 the tool returned success, but the subsequent debugger state was running at
-PC=053Ah, not paused at 4573h. The v3 scenario therefore uses an explicit
-execution breakpoint plus asynchronous `debug_continue` and bounded polling
-of `debug_get_status`. It verifies PC=4573h and HL=45E2h before stepping over
-the palette helper. Do not claim 45E2h execution until the v3 artifact proves
-that state and the CRAM hash match.
+PC=053Ah, not paused at 4573h. The v3 scenario used an explicit execution
+breakpoint plus asynchronous `debug_continue` and bounded polling; it did not
+hit 4573h in the Round 01 gameplay window. The v4 scenario adds a known
+00D8h control breakpoint to establish that the breakpoint/polling mechanism
+itself works. Do not claim 45E2h execution until the v4 artifact shows PC=4573h,
+HL=45E2h, a successful step-over, and the matching 32-byte CRAM hash.
