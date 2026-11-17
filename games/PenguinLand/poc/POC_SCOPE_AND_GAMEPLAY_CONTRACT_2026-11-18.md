@@ -133,3 +133,30 @@ Do not rewrite the existing SCREEN 5 backend now. Implement game logic behind a 
 - CPU time and VDP command utilization on both C-BIOS MSX2 and Sony HB-F1.
 
 Decision gate: retain SCREEN 5 only if it wins on measured end-to-end gameplay performance/fidelity or if SCREEN 4's pattern constraints prove materially limiting. Keep both backends possible until that experiment is complete.
+
+## First original-ROM dynamic evidence — Gearsystem run #44201233877
+
+ROM staging and execution succeeded; the exact USA/Europe ROM SHA-256 was verified as 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310. Scenario executed 2,908 emulated frames and captured the actual Round 01 screen. Artifact: `penguinland-gameplay-probe-2`.
+
+### Player movement
+
+- Player actor is C400h. X is the 8.8 fixed-point word at offsets +7/+8; Y is the 8.8 word at +5/+6.
+- Horizontal baseline X=8850h. After 30 frames holding Right, X=9E80h; after 30 frames released, X=A600h. This confirms continued displacement after release (coasting). Exact acceleration/friction curve still needs per-frame sampling.
+- Button 1 baseline Y=5000h; after 4 frames Y=4940h; after 30 frames Y=4C80h; after 60 frames Y=5000h. This confirms a jump-like vertical arc returning to the initial height. The bytes at +13/+14 also change during this arc and are a candidate vertical-velocity field, not yet formally decoded.
+
+### Button 2 / terrain mutation
+
+- Actor state byte C401h changes from 02h to 04h during Button 2.
+- The 1,792-byte name-table snapshot changes at exactly four words (2×2 cells): byte offsets 668–671 and 732–735 relative to 3800h. Their pattern indices progress from 04h–07h to 1Ch–1Fh after four frames, then 24h–27h while held, and 34h–37h after release.
+- Matched no-input control: zero name-table byte changes over 64 frames.
+- This is now positive evidence of input-triggered, persistent 2×2 name-table mutation, not merely a sprite-only animation. It is consistent with the documented block-destruction/dig action. The exact target-cell selection and semantic meaning of the final tile IDs still need visual/pattern-table correlation; do not generalize this to all terrain types yet.
+
+### Other visible actors
+
+- C440h remains a separate actor record and is visually consistent with the egg/objective.
+- OAM group patterns 44h–47h (four 8×8 sprites) moved from X=217–225 to X=187–195 over the 60-frame Right/coast sequence, while the egg remained at X=176–184. This is consistent with an independently moving actor approaching the egg, plausibly Gangow, but its identity is not yet proven.
+- Additional OAM groups at X≈112 and Y≈125–185 remain unclassified. The next idle probe reads a larger actor pool and global RAM to correlate them.
+
+### Timer
+
+The initial gameplay screenshot visibly shows TIME 99. This establishes the displayed starting value in this Round 01 capture, not yet its tick cadence or zero-time consequence. The next scenario leaves the egg and player idle for 30 seconds while sampling global RAM, actor records and OAM to identify the countdown and Cameel's idle trigger.
