@@ -185,3 +185,9 @@ The original USA/Europe ROM staged with SHA-256 verification. The idle scenario 
 - C480h is a populated actor record with Y=8000h and X=B800h, but it does not yet correlate unambiguously with the moving OAM group. The current RAM read ends at C4FFh; the remaining actor/object pool must be sampled before assigning identities.
 
 Next probe: read the complete actor/object pool beginning at C400h, keep the egg stationary for a longer interval, and capture OAM at 30/60 seconds. Then correlate the moving actor record and Cameel trigger. Timer code references around C11Ch must be found in the original ROM disassembly before converting its tick rate to seconds or implementing expiry.
+
+### Expanded actor-pool baseline
+
+A partial long-idle run (#44202308734) successfully read 1,536 bytes from C400h–C9FFh before its 1,800-frame wait exceeded the runner's per-call frame maximum. This is a runner parameter limit, not an emulation failure. The baseline shows a 0x40-byte record stride with slot identifiers 00h–15h. Populated records were present at C400h, C440h, C480h, C580h, C5C0h, C600h, C8C0h, C900h and C940h. C4C0h–C540h and several intermediate slots were inactive/zeroed. Only C400h (player) and C440h (egg) are currently identified. Preserve the remaining records as unclassified until their coordinates/state fields are correlated with OAM and controlled events.
+
+The v1 long-idle scenario failed because a single wait_frames request of 1,800 exceeded the runner maximum. v2 splits each 30-second interval into two 900-frame waits and retains the same 1,536-byte actor-pool capture.
