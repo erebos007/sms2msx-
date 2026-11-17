@@ -191,3 +191,15 @@ Next probe: read the complete actor/object pool beginning at C400h, keep the egg
 A partial long-idle run (#44202308734) successfully read 1,536 bytes from C400h–C9FFh before its 1,800-frame wait exceeded the runner's per-call frame maximum. This is a runner parameter limit, not an emulation failure. The baseline shows a 0x40-byte record stride with slot identifiers 00h–15h. Populated records were present at C400h, C440h, C480h, C580h, C5C0h, C600h, C8C0h, C900h and C940h. C4C0h–C540h and several intermediate slots were inactive/zeroed. Only C400h (player) and C440h (egg) are currently identified. Preserve the remaining records as unclassified until their coordinates/state fields are correlated with OAM and controlled events.
 
 The v1 long-idle scenario failed because a single wait_frames request of 1,800 exceeded the runner maximum. v2 splits each 30-second interval into two 900-frame waits and retains the same 1,536-byte actor-pool capture.
+
+### Manual precision corrections
+
+The manual's narrative is three lost Penguin Eggs to be rescued and returned to the spaceship; the first vertical slice implements one Round 01 egg/objective, not the entire three-egg campaign. There are 50 built-in rounds.
+
+- Overbite rolls an egg left/right by pushing it, and can gently land on it and push it if there is room. The egg descends through cracked blocks and Egg Tubes.
+- Only light-blue ice blocks are breakable. Light-gold stone blocks cannot be broken or moved, although some move back and forth or disappear/reappear. Cracked blocks are egg-passable but Overbite-inaccessible.
+- A Penguin Tube is traversed by Overbite by standing on it and pressing Button 2. An Egg Tube requires the egg to be placed on top, Overbite on the adjacent block, then Button 2.
+- Rocks can be pushed if there is no other rock adjacent. Hanging blocks can also be dislodged by pecking from an adjacent block or jumping into them from below.
+- Gangow knocks Overbite down when Overbite gets too close; once Overbite is out of the way, Gangow can crush the egg. This is more precise than saying it simply seeks the egg.
+- The manual does not specify a numeric fall-height threshold for breaking an egg. Any previously mentioned “three-cell” threshold is not accepted as established; derive the break condition from ROM traces and controlled drops.
+- The manual says not to stop too long or Cameel swoops in, but gives no exact idle threshold. That threshold must be measured.
