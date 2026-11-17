@@ -121,6 +121,13 @@ Research journal v28 identifies:
 
 Remaining analysis includes input-mask consumers, C2A7h writers, the consumers of C90Bh/C94Bh, and the conditions controlling C110h.
 
+The 45E2h CRAM upload call at 4573h is statically guarded by C10Eh!=0 and
+C1B2h==0. C1B2h/C1B3h form a latch/countdown pattern; the exact semantics and
+runtime values remain unknown. Gearsystem run 43990771808 did not reach 4573h
+during the tested 12-second Round 01 window, while the 00D8h control breakpoint
+was hit on the first poll. See [45E2h call-site gating analysis](../games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md).
+
+
 ## Immediate priorities
 
 1. Inspect the alternative BIOS LDIRVM path at 079Ch.
