@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: penguinland-gameplay-probe-\${{ github.ref }}
+  group: penguinland-gameplay-probe-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,8 +26,8 @@ jobs:
         uses: ./.github/actions/setup-gearsystem
       - name: Stage authorized original SMS ROM
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/penguinland-rom"
@@ -51,10 +51,10 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: penguinland-gameplay-probe-\${{ github.run_number }}
+          name: penguinland-gameplay-probe-${{ github.run_number }}
           path: ci-artifacts/penguinland-gameplay-probe/
           if-no-files-found: warn
           retention-days: 30
       - name: Remove staged private ROM
         if: always()
-        run: rm -f "\${GEARSYSTEM_TEST_ROM:-}" "\${GEARSYSTEM_ROM_METADATA:-}"
+        run: rm -f "${GEARSYSTEM_TEST_ROM:-}" "${GEARSYSTEM_ROM_METADATA:-}"
