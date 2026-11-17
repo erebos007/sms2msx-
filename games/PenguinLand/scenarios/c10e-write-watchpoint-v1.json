@@ -29,15 +29,9 @@
       "tools": [
         "debug_get_status",
         "get_z80_status",
-        "get_disassembly",
         "get_trace_log"
       ],
       "arguments": {
-        "get_disassembly": {
-          "start_address": "0000",
-          "end_address": "FFFF",
-          "detailed": true
-        },
         "get_trace_log": {
           "count": 100
         }
@@ -52,15 +46,9 @@
       "tools": [
         "debug_get_status",
         "get_z80_status",
-        "get_disassembly",
         "get_trace_log"
       ],
       "arguments": {
-        "get_disassembly": {
-          "start_address": "0000",
-          "end_address": "FFFF",
-          "detailed": true
-        },
         "get_trace_log": {
           "count": 100
         }
@@ -75,15 +63,9 @@
       "tools": [
         "debug_get_status",
         "get_z80_status",
-        "get_disassembly",
         "get_trace_log"
       ],
       "arguments": {
-        "get_disassembly": {
-          "start_address": "0000",
-          "end_address": "FFFF",
-          "detailed": true
-        },
         "get_trace_log": {
           "count": 100
         }
@@ -98,15 +80,9 @@
       "tools": [
         "debug_get_status",
         "get_z80_status",
-        "get_disassembly",
         "get_trace_log"
       ],
       "arguments": {
-        "get_disassembly": {
-          "start_address": "0000",
-          "end_address": "FFFF",
-          "detailed": true
-        },
         "get_trace_log": {
           "count": 100
         }
@@ -121,15 +97,9 @@
       "tools": [
         "debug_get_status",
         "get_z80_status",
-        "get_disassembly",
         "get_trace_log"
       ],
       "arguments": {
-        "get_disassembly": {
-          "start_address": "0000",
-          "end_address": "FFFF",
-          "detailed": true
-        },
         "get_trace_log": {
           "count": 100
         }
@@ -144,15 +114,9 @@
       "tools": [
         "debug_get_status",
         "get_z80_status",
-        "get_disassembly",
         "get_trace_log"
       ],
       "arguments": {
-        "get_disassembly": {
-          "start_address": "0000",
-          "end_address": "FFFF",
-          "detailed": true
-        },
         "get_trace_log": {
           "count": 100
         }
