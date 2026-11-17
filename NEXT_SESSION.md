@@ -1852,3 +1852,44 @@ Report:
 5. Add VRAM/name-table evidence for Button 2 terrain mutation.
 6. Keep the full 55-band runtime/scrolling validation separate from the
    isolated HMMM atlas PASS.
+
+
+---
+
+## HANDOFF UPDATE — 2026-11-17 (Gearsystem runner #303)
+
+Repository HEAD before this handoff update: `ea2752228c969f684fbf7bae4cd930c50d76b992`, branch `main`.
+
+### Verified latest CI state
+
+- Gearsystem MCP Lab [#43991799130](https://github.com/erebos007/sms2msx-/actions/runs/43991799130): **SUCCESS**, commit `fd9e48eb9f60c5b4bbbbc7a99e94079962050c37`, artifact `gearsystem-mcp-43991799130-1`.
+- ROM Build [#43991799127](https://github.com/erebos007/sms2msx-/actions/runs/43991799127): **SUCCESS**, same commit, artifact `sms2msx-rom-build-303`.
+- Gameplay sprite analysis remains **partial**: six assertions PASS; Button 2 terrain mutation remains `not_evaluated`.
+- The v4 45E2h probe remains negative: 4573h not reached after 118 polls; the known 00D8h control breakpoint was reached on poll 1. Call-site analysis: 1,000 trace lines, zero complete CRAM uploads and zero mapper events.
+- The runner now supports controller press/release during asynchronous breakpoint polling, but the scenario has not yet been converted to continuous-startup input. Do not describe the call-site investigation as complete.
+
+### Static gate analysis
+
+See `games/PenguinLand/research/PALETTE_45E2_CALLSITE_GATING_2026-11-17.md`.
+
+Static predicates around 4573h:
+- `C10Eh != 0` is required to pass the first gate (otherwise JP Z to 4594h).
+- `C1B2h == 0` is required to pass the second gate (otherwise JR NZ to 457Fh).
+- The upload path sets `C1B2h=1` and `C1B3h=80h`.
+- The 457Fh path decrements C1B3h only when `C114h & 30h == 0`, clearing latch/counter at zero.
+- Routine 0181h initializes C10Eh=1, samples port DDh under two writes to port 3Fh, and clears C10Eh only if both tests pass.
+
+These are static code facts. The meaning of C10Eh and gameplay semantics of C1B2h/C1B3h remain hypotheses. Do not patch RAM to force the call. Read the variables at runtime.
+
+### Immediate next steps
+
+1. Inspect the new runner API for controller press/release during `continue_until_breakpoint`.
+2. Build a continuous-startup scenario: install breakpoint 4573h before reset, continue execution while driving boot → Round Select → Round 01 using timed controller press/release, and poll asynchronously throughout. Do not frame-step startup for this experiment.
+3. Add `list_memory_areas`; identify the CPU `rom_ram` area and read C10Eh, C1B2h, C1B3h after reset, Round Select and level entry.
+4. Use runtime values to discriminate the static gate hypotheses; preserve read-only observations.
+5. Add a terrain/name-table/VRAM before/after assertion for Button 2.
+6. Keep the isolated HMMM atlas PASS distinct from full 55-band renderer/scrolling validation.
+
+### Tracking-channel audit
+
+GitHub is the code/CI source of truth. `NEXT_SESSION.md`, `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, `docs/GEARSYSTEM_INTEGRATION.md`, `games/PenguinLand/ASSET_INVENTORY.md` and scenario/research notes are complementary records. The personal Library research journal (last known consolidated version v28, dated 2026-11-13) has **not** been advanced in this session. Do not claim every tracking channel is current until it is reconciled from this handoff.
