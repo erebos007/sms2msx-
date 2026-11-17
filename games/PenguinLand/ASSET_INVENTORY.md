@@ -1,6 +1,6 @@
 # Penguin Land — original ROM asset inventory
 
-Last updated: 2026-11-16
+Last updated: 2026-11-17
 
 ## Purpose and provenance
 
@@ -364,3 +364,27 @@ destination coordinates in a 16×6 grid, NX=NY=8, R#45=00h and R#46=D0h.
 The descriptor table hash and embedded ROM payload hash both match the
 archive manifest. This remains static validation; no HMMM command was run
 in an emulator during this audit.
+
+
+## Runtime validation checkpoint — 2026-11-17
+
+The isolated HMMM atlas derivative is now runtime-validated using
+`PenguinLand_MSX2_HMMM_atlas_test_v5.rom` (32 KiB; SHA-256
+`ffaf3fbc9312cbb8d215117cd3900e56ef4cabeedb1b073040c29f62d1c5bd73`).
+
+- 90/90 HMMM commands were observed in openMSX 21.0 native VDP command trace.
+- Both generic `C-BIOS_MSX2_64K` and Sony HB-F1 profiles passed.
+- Page 0 and page 1 physical VRAM readbacks (6,144 bytes each) both match
+  `level01_hmmm_atlas_page1.bin` exactly:
+  `d11cd2b167b7b2e74bf5b53bbdb9b49d2e9b18c9f1ca35cf5d531775cc6ed61b`.
+- Final stage marker C200h=`0Ah`; remaining HMMM count=`0000h`.
+
+The earlier v2 ROM did not complete in runtime; its 16-command trace is not a
+PASS. v5 is the validated artifact. This validation covers the isolated atlas
+upload/copy only, not the 55-band streaming scheduler or full game.
+
+Detailed report:
+`research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md`.
+
+Evidence bundle in the user Library:
+`/SMS2MSX/PenguinLand/Runtime/HMMM_atlas_runtime_validation_2026-11-17.zip`.
