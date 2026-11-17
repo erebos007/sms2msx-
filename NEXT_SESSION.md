@@ -1981,3 +1981,12 @@ Read `docs/research/GROUPED_HMMM_ATLAS_REORDER_EXPERIMENT_2026-11-17.md`. A host
 An exploratory ROM patched from ROM Build #316, SHA `75f2137340fc29dab08b0f1b82696c419425ec92c9a9e9ec7a1a41a1716d17b6`, improves band-deadline behavior: no exposure through nominal 2.25 (baseline exposed band20), and the first 2.5 exposure moves from band18 to band23. VBlank overruns still saturate through 2.25, so this is not a 2 px/physical-frame PASS. The experiment ZIP is available in the current conversation as `SMS2MSX_grouped_HMMM_atlas_optimization_experiment_v1.zip`; it is not committed as a production ROM.
 
 Next: integrate the permutation in the asset generator, rebuild from source, profile HMMM CE wait/register setup, then validate both C-BIOS and Sony HB-F1 locally. No Actions were run.
+
+
+## Penguin Land first playable POC — 2026-11-18
+
+Current HEAD: `c62868f804efacc29604dea918f3b8c8a5d670ec` (`poc: add focused Penguin Land gameplay behavior probe`). Added `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`, a focused original-SMS Gearsystem scenario at `.github/poc/penguinland-player-physics-probe-v1.json`, and an isolated workflow `.github/workflows/penguinland-gameplay-probe.yml`. The workflow is intentionally outside the broad Gearsystem MCP Lab and ROM Build path filters; only the targeted probe should run.
+
+Run #1 `44200099356` was queued at commit `c62868f`. It records C400h–C47Fh actor RAM, OAM, player response to Right/coasting and Button 1, Button 2 name-table changes, plus a matched no-input name-table control. It does not force RAM or claim terrain removal. Inspect the run artifact before coding movement/physics; use it to derive the fixed-point movement and collision contract. `C400h` is player; `C440h` is the separate probable egg/objective actor. Keep its identity qualified until dynamic sprite/state correlation.
+
+POC target: direct boot to Level 1, real player/object logic, tile collision, Button 2 terrain interaction once validated, independent secondary actor physics, camera scroll and deterministic reset. Keep game simulation decoupled from CPU-stream/HMMM rendering. Palette remains provisional. Do not call the POC playable until the acceptance gates in the POC contract pass on C-BIOS MSX2 and Sony HB-F1.
