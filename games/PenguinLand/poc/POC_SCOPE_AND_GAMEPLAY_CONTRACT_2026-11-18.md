@@ -1,0 +1,100 @@
+# Penguin Land MSX2 — first playable POC plan
+
+Date: 2026-11-18
+
+## Goal
+
+Deliver a genuinely playable Level 1 vertical slice on MSX2, using the original USA/Europe Master System ROM as the behavioral reference. This is not another VDP benchmark or a visual-only mock-up.
+
+The first POC should boot directly into Round 01 gameplay (title/round-selection flow may be skipped initially), accept controller input, update the player and the secondary objective actor, collide against level geometry, support the game's core terrain interaction, and scroll the level. The provisional palette and some sprite details may remain imperfect.
+
+## Evidence-backed starting point
+
+### Level and background
+
+- Level 1 source data is a 16×55 compact map: 440 bytes, eight bytes per band.
+- Each compact cell expands to a 2×2 group of 8×8 SMS name-table tiles.
+- The expanded map is 32×110 tiles (256×880 pixels).
+- The current V9938 asset pack contains 90 packed SCREEN 5 patterns (2,880 bytes) and the 32×110 tilemap (7,040 bytes).
+- The current HMMM atlas is 6,144 bytes. Its 90 patterns are byte-identical to the compact pack after accounting for SCREEN 5's 128-byte scanline stride.
+- The grouped-HMMM atlas permutation is experimental. It reduces the command count 1,794 → 1,524 (−15.05%) with host-side pixel equivalence, but the measured runtime still does not satisfy a 2-pixel-per-physical-VDP-frame contract.
+
+### Player and secondary actor
+
+- C400h is the player-controlled actor record. State 01h initializes it; state 02h dispatches to handler 0D05h, which processes controller-edge input from C114h.
+- C440h is a separate actor record, initially 48 pixels to the right of the player. Its states 11h–14h include movement/collision processing and a collision test against C400h. Its likely role is the egg/objective, but this identity remains a high-confidence hypothesis rather than a proven label.
+- Actor coordinates at offsets +5/+6 (Y) and +7/+8 (X) are 8.8 fixed-point. The sprite renderer consumes the integer bytes at +6 and +8.
+- The player sprite descriptor currently decodes to eight 8×8 hardware sprites; the secondary actor's initial descriptor decodes to four.
+- A prior Gearsystem probe observed horizontal response and coasting after Left/Right input, and a vertical response to Button 1. Exact acceleration, friction, jump arc and collision response are not yet pinned down.
+
+### Terrain interaction
+
+- Button 2 changes four adjacent name-table words forming the player's 2×2 tile footprint. This is consistent with a digging/interaction animation.
+- A matched no-input VRAM control showed no corresponding changes.
+- Terrain removal outside the player's footprint has not yet been demonstrated. The POC must not equate the animation with successful digging until a valid target interaction is observed.
+
+### Camera and scrolling
+
+- The original has two distinct scroll paths: camera-follow advances C15Bh by 2 pixels per main-loop frame when C15Dh=0 and the secondary actor Y is at least 51h; a separate Down-controlled path advances it by 1 pixel/frame when C15Dh=2.
+- The SMS ring-buffer is 28 rows × 8 pixels, with a 192-pixel viewport and 16-pixel band updates.
+- The MSX2 backend uses SCREEN 5, V9938 R#23, a 256-line circular page and streamed 16-pixel bands. The ring-buffer schedule has passed host-side pixel-equivalence tests; the complete game renderer is still under integration.
+
+## POC architecture
+
+Keep three boundaries explicit:
+
+1. PenguinLand game adapter — actor state machines, input semantics, level rules, terrain interaction, egg/objective behavior, game-specific collision and transitions.
+2. SMS2MSX core — fixed-point actor model, controller abstraction, collision queries, tile-map mutation events, animation state and deterministic frame scheduling. Promote only genuinely reusable behavior here.
+3. MSX2/V9938 backend — SCREEN 5 bitmap, R#23 scrolling, ring-band producer, HMMM/CPU upload strategy, sprite composition and palette conversion.
+
+The game simulation must not depend on HMMM completion or on a particular renderer. It emits a frame snapshot / dirty-region events; the backend consumes those. This allows CPU-stream and grouped-HMMM renderers to be compared without changing gameplay logic.
+
+## Implementation sequence
+
+### P0 — finish source-behavior capture
+
+- Record C400h–C47Fh actor structures and relevant C110h input/mode bytes at deterministic gameplay checkpoints.
+- Measure Left/Right acceleration and coasting, Button 1 vertical motion through the full arc, and Button 2 effects.
+- Use a matched no-input control and full relevant name-table snapshots.
+- Identify at least one valid diggable tile and prove whether a map cell changes outside the player's 2×2 animation footprint.
+- Correlate C440h state changes with its sprite descriptors and movement.
+
+### P1 — first playable Level 1 slice
+
+- Boot directly into Level 1 using the verified 32×110 map and source-derived background patterns.
+- Implement player horizontal movement, vertical motion, fixed-point coordinates and collision against the level map using behavior recovered in P0.
+- Implement the secondary actor as an independent entity, not derived from player coordinates.
+- Implement the verified terrain interaction and tile mutation path.
+- Add a basic objective/failure/reset loop.
+- Keep the palette provisional; preserve source color indices and palette provenance for a later pass.
+
+### P2 — camera and renderer integration
+
+- Connect game-world coordinates to V9938 R#23.
+- Stream new 16-pixel bands into the 256-line SCREEN 5 ring without visible exposure.
+- Compare CPU-stream and grouped-HMMM upload paths under the same deterministic gameplay replay.
+- Keep the renderer asynchronous and frame-budgeted; never stall game simulation while polling CE.
+
+### P3 — fidelity and completeness
+
+- Recover remaining actor/object states, special terrain, animation queues, landing projection indicator, level-end behavior and audio.
+- Refine sprite composition and palette only after core mechanics are stable.
+- Validate the same deterministic input replay against Gearsystem (SMS reference) and openMSX (MSX2 port).
+
+## Acceptance criteria for the first POC
+
+A build is not called playable until all of the following are demonstrated:
+
+1. Boots into a controllable Level 1 scene on C-BIOS MSX2 and Sony HB-F1 profiles.
+2. Left/Right, release/coasting and Button 1 vertical response behave consistently with the measured SMS reference.
+3. The player cannot pass through solid level geometry; floor/platform contact is stable.
+4. Button 2 produces the correct interaction and changes terrain only where the original does.
+5. The secondary objective actor has independent motion, gravity/collision and player interaction.
+6. Camera follows the correct actor/state and scrolls without exposing uninitialized bands.
+7. Reset/restart returns to a deterministic initial gameplay state.
+
+Until these gates pass, label the artifact POC / incomplete gameplay, not a port or a complete game.
+
+## Immediate focused experiment
+
+The JSON scenario at .github/poc/penguinland-player-physics-probe-v1.json records the original-ROM experiment. Its dedicated workflow is deliberately isolated from the broad ROM Build and Gearsystem MCP Lab workflows; it collects only the actor RAM, controller, sprite and relevant name-table evidence needed for P0. The private original ROM is staged and deleted in the runner and is not retained as an artifact.

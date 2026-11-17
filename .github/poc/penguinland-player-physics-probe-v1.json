@@ -1,0 +1,597 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-poc-player-physics-probe-v1",
+  "version": 1,
+  "purpose": "Collect deterministic original-SMS RAM, sprite and name-table observations for the first faithful MSX2 gameplay POC. Separate horizontal movement/coasting, Button 1 vertical response, Button 2 effects and a matched no-input control. No game RAM is forced and no unproven digging semantics are asserted.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "ram_area": 7,
+    "actor_ram_offset": "0400",
+    "actor_ram_size": 128,
+    "vram_area": 8,
+    "name_table_offset": "3800",
+    "name_table_size": 1792
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "horizontal baseline"
+    },
+    {
+      "type": "observe",
+      "label": "horizontal baseline actor RAM and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites",
+        "get_vdp_registers"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "hold Right for 30 frames",
+      "commands": [
+        {
+          "press": "right"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "Right held after 30 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "release Right and coast for 30 frames",
+      "commands": [
+        {
+          "release": "right"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "Right released after 30-frame coast",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "reset",
+      "label": "reset for Button 1 vertical-response probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before Button 1 probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "Button 1 baseline",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "tap Button 1 and sample after four frames",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "Button 1 after four frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 26,
+      "label": "continue no-input after Button 1"
+    },
+    {
+      "type": "observe",
+      "label": "Button 1 after 30 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "continue no-input after Button 1"
+    },
+    {
+      "type": "observe",
+      "label": "Button 1 after 60 frames",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "reset",
+      "label": "reset for Button 2 terrain probe"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before Button 2 probe"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "Button 2 baseline"
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 baseline actor RAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 baseline name table",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "tap Button 2 for four-frame sample",
+      "commands": [
+        {
+          "tap": "2"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 after four frames actor RAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 name table after four frames",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "hold Button 2 for 30 frames",
+      "commands": [
+        {
+          "press": "2"
+        },
+        {
+          "wait": 30
+        },
+        {
+          "release": "2"
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 after 30-frame hold actor RAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 name table after 30-frame hold",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "release interval after Button 2"
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 after release interval actor RAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "Button 2 name table after release interval",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "reset",
+      "label": "reset for matched no-input terrain control"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title before no-input control"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "no-input baseline name table",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 4,
+      "label": "matched four-frame no-input interval"
+    },
+    {
+      "type": "observe",
+      "label": "no-input after four frames",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "matched 30-frame no-input interval"
+    },
+    {
+      "type": "observe",
+      "label": "no-input after 30 frames",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "matched final 30-frame no-input interval"
+    },
+    {
+      "type": "observe",
+      "label": "no-input after final 30 frames",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "3800",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "no-input control final screen"
+    }
+  ]
+}
