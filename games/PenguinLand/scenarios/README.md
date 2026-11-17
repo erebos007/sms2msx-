@@ -50,8 +50,13 @@ but did not hit 4573h during the 12-second Round 01 gameplay window. The
 breakpoint was installed successfully; the CPU was running during the poll and
 was paused at PC=00D8h when the timeout ended. This is a bounded negative
 observation for that gameplay window, not proof that the call site is never
-executed. The v4 scenario adds a 00D8h control breakpoint and publishes a
-separate call-site CRAM analysis when its artifact is available.
+executed. The v4 scenario adds a 00D8h control breakpoint. In
+[Gearsystem MCP Lab #43990771808](https://github.com/erebos007/sms2msx-/actions/runs/43990771808),
+the 00D8h control breakpoint was hit on the first poll while 4573h remained
+unhit after the 12-second gameplay window. This validates the breakpoint and
+polling mechanism; the 45E2h code path is simply not exercised in this Round 01
+sequence. The latest workflow revision also publishes a separate call-site
+CRAM analysis.
 
 - A successful workflow/job means the registered scenario runner completed.
 - `execution_completed` means the scripted steps ran; it does not mean the
