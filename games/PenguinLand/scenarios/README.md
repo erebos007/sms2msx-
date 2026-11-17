@@ -17,10 +17,10 @@ The Penguin Land ROM registry currently contains seven independent scenarios in
    Button 2 after the level has entered active gameplay.
 6. `gameplay-direction-probe.json` — measures left/right movement and
    coasting from identical reset baselines.
-7. `palette-45e2-callsite-execution-probe-v2.json` — uses Gearsystem's
-   run-to-cursor debugger operation to reach the exact 4573h call site, inspect
-   HL/PC, execute the 05C8h palette helper and capture CRAM writes. This
-   replaces the earlier frame-step breakpoint experiment.
+7. `palette-45e2-callsite-breakpoint-probe-v3.json` — installs an execution
+   breakpoint at 4573h, resumes asynchronously with `debug_continue`, polls
+   `debug_get_status` with a bounded timeout, verifies PC/HL, then steps over
+   the 05C8h palette helper and captures CRAM writes.
 
 The Gearsystem MCP Lab stages the ROM once, then executes every path in
 `scenario_profiles[]` sequentially. Each scenario writes its own evidence
@@ -33,9 +33,18 @@ the run artifact `gearsystem-mcp-<run_id>-<attempt>`.
 completed successfully on commit `ef06308c09d960a70392f2ab0a90a76b06317d95`
 and contains all seven scenarios registered at that commit. Artifact
 `gearsystem-mcp-43977897895-1` contains separate reports for each scenario.
-All seven reports say `execution_completed`, `gameplay_validation=not_evaluated`
-and contain no gameplay assertions. The new run-to-cursor scenario is a
-subsequent change and is pending its own CI execution.
+All seven reports say `execution_completed` and the raw reports retain
+`gameplay_validation=not_evaluated` with `assertions=[]`. The post-scenario
+analyzer also produced `gameplay-sprite-analysis.json` with overall status
+`partial`: six sprite/movement assertions passed (stable player sprite
+signature, Button 1 vertical response, Left/Right movement and release
+coasting); Button 2 terrain mutation remains `not_evaluated`.
+
+The v2 run-to-cursor probe in this artifact is **not** evidence that 4573h was
+reached: although `debug_run_to_cursor` returned success, the subsequent
+status was `paused=false`, `at_breakpoint=false`, PC=053Ah, and no disassembly
+was recorded. The v3 asynchronous breakpoint/polling scenario replaces it
+and is pending in Gearsystem MCP Lab #43990053156.
 
 - A successful workflow/job means the registered scenario runner completed.
 - `execution_completed` means the scripted steps ran; it does not mean the
@@ -135,11 +144,12 @@ extracted binary asset is uploaded.
 The original `palette-45e2-callsite-breakpoint-probe.json` used
 `debug_step_frame` after installing an execution breakpoint. That does not
 prove that the CPU stopped at the breakpoint; the report showed PC=00D8h and
-the breakpoint remained enabled. It is an invalid experiment for establishing
-execution of 4573h.
+the breakpoint remained enabled.
 
-The replacement scenario uses `debug_run_to_cursor` at logical address
-4573h, then records debugger status, Z80 registers and disassembly. If reached,
-it steps into the CALL 05C8h helper and steps out before collecting the CRAM
-trace. The bounded run-to-cursor probe is registered in the current manifest;
-inspect its first Actions artifact before making any claim about 45E2h.
+The v2 `debug_run_to_cursor` experiment also failed to establish the target:
+the tool returned success, but the subsequent debugger state was running at
+PC=053Ah, not paused at 4573h. The v3 scenario therefore uses an explicit
+execution breakpoint plus asynchronous `debug_continue` and bounded polling
+of `debug_get_status`. It verifies PC=4573h and HL=45E2h before stepping over
+the palette helper. Do not claim 45E2h execution until the v3 artifact proves
+that state and the CRAM hash match.
