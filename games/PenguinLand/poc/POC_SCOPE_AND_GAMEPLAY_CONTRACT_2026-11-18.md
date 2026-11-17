@@ -97,3 +97,39 @@ Until these gates pass, label the artifact POC / incomplete gameplay, not a port
 ## Immediate focused experiment
 
 The JSON scenario at .github/poc/penguinland-player-physics-probe-v1.json records the original-ROM experiment. Its dedicated workflow is deliberately isolated from the broad ROM Build and Gearsystem MCP Lab workflows; it collects only the actor RAM, controller, sprite and relevant name-table evidence needed for P0. The private original ROM is staged and deleted in the runner and is not retained as an artifact.
+
+## Gameplay rules to preserve in the POC (manual cross-check, 2026-11-18)
+
+The USA/Europe Master System manual (SMS Power transcription) establishes:
+
+- The objective is to guide the egg safely to the bottom of the maze. Overbite walks left/right, jumps, pushes the egg and pushes rocks; it cannot freely move vertically.
+- The egg is pushed by contact. It can pass through cracked blocks and egg tubes; Overbite cannot pass through egg-only passages. Penguin tubes are traversed by Overbite with Button 2.
+- The white safety-force-field indicator below the egg protects it when dropped only when it is on solid ground. The indicator follows the egg.
+- Button 2 is context-sensitive: destroy an ice block selected by directional input, drop a rock, or pass through the appropriate tube.
+- Gangow is a polar-bear-like brute: dangerous to Overbite and egg, described by the manual as not very intelligent or fast. It can be crushed by a rock (200 points).
+- Cameel is a condor-like bird. It is triggered if the egg is left in one place too long and drops a brick onto it. The player can move the egg or jump into the brick to intercept it.
+- Hidden block contents include score (100/200), clock/time extension, temporary egg shield, higher-jump spring and a ghost that reverses directional controls.
+- The manual explicitly awards remaining time × 50; clock pickups become more common as time runs down. The manual does not explicitly say what happens when the level timer reaches zero. A secondary GameFAQs walkthrough describes approximately 99 seconds per level. Treat duration and zero-time consequence as unverified ROM behavior until measured.
+- Egg safety, enemy movement, Cameel inactivity threshold, timer cadence, bonus activation/expiry and collision response are separate state machines/timers. Do not merge the level countdown with Cameel's egg-idle timer.
+
+### Enemy/gameplay reverse-engineering requirements
+
+1. Record Gangow position, direction, movement state and collision events across deterministic no-input and player/egg movement traces. Test whether its target is Overbite, the egg, or a simple vertical/adjacent heuristic; a secondary walkthrough says bears tend to seek the egg's level but are not strategic, which remains a hypothesis.
+2. Measure Cameel's trigger from a stable egg position, then repeat while moving the egg. Record warning/flight/drop phases, dropped-brick trajectory and egg collision outcome.
+3. Observe the level timer at fixed frame intervals, with and without clock pickups. Determine tick frequency, start value, pause semantics, zero-time consequence and remaining-time score calculation.
+4. Test each bonus independently: spring jump impulse, shield duration/eligible falls, ghost control inversion duration and clock increment.
+
+## Display mode decision: SCREEN 5 is provisional, not locked
+
+The current renderer is SCREEN 5 (G4 bitmap mode) because existing runtime work uses a 256×212 4bpp framebuffer, HMMM atlas uploads, V9938 R#23 vertical scrolling and a 256-line circular bitmap ring. The HMMM/CPU-stream renderers are standalone; neither is integrated into gameplay.
+
+SCREEN 4 (G3) is a credible alternative because the world is a grid of discrete cells. It provides a 256×192 pattern-mode display with V9938 sprite mode 2, rather than a per-pixel bitmap. It may make static terrain and cell mutation cheaper/simpler, but has pattern-table/color-table organization constraints and may complicate exact visual treatment, scrolling and per-cell variants. No performance or fidelity comparison has established a winner.
+
+Do not rewrite the existing SCREEN 5 backend now. Implement game logic behind a renderer-neutral interface (world cells, actors, dirty cells/regions, camera position). Then build a small controlled SCREEN 4 prototype of the same gameplay slice and compare it with SCREEN 5 for:
+- per-cell mutation cost and animation flexibility;
+- sprite/actor composition and flicker/scanline limits;
+- vertical scrolling and tile streaming cost;
+- VRAM footprint and working-set pressure;
+- CPU time and VDP command utilization on both C-BIOS MSX2 and Sony HB-F1.
+
+Decision gate: retain SCREEN 5 only if it wins on measured end-to-end gameplay performance/fidelity or if SCREEN 4's pattern constraints prove materially limiting. Keep both backends possible until that experiment is complete.
