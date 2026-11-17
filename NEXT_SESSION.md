@@ -1722,16 +1722,18 @@ without checking the Actions run list after a representative change.
 ## HANDOFF UPDATE — 2026-11-17 01:48 CET
 
 This update supersedes the earlier pending HMMM-v2 and Gearsystem-v2 call-site
-notes where they conflict. Repository HEAD when written:
-`58379d0f1c016fa8db09daaf9aedc1e34e3b13ca`, branch `main`.
+notes where they conflict. Repository HEAD at the latest handoff revision:
+`cedc4dafa08209c4362369cff20f5b48d178e958`, branch `main`.
 
 ### Actions state
 
 - ROM Build #295, run [43990039136](https://github.com/erebos007/sms2msx-/actions/runs/43990039136): SUCCESS.
 - Toolchain CI, run [43990039192](https://github.com/erebos007/sms2msx-/actions/runs/43990039192): SUCCESS.
   The gameplay sprite analyzer's three unit tests passed in ROM Build validation.
-- Gearsystem MCP Lab, run [43990053156](https://github.com/erebos007/sms2msx-/actions/runs/43990053156): IN PROGRESS when this handoff was written. It runs the v3 asynchronous breakpoint scenario. Do not infer its outcome from the earlier v2 run.
-- The Gearsystem workflow currently has `cancel-in-progress: true` temporarily, to supersede stale experimental call-site runs. Restore `false` after run 43990053156 completes and no superseded Gearsystem run remains active.
+- Gearsystem MCP Lab, run [43990053156](https://github.com/erebos007/sms2msx-/actions/runs/43990053156): SUCCESS. The v3 asynchronous breakpoint probe did not reach 4573h during its 12-second Round 01 gameplay window; it ended paused at PC=00D8h after timeout.
+- Gearsystem MCP Lab [43990771808](https://github.com/erebos007/sms2msx-/actions/runs/43990771808): IN PROGRESS on the v4 control-breakpoint scenario.
+- Gearsystem MCP Lab [43990784891](https://github.com/erebos007/sms2msx-/actions/runs/43990784891): PENDING on the latest commit, including the post-step CRAM analyzer and call-site analysis output.
+- `cancel-in-progress` has been restored to `false` in the Gearsystem workflow.
 
 ### Gearsystem evidence from run 43989412754
 
@@ -1750,16 +1752,21 @@ Do not treat either earlier experiment as proof that 4573h executed:
 - The original frame-step probe installed a breakpoint but then used `debug_step_frame`; it did not establish a breakpoint hit.
 - The v2 `debug_run_to_cursor` tool returned success, but the subsequent debugger status was `paused=false`, `at_breakpoint=false`, PC=053Ah. It did not prove that the CPU stopped at 4573h.
 
-The registered v3 scenario is now
-`games/PenguinLand/scenarios/palette-45e2-callsite-breakpoint-probe-v3.json`.
-It sets an execution breakpoint at 4573h, calls asynchronous `debug_continue`,
-polls `debug_get_status` for up to 12 seconds, and checks PC=4573h / HL=45E2h
-before using `debug_step_over` on CALL 05C8h. Inspect the v3 report in run
-43990053156. If the breakpoint is reached, inspect the post-step trace for the
-32-byte `palette_45E2.bin` SHA-256. The current palette analyzer only scans
-`observations`, not `post_step_observations`; update it to consume the
-post-step trace and add a dedicated call-site analysis output after inspecting
-the first v3 artifact.
+The registered scenario is now
+`games/PenguinLand/scenarios/palette-45E2-callsite-breakpoint-probe-v4.json`.
+Run 43990053156 proved that the breakpoint was installed and the asynchronous
+polling ran, but the target was not hit during the tested Round 01 gameplay
+window. The v4 scenario adds a second breakpoint at known VBlank-loop address
+00D8h as a control. This should establish whether the breakpoint mechanism
+itself is working while the 4573h target remains unobserved.
+
+The palette analyzer now prefers `post_step_observations` when present, and
+the workflow will publish a dedicated
+`palette-45e2-callsite-breakpoint-probe-v4/palette-trace-analysis.json` beside
+the original mapper-probe analysis. Inspect run 43990771808 (v4 scenario) and
+43990784891 (latest analyzer/workflow revision). Do not claim 45E2h execution
+unless the report shows PC=4573h, HL=45E2h, a successful step-over and the
+matching 32-byte CRAM hash.
 
 ### Gameplay assertion implementation
 
@@ -1804,7 +1811,8 @@ Report:
 2. If hit, verify PC/HL and the 45E2h CRAM hash; update the trace analyzer to
    read post-step observations and publish a dedicated analysis JSON.
 3. Add VRAM/name-table evidence for Button 2 terrain mutation.
-4. Restore Gearsystem workflow `cancel-in-progress: false` after the active
-   v3 run is complete.
+4. Inspect v4 control breakpoint at 00D8h; if it hits, conclude the 4573h call
+   was not reached in the tested window rather than treating the breakpoint
+   method as unverified.
 5. Keep the full 55-band runtime/scrolling validation separate from the
    isolated HMMM atlas PASS.
