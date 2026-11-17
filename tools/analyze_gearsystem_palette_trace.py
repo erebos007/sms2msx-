@@ -18,7 +18,11 @@ MAPPER_RE = re.compile(
 def extract_trace_lines(report: dict[str, Any]) -> list[str]:
     lines: list[str] = []
     for step in report.get("steps", []):
-        for tool_name, result in step.get("observations", {}).items():
+        # A post-step snapshot supersedes the pre-step snapshot for the same
+        # operation; this is important when a debugger step executes a CRAM
+        # upload after the breakpoint observation.
+        observations = step.get("post_step_observations") or step.get("observations", {})
+        for tool_name, result in observations.items():
             if tool_name != "get_trace_log":
                 continue
             for block in result.get("content", []):
