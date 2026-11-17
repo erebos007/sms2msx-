@@ -713,3 +713,19 @@ The isolated HMMM atlas v5 result from 2026-11-17 was mistakenly executed under 
 ## Gearsystem runner state — 2026-11-17
 
 Read `docs/GEARSYSTEM_INTEGRATION.md` before extending the scenario framework. The runner supports asynchronous run-to-breakpoint polling and timed controller press/release during the running interval. For Penguin Land palette call-site work, target 4573h was not hit in the 12-second Round 01 v4 run; control breakpoint 00D8h was hit on poll 1. Next experiment: install breakpoint before reset, run continuously from reset, schedule controller inputs during polling. Do not infer global unreachability from the previous timeout. Button 2 terrain mutation remains unevaluated pending VRAM/name-table readback.
+
+
+## Autonomous continuation checkpoint — 2026-11-17
+
+Operating decision tree: [AUTONOMOUS_TEST_DECISION_TREE.md](AUTONOMOUS_TEST_DECISION_TREE.md). Continue experiments, reversible fixes, commits to main and regression runs without asking for intermediate approval. Contact owner only for owner-dependent decisions, missing inputs, physical tests or unresolvable blockers.
+
+Latest verified CI:
+- Gearsystem MCP Lab #44077034865: SUCCESS, commit `32d9d90814aab93e317e289ad1bf48e4518ca810`.
+- ROM Build #44077034873: SUCCESS, same commit.
+- Toolchain CI #44077034902: SUCCESS, same commit.
+- openMSX Diagnostics #44077210066: SUCCESS; generic C-BIOS MSX2 64K and Sony HB-F1 jobs both passed.
+
+Findings:
+- C10Eh is the Japanese-region flag. The 0181h–01A1h routine is the standard TH-line test; Gearsystem selected export and cleared the flag, correctly bypassing the Japanese-only 4573h/45E2h palette call.
+- Button 2 changes four name-table entries at the player's 2×2 tile footprint; the matched no-input control leaves them unchanged. This is a digging animation, not proof of terrain removal.
+- Next: capture native port I/O trace; run explicitly labelled forced-Japanese-gate diagnostic; test Button 2 adjacent to a known diggable terrain cell.

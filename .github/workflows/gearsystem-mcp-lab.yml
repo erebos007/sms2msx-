@@ -177,6 +177,16 @@ jobs:
             --direction-report ci-artifacts/gearsystem-scenario/gameplay-direction-probe/report.json \
             --output ci-artifacts/gearsystem-scenario/gameplay-sprite-analysis.json
 
+      - name: Analyze Button 2 VRAM against matched no-input control
+        if: ${{ success() && env.GEARSYSTEM_GAME_ID == 'penguinland' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/analyze_gearsystem_vram_diff.py \
+            --button2-report ci-artifacts/gearsystem-scenario/button2-vram-diff-v1/report.json \
+            --control-report ci-artifacts/gearsystem-scenario/button2-no-input-vram-control-v1/report.json \
+            --output ci-artifacts/gearsystem-scenario/button2-vram-diff-analysis.json
+
       - name: Upload Gearsystem MCP evidence
         if: always()
         uses: actions/upload-artifact@v4

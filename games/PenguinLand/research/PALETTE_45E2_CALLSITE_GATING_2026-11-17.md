@@ -73,43 +73,45 @@ The 457Fh path checks `C114h & 30h`. If the result is zero, it decrements C1B3h;
 
 This is a latch/countdown pattern. Its exact gameplay meaning is not yet established.
 
-## C10Eh initialization candidate
+## C10Eh initialization — Japanese/export region flag
 
-The ROM contains the following code at 0181h:
+The routine at 0181h–01A1h is the standard Master System TH-line region detector. SMS Power documents the same sequence and explicitly defines its result as 1 for Japanese and 0 for export: [Region Detection](https://www.smspower.org/Development/RegionDetection).
 
 ```asm
-0181 3E 01       LD A,01h
-0183 32 0E C1    LD (C10Eh),A
-0186 3E F5       LD A,F5h
-0188 D3 3F       OUT (3Fh),A
-018A DB DD       IN A,(DDh)
-018C E6 C0       AND C0h
-018E FE C0       CP C0h
-0190 C0          RET NZ
-0191 3E 55       LD A,55h
-0193 D3 3F       OUT (3Fh),A
-0195 DB DD       IN A,(DDh)
-0197 E6 C0       AND C0h
-0199 B7          OR A
-019A C0          RET NZ
-019B 3E FF       LD A,FFh
-019D D3 3F       OUT (3Fh),A
-019F AF          XOR A
-01A0 32 0E C1    LD (C10Eh),A
-01A3 C9          RET
+017F 3E 01       LD A,01h
+0181 32 0E C1    LD (C10Eh),A
+0184 3E F5       LD A,F5h
+0186 D3 3F       OUT (3Fh),A
+0188 DB DD       IN A,(DDh)
+018A E6 C0       AND C0h
+018C FE C0       CP C0h
+018E C0          RET NZ
+018F 3E 55       LD A,55h
+0191 D3 3F       OUT (3Fh),A
+0193 DB DD       IN A,(DDh)
+0195 E6 C0       AND C0h
+0197 B7          OR A
+0198 C0          RET NZ
+0199 3E FF       LD A,FFh
+019B D3 DE       OUT (DEh),A
+019D AF          XOR A
+019E 32 0E C1    LD (C10Eh),A
+01A1 C9          RET
 ```
 
-This routine initializes C10Eh to 1, samples port DDh under two writes to
-port 3Fh, and clears C10Eh only if both tests pass. It is therefore a plausible
-hardware/port-detection gate for the 4573h upload.
+Semantics: initialize C10Eh=1 (Japanese fallback); drive both TH lines high with F5h and require `(IN DDh & C0h)==C0h`; drive both low with 55h and require `(IN DDh & C0h)==0`. A mismatch returns early leaving 1; matching both levels reaches the success path, writes FFh to DEh and clears C10Eh=0 (export). The ROM writes to DEh, not 3Fh, so do not claim it restores TH lines. Port semantics: [SMS Power Peripheral Ports](https://www.smspower.org/Development/PeripheralPorts).
 
-**Hypothesis, not yet confirmed:** the Gearsystem execution environment may
-leave C10Eh=0 after this port test, which would make the JP Z at 454Eh bypass
-the 45E2h upload. A second possible explanation is that C1B2h is already set
-when the active-gameplay observation window begins.
+This is a confirmed semantic identification, not merely a generic peripheral-detection hypothesis.
 
-Do not label C10Eh as a specific peripheral flag, or C1B2h/C1B3h as a named
-gameplay effect, until runtime values and consumers are correlated.
+## Dynamic evidence — write watchpoint and disassembly
+
+Gearsystem 3.9.25 run [44077034865](https://github.com/erebos007/sms2msx-/actions/runs/44077034865), commit `32d9d90814aab93e317e289ad1bf48e4518ca810`, artifact `gearsystem-mcp-44077034865-1`, set a write watchpoint on logical RAM C10Eh from reset.
+
+1. PC 007Ah: startup LDIR zero-fill of RAM beginning at C100h.
+2. PC 0184h: immediately after 0181h/0183h set C10Eh=1, before the TH-line tests.
+3. PC 01A1h: immediately after 019Eh clears C10Eh=0. Both TH-line comparisons succeeded; Gearsystem selected export.
+
+The earlier snapshots showing C10Eh=0 in title, Round Select, level presentation and gameplay are explained: Gearsystem ran the export-region success path. The 4573h breakpoint not firing was expected, not evidence of a broken breakpoint.
 
 ## Dynamic evidence
 
@@ -127,16 +129,8 @@ breakpoint-polling window, so an earlier execution could be missed if
 
 ## Next validation
 
-1. Add `list_memory_areas` to a Gearsystem scenario, identify the CPU
-   `rom_ram` area ID, then read C10Eh, C1B2h and C1B3h after reset, Round
-   Select and level entry.
-2. Keep the 4573h breakpoint active while advancing through startup with
-   continuous execution. Use controller input while execution is running
-   (press/release) rather than relying exclusively on frame stepping.
-3. Identify the entry/caller/dispatch path for the routine at 454Ah and the
-   condition that makes C10Eh nonzero.
-4. If 4573h is reached, verify HL=45E2h before stepping over CALL 05C8h and
-   match the resulting 32-byte CRAM upload against the manifest SHA-256.
-
-Do not write C10Eh or C1B2h artificially to force the path; preserve the
-original hardware-detection and game-state semantics.
+1. Capture the native Gearsystem CPU/I/O trace for the two DDh reads and 3Fh writes.
+2. Preserve the unmodified export-region run as baseline.
+3. In a separately named **forced-region diagnostic only**, set C10Eh=1 after startup, leave C1B2h untouched, and test whether 4573h is reached with HL=45E2h.
+4. If reached, step over CALL 05C8h and compare the 32-byte CRAM upload against the ROM block/hash.
+5. Treat this as a forced-state branch test, not native Japanese-region emulation. Do not promote the forced state into production behavior or assume the Japanese-only palette is required by the USA/Europe release.

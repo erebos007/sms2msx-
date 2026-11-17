@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-c10e-region-detection-trace-v1",
+  "version": 1,
+  "purpose": "Capture native Gearsystem CPU and I/O trace around the C10Eh region detector. Record the two DDh reads and 3Fh writes that determine Japanese versus export.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "start bounded CPU and controller-I/O trace",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "output": "memory",
+          "memory_size": "1M",
+          "filters": [
+            "cpu.instructions",
+            "input.reads",
+            "io.control"
+          ]
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "install C10Eh write watchpoint",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "C10E",
+          "memory_area": "rom_ram",
+          "execute": false,
+          "read": false,
+          "write": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "first startup RAM zero-fill",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "region detector provisional Japanese flag",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "region detector final export flag",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "capture port trace and final C10Eh value",
+      "tools": [
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "010E",
+          "size": 1
+        }
+      }
+    }
+  ]
+}

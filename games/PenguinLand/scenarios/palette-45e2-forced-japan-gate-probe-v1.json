@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-forced-japan-gate-probe-v1",
+  "version": 1,
+  "purpose": "Diagnostic-only test of the Japanese-region-only 45E2h palette branch. Boot normally in Gearsystem's export region, enter gameplay, then force C10Eh=1 in emulated RAM while leaving C1B2h unchanged. This is not native Japanese-region emulation and does not modify the ROM.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "enable CPU mapper and CRAM trace",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "output": "memory",
+          "memory_size": "1M",
+          "filters": [
+            "cpu.instructions",
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram"
+          ]
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "unmodified export-region gameplay baseline"
+    },
+    {
+      "type": "observe",
+      "label": "record native C10Eh before forced diagnostic",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "010E",
+          "size": 1
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "force Japanese-region flag in emulated RAM for diagnostic only",
+      "tools": [
+        "write_memory",
+        "read_memory"
+      ],
+      "arguments": {
+        "write_memory": {
+          "area": 7,
+          "offset": "010E",
+          "bytes": "01"
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "010E",
+          "size": 1
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "install execution breakpoint at 4573h",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "4573",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "run forced C10Eh branch and stop at 45E2h palette call",
+      "address": "4573",
+      "timeout_seconds": 12,
+      "poll_interval_seconds": 0.1,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      },
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after forced 45E2h branch probe"
+    },
+    {
+      "type": "observe",
+      "label": "capture final CRAM trace and CPU state",
+      "tools": [
+        "get_trace_log",
+        "get_z80_status"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    }
+  ]
+}

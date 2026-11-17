@@ -826,3 +826,16 @@ The isolated HMMM atlas v5 runtime report dated 2026-11-17 used openMSX 21.0. Th
 ## Gearsystem runner checkpoint — 2026-11-17
 
 The shared scenario runner now supports asynchronous `continue_until_breakpoint` with bounded `debug_get_status` polling, PC/optional register checks, optional step-over, and timed controller press/release actions while polling. `docs/GEARSYSTEM_INTEGRATION.md` describes the contract. Penguin Land probe v4 reached its known control breakpoint 00D8h on poll 1 but did not reach target 4573h in 118 polls / 12 s. This validates the probe mechanism, not global unreachability of the target. Next: continuous run from reset with breakpoint preinstalled and timed controller input; inspect VRAM/name-table mutation for Button 2 separately.
+
+
+## Latest Penguin Land reference analysis — 2026-11-17
+
+Build and runtime regression:
+- ROM Build #44077034873: PASS.
+- Toolchain CI #44077034902: PASS.
+- openMSX Diagnostics #44077210066: PASS on generic `C-BIOS_MSX2_64K` and Sony HB-F1, including SCREEN 5/HMMM/VRAM bank tests, page-3 RAM tests and Penguin Land vertical/CPU-stream scroll benchmarks.
+- Gearsystem MCP Lab #44077034865: scenario suite PASS; artifact includes VRAM snapshots and C10Eh write-watchpoint disassembly.
+
+Button 2: matched no-input VRAM comparison shows four name-table entries change at 3A9Ch, 3A9Eh, 3ADCh and 3ADEh (rows 10/11, columns 14/15), exactly the player's 2×2 tile footprint. Control run leaves them unchanged. Pattern IDs advance across tap/hold/release and screenshots show player pose changes. This supports tile-based digging animation; terrain destruction remains unproven.
+
+45E2h palette gate: C10Eh is the Japanese-region flag from the standard TH-line detector. Gearsystem selected export and cleared C10Eh, so the 454Ah gate correctly skips the Japanese-only 4573h call. A forced C10Eh=1 diagnostic will validate the branch only; it is not native Japanese hardware emulation. Details: [region gate analysis](research/PALETTE_45E2_REGION_GATE_ANALYSIS_2026-11-17.md).
