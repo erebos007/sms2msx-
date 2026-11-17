@@ -3,7 +3,7 @@
   "game_id": "penguinland",
   "scenario_id": "penguinland-palette-45e2-forced-japan-gate-probe-v1",
   "version": 1,
-  "purpose": "Diagnostic-only test of the Japanese-region-only 45E2h palette branch. Boot normally in Gearsystem's export region, enter gameplay, then force C10Eh=1 in emulated RAM while leaving C1B2h unchanged. This is not native Japanese-region emulation and does not modify the ROM.",
+  "purpose": "Historical negative control: this diagnostic deliberately forces C10Eh=1 only after gameplay has already started. Run 44078730291 showed no 4573h hit in that late window. Use v2 to force immediately after the region detector returns, before the call-site gate is evaluated.",
   "steps": [
     {
       "type": "observe",

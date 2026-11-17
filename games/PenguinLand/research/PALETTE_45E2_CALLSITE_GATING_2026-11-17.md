@@ -134,3 +134,19 @@ breakpoint-polling window, so an earlier execution could be missed if
 3. In a separately named **forced-region diagnostic only**, set C10Eh=1 after startup, leave C1B2h untouched, and test whether 4573h is reached with HL=45E2h.
 4. If reached, step over CALL 05C8h and compare the 32-byte CRAM upload against the ROM block/hash.
 5. Treat this as a forced-state branch test, not native Japanese-region emulation. Do not promote the forced state into production behavior or assume the Japanese-only palette is required by the USA/Europe release.
+
+## I/O trace confirmation and forced-branch timing
+
+Gearsystem run [44078730291](https://github.com/erebos007/sms2msx-/actions/runs/44078730291), commit `d7bebe6f487c81629f26cf1f1bd92f4ae0c34851`, artifact `gearsystem-mcp-44078730291-1`, captured the actual startup I/O reads:
+
+- After `OUT (3Fh),F5h`, `IN (DDh)` returned `FFh`; masked with `C0h` this is `C0h`.
+- After `OUT (3Fh),55h`, `IN (DDh)` returned `3Fh` (raw `FFh`, control `55h`); masked with `C0h` this is `00h`.
+- The RAM read after the third write confirmed `C10Eh=00h`.
+
+This directly confirms the export signature in the Gearsystem run, not just the inferred branch from PC. The recorded trace lines are:
+```
+[INP] READ P2 Joypad PORT B ($DD) -> $FF Control:$F5
+[INP] READ P2 Joypad PORT B ($DD) -> $3F Raw:$FF Control:$55
+```
+
+The first forced-gate probe (scenario v1) set `C10Eh=1` only after gameplay was already active. It did not hit `4573h` within its 12-second window and remained in the VBlank wait loop at `00D8h`. This is a timing-negative control: the call site is not evaluated in that late window, so it does not test the gate itself. Scenario v2 now sets the flag immediately after the native region detector clears it, at PC `01A1h`, before continuing through title and Round 01. This remains a forced-state diagnostic, not native Japanese-region emulation.

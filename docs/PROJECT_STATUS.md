@@ -839,3 +839,8 @@ Build and runtime regression:
 Button 2: matched no-input VRAM comparison shows four name-table entries change at 3A9Ch, 3A9Eh, 3ADCh and 3ADEh (rows 10/11, columns 14/15), exactly the player's 2×2 tile footprint. Control run leaves them unchanged. Pattern IDs advance across tap/hold/release and screenshots show player pose changes. This supports tile-based digging animation; terrain destruction remains unproven.
 
 45E2h palette gate: C10Eh is the Japanese-region flag from the standard TH-line detector. Gearsystem selected export and cleared C10Eh, so the 454Ah gate correctly skips the Japanese-only 4573h call. A forced C10Eh=1 diagnostic will validate the branch only; it is not native Japanese hardware emulation. Details: [region gate analysis](research/PALETTE_45E2_REGION_GATE_ANALYSIS_2026-11-17.md).
+
+
+### Region-gate I/O trace — 2026-11-17
+
+The Gearsystem native I/O trace confirms the export TH-line signature: DDh reads FFh under 3Fh=F5h and 3Fh under 3Fh=55h; the C0h masks are C0h and 00h. C10Eh is cleared to 00h. A late forced C10Eh=1 after gameplay did not hit 4573h, because that window does not execute the call-site. A v2 probe now forces the flag immediately after the region detector returns, before title/Round 01. It remains explicitly diagnostic-only.

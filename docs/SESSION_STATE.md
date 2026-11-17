@@ -729,3 +729,10 @@ Findings:
 - C10Eh is the Japanese-region flag. The 0181h–01A1h routine is the standard TH-line test; Gearsystem selected export and cleared the flag, correctly bypassing the Japanese-only 4573h/45E2h palette call.
 - Button 2 changes four name-table entries at the player's 2×2 tile footprint; the matched no-input control leaves them unchanged. This is a digging animation, not proof of terrain removal.
 - Next: capture native port I/O trace; run explicitly labelled forced-Japanese-gate diagnostic; test Button 2 adjacent to a known diggable terrain cell.
+
+
+### Region trace follow-up — 2026-11-17
+
+- Gearsystem I/O trace directly observed DDh=`FFh` with control F5h and DDh=`3Fh` with control 55h. Mask C0h gives C0h then 00h; C10Eh ends at 00h. This directly confirms the export signature.
+- Forced C10Eh=1 only after gameplay entry did not reach 4573h in 12 seconds (PC stayed at 00D8h); this was too late to exercise the call-site gate. The registered v2 scenario now forces the flag immediately after the region detector returns, before title/Round 01 progression.
+- Gearsystem run #44078730291: PASS; ROM Build #44078730320: PASS; Toolchain CI #44078730288: PASS. openMSX 22.0 diagnostics #44078949824 is pending on the same ROM source baseline; previous complete run #44077210066 passed both profiles.

@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-palette-45e2-forced-japan-gate-probe-v2",
+  "version": 2,
+  "purpose": "Diagnostic-only test of the Japanese-region-only 45E2h palette branch. Watch the native region detector from reset, wait until it clears C10Eh to export, then set C10Eh=1 immediately at the detector return before continuing through title and Round 01. This is a forced-state branch test, not native Japanese-region emulation; the ROM is not modified.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "enable CPU mapper and CRAM trace",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "output": "memory",
+          "memory_size": "1M",
+          "filters": [
+            "cpu.instructions",
+            "mapper.rom",
+            "mapper.control",
+            "vdp.cram"
+          ]
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "install C10Eh write watchpoint before startup",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "C10E",
+          "memory_area": "rom_ram",
+          "execute": false,
+          "read": false,
+          "write": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "initial RAM zero-fill writes C10Eh",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "region detector initializes Japanese fallback",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "region detector selects export and clears C10Eh",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "remove region watchpoint before forced diagnostic",
+      "tools": [
+        "remove_breakpoint"
+      ],
+      "arguments": {
+        "remove_breakpoint": {
+          "address": "C10E",
+          "memory_area": "rom_ram"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "force C10Eh Japanese flag before 45E2h branch evaluation",
+      "tools": [
+        "write_memory",
+        "read_memory"
+      ],
+      "arguments": {
+        "write_memory": {
+          "area": 7,
+          "offset": "010E",
+          "bytes": "01"
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "010E",
+          "size": 1
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "install execution breakpoint at 4573h",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "4573",
+          "memory_area": "rom_ram",
+          "execute": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "continue from detector return through title startup",
+      "address": "4573",
+      "timeout_seconds": 4,
+      "poll_interval_seconds": 0.1,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "press Button 1 and continuously enter Round Select",
+      "address": "4573",
+      "timeout_seconds": 3,
+      "poll_interval_seconds": 0.1,
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.12,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "confirm Round 01 and continuously advance presentation",
+      "address": "4573",
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.1,
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.12,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "enter active gameplay while monitoring Japanese palette branch",
+      "address": "4573",
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.1,
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.12,
+      "step_over": true,
+      "expected_hl": "45E2",
+      "tools": [
+        "debug_get_status",
+        "get_z80_status"
+      ],
+      "post_step_tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "post_step_arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after forced Japanese-gate branch test"
+    },
+    {
+      "type": "observe",
+      "label": "capture final CPU and CRAM trace",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        }
+      }
+    }
+  ]
+}
