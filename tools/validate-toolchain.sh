@@ -11,6 +11,7 @@ python3 "$HERE/tools/test-hmmm-command-generator.py"
 python3 -m unittest discover -s "$HERE/tests" -p 'test_penguinland_initial_vdp.py' -v
 python3 -m unittest discover -s "$HERE/tests" -p 'test_level01_hmmm_atlas_packer.py' -v
 python3 -m unittest discover -s "$HERE/tests" -p 'test_gearsystem_palette_trace.py' -v
+python3 -m unittest discover -s "$HERE/tests/gearsystem" -p 'test_gameplay_analysis.py' -v
 sh "$HERE/tools/build-penguinland-55band-probe-smoke.sh"
 zcc +msx -subtype=rom2 -create-app -o msx2-smoke "$HERE/tests/cpu/msx2_rom_smoke.c"
 test -s msx2-smoke.rom
