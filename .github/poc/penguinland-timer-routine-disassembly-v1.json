@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-timer-routine-disassembly-v1",
+  "version": 1,
+  "purpose": "Disassemble the confirmed C11Ch:C11Dh timer update routine and inspect its prescaler/actor gate and zero path. This is read-only; no RAM is modified.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "known_writer_pc": "2BAF",
+    "timer_word": "C11C-C11D",
+    "related_gate": "C8C2",
+    "notes": [
+      "A write watchpoint on C11Dh stopped after instruction 2BAF: LD (C11C),HL.",
+      "The trace shows LD HL,(C11C); LD DE,FFFE; ADD HL,DE; LD (C11C),HL, i.e. subtract 2 from the 16-bit timer word.",
+      "C11D is the high byte and correlates with the visible TIME value; the word is updated through the 2B96 routine."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "disassemble timer routine and expiry path",
+      "tools": [
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "bank": "00",
+          "start_address": "2B90",
+          "end_address": "2C30",
+          "detailed": true
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "read timer prescaler, fixed-point word and actor gate",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0110",
+          "size": 16
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "read timer-related actor slot C8C0",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "08C0",
+          "size": 64
+        }
+      }
+    }
+  ]
+}
