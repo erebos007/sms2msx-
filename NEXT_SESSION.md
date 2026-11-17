@@ -2012,3 +2012,14 @@ Successful Gearsystem runs:
 A third long-idle run #44202308734 failed only because a single wait_frames(1800) exceeded the runner limit; v2 chunked it into 900-frame waits and passed. No gameplay evidence is drawn from the failed v1 run.
 
 Current next diagnostic: Gearsystem run #44203051667, write watchpoint on C11Dh to identify the ROM routine updating the displayed timer. Then test Gangow response with Overbite moved near/far while egg stays fixed, and extend Cameel idle test beyond60s.
+
+### Timer routine trace — 2026-11-18
+
+Run #44203051667 passed with a write watchpoint on C11Dh. The writer is the 2B96h routine; trace confirms:
+- reads/decrements C110h as a per-frame gate;
+- tests C8C2h;
+- reads C11Ch:C11Dh, returns if zero;
+- subtracts 2 (DE=FFFEh) and writes the 16-bit word back to C11Ch.
+The watchpoint stops at PC=2BB2h after the store at 2BAFh. Thus the timer is a 16-bit countdown accumulator, 2 counts/update, and the displayed high byte represents 256-count units (128 updates per displayed unit). It is not a 99-second countdown. At 60Hz, 99 units nominally correspond to ~211s before clock extensions; verify machine region/frame rate. Zero handling still unresolved: disassemble 2BE5h and trace timer expiry. The 85→94 rise between30 and60 seconds means there is another writer/time extension; identify it before implementation.
+
+Queued next: Gangow targeting comparison run #44203154946; timer routine static disassembly run #44203266457.
