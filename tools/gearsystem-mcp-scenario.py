@@ -100,6 +100,23 @@ def tool_call(client, name, arguments=None, timeout=30):
     )
 
 
+def tool_json(result):
+    for block in result.get("content", []):
+        raw = block.get("text")
+        if isinstance(raw, str):
+            try:
+                value = json.loads(raw)
+                if isinstance(value, dict):
+                    return value
+            except json.JSONDecodeError:
+                continue
+    return {}
+
+
+def normalize_address(value):
+    return str(value or "").upper().replace("0X", "").zfill(4)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scenario", required=True, type=Path)
@@ -185,23 +202,37 @@ def main():
                         requested = int(arguments.get("frames", 1))
                         report["debug_frames_requested"] += requested
                         entry["debug_frames_requested"] = entry.get("debug_frames_requested", 0) + requested
-            elif kind == "run_to_cursor":
-                if "debug_run_to_cursor" not in tools:
-                    raise RuntimeError("Gearsystem does not expose debug_run_to_cursor")
-                address = str(step["address"]).upper().replace("0X", "")
-                timeout_seconds = float(step.get("timeout_seconds", 20))
-                entry["target_address"] = address
+            elif kind == "continue_until_breakpoint":
+                if "debug_continue" not in tools or "debug_get_status" not in tools:
+                    raise RuntimeError("Gearsystem lacks debug_continue/debug_get_status")
+                target = normalize_address(step["address"])
+                timeout_seconds = float(step.get("timeout_seconds", 12))
+                poll_interval = float(step.get("poll_interval_seconds", 0.1))
+                entry["target_address"] = target
+                entry["reached"] = False
+                entry["poll_count"] = 0
                 try:
-                    entry["result"] = tool_call(
-                        client,
-                        "debug_run_to_cursor",
-                        {"address": address},
-                        timeout=timeout_seconds,
-                    )
-                    entry["reached"] = True
-                except TimeoutError:
-                    entry["reached"] = False
-                    entry["timeout_seconds"] = timeout_seconds
+                    entry["continue_result"] = tool_call(client, "debug_continue", timeout=5)
+                    deadline = time.monotonic() + timeout_seconds
+                    while time.monotonic() < deadline:
+                        time.sleep(poll_interval)
+                        status_result = tool_call(client, "debug_get_status", timeout=3)
+                        status = tool_json(status_result)
+                        entry["last_debug_status"] = status
+                        entry["poll_count"] += 1
+                        pc = normalize_address(status.get("pc", status.get("PC", "")))
+                        if status.get("at_breakpoint") and (not pc.strip("0") or pc == target):
+                            entry["reached"] = True
+                            break
+                        if status.get("paused") and pc == target:
+                            entry["reached"] = True
+                            break
+                        if status.get("paused") and not status.get("at_breakpoint"):
+                            break
+                    if not entry["reached"]:
+                        entry["pause_result"] = tool_call(client, "debug_pause", timeout=5)
+                except Exception as probe_error:
+                    entry["probe_error"] = repr(probe_error)
                     try:
                         entry["pause_result"] = tool_call(client, "debug_pause", timeout=5)
                     except Exception as pause_error:
@@ -218,15 +249,22 @@ def main():
                     arguments = step.get("arguments", {}).get(name, {})
                     entry["observations"][name] = tool_call(client, name, arguments)
 
-                if entry["reached"] and step.get("step_into_out", False):
-                    entry["step_into"] = tool_call(client, "debug_step_into")
-                    entry["step_out"] = tool_call(client, "debug_step_out")
-                    for name in step.get("post_step_tools", ["debug_get_status", "get_z80_status", "get_trace_log"]):
-                        if name in tools:
-                            arguments = step.get("post_step_arguments", {}).get(name, {})
-                            entry.setdefault("post_step_observations", {})[name] = tool_call(
-                                client, name, arguments
-                            )
+                if entry["reached"] and step.get("step_over", False):
+                    z80 = tool_json(entry["observations"].get("get_z80_status", {}))
+                    pc = normalize_address(z80.get("PC", ""))
+                    hl = normalize_address(z80.get("HL", ""))
+                    entry["pre_step_pc"] = pc
+                    entry["pre_step_hl"] = hl
+                    expected_hl = normalize_address(step.get("expected_hl", ""))
+                    if pc == target and (not expected_hl.strip("0") or hl == expected_hl):
+                        entry["step_over_result"] = tool_call(client, "debug_step_over", timeout=10)
+                        entry["post_step_observations"] = {}
+                        for name in step.get("post_step_tools", ["debug_get_status", "get_z80_status", "get_trace_log"]):
+                            if name in tools:
+                                arguments = step.get("post_step_arguments", {}).get(name, {})
+                                entry["post_step_observations"][name] = tool_call(client, name, arguments)
+                    else:
+                        entry["step_over_skipped"] = "PC/HL did not match the expected call site state"
             elif kind == "capture":
                 shot = tool_call(client, "get_screenshot")
                 before = len(report["screenshots"])
