@@ -839,3 +839,7 @@ Gearsystem #44201706657: egg C440h remains stationary over30s. Candidate timer w
 Gearsystem #44202557132: full actor pool C400h–C9FFh captured at baseline/30s/60s. C600h slot08 with 24×24 pale bear-like OAM group (patterns128h–135h) moves X120→140→142 toward the stationary player's X136; likely Gangow, medium-high confidence. C580h slot06 is a moving dark-gold 16×16 object (likely rock), X224→188→168. C5C0h slot07 is a moving gold vertical block, Y158→137→130. No Cameel by60s. TIME display goes 99→85→94, and C11Dh matches these visible values (63h,55h,5Eh). The upward adjustment needs explanation (clock pickup/time extension or other timer logic); do not implement guessed timer semantics.
 
 Next Gearsystem run #44203051667 has a write watchpoint on C11Dh to locate the ROM timer-update routine. Follow with controlled Gangow proximity tests and Cameel observation beyond60s.
+
+## 2026-11-18 — Timer routine trace
+
+Gearsystem #44203051667 write-watchpoint on C11Dh confirms the 2B96h routine reads C110h as a per-frame gate, checks C8C2h, tests C11Ch:C11Dh for zero, then subtracts 2 from the 16-bit word and stores it back at 2BAFh. C11Dh is the displayed TIME high byte. One display unit = 256 counts =128 updates/frames, so the timer is not 99 real-time seconds. Zero/expiry behavior and the separate writer causing 85→94 remain open. Next static disassembly run #44203266457 targets 2B90h–2C30h.
