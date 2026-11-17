@@ -814,3 +814,10 @@ A fresh `after frame` / R#23 trace of the same grouped ROM confirms effective av
 See `docs/research/GROUPED_HMMM_ATLAS_REORDER_EXPERIMENT_2026-11-17.md`. Reordering the 45 used patterns in the Level 1 atlas via weighted path cover reduces the grouped command count 1,794 → 1,524 (−15.05%) with pixel-identical host decode. Exploratory ROM SHA-256: `75f2137340fc29dab08b0f1b82696c419425ec92c9a9e9ec7a1a41a1716d17b6`.
 
 On openMSX 22.0 C-BIOS MSX2 64K, no visible band exposure occurs through nominal 2.25; baseline exposed band20 at 2.25. At 2.5, first exposure moves from band18 to23. VBlank-overrun counter still saturates at255 through 2.25. This is an improvement, not a timing PASS. The ROM was patched in-place; production sources were not modified. Next: integrate mapping into generator, rebuild from source, profile CE wait, test both reference profiles. No Actions run.
+
+
+## 2026-11-18 — First playable Penguin Land POC initiated
+
+Added a game-specific POC contract at `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`. The first task is source-behavior capture, not guessed physics: a focused Gearsystem workflow/scenario records player/secondary-actor RAM, sprite OAM, Left/Right response, Button 1 vertical response, Button 2 name-table mutation and a matched no-input control. Run #1 `44200099356` is associated with commit `c62868f804efacc29604dea918f3b8c8a5d670ec`; inspect its completion and artifact before implementing game physics. This workflow is isolated from broad test workflows to control Actions usage.
+
+POC architecture separates PenguinLand game adapter, reusable SMS2MSX simulation core and MSX2/V9938 renderer. Renderer choice (CPU-stream vs grouped HMMM) remains swappable; grouped atlas reorder is still experimental and not a 2 px/physical-frame pass. Palette refinement is deferred. Current evidence: C400h player record; C440h independent probable egg/objective; fixed-point actor coordinates; Button 1 vertical response; Button 2 changes player 2×2 name-table footprint, but actual terrain removal remains unproven.
