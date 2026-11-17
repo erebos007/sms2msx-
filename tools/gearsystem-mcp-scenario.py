@@ -211,17 +211,41 @@ def main():
                 entry["target_address"] = target
                 entry["reached"] = False
                 entry["poll_count"] = 0
+                press_button = step.get("press_button")
+                button_pressed = False
+                button_released = False
+                if press_button:
+                    if "controller_button" not in tools:
+                        raise RuntimeError("Gearsystem lacks controller_button")
+                    player = int(press_button.get("player", 1))
+                    button = press_button["button"]
+                    entry["button_press_result"] = tool_call(
+                        client, "controller_button",
+                        {"player": player, "button": button, "action": "press"},
+                        timeout=5,
+                    )
+                    button_pressed = True
+                release_after = float(step.get("release_button_after_seconds", 0.1))
                 try:
                     entry["continue_result"] = tool_call(client, "debug_continue", timeout=5)
-                    deadline = time.monotonic() + timeout_seconds
+                    started = time.monotonic()
+                    deadline = started + timeout_seconds
                     while time.monotonic() < deadline:
+                        if button_pressed and not button_released and time.monotonic() - started >= release_after:
+                            entry["button_release_result"] = tool_call(
+                                client, "controller_button",
+                                {"player": player, "button": button, "action": "release"},
+                                timeout=5,
+                            )
+                            button_released = True
                         time.sleep(poll_interval)
                         status_result = tool_call(client, "debug_get_status", timeout=3)
                         status = tool_json(status_result)
+                        raw_pc = status.get("pc", status.get("PC"))
+                        pc = normalize_address(raw_pc) if raw_pc is not None else ""
                         entry["last_debug_status"] = status
                         entry["poll_count"] += 1
-                        pc = normalize_address(status.get("pc", status.get("PC", "")))
-                        if status.get("at_breakpoint") and (not pc.strip("0") or pc == target):
+                        if status.get("at_breakpoint") and (raw_pc is None or pc == target):
                             entry["reached"] = True
                             break
                         if status.get("paused") and pc == target:
@@ -229,10 +253,27 @@ def main():
                             break
                         if status.get("paused") and not status.get("at_breakpoint"):
                             break
+                    if button_pressed and not button_released:
+                        entry["button_release_result"] = tool_call(
+                            client, "controller_button",
+                            {"player": player, "button": button, "action": "release"},
+                            timeout=5,
+                        )
+                        button_released = True
                     if not entry["reached"]:
                         entry["pause_result"] = tool_call(client, "debug_pause", timeout=5)
                 except Exception as probe_error:
                     entry["probe_error"] = repr(probe_error)
+                    if button_pressed and not button_released:
+                        try:
+                            entry["button_release_result"] = tool_call(
+                                client, "controller_button",
+                                {"player": player, "button": button, "action": "release"},
+                                timeout=5,
+                            )
+                            button_released = True
+                        except Exception as release_error:
+                            entry["button_release_error"] = repr(release_error)
                     try:
                         entry["pause_result"] = tool_call(client, "debug_pause", timeout=5)
                     except Exception as pause_error:
