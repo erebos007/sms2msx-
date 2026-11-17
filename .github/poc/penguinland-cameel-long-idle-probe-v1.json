@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-cameel-long-idle-probe-v1",
+  "version": 1,
+  "purpose": "Measure the Cameel egg-stationary trigger beyond 60 seconds in original Round 01. Keep Overbite and egg untouched; sample the complete actor pool, timer globals and OAM at 60, 90 and 120 seconds to detect warning, flight, dropped-brick and egg-hit phases.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "egg_actor": "C440",
+    "globals_offset": "0100",
+    "globals_size": 256,
+    "actor_pool_offset": "0400",
+    "actor_pool_size": 1536,
+    "notes": [
+      "Cameel has not appeared in the first 60 seconds of a stationary-egg trace.",
+      "C11Ch:C11Dh is the timer accumulator, decremented by 2 per update; C11Dh is the displayed TIME value.",
+      "Time extensions may occur during idle play; do not assume the timer is monotonic.",
+      "No RAM is forced and no controller input is sent after starting Round 01."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "stationary egg baseline"
+    },
+    {
+      "type": "observe",
+      "label": "baseline timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "baseline full actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle first 15 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 30 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 45 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 60 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "stationary egg at 60 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "60-second timer and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "60-second full actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 75 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 90 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "stationary egg at 90 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "90-second timer and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "90-second full actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 105 seconds"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "idle to 120 seconds"
+    },
+    {
+      "type": "capture",
+      "label": "stationary egg at 120 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "120-second timer and OAM",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "120-second full actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    }
+  ]
+}
