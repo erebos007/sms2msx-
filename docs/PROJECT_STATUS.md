@@ -901,3 +901,11 @@ A host-side weighted path-cover layout reorders the 45 Level 1 patterns used by 
 A dedicated POC scope/behavior contract is now in `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`. The first implementation gate is deterministic capture of original SMS gameplay state: actor RAM C400h–C47Fh, OAM, horizontal movement/coasting, Button 1 vertical response, Button 2 map/name-table effects and a matched no-input control. The isolated Gearsystem probe workflow run is `44200099356` on commit `c62868f804efacc29604dea918f3b8c8a5d670ec`.
 
 No game-logic implementation is claimed yet. Next: inspect the probe artifact, derive player/secondary actor movement and collision rules, identify a valid diggable terrain case, then implement a direct-to-Level-1 playable vertical slice. Keep the game simulation renderer-independent; preserve the option to compare CPU-stream and grouped-HMMM backends. Palette remains provisional.
+
+## 2026-11-18 — Gameplay model and renderer decision
+
+The POC now explicitly models Penguin Land as an egg-delivery physics puzzle. Overbite and the egg are separate actors; Gangow and Cameel are distinct hazards with different trigger/AI models. Manual-confirmed mechanics include Button 2 contextual actions, egg safety indicator, clock pickups, remaining-time scoring (seconds × 50), temporary egg shield, spring and control-reversing ghost. Exact timer duration/expiry, enemy state machines and bonus lifetimes remain to be recovered from the original ROM. See `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`.
+
+SCREEN 5 is a provisional rendering backend, selected because the current implementation already has SCREEN 5 bitmap assets, HMMM atlas and R#23 ring scrolling. SCREEN 4/G3 pattern mode is a credible alternative for a cell-based game. The game adapter/core must remain renderer-neutral; a controlled SCREEN 4 vs SCREEN 5 gameplay slice benchmark is now a decision gate before locking the mode.
+
+Gearsystem probe run #44200099356 failed before ROM execution because the new workflow had escaped GitHub expression syntax in GH_TOKEN/GITHUB_REPOSITORY, resulting in HTTP 401 from GitHub CLI. Fixed in commit 5d23bc1e0d35f4a2a24d794f40f20fc6c47a84f2; corrected run #44201233877 is in progress. No game behavior should be inferred from the failed run.
