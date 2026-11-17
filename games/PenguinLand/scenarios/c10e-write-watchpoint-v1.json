@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-c10e-write-watchpoint-v1",
+  "version": 1,
+  "purpose": "Catch writes to logical RAM address C10Eh from the first instruction after reset. Stop at successive write watchpoints and record PC, Z80 state, nearby disassembly and trace context to identify the code that clears or initializes the branch gate.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "install write watchpoint on C10Eh",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "C10E",
+          "memory_area": "rom_ram",
+          "execute": false,
+          "read": false,
+          "write": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0000",
+          "end_address": "FFFF",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 100
+        }
+      },
+      "label": "stop at C10Eh write #1"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0000",
+          "end_address": "FFFF",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 100
+        }
+      },
+      "label": "stop at C10Eh write #2"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0000",
+          "end_address": "FFFF",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 100
+        }
+      },
+      "label": "stop at C10Eh write #3"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0000",
+          "end_address": "FFFF",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 100
+        }
+      },
+      "label": "stop at C10Eh write #4"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0000",
+          "end_address": "FFFF",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 100
+        }
+      },
+      "label": "stop at C10Eh write #5"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly",
+        "get_trace_log"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0000",
+          "end_address": "FFFF",
+          "detailed": true
+        },
+        "get_trace_log": {
+          "count": 100
+        }
+      },
+      "label": "stop at C10Eh write #6"
+    }
+  ]
+}

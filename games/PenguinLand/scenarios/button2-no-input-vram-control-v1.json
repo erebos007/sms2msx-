@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-button2-no-input-vram-control-v1",
+  "version": 1,
+  "purpose": "No-input control for the Button 2 VRAM diff. Follow the same boot and gameplay entry sequence, then sample full 16 KiB VRAM at the same 4/30/30-frame intervals without pressing Button 2.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "third Button 1 input starts gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 30
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "gameplay baseline before no-input control"
+    },
+    {
+      "type": "observe",
+      "label": "capture baseline VDP registers and full VRAM",
+      "tools": [
+        "get_vdp_registers",
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 4,
+      "label": "no-input control interval matching Button 2 tap"
+    },
+    {
+      "type": "observe",
+      "label": "capture VRAM after 4-frame no-input interval",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "no-input control interval matching Button 2 hold"
+    },
+    {
+      "type": "observe",
+      "label": "capture VRAM after 30-frame no-input interval",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 30,
+      "label": "final no-input interval matching Button 2 release"
+    },
+    {
+      "type": "observe",
+      "label": "capture VRAM after final 30-frame no-input interval",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    }
+  ]
+}

@@ -205,10 +205,13 @@ def main():
             elif kind == "continue_until_breakpoint":
                 if "debug_continue" not in tools or "debug_get_status" not in tools:
                     raise RuntimeError("Gearsystem lacks debug_continue/debug_get_status")
-                target = normalize_address(step["address"])
+                stop_on_any = bool(step.get("stop_on_any_breakpoint", False))
+                target = normalize_address(step.get("address", ""))
                 timeout_seconds = float(step.get("timeout_seconds", 12))
                 poll_interval = float(step.get("poll_interval_seconds", 0.1))
-                entry["target_address"] = target
+                if target:
+                    entry["target_address"] = target
+                entry["stop_on_any_breakpoint"] = stop_on_any
                 entry["reached"] = False
                 entry["poll_count"] = 0
                 press_button = step.get("press_button")
@@ -245,10 +248,10 @@ def main():
                         pc = normalize_address(raw_pc) if raw_pc is not None else ""
                         entry["last_debug_status"] = status
                         entry["poll_count"] += 1
-                        if status.get("at_breakpoint") and (raw_pc is None or pc == target):
+                        if status.get("at_breakpoint") and (stop_on_any or raw_pc is None or pc == target):
                             entry["reached"] = True
                             break
-                        if status.get("paused") and pc == target:
+                        if status.get("paused") and (stop_on_any or pc == target):
                             entry["reached"] = True
                             break
                         if status.get("paused") and not status.get("at_breakpoint"):
