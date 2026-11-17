@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "version": 1,
+  "source_movie": {
+    "filename": "penguin-land-usa-europe_START02.chimeraProject",
+    "sha256": "02e0c08cc2073b2d740e67216032ef406114d223f9df83c73ece5dca2e08eac1",
+    "mp4_filename": "Penguin Land (USA, Europe)_DIG_.mp4",
+    "mp4_sha256": "0065610ac6dbd580c96d6ab53cfd1a36aa64f283e40600ef1dc8383e7a8fd927",
+    "frame_count": 8843,
+    "frame_indexing": "zero-based; one input row applies during its indexed frame",
+    "core": {
+      "name": "Gearsystem",
+      "version": "fbd5a45f9737955bfceb209f56d8d33408698a18",
+      "sha1": "C1FEB5574E52DA9BF575CBE461D4F05D9CA78650"
+    },
+    "system": "sms"
+  },
+  "frame_alignment": {
+    "assumption": "debug_reset leaves the emulator immediately before movie frame 0; wait N advances N frames before applying input at index N",
+    "verification": "START01 replay established same-index alignment at its sampled checkpoints; START02 exact visual parity remains to be checked against frame 1100/1104/1108"
+  },
+  "scenario_id": "penguinland-button2-chimera1101-action-v1",
+  "purpose": "Replay the exact START02 Chimera input history through frame 1100, then capture full VRAM before, during and after the recorded 8-frame Button 2 action at frames 1101-1108.",
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 259,
+      "label": "advance to Chimera frame 259"
+    },
+    {
+      "type": "macro",
+      "label": "replay Button 2 at frame 259",
+      "commands": [
+        {
+          "press": "2"
+        },
+        {
+          "wait": 10
+        },
+        {
+          "release": "2"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 95,
+      "label": "advance to Chimera frame 364"
+    },
+    {
+      "type": "macro",
+      "label": "replay Button 2 at frame 364",
+      "commands": [
+        {
+          "press": "2"
+        },
+        {
+          "wait": 8
+        },
+        {
+          "release": "2"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 465,
+      "label": "advance to Chimera frame 837"
+    },
+    {
+      "type": "macro",
+      "label": "replay Button 2 at frame 837",
+      "commands": [
+        {
+          "press": "2"
+        },
+        {
+          "wait": 9
+        },
+        {
+          "release": "2"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 79,
+      "label": "advance to Chimera frame 925"
+    },
+    {
+      "type": "macro",
+      "label": "replay Left at frame 925",
+      "commands": [
+        {
+          "press": "left"
+        },
+        {
+          "wait": 45
+        },
+        {
+          "release": "left"
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 131,
+      "label": "advance to Chimera frame 1101"
+    },
+    {
+      "type": "capture",
+      "label": "START02 baseline before Button 2 frame 1101",
+      "frame_boundary": 1101,
+      "video_frame_index": 1100
+    },
+    {
+      "type": "observe",
+      "label": "capture baseline VDP registers and full VRAM",
+      "tools": [
+        "get_vdp_registers",
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "replay Button 2 at frame 1101 through 1104",
+      "commands": [
+        {
+          "press": "2"
+        },
+        {
+          "wait": 4
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "START02 Button 2 held after 4 frames",
+      "frame_boundary": 1105,
+      "video_frame_index": 1104
+    },
+    {
+      "type": "observe",
+      "label": "capture VRAM after 4-frame Button 2 hold",
+      "tools": [
+        "get_vdp_registers",
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "complete 8-frame Button 2 pulse and release at 1109",
+      "commands": [
+        {
+          "wait": 4
+        },
+        {
+          "release": "2"
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "START02 immediately after Button 2 release",
+      "frame_boundary": 1109,
+      "video_frame_index": 1108
+    },
+    {
+      "type": "observe",
+      "label": "capture VRAM after 8-frame Button 2 pulse",
+      "tools": [
+        "get_vdp_registers",
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 64,
+      "label": "advance through 64-frame post-dig interval"
+    },
+    {
+      "type": "capture",
+      "label": "START02 after 64-frame post-dig interval",
+      "frame_boundary": 1173,
+      "video_frame_index": 1172
+    },
+    {
+      "type": "observe",
+      "label": "capture VRAM after 64-frame release interval",
+      "tools": [
+        "get_vdp_registers",
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 8,
+          "offset": "0000",
+          "size": 16384
+        }
+      }
+    }
+  ]
+}

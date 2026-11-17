@@ -34,7 +34,9 @@
         "games/PenguinLand/scenarios/c10e-write-watchpoint-v1.json",
         "games/PenguinLand/scenarios/c10e-write-disassembly-v1.json",
         "games/PenguinLand/scenarios/c10e-region-detection-trace-v1.json",
-        "games/PenguinLand/scenarios/palette-45e2-forced-japan-gate-probe-v2.json"
+        "games/PenguinLand/scenarios/palette-45e2-forced-japan-gate-probe-v2.json",
+        "games/PenguinLand/scenarios/button2-chimera1101-action-v1.json",
+        "games/PenguinLand/scenarios/button2-chimera1101-control-v1.json"
       ]
     }
   }

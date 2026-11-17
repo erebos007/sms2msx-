@@ -32,3 +32,16 @@ This directly confirms the export signature in the Gearsystem run, not just the 
 ```
 
 The first forced-gate probe (scenario v1) set `C10Eh=1` only after gameplay was already active. It did not hit `4573h` within its 12-second window and remained in the VBlank wait loop at `00D8h`. This is a timing-negative control: the call site is not evaluated in that late window, so it does not test the gate itself. Scenario v2 now sets the flag immediately after the native region detector clears it, at PC `01A1h`, before continuing through title and Round 01. This remains a forced-state diagnostic, not native Japanese-region emulation.
+
+
+## Forced Japanese-gate probe v2 — runtime confirmation
+
+Gearsystem MCP Lab #44080293687, artifact `gearsystem-mcp-44080293687-1`, commit `943270a194f0a769ff9a5e8605ab38de9562b17e`:
+
+1. C10Eh write watchpoint observed startup zero-fill at PC 007Ah, provisional Japanese fallback at PC 0184h, and export clear at PC 01A1h.
+2. The scenario diagnostically wrote C10Eh=01h at the detector return, removed the write watchpoint, and installed the execution breakpoint at 4573h.
+3. The breakpoint was reached on the first poll with PC=4573h and HL=45E2h.
+4. Step-over executed `CALL 05C8h`; post-step state was PC=4576h, HL=4602h. The trace shows the routine reading source range 45E2h–4601h and writing VDP CRAM.
+5. Exactly 32 CRAM writes were observed, addresses 00h–1Fh. Data values were `32 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 32 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00`.
+
+This is direct runtime confirmation of the 4573h/45E2h branch and its CRAM transfer when C10Eh is forced. It does not emulate Japanese hardware electrically and must not be represented as a native Japan-region run. The USA/Europe ROM's unforced export detector still clears C10Eh and skips the branch.

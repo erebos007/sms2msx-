@@ -14,10 +14,17 @@ GitHub `main` is the durable source of truth. Contact the owner only for an irre
 9. For ambiguity, add the smallest discriminating experiment. Never convert missing evidence into PASS.
 10. Update status, session state, research, analyzers/tests and handoff in one batch.
 11. Repeat until validated or a genuine owner decision/physical test is required.
+12. Do not stop after an intermediate success or report a proposed next step as if it were completed. Execute the next branch autonomously; continue through analysis, controlled follow-up, documentation, commit and regression CI until a terminal condition is reached.
+13. For user-supplied recordings/projects, inspect the exact source files before interpreting visuals. Decode the associated input/event track using the pinned core schema; correlate movie frame indices, video offsets, input transitions and observed screen changes. Never infer that an action occurred merely because a visual change resembles it. Preserve source hashes and frame ranges.
+14. If a recording contains the needed action, derive a deterministic replay from its input track and create a matched control with the same complete history and baseline, differing only in the target action. If it does not contain the action, request only the missing targeted capture.
+15. When a format or tool contract is unknown, inspect the pinned source/configuration and existing project parsers before inventing a decoder.
+
+## Autonomous continuation is mandatory
+The decision tree is an execution policy, not merely a planning aid. At every checkpoint, choose the next branch from the observed result and execute it without asking the owner for approval. Keep looping until the question is answered, a reproducible failure is isolated, or a genuine owner-dependent/physical blocker is reached. Chat updates are reserved for materially significant checkpoints or terminal blockers.
 
 ## Gearsystem rules
 - Confirm version and ROM identity/hash; validate memory-area IDs from metadata.
-- Pair input-triggered changes with a no-input control at identical frame counts and identical baseline.
+- Pair input-triggered changes with a no-input control at identical frame counts and identical baseline. For a captured TAS event, replay the same input prefix in both runs; omit only the target input in the control.
 - Compare full VRAM byte arrays. A name-table change is not automatically terrain destruction: decode base/layout, map changed cells, correlate with player position and inspect pattern IDs. A compact 2x2 pattern change at the player's footprint is likely tile-based player animation.
 - For CPU gates, set write watchpoints from reset. Capture PC/register state and bounded disassembly (max range 0x2000); a watchpoint reports PC after the access.
 - Do not patch RAM to force a branch until semantics are understood. Forced writes must be isolated, explicitly labelled diagnostics and never production behavior.

@@ -736,3 +736,30 @@ Findings:
 - Gearsystem I/O trace directly observed DDh=`FFh` with control F5h and DDh=`3Fh` with control 55h. Mask C0h gives C0h then 00h; C10Eh ends at 00h. This directly confirms the export signature.
 - Forced C10Eh=1 only after gameplay entry did not reach 4573h in 12 seconds (PC stayed at 00D8h); this was too late to exercise the call-site gate. The registered v2 scenario now forces the flag immediately after the region detector returns, before title/Round 01 progression.
 - Gearsystem run #44078730291: PASS; ROM Build #44078730320: PASS; Toolchain CI #44078730288: PASS. openMSX 22.0 diagnostics #44078949824 is pending on the same ROM source baseline; previous complete run #44077210066 passed both profiles.
+
+
+## Autonomous continuation rule reinforced — 2026-11-17
+
+The mandatory operating policy is in `docs/AUTONOMOUS_TEST_DECISION_TREE.md`. It explicitly requires the successor to execute the next decision-tree branch autonomously rather than stopping at intermediate findings or merely proposing the next test. User-supplied video and Chimera/TAS projects must be inspected as source evidence: decode the pinned core's input schema, correlate exact movie frame indices with video offsets and actual input transitions, and preserve hashes. A TAS-derived action test must have a matched control with the identical input prefix and baseline, differing only by the target action. Ask the owner only for a genuinely missing targeted capture or a physical/owner-dependent action.
+
+## Penguin Land Button 2 — START02 Chimera capture review — 2026-11-17
+
+Files reviewed:
+- MP4: 256×192, 251 frames, 4.188727 s, frame rate 3579545/59736; SHA-256 `0065610ac6dbd580c96d6ab53cfd1a36aa64f283e40600ef1dc8383e7a8fd927`.
+- Chimera project SHA-256 `02e0c08cc2073b2d740e67216032ef406114d223f9df83c73ece5dca2e08eac1`; embedded input track has 8,843 zero-based rows.
+- Project pins Gearsystem core `fbd5a45f9737955bfceb209f56d8d33408698a18`, SHA-1 `C1FEB5574E52DA9BF575CBE461D4F05D9CA78650`, SMS, P1/P2 pad, region auto.
+- MP4 covers movie frames 970–1220 inclusive. P1 Button 2 is held at frames 1101–1108 inclusive (8 frames), corresponding to MP4 offsets 131–138. P1 Left is held at frames 925–969. Earlier Button 2 pulses: 259–268, 364–371, 837–845.
+
+The prior visual-only claim that terrain destruction was confirmed is withdrawn. The clip is a useful target-action recording, but exact VRAM map mutation and causal relation to Button 2 require Gearsystem replay and matched control.
+
+Two deterministic scenarios are registered:
+- `button2-chimera1101-action-v1`: exact input prefix through frame 1100, then Button 2 frames 1101–1108; captures full 16 KiB VRAM, sprite observations and screenshots at boundaries 1101, 1105, 1109 and 1173.
+- `button2-chimera1101-control-v1`: identical prefix and sample frames, omitting only Button 2 frames 1101–1108.
+
+Frame alignment must be checked against MP4 offsets 130, 134, 138 and 202. A terrain change must occur outside the player's 2×2 footprint and persist after release before being asserted.
+
+## 45E2h palette branch — forced-state runtime result — 2026-11-17
+
+Gearsystem MCP Lab #44080293687 (commit `943270a194f0a769ff9a5e8605ab38de9562b17e`) completed successfully. In the diagnostic-only scenario, C10Eh was set to 01h immediately after the native export detector returned at PC 01A1h. The execution breakpoint at 4573h was reached with HL=45E2h. Step-over executed `CALL 05C8h`; PC advanced to 4576h and HL advanced to 4602h, consistent with consuming 32 bytes from 45E2h through 4601h.
+
+The native trace contains exactly 32 writes to VDP CRAM addresses 00h–1Fh. Values: address 00h=32h, 01h=3Fh, 10h=32h, 11h=3Fh; all other entries are 00h. This confirms the 45E2h call-site and its 32-byte CRAM transfer under the forced C10Eh diagnostic. It is not native Japanese-region emulation. The ROM's normal USA/Europe export path remains unchanged and skips this Japanese-only branch. openMSX Diagnostics #44080489237 passed on generic C-BIOS MSX2 64K and Sony HB-F1.

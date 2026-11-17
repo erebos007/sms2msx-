@@ -844,3 +844,14 @@ Button 2: matched no-input VRAM comparison shows four name-table entries change 
 ### Region-gate I/O trace — 2026-11-17
 
 The Gearsystem native I/O trace confirms the export TH-line signature: DDh reads FFh under 3Fh=F5h and 3Fh under 3Fh=55h; the C0h masks are C0h and 00h. C10Eh is cleared to 00h. A late forced C10Eh=1 after gameplay did not hit 4573h, because that window does not execute the call-site. A v2 probe now forces the flag immediately after the region detector returns, before title/Round 01. It remains explicitly diagnostic-only.
+
+
+## Latest reference-side findings — 2026-11-17
+
+**45E2h palette gate — runtime confirmed under isolated forced-state diagnostic.** Gearsystem run #44080293687 reached PC 4573h with HL=45E2h after C10Eh was diagnostically forced to 01h immediately after the export detector returned. Step-over executed CALL 05C8h, advanced HL to 4602h, and the trace recorded 32 CRAM writes to addresses 00h–1Fh. Values: 00h=32h, 01h=3Fh, 10h=32h, 11h=3Fh; all remaining entries zero. This confirms the call-site and 32-byte transfer under the forced diagnostic, not native Japanese-region emulation. The normal export path remains unchanged.
+
+**Button 2 — START02 Chimera action replay registered.** The user-provided movie contains Button 2 at frames 1101–1108 (8 frames), following Left at 925–969. The MP4 covers frames 970–1220. Matched Gearsystem scenarios replay the identical input prefix through frame 1100 and compare the target Button 2 pulse with a no-input control at frame boundaries 1101, 1105, 1109 and 1173. Terrain mutation remains unproven until the artifact confirms a persistent name-table map change outside the player footprint.
+
+Latest verified run pair on commit `943270a194f0a769ff9a5e8605ab38de9562b17e`:
+- Gearsystem MCP Lab #44080293687: SUCCESS.
+- openMSX Diagnostics #44080489237: SUCCESS, generic C-BIOS MSX2 64K and Sony HB-F1.
