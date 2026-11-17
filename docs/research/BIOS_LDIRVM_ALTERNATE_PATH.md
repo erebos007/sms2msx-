@@ -154,5 +154,5 @@ The generic C-BIOS MSX2 64K profile also passed the v5 HMMM test, but that is
 not evidence about the Sony BIOS branch.
 
 Reproduction details, ROM hashes, traces, screenshots and VRAM readbacks:
-[HMMM atlas runtime validation](../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
+[HMMM atlas runtime validation](../../games/PenguinLand/research/HMMM_ATLAS_RUNTIME_VALIDATION_2026-11-17.md).
 
