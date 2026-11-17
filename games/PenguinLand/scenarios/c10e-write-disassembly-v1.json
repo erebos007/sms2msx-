@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-c10e-write-disassembly-v1",
+  "version": 1,
+  "purpose": "Disassemble the code around the first three writes to C10Eh. The write watchpoint stops after each write; capture nearby instructions and the value of C10Eh to determine which startup routine clears the gate.",
+  "steps": [
+    {
+      "type": "observe",
+      "label": "install C10Eh write watchpoint",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "C10E",
+          "memory_area": "rom_ram",
+          "execute": false,
+          "read": false,
+          "write": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "first startup write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0060",
+          "end_address": "0090",
+          "detailed": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "second startup write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0160",
+          "end_address": "01A0",
+          "detailed": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "third startup write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_disassembly"
+      ],
+      "arguments": {
+        "get_disassembly": {
+          "start_address": "0180",
+          "end_address": "01C0",
+          "detailed": true
+        }
+      }
+    }
+  ]
+}

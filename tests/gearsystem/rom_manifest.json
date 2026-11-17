@@ -31,7 +31,8 @@
         "games/PenguinLand/scenarios/45e2-branch-state-snapshots-v1.json",
         "games/PenguinLand/scenarios/button2-vram-diff-v1.json",
         "games/PenguinLand/scenarios/button2-no-input-vram-control-v1.json",
-        "games/PenguinLand/scenarios/c10e-write-watchpoint-v1.json"
+        "games/PenguinLand/scenarios/c10e-write-watchpoint-v1.json",
+        "games/PenguinLand/scenarios/c10e-write-disassembly-v1.json"
       ]
     }
   }
