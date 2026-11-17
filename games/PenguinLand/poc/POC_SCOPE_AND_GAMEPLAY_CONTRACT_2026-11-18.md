@@ -154,7 +154,7 @@ ROM staging and execution succeeded; the exact USA/Europe ROM SHA-256 was verifi
 ### Other visible actors
 
 - C440h remains a separate actor record and is visually consistent with the egg/objective.
-- OAM group patterns 44h–47h (four 8×8 sprites) moved from X=217–225 to X=187–195 over the 60-frame Right/coast sequence, while the egg remained at X=176–184. This is consistent with an independently moving actor approaching the egg, plausibly Gangow, but its identity is not yet proven.
+- OAM group patterns 44h–47h (four 8×8 sprites) moved from X=217–225 to X=187–195 over the 60-frame Right/coast sequence, while the egg remained at X=176–184. This is an independently moving 16×16 object/actor candidate. It could be Gangow, a moving rock/block or another level object; the sprite appearance and actor-pool correlation are not yet sufficient to identify it.
 - Additional OAM groups at X≈112 and Y≈125–185 remain unclassified. The next idle probe reads a larger actor pool and global RAM to correlate them.
 
 ### Timer
