@@ -24,3 +24,7 @@
 00:3528 tile_animation_event_consumer
 00:353B tile_animation_queue_insert
 00:3581 tile_animation_queue_irq_service
+00:29E7 cameel_anti_idle_timer_update
+00:2A7A cameel_anti_idle_timer_reload
+00:2A81 cameel_actor_type_34_update
+00:2AB9 dropped_brick_actor_type_35_update

@@ -70,7 +70,7 @@ The RAM-only comparison initially appeared inconsistent with a simple absolute-a
 
 ## Static ROM disassembly — anti-idle mechanism identified
 
-The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes six exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
+The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes seven exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
 
 The routine begins at `29E7h` (bank 00):
 
