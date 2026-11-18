@@ -229,3 +229,13 @@ The direct absolute reference map is complete, but the complete set of writers i
 The next discriminating experiment should install a write watchpoint on `C44F` (and optionally `C450`) with CPU instruction trace enabled. Exercise the egg's startup, left/right push, collision and restart paths, and collect the PC/instruction at each write. This will distinguish genuine `C440` writes from generic actor writes where `IX/IY` points elsewhere.
 
 The first-cycle baseline probe is complete; do not repeat it. The next objective is the indexed writer/watchpoint map.
+
+### Timing refinement: two-frame post-respawn gate
+
+Run 15 has `C181:C182=0800h` at 48 s and `07C6h` at 49 s. The difference is 58 decrements over 60 elapsed frames, so two frames were not counted. The ROM initializer at `31F8h` loads `IY=C440h` and writes `4Eh` to `IY+0F` at `321Bh`, i.e. it initializes a nonzero low-byte horizontal velocity on the egg record. Since the anti-idle gate tests `C44F:C450`, this initial velocity is a plausible explanation for the two-frame hold. The value is zero by the 49 s sample.
+
+If the two frames are indeed gated by this initial velocity, the next expiry is predicted at:
+
+`48.0 s + 2/60 s + 2048/60 s = 82.1667 s`
+
+That matches the second spawn time inferred independently from run 10 (`82.17 s`). This is a strong, internally consistent hypothesis, but the exact two frames have not yet been sampled; the C44F write-watchpoint run should confirm whether the `321Bh` initialization is followed by a zeroing write.
