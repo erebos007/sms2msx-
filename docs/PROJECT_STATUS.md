@@ -993,3 +993,24 @@ The probe added 5-second checkpoints between 60 and 90 seconds while leaving Ove
 **Updated bound:** in this exact deterministic Gearsystem run, the first sampled Cameel-like visual/actor activity is absent at 80 seconds and present at 85 seconds. This narrows the sampled appearance interval to (80 s, 85 s], nominally 300 frames. It does not identify the exact creation frame or prove that C740h/C780h are exclusively Cameel rather than Cameel plus a dropped-brick/associated actor. The screenshots and snapshots are exploratory evidence, not assertion-backed gameplay validation.
 
 This still does not establish whether the trigger is measured from round start or since the egg last moved: the experiment kept the egg stationary throughout. Next discriminate those hypotheses with a matched Chimera capture in which the egg is moved slightly at a controlled time while Overbite remains otherwise stationary; annotate first bird appearance, brick release, impact and egg loss. Then use the newly bounded 80–85-second window to capture a denser Gearsystem trace or watchpoint on the writers of C740h/C780h.
+
+## Cameel anti-idle intervention — Gearsystem run #14 (2026-11-18)
+
+**Exploratory probe completed; trigger semantics remain unresolved.**
+
+Run #14: [GitHub Actions](https://github.com/erebos007/sms2msx-/actions/runs/44311786150), commit `7b5610a41da56e7d645f7a9ab3a390e6be89601f`, artifact `penguinland-gameplay-probe-14` ID `14430778419`. Gearsystem 3.9.25; ROM SHA-256 verified as `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`. Report status is `execution_completed`, but `gameplay_validation=not_evaluated` and no assertions are present.
+
+### Measured results
+
+- After 30 s stationary play, Right held for 60 frames moves Overbite C400h X=136→188 and egg C440h X=184→203. This validates actual egg movement, unlike run #13.
+- The egg continues rolling to X≈217.8125 by +20 s after release, then remains at that coordinate through +40 s. Its exact last-motion frame is unknown because there are no samples between release and +20 s.
+- C740h/C780h are inactive at +30 s after release, active at +35/+40 s, and inactive after round restart at +45 s. The +35/+40 screenshots show a flying sprite; +45 screenshot shows `EGG 02` and Round 01 restarted.
+- Stationary baseline #10: same actor pair inactive at 80 s, active at 85/90 s. Therefore the movement-run pair appears around 61–66 s of active-round age (30 s idle + 1 s input + 30–35 s post-release), about 14–24 s earlier than the baseline window.
+
+### Interpretation
+
+A single fixed absolute-round-age trigger at 80–85 s cannot explain both runs. However, this does **not** prove a simple resettable egg-idle timer: last egg movement is only bounded by the +20 s snapshot, and the same input also moved Overbite and changed player/egg proximity/collision state. A movement-triggered condition or compound state remains possible. C740h/C780h are strongly correlated with Cameel and an associated actor, but exact individual identities are not yet proven by tracing their allocator/update code.
+
+Detailed evidence and raw byte snapshots: [Cameel run #14 analysis](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md). Current hypotheses and next decision steps: [Cameel anti-idle decision tree](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_DECISION_TREE_2026-11-18.md).
+
+**Next action:** no new GitHub Actions run yet. Inspect local source, symbols and existing artifacts; trace writes/allocations to C740h/C780h; design a control separating egg movement from player movement/proximity. Validate scripts/scenarios locally and batch any necessary emulator work into one Actions run. Artifact `14430778419` was reported to expire on 2026-12-18.

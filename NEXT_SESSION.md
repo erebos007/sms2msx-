@@ -1,8 +1,22 @@
 # Next-session handoff
 
-Last updated: 2026-11-17 (openMSX baseline and Gearsystem runner state reconciled)
+Last updated: 2026-11-18 (Cameel intervention run #14 analyzed; successor handoff refreshed)
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
+
+## CURRENT HANDOFF — 2026-11-18 (after Gearsystem run #14)
+
+**Read this section before continuing the chronological notes below.**
+
+- User supplied the full repository snapshot `sms2msx--main.zip`; it is extracted locally in the current working sandbox at `/mnt/data/sms2msx_successor_work/sms2msx--main`. The snapshot contains scenario v3, matching the run #14 source commit. It has no `.git` metadata; GitHub `main` remains authoritative.
+- Run #14 completed successfully: [GitHub Actions #14](https://github.com/erebos007/sms2msx-/actions/runs/44311786150), commit `7b5610a41da56e7d645f7a9ab3a390e6be89601f`, artifact ID `14430778419`, ROM SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- The Right/60-frame intervention **did move the egg**: C440h X=184 →203 immediately, then ≈217.8125 by +20 s. It remained there through +40 s. Overbite simultaneously moved X=136→188, so player/egg effects are confounded.
+- C740h/C780h were inactive at +30 s after release, populated at +35/+40 s, then inactive after the round restarted at +45 s (`EGG 02`). In the stationary baseline #10 they were inactive at 80 s and active at 85/90 s. Thus the movement-run event occurs at about 61–66 s active-round age, notably earlier than the stationary baseline's 80–85 s. This rejects a single fixed 80–85 s absolute-age threshold as a sufficient explanation, but does not prove an egg-idle reset.
+- Exact last egg-motion time is unknown because the egg was only re-sampled at +20 s; it may have rolled for part of that interval. C740h/C780h identities remain Cameel/associated-object candidates, strongly correlated by actor records and screenshots but not yet proven by code tracing.
+- Full analysis: `games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md`; current decision tree: `games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_DECISION_TREE_2026-11-18.md`.
+- **No new GitHub Actions run should be launched yet.** First inspect the local repository, existing ROM symbols/traces and all downloaded artifacts; trace C740h/C780h allocation/update code and design a control that separates egg movement from Overbite movement/proximity. Locally validate JSON/scripts first, then batch any necessary emulator experiment into one Actions run. Keep each `debug_step_frame` request <=900 frames.
+- Artifact `14430778419` was reported to expire on 2026-12-18. Retrieve/preserve its report/screenshots before expiry; do not rely on sandbox paths across sessions.
+
 
 ## Project architecture — authoritative
 

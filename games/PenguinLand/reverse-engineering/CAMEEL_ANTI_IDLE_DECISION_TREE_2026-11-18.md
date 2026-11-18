@@ -1,80 +1,72 @@
 # Cameel anti-idle investigation — decision tree (2026-11-18)
 
-## Current evidence
+## Current evidence (read first)
 
-- User Chimera capture: 63.333 s, Gearsystem core. Directional input precedes a long idle interval. Cameel is visible around 56 s; brick release follows around 60–61 s.
-- Gearsystem stationary-egg probe #44298059623: no Cameel-like actor at 80 s; candidate actor records at C740h/C780h populated at 85 and 90 s; inactive again at 120 s.
-- Candidate identity remains provisional. C740h/C780h are actor-pool slots, not yet proven to be Cameel and brick.
-- Timer routine at 2B96h decrements C11Ch:C11Dh by 2 when its gate expires and C8C2h is nonzero. The branch at 2BE5h is entered when C8C2h is zero and reinitializes actor-related state; it is NOT evidence of timer expiry.
-- Working hypothesis: Cameel's anti-idle trigger is tied to the egg remaining at one position for a threshold interval. Confidence: medium-low until an intervention verifies egg-coordinate change and compares event delay.
+### Stationary baseline — run #10
 
-## Experiment currently running
+- Workflow run: `44298059623`; artifact `penguinland-gameplay-probe-10`, ID `14425122208`.
+- With no input, C740h/C780h were inactive at 80 s and populated at 85/90 s; the flying sprite was visible at 85/90 s. They were inactive at 120 s.
+- First sampled activity: `(80 s, 85 s]` after active gameplay began, nominally at 60 frames/s.
 
-Workflow run: https://github.com/erebos007/sms2msx-/actions/runs/44306291983
+### Verified egg-push intervention — run #14
 
-Scenario: .github/poc/penguinland-cameel-single-egg-push-probe-v1.json
+- Workflow run: `44311786150`; artifact `penguinland-gameplay-probe-14`, ID `14430778419`; source commit `7b5610a41da56e7d645f7a9ab3a390e6be89601f`.
+- Scenario v3 holds Right for 60 frames after 30 s of stationary play, then observes to +60 s after release.
+- Egg actor C440h moves from X=184 to X=203 immediately after input, then to X≈217.8125 by +20 s; it remains there through +40 s. **The intervention is valid.** Exact last-motion time is unknown because no snapshots were taken between release and +20 s.
+- C740h/C780h are inactive at +30 s after release, populated at +35 s and +40 s, and inactive after the round restart at +45 s. The screenshot sequence shows the flying object; at +45 s the round has restarted and `EGG 02` is displayed.
+- Including the 30 s pre-intervention idle and nominal 1 s input, first sampled C740h/C780h activity is bounded at approximately `(61 s, 66 s]` after active gameplay began.
 
-Protocol:
-1. Start Round 01 with the same deterministic sequence as previous probes.
-2. Leave the game idle for 30 s.
-3. Hold Left for 60 frames, then release.
-4. Read the complete actor pool immediately before and after input. Egg actor is C440h; compare its fixed-point X/Y coordinates, not merely the controller input.
-5. Send no further input; sample screenshots, globals and actor pool at +20, +25, +30, +35, +40 and +45 s after release.
+### Interpretation
 
-The intervention is valid ONLY if C440h's position changes. Otherwise this run cannot test the egg-inactivity hypothesis.
+The movement run's event occurs roughly 14–24 s earlier than the stationary baseline. This argues against a single fixed absolute-round-age threshold at 80–85 s explaining both observations. It does **not** prove a simple egg-idle timer reset: the egg's last-motion frame is unknown, Overbite moved from X=136 to X=188 at the same time, and player position/proximity/collision state changed with egg position.
 
-## Decision tree
+C740h and C780h are strongly correlated with the Cameel flight and an associated actor (same pair in baseline and intervention, plus matching screenshots), but exact individual identities are still provisional until their allocation/update code is traced. The reports are exploratory: `gameplay_validation=not_evaluated`, no assertions.
+
+Full run #14 analysis: [CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md](CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md).
+
+## Decision tree for the next investigation
 
 ```text
 START
   |
   v
-Did C440h move during the 60-frame Left intervention?
-  |-- NO --> INVALID INTERVENTION
-  |           - Inspect C400h (Overbite) position and collision geometry.
-  |           - Adjust approach/direction/duration until egg motion is confirmed.
-  |           - Do not interpret Cameel timing from this run.
+Can we identify the writer/allocator for C740h/C780h from existing code/traces?
+  |-- YES --> Trace the state transition and identify the condition/timer.
+  |           Correlate its inputs with C440h, C400h and relevant globals.
   |
-  `-- YES --> Record exact final egg coordinate and release frame.
+  `-- NO --> Add narrowly scoped execution/RAM instrumentation only after
+             validating it locally; do not launch a broad new probe.
               |
               v
-       Did Cameel / candidate actor appear after release?
+       Can a control separate egg movement from player movement/proximity?
               |
-       +------+------------------------------+
-       |                                     |
-       v                                     v
-   Around +25–35 s                      Around original round-time
-   after egg movement                  (~80–85 s total elapsed)
-       |                                     |
-       v                                     v
-   Supports resettable                 Supports absolute level-time
-   egg-stationary timer                 or another round-age condition
-       |                                     |
-       v                                     v
-   Repeat with a second                 Repeat with movement at a
-   movement at a different              different round age; compare
-   round age to test reset               absolute onset time.
-       |
+       +------+-------------------------------+
+       |                                      |
+       v                                      v
+   Egg moved, player                    Player moved, egg remains
+   position controlled                  stationary (control)
+       |                                      |
+       v                                      v
+   Compare first C740/C780             Does Cameel still appear early?
+   activation vs last egg motion       |-- YES --> player/proximity/state gate
+       |                               `-- NO --> egg movement remains candidate
        v
-   If onset tracks last egg movement
-   across both trials: strong evidence
-   for egg-position inactivity timer.
-
-Other outcomes:
-- Candidate records populate but Cameel is not visible: inspect OAM/sprite list and determine whether slots are hidden, off-screen, or a related projectile.
-- Cameel is visible but C740h/C780h remain inactive: slot mapping is wrong or allocation uses another slot; rescan C400h–C9FFh and OAM.
-- No event by +45 s despite verified egg movement: threshold may be longer, intervention may reset a different timer, or another state is required; extend the observation window once, then inspect the writer path.
-- Event occurs before +20 s: repeat with denser early samples (+5/+10/+15/+20 s).
-- Egg moves but onset is neither tied to last movement nor stable in round time: investigate a compound condition (position stability plus player/enemy state, proximity, or timer gate); do not force a single-timer model.
+   If onset follows last egg movement across repeated trials,
+   support a resettable egg-position inactivity timer.
 ```
 
 ## Next reverse-engineering step
 
-Once the actor slot is confirmed, trace writes to that slot's 0x40-byte record. The current scenario runner supports execution breakpoints and RAM snapshots but not a demonstrated write-watchpoint. First identify the allocation/update routine from the Z80 trace or add and validate narrow memory-write instrumentation; do not claim a watchpoint exists until tested.
+1. Inspect existing ROM symbols, disassembly traces, and all downloaded run artifacts locally. The user supplied a full repository ZIP; use it rather than spending GitHub Actions minutes on source inspection.
+2. Identify writes/allocations to C740h/C780h and readers of C440h or the relevant actor state. Do not assume C8C2h/C11Ch is the Cameel anti-idle timer: the known 2B96h routine is a countdown service; its 2BE5h branch is reached when C8C2h is zero, not when the countdown reaches zero.
+3. Design the player-only control and egg-only intervention. Keep the same startup, ROM hash, frame-rate assumptions and actor-pool snapshots.
+4. If a Gearsystem run remains necessary, use 1–2 s sampling around the 61–66 s window and dense egg snapshots during the first 20 s after release. Each `debug_step_frame` call must remain <=900 frames.
+5. Only launch one consolidated run after scenario JSON and analysis scripts pass local validation.
 
 ## Interpretation constraints
 
-- A controller command is not proof that the egg moved. C440h coordinates are the validity check.
-- A populated C740h/C780h record is not by itself proof of Cameel identity.
-- Distinguish elapsed time since round start from elapsed time since the last observed egg-coordinate change.
-- Current sampling interval is 5 s; onset can only be bounded to a 5-second interval.
+- A controller command is not proof of egg movement; compare C440h coordinates.
+- A populated C740h/C780h record alone does not prove its semantic identity; correlate with screenshots/OAM and trace its allocator/update routine.
+- Separate active-round elapsed time, time since last egg-coordinate change, player movement, and proximity/collision state.
+- A 5 s sampling interval only bounds first actor activity to a 5-second interval; do not report an exact trigger frame.
+- Keep the game countdown routine (2B96h) separate from Cameel's anti-idle behavior unless a direct data/code dependency is demonstrated.

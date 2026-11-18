@@ -1,6 +1,6 @@
 # Session State / Recovery Point
 
-Last updated: 2026-11-17 (Gearsystem #112 evidence inspected; HMMM atlas v5 runtime validated on generic MSX2 64K and Sony HB-F1)  
+Last updated: 2026-11-18 (Cameel intervention run #14 analyzed; successor recovery point refreshed)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
 
@@ -12,6 +12,19 @@ Authoritative branch: `main`
 - GitHub is the durable source of truth. Commit meaningful code, test artefacts, checksums, and recovery notes.
 - Never claim an emulator or hardware test passed without preserving its method and measured output.
 - Distinguish emulator evidence from physical hardware measurements.
+
+
+## Current recovery point — 2026-11-18 (Gearsystem run #14)
+
+The user supplied `sms2msx--main.zip`; the extracted working copy is `/mnt/data/sms2msx_successor_work/sms2msx--main` in this session. It is a source snapshot without `.git`; use GitHub `main` for authoritative commits. Scenario v3 matches the run #14 source commit `7b5610a41da56e7d645f7a9ab3a390e6be89601f`.
+
+Run #14 (`44311786150`) completed successfully on Gearsystem 3.9.25. Artifact ID `14430778419`, ROM SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`. The scenario status is `execution_completed`, but `gameplay_validation=not_evaluated` and assertions are empty.
+
+The Right/60-frame intervention physically moved egg C440h from X=184 to X=203; it rolled to ≈217.8125 by +20 s and remained there through +40 s. Overbite C400h moved X=136→188 during the same input, so player movement and egg movement are confounded. Candidate actor records C740h/C780h are inactive at +30 s after release and active at +35/+40 s; they are inactive again after the round restart at +45 s (`EGG 02`). In stationary baseline #10, the same pair is inactive at 80 s and active at 85/90 s. The movement run's first sampled activity is therefore around 61–66 s active-round age, earlier than the stationary baseline's 80–85 s.
+
+This result rules out a single fixed 80–85 s absolute-round-age threshold as a sufficient model, but does not prove a resettable egg-idle timer. The exact last egg-motion frame is unknown (no egg snapshots between release and +20 s); Overbite/player position and proximity also changed. C740h/C780h are strongly correlated with Cameel plus an associated actor, but their exact identities need code tracing. See `games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md` and the updated decision tree.
+
+**Next:** do not launch Actions yet. Inspect local source, symbols, existing reports and traces. Find allocation/update code for C740h/C780h and identify a control separating egg movement from player movement/proximity. Run local JSON/script validation before one consolidated Gearsystem Actions experiment. Keep `debug_step_frame` requests <=900 frames. Preserve artifact 14430778419 before its 2026-12-18 expiry.
 
 ## Objective and architecture
 
