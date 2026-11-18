@@ -26,6 +26,10 @@ Static ROM analysis resolves the trigger: the main game-mode loop at 026Ah calls
 
 **Next:** do not launch Actions yet. Inspect local source, symbols, existing reports and traces. Trace the caller/cadence of 29E7h, map all writers/consumers of C44F:C450, and inspect secondary states in handlers 2A81h/2AB9h. Run local JSON/script validation before one consolidated Gearsystem Actions experiment. Keep `debug_step_frame` requests <=900 frames. Preserve artifact 14430778419 before its 2026-12-18 expiry.
 
+## DevLab operating model (2026-11-18)
+
+Canonical setup: `devlab/README.md`. Fresh sessions use `devlab/bootstrap.sh`, `devlab/doctor.sh` and `devlab/validate-local.sh`. Each sandbox is disposable; Git-tracked scripts/manifests/reports are durable. Installed tools/caches in ignored `.tools/`; generated output in ignored `build/`; original ROMs, BIOS, private dumps and user media never enter Git. Local static/unit/scenario checks first; Actions only for hosted emulators or authorized private-ROM staging. Keep Gearsystem frame requests <=900. Current local checks: 25 Python files compile, 43 JSON parse, 8 active scenarios meet frame bounds, 24 emulator-independent tests pass. No emulator/toolchain binaries were installed in this sandbox.
+
 ## Objective and architecture
 
 Port Sega Master System **Penguin Land** to the full standard MSX2 target class: **64 KiB main RAM, Yamaha V9938 and 128 KiB VRAM**. The normative emulator profile is the generic C-BIOS-based `C-BIOS_MSX2_64K`; Sony HB-F1 is a secondary OEM compatibility profile only. No shared runtime behavior may require Sony-specific slot identities, firmware routines or extra RAM.
