@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "game_id": "penguinland",
-  "scenario_id": "penguinland-cameel-single-egg-push-probe-v2",
-  "version": 2,
-  "purpose": "Test whether a single controlled attempt to push the egg resets the Cameel anti-idle delay. The experiment records the egg actor before/after the input, then samples the full actor pool at fixed intervals after the input. The run is diagnostic only: movement must be verified from C440 before interpreting the Cameel delay. All debug_step_frame requests are capped at 900 frames per call; longer waits are split into consecutive calls without changing total emulated time.",
+  "scenario_id": "penguinland-cameel-single-egg-push-probe-v3",
+  "version": 3,
+  "purpose": "Test whether physically moving the egg resets the Cameel anti-idle delay. Move Overbite toward the egg with Right for 60 frames, verify C440 coordinates changed, then observe through 60 seconds after intervention to cover both the resettable-delay and absolute-round-age hypotheses. All debug_step_frame requests remain at or below 900 frames per call.",
   "evidence_contract": {
     "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
     "egg_actor": "C440",
@@ -14,9 +14,9 @@
     "notes": [
       "Start Round 01 using the same deterministic boot/menu sequence as previous probes.",
       "Allow 30 seconds of stationary gameplay before the intervention.",
-      "Hold Left for 60 frames, then release it. This is intended to move Overbite into/contact with the egg; it is not assumed to have moved the egg.",
+      "Hold Right for 60 frames, then release it. The previous probe moved Overbite away from the egg; this direction is selected to approach the egg from the left.",
       "Read C440 actor state immediately before and after the input. If egg coordinates do not change, the intervention is invalid and no anti-idle conclusion may be drawn.",
-      "After release, send no further input. Sample the full actor pool at 20, 25, 30, 35, 40 and 45 seconds after the intervention.",
+      "After release, send no further input. Sample the full actor pool at 20, 25, 30, 35, 40, 45, 50, 55 and 60 seconds after the intervention.",
       "Cameel actor identity remains provisional: correlate C740/C780 records with screenshots/OAM."
     ]
   },
@@ -113,16 +113,16 @@
     },
     {
       "type": "macro",
-      "label": "controlled intervention: hold Left for 60 frames then release",
+      "label": "controlled intervention: hold Right for 60 frames then release",
       "commands": [
         {
-          "press": "left"
+          "press": "right"
         },
         {
           "wait": 60
         },
         {
-          "release": "left"
+          "release": "right"
         }
       ]
     },
@@ -367,6 +367,120 @@
     {
       "type": "observe",
       "label": "45-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 50 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "50 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "50-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "50-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 55 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "55 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "55-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "55-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 60 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "60 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "60-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "60-second post-intervention complete actor pool",
       "tools": [
         "read_memory"
       ],
