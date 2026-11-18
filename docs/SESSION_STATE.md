@@ -981,3 +981,18 @@ Full evidence and timing tables: `games/PenguinLand/reverse-engineering/CAMEEL_C
 ### Timing refinement pending watchpoint confirmation
 
 Run 15 shows `C181:C182=0800h` at 48 s and `07C6h` at 49 s: 58 decrements across 60 frames, i.e. two frames were gated. ROM code at `31F8h` initializes `IY=C440h` and writes `4Eh` to `IY+0F` at `321Bh`. This nonzero initial egg velocity is a plausible explanation for the two-frame hold. It predicts the next expiry at `48 + 2/60 + 2048/60 = 82.1667 s`, matching run 10's independently inferred second spawn at ~82.17 s. Treat the cause as medium-confidence until the C44F write-watchpoint trace confirms the initialization/zeroing sequence.
+
+
+### Run 16 — write-watchpoint result and revised next step
+
+Run 16 completed successfully: workflow run `44409786751`, artifact `14477630644`, SHA-256 `f41019d818d0895f2f34a62aa1d914423dfe4374594b122271e0ac8f16875d2c`. The write-only watchpoint on `C44F` was effective and captured:
+
+- `1B3Fh: LD (HL),A`, with `IY=C440h` and `HL=C44Fh`: bulk zero-fill of the egg actor record through `1B38h`.
+- `14C6h: LD (IY+0F),A`, with `IY=C440h` and `A=00h`: state-11 initialization clears horizontal velocity.
+- `183Fh: LD (IY+0F),L`, with `IY=C440h`, `IX=C400h`, `DE=0000h`, `HL=0000h`: generic per-frame velocity update writes the unchanged zero value back.
+
+The last instruction is executed repeatedly even when velocity is unchanged, so the memory watchpoint stops before the intended Right/Left interaction can occur. Those input attempts are inconclusive; do not infer that controller movement cannot move the egg. The memory watchpoint should not be repeated as-is.
+
+### Next objective — execute breakpoints on direct writer PCs
+
+Use Gearsystem execution breakpoints (not C44F memory-write watchpoints) at the five direct absolute writer instructions: `1052h`, `1102h`, `1122h`, `166Bh`, and `18E2h`. Gearsystem MCP supports multiple execution breakpoints, `list_breakpoints`, and `remove_breakpoint`; verify that the intended breakpoints are installed. Reproduce the run-14 Right push and test Left separately. At each hit capture PC, Z80 registers, instruction trace, and the `C440` actor record. This should bypass the noisy per-frame `183Fh` write.
