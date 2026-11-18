@@ -47,7 +47,7 @@ At +35 s, the two records begin with:
 - `C740h`: `0D 34 01 97 2C 00 10 00 EE 04 0C 01 04 00 00 60 FF ...`
 - `C780h`: `0E 35 01 9F 2C 00 18 00 EE 00 00 00 00 40 00 60 FF ...`
 
-The screenshot at +35 s shows the flying sprite at the right edge of the upper playfield; at +40 s the flying sprite has traversed toward the left. The matching record pair is also populated in the stationary baseline at 85/90 s. This strongly correlates C740h/C780h with the Cameel flight and its associated object, but their exact individual identities (Cameel vs brick/projectile) remain unproven by code tracing.
+The screenshot at +35 s shows the flying sprite at the right edge of the upper playfield; at +40 s the flying sprite has traversed toward the left. The matching record pair is also populated in the stationary baseline at 85/90 s. The dispatch table and actor handlers below establish C740h as Cameel and C780h as the dropped-brick actor.
 
 At +45 s the round has restarted and the visible egg count is 02. This is temporally consistent with the known Cameel egg-destruction mechanic and the user-provided Chimera observation; this probe alone does not isolate the exact impact frame or prove the precise causal collision.
 
