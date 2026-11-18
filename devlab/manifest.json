@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "platform": "Debian/Ubuntu Linux x86-64",
+  "shell": "POSIX sh",
+  "python": "3.10+",
+  "tools": {
+    "z88dk": {
+      "version": "2.5",
+      "installer": "environment/install-z88dk.sh"
+    },
+    "openMSX": {
+      "version": "22.0",
+      "installer": "environment/install-openmsx.sh"
+    },
+    "Gearsystem": {
+      "version": "3.9.25",
+      "installer": "environment/install-gearsystem.sh"
+    }
+  },
+  "paths": {
+    "installed_tools": ".tools/ (ignored)",
+    "generated": "build/ (ignored)",
+    "cache": ".tools/cache/ or environment/cache/ (ignored)",
+    "private_inputs": "never commit"
+  },
+  "checks": {
+    "local": "sh devlab/validate-local.sh",
+    "doctor": "sh devlab/doctor.sh",
+    "toolchain": "sh tools/validate-toolchain.sh",
+    "max_debug_step_frame": 900
+  },
+  "policy": [
+    "Local-first development; Actions only for hosted emulator/private-ROM requirements.",
+    "Verify pinned downloads with SHA-256.",
+    "Never commit original ROMs, BIOS, private dumps, user media, binaries or caches."
+  ]
+}
