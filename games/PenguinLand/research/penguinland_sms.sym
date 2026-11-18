@@ -28,3 +28,4 @@
 00:2A7A cameel_anti_idle_timer_reload
 00:2A81 cameel_actor_type_34_update
 00:2AB9 dropped_brick_actor_type_35_update
+00:0274 cameel_anti_idle_timer_callsite
