@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-c44f-right-push-trace-sampling-v1",
-  "version": 2,
+  "version": 3,
   "purpose": "Repeat the exact 60-frame Right push and retrieve earlier instruction trace around frames 50, 60 and the 36-frame coast. The previous run's last 1000 entries contained only the VBlank wait loop; this version retrieves 1000-entry chunks across the preceding 7000 instructions at each critical sample. No breakpoints or RAM patches.",
   "evidence_contract": {
     "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
@@ -13,7 +13,7 @@
       "No memory watchpoint is installed; it would stop repeatedly at the per-frame store 183Fh even when velocity is unchanged.",
       "The run-19 last-1000 trace slice contained only the interrupt polling loop at 00D4h-00D9h. The 7000-instruction chunk set is intended to include the game update earlier in the frame.",
       "Search each trace chunk for 183Bh ADD HL,DE and 183Fh LD (IY+0F),L; inspect DE and IY=C440h. Also search for direct or indexed stores to C44F/C450 and the caller that prepares DE.",
-      "All frame advances are explicit and <=1000 frames per step."
+      "All frame advances are explicit and <=900 frames per step."
     ]
   },
   "steps": [
@@ -65,12 +65,12 @@
     },
     {
       "type": "wait_frames",
-      "frames": 1000,
-      "label": "advance first 1000 frames toward 30-second baseline"
+      "frames": 900,
+      "label": "advance first 900 frames toward 30-second baseline"
     },
     {
       "type": "wait_frames",
-      "frames": 800,
+      "frames": 900,
       "label": "complete 1800-frame idle baseline"
     },
     {
