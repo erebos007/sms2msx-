@@ -26,6 +26,8 @@ BRICK_INIT = bytes.fromhex(
 RELOAD = bytes.fromhex("21 00 08 22 81 C1 C9")
 DISPATCH = bytes.fromhex("81 2A B9 2A")
 GAME_LOOP_CALLSITE = bytes.fromhex("CD E7 29")  # 0274 CALL 29E7 after CALL 0B1C
+HORIZONTAL_MOVE = bytes.fromhex("FD 56 10 FD 5E 0F FD 66 08 FD 6E 07 19 FD 74 08 FD 75 07 C9")
+VERTICAL_MOVE = bytes.fromhex("FD 56 0E FD 5E 0D FD 66 06 FD 6E 05 19 FD 74 06 FD 75 05 C9")
 CAMEEL_HANDLER = bytes.fromhex(
     "3A 48 C7 FE 08 DA 38 1B 3A 46 C7 FE C0 D2 38 1B "
     "CD 1B 1B CD 07 1B 3A 70 C7 B7 C0 3A 48 C7 67 C6 "
@@ -51,6 +53,8 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("timer_reload", 0x2A7A, RELOAD),
         ("actor_type_dispatch", 0x1BC4, DISPATCH),
         ("main_game_loop_timer_call", 0x0274, GAME_LOOP_CALLSITE),
+        ("horizontal_velocity_integrator", 0x1B07, HORIZONTAL_MOVE),
+        ("vertical_velocity_integrator", 0x1AF3, VERTICAL_MOVE),
         ("cameel_update_handler", 0x2A81, CAMEEL_HANDLER),
         ("brick_update_handler", 0x2AB9, BRICK_HANDLER),
     ]
