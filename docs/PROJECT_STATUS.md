@@ -951,3 +951,30 @@ The user supplied an MP4 named `Penguin Land (USA, Europe)_CRUSHED_.mp4` and its
 This is direct gameplay evidence that Cameel's anti-idle egg attack is a distinct failure mechanism from level-time expiry. The exact stationary threshold, timer reset semantics, and whether any movement resets the threshold remain unmeasured. Do not infer them from this single recording.
 
 Next controlled capture: compare (A) a fully stationary egg with (B) periodic small egg movements, keeping the round and recording conditions consistent. Annotate Cameel's first appearance, brick release, impact, egg break and round restart. The purpose is to determine whether the trigger is elapsed time since round start or elapsed time since the egg last moved. Then correlate the measured frame interval with the Cameel actor/timer state in Gearsystem.
+
+
+## Gearsystem timer/Cameel follow-up — runs #44203266457 and #44203677497
+
+Both previously pending probes have now been inspected; both GitHub Actions runs completed successfully and their artifacts are retained (30-day workflow-artifact retention at upload time):
+- Timer disassembly: run #44203266457, artifact `penguinland-gameplay-probe-8`, artifact ID 14382308074, 5,079 bytes.
+- Extended stationary-egg probe: run #44203677497, artifact `penguinland-gameplay-probe-9`, artifact ID 14382378333, 40,446 bytes. Gearsystem 3.9.25; 7,865 emulated frames total.
+
+### Cameel appearance window
+
+The extended probe begins active Round 01 with Overbite and the egg stationary, then advances in 900-frame (15-second at the scenario's nominal 60 Hz) chunks. It captures screenshots and RAM/OAM at baseline, 60, 90 and 120 seconds of active idle time.
+
+- Baseline and 60-second screenshot: no obvious Cameel bird; actor records C740h and C780h remain inactive/zero apart from their slot IDs.
+- 90-second screenshot: a bird-like flying sprite is visibly present in the upper part of the level. The 90-second actor-pool snapshot shows two newly populated records, slots 0Dh (C740h) and 0Eh (C780h), absent from the baseline/60-second snapshots. These are **Cameel/associated-object candidates**, not yet semantically proven by code tracing.
+- 120-second screenshot: the same bird is not obvious in the captured frame; C740h/C780h are inactive again in the 120-second actor-pool snapshot. This may represent a completed flight/attack cycle, despawn, or another transient state; one snapshot cannot distinguish these.
+- Therefore the first observed Cameel-like event is bounded by the 60- and 90-second captures in this run. The exact trigger frame is unknown because no intermediate captures were taken. Do not claim a precise 90-second threshold.
+- The visible TIME at the 90-second screenshot is approximately 81, while the level timer accumulator C11C:C11D is 51F2h (high byte 51h = 81). The bird event is not level-time expiry. At 120 seconds TIME is approximately 88 (C11D=58h), again showing a timer extension/adjustment during the idle scenario; the writer/source of this increase remains unidentified.
+
+The probe's status is `execution_completed`, but `gameplay_validation` is `not_evaluated` and assertions are empty. Treat the screenshot/RAM observations as exploratory evidence, not an assertion-backed pass. Screenshots are included in artifact 14382378333; their hashes are in report.json.
+
+### Timer disassembly qualification
+
+Run #44203266457 disassembles 2B90h–2C30h. The normal countdown path at 2B96h–2BAFh subtracts 2 from C11Ch:C11Dh when the C110h gate expires and C8C2h is nonzero. If the 16-bit timer word is already zero, the code returns at 2BA7h. The branch at 2BE5h is reached when **C8C2h is zero**, not when the timer word reaches zero; it initializes/rearms actor-related records/pointers and writes 6400h to C11Ch:C11Dh. Do not describe 2BE5h as the timer-expiry/game-over handler. The actual zero-time consequence remains unresolved and must be traced through other readers/consumers or observed in Chimera.
+
+### Next controlled experiment
+
+Use Chimera to compare a stationary egg against an egg moved periodically while keeping Overbite's position and all other inputs controlled. Capture exact frame ranges for each movement and annotate Cameel's first appearance, any brick release, impact and egg destruction. This distinguishes a timer measured from round start from a timer reset by egg movement. If practical, use a movement schedule that changes only the egg position by a small amount and returns it to a comparable resting position; do not move Overbite or trigger other hazards. Then design a Gearsystem watchpoint/probe around the newly active C740h/C780h records and their writers/consumers.
