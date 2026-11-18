@@ -341,3 +341,55 @@ The trace samples at each 10-frame boundary returned the last 1000 instructions,
 ### Next experiment — retrieve the trace window preceding each sample
 
 Run 20 should repeat the same deterministic input, but at frames 50 and 60 retrieve 1000-instruction trace chunks covering the preceding 10,000 instructions (`start=-10000` through `-1000`). The 1M-entry trace ring has not overrun at those points. Search the chunks for `183Bh ADD HL,DE` and `183Fh LD (IY+0F),L`, with `IY=C440h`, and record DE. This should expose the nonzero acceleration input and its caller without another memory watchpoint.
+
+## 14. Run 21 — indexed writer and consumer chain identified
+
+Scenario: `penguinland-c44f-right-push-trace-sampling-v1`, version 2  
+Workflow run: `44413681880`, run number 21  
+Artifact: `14479186204`  
+Artifact SHA-256: `b6126387a7077c06d55f6e4aa9f341484327a8f0b364fb8040dff07766da31b1`  
+Execution: completed successfully; 40 scenario steps, 77 tool calls, 2561 emulated frames. The 21 trace chunks (1000 instructions each) covered the preceding 7000 instructions at frames 50, 60 and after the 36-frame coast.
+
+### Confirmed player-to-egg writer
+
+The trace at frames 50 and 60 shows the collision/transfer routine at `1400h` executing with `IY=C440h`. It calls `07E5h`, tests the result with `AND E0h`, and takes the velocity-copy branch (`141Eh–142Ch`). That branch reads the player's horizontal velocity from `C410:C40F` and writes it into the egg record:
+
+- `1429h: LD (IY+10h),H` — high byte to `C450h`.
+- `142Ch: LD (IY+0Fh),L` — low byte to `C44Fh`.
+
+The trace records `HL=0100h`, `IY=C440h` at both stores. Thus, while the collision/transfer condition permits movement, the egg's horizontal velocity is refreshed from the player's velocity. This is a continuous transfer during contact, not a one-shot impulse. The alternate branch (`140Fh–1419h`) clears both the egg velocity and player velocity; its precise collision-bit semantics remain to be documented.
+
+This explains why the five direct absolute-store breakpoints in run 18 were irrelevant to the controlled push. The active path uses indexed stores.
+
+### Confirmed velocity consumers and modifiers
+
+1. **Position integration, `0A6Eh–0A81h`:** reads `C44F:C450`, adds the signed 8.8 velocity to the egg X coordinate at `C447:C448`, then writes the new position.
+2. **Magnitude friction, `1802h–181Bh`:** if velocity is positive, adds `FFF0h` (−1/16); if negative, adds `0010h` (+1/16); zero remains zero. There is no clamp at zero, so a small residual can cross to `−1/16`, matching run 19's final `FFF0h` velocity.
+3. **Phase correction, `181Ch–1842h`:** selects a signed delta from the table at `1852h`: `0000h`, `FFE0h` (−1/8), or `0020h` (+1/8). The selection is based on `((C28D+2) & 0Fh)`: values below 4 select zero, 4–9 select −1/8, and 10–15 select +1/8. The update is written back through `IY+10h/IY+0Fh` at `183Ch/183Fh`.
+4. **Movement/animation phase, `17E1h–17F8h`:** adds the egg velocity to the 16-bit accumulator `C28C:C28D`; its high byte drives the egg animation field at `IY+20h` and is also used by the phase-correction table. This is a movement-phase accumulator, not the Cameel idle timer.
+
+The run-19 values are now explained by the combined transfer, friction and phase-correction path. The player velocity is copied as `0100h`; friction changes it to `00F0h`; the phase table then produces `0110h` or `00D0h` depending on the current phase.
+
+### Other observed and unconfirmed writers
+
+Runtime-confirmed writers to the egg velocity field are now:
+
+- `1B3Fh` — actor-record bulk clear during initialization.
+- `14C6h` — state-11 initialization clears the low byte.
+- `1429h/142Ch` — collision-conditioned player-to-egg velocity transfer.
+- `1815h/1818h` — magnitude-friction update.
+- `183Ch/183Fh` — phase-correction update.
+
+Static scanning finds additional indexed stores to `IY+0Fh/IY+10h` in other routines. They are not yet classified by runtime state and should not be presented as active push-path writers without further evidence.
+
+### Startup velocity and timer-gate hypothesis
+
+The initialization code around `31D0h–321Fh` sets `IY=C400h` and writes `4Eh` to the player's `+0Fh`, then sets `IY=C440h` and writes `4Eh` to the egg's `+0Fh`. Assuming the high byte was cleared by the preceding record initialization, this is an initial horizontal velocity of `004Eh` (0.3046875 px/frame). This is a concrete source for the nonzero startup velocity noted in run 15. Its exact contribution to the two gated timer frames is not yet proven; the friction and phase-correction routines must be considered together.
+
+### DevLab frame-bound correction
+
+The repository's `devlab/validate-local.sh` requires every active scenario `wait_frames` request to be at most 900 frames (stricter than the MCP schema ceiling of 1000). The two scenarios introduced during this investigation were updated to version 3 and split the 1800-frame baseline into `900 + 900`. The modified files pass the 900-frame check; `.gitignore` also contains the required `/.tools/`, `/build/`, and `/environment/cache/` entries. The full `validate-local.sh` could not be run in this container because the private repository checkout and its local DevLab worktree are not mounted; no replacement toolchain was installed. Run 22 validates the corrected scenario through the existing Gearsystem MCP runtime.
+
+### Next objective
+
+The principal player-push writer and its velocity consumers are mapped. Next, resolve the two-frame startup timer gate by measuring `C181:C182` and `C44F:C450` at frame-level immediately after the active-gameplay start, and inspect the exact initialization/zeroing sequence. Separately, decode the `07E5h` collision-query return bits to explain the `AND E0h` branch. Do not repeat the five direct absolute writer breakpoint tests or the C44F memory watchpoint.
