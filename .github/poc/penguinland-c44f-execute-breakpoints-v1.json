@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game_id": "penguinland",
   "scenario_id": "penguinland-c44f-execute-breakpoints-v1",
-  "version": 1,
+  "version": 2,
   "purpose": "Test the five statically identified direct absolute writers of egg horizontal velocity C44F:C450 using execution breakpoints. A save-state baseline at 30 seconds is restored before each candidate so each test starts from identical game state. No RAM writes or patches.",
   "evidence_contract": {
     "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
@@ -73,8 +73,13 @@
     },
     {
       "type": "wait_frames",
-      "frames": 1800,
-      "label": "reach 30-second idle baseline"
+      "frames": 1000,
+      "label": "advance first 1000 frames toward 30-second idle baseline"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 800,
+      "label": "complete 1800-frame idle baseline"
     },
     {
       "type": "observe",
