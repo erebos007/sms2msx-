@@ -13,8 +13,7 @@ on:
       - ".github/poc/penguinland-timer-c11d-write-watchpoint-v1.json"
       - ".github/poc/penguinland-gangow-targeting-probe-v1.json"
       - ".github/poc/penguinland-timer-routine-disassembly-v1.json"
-      - ".github/poc/penguinland-cameel-long-idle-probe-v1.json"
-      - ".github/poc/penguinland-cameel-single-egg-push-probe-v1.json"
+      - ".github/poc/penguinland-cameel-first-cycle-probe-v1.json"
 
 permissions:
   contents: read
@@ -45,14 +44,14 @@ jobs:
             --metadata "$RUNNER_TEMP/penguinland-rom/metadata.json"
           echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/penguinland-rom/input.sms" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/penguinland-rom/metadata.json" >> "$GITHUB_ENV"
-      - name: Measure Cameel long-idle trigger
+      - name: Measure Cameel first idle cycle
         env:
           GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-gameplay-probe
         run: |
           set -euo pipefail
           mkdir -p ci-artifacts/penguinland-gameplay-probe
           python3 tools/gearsystem-mcp-scenario.py \
-            --scenario .github/poc/penguinland-cameel-single-egg-push-probe-v1.json \
+            --scenario .github/poc/penguinland-cameel-first-cycle-probe-v1.json \
             --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
             2>&1 | tee ci-artifacts/penguinland-gameplay-probe/console.log
       - name: Upload probe evidence
