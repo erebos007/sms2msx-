@@ -1,4 +1,4 @@
-name: Penguin Land C44F execute breakpoints
+name: Penguin Land C44F right-push trace sampling
 
 on:
   workflow_dispatch:
@@ -6,18 +6,18 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/penguinland-gameplay-probe.yml"
-      - ".github/poc/penguinland-c44f-execute-breakpoints-v1.json"
+      - ".github/poc/penguinland-c44f-right-push-trace-sampling-v1.json"
 
 permissions:
   contents: read
 
 concurrency:
-  group: penguinland-c44f-execute-breakpoints-${{ github.ref }}
+  group: penguinland-c44f-trace-sampling-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   gameplay-probe:
-    name: Test direct egg velocity writers
+    name: Trace egg velocity update during controlled Right push
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,22 +37,22 @@ jobs:
             --metadata "$RUNNER_TEMP/penguinland-rom/metadata.json"
           echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/penguinland-rom/input.sms" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/penguinland-rom/metadata.json" >> "$GITHUB_ENV"
-      - name: Test direct C44F writer PCs
+      - name: Sample C44F velocity integration
         env:
-          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-c44f-execute-breakpoints
+          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-c44f-right-push-trace-sampling
         run: |
           set -euo pipefail
-          mkdir -p ci-artifacts/penguinland-c44f-execute-breakpoints
+          mkdir -p ci-artifacts/penguinland-c44f-right-push-trace-sampling
           python3 tools/gearsystem-mcp-scenario.py \
-            --scenario .github/poc/penguinland-c44f-execute-breakpoints-v1.json \
+            --scenario .github/poc/penguinland-c44f-right-push-trace-sampling-v1.json \
             --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
-            2>&1 | tee ci-artifacts/penguinland-c44f-execute-breakpoints/console.log
-      - name: Upload execute-breakpoint evidence
+            2>&1 | tee ci-artifacts/penguinland-c44f-right-push-trace-sampling/console.log
+      - name: Upload trace-sampling evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: penguinland-c44f-execute-breakpoints-${{ github.run_number }}
-          path: ci-artifacts/penguinland-c44f-execute-breakpoints/
+          name: penguinland-c44f-right-push-trace-sampling-${{ github.run_number }}
+          path: ci-artifacts/penguinland-c44f-right-push-trace-sampling/
           if-no-files-found: warn
           retention-days: 30
       - name: Remove staged private ROM
