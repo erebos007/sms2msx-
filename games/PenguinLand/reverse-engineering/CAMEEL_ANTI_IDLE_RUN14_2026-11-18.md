@@ -122,7 +122,7 @@ The handler logic establishes their roles:
 The static verifier checks the actor dispatch table and both actor-handler byte ranges in addition to the timer and actor initialization code. This establishes C740 as Cameel and C780 as the dropped-brick actor, not merely anonymous transient actors.
 
 
-The C44F:C450 word is associated with the egg actor. Other ROM code writes signed-looking values such as `0100h` / `FF00h` to it and consumes it in movement/collision calculations. Its exact full semantics are still being mapped, but the timer gate itself is unambiguous.
+C44F:C450 is the egg actor's horizontal velocity/push word at offsets +0Fh/+10h. Generic X movement at 1B07h reads these fields and adds them to X at +07h/+08h. The separate vertical velocity at +0Dh/+0Eh is consumed by 1AF3h to update Y at +05h/+06h. The timer checks horizontal velocity only; vertical-only motion is not part of this gate.
 
 ### Dynamic correlation from existing artifacts
 
@@ -143,9 +143,11 @@ The Gearsystem reports show C181:C182 decreasing by exactly 300 over each 300-fr
 
 In run #14, `0800h - 0374h = 1164` frames had elapsed since the last reload by the +20 s checkpoint. That checkpoint is 1,200 frames after release, so the motion gate cleared about 36 frames (0.6 s) after release, assuming one decrement per frame and reload while C44F:C450 is nonzero. At +30 s, 284 counts remained, predicting expiry about 4.73 s later; the actor pair is active by +35 s.
 
-For stationary run #10, the +60 s counter value implies 718 frames (11.97 s) since the last reload; the +80 s value implies 1,918 frames (31.97 s) since the same reload. The inferred last reload is around 48.03 s. The counter then reaches zero about 130 frames (2.17 s) after the +80 s sample, consistent with C740/C780 active at +85 s. The exact event that last reloaded the baseline counter before the 60 s sample is not captured; do not speculate about its cause.
+For stationary run #10, the initial active-gameplay sample has C181:C182=07F1h and C741=0; absent any intervening reload gate, that would expire after 2,033 frames (~33.9 s at 60 Hz). The +60 s counter value implies 718 frames (11.97 s) since the last reload; the +80 s value implies 1,918 frames (31.97 s) since that same reload. The inferred last reload is around 48.03 s. The counter then reaches zero about 130 frames (2.17 s) after the +80 s sample, consistent with C740/C780 active at +85 s.
 
-This static and dynamic evidence confirms a resettable horizontal-inactivity delay. The earlier apparent discrepancy between a 61–66 s movement-run event and an 80–85 s stationary-run event is explained by the timer being reloaded by the egg-associated motion/push field, rather than running as a fixed timer from round start.
+The interval from the initial sample to +60 s is not instrumented densely enough to explain the intervening reload around 48.03 s. Two code-consistent explanations remain: (a) C44F:C450 became nonzero and reloaded the timer, or (b) an earlier Cameel actor spawned after the initial ~33.9 s countdown and kept C741 nonzero until around 48 s. The baseline probe has no actor snapshots between 0 and 60 s, so it may have missed an earlier Cameel flight. Do not claim that +85 s is necessarily the first Cameel spawn in that run; it is only the first sampled activation.
+
+This static and dynamic evidence confirms a resettable horizontal-inactivity delay. The earlier apparent discrepancy between a 61–66 s movement-run event and an 80–85 s stationary-run event is explained by the timer being reloaded by the egg horizontal velocity/push field, rather than running as a fixed timer from round start.
 
 
 ## Interpretation / confidence
@@ -154,7 +156,7 @@ This static and dynamic evidence confirms a resettable horizontal-inactivity del
 - **High confidence:** the C740h/C780h actor pair transitions from inactive to populated between the +30 s and +35 s samples; the screenshots show a flying object in the corresponding interval.
 - **Very high confidence:** C740 is Cameel (type 34h → handler 2A81h). **Very high confidence:** C780 is the dropped-brick actor (type 35h → handler 2AB9h; its handler uses C7B0h to begin vertical motion and checks collision against C440h).
 - **High confidence:** the movement-run event is sampled substantially earlier in active-round time than the stationary-run event.
-- **Low confidence:** the underlying trigger semantics. The data do not yet distinguish egg-idle reset, player/egg proximity, movement-triggered state, or a compound condition.
+- **Very high confidence:** the underlying trigger semantics are a resettable horizontal-inactivity counter gated by C44F:C450 and C741, directly visible in ROM and correlated with RAM snapshots. The caller at 0274h and the 300-count/300-frame deltas establish one decrement per gameplay frame in the sampled windows.
 
 ## Next work — no new Actions run until local analysis is exhausted
 
