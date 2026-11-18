@@ -144,3 +144,8 @@ The last instruction is executed repeatedly even when velocity is unchanged, so 
 ### Next objective — execute breakpoints on direct writer PCs
 
 Use Gearsystem execution breakpoints (not C44F memory-write watchpoints) at the five direct absolute writer instructions: `1052h`, `1102h`, `1122h`, `166Bh`, and `18E2h`. Gearsystem MCP supports multiple execution breakpoints, `list_breakpoints`, and `remove_breakpoint`; verify that the intended breakpoints are installed. Reproduce the run-14 Right push and test Left separately. At each hit capture PC, Z80 registers, instruction trace, and the `C440` actor record. This should bypass the noisy per-frame `183Fh` write.
+
+
+### Run 17 — targeted execution-breakpoint probe queued
+
+Scenario `.github/poc/penguinland-c44f-execute-breakpoints-v1.json` is committed. Workflow run `44412047347` (run number 17) is queued. It saves the 30-second Round 01 baseline in Gearsystem save-state slot 1, then tests the five direct writer PCs (`1052h`, `1102h`, `1122h`, `166Bh`, `18E2h`) one at a time with execution breakpoints, restoring the same baseline between tests. This avoids the repeated no-op store at `183Fh` that made the memory watchpoint unusable for controlled input. At each hit, capture Z80 registers, trace and actor pool.
