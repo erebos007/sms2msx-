@@ -6,7 +6,16 @@ export PATH := $(Z88DK_HOME)/bin:$(PATH)
 export ZCCCFG := $(Z88DK_HOME)/lib/config
 CFLAGS = +msx -subtype=rom2 -create-app -I$(SMS2MSX_ROOT)/src/backend/msx2
 
-.PHONY: all smoke vdp-probe screen5-probe bank-probe mapper-probe band0-probe penguinland-55band-probe validate clean
+.PHONY: devlab-check devlab-doctor devlab-setup all smoke vdp-probe screen5-probe bank-probe mapper-probe band0-probe penguinland-55band-probe validate clean
+devlab-check:
+	sh devlab/validate-local.sh
+
+devlab-doctor:
+	sh devlab/doctor.sh
+
+devlab-setup:
+	sh devlab/bootstrap.sh
+
 all: smoke vdp-probe screen5-probe bank-probe mapper-probe
 
 smoke:
