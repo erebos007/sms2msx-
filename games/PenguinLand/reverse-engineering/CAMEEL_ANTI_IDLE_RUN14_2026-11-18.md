@@ -65,13 +65,94 @@ Run #14:
 - C740h/C780h inactive at +30 s after release, populated by +35 s.
 - Since the 60-frame intervention itself takes nominally 1 s, this brackets the first sampled activity at approximately (61 s, 66 s] after active gameplay began, compared with (80 s, 85 s] in the stationary baseline.
 
-This is an important discrepancy: the Cameel-associated pair appears roughly 14–24 seconds earlier in the movement run than in the stationary baseline. A simple absolute-round-age trigger at 80–85 s is therefore not sufficient to explain both runs (assuming the nominal active-gameplay time origins are comparable). Conversely, this does **not** prove a simple resettable egg-idle timer: the event occurs much earlier than the stationary baseline, the exact last egg-motion time is only bounded by the +20 s sample, and Overbite also moved substantially. The Right input may have changed player position, egg position, proximity, collision state, or another gate.
+The RAM-only comparison initially appeared inconsistent with a simple absolute-age timer. The static ROM analysis below resolves this: the relevant timer is explicitly reloaded by an egg-associated motion/push word, not measured from round start. Overbite also moved during the intervention, but the code gate is attached to the C440 egg actor's C44F:C450 field.
+
+
+## Static ROM disassembly — anti-idle mechanism identified
+
+The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes six exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
+
+The routine begins at `29E7h` (bank 00):
+
+```asm
+29E7  LD HL,($C181)       ; 16-bit little-endian anti-idle counter
+29EA  LD A,($C450)
+29ED  LD C,A
+29EE  LD A,($C44F)
+29F1  OR C
+29F2  JP NZ,$2A7A         ; nonzero C44F:C450 => reload counter
+29F5  LD A,($C741)
+29F8  OR A
+29F9  JP NZ,$2A7A         ; Cameel actor already active => reload
+29FC  DEC HL
+29FD  LD ($C181),HL
+2A00  LD A,H
+2A01  OR L
+2A02  RET NZ
+2A03  LD IY,$C740         ; initialize actor type 34h
+...
+2A39  LD IY,$C780         ; initialize actor type 35h
+...
+2A7A  LD HL,$0800
+2A7D  LD ($C181),HL
+2A80  RET
+```
+
+Static semantics:
+
+- Counter: `C181:C182`, 16-bit little-endian.
+- Reload value: `0800h` = 2,048 frames (34.13 s at 60 Hz; 40.96 s at 50 Hz).
+- Decrement: one per routine invocation while `C44F:C450 == 0` and `C741 == 0`.
+- Reload: whenever the egg-associated motion/push word `C44F:C450` is nonzero, or the C740 actor state byte `C741` is nonzero.
+- Expiry: initialize C740h/C780h with actor type bytes 34h/35h.
+
+
+### Actor dispatch and brick-drop path
+
+The dispatch table is at `1B5Ch`; `actor_state_dispatch` (`0B44h`) indexes it by the actor type byte and jumps through the resulting 16-bit handler pointer. The table entries at `1BC4h` are `81 2A B9 2A`, proving:
+
+- C740 type `34h` → handler `2A81h` (Cameel update).
+- C780 type `35h` → handler `2AB9h` (dropped-brick update).
+
+The handler logic establishes their roles:
+
+- `2A81h` moves/animates C740 using `1B1Bh` and `1B07h`. It performs a collision/position test via `0C88h`; on the qualifying result it sets `C770h` (C740+30h) and `C7B0h` (C780+30h) to 1. Thus Cameel activates the associated object's drop state.
+- `2AB9h` updates C780. While `C7B0h` is zero it follows the horizontal movement path; once C7B0h is set it calls `1AF3h` for vertical movement, compares its Y against egg actor `C440h`, then dispatches collision handling against C440h. The terminal collision path writes `80h` to `C110h`, consistent with the egg-hit / round-loss transition seen in run #14.
+
+The static verifier checks the actor dispatch table and both actor-handler byte ranges in addition to the timer and actor initialization code. This establishes C740 as Cameel and C780 as the dropped-brick actor, not merely anonymous transient actors.
+
+
+The C44F:C450 word is associated with the egg actor. Other ROM code writes signed-looking values such as `0100h` / `FF00h` to it and consumes it in movement/collision calculations. Its exact full semantics are still being mapped, but the timer gate itself is unambiguous.
+
+### Dynamic correlation from existing artifacts
+
+The Gearsystem reports show C181:C182 decreasing by exactly 300 over each 300-frame interval in the observed windows, consistent with one decrement per emulated frame:
+
+| Run/checkpoint | C181:C182 | Interpretation |
+|---|---:|---|
+| Stationary #10, 60 s | `0532h` | 1,330 frames remain |
+| Stationary #10, 65 s | `0406h` | 1,030 remain |
+| Stationary #10, 70 s | `02DAh` | 730 remain |
+| Stationary #10, 75 s | `01AEh` | 430 remain |
+| Stationary #10, 80 s | `0082h` | 130 remain |
+| Stationary #10, 85 s | `0800h`, C740 active | counter expired; actor active and counter reloaded |
+| Push #14, +20 s | `0374h` | 884 remain |
+| Push #14, +25 s | `0248h` | 584 remain |
+| Push #14, +30 s | `011Ch` | 284 remain |
+| Push #14, +35 s | `0800h`, C740 active | counter expired; actor active and counter reloaded |
+
+In run #14, `0800h - 0374h = 1164` frames had elapsed since the last reload by the +20 s checkpoint. That checkpoint is 1,200 frames after release, so the motion gate cleared about 36 frames (0.6 s) after release, assuming one decrement per frame and reload while C44F:C450 is nonzero. At +30 s, 284 counts remained, predicting expiry about 4.73 s later; the actor pair is active by +35 s.
+
+For stationary run #10, the +60 s counter value implies 718 frames (11.97 s) since the last reload; the +80 s value implies 1,918 frames (31.97 s) since the same reload. The inferred last reload is around 48.03 s. The counter then reaches zero about 130 frames (2.17 s) after the +80 s sample, consistent with C740/C780 active at +85 s. The exact event that last reloaded the baseline counter before the 60 s sample is not captured; do not speculate about its cause.
+
+This static and dynamic evidence confirms a resettable stationary-condition delay. The earlier apparent discrepancy between a 61–66 s movement-run event and an 80–85 s stationary-run event is explained by the timer being reloaded by the egg-associated motion/push field, rather than running as a fixed timer from round start.
+
 
 ## Interpretation / confidence
 
 - **High confidence:** the intervention physically moved the egg; C440h changed from X=184 to X=203 and then rolled to ≈217.8125.
 - **High confidence:** the C740h/C780h actor pair transitions from inactive to populated between the +30 s and +35 s samples; the screenshots show a flying object in the corresponding interval.
-- **Medium-high confidence:** this pair is Cameel plus an associated actor, based on the matching stationary baseline records and visual flight sequence; individual actor identity remains provisional.
+- **Very high confidence:** C740 is Cameel (type 34h → handler 2A81h). **Very high confidence:** C780 is the dropped-brick actor (type 35h → handler 2AB9h; its handler uses C7B0h to begin vertical motion and checks collision against C440h).
 - **High confidence:** the movement-run event is sampled substantially earlier in active-round time than the stationary-run event.
 - **Low confidence:** the underlying trigger semantics. The data do not yet distinguish egg-idle reset, player/egg proximity, movement-triggered state, or a compound condition.
 

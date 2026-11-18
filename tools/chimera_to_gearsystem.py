@@ -112,7 +112,12 @@ def compile_movie(project_path: Path, core_config_path: Path, game_id: str,
         if gap:
             steps.append({"type":"wait_frames", "frames":gap,
                           "label":f"advance to Chimera frame {frame_index}"})
-        steps.append({"type":"capture", "label":f"before-input-frame-{frame_index}",\n                      "frame_boundary":frame_index, "video_frame_index":frame_index-1 if frame_index > 0 else None})
+        steps.append({
+            "type": "capture",
+            "label": f"before-input-frame-{frame_index}",
+            "frame_boundary": frame_index,
+            "video_frame_index": frame_index - 1 if frame_index > 0 else None,
+        })
         changes = sorted(transitions[frame_index], key=lambda x:(x[2], x[0], x[1]))
         commands = []
         for player, button, pressed in changes:
@@ -127,7 +132,12 @@ def compile_movie(project_path: Path, core_config_path: Path, game_id: str,
     if tail:
         steps.append({"type":"wait_frames", "frames":tail,
                       "label":"finish terminal input frame range"})
-    steps.append({"type":"capture", "label":"after-final-movie-frame",\n                  "frame_boundary":parsed["frame_count"], "video_frame_index":None})
+    steps.append({
+        "type": "capture",
+        "label": "after-final-movie-frame",
+        "frame_boundary": parsed["frame_count"],
+        "video_frame_index": None,
+    })
 
     source_hash = hashlib.sha256(project_path.read_bytes()).hexdigest()
     scenario = {

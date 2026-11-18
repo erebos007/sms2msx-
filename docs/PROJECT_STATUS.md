@@ -1014,3 +1014,16 @@ A single fixed absolute-round-age trigger at 80–85 s cannot explain both runs.
 Detailed evidence and raw byte snapshots: [Cameel run #14 analysis](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md). Current hypotheses and next decision steps: [Cameel anti-idle decision tree](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_DECISION_TREE_2026-11-18.md).
 
 **Next action:** no new GitHub Actions run yet. Inspect local source, symbols and existing artifacts; trace writes/allocations to C740h/C780h; design a control separating egg movement from player movement/proximity. Validate scripts/scenarios locally and batch any necessary emulator work into one Actions run. Artifact `14430778419` was reported to expire on 2026-12-18.
+
+ 
+## Code-level confirmation of Cameel anti-idle behavior — 2026-11-18
+
+The original USA/Europe ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`) contains the anti-idle routine at `29E7h`. It decrements the 16-bit little-endian counter `C181:C182` while `C44F:C450 == 0` and `C741 == 0`; if either gate is active it reloads `0800h`. When the counter reaches zero it initializes C740h/C780h with type bytes 34h/35h.
+
+The dispatch table at `1BC4h` maps type 34h to handler `2A81h` (Cameel) and type 35h to `2AB9h` (dropped brick). Handler 2A81h sets `C7B0h` to trigger the drop; handler 2AB9h applies vertical motion and checks collision against egg actor C440h, writing 80h to C110h on the terminal collision path.
+
+The reload value `0800h` is 2,048 frames (34.13 s at 60 Hz). Gearsystem runs #10 and #14 show the counter dropping by 300 over 300 frames in sampled windows. Run #14 values `0374h → 0248h → 011Ch → 0800h` predict expiry between +30 and +35 s, matching the actor activation. The C44F:C450 gate clears about 0.6 s after the verified egg push, conditional on one decrement/frame. This confirms a resettable stationary-condition delay rather than a fixed timer from round start.
+
+Static verifier: `tools/analyze_cameel_timer_static.py`; output: `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`. Full run evidence: [Cameel run #14 analysis](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md).
+
+Local validation also found and fixed two literal `\\n` syntax errors in `tools/chimera_to_gearsystem.py`; the targeted suite passed (15 tests). No GitHub Actions run was required. Remaining reverse-engineering work: identify the caller/cadence of 29E7h, map all C44F:C450 writers/consumers, and trace secondary Cameel/brick states.
