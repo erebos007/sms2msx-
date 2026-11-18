@@ -2185,3 +2185,14 @@ Scenario `.github/poc/penguinland-c44f-execute-breakpoints-v1.json` is committed
 ### Run 17 — harness validation failure; corrected in version 2
 
 Run 17 (`44412047347`) failed before the emulator experiment: Gearsystem MCP rejects `debug_step_frame.frames > 1000`. The scenario requested one 1800-frame wait to reach the 30-second baseline. No breakpoint or gameplay result was produced. The scenario is now version 2 and splits that wait into 1000 + 800 frames, preserving the exact total. Run 18 (`44412268557`) is in progress. This is a harness-limit correction, not a ROM/game failure.
+
+
+### Run 18 — direct writer breakpoints did not execute
+
+Run 18 completed successfully: workflow run `44412268557`, artifact `14478770276`, SHA-256 `70c0f85afe337f7677e3800dead42cdd1024e282276cce91db9ae200d3d1f251`. The five direct absolute writer PCs (`1052h`, `1102h`, `1122h`, `166Bh`, `18E2h`) were installed and verified, but none was reached in its test window. This is not evidence that Right/Left do not move the egg: the Right tests moved the C440/C480 actor X coordinates from `B800h` (184.0 px) to `D880h` (216.5 px), while the Left test left them at `B800h`. Velocity was zero by the end of the multi-second observation window. Cameel and brick actor records were active in the no-input windows.
+
+The trace slices were captured too late (after multi-second windows) and did not retain the initial push; the 1M-entry trace ring had advanced. The direct absolute stores are therefore not the observed path for this movement. The likely path is an indexed update, with `183Fh` already confirmed as a per-frame writer.
+
+### Run 19 — frame-sampled Right-push trace
+
+Scenario `.github/poc/penguinland-c44f-right-push-trace-sampling-v1.json` has been added. Workflow run `44413018815` (run number 19) is queued. It reproduces an exact 60-emulated-frame Right hold from the run-14 baseline, samples the actor records and last 1000 CPU instructions every 10 frames, then releases Right and advances the 36-frame coast. Inspect `183Bh ADD HL,DE` and `183Fh LD (IY+0F),L` with `IY=C440h`; the value of DE should reveal the acceleration applied to the egg velocity.
