@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "game_id": "penguinland",
-  "scenario_id": "penguinland-cameel-single-egg-push-probe-v1",
-  "version": 1,
-  "purpose": "Test whether a single controlled attempt to push the egg resets the Cameel anti-idle delay. The experiment records the egg actor before/after the input, then samples the full actor pool at fixed intervals after the input. The run is diagnostic only: movement must be verified from C440 before interpreting the Cameel delay.",
+  "scenario_id": "penguinland-cameel-single-egg-push-probe-v2",
+  "version": 2,
+  "purpose": "Test whether a single controlled attempt to push the egg resets the Cameel anti-idle delay. The experiment records the egg actor before/after the input, then samples the full actor pool at fixed intervals after the input. The run is diagnostic only: movement must be verified from C440 before interpreting the Cameel delay. All debug_step_frame requests are capped at 900 frames per call; longer waits are split into consecutive calls without changing total emulated time.",
   "evidence_contract": {
     "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
     "egg_actor": "C440",
@@ -88,8 +88,13 @@
     },
     {
       "type": "wait_frames",
-      "frames": 1800,
-      "label": "stationary interval before intervention: 30 seconds"
+      "frames": 900,
+      "label": "stationary interval before intervention: 30 seconds (segment 1)"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 900,
+      "label": "stationary interval before intervention: 30 seconds (segment 2)"
     },
     {
       "type": "observe",
@@ -142,8 +147,13 @@
     },
     {
       "type": "wait_frames",
-      "frames": 1200,
-      "label": "no-input 20 seconds after intervention"
+      "frames": 900,
+      "label": "no-input 20 seconds after intervention (segment 1)"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input 20 seconds after intervention (segment 2)"
     },
     {
       "type": "capture",
