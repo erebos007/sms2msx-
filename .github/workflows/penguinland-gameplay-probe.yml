@@ -1,4 +1,4 @@
-name: Penguin Land gameplay reverse-engineering probe
+name: Penguin Land C44F writer watchpoint
 
 on:
   workflow_dispatch:
@@ -6,25 +6,18 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/penguinland-gameplay-probe.yml"
-      - ".github/poc/penguinland-player-physics-probe-v1.json"
-      - ".github/poc/penguinland-enemy-timer-idle-probe-v1.json"
-      - ".github/poc/penguinland-enemy-timer-long-idle-probe-v1.json"
-      - ".github/poc/penguinland-enemy-timer-long-idle-probe-v2.json"
-      - ".github/poc/penguinland-timer-c11d-write-watchpoint-v1.json"
-      - ".github/poc/penguinland-gangow-targeting-probe-v1.json"
-      - ".github/poc/penguinland-timer-routine-disassembly-v1.json"
-      - ".github/poc/penguinland-cameel-first-cycle-probe-v1.json"
+      - ".github/poc/penguinland-c44f-write-watchpoint-v1.json"
 
 permissions:
   contents: read
 
 concurrency:
-  group: penguinland-gameplay-probe-${{ github.ref }}
+  group: penguinland-c44f-watchpoint-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   gameplay-probe:
-    name: Observe original Penguin Land gameplay state
+    name: Map runtime egg horizontal-velocity writes
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -44,22 +37,22 @@ jobs:
             --metadata "$RUNNER_TEMP/penguinland-rom/metadata.json"
           echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/penguinland-rom/input.sms" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/penguinland-rom/metadata.json" >> "$GITHUB_ENV"
-      - name: Measure Cameel first idle cycle
+      - name: Map C44F indexed writers
         env:
-          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-gameplay-probe
+          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-c44f-write-watchpoint
         run: |
           set -euo pipefail
-          mkdir -p ci-artifacts/penguinland-gameplay-probe
+          mkdir -p ci-artifacts/penguinland-c44f-write-watchpoint
           python3 tools/gearsystem-mcp-scenario.py \
-            --scenario .github/poc/penguinland-cameel-first-cycle-probe-v1.json \
+            --scenario .github/poc/penguinland-c44f-write-watchpoint-v1.json \
             --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
-            2>&1 | tee ci-artifacts/penguinland-gameplay-probe/console.log
-      - name: Upload probe evidence
+            2>&1 | tee ci-artifacts/penguinland-c44f-write-watchpoint/console.log
+      - name: Upload watchpoint evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: penguinland-gameplay-probe-${{ github.run_number }}
-          path: ci-artifacts/penguinland-gameplay-probe/
+          name: penguinland-c44f-write-watchpoint-${{ github.run_number }}
+          path: ci-artifacts/penguinland-c44f-write-watchpoint/
           if-no-files-found: warn
           retention-days: 30
       - name: Remove staged private ROM
