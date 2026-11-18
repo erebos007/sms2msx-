@@ -16,7 +16,7 @@
       "Send no controller input and perform no RAM writes after active gameplay starts.",
       "Take baseline, 15-second and 30-second snapshots, then sample every 60 emulated frames (nominally one second) through 55 seconds.",
       "At every checkpoint capture globals C100h-C1FFh and the full actor pool C400h-C9FFh; screenshots are collected every two seconds in the dense observation window.",
-      "Decode C181:C182 as a little-endian 16-bit counter; C44F:C450 is the egg actor horizontal velocity word; C741 is the Cameel actor state byte; C740 and C780 are the candidate Cameel and dropped-brick records.",
+      "Decode C181:C182 as a little-endian 16-bit counter; C44F:C450 is the egg actor horizontal velocity word; C741 is the Cameel actor dispatch/type byte (34h); C781 is the dropped-brick dispatch/type byte (35h); C740 and C780 are the candidate Cameel and dropped-brick records.",
       "All debug_step_frame requests are 900 frames or fewer; this scenario uses 60-frame requests in the dense observation window.",
       "The goal is to determine whether a first Cameel actor cycle occurs around 34-48 seconds and accounts for the inferred timer reload near 48.03 seconds."
     ]
