@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-cameel-single-egg-push-probe-v1",
+  "version": 1,
+  "purpose": "Test whether a single controlled attempt to push the egg resets the Cameel anti-idle delay. The experiment records the egg actor before/after the input, then samples the full actor pool at fixed intervals after the input. The run is diagnostic only: movement must be verified from C440 before interpreting the Cameel delay.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "egg_actor": "C440",
+    "actor_pool_offset": "0400",
+    "actor_pool_size": 1536,
+    "globals_offset": "0100",
+    "globals_size": 256,
+    "notes": [
+      "Start Round 01 using the same deterministic boot/menu sequence as previous probes.",
+      "Allow 30 seconds of stationary gameplay before the intervention.",
+      "Hold Left for 60 frames, then release it. This is intended to move Overbite into/contact with the egg; it is not assumed to have moved the egg.",
+      "Read C440 actor state immediately before and after the input. If egg coordinates do not change, the intervention is invalid and no anti-idle conclusion may be drawn.",
+      "After release, send no further input. Sample the full actor pool at 20, 25, 30, 35, 40 and 45 seconds after the intervention.",
+      "Cameel actor identity remains provisional: correlate C740/C780 records with screenshots/OAM."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "initial active gameplay"
+    },
+    {
+      "type": "observe",
+      "label": "initial egg and player actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1800,
+      "label": "stationary interval before intervention: 30 seconds"
+    },
+    {
+      "type": "observe",
+      "label": "pre-intervention egg and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "macro",
+      "label": "controlled intervention: hold Left for 60 frames then release",
+      "commands": [
+        {
+          "press": "left"
+        },
+        {
+          "wait": 60
+        },
+        {
+          "release": "left"
+        }
+      ]
+    },
+    {
+      "type": "capture",
+      "label": "immediately after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "post-intervention egg coordinates and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1200,
+      "label": "no-input 20 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "20 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "20-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "20-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 25 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "25 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "25-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "25-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 30 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "30 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "30-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "30-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 35 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "35 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "35-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "35-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 40 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "40 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "40-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "40-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 300,
+      "label": "no-input to 45 seconds after intervention"
+    },
+    {
+      "type": "capture",
+      "label": "45 seconds after intervention"
+    },
+    {
+      "type": "observe",
+      "label": "45-second post-intervention timer and actor pool",
+      "tools": [
+        "read_memory",
+        "list_sprites"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "45-second post-intervention complete actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    }
+  ]
+}
