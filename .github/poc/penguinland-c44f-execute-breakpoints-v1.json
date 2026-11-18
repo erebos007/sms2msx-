@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-c44f-execute-breakpoints-v1",
+  "version": 1,
+  "purpose": "Test the five statically identified direct absolute writers of egg horizontal velocity C44F:C450 using execution breakpoints. A save-state baseline at 30 seconds is restored before each candidate so each test starts from identical game state. No RAM writes or patches.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "baseline": "Round 01, 30 seconds after active gameplay start; saved in Gearsystem slot 1",
+    "candidate_writer_pcs": [
+      "1052",
+      "1102",
+      "1122",
+      "166B",
+      "18E2"
+    ],
+    "breakpoint_type": "execute",
+    "notes": [
+      "Execution breakpoints stop at the candidate instruction before it executes, avoiding the per-frame no-op write at 183Fh that saturated the memory watchpoint.",
+      "Gearsystem set_breakpoint is additive; list_breakpoints is called after each install.",
+      "Each candidate is tested from the same saved baseline; the breakpoint is removed before loading the baseline for the next test.",
+      "Right/Left input presses are only triggers; no timing conclusion is drawn from their wall-clock duration.",
+      "At a hit, record PC, IX/IY, AF/BC/DE/HL, the last 500 CPU instructions, and the actor pool at C400h-C9FFh.",
+      "A timeout means that candidate PC was not reached during that test window; it does not prove the instruction is unreachable in all game states."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1800,
+      "label": "reach 30-second idle baseline"
+    },
+    {
+      "type": "observe",
+      "label": "select save-state slot 1 and save baseline",
+      "tools": [
+        "select_save_state_slot",
+        "save_state",
+        "get_z80_status"
+      ],
+      "arguments": {
+        "select_save_state_slot": {
+          "slot": 1
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "enable CPU instruction trace",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "set execute breakpoint 1052 (horizontal impulse path A)",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "1052",
+          "memory_area": "rom_ram",
+          "execute": true,
+          "read": false,
+          "write": false
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "verify execute breakpoint 1052",
+      "tools": [
+        "list_breakpoints"
+      ],
+      "arguments": {
+        "list_breakpoints": {}
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "test horizontal impulse path A at 1052",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 4,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "right"
+      },
+      "release_button_after_seconds": 1
+    },
+    {
+      "type": "observe",
+      "label": "remove execute breakpoint 1052",
+      "tools": [
+        "remove_breakpoint"
+      ],
+      "arguments": {
+        "remove_breakpoint": {
+          "address": "1052",
+          "memory_area": "rom_ram"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "restore identical 30-second baseline before writer B",
+      "tools": [
+        "load_state"
+      ],
+      "arguments": {
+        "load_state": {}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "set execute breakpoint 1102 (horizontal impulse path B)",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "1102",
+          "memory_area": "rom_ram",
+          "execute": true,
+          "read": false,
+          "write": false
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "verify execute breakpoint 1102",
+      "tools": [
+        "list_breakpoints"
+      ],
+      "arguments": {
+        "list_breakpoints": {}
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "test horizontal impulse path B at 1102",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 4,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "left"
+      },
+      "release_button_after_seconds": 1
+    },
+    {
+      "type": "observe",
+      "label": "remove execute breakpoint 1102",
+      "tools": [
+        "remove_breakpoint"
+      ],
+      "arguments": {
+        "remove_breakpoint": {
+          "address": "1102",
+          "memory_area": "rom_ram"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "restore identical 30-second baseline before collision writer C",
+      "tools": [
+        "load_state"
+      ],
+      "arguments": {
+        "load_state": {}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "set execute breakpoint 1122 (collision/velocity transfer path C)",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "1122",
+          "memory_area": "rom_ram",
+          "execute": true,
+          "read": false,
+          "write": false
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "verify execute breakpoint 1122",
+      "tools": [
+        "list_breakpoints"
+      ],
+      "arguments": {
+        "list_breakpoints": {}
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "test collision/velocity transfer path C at 1122",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 12,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "remove execute breakpoint 1122",
+      "tools": [
+        "remove_breakpoint"
+      ],
+      "arguments": {
+        "remove_breakpoint": {
+          "address": "1122",
+          "memory_area": "rom_ram"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "restore identical 30-second baseline before collision writer D",
+      "tools": [
+        "load_state"
+      ],
+      "arguments": {
+        "load_state": {}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "set execute breakpoint 166B (collision impulse path D)",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "166B",
+          "memory_area": "rom_ram",
+          "execute": true,
+          "read": false,
+          "write": false
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "verify execute breakpoint 166B",
+      "tools": [
+        "list_breakpoints"
+      ],
+      "arguments": {
+        "list_breakpoints": {}
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "test collision impulse path D at 166B",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 12,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "remove execute breakpoint 166B",
+      "tools": [
+        "remove_breakpoint"
+      ],
+      "arguments": {
+        "remove_breakpoint": {
+          "address": "166B",
+          "memory_area": "rom_ram"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "restore identical 30-second baseline before transfer writer E",
+      "tools": [
+        "load_state"
+      ],
+      "arguments": {
+        "load_state": {}
+      }
+    },
+    {
+      "type": "observe",
+      "label": "set execute breakpoint 18E2 (actor-to-egg velocity transfer path E)",
+      "tools": [
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_breakpoint": {
+          "address": "18E2",
+          "memory_area": "rom_ram",
+          "execute": true,
+          "read": false,
+          "write": false
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "verify execute breakpoint 18E2",
+      "tools": [
+        "list_breakpoints"
+      ],
+      "arguments": {
+        "list_breakpoints": {}
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "test actor-to-egg velocity transfer path E at 18E2",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 4,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "right"
+      },
+      "release_button_after_seconds": 1
+    },
+    {
+      "type": "observe",
+      "label": "remove execute breakpoint 18E2",
+      "tools": [
+        "remove_breakpoint"
+      ],
+      "arguments": {
+        "remove_breakpoint": {
+          "address": "18E2",
+          "memory_area": "rom_ram"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "final breakpoint list",
+      "tools": [
+        "list_breakpoints"
+      ],
+      "arguments": {
+        "list_breakpoints": {}
+      }
+    },
+    {
+      "type": "capture",
+      "label": "final state after execute-breakpoint tests"
+    }
+  ]
+}
