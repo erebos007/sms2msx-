@@ -1027,3 +1027,6 @@ The reload value `0800h` is 2,048 frames (34.13 s at 60 Hz). Gearsystem runs #10
 Static verifier: `tools/analyze_cameel_timer_static.py`; output: `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`. Full run evidence: [Cameel run #14 analysis](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md).
 
 Local validation also found and fixed two literal `\\n` syntax errors in `tools/chimera_to_gearsystem.py`; the targeted suite passed (15 tests). No GitHub Actions run was required. Remaining reverse-engineering work: identify the caller/cadence of 29E7h, map all C44F:C450 writers/consumers, and trace secondary Cameel/brick states.
+
+
+The timer update caller is the main game-mode loop at `026Ah`: it executes `CALL 29E7h` at `0274h` immediately after actor round-robin dispatch. This confirms the counter is updated once per gameplay-loop iteration; existing Gearsystem reports show 300 decrements over 300 emulated frames.
