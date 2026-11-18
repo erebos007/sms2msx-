@@ -2207,3 +2207,8 @@ The last 1000 trace entries at each sample contained only the VBlank/interrupt p
 ### Run 20 — retrieve earlier trace chunks
 
 The next scenario should repeat the deterministic Right push and, at frames 50 and 60, fetch 1000-instruction chunks covering the preceding 10,000 instructions (`start=-10000` through `-1000`). Search for `183Bh ADD HL,DE` and `183Fh LD (IY+0F),L` with `IY=C440h`, and record DE. This should reveal the acceleration input and its caller without another memory watchpoint.
+
+
+### Run 20/21 — scenario publication correction
+
+The first attempt to publish the expanded trace-sampling scenario produced an incomplete 155-byte file; run 20 (`44413619704`) is consequently an invalid harness run and must not be treated as game evidence. The complete version-2 scenario was immediately restored in commit `e966f2af2c55a9fd3f200acca563480a40884485`; run 21 (`44413681880`) is queued behind run 20. The corrected scenario contains 21 trace chunks (1000 entries each) at frames 50, 60 and after the coast.
