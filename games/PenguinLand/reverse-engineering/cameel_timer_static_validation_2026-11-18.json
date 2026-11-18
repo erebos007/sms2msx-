@@ -27,7 +27,9 @@
     {"id": "actor_type_dispatch", "offset": "1BC4", "status": "pass"},
     {"id": "cameel_update_handler", "offset": "2A81", "status": "pass"},
     {"id": "brick_update_handler", "offset": "2AB9", "status": "pass"},
-    {"id": "main_game_loop_timer_call", "offset": "0274", "status": "pass"}
+    {"id": "main_game_loop_timer_call", "offset": "0274", "status": "pass"},
+    {"id": "horizontal_velocity_integrator", "offset": "1B07", "status": "pass"},
+    {"id": "vertical_velocity_integrator", "offset": "1AF3", "status": "pass"}
   ],
   "limitations": [
     "Static checks establish the gate, decrement, reload, actor dispatch and handler byte paths; they do not by themselves prove call frequency.",
