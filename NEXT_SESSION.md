@@ -2212,3 +2212,30 @@ The next scenario should repeat the deterministic Right push and, at frames 50 a
 ### Run 20/21 — scenario publication correction
 
 The first attempt to publish the expanded trace-sampling scenario produced an incomplete 155-byte file; run 20 (`44413619704`) is consequently an invalid harness run and must not be treated as game evidence. The complete version-2 scenario was immediately restored in commit `e966f2af2c55a9fd3f200acca563480a40884485`; run 21 (`44413681880`) is queued behind run 20. The corrected scenario contains 21 trace chunks (1000 entries each) at frames 50, 60 and after the coast.
+
+
+## Current state — after run 21 (2026-11-18)
+
+The principal egg horizontal-velocity path is now mapped; the earlier instruction to continue searching the five direct absolute writer PCs is superseded.
+
+### Confirmed runtime path
+
+- **Collision-conditioned writer:** `1400h–142Ch`. It calls `07E5h`, tests `A & E0h), and, on the copy branch, transfers player velocity `C40F:C410` to egg `C44F:C450` through `1429h` (high byte) and `142Ch` (low byte), with `IY=C440h). On the alternate branch it clears both velocity pairs.
+- **Position consumer:** `0A6Eh–0A81h` adds the egg's 8.8 velocity to X.
+- **Friction:** `1802h–181Bh` reduces velocity magnitude by `0010h` (1/16) per update; it has no zero clamp, explaining the observed `FFF0h` residual.
+- **Phase correction:** `181Ch–1842h` adds one of `0000h`, `FFE0h` (−1/8), or `0020h` (+1/8), selected from `((C28D+2) & 0Fh)).
+- **Movement/animation accumulator:** `17E1h–17F8h` adds velocity to `C28C:C28D`; `C28D` also drives animation and the phase-correction selection. It is not the Cameel idle timer.
+
+Run 21 evidence: workflow `44413681880`, artifact `14479186204`, SHA-256 `b6126387a7077c06d55f6e4aa9f341484327a8f0b364fb8040dff07766da31b1`. Full analysis is in `games/PenguinLand/reverse-engineering/CAMEEL_CYCLE_CROSS_RUN_ANALYSIS_2026-11-18.md`.
+
+### Startup velocity
+
+The initialization sequence `31D0h–321Fh` writes `4Eh` to `+0Fh` for both player (`IY=C400h`) and egg (`IY=C440h`). Assuming the high bytes are cleared, this is `004Eh` (0.3046875 px/frame). It is a concrete candidate for the two-frame startup delay in the Cameel timer, but causality is not yet proven.
+
+### Next work — no repeated baselines
+
+1. Measure the first 10–12 emulated frames after active gameplay begins, sampling `C181:C182` and `C44F:C450) each frame. Establish exactly when the idle timer starts decrementing and whether the initial `004Eh` velocity explains the two gated frames.
+2. Decode `07E5h`'s collision-query return value and the meaning of the `AND E0h` branch.
+3. Keep the active Gearsystem scenario frame bound at 900 frames per request. Both modified scenarios are version 3 and use `900 + 900` for the 1800-frame baseline. The full local `devlab/validate-local.sh` could not be run because this container has no private-repository checkout or mounted local DevLab; no tools were reinstalled. The modified scenario JSON and frame bounds were checked, and the required .gitignore entries are present.
+
+Do not repeat the long-idle/first-cycle baseline, the five direct absolute writer tests, or the noisy C44F memory watchpoint.
