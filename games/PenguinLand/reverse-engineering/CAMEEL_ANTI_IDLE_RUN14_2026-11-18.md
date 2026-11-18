@@ -145,7 +145,7 @@ In run #14, `0800h - 0374h = 1164` frames had elapsed since the last reload by t
 
 For stationary run #10, the +60 s counter value implies 718 frames (11.97 s) since the last reload; the +80 s value implies 1,918 frames (31.97 s) since the same reload. The inferred last reload is around 48.03 s. The counter then reaches zero about 130 frames (2.17 s) after the +80 s sample, consistent with C740/C780 active at +85 s. The exact event that last reloaded the baseline counter before the 60 s sample is not captured; do not speculate about its cause.
 
-This static and dynamic evidence confirms a resettable stationary-condition delay. The earlier apparent discrepancy between a 61–66 s movement-run event and an 80–85 s stationary-run event is explained by the timer being reloaded by the egg-associated motion/push field, rather than running as a fixed timer from round start.
+This static and dynamic evidence confirms a resettable horizontal-inactivity delay. The earlier apparent discrepancy between a 61–66 s movement-run event and an 80–85 s stationary-run event is explained by the timer being reloaded by the egg-associated motion/push field, rather than running as a fixed timer from round start.
 
 
 ## Interpretation / confidence
