@@ -18,6 +18,10 @@ Authoritative branch: main
 - Artifact `14430778419` was reported to expire on 2026-12-18. Retrieve/preserve its report/screenshots before expiry; do not rely on sandbox paths across sessions.
 
 
+## DevLab — mandatory local-first workflow (2026-11-18)
+
+Read `devlab/README.md`. Each session has a disposable sandbox; reconstruct it from tracked installers. Run `sh devlab/doctor.sh` and `sh devlab/validate-local.sh` before emulator work. Bootstrap pinned z88dk 2.5, openMSX 22.0 and Gearsystem 3.9.25 with `sh devlab/bootstrap.sh` (OS dependencies separately via sudo). Installs/caches stay in ignored `.tools/`; generated files in ignored `build/`; ROMs/BIOS/private dumps/user media are never committed. Local validation checks Python, JSON, active scenario frame limits (<=900), and emulator-independent unit tests. Actions only for hosted emulator/private-ROM requirements; batch observations and never use Actions to debug scripts. Historical enemy-timer-long-idle-probe-v1 is obsolete. Current sandbox validation: 25 Python files, 43 JSON files, 8 active scenarios and 24 unit tests passed; no emulator binaries were installed, so no local emulator build is claimed. Update NEXT_SESSION, SESSION_STATE, PROJECT_STATUS and technical reports at every closeout.
+
 ## Project architecture — authoritative
 
 SMS2MSX is a reusable Master System-to-MSX2 conversion framework. The repository and Library root are the shared entry points. Penguin Land is the engineering pilot: we use its concrete porting needs and measurements to discover, design and validate shared framework capabilities incrementally. It is a game-specific module, but not merely a downstream consumer. Avoid speculative abstractions; promote code to the shared core/backend when its game-independent behavior is demonstrated. Do not compromise performance or fidelity to force generalization.
