@@ -1,0 +1,829 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-cameel-startup-timer-frame-probe-v1",
+  "version": 1,
+  "purpose": "Measure the first 40 emulated frames after active gameplay starts. Capture C181:C182 timer, C44F:C450 egg velocity, C40F:C410 player velocity, C741 Cameel state, C28C:C28D movement phase, C110 and C119 every frame. No trace logger, breakpoints or RAM patches.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "sampling": "One RAM snapshot per emulated frame, from frame 1 through frame 40 after the start-button tap. Read C100-C7FF (1792 bytes) from memory area 7.",
+    "fields": {
+      "C181:C182": "little-endian Cameel countdown",
+      "C44F:C450": "little-endian signed 8.8 egg horizontal velocity",
+      "C40F:C410": "little-endian signed 8.8 player horizontal velocity",
+      "C741": "Cameel actor type/state",
+      "C28C:C28D": "egg movement/animation phase accumulator",
+      "C110": "egg-loss/collision flag",
+      "C119": "remaining egg count"
+    },
+    "notes": [
+      "The start macro deliberately contains no 29-frame wait; the purpose is to observe the initialization sequence rather than skip it.",
+      "All wait_frames requests are one frame, below the DevLab 900-frame limit.",
+      "No memory writes or debugger breakpoints are used."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay; tap only, no skipped startup frames",
+      "commands": [
+        {
+          "tap": "1"
+        }
+      ]
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 1",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 2"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 2",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 3"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 3",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 4"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 4",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 5"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 5",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 6"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 6",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 7"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 7",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 8"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 8",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 9"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 9",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 10"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 10",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 11"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 11",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 12"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 12",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 13"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 13",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 14"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 14",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 15"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 15",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 16"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 16",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 17"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 17",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 18"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 18",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 19"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 19",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 20"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 20",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 21"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 21",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 22"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 22",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 23"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 23",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 24"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 24",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 25"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 25",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 26"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 26",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 27"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 27",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 28"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 28",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 29"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 29",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 30"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 30",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 31"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 31",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 32"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 32",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 33"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 33",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 34"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 34",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 35"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 35",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 36"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 36",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 37"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 37",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 38"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 38",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 39"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 39",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1,
+      "label": "advance startup frame 40"
+    },
+    {
+      "type": "observe",
+      "label": "startup sample frame 40",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 1792
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after 40 startup frames"
+    }
+  ]
+}

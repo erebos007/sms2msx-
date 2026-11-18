@@ -1,4 +1,4 @@
-name: Penguin Land C44F right-push trace sampling
+name: Penguin Land Cameel startup timer frame probe
 
 on:
   workflow_dispatch:
@@ -6,18 +6,18 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/penguinland-gameplay-probe.yml"
-      - ".github/poc/penguinland-c44f-right-push-trace-sampling-v1.json"
+      - ".github/poc/penguinland-cameel-startup-timer-frame-probe-v1.json"
 
 permissions:
   contents: read
 
 concurrency:
-  group: penguinland-c44f-trace-sampling-${{ github.ref }}
+  group: penguinland-cameel-startup-timer-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   gameplay-probe:
-    name: Trace egg velocity update during controlled Right push
+    name: Sample startup timer and egg velocity every frame
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,9 +37,9 @@ jobs:
             --metadata "$RUNNER_TEMP/penguinland-rom/metadata.json"
           echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/penguinland-rom/input.sms" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/penguinland-rom/metadata.json" >> "$GITHUB_ENV"
-      - name: Sample C44F velocity integration
+      - name: Sample startup timer gate and egg velocity
         env:
-          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-c44f-right-push-trace-sampling
+          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-cameel-startup-timer-frame-probe
         run: |
           set -euo pipefail
           mkdir -p ci-artifacts/penguinland-c44f-right-push-trace-sampling
@@ -51,7 +51,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: penguinland-c44f-right-push-trace-sampling-${{ github.run_number }}
+          name: penguinland-cameel-startup-timer-frame-probe-${{ github.run_number }}
           path: ci-artifacts/penguinland-c44f-right-push-trace-sampling/
           if-no-files-found: warn
           retention-days: 30
