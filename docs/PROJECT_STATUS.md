@@ -2,6 +2,10 @@
 
 Last updated: 2026-11-17 (HMMM atlas v5 runtime validation passed on generic C-BIOS MSX2 64K and Sony HB-F1 in openMSX 21.0)
 
+## Reproducible DevLab
+
+Tracked local-first session environment: `devlab/README.md`. Use `sh devlab/doctor.sh` and `sh devlab/validate-local.sh` before remote emulator tests. Pinned installers are under `environment/`; local binaries/caches in ignored `.tools/`, generated files in ignored `build/`. Actions are reserved for hosted emulator/private-ROM workflows. Current sandbox static validation: 25 Python files compile, 43 JSON files parse, 8 active Gearsystem scenarios obey the <=900-frame request limit and 24 emulator-independent unit tests pass. No local emulator build is claimed.
+
 ## Reference environment
 
 - **Normative target:** MSX2, 64 KiB main RAM, Yamaha V9938 and 128 KiB VRAM.
