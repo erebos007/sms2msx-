@@ -1117,3 +1117,14 @@ The trace slices were captured too late (after multi-second windows) and did not
 ### Run 19 — frame-sampled Right-push trace
 
 Scenario `.github/poc/penguinland-c44f-right-push-trace-sampling-v1.json` has been added. Workflow run `44413018815` (run number 19) is queued. It reproduces an exact 60-emulated-frame Right hold from the run-14 baseline, samples the actor records and last 1000 CPU instructions every 10 frames, then releases Right and advances the 36-frame coast. Inspect `183Bh ADD HL,DE` and `183Fh LD (IY+0F),L` with `IY=C440h`; the value of DE should reveal the acceleration applied to the egg velocity.
+
+
+### Run 19 — frame-sampled Right push reproduced
+
+Run 19 completed successfully: workflow run `44413018815`, artifact `14478396210`, SHA-256 `e67f9a4979148a12518fee9c9d6e25d2356f2bb0db82f2911fb3f9ee2ddbe002`. An exact 60-frame Right hold reproduced the run-14 displacement: X=184 px through frame 40, X=193 px / VX=+1.0625 at frame 50, X=203 px / VX=+0.8125 at frame 60, then X=217.875 px / VX=-0.0625 after the 36-frame coast. The motion profile is consistent with the earlier run 14 to within one 8.8 fixed-point LSB.
+
+The last 1000 trace entries at each sample contained only the VBlank/interrupt polling loop at `00D4h–00D9h`; about 66,000 instructions are logged per 10 frames, so the game update is earlier in the trace window. Actor measurements are valid, but the instruction trace window was too short/late.
+
+### Run 20 — retrieve earlier trace chunks
+
+The next scenario should repeat the deterministic Right push and, at frames 50 and 60, fetch 1000-instruction chunks covering the preceding 10,000 instructions (`start=-10000` through `-1000`). Search for `183Bh ADD HL,DE` and `183Fh LD (IY+0F),L` with `IY=C440h`, and record DE. This should reveal the acceleration input and its caller without another memory watchpoint.
