@@ -2,13 +2,13 @@
 
 ## LATEST UPDATE — code-level mechanism confirmed (2026-11-18)
 
-The earlier RAM-only ambiguity is superseded by direct ROM analysis. Routine 29E7h uses C181:C182 as a 16-bit counter; it reloads to 0800h whenever C44F:C450 is nonzero or C741 is nonzero. Otherwise it decrements the counter and, at zero, initializes C740/C780. The actor dispatch table maps type 34h to 2A81h (Cameel update) and type 35h to 2AB9h (dropped-brick update). Handler 2A81h sets C7B0h to trigger the drop; handler 2AB9h applies vertical movement and checks collision against egg C440h, writing 80h to C110h on the terminal collision path.
+The earlier RAM-only ambiguity is superseded by direct ROM analysis. The main game-mode loop at 026Ah calls 29E7h at 0274h after actor round-robin dispatch at 0B1Ch. Routine 29E7h uses C181:C182 as a 16-bit counter; it reloads to 0800h whenever egg horizontal velocity C44F:C450 is nonzero or C741 is nonzero. The timer does not test the separate vertical velocity C44D:C44E. Otherwise it decrements the counter and, at zero, initializes C740/C780. The actor dispatch table maps type 34h to 2A81h (Cameel update) and type 35h to 2AB9h (dropped-brick update). Handler 2A81h sets C7B0h to trigger the drop; handler 2AB9h applies vertical movement and checks collision against egg C440h, writing 80h to C110h on the terminal collision path.
 
 The timer reload is 2,048 frames (34.13 s at 60 Hz). Run #14's C181 values (0374h →0248h →011Ch →0800h) decrease by 300 per 300 frames and predict expiry between +30 and +35 s, matching the observed actor activation. The egg-associated C44F:C450 field is nonzero immediately after the push and zero by +20 s; counter arithmetic places its return to zero at about +0.6 s after release, subject to the observed one-count-per-frame cadence.
 
 Static verifier: `tools/analyze_cameel_timer_static.py`; output: `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`. Full evidence: `CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md`.
 
-**Current conclusion:** this is a resettable egg-stationary delay, not a fixed round-age threshold. No further Actions run is needed to establish the core timer/actor mechanism. Remaining work is to trace the caller cadence, map all C44F:C450 writers/consumers, and inspect secondary Cameel/brick states.
+**Current conclusion:** this is a resettable egg horizontal-inactivity delay, not a fixed round-age threshold. No further Actions run is needed to establish the core timer/actor mechanism. Remaining work is to map all C44F:C450 writers/consumers, explain the baseline reload around 48.03 s, and inspect secondary Cameel/brick states.
 
 ---
 
