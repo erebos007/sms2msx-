@@ -25,6 +25,7 @@ BRICK_INIT = bytes.fromhex(
 )
 RELOAD = bytes.fromhex("21 00 08 22 81 C1 C9")
 DISPATCH = bytes.fromhex("81 2A B9 2A")
+GAME_LOOP_CALLSITE = bytes.fromhex("CD E7 29")  # 0274 CALL 29E7 after CALL 0B1C
 CAMEEL_HANDLER = bytes.fromhex(
     "3A 48 C7 FE 08 DA 38 1B 3A 46 C7 FE C0 D2 38 1B "
     "CD 1B 1B CD 07 1B 3A 70 C7 B7 C0 3A 48 C7 67 C6 "
@@ -49,6 +50,7 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("brick_actor_initialization", 0x2A39, BRICK_INIT),
         ("timer_reload", 0x2A7A, RELOAD),
         ("actor_type_dispatch", 0x1BC4, DISPATCH),
+        ("main_game_loop_timer_call", 0x0274, GAME_LOOP_CALLSITE),
         ("cameel_update_handler", 0x2A81, CAMEEL_HANDLER),
         ("brick_update_handler", 0x2AB9, BRICK_HANDLER),
     ]
@@ -79,7 +81,7 @@ def verify(rom: bytes) -> dict[str, Any]:
             "Static checks establish the gate, decrement, reload, actor dispatch and handler byte paths; they do not by themselves prove call frequency.",
             "Gearsystem reports independently show 300 counter decrements over 300 emulated frames in the sampled windows.",
             "C44F:C450 is an egg-associated motion/push word; its complete semantics and every writer/consumer remain to be mapped.",
-            "The caller/cadence of routine 29E7h has not yet been located."
+            "The call site at 0274h is proven; it is called once per game-mode loop iteration after actor_round_robin_dispatch. The exact outer frame scheduling is corroborated by 300 decrements over 300 Gearsystem frames."
         ]
     }
 
