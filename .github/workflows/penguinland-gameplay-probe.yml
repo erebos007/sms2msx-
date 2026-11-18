@@ -1,4 +1,4 @@
-name: Penguin Land C44F writer watchpoint
+name: Penguin Land C44F execute breakpoints
 
 on:
   workflow_dispatch:
@@ -6,18 +6,18 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/penguinland-gameplay-probe.yml"
-      - ".github/poc/penguinland-c44f-write-watchpoint-v1.json"
+      - ".github/poc/penguinland-c44f-execute-breakpoints-v1.json"
 
 permissions:
   contents: read
 
 concurrency:
-  group: penguinland-c44f-watchpoint-${{ github.ref }}
+  group: penguinland-c44f-execute-breakpoints-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   gameplay-probe:
-    name: Map runtime egg horizontal-velocity writes
+    name: Test direct egg velocity writers
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,22 +37,22 @@ jobs:
             --metadata "$RUNNER_TEMP/penguinland-rom/metadata.json"
           echo "GEARSYSTEM_TEST_ROM=$RUNNER_TEMP/penguinland-rom/input.sms" >> "$GITHUB_ENV"
           echo "GEARSYSTEM_ROM_METADATA=$RUNNER_TEMP/penguinland-rom/metadata.json" >> "$GITHUB_ENV"
-      - name: Map C44F indexed writers
+      - name: Test direct C44F writer PCs
         env:
-          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-c44f-write-watchpoint
+          GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-c44f-execute-breakpoints
         run: |
           set -euo pipefail
-          mkdir -p ci-artifacts/penguinland-c44f-write-watchpoint
+          mkdir -p ci-artifacts/penguinland-c44f-execute-breakpoints
           python3 tools/gearsystem-mcp-scenario.py \
-            --scenario .github/poc/penguinland-c44f-write-watchpoint-v1.json \
+            --scenario .github/poc/penguinland-c44f-execute-breakpoints-v1.json \
             --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
-            2>&1 | tee ci-artifacts/penguinland-c44f-write-watchpoint/console.log
-      - name: Upload watchpoint evidence
+            2>&1 | tee ci-artifacts/penguinland-c44f-execute-breakpoints/console.log
+      - name: Upload execute-breakpoint evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: penguinland-c44f-write-watchpoint-${{ github.run_number }}
-          path: ci-artifacts/penguinland-c44f-write-watchpoint/
+          name: penguinland-c44f-execute-breakpoints-${{ github.run_number }}
+          path: ci-artifacts/penguinland-c44f-execute-breakpoints/
           if-no-files-found: warn
           retention-days: 30
       - name: Remove staged private ROM
