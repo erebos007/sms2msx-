@@ -1,5 +1,10 @@
 # SMS2MSX — Development environment
 
+## Session DevLab
+
+Use the tracked [SMS2MSX DevLab](../devlab/README.md) to reconstruct a fresh disposable sandbox. Run `sh devlab/validate-local.sh` before Actions and `sh devlab/doctor.sh` to verify pinned executables. Reserve Actions for hosted emulator execution and authorized ROM staging.
+
+
 ## Pinned environment
 
 The project uses a deliberately pinned Linux x86-64 environment:
