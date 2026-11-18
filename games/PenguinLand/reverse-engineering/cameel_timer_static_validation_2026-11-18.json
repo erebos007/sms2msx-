@@ -18,6 +18,7 @@
     "C740": {"type": "0x34", "handler": "0x2A81", "role": "Cameel", "sets_drop_flag": "C7B0"},
     "C780": {"type": "0x35", "handler": "0x2AB9", "role": "dropped brick", "drop_flag": "C7B0", "egg_collision_target": "C440", "terminal_collision_write": "C110=0x80"}
   },
+  "main_game_loop_callsite": {"address": "0x0274", "bytes": "CD E7 29", "calls": "0x29E7 after actor_round_robin_dispatch at 0x0B1C"},
   "checks": [
     {"id": "timer_gate_and_decrement", "offset": "29E7", "status": "pass"},
     {"id": "cameel_actor_initialization", "offset": "2A03", "status": "pass"},
@@ -25,12 +26,13 @@
     {"id": "timer_reload", "offset": "2A7A", "status": "pass"},
     {"id": "actor_type_dispatch", "offset": "1BC4", "status": "pass"},
     {"id": "cameel_update_handler", "offset": "2A81", "status": "pass"},
-    {"id": "brick_update_handler", "offset": "2AB9", "status": "pass"}
+    {"id": "brick_update_handler", "offset": "2AB9", "status": "pass"},
+    {"id": "main_game_loop_timer_call", "offset": "0274", "status": "pass"}
   ],
   "limitations": [
     "Static checks establish the gate, decrement, reload, actor dispatch and handler byte paths; they do not by themselves prove call frequency.",
     "Gearsystem reports independently show 300 counter decrements over 300 emulated frames in the sampled windows.",
     "C44F:C450 is an egg-associated motion/push word; its complete semantics and every writer/consumer remain to be mapped.",
-    "The caller/cadence of routine 29E7h has not yet been located."
+    "The call site at 0274h is proven; it is called once per game-mode loop iteration after actor_round_robin_dispatch. The exact outer frame scheduling is corroborated by 300 decrements over 300 Gearsystem frames."
   ]
 }
