@@ -72,7 +72,7 @@ The RAM-only comparison initially appeared inconsistent with a simple absolute-a
 
 The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes eight exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
 
-The routine begins at `29E7h` (bank 00):
+The main gameplay loop at `026Ah` (`game_mode_dispatch`) calls `0B1Ch` (`actor_round_robin_dispatch`) and then calls `29E7h` at `0274h` on every loop iteration.\n\nThe routine begins at `29E7h` (bank 00):
 
 ```asm
 29E7  LD HL,($C181)       ; 16-bit little-endian anti-idle counter
@@ -103,7 +103,7 @@ Static semantics:
 - Counter: `C181:C182`, 16-bit little-endian.
 - Reload value: `0800h` = 2,048 frames (34.13 s at 60 Hz; 40.96 s at 50 Hz).
 - Decrement: one per routine invocation while `C44F:C450 == 0` and `C741 == 0`.
-- Reload: whenever the egg-associated motion/push word `C44F:C450` is nonzero, or the C740 actor state byte `C741` is nonzero.
+- Reload: whenever the egg horizontal velocity/push word `C44F:C450` (actor offsets +0Fh/+10h) is nonzero, or the C740 actor state byte `C741` is nonzero. Generic X movement at 1B07h consumes +0Fh/+10h; separate vertical velocity +0Dh/+0Eh is consumed by 1AF3h and is not tested by this timer.
 - Expiry: initialize C740h/C780h with actor type bytes 34h/35h.
 
 
