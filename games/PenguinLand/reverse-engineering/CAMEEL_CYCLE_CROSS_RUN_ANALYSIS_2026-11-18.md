@@ -285,3 +285,31 @@ The memory watchpoint is too broad because `183Fh` writes every frame. Replace i
 - `18E2h`
 
 Gearsystem supports multiple execution breakpoints and `list_breakpoints`; use those to verify installation. Execute breakpoints stop at the writer instruction itself and avoid the per-frame `183Fh` write noise. Reproduce the run-14 controlled Right push and test Left as a separate interaction. Capture PC, registers, trace and the `C440` actor record at each hit. Do not repeat the run-16 C44F memory-watchpoint sequence.
+
+## 12. Run 18 — direct execute-breakpoint tests
+
+Scenario: `penguinland-c44f-execute-breakpoints-v1`, version 2  
+Workflow run: `44412268557`, run number 18  
+Artifact: `14478770276`  
+Artifact SHA-256: `70c0f85afe337f7677e3800dead42cdd1024e282276cce91db9ae200d3d1f251`  
+Execution: completed successfully; 35 scenario steps, 77 tool calls, 2465 emulated frames.
+
+The scenario saved the 30-second Round 01 baseline and restored it before each candidate. All five execution breakpoints were installed and verified with `list_breakpoints`, then removed after their respective test. None was reached:
+
+| Candidate PC | Test | Reached |
+|---|---|---|
+| `1052h` | Right input | No |
+| `1102h` | Left input | No |
+| `1122h` | No input / Cameel cycle | No |
+| `166Bh` | No input / Cameel cycle | No |
+| `18E2h` | Right input | No |
+
+Despite no candidate breakpoint hit, the actor records prove that Right input moved both sampled actors from X=`B800h` (184.0 px) to X=`D880h` (216.5 px). The Left test from the same baseline left them at X=`B800h`. At the end of each 4-second input test the horizontal velocity had returned to zero. The two no-input tests (12-second windows from the 30-second baseline) showed the Cameel and brick records active, but none of the five candidate PCs executed.
+
+Interpretation: the five direct absolute stores are not the path used by these controlled movement/idle scenarios. Since run 16 proved that `183Fh` writes the egg record's low velocity byte every frame, the actual movement is likely driven through an indexed velocity update or another indirect store. The run-18 trace snapshots were taken only at the end of multi-second windows; the 1M-entry trace ring had advanced well beyond the initial push, so the exact nonzero acceleration input was not retained in the last-500-entry slices.
+
+The run-18 Right input was wall-clock timed (1 second), not a deterministic 60-frame macro. Its result establishes movement but is not a frame-accurate reproduction of run 14.
+
+### Next experiment — frame-sampled trace during the 60-frame push
+
+Scenario `.github/poc/penguinland-c44f-right-push-trace-sampling-v1.json` (run 19) repeats the run-14 controlled Right push using an explicit 60 emulated frames. It samples the C400/C440 actor records and the last 1000 CPU instructions every 10 frames, then releases Right and advances the 36-frame coast. Inspect the `183Bh ADD HL,DE` / `183Fh LD (IY+0F),L` sequence and the value of DE while `IY=C440h`. This should identify whether the generic indexed update applies the push acceleration and capture the caller that supplies it.
