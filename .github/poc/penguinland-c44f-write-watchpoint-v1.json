@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-c44f-write-watchpoint-v1",
+  "version": 1,
+  "purpose": "Identify runtime writer PCs for the egg actor horizontal-velocity word C44F:C450. Install a write-only watchpoint on C44F, collect the Z80 PC and instruction trace at each hit, and exercise startup plus controlled Right/Left interactions. No RAM patches or forced memory writes.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "watchpoint": "C44F",
+    "memory_area": "rom_ram",
+    "write_only": true,
+    "notes": [
+      "C44F is the low byte of the egg actor C440 horizontal-velocity word; C450 is its high byte.",
+      "The watchpoint is write-only and does not modify game RAM.",
+      "The first watchpoint is installed before active gameplay starts to catch egg actor initialization.",
+      "Continue-until-breakpoint button presses are used only to trigger writes; their wall-clock duration is not used for physics timing.",
+      "At each breakpoint collect debug status, Z80 status, the last 500 CPU instructions and the 64-byte egg actor record at C440.",
+      "Indexed stores through IX/IY are the target: the trace PC must be correlated with the active actor pointer before classifying a write as an egg write."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "observe",
+      "label": "enable CPU trace and install C44F write watchpoint",
+      "tools": [
+        "set_trace_log",
+        "set_breakpoint"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        },
+        "set_breakpoint": {
+          "address": "C44F",
+          "memory_area": "rom_ram",
+          "execute": false,
+          "read": false,
+          "write": true
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "start active gameplay and catch the first C44F write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 8,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "1"
+      },
+      "release_button_after_seconds": 0.1
+    },
+    {
+      "type": "capture",
+      "label": "screen after first C44F write"
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "catch next C44F write without input",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "trigger a Right-side egg interaction and catch its C44F write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "right"
+      },
+      "release_button_after_seconds": 1
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "catch next C44F write after Right interaction",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "trigger a Left-side egg interaction and catch its C44F write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "left"
+      },
+      "release_button_after_seconds": 1
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "catch next C44F write after Left interaction",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      }
+    },
+    {
+      "type": "continue_until_breakpoint",
+      "label": "trigger a second Right interaction and catch its C44F write",
+      "stop_on_any_breakpoint": true,
+      "timeout_seconds": 5,
+      "poll_interval_seconds": 0.05,
+      "tools": [
+        "debug_get_status",
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 500,
+          "start": -500
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0440",
+          "size": 64
+        }
+      },
+      "press_button": {
+        "player": 1,
+        "button": "right"
+      },
+      "release_button_after_seconds": 1
+    },
+    {
+      "type": "observe",
+      "label": "final globals",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0100",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "final actor pool",
+      "tools": [
+        "read_memory"
+      ],
+      "arguments": {
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 1536
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "final gameplay state"
+    }
+  ]
+}
