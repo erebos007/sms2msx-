@@ -1,0 +1,231 @@
+# Penguin Land — Cameel anti-idle cycle: cross-run analysis
+
+**Date:** 2026-11-18  
+**ROM:** Penguin Land (USA, Europe), 128 KiB  
+**SHA-256:** `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
+
+## 1. Scope
+
+Reconcile the static timer/actor analysis with Gearsystem runs 10 and 14. The specific questions are:
+
+- What exactly causes the anti-idle counter to reload?
+- Does the Cameel event merely reset the timer, or does the dropped brick cause an egg-loss/game-state transition?
+- Which code paths write and consume the egg-associated horizontal-velocity word `C44F:C450`?
+
+The original ROM was recovered from the project Library and checked locally. Size is 131,072 bytes and SHA-256 matches the registered ROM identity.
+
+## 2. Static timer gate
+
+At `29E7h`, the routine:
+
+1. Reads `C450` and `C44F`.
+2. ORs the two bytes; if nonzero, jumps to the reload routine at `2A7Ah`.
+3. Reads `C741`; if nonzero, also jumps to `2A7Ah`.
+4. Otherwise decrements the little-endian 16-bit counter at `C181:C182`.
+5. When the counter reaches zero, initializes the actor records at `C740` and `C780`.
+
+`2A7Ah` reloads `C181:C182` with `0800h`.
+
+Consequences:
+
+- The gate tests the egg-associated **horizontal velocity**, not a general controller-input flag.
+- A nonzero velocity reloads the full delay; it does not merely pause the countdown.
+- The presence of the Cameel actor (`C741 != 0`, actor type `34h`) also keeps the counter reloaded.
+- Vertical velocity is not tested by this gate.
+- Player movement can affect the timer indirectly if an interaction transfers horizontal momentum to the egg.
+
+## 3. `C44F:C450` access map
+
+The original ROM contains exactly seven occurrences of the `C44F` immediate address and one of `C450` in the byte scan. The five **direct absolute writer instructions** are:
+
+| ROM offset | Bytes | Instruction | Initial interpretation |
+|---:|---|---|---|
+| `1052h` | `ED 53 4F C4` | `LD (C44F),DE` | Signed horizontal impulse; surrounding code selects `FE40h` or `01C0h` from relative X position |
+| `1102h` | `ED 53 4F C4` | `LD (C44F),DE` | Writes `FF00h` or `0100h`; also writes the opposite signed value to the interacting actor's `IY+0F/+10` velocity fields and changes its dispatch byte to `05h` |
+| `1122h` | `22 4F C4` | `LD (C44F),HL` | Copies `C2AC` into the egg velocity after the `0B9Ah` condition and `C2AE` counter path |
+| `166Bh` | `22 4F C4` | `LD (C44F),HL` | Writes `0180h` or `FE80h` based on relative X; changes the interacting actor's dispatch byte to `14h` |
+| `18E2h` | `22 4F C4` | `LD (C44F),HL` | Copies `IY+0F/+10` horizontal velocity to the egg after the collision helper |
+
+Direct readers:
+
+| ROM offset | Instruction | Effect |
+|---:|---|---|
+| `15C9h` | `LD DE,(C44F)` | Adds the egg-associated horizontal velocity to Overbite's X coordinate at `C407` |
+| `29EEh` | `LD A,(C44F)` | Part of the anti-idle gate |
+| `29EAh` | `LD A,(C450)` | Part of the anti-idle gate |
+
+The generic horizontal integrator at `1B07h` reads `IY+0F` and `IY+10`, then updates the actor position at `IY+07/IY+08`. Since the egg actor is based at `C440`, these are precisely `C44F:C450` when `IY=C440`.
+
+The vertical integrator at `1AF3h` uses `IY+0D/IY+0E` and updates `IY+05/IY+06`.
+
+The byte scan found no additional **direct absolute** `C44F` or `C450` address references beyond those listed above. This is not yet a complete writer inventory: a separate opcode scan found many indexed stores to `(IY+0F/+10)` and `(IX+0F/+10)`. Some are confirmed or strong candidates for indirect writes to the egg velocity when the index register points to `C440`:
+
+- `1491h` (`actor_c440_state_11_init`) clears `IY+0F/+10`.
+- `14F0h` (`actor_c440_state_12_update`) has paths at `15BDh/15C0h` and `1624h/1627h` that clear indexed horizontal velocity fields.
+- `13FCh` explicitly loads `IY=C440h` and conditionally clears or copies `IY+0F/+10` (`1410h/1413h`, `1429h/142Ch`).
+- `1FD1h` explicitly loads `IY=C440h` and calls `1B38h`, which zero-fills the actor record; this necessarily clears `C44F:C450`.
+- `31F8h` explicitly loads `IY=C440h` and initializes `IY+0F` to `4Eh` at `321Bh`.
+- `1734h` (`actor_c440_state_14_update`) has a path that clears `IY+0F/+10` at `17BBh/17BEh`.
+
+Other indexed stores still require pointer-flow analysis to determine whether `IX/IY` is `C440` at the point of write. Therefore, the five direct absolute stores are complete as a direct-reference list, but the full set of indirect writers is **not yet closed**. A write watchpoint on `C44F` (and, if needed, `C450`) with CPU trace is the most discriminating next static/dynamic bridge. The semantic interpretation of direct writers 3–5 also remains partly provisional; their instruction-level effects are certain.
+
+## 4. Brick-to-egg collision path
+
+The dropped-brick handler starts at `2AB9h`:
+
+- It operates on actor record `C780` (dispatch/type byte `C781=35h`).
+- It tests collision against the player and then against the egg actor at `C440`.
+- After the egg-collision test succeeds, it writes `80h` to `C110` at `2AFDh`.
+
+This is a direct static link between the dropped-brick collision path and the game-state signal observed in the Gearsystem reports.
+
+The Cameel actor is initialized at `C740` with dispatch/type byte `C741=34h` and handled by `2A81h`. The brick is initialized at `C780` with dispatch/type byte `C781=35h` and handled by `2AB9h`.
+
+## 5. Dynamic evidence
+
+### Run 10 — stationary egg, long idle
+
+Artifact: `gearsystem-run10.zip`  
+SHA-256: `3d7a7b10699dd7c27112098234c89b53ce1b12a7f31c7bab1b1d430d82bd3c`
+
+| Time | `C110` | `C119` | `C181:C182` | `C741` | Observation |
+|---:|---:|---:|---:|---:|---|
+| Baseline | `01` | `03` | `07F1` | `00` | Normal gameplay |
+| 60 s | `01` | `02` | `0532` | `00` | One egg-count decrement already occurred |
+| 65 s | `01` | `02` | `0406` | `00` | Countdown continues |
+| 70 s | `01` | `02` | `02DA` | `00` | Countdown continues |
+| 75 s | `01` | `02` | `01AE` | `00` | Countdown continues |
+| 80 s | `01` | `02` | `0082` | `00` | Countdown close to expiry |
+| 85 s | `01` | `02` | `0800` | `34` | Cameel actor active |
+| 90 s | `80` | `02` | `0800` | `34` | Brick/egg collision signal; Cameel actor still active |
+| 120 s | `01` | `01` | `0273` | `00` | Gameplay resumed; second egg-count decrement recorded |
+
+Screenshots show no Cameel at 60 seconds, Cameel overhead at 85/90 seconds, and normal gameplay again at 120 seconds.
+
+### Run 14 — controlled egg push
+
+Artifact: `gearsystem-run14.zip`  
+SHA-256: `4e5812eb14e9d683116bceec175f9dde5fa1d23ea0c57ae89067cf48f0aa7a7d`
+
+A 60-frame Right hold moved the egg from fixed-point X `C447:C448 = B800h` (184.0 px) to `CB00h` (203.0 px) and left `C44F:C450 = 00D0h` (+0.8125 px/frame) immediately after the intervention. No further input was sent. The egg then drifted to `D9D0h` (217.8125 px) by the +20 s sample and remained there through +40 s; its horizontal velocity was zero at +20 s.
+
+| Time after intervention | `C110` | `C119` | `C181:C182` | `C741` | Observation |
+|---:|---:|---:|---:|---:|---|
+| 20 s | `01` | `03` | `0374` | `00` | Countdown running |
+| 25 s | `01` | `03` | `0248` | `00` | Exactly 300 decrements since prior sample |
+| 30 s | `01` | `03` | `011C` | `00` | Exactly 300 decrements since prior sample |
+| 35 s | `01` | `03` | `0800` | `34` | Cameel and brick actors active |
+| 40 s | `80` | `03` | `0800` | `34` | Brick/egg collision signal |
+| 45 s | `02` | `02` | `0000` | `00` | Egg count changed; death/transition screen captured |
+| 50 s | `01` | `02` | `0788` | `00` | Gameplay resumed |
+| 55 s | `01` | `02` | `065C` | `00` | Countdown running |
+| 60 s | `01` | `02` | `0530` | `00` | Countdown running |
+
+The timer difference at +20 seconds is consistent with the counter being held at `0800h` for 36 frames after the intervention, then decrementing for the remaining 1,164 frames: `0800h - 0374h = 1,164`, versus 1,200 elapsed frames. This matches the observed additional 14.8125-pixel egg drift from X=203.0 to X=217.8125 before its velocity reaches zero. The exact settling frame is inferred from the counter, not directly sampled.
+
+## 6. Timing inference and confidence
+
+For run 10:
+
+- Initial counter `07F1h` corresponds to 2,033 decrements, or approximately 33.88 seconds at one decrement per frame.
+- At 60 seconds, `0532h` remains. If the timer was reloaded to `0800h` after the first egg-loss/respawn sequence, the last reload occurred approximately 48.03 seconds after the baseline.
+- At 60 seconds, `0532h` implies the next expiry at approximately 82.17 seconds.
+- At 120 seconds, `0273h` implies a last reload approximately 96.32 seconds after baseline.
+
+The second cycle is directly corroborated by Cameel actor type `34h` at 85/90 seconds and `C110=80h` at 90 seconds. The first cycle is inferred from the counter and the `C119` change already present at 60 seconds.
+
+**Conclusion:** the most likely sequence is a first Cameel attack and egg loss between approximately 33.88 and 48.03 seconds, followed by another attack beginning around 82.17 seconds and a second egg loss/respawn sequence ending around 96.32 seconds. The apparent spawn-to-spawn interval is approximately 48.28 seconds.
+
+Confidence:
+
+- High: static timer gate, five direct writers, direct readers, actor initialization and brick-to-egg collision write.
+- High: run 14 dynamically correlates Cameel/brick activity, `C110=80h`, egg-count change and the death/transition screen.
+- Medium-high: run 10 contains an earlier unobserved Cameel/egg-loss cycle before the 60-second sample.
+- Unresolved: exact first-cycle spawn, brick impact and respawn frames; the dense run 15 probe is designed to capture them.
+
+## 7. Next experiment
+
+Gearsystem run 15 (`penguinland-cameel-first-cycle-probe-v1`) samples the globals block `C100h-C1FFh` and actor pool `C400h-C9FFh` every 60 frames from 30 to 55 seconds, with screenshots every two seconds and no input after Round 01 starts.
+
+The key discriminators are:
+
+1. `C741=34h` and `C781=35h` appearing after the counter reaches zero.
+2. `C110` transitioning to `80h` on brick/egg collision.
+3. `C119` changing after the loss sequence.
+4. The time at which the counter is reinitialized and normal gameplay resumes.
+
+No further experiment should be run until run 15 is inspected.
+
+## 8. Run 15 — first cycle captured directly
+
+Scenario: `penguinland-cameel-first-cycle-probe-v1`  
+Artifact: `penguinland-gameplay-probe-15.zip` (artifact ID `14476771681`)  
+Artifact SHA-256: `bc0e2f5a3f8b55f7056246103862679706787a5a094f7033e0f9b4084c94a473`  
+Execution: completed successfully; 100 scenario steps, 77 tool calls, 3,965 emulated frames, 14 screenshots. ROM SHA-256 was verified by the runner.
+
+The dense one-second samples resolve the first cycle:
+
+| Time | Counter | `C741` | `C781` | `C110` | `C119` | Interpretation |
+|---:|---:|---:|---:|---:|---:|---|
+| 30 s | `00E9` | `00` | `00` | `01` | 3 | Normal idle countdown |
+| 31 s | `00AD` | `00` | `00` | `01` | 3 | Countdown |
+| 32 s | `0071` | `00` | `00` | `01` | 3 | Countdown |
+| 33 s | `0035` | `00` | `00` | `01` | 3 | 53 ticks remain |
+| 34 s | `0800` | `34` | `35` | `01` | 3 | Cameel and brick spawned; timer held at reload value |
+| 38 s | `0800` | `34` | `35` | `01` | 3 | Attack still active |
+| 39 s | `0800` | `34` | `35` | `80` | 3 | Brick/egg collision signal asserted |
+| 42 s | `0800` | `34` | `35` | `80` | 3 | Collision/death sequence continues |
+| 43 s | `0000` | `00` | `00` | `02` | 2 | Actors cleared; egg count decremented; transition begins |
+| 44–47 s | `0000` | `00` | `00` | `02` | 2 | Score/transition interval |
+| 48 s | `0800` | `00` | `00` | `01` | 2 | Gameplay state reinitialized; timer reloads |
+| 49 s | `07C6` | `00` | `00` | `01` | 2 | Egg actor record recreated |
+| 50 s | `078A` | `00` | `00` | `01` | 2 | Normal gameplay resumed |
+
+At every checkpoint through the active attack, the egg's horizontal velocity `C44F:C450` remained zero and its fixed-point X coordinate remained `B800h` (184.0 px). Thus the reload at 34 seconds is explained by `C741=34h`, not egg motion. At 39 seconds `C110=80h` appears while both actors remain active. At 43 seconds both actor records are cleared and `C119` changes from 3 to 2. The screenshot at 44 seconds displays `EGG 02`; gameplay resumes around 48–50 seconds.
+
+The exact first-cycle sequence is now directly supported:
+
+1. Counter expires between the 33 s and 34 s samples (initial value `07F1h`, nominal expiry about 33.88 s).
+2. Cameel `34h` and brick `35h` are initialized by 34 s.
+3. Brick/egg collision occurs between the 38 s and 39 s samples (`C110=80h`).
+4. Egg-loss transition is visible by 43 s (`C119: 3 -> 2`, `C110=02h`).
+5. The gameplay state and timer are reinitialized at 48 s; the egg actor is recreated by 49 s.
+
+This confirms that the approximately 48-second reload inferred from run 10 is the **respawn/restart point after an egg loss**, not simply the end of Cameel's animation.
+
+## 9. Consolidated timing model
+
+Run 15 measures the first spawn at approximately 33.88 s and the restart at approximately 48 s. Run 10's later counter samples predict the next spawn at approximately 82.17 s. The difference is about 48.28 s, consistent with the first cycle:
+
+- approximately 14.15 s from spawn through collision, egg-loss transition and restart;
+- approximately 34.13 s of fresh idle countdown after restart.
+
+Run 10 independently corroborates the second attack: `C741=34h` at 85/90 s, `C110=80h` at 90 s, then `C119=1` and normal gameplay by 120 s. The second restart is inferred around 96.32 s from the counter value at 120 s.
+
+The timer's operational model is therefore:
+
+```text
+if egg_horizontal_velocity != 0:
+    reload 0x0800
+elif Cameel_actor_type != 0:
+    reload 0x0800
+else:
+    decrement counter
+
+if counter == 0:
+    spawn Cameel + dropped brick
+
+if dropped_brick_collides_with_egg:
+    C110 = 0x80
+    run egg-loss / restart sequence
+```
+
+The pseudocode is a behavioral summary, not a source-level reconstruction of the complete game-state transition routine.
+
+## 10. Remaining work: indexed writer closure
+
+The direct absolute reference map is complete, but the complete set of writers is not. A ROM scan found numerous indexed stores to `(IY+0F/+10)` and `(IX+0F/+10)`. Some are confirmed paths into the egg record (`C440`), including the state 11 initializer, state 12 update, state 13 collision, state 14 update, the actor-record zero-fill at `1FD1h -> 1B38h`, and the initializer at `31F8h -> 321Bh`. Other indexed stores need pointer-flow resolution.
+
+The next discriminating experiment should install a write watchpoint on `C44F` (and optionally `C450`) with CPU instruction trace enabled. Exercise the egg's startup, left/right push, collision and restart paths, and collect the PC/instruction at each write. This will distinguish genuine `C440` writes from generic actor writes where `IX/IY` points elsewhere.
+
+The first-cycle baseline probe is complete; do not repeat it. The next objective is the indexed writer/watchpoint map.
