@@ -1022,7 +1022,7 @@ The original USA/Europe ROM (SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662
 
 The dispatch table at `1BC4h` maps type 34h to handler `2A81h` (Cameel) and type 35h to `2AB9h` (dropped brick). Handler 2A81h sets `C7B0h` to trigger the drop; handler 2AB9h applies vertical motion and checks collision against egg actor C440h, writing 80h to C110h on the terminal collision path.
 
-The reload value `0800h` is 2,048 frames (34.13 s at 60 Hz). Gearsystem runs #10 and #14 show the counter dropping by 300 over 300 frames in sampled windows. Run #14 values `0374h → 0248h → 011Ch → 0800h` predict expiry between +30 and +35 s, matching the actor activation. The C44F:C450 gate clears about 0.6 s after the verified egg push, conditional on one decrement/frame. This confirms a resettable stationary-condition delay rather than a fixed timer from round start.
+The reload value `0800h` is 2,048 frames (34.13 s at 60 Hz). Gearsystem runs #10 and #14 show the counter dropping by 300 over 300 frames in sampled windows. Run #14 values `0374h → 0248h → 011Ch → 0800h` predict expiry between +30 and +35 s, matching the actor activation. The C44F:C450 gate clears about 0.6 s after the verified egg push, conditional on one decrement/frame. This confirms a resettable horizontal-inactivity delay rather than a fixed timer from round start. The timer gate checks horizontal velocity C44F:C450 only; vertical velocity C44D:C44E is not tested.
 
 Static verifier: `tools/analyze_cameel_timer_static.py`; output: `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`. Full run evidence: [Cameel run #14 analysis](games/PenguinLand/reverse-engineering/CAMEEL_ANTI_IDLE_RUN14_2026-11-18.md).
 
