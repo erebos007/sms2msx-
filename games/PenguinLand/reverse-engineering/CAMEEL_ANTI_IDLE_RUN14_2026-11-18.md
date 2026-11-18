@@ -169,3 +169,34 @@ This static and dynamic evidence confirms a resettable horizontal-inactivity del
 ## Evidence files / screenshots
 
 The authoritative screenshots and raw `report.json` are in GitHub Actions artifact `14430778419`. Locally, the extracted artifact was inspected at `/mnt/data/probe14/` during this session. Key screenshots: `screenshot-5.png` (+30 s, no candidate pair), `screenshot-6.png` (+35 s, pair/flying sprite), `screenshot-7.png` (+40 s, flight continues), `screenshot-8.png` (+45 s, round restart / EGG 02). Do not rely on sandbox paths in future sessions; retrieve the artifact by ID while it is retained.
+
+
+## Follow-up update — 2026-11-18: first cycle and collision path confirmed
+
+This section supersedes the earlier "no new Actions run" next-work list above. The local ROM and prior artifacts were re-examined, then a dense first-cycle Gearsystem probe was run.
+
+### Confirmed code/data-flow findings
+
+- The anti-idle gate at `29E7h` reloads `C181:C182=0800h` if either egg horizontal velocity `C44F:C450` is nonzero or Cameel dispatch/type byte `C741` is nonzero. Otherwise it decrements the counter.
+- The five direct absolute writer opcodes are at `1052h`, `1102h`, `1122h`, `166Bh`, and `18E2h`. Direct reads are at `15C9h`, `29EAh` (C450), and `29EEh` (C44F). The two first writer offsets are corrected from the earlier one-byte alignment estimate.
+- This is not yet the complete writer inventory: indexed stores through `IX/IY+0F/+10` exist. A dynamic C44F write watchpoint is required to identify which of those execute with the pointer set to C440.
+- Brick handler `2AB9h` checks collision against egg actor `C440`, then writes `80h` to `C110` at `2AFDh`.
+
+### Run 15 result
+
+Run 15 (workflow run `44406865257`, artifact `14476771681`, SHA-256 `bc0e2f5a3f8b55f7056246103862679706787a5a094f7033e0f9b4084c94a473`) captured the first cycle at one-second intervals:
+
+- 33 s: counter `0035h`.
+- 34 s: Cameel `C741=34h`, brick `C781=35h`, counter `0800h`.
+- 39 s: `C110=80h`, while both actors remain active.
+- 43 s: both actor records cleared, `C119` changes 3 -> 2, `C110=02h`.
+- 44–47 s: score/transition interval.
+- 48 s: gameplay state and counter reinitialized; egg record recreated by 49 s.
+
+Thus the earlier ~48 s counter reload is the respawn/restart point after egg loss, not merely Cameel finishing its flight. Run 10's second event is consistent with a second spawn around 82.17 s, collision signal at 90 s, and a second egg-count decrement by 120 s.
+
+### Current next step
+
+A targeted write-only watchpoint scenario, `.github/poc/penguinland-c44f-write-watchpoint-v1.json`, has been added. It installs a write watchpoint on `C44F`, captures the Z80 status and last 500 instructions at each hit, and exercises startup plus controlled Right/Left interactions. Workflow run 16 (`44409786751`) is in progress. Do not repeat the long-idle or first-cycle baseline probes.
+
+Full cross-run analysis: `CAMEEL_CYCLE_CROSS_RUN_ANALYSIS_2026-11-18.md`.
