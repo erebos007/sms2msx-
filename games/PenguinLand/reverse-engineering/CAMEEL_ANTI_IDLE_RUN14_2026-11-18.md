@@ -70,7 +70,7 @@ The RAM-only comparison initially appeared inconsistent with a simple absolute-a
 
 ## Static ROM disassembly — anti-idle mechanism identified
 
-The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes eight exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
+The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes ten exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
 
 The main gameplay loop at `026Ah` (`game_mode_dispatch`) calls `0B1Ch` (`actor_round_robin_dispatch`) and then calls `29E7h` at `0274h` on every loop iteration.\n\nThe routine begins at `29E7h` (bank 00):
 
@@ -122,7 +122,7 @@ The handler logic establishes their roles:
 The static verifier checks the actor dispatch table and both actor-handler byte ranges in addition to the timer and actor initialization code. This establishes C740 as Cameel and C780 as the dropped-brick actor, not merely anonymous transient actors.
 
 
-C44F:C450 is the egg actor's horizontal velocity/push word at offsets +0Fh/+10h. Generic X movement at 1B07h reads these fields and adds them to X at +07h/+08h. The separate vertical velocity at +0Dh/+0Eh is consumed by 1AF3h to update Y at +05h/+06h. The timer checks horizontal velocity only; vertical-only motion is not part of this gate.
+C44F:C450 is the egg actor's horizontal velocity/push word at offsets +0Fh/+10h. Generic X movement at 1B07h reads these fields and adds them to X at +07h/+08h. The separate vertical velocity at +0Dh/+0Eh is consumed by 1AF3h to update Y at +05h/+06h. The timer checks horizontal velocity only; vertical-only motion is not part of this gate. Direct references: 1052h/1102h/1122h/166Bh/18E2h write C44F:C450; 15C9h reads it and adds it to Overbite X. X integrator 1B07h consumes +0Fh/+10h; Y integrator 1AF3h consumes +0Dh/+0Eh.
 
 ### Dynamic correlation from existing artifacts
 
