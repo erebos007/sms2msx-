@@ -276,3 +276,18 @@ Run #44203266457 disassembles 2B90h–2C30h. The normal countdown path at 2B96h�
 ### Next controlled experiment
 
 Use Chimera to compare a stationary egg against an egg moved periodically while keeping Overbite's position and all other inputs controlled. Capture exact frame ranges for each movement and annotate Cameel's first appearance, any brick release, impact and egg destruction. This distinguishes a timer measured from round start from a timer reset by egg movement. If practical, use a movement schedule that changes only the egg position by a small amount and returns it to a comparable resting position; do not move Overbite or trigger other hazards. Then design a Gearsystem watchpoint/probe around the newly active C740h/C780h records and their writers/consumers.
+
+
+## Cameel idle-window refinement — Gearsystem run #44298059623 (2026-11-18)
+
+The v2 stationary-egg probe completed successfully on Gearsystem 3.9.25. Commit: `c014a7c857782664d030aee53778d75d9e9c9713`. Artifact: `penguinland-gameplay-probe-10`, ID `14425122208` (83,667 bytes). ROM SHA-256 was verified against the expected USA/Europe image. Scenario report: `execution_completed`, `gameplay_validation=not_evaluated`, `assertions=[]`.
+
+The probe added 5-second checkpoints between 60 and 90 seconds while leaving Overbite and the egg untouched:
+- At 80 seconds, screenshot 6 shows no Cameel-like bird; actor slots C740h/C780h are inactive (slot IDs only).
+- At 85 seconds, screenshot 7 visibly shows the bird-like flying sprite in the upper part of the level. The complete actor-pool snapshot now has populated records at C740h (slot 0Dh) and C780h (slot 0Eh), whereas both were inactive at 80 seconds.
+- At 90 seconds, screenshot 8 still shows the flying bird and both records remain populated, with some fields changed from the 85-second snapshot.
+- At 120 seconds, screenshot 9 and the actor-pool snapshot show the transient records inactive again.
+
+**Updated bound:** in this exact deterministic Gearsystem run, the first sampled Cameel-like visual/actor activity is absent at 80 seconds and present at 85 seconds. This narrows the sampled appearance interval to (80 s, 85 s], nominally 300 frames. It does not identify the exact creation frame or prove that C740h/C780h are exclusively Cameel rather than Cameel plus a dropped-brick/associated actor. The screenshots and snapshots are exploratory evidence, not assertion-backed gameplay validation.
+
+This still does not establish whether the trigger is measured from round start or since the egg last moved: the experiment kept the egg stationary throughout. Next discriminate those hypotheses with a matched Chimera capture in which the egg is moved slightly at a controlled time while Overbite remains otherwise stationary; annotate first bird appearance, brick release, impact and egg loss. Then use the newly bounded 80–85-second window to capture a denser Gearsystem trace or watchpoint on the writers of C740h/C780h.
