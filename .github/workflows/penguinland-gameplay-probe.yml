@@ -42,17 +42,17 @@ jobs:
           GEARSYSTEM_SCENARIO_ARTIFACT_DIR: ci-artifacts/penguinland-cameel-startup-timer-frame-probe
         run: |
           set -euo pipefail
-          mkdir -p ci-artifacts/penguinland-c44f-right-push-trace-sampling
+          mkdir -p ci-artifacts/penguinland-cameel-startup-timer-frame-probe
           python3 tools/gearsystem-mcp-scenario.py \
-            --scenario .github/poc/penguinland-c44f-right-push-trace-sampling-v1.json \
+            --scenario .github/poc/penguinland-cameel-startup-timer-frame-probe-v1.json \
             --rom-metadata "$GEARSYSTEM_ROM_METADATA" \
-            2>&1 | tee ci-artifacts/penguinland-c44f-right-push-trace-sampling/console.log
-      - name: Upload trace-sampling evidence
+            2>&1 | tee ci-artifacts/penguinland-cameel-startup-timer-frame-probe/console.log
+      - name: Upload startup-timer evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: penguinland-cameel-startup-timer-frame-probe-${{ github.run_number }}
-          path: ci-artifacts/penguinland-c44f-right-push-trace-sampling/
+          path: ci-artifacts/penguinland-cameel-startup-timer-frame-probe/
           if-no-files-found: warn
           retention-days: 30
       - name: Remove staged private ROM
