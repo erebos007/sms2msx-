@@ -313,3 +313,31 @@ The run-18 Right input was wall-clock timed (1 second), not a deterministic 60-f
 ### Next experiment — frame-sampled trace during the 60-frame push
 
 Scenario `.github/poc/penguinland-c44f-right-push-trace-sampling-v1.json` (run 19) repeats the run-14 controlled Right push using an explicit 60 emulated frames. It samples the C400/C440 actor records and the last 1000 CPU instructions every 10 frames, then releases Right and advances the 36-frame coast. Inspect the `183Bh ADD HL,DE` / `183Fh LD (IY+0F),L` sequence and the value of DE while `IY=C440h`. This should identify whether the generic indexed update applies the push acceleration and capture the caller that supplies it.
+
+## 13. Run 19 — exact 60-frame Right push with trace sampling
+
+Scenario: `penguinland-c44f-right-push-trace-sampling-v1`  
+Workflow run: `44413018815`, run number 19  
+Artifact: `14478396210`  
+Artifact SHA-256: `e67f9a4979148a12518fee9c9d6e25d2356f2bb0db82f2911fb3f9ee2ddbe002`  
+Execution: completed successfully; 25 scenario steps, 77 tool calls, 2561 emulated frames.
+
+The exact 60-frame Right hold reproduced the run-14 motion profile:
+
+| Right-held frames | X fixed-point | X (px) | C44F:C450 | Velocity (px/frame) |
+|---:|---:|---:|---:|---:|
+| 10 | `B800h` | 184.0 | `0000h` | 0 |
+| 20 | `B800h` | 184.0 | `0000h` | 0 |
+| 30 | `B800h` | 184.0 | `0000h` | 0 |
+| 40 | `B800h` | 184.0 | `0000h` | 0 |
+| 50 | `C100h` | 193.0 | `0110h` | +1.0625 |
+| 60 | `CB00h` | 203.0 | `00D0h` | +0.8125 |
+| 36-frame coast | `D9E0h` | 217.875 | `FFF0h` | -0.0625 |
+
+The egg does not begin moving until between frames 40 and 50. This reproduces the run-14 result closely: X=203 px after the 60-frame input and approximately 217.8 px after the coast. The small final difference (0.0625 px / one 8.8 LSB) is within one fixed-point step and should not be treated as a behavioral discrepancy.
+
+The trace samples at each 10-frame boundary returned the last 1000 instructions, but these entries contained only the VBlank/interrupt polling loop at `00D4h–00D9h`. The trace log records about 66,000 instructions per 10-frame segment; the game update and velocity integration occur earlier in that interval. Thus the actor data is valid, but the selected trace window was too short and too late to expose the update routine.
+
+### Next experiment — retrieve the trace window preceding each sample
+
+Run 20 should repeat the same deterministic input, but at frames 50 and 60 retrieve 1000-instruction trace chunks covering the preceding 10,000 instructions (`start=-10000` through `-1000`). The 1M-entry trace ring has not overrun at those points. Search the chunks for `183Bh ADD HL,DE` and `183Fh LD (IY+0F),L`, with `IY=C440h`, and record DE. This should expose the nonzero acceleration input and its caller without another memory watchpoint.
