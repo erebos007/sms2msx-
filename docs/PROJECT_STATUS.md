@@ -927,3 +927,27 @@ C11Ch:C11Dh is confirmed as a 16-bit countdown accumulator by Gearsystem write-w
 Gangow candidate C600h does not continuously track Overbite horizontally at long range: matched left/right player positions yielded identical 15-second enemy movement (run #44203154946). A proximity/vertical threshold or patrol state machine is more likely; close-range attack behavior remains to test.
 
 Pending diagnostics: #44203266457 disassembles the timer's 2BE5h path; #44203677497 extends stationary-egg observation to120s for Cameel. Do not assert timer-expiry consequence or Cameel trigger threshold until these artifacts are inspected.
+
+
+## Chimera user-captured gameplay evidence — 2026-11-18
+
+The user has **Chimera installed** and can perform controlled experiments on the original Master System game, then provide:
+- MP4 gameplay recordings;
+- frame-indexed annotations identifying the relevant frames;
+- the corresponding controller inputs/actions (including frame ranges and durations);
+- the native `.chimeraProject` file when its input/TAS data is useful.
+
+This is a first-class reverse-engineering evidence source, complementary to Gearsystem MCP:
+- Use Chimera captures for visible gameplay events, timing, enemy behavior, egg physics, collision outcomes, transitions and other scenarios that are awkward or expensive to reproduce in CI.
+- Correlate annotated video frames and exact input intervals with Gearsystem RAM/OAM/VRAM snapshots, breakpoints and Z80 traces.
+- Ask the user for one controlled scenario at a time, with a clear initial state and explicit input/no-input interval. Keep the original, unedited MP4 and native project where possible.
+- Record the ROM identity, emulator/core, frame rate or timing basis, starting round/state, frame numbers, input sequence and observed outcomes. Distinguish video/frame observations from internal-state evidence.
+- Do not spend GitHub Actions minutes reproducing a behavior that the user can capture directly, unless internal instrumentation or a repeatable regression is specifically required.
+
+### First Chimera observation: Cameel destroys the stationary egg
+
+The user supplied an MP4 named `Penguin Land (USA, Europe)_CRUSHED_.mp4` and its `.chimeraProject` file for the USA/Europe ROM. In Round 01, leaving the egg stationary allows Cameel to fly overhead and drop a brick onto it. The egg breaks, the attempt is lost, and the game restarts the round; the visible EGG count decreases from 03 to 02. The visible TIME value was still around 82 at the event, so this is not the level countdown reaching zero.
+
+This is direct gameplay evidence that Cameel's anti-idle egg attack is a distinct failure mechanism from level-time expiry. The exact stationary threshold, timer reset semantics, and whether any movement resets the threshold remain unmeasured. Do not infer them from this single recording.
+
+Next controlled capture: compare (A) a fully stationary egg with (B) periodic small egg movements, keeping the round and recording conditions consistent. Annotate Cameel's first appearance, brick release, impact, egg break and round restart. The purpose is to determine whether the trigger is elapsed time since round start or elapsed time since the egg last moved. Then correlate the measured frame interval with the Cameel actor/timer state in Gearsystem.
