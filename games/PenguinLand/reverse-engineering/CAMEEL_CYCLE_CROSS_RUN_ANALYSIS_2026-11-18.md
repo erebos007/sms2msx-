@@ -239,3 +239,49 @@ If the two frames are indeed gated by this initial velocity, the next expiry is 
 `48.0 s + 2/60 s + 2048/60 s = 82.1667 s`
 
 That matches the second spawn time inferred independently from run 10 (`82.17 s`). This is a strong, internally consistent hypothesis, but the exact two frames have not yet been sampled; the C44F write-watchpoint run should confirm whether the `321Bh` initialization is followed by a zeroing write.
+
+## 11. Run 16 — C44F write-watchpoint results
+
+Scenario: `penguinland-c44f-write-watchpoint-v1`  
+Workflow run: `44409786751`, run number 16  
+Artifact: `14477630644`  
+Artifact SHA-256: `f41019d818d0895f2f34a62aa1d914423dfe4374594b122271e0ac8f16875d2c`  
+Execution: completed successfully; 16 scenario steps, 77 tool calls, 635 emulated frames.
+
+The write-only watchpoint on `C44F` works and exposes the active index registers and the instruction trace. It caught three distinct code locations:
+
+| Hit | PC of writing instruction | Instruction | Registers at hit | Interpretation |
+|---:|---:|---|---|---|
+| 1 | `1B3Fh` | `LD (HL),A` | `IY=C440h`, `HL=C44Fh`, `A=00h` | Bulk zero-fill of the egg actor record through `1B38h` |
+| 2 | `14C6h` | `LD (IY+0F),A` | `IY=C440h`, `A=00h` | State-11 initializer clears horizontal velocity |
+| 3–7 | `183Fh` | `LD (IY+0F),L` | `IY=C440h`, `IX=C400h`, `DE=0000h`, `HL=0000h` | Per-frame indexed velocity update writes the unchanged zero value back |
+
+The trace around `183Fh` is:
+
+```text
+1835  LD H,(IY+10)
+1838  LD L,(IY+0F)
+183B  ADD HL,DE
+183C  LD (IY+10),H
+183F  LD (IY+0F),L
+```
+
+In the captured frames `DE=0`, so this routine performs a no-op read/add/write of the current velocity. The memory watchpoint fires even though the value remains zero. This explains why all Right/Left interaction attempts in run 16 stopped at `183Fh` before the intended collision/impulse path could execute. Those input attempts are therefore **inconclusive** and must not be interpreted as proof that Right/Left cannot move the egg.
+
+Confirmed indirect writers so far:
+
+- `1B3Fh`: writes `C44F` via `HL=C44F` while `IY=C440` (actor-record clear).
+- `14C6h`: writes `C44F` via `IY+0F` while `IY=C440` (state-11 initialization).
+- `183Fh`: writes `C44F` via `IY+0F` while `IY=C440` (per-frame velocity update; no-op in this capture).
+
+### Next experiment: execution breakpoints, not memory watchpoints
+
+The memory watchpoint is too broad because `183Fh` writes every frame. Replace it with execution breakpoints at the five direct absolute writer PCs:
+
+- `1052h`
+- `1102h`
+- `1122h`
+- `166Bh`
+- `18E2h`
+
+Gearsystem supports multiple execution breakpoints and `list_breakpoints`; use those to verify installation. Execute breakpoints stop at the writer instruction itself and avoid the per-frame `183Fh` write noise. Reproduce the run-14 controlled Right push and test Left as a separate interaction. Capture PC, registers, trace and the `C440` actor record at each hit. Do not repeat the run-16 C44F memory-watchpoint sequence.
