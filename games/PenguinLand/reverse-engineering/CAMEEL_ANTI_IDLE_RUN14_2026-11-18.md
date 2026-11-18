@@ -200,3 +200,18 @@ Thus the earlier ~48 s counter reload is the respawn/restart point after egg los
 A targeted write-only watchpoint scenario, `.github/poc/penguinland-c44f-write-watchpoint-v1.json`, has been added. It installs a write watchpoint on `C44F`, captures the Z80 status and last 500 instructions at each hit, and exercises startup plus controlled Right/Left interactions. Workflow run 16 (`44409786751`) is in progress. Do not repeat the long-idle or first-cycle baseline probes.
 
 Full cross-run analysis: `CAMEEL_CYCLE_CROSS_RUN_ANALYSIS_2026-11-18.md`.
+
+
+### Run 16 — write-watchpoint result and revised next step
+
+Run 16 completed successfully: workflow run `44409786751`, artifact `14477630644`, SHA-256 `f41019d818d0895f2f34a62aa1d914423dfe4374594b122271e0ac8f16875d2c`. The write-only watchpoint on `C44F` was effective and captured:
+
+- `1B3Fh: LD (HL),A`, with `IY=C440h` and `HL=C44Fh`: bulk zero-fill of the egg actor record through `1B38h`.
+- `14C6h: LD (IY+0F),A`, with `IY=C440h` and `A=00h`: state-11 initialization clears horizontal velocity.
+- `183Fh: LD (IY+0F),L`, with `IY=C440h`, `IX=C400h`, `DE=0000h`, `HL=0000h`: generic per-frame velocity update writes the unchanged zero value back.
+
+The last instruction is executed repeatedly even when velocity is unchanged, so the memory watchpoint stops before the intended Right/Left interaction can occur. Those input attempts are inconclusive; do not infer that controller movement cannot move the egg. The memory watchpoint should not be repeated as-is.
+
+### Next objective — execute breakpoints on direct writer PCs
+
+Use Gearsystem execution breakpoints (not C44F memory-write watchpoints) at the five direct absolute writer instructions: `1052h`, `1102h`, `1122h`, `166Bh`, and `18E2h`. Gearsystem MCP supports multiple execution breakpoints, `list_breakpoints`, and `remove_breakpoint`; verify that the intended breakpoints are installed. Reproduce the run-14 Right push and test Left separately. At each hit capture PC, Z80 registers, instruction trace, and the `C440` actor record. This should bypass the noisy per-frame `183Fh` write.
