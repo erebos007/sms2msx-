@@ -82,3 +82,45 @@ Can we identify the writer/allocator for C740h/C780h from existing code/traces?
 - Separate active-round elapsed time, time since last egg-coordinate change, player movement, and proximity/collision state.
 - A 5 s sampling interval only bounds first actor activity to a 5-second interval; do not report an exact trigger frame.
 - Keep the game countdown routine (2B96h) separate from Cameel's anti-idle behavior unless a direct data/code dependency is demonstrated.
+
+
+## 2026-11-18 continuation — Cameel first attack and egg-loss cycle resolved
+
+**ROM:** `Penguin Land (USA, Europe).sms`, 131072 bytes, SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+
+**Local environment caveat:** the current runtime did not contain a local Git checkout or DevLab. Materializing the Library repository ZIP was denied by the Files backend, and `git clone` could not resolve GitHub from the container. The original ROM and Gearsystem run artifacts were recovered locally and verified. Dynamic tests ran on the existing GitHub Gearsystem workflow. Do not claim the local DevLab was reconstructed.
+
+### Completed work
+
+- Recovered and hash-verified the original 128 KiB ROM.
+- Re-extracted and re-analysed run 10 and run 14 artifacts.
+- Reproduced the direct absolute `C44F/C450` reference scan locally. It found exactly seven `C44F` operand occurrences and one `C450` occurrence.
+- Direct absolute writers: `1052h`, `1102h`, `1122h`, `166Bh`, `18E2h`.
+- Direct readers: `15C9h`, `29EAh` (`C450`), `29EEh` (`C44F`). The generic horizontal integrator at `1B07h` reads `IY+0F/+10`.
+- Important qualification: the five absolute stores are not the complete writer inventory. Indexed stores through `IX/IY+0F/+10` also exist; some confirmed egg-record paths are documented in `CAMEEL_CYCLE_CROSS_RUN_ANALYSIS_2026-11-18.md`. Pointer-flow closure remains open.
+- Static analysis confirms the anti-idle gate at `29E7h`: nonzero egg horizontal velocity `C44F:C450` OR nonzero Cameel dispatch/type byte `C741` reloads `C181:C182` to `0800h`; otherwise the counter decrements. Vertical velocity and direct controller input are not tested.
+- The brick handler at `2AB9h` tests collision with egg actor `C440` and writes `80h` to `C110` at `2AFDh`.
+
+### Run 15 — first cycle directly observed
+
+- Scenario: `.github/poc/penguinland-cameel-first-cycle-probe-v1.json`.
+- Workflow run: `44406865257`, run number 15.
+- Artifact: `14476771681`; SHA-256 `bc0e2f5a3f8b55f7056246103862679706787a5a094f7033e0f9b4084c94a473`.
+- Completed successfully: 100 scenario steps, 77 tool calls, 3965 emulated frames, 14 screenshots.
+
+Measured sequence:
+1. At 33 s, counter is `0035h`; between 33 and 34 s it expires.
+2. At 34 s, Cameel type `34h` (`C741`) and brick type `35h` (`C781`) are active; timer is held at `0800h`.
+3. Between 38 and 39 s, `C110` becomes `80h`: brick/egg collision path.
+4. At 43 s, actors are cleared, `C119` changes 3 -> 2, and `C110=02h`; the loss/transition sequence is underway.
+5. At 44–47 s the score/transition screen is visible. At 48 s gameplay state and timer are reinitialized; the egg actor is recreated by 49 s and gameplay is active by 50 s.
+
+This directly confirms the first Cameel attack and egg-loss cycle. The ~48.3 s spawn-to-spawn interval in run 10 is the attack + loss transition + respawn (~14.15 s), followed by a fresh ~34.13 s idle countdown. Run 10's second event is corroborated by Cameel at 85/90 s, `C110=80h` at 90 s, and the second `C119` decrement by 120 s.
+
+Run 14 independently confirms that the timer gate is based on egg horizontal velocity: after a 60-frame Right push, `C44F:C450=00D0h`; the egg drifts from fixed-point X `B800h` to `CB00h`, then `D9D0h`, and stops. The counter starts decrementing after the velocity tail ends.
+
+### Next objective — close the indexed writer map
+
+Do not repeat the long-idle or first-cycle baseline probe. The next experiment should install a write watchpoint on `C44F` (optionally also `C450`) with CPU instruction trace enabled. Capture PC/instruction traces during egg initialization, controlled Right/Left pushes, and collision/restart paths. This is needed to distinguish actual writes to `C440+0F/+10` from generic indexed stores where `IX/IY` points at another actor.
+
+Full evidence and timing tables: `games/PenguinLand/reverse-engineering/CAMEEL_CYCLE_CROSS_RUN_ANALYSIS_2026-11-18.md`.
