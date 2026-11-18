@@ -65,12 +65,12 @@ Run #14:
 - C740h/C780h inactive at +30 s after release, populated by +35 s.
 - Since the 60-frame intervention itself takes nominally 1 s, this brackets the first sampled activity at approximately (61 s, 66 s] after active gameplay began, compared with (80 s, 85 s] in the stationary baseline.
 
-The RAM-only comparison initially appeared inconsistent with a simple absolute-age timer. The static ROM analysis below resolves this: the relevant timer is explicitly reloaded by an egg-associated motion/push word, not measured from round start. Overbite also moved during the intervention, but the code gate is attached to the C440 egg actor's C44F:C450 field.
+The RAM-only comparison initially appeared inconsistent with a simple absolute-age timer. The static ROM analysis below resolves this: the relevant timer is explicitly reloaded by an egg horizontal velocity/push word, not measured from round start. Overbite also moved during the intervention, but the code gate is attached to the C440 egg actor's C44F:C450 field.
 
 
 ## Static ROM disassembly — anti-idle mechanism identified
 
-The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes seven exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
+The user-provided USA/Europe ROM has SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, matching the exact ROM staged by run #14. The byte-level verifier `tools/analyze_cameel_timer_static.py` passes eight exact code-range checks; its output is `games/PenguinLand/reverse-engineering/cameel_timer_static_validation_2026-11-18.json`.
 
 The routine begins at `29E7h` (bank 00):
 
