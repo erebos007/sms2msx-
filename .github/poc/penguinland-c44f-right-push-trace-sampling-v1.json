@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "game_id": "penguinland",
+  "scenario_id": "penguinland-c44f-right-push-trace-sampling-v1",
+  "version": 1,
+  "purpose": "Reproduce the 60-frame Right push from run 14 with CPU instruction tracing enabled. Sample the actor records and last 1000 instructions every 10 frames to capture the nonzero DE input to the generic C44F velocity integrator at 183B-183F. No breakpoints or RAM patches.",
+  "evidence_contract": {
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "baseline": "Round 01, 1800 frames after the active-gameplay start sequence (same nominal 30-second idle point as run 14)",
+    "input": "Player 1 Right held for exactly 60 emulated frames, then released; coast for 36 emulated frames",
+    "samples": "Actor records C400-C47F and last 1000 CPU instructions after each 10-frame segment",
+    "notes": [
+      "The run-16 memory watchpoint was noisy because the generic velocity update at 183F writes the current value every frame; this scenario deliberately does not install a memory watchpoint.",
+      "The run-18 execution breakpoints at 1052h, 1102h, 1122h, 166Bh and 18E2h were not reached even though the Right input moved the egg. The actual movement path is likely an indexed velocity update.",
+      "At each sample, inspect the 183Bh ADD HL,DE instruction and the IY register. A nonzero DE with IY=C440 identifies the acceleration applied to the egg velocity.",
+      "All frame advances are explicit and <=1000 frames per step."
+    ]
+  },
+  "steps": [
+    {
+      "type": "wait_frames",
+      "frames": 180,
+      "label": "boot title"
+    },
+    {
+      "type": "macro",
+      "label": "enter Round Select",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 90
+        }
+      ]
+    },
+    {
+      "type": "macro",
+      "label": "confirm Round 01",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 3
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 360,
+      "label": "advance through level presentation"
+    },
+    {
+      "type": "macro",
+      "label": "start active gameplay",
+      "commands": [
+        {
+          "tap": "1"
+        },
+        {
+          "wait": 29
+        }
+      ]
+    },
+    {
+      "type": "wait_frames",
+      "frames": 1000,
+      "label": "advance first 1000 frames toward 30-second baseline"
+    },
+    {
+      "type": "wait_frames",
+      "frames": 800,
+      "label": "complete 1800-frame idle baseline"
+    },
+    {
+      "type": "observe",
+      "label": "enable CPU instruction trace",
+      "tools": [
+        "set_trace_log"
+      ],
+      "arguments": {
+        "set_trace_log": {
+          "enabled": true,
+          "filters": [
+            "cpu.instructions"
+          ],
+          "memory_size": "1M",
+          "disk_size": "50MB",
+          "output": "memory"
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "press and hold Right",
+      "tools": [
+        "controller_button"
+      ],
+      "arguments": {
+        "controller_button": {
+          "player": 1,
+          "button": "right",
+          "action": "press"
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance Right-held frames 1-10"
+    },
+    {
+      "type": "observe",
+      "label": "sample after 10 Right-held frames",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance Right-held frames 11-20"
+    },
+    {
+      "type": "observe",
+      "label": "sample after 20 Right-held frames",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance Right-held frames 21-30"
+    },
+    {
+      "type": "observe",
+      "label": "sample after 30 Right-held frames",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance Right-held frames 31-40"
+    },
+    {
+      "type": "observe",
+      "label": "sample after 40 Right-held frames",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance Right-held frames 41-50"
+    },
+    {
+      "type": "observe",
+      "label": "sample after 50 Right-held frames",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 10,
+      "label": "advance Right-held frames 51-60"
+    },
+    {
+      "type": "observe",
+      "label": "sample after 60 Right-held frames",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "observe",
+      "label": "release Right",
+      "tools": [
+        "controller_button"
+      ],
+      "arguments": {
+        "controller_button": {
+          "player": 1,
+          "button": "right",
+          "action": "release"
+        }
+      }
+    },
+    {
+      "type": "wait_frames",
+      "frames": 36,
+      "label": "advance 36-frame coast after release"
+    },
+    {
+      "type": "observe",
+      "label": "final actor record and trace after coast",
+      "tools": [
+        "get_z80_status",
+        "get_trace_log",
+        "read_memory"
+      ],
+      "arguments": {
+        "get_trace_log": {
+          "count": 1000,
+          "start": -1000
+        },
+        "read_memory": {
+          "area": 7,
+          "offset": "0400",
+          "size": 128
+        }
+      }
+    },
+    {
+      "type": "capture",
+      "label": "screen after Right push and 36-frame coast"
+    }
+  ]
+}
