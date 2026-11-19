@@ -1,5 +1,11 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (point test and subtype VDP response)
+
+The [interaction response report](../games/PenguinLand/reverse-engineering/ACTOR_INTERACTION_RESPONSE_0C37_IX23_2026-11-19.md) decodes `0C37h` as a point-in-rectangle test against IX=C580h in its caller at `1069h). It also identifies IX+23 readers at `5787h` and `57B1h`; they use the subtype/index in table-derived VDP address construction and call `59FFh`. This suggests a subtype-dependent visual response associated with actor interaction, but the exact VDP effect and whether it is directly gated by IX+22 are not yet proven. Five new ROM signatures pass locally; no emulator/Actions run.
+
+
+
 ## Latest reverse-engineering update — 2026-11-19 (pairwise interaction and animation phase)
 
 The [actor-pair report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md) establishes that `0BEEh` performs a vertical point-in-interval test and a horizontal interval-overlap test between actor records. It sets IX+22 and records the IY subtype/index in IX+23 only when both axes pass. This is separate from the `07CBh` movement/range gate.
