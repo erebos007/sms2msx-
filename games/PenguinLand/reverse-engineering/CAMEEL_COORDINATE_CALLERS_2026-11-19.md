@@ -52,6 +52,6 @@ Do not translate this into a generic rectangle collision test without tracing ea
 ## Next static targets
 
 - Trace the six callers to identify which actor records reach each call and why they select `C281h` alone versus the OR result.
-- Resolve the purpose of the `078Ch` prelude and its reachability.
-- Finish C15A/C15D clear-path control flow at `216Ch` and `2310h`.
+- The `078Eh` prefix is now confirmed reachable from `106Eh`; see the dedicated entry/caller report. Resolve the remaining semantics of its vertical-velocity-adjusted sample.
+- C15A/C15D active clear paths are documented separately; the 216Ah block is probably orphaned.
 
