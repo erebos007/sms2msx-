@@ -4,6 +4,20 @@ Last updated: 2026-11-18 (Cameel intervention run #14 analyzed; successor handof
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
 
+
+## CURRENT HANDOFF — 2026-11-19 (Gearsystem run #24: startup gate resolved)
+
+- Latest verified source work is documented in `games/PenguinLand/reverse-engineering/CAMEEL_STARTUP_TIMER_GATE_RUN24_2026-11-19.md`.
+- Run #24 scenario `penguinland-cameel-startup-timer-frame-probe-v1`, version 1, completed: 675 emulated frames, 77 tool calls, 40 sequential one-frame RAM snapshots; `gameplay_validation=not_evaluated`.
+- Artifact ID `14478543883`; artifact ZIP SHA-256 `af2f68a0b5fdabeeeb636da2c1f68153e8f3e1e748609bcefb5acb810648ac63`; report.json SHA-256 `9c0c6fab3f832b483c369218898a32bcac11bf19a45ad9e8d0b79c1780066641`.
+- ROM SHA-256 remains `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- **New finding:** `026Ah` tests `C15A` before calling actor dispatch `0B1Ch` and timer `29E7h`. If `C15A != 0`, it jumps to `214Fh`, the alternate scroll-mode path, and skips the timer call. Run #24 observes `C15A=C15D=1` on frames 2–14, both zero on frame 15, and the first timer decrement on frame 16. Startup code at `2017h–2024h` initializes `C15D=1`, `C15A=1`, and `C110=1`, then calls timer reload `2A7Ah`.
+- This supersedes the earlier hypothesis that the two-frame hold was solely caused by the initial `004Eh` egg velocity. The velocity is already zero from frame 2; the outer game-loop gate explains the later start.
+- Static verifier `tools/analyze_cameel_timer_static.py` was extended to assert the `026Ah` gate and `2017h` startup initializer. It separates the timer's internal velocity/Cameel conditions from the outer `C15A` invocation gate.
+- No new Actions run was launched in this continuation. The local ROM hash and four relevant byte signatures (`026Ah`, `2017h`, `214Fh`, `29E7h`) were verified. The full DevLab is still not mounted locally; do not claim its doctor/validation scripts were run.
+- **Next:** statically close the `C15A/C15D` writer and transition lifecycle (`0163h`, `16ACh`, `1711h`, `2021h`, `216Bh`, `2310h`), then decode helper `07E5h` and the `AND E0h` branch in `1400h`. Do not repeat run #24's 40-frame sample. Only run another emulator experiment if the static trace leaves a concrete unresolved branch.
+
+
 ## CURRENT HANDOFF — 2026-11-18 (after Gearsystem run #14)
 
 **Read this section before continuing the chronological notes below.**
