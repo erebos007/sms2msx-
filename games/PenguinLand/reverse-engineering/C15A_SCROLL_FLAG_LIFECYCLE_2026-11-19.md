@@ -44,7 +44,7 @@ The same path is used when the Down-controlled scroll mode reaches its terminal 
 
 ### Camera-follow stop: 22B9h → 230Fh
 
-At `22B9h`, the camera-follow path reads `C446h), the integer Y byte of actor `C440h`. If `C446h < 51h`, it branches to `230Fh):
+At `22B9h`, the camera-follow path reads `C446h`, the integer Y byte of actor `C440h`. If `C446h < 51h`, it branches to `230Fh`:
 
 ```asm
 230F  XOR  A
@@ -107,7 +107,7 @@ The last branch is the static lifecycle implied by the writer and reader paths; 
 
 ```python
 assert rom[0x219F:0x21AA] == bytes.fromhex(
-    "AF 32 5A C1 32 5B C1 32 5D C1 C9
+    "AF 32 5A C1 32 5B C1 32 5D C1 C9"
 )
 assert rom[0x230F:0x2317] == bytes.fromhex(
     "AF 32 5A C1 32 5D C1 C9"
