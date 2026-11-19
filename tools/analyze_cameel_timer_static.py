@@ -65,6 +65,11 @@ C28C_HORIZONTAL_TRACKER = bytes.fromhex(
     "FD 56 10 FD 5E 0F 2A 8C C2 19 22 8C C2 3A 8D C2 "
     "C6 02 E6 1C 0F 0F 3C FD 77 20 C9"
 )
+ACTOR_ANIMATION_PHASE_3E56 = bytes.fromhex(
+    "FD 34 20 FD 7E 20 FE 0C 38 16 AF FD 77 20 C3 76 3E "
+    "FD 35 20 FD 7E 20 FE FF 20 05 3E 0B FD 77 20 87 5F "
+    "16 00 21 EE 3E 19 7E 32 46 C6 23 7E 32 48 C6 C9"
+)
 COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
 COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
 COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
@@ -122,6 +127,7 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("actor_pair_vertical_bounds", 0x0C9D, PAIR_VERTICAL_BOUNDS_0C9D),
         ("actor_pair_horizontal_bounds", 0x0CA9, PAIR_HORIZONTAL_BOUNDS_0CA9),
         ("C28C_horizontal_tracking_update", 0x17DE, C28C_HORIZONTAL_TRACKER),
+        ("actor_animation_phase_consumer", 0x3E56, ACTOR_ANIMATION_PHASE_3E56),
         ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
         ("coordinate_helper_state12_transition_call", 0x11D2, COORD_CALL_11D2),
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
@@ -202,7 +208,7 @@ def verify(rom: bytes) -> dict[str, Any]:
             "Existing callers show that the 07CB predicate is used as a movement/range gate; at 1234h and 162Bh a nonzero selected predicate invokes 0AD9h, which clears the actor horizontal velocity. 1234h is C400 state 04; 162Bh is C440 state 13. Full geometric semantics remain unproven.",
             "The 078E prefix is directly called at 106E; the earlier no-caller interpretation was due to scanning 078C instead of the actual entry 078E.",
             "The 0BEE pair interaction is distinct from the 07CB movement/range predicate: it performs separate vertical point-in-interval and horizontal interval-overlap tests before setting IX+22/IX+23.",
-            "C28C is updated as a fixed-point horizontal anchor by adding the actor horizontal velocity in 17DE; the derived IY+20 field's visual meaning remains open.",
+            "C28C is updated as a fixed-point horizontal anchor by adding actor horizontal velocity in 17DE; IY+20 is an animation phase consumed by 3E56 and re-seeded from the horizontal position phase.",
             "C15A direct-store inventory includes the initializer clear at 21A0, the camera stop clear at 2310 and a probably orphaned cleanup block at 216B; the active clear paths are distinct."
             "The 0828h lookup interpretation is cross-checked against the already archived run 15 actor-pool artifact; no new dynamic run was performed."
         ]
