@@ -77,6 +77,8 @@ POINT_RECT_CALL_1060 = bytes.fromhex(
 IX23_VDP_READER_5788 = bytes.fromhex("DD 7E 23 66 6F 3A 6E DD CD FF 59")
 IX23_VDP_READER_57B1 = bytes.fromhex("DD 7E 23 66 6F 3A 8E DD CD FF 59")
 VDP_ADDRESS_HELPER_59FF = bytes.fromhex("4F 7D E6 0F B1 D3 7F 7D E6 F0 B4 0F 0F 0F 0F D3 7F C9")
+EVENT_DISPATCH_TABLE_F3 = bytes.fromhex("57 57")
+EVENT_DISPATCH_JUMP = bytes.fromhex("D2 49 56")
 COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
 COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
 COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
@@ -140,6 +142,8 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("IX23_VDP_reader_5787", 0x5787, IX23_VDP_READER_5788),
         ("IX23_VDP_reader_57B1", 0x57B1, IX23_VDP_READER_57B1),
         ("VDP_address_helper_59FF", 0x59FF, VDP_ADDRESS_HELPER_59FF),
+        ("event_dispatch_F3_handler_pointer", 0x5669, EVENT_DISPATCH_TABLE_F3),
+        ("event_dispatch_to_5649", 0x557A, EVENT_DISPATCH_JUMP),
         ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
         ("coordinate_helper_state12_transition_call", 0x11D2, COORD_CALL_11D2),
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
@@ -221,7 +225,7 @@ def verify(rom: bytes) -> dict[str, Any]:
             "The 078E prefix is directly called at 106E; the earlier no-caller interpretation was due to scanning 078C instead of the actual entry 078E.",
             "The 0BEE pair interaction is distinct from the 07CB movement/range predicate: it performs separate vertical point-in-interval and horizontal interval-overlap tests before setting IX+22/IX+23.",
             "C28C is updated as a fixed-point horizontal anchor by adding actor horizontal velocity in 17DE; IY+20 is an animation phase consumed by 3E56 and re-seeded from the horizontal position phase.",
-            "0C37 performs a separate point-in-rectangle test against IX=C580 in its 1069 caller; IX+23 is consumed by subtype-indexed VDP address selection at 5788/57B1 via 59FF.",
+            "0C37 performs a separate point-in-rectangle test against IX=C580 in its 1069 caller; IX+23 is consumed by subtype-indexed VDP address selection at 5787/57B1 via 59FF. Event code F3 dispatches to the 5757 handler through table slot 5669.",
             "C15A direct-store inventory includes the initializer clear at 21A0, the camera stop clear at 2310 and a probably orphaned cleanup block at 216B; the active clear paths are distinct."
             "The 0828h lookup interpretation is cross-checked against the already archived run 15 actor-pool artifact; no new dynamic run was performed."
         ]
