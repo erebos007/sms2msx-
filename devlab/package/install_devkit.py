@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse, hashlib, os, pathlib, subprocess, sys, tarfile
 
 BUNDLE = "sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz"
-BUNDLE_SHA256 = "217a6d9987a69cd1ff1b81ed17636a856e386c73c9179dea0fd9b8867f3dc3a4"
+BUNDLE_SHA256 = "78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565"
 URL = "https://github.com/erebos007/sms2msx-/raw/refs/heads/main/devlab/package/" + BUNDLE
 
 def digest(path):
