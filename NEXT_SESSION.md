@@ -1,3 +1,14 @@
+## CURRENT HANDOFF — 2026-11-19 (event template stride and selector corrections)
+
+- Corrected selector entry: code begins at 51D2h, not 51D0h (51D0..51D1 are D9 C9). DD02h is accepted in 81h..96h; 97h is the exclusive upper bound.
+- Corrected paired-table offset: setup pointer table begins at family base + 2Ah, not +2Bh. The first pointer is read at base+2i; after INC HL and reading its high byte, adding 0029h yields base+2Ah+2i.
+- Exact setup mappings are in the technical report. The selector maps both a template pointer and a setup-routine pointer.
+- Exact copy loop at 535Fh: LDIR copies 9 bytes; five additional bytes are written; DE then advances by 12h plus a final INC DE. Net per-template destination stride is 21h bytes.
+- Helpers 54E3h and 5A4Ch do not modify DE. 54E3h reads IX+01/+07/+08 and writes ports F0/F1; 5A4Ch reads IX+08/+01 and writes port 7F.
+- **Important unresolved discrepancy:** template-copy starts at the selected DE base (e.g. DD4D) and subsequent records are at +21h, while the event service loops use +20h across DD4D/DD6D/DD8D/DDAD/DDCD/DDED and DD0D-based records. The template loop is not yet proven to initialize those service arrays. Do not conflate the two structures.
+- ROM SHA-256: 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310. Static local byte analysis only; no emulator/Actions run.
+- **Next:** trace the exact purpose of the 535Fh destination structure and identify all readers/writers of its +00..+14 fields. Cross-reference all direct references to DD4D/DD0D and the 0x20-stride service arrays. Then trace setup routines 52D6h/52EBh/52F4h/530Bh and the two stream helpers. Only after identifying the structures should stream pointers be assigned to the DD4D service records.
+
 ## CURRENT HANDOFF — 2026-11-19 (event template selection decoded)
 
 - Added [event-template selection report](games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
