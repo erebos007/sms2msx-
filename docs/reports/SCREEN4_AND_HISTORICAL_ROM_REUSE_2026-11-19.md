@@ -60,3 +60,11 @@ Frame-indexed Gearsystem scenarios and analog sidecars were compiled, but not ex
 ## DevLab
 
 `devlab/doctor.sh` and `devlab/validate-local.sh` passed: 27 Python files, 48 JSON files, 13 active Gearsystem scenarios and 24 unit tests. The SCREEN 4 diagnostic compiled to exactly 16 KiB and passed in openMSX. A complete clean bootstrapper install was not validated.
+
+## Physical MSX2 validation — 2026-11-19
+
+The user subsequently tested the exact SCREEN 4 VRAM-bank smoke ROM on their physical MSX2 and confirmed that it works correctly. This closes the previously pending hardware-validation step for this diagnostic. The report is limited to the user's confirmation; the exact MSX2 model, VRAM configuration, test duration and individual on-screen/result-byte observations were not provided.
+
+ROM SHA-256: `ada5ed6a3062108b5304073a86cac01f13f4d0a970b09eb7fd6a64389af1a4d4`.
+
+**Conclusion:** SCREEN 4 mode setup, G3 table population and R#14 bank-0/bank-2 signature test are now validated both in openMSX and on the user's physical MSX2. This does not validate a PenguinLand SCREEN 4 renderer or game port; those remain separate implementation work.
