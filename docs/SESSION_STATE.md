@@ -1,3 +1,16 @@
+## Current recovery point — 2026-11-19 (DDAD cursor layout and DevLab recovery)
+
+See [DDAD cursor initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md).
+
+- Static simulation of selector 81h confirms a conditional family-dependent overlay: family A yields DDAD+03/+04 = E080h; family B yields 0000h. DDAD+00 bit 7 remains clear in both initial layouts.
+- The 21h template-copy stride and 20h service stride produce a progressively shifted layout. This may be intentional staging/overlay, but runtime equivalence is not proven.
+- DD00h is populated by a hardware probe; actual selector/setup state and DDAD activation remain unobserved.
+- IX-relative cursor stores are at 55DFh/55E2h; parsers load the cursor at 58CDh/53BEh. The DDAD active-bit writer remains unresolved.
+- DevLab: z88dk smoke compile PASS; openMSX 22.0 C-BIOS_MSX2 headless startup PASS; Gearsystem blocked by missing libSDL3.so.0. doctor.sh and install-gearsystem.sh were corrected to validate dependencies and preserve release resources.
+- No local Git checkout, no full validate-local.sh, no Gearsystem runtime trace, and no Actions run.
+
+Next: inspect the user's Gearsystem MCPB for a Linux headless path; otherwise resolve SDL3. Then watch DDAD activation and DDB0/DDB1 cursor writes in a targeted runtime trace.
+
 ## Current recovery point — 2026-11-19 (FE event stream cursor provenance)
 
 See [FE event dispatch caller report](../games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md).
