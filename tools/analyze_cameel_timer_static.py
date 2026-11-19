@@ -59,6 +59,10 @@ COORD_CALLS_07CB = [
     (0x156B, bytes.fromhex("CD CB 07 E6 E0 28 1E")),
     (0x162B, bytes.fromhex("CD CB 07 E6 E0 C4 D9 0A")),
 ]
+C15A_INIT_CLEAR = bytes.fromhex("AF 32 5A C1 32 5B C1 32 5D C1 C9")
+C15A_CAMERA_CLEAR = bytes.fromhex("AF 32 5A C1 32 5D C1 C9")
+C15A_ORPHAN_CLEANUP = bytes.fromhex("AF 32 5A C1 32 5D C1 32 67 C1 32 68 C1 C9")
+C15A_DOWN_DISPATCH_TAIL = bytes.fromhex("C3 AA 21")
 HORIZONTAL_MOVE = bytes.fromhex("FD 56 10 FD 5E 0F FD 66 08 FD 6E 07 19 FD 74 08 FD 75 07 C9")
 VERTICAL_MOVE = bytes.fromhex("FD 56 0E FD 5E 0D FD 66 06 FD 6E 05 19 FD 74 06 FD 75 05 C9")
 CAMEEL_HANDLER = bytes.fromhex(
@@ -97,6 +101,10 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
         ("coordinate_actor_offset_lookup", 0x0828, COORD_OFFSET_TABLE),
         ("coordinate_velocity_stop_helper", 0x0AD9, COORD_VELOCITY_STOP),
+        ("scroll_window_flag_clear", 0x219E, C15A_INIT_CLEAR),
+        ("camera_scroll_stop_flag_clear", 0x230F, C15A_CAMERA_CLEAR),
+        ("legacy_scroll_cleanup_block", 0x216A, C15A_ORPHAN_CLEANUP),
+        ("scroll_dispatch_unconditional_jump", 0x2167, C15A_DOWN_DISPATCH_TAIL),
         *[(f"coordinate_helper_07cb_call_{offset:04X}", offset, signature)
           for offset, signature in COORD_CALLS_07CB],
         ("horizontal_velocity_integrator", 0x1B07, HORIZONTAL_MOVE),
@@ -138,6 +146,11 @@ def verify(rom: bytes) -> dict[str, Any]:
                            "helper_07A6":"Direct calls at 0D44, 11D2 and 152C clamp C=(IY+6) twice into C281/C282; return B=(incoming B-5)+10 = incoming X+5; C unchanged",
                            "helper_07A6_true_y_range":"0x20..0xBF inclusive for (C281 OR C282) & 0xE0",
                            "semantic_limit":"Arithmetic is exact; game-level meaning of both coordinate ranges and the 078C prefix reachability remain under investigation"},
+        "scroll_flag_lifecycle":{"C15A_writes":["0163","16AC","1711","2021","216B","21A0","2310"],
+                                 "active_initializer_clear":"21A0: scroll-window initializer 2178 clears C15A/C15B/C15D",
+                                 "active_camera_stop_clear":"2310: camera-follow stop clears C15A/C15D when C446 < 0x51",
+                                 "down_scroll_completion":"2276 sets C15D=1; next dispatcher pass runs 2178 and clears flags at 21A0",
+                                 "legacy_cleanup":"216A block clears C15A/C15D/C167/C168 but no absolute or relative branch target was found; probably orphaned, computed flow not ruled out"},
         "startup_scroll_state":{"C15A":"game-loop diversion flag; initialized to 1 during startup transition",
                                 "C15D":"scroll-state selector; initialized to 1 alongside C15A",
                                 "observed_run24":"C15A=C15D=1 on frames 2-14; both clear on frame 15; timer first decrements on frame 16",
@@ -156,7 +169,8 @@ def verify(rom: bytes) -> dict[str, Any]:
             "Run 24 observed C15A=C15D=1 for startup frames 2-14, both zero from frame 15, and the first timer decrement at frame 16. This is dynamic evidence for the additional startup gate; the exact scroll-state transition semantics remain to be closed.",
             "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all.",
             "The coordinate helper checks at 07CB/07E5/07A6, the 0828h lookup bytes, six 07CB callers and the 0AD9 velocity-stop helper are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield.",
-            "Existing callers show that the 07CB predicate is used as a movement/range gate; at 1234h and 162Bh a nonzero selected predicate invokes 0AD9h, which clears the actor horizontal velocity. Full geometric semantics remain unproven."
+            "Existing callers show that the 07CB predicate is used as a movement/range gate; at 1234h and 162Bh a nonzero selected predicate invokes 0AD9h, which clears the actor horizontal velocity. Full geometric semantics remain unproven.",
+            "C15A direct-store inventory includes the initializer clear at 21A0, the camera stop clear at 2310 and a probably orphaned cleanup block at 216B; the active clear paths are distinct."
             "The 0828h lookup interpretation is cross-checked against the already archived run 15 actor-pool artifact; no new dynamic run was performed."
         ]
     }
