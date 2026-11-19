@@ -3,7 +3,7 @@
 ## Provenance
 
 - ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
-- Method: static byte-level tracing of `0C37h`, its caller at `1069h`, the indirect event dispatch at `5649h), and the two IX+23 readers at `5788h` and `57B1h`.
+- Method: static byte-level tracing of `0C37h`, its caller at `1069h`, the indirect event dispatch at `5649h), and the two IX+23 readers at `5787h` and `57B1h`.
 - No new emulator or Actions run.
 
 ## 1. 0C37h is a point-in-rectangle test
@@ -46,7 +46,7 @@ This confirms that the `078Eh` call is not itself the pairwise collision test: a
 The pair interaction routine `0BEEh` writes the interacting actor's subtype/index from `(IY+0)` into `(IX+23h)` only when both geometric tests pass.
 
 Two downstream readers are present in the event/VDP handler code:
-- `5788h`: `LD A,(IX+23h)`, then uses it as the low byte of an address assembled from the table pointer at `DD7Bh`; it loads the destination selector from `DD6Eh` and calls `59FFh`.
+- `5787h`: `LD A,(IX+23h)`, then uses it as the low byte of an address assembled from the table pointer at `DD7Bh`; it loads the destination selector from `DD6Eh` and calls `59FFh`.
 - `57B1h`: same pattern, but uses table pointer `DD9Bh` and selector `DD8Eh`.
 
 The helper at `59FFh` programs the VDP address through port `7Fh) from HL and C. Thus the subtype/index selects a table-derived VRAM destination for the response/update path. The following instructions manipulate control bits in `DD6Dh` or `DD8Dh` and write VDP control values.
@@ -58,7 +58,7 @@ The code is reached through an indirect event dispatch: `557Ah` can jump to `564
 ## 3. Confidence and limits
 
 - **High:** `0C37h` tests a point against both IX coordinate intervals; in its caller IX=C580h and the point is (IY.X, IY.Y−16).
-- **High:** `IX+23h` is read at `5788h` and `57B1h`, used in table-derived address construction, and passed to the VDP address helper `59FFh`.
+- **High:** `IX+23h` is read at `5787h` and `57B1h`, used in table-derived address construction, and passed to the VDP address helper `59FFh`.
 - **Medium-high:** this is a subtype-dependent visual response to the pair interaction detected by `0BEEh). The data flow is direct; exact screen-level effect is not yet confirmed.
 - **Open:** identify the table contents behind `DD7Bh/DD9Bh`, the event values dispatched at `5649h`, and the exact VRAM region/patterns affected.
 
@@ -71,7 +71,7 @@ assert rom[0x0C37:0x0C49] == bytes.fromhex(
 assert rom[0x1060:0x1076] == bytes.fromhex(
     "FD 46 08 FD 7E 06 C6 F0 4F CD 37 0C 38 3C CD 8E 07 E6 E0 CA 0B 11"
 )
-assert rom[0x5788:0x5793] == bytes.fromhex(
+assert rom[0x5787:0x5792] == bytes.fromhex(
     "DD 7E 23 66 6F 3A 6E DD CD FF 59"
 )
 assert rom[0x57B1:0x57BC] == bytes.fromhex(
