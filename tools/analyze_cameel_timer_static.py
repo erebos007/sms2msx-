@@ -25,7 +25,10 @@ BRICK_INIT = bytes.fromhex(
 )
 RELOAD = bytes.fromhex("21 00 08 22 81 C1 C9")
 DISPATCH = bytes.fromhex("81 2A B9 2A")
+GAME_LOOP_GATE = bytes.fromhex("3A 5A C1 B7 C2 4F 21 CD 1C 0B CD E7 29")
+# 026A checks C15A; a nonzero value diverts to 214F and skips the timer call.
 GAME_LOOP_CALLSITE = bytes.fromhex("CD E7 29")  # 0274 CALL 29E7 after CALL 0B1C
+STARTUP_SCROLL_FLAGS = bytes.fromhex("3E 0C 32 5C C1 3E 01 32 5D C1 32 5A C1 32 10 C1")
 HORIZONTAL_MOVE = bytes.fromhex("FD 56 10 FD 5E 0F FD 66 08 FD 6E 07 19 FD 74 08 FD 75 07 C9")
 VERTICAL_MOVE = bytes.fromhex("FD 56 0E FD 5E 0D FD 66 06 FD 6E 05 19 FD 74 06 FD 75 05 C9")
 CAMEEL_HANDLER = bytes.fromhex(
@@ -72,9 +75,14 @@ def verify(rom: bytes) -> dict[str, Any]:
         "rom_size":len(rom),"rom_sha256":digest,"gameplay_validation":"static_checks_pass",
         "timer":{"address":"C181:C182","width_bits":16,"byte_order":"little-endian",
                  "reload_value":"0x0800","decrement":1,
-                 "decrement_condition":"C44F:C450 == 0 AND C741 == 0",
+                 "decrement_condition":"C44F:C450 == 0 AND C741 == 0 AND C15A == 0",
                  "reload_condition":"C44F:C450 != 0 OR C741 != 0",
+                 "call_gate":"game loop at 026A diverts to 214F while C15A != 0; CALL 29E7 at 0274 is skipped",
                  "zero_action":"initialize actor records C740 and C780"},
+        "startup_scroll_state":{"C15A":"game-loop diversion flag; initialized to 1 during startup transition",
+                                "C15D":"scroll-state selector; initialized to 1 alongside C15A",
+                                "observed_run24":"C15A=C15D=1 on frames 2-14; both clear on frame 15; timer first decrements on frame 16",
+                                "semantic_limit":"Exact scroll-state completion timing and all flag writers remain under investigation"},
         "actors":{"C740":{"type":"0x34","handler":"0x2A81","role":"Cameel",
                           "sets_drop_flag":"C7B0"},
                   "C780":{"type":"0x35","handler":"0x2AB9","role":"dropped brick",
@@ -85,7 +93,9 @@ def verify(rom: bytes) -> dict[str, Any]:
             "Static checks establish the gate, decrement, reload, actor dispatch and handler byte paths; they do not by themselves prove call frequency.",
             "Gearsystem reports independently show 300 counter decrements over 300 emulated frames in the sampled windows.",
             "C44F:C450 is an egg-associated motion/push word; its complete semantics and every writer/consumer remain to be mapped.",
-            "The call site at 0274h is proven; it is called once per game-mode loop iteration after actor_round_robin_dispatch. The exact outer frame scheduling is corroborated by 300 decrements over 300 Gearsystem frames."
+            "The call site at 0274h is proven, but it is reached only when the C15A gate at 026A is clear. A nonzero C15A diverts through 214F and skips both actor dispatch and the Cameel timer call.",
+            "Run 24 observed C15A=C15D=1 for startup frames 2-14, both zero from frame 15, and the first timer decrement at frame 16. This is dynamic evidence for the additional startup gate; the exact scroll-state transition semantics remain to be closed.",
+            "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all."
         ]
     }
 
