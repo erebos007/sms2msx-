@@ -131,7 +131,57 @@ Consequently, the selected template pointer alone does not identify the destinat
 - Initialization of +0Eh/+0Fh (the live VDP address state), including whether it is initialized by later services.
 - Exact selector (+01) semantics and how each stream cursor maps to event bytes and VRAM output.
 
-## 7. Destination stride and service-array discrepancy\n\nThe byte sequence at `535Fh..5390h` resolves the stride without relying on helper assumptions:\n\n```z80\n535F 08          EX AF,AF\'\n5360 60          LD H,B\n5361 69          LD L,C\n5362 46          LD B,(HL)       ; template count\n5363 23          INC HL\n5364 C5          PUSH BC\n5365 E5          PUSH HL\n5366 DD E1       POP IX\n5368 01 09 00    LD BC,0009h\n536B ED B0       LDIR            ; DE += 9\n536D 3E 20       LD A,20h\n536F 12          LD (DE),A\n5370 13          INC DE\n5371 3E 01       LD A,01h\n5373 12          LD (DE),A\n5374 13          INC DE\n5375 AF          XOR A\n5376 12          LD (DE),A\n5377 13          INC DE\n5378 12          LD (DE),A\n5379 13          INC DE\n537A 12          LD (DE),A\n537B 13          INC DE\n537C 12          LD (DE),A\n537D E5          PUSH HL\n537E 21 12 00    LD HL,0012h\n5381 19          ADD HL,DE\n5382 EB          EX DE,HL       ; DE = previous DE + 12h\n5383 E1          POP HL\n5384 13          INC DE\n...\n5386 C4 E3 54    CALL NZ,54E3h\n5389 CC 4C 5A    CALL Z,5A4Ch\n```\n\nThe `INC DE` at 5384h occurs after the exchange and is part of the actual control flow; therefore the final stride is **13h**, not 12h. The code adds 12h to the DE value after the six appended writes, which was already advanced by six from the post-LDIR position: net 9 + 6 + 12 + 1 = 28h from the start? This arithmetic must be treated carefully: the explicit addition uses DE after the six writes. The total from record start is 9 + 6 + 12 + 1 = 28h. The exact net progression is therefore 28h.\n\nThis differs from the service loops' `20h` stride. This is the key unresolved structural discrepancy; the helpers themselves do not alter DE. The `535Fh` loop is not yet proven to initialize the six DD4D service records.\n\n## 8. Reproduction bytes
+## 7. Destination stride and service-array discrepancy
+
+The byte sequence at `535Fh..5390h` resolves the per-entry destination progression:
+
+```z80
+535F 08          EX AF,AF'
+5360 60          LD H,B
+5361 69          LD L,C
+5362 46          LD B,(HL)       ; template count
+5363 23          INC HL
+5364 C5          PUSH BC
+5365 E5          PUSH HL
+5366 DD E1       POP IX          ; IX = source record
+5368 01 09 00    LD BC,0009h
+536B ED B0       LDIR            ; DE += 9
+536D 3E 20       LD A,20h
+536F 12          LD (DE),A
+5370 13          INC DE
+5371 3E 01       LD A,01h
+5373 12          LD (DE),A
+5374 13          INC DE
+5375 AF          XOR A
+5376 12          LD (DE),A
+5377 13          INC DE
+5378 12          LD (DE),A
+5379 13          INC DE
+537A 12          LD (DE),A
+537B 13          INC DE
+537C E5          PUSH HL
+537D 21 12 00    LD HL,0012h
+5380 19          ADD HL,DE
+5381 EB          EX DE,HL       ; DE = current DE + 12h
+5382 E1          POP HL
+5383 13          INC DE
+...
+5385 08          EX AF,AF'
+5387 C4 E3 54    CALL NZ,54E3h
+538A CC 4C 5A    CALL Z,5A4Ch
+538D F1          POP AF
+538E 08          EX AF,AF'
+538F C1          POP BC
+5390 10 D4       DJNZ 5366
+```
+
+There are five appended byte writes after the nine-byte LDIR. Their five `INC DE` instructions leave DE at source-entry start + `0Eh). The explicit `ADD HL,0012h / EX DE,HL` then advances it to start + `20h); the following `INC DE` makes the next iteration's destination start + `21h). Thus the exact template-copy destination stride is **21h bytes**.
+
+The helpers do not change this result. `54E3h` reads IX+01/+07/+08 and writes ports F0/F1; `5A4Ch` reads IX+08/+01 and writes port 7F. Neither writes DE or performs an indirect memory operation through DE.
+
+This is close to, but not identical with, the service loops' `20h)-byte stride. The first template entry is copied at the supplied DE base (for example DD4Dh), while the next begins at base +21h. The service loop checks DD4D, DD6D, DD8D, DDAD, DDCD, DDED. The one-byte offset divergence remains unexplained and must be resolved before claiming that this template loop directly initializes those service records.
+
+## 8. Reproduction bytes
 
 ```python
 assert rom[0x51D2:0x51FF] == bytes.fromhex(
