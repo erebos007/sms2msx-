@@ -25,6 +25,8 @@ SIGNATURES = {
     "dispatcher": (0x5649, bytes.fromhex("21 5F 56 E5 D6 F0 DA D1 56 21 63 56 87 4F 06 00 09 4E 23 66 69 E9")),
     "FE_table_entry": (0x567F, bytes.fromhex("9A 56")),
     "FE_gate": (0x569A, bytes.fromhex("3A 01 DD B7 C8 1A 32 02 DD C3 D2 51")),
+    "selector_51D2_fallback_gate": (0x51D2, bytes.fromhex("3A 02 DD CB 7F CA 5E 58 FE 97 D2 5E 58 D6 81")),
+    "selector_585E_fallback_preserves_registers": (0x585E, bytes.fromhex("E5 D5 C5 21 06 DD 11 07 DD 01 23 01 36 00 ED B0 C1 D1 E1")),
     "template_5D04_record_4_cursor": (0x5D20, bytes.fromhex("80 E0 02 7F 5B 00 00 00 00")),
     "common_cursor_storeback": (0x55DF, bytes.fromhex("DD 73 03 DD 72 04")),
 }
@@ -75,6 +77,24 @@ def main() -> int:
             direct_hits.append(f"0x{pos:04X}")
             start = pos + 1
     checks["direct_absolute_DD01_writers"] = {"hits": direct_hits, "pass": not direct_hits}
+
+    # Candidate special-stream blocks for template selectors 81h-85h and 95h.
+    # Their boundaries are the next distinct stream cursor or the next template.
+    stream_blocks = [
+        (0x5B7F, 0x5BE0), (0x5BE0, 0x5C14), (0x5C14, 0x5C71),
+        (0x5C71, 0x5C94), (0x5C94, 0x5CB2), (0x5CB2, 0x5CCD),
+    ]
+    fe_hits = [
+        f"0x{offset:04X}"
+        for start, end in stream_blocks
+        for offset in range(start, end)
+        if rom[offset] == 0xFE
+    ]
+    checks["candidate_special_stream_blocks_no_FE"] = {
+        "blocks": [[hex(a), hex(b)] for a, b in stream_blocks],
+        "FE_hits": fe_hits,
+        "pass": not fe_hits,
+    }
 
     report = {
         "rom_sha256": digest,
