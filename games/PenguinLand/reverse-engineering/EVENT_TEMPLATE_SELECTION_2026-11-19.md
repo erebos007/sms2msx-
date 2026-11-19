@@ -189,7 +189,7 @@ assert rom[0x51D2:0x51FF] == bytes.fromhex(
     "06 00 21 2A 52 3A 00 DD B7 28 03 21 80 52 09 09 4E "
     "23 46 11 29 00 19 7E 23 66 6F E9"
 )
-assert rom[0x535F:0x536B] == bytes.fromhex(
+assert rom[0x535F:0x536C] == bytes.fromhex(
     "08 60 69 46 23 C5 E5 DD E1 01 09 00 ED"
 )
 assert rom[0x5D04:0x5D29] == bytes.fromhex(
