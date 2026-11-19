@@ -1,5 +1,16 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (C15A lifecycle and lookup-table correction)
+
+- Added [C15A/C15D lifecycle report](games/PenguinLand/reverse-engineering/C15A_SCROLL_FLAG_LIFECYCLE_2026-11-19.md). The active initializer clear is at `21A0h` (tail of `2178h`); camera-follow stop clears at `2310h`. The `216Ah` cleanup block is probably orphaned: dispatcher has unconditional `JP 21AAh` at `2167h`, and no absolute/relative branch target to `216Ah` was found. Computed control flow is not ruled out.
+- Corrected the `0828h` lookup alignment: first three bytes are `FAh`, `F7h`, `3Eh` (signed offsets −6, −9, +62), not the previously misaligned +3/+50/−1. Table bytes span `0828h..082Fh`; code begins at `0830h`. Dynamic run #15 actor records C400/C440/C480 have subtype indices 0/1/2, matching these entries.
+- Corrected the initializer-clear instruction address: `XOR A` at `219Fh`, `LD (C15A),A` at `21A0h`, then clears C15B at 21A3 and C15D at 21A6.
+- Static verifier includes the corrected table signature, C15A clear signatures and dispatcher jump. Independent local ROM signature checks pass: 7/7 tested; ROM SHA-256 remains `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- No new emulator/Actions execution. Existing run #15 and #24 artifacts were reused.
+- **Next:** trace the two conditional callers that clear horizontal velocity (`1234h`, `162Bh`) in full state context; establish why one selects C281 alone and the other C281 OR C282. Then investigate the `078Ch` prefix reachability. Do not repeat broad RAM sampling.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (07CB callers mapped to velocity stop)
 
 - Added [coordinate caller analysis](games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_CALLERS_2026-11-19.md).
