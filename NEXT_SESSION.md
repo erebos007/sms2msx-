@@ -1,5 +1,17 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (actor-specific coordinate gates and 078E entry)
+
+- Added [state-context report for 1234h/162Bh](games/PenguinLand/reverse-engineering/COORDINATE_CALLER_STATE_CONTEXT_1234_162B_2026-11-19.md). The two calls are in different actor handlers: `1234h` is C400/player state `04h` handler `122Ch`; `162Bh` is C440/secondary-object state `13h` handler `162Bh`.
+- C400 state 04 tests only `C281 AND E0h` (direction-dependent X candidate) before clearing its horizontal velocity; it then integrates movement and calls the pair interaction with IX=C440.
+- C440 state 13 tests `(C281 OR C282) AND E0h` (X candidate OR Y−13 candidate), then clears horizontal velocity; it performs additional bookkeeping at `17DEh` (adds horizontal velocity to C28Ch), integrates movement, and calls the pair interaction with IX=C400.
+- Added [078Eh callable-prefix report](games/PenguinLand/reverse-engineering/COORDINATE_HELPER_ENTRY_078E_AND_CALLER_106E_2026-11-19.md). Correction: prefix entry is `078Eh`, not `078Ch`; direct `CALL 078Eh` exists at `106Eh`. It rejects Y>=C0h through the `07C3h` scratch-clear return; otherwise it conditionally subtracts 16 from Y when vertical velocity sign bit is set, then falls through into `07A6h`. The earlier no-caller statement was wrong and is withdrawn.
+- Static verifier now includes signatures for `078Eh` and its caller, and machine-readable state context for `1234h/162Bh`.
+- No new emulator/Actions run. All conclusions derive from ROM bytes and existing run #15/#24 evidence. Exact gameplay design semantics of the distinct range predicates remain open.
+- **Next:** trace the pair-interaction helper `0BEEh` and its subordinate `0C88h/0C9Dh/0CA9h` routines, including carry semantics, to establish what the actor pair call actually tests. Then determine what C28Ch represents in C440 state 13. Avoid repeating the existing actor-pool sampling.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (C15A lifecycle and lookup-table correction)
 
 - Added [C15A/C15D lifecycle report](games/PenguinLand/reverse-engineering/C15A_SCROLL_FLAG_LIFECYCLE_2026-11-19.md). The active initializer clear is at `21A0h` (tail of `2178h`); camera-follow stop clears at `2310h`. The `216Ah` cleanup block is probably orphaned: dispatcher has unconditional `JP 21AAh` at `2167h`, and no absolute/relative branch target to `216Ah` was found. Computed control flow is not ruled out.
