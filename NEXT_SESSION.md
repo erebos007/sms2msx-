@@ -1,5 +1,17 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (0C37 point test and IX+23 VDP readers)
+
+- Added [0C37/IX+23 response report](games/PenguinLand/reverse-engineering/ACTOR_INTERACTION_RESPONSE_0C37_IX23_2026-11-19.md).
+- `0C37h` is a point-in-rectangle test: caller `1069h` sets IX=C580h and candidate point (X=IY+8, Y=IY+6−16); it checks that point against IX's vertical and horizontal intervals. Carry branches to `10AAh`; otherwise the path continues to `078Eh`.
+- IX+23 has two downstream readers, at `5787h` and `57B1h`. Both use it as an index/low byte in a table-derived VDP address, then call `59FFh` to program the VDP address. This supports a subtype-dependent visual update associated with the interaction result; the exact visible effect and table contents remain unresolved.
+- Corrected the first reader address from 5788h to 5787h after exact byte-offset verification.
+- Added verifier signatures for `0C37h`, its `1060h` caller sequence, both IX+23 readers and `59FFh`. All five new signatures pass against the local ROM.
+- No new emulator/Actions run.
+- **Next:** inspect the dispatch table at `5663h`, determine the exact event code selecting handler `5757h`, and decode the lookup structures at `DD7Bh/DD9Bh` plus their initialization. This should establish the actual VDP tile/pattern response and whether it is driven by the IX+22 interaction flag or another event source.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (0BEE pair test and actor animation phase)
 
 - Extended [0BEE/C28C report](games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md): `0BEEh` checks the IY actor's vertical point against the IX actor's vertical interval, then checks horizontal interval overlap. `0C88h` implements the overlap relation; both axes must pass before IX+22 is set and IX+23 receives IY+0. This is a separate geometric interaction test, not the `07CBh` movement/range gate.
