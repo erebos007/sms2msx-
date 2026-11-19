@@ -1,3 +1,11 @@
+## Latest reverse-engineering update — 2026-11-19 (event template selector and stride corrections)
+
+The [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) has been corrected: selector code begins at 51D2h, DD02h accepts 81h..96h (97h exclusive), and the parallel setup-pointer table begins at base +2Ah. The 535Fh template-copy loop copies nine bytes, writes five more bytes, then advances DE by a net 21h per entry. The helpers 54E3h and 5A4Ch do not modify DE; they perform IX-relative reads and VDP port writes.
+
+This exposes an unresolved structural discrepancy: the template-copy stride is 21h, while the event service arrays at DD4D/DD0D are traversed at 20h. It is not yet established that the templates initialize those service records. Static ROM analysis only; no emulator or Actions run.
+
+Next: cross-reference readers and writers of the 535Fh destination structures, distinguish them from the 20h-stride service arrays, then continue setup/stream decoding.
+
 ## Latest reverse-engineering update — 2026-11-19 (event template selection)
 
 [Event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) decodes the selector at 51D0h and the paired pointer tables at 522Ah/5280h. DD02h selects an index in 81h..97h; DD00h chooses a table family. Each index supplies both a ROM template pointer and a setup-routine pointer. Shared copy entry 535Fh reads a count and copies nine-byte records. Template 5D04h contains four records with selectors 80h/A0h/C0h/E0h and initial stream cursors 4BB3h/4C49h/4CE5h/4D81h. Template 5CCDh contains six records of the same width. The setup routine chooses the destination pool/base; exact DE progression and +0Eh/+0Fh initialization remain unresolved because helper calls 54E3h/5A4Ch may alter registers. Static local ROM analysis only; no emulator/Actions run.
