@@ -58,7 +58,7 @@ Therefore, when called at `07CBh`, the helper forms:
 - `C281h = clamp_C0(X + signed_type_offset)`
 - `C282h = clamp_C0(Y - 13)`
 
-where `clamp_C0(v)` returns `v` for unsigned `v < C0h`, otherwise zero. The first coordinate uses the actor subtype lookup at `0828h + (IY+0)` and the sign of `IY+10h`. The first three table bytes are `03h`, `32h`, and `FFh`, corresponding to observed actor-record indices 0, 1, and 2 in the existing run #15 pool snapshots. See [the 0828h lookup analysis](CAMEEL_COORDINATE_LOOKUP_0828_2026-11-19.md).
+where `clamp_C0(v)` returns `v` for unsigned `v < C0h`, otherwise zero. The first coordinate uses the actor subtype lookup at `0828h + (IY+0)` and the sign of `IY+10h`. The first three table bytes are `FAh`, `F7h`, and `3Eh` (signed offsets −6, −9, and +62), corresponding to observed actor-record indices 0, 1, and 2 in the existing run #15 pool snapshots. See [the 0828h lookup analysis](CAMEEL_COORDINATE_LOOKUP_0828_2026-11-19.md).
 
 ### Mid-routine entry at 07E5h
 
