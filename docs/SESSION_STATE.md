@@ -1,5 +1,22 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (actor-specific coordinate gates; 078E prefix reachable)
+
+New reports:
+- [State context 1234h/162Bh](../games/PenguinLand/reverse-engineering/COORDINATE_CALLER_STATE_CONTEXT_1234_162B_2026-11-19.md)
+- [Callable 078Eh prefix and caller](../games/PenguinLand/reverse-engineering/COORDINATE_HELPER_ENTRY_078E_AND_CALLER_106E_2026-11-19.md)
+
+Findings:
+- `1234h` belongs to C400 actor state `04h` handler `122Ch`; it checks only C281 (the signed subtype-dependent X candidate) before stopping horizontal velocity. It then integrates movement and invokes the pair interaction with IX=C440.
+- `162Bh` is C440 actor state `13h`; it checks C281 OR C282 (X candidate plus Y−13 candidate), conditionally stops horizontal velocity, updates C28Ch via `17DEh`, integrates movement, and invokes the pair interaction with IX=C400.
+- The difference is actor/state-specific. It does not establish a generic 2D collision test; retain “movement/range gate” pending the pair-helper trace.
+- Correction to earlier report: callable prefix begins at `078Eh`, and is directly called at `106Eh`. It conditionally subtracts 16 from Y based on vertical velocity sign, then falls through into `07A6h`. The old “no direct caller” claim was due to searching `078Ch` instead of `078Eh`.
+- Static verifier adds 078E and 106E signatures and records both state contexts. No new emulator/Actions run.
+
+Next: trace `0BEEh` and `0C88h/0C9Dh/0CA9h` pair interaction, then the C28Ch state-13 bookkeeping word.
+
+
+
 ## Current recovery point — 2026-11-19 (coordinate callers and velocity stop)
 
 See [07CB caller analysis](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_CALLERS_2026-11-19.md).
