@@ -1,11 +1,11 @@
 ## CURRENT HANDOFF — 2026-11-19 (runtime event selector caller traced)
 
 - Added selector caller analysis to [event-template selection report](games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
-- Runtime caller 56A3h checks DD01h; if nonzero, it reads the byte at (DE), stores it in DD02h, then jumps to selector 51D2h. Thus DD02h is a runtime event/template selector driven by the current DE stream byte, not only a startup setting. The caller itself does not advance DE before selection.
+- Runtime gate begins at 569Ah; 56A3h is its final JP. It checks DD01h; if nonzero, it reads the byte at (DE), stores it in DD02h, then jumps to selector 51D2h. Thus DD02h is a runtime event/template selector driven by the current DE stream byte, not only a startup setting. The gate itself does not advance DE before selection.
 - Main initialization path at 50D5h also calls 51D2h after calls to 5129h, 5142h and 5170h.
 - Selector table corrections remain: accepted DD02h range 81h..96h; paired setup table base is family +2Ah.
 - Template copy stride is 21h; service pools remain 20h stride. Helpers 54E3h/5A4Ch do not modify DE. This discrepancy is unresolved; do not assume template records are the service records.
-- **Next:** trace who sets DD01h and DE before 56A3h, follow the stream byte/event IDs into selector choices, and map template destination records to actual service consumers. Inspect the full setup variants and stream grammar. No emulator/Actions run.
+- **Next:** trace who sets DD01h and DE before the gate at 569Ah, follow the stream byte/event IDs into selector choices, and map template destination records to actual service consumers. Inspect the full setup variants and stream grammar. No emulator/Actions run.
  
 ## CURRENT HANDOFF — 2026-11-19 (event template stride and selector corrections)
 
