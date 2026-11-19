@@ -9,12 +9,12 @@
 
 ## 1. Selector and paired tables
 
-The selector routine begins at `51D2h` (the two bytes at `51D0h..51D1h` are `D9 C9`, i.e. unrelated RETN/RET instructions). It reads `DD02h`, accepts values in the range `81h..97h`, subtracts `81h), and uses the result as a zero-based index. `DD00h) selects one of two table families:
+The selector routine begins at `51D2h` (the two bytes at `51D0h..51D1h` are `D9 C9`, i.e. unrelated RETN/RET instructions). It reads `DD02h`, accepts values in the range `81h..96h` (`97h` is exclusive), subtracts `81h`, and uses the result as a zero-based index. `DD00h` selects one of two table families:
 
 - family A base: `522Ah`
 - family B base: `5280h`
 
-Each family is a pair of parallel word tables. The first table contains a template pointer; the second table begins at base + `2Bh` and contains a setup-routine pointer for the same selector index. The routine loads the template pointer into BC, computes the corresponding second-table slot, loads that word into HL and jumps through HL.
+Each family is a pair of parallel word tables. The first table contains a template pointer; the second table begins at base + `2Ah` and contains a setup-routine pointer for the same selector index. The routine loads the template pointer into BC, computes the corresponding second-table slot, loads that word into HL and jumps through HL.
 
 This paired-table interpretation is supported by the exact instruction sequence at `51D2h..51FEh`:
 
@@ -34,7 +34,7 @@ B7          OR A
 23          INC HL
 46          LD B,(HL)       ; BC = template pointer
 11 29 00    LD DE,0029h
-19          ADD HL,DE       ; parallel table slot (+2Bh from base)
+19          ADD HL,DE       ; HL was incremented: parallel table base +2Ah
 7E          LD A,(HL)
 23          INC HL
 66          LD H,(HL)
@@ -63,7 +63,7 @@ ED B0       LDIR            ; copy nine bytes
 
 The byte at the template pointer is thus a count, followed by records of nine bytes each. The template source pointer is supplied by the first table; the destination DE is selected by the paired setup routine.
 
-The shared tail writes six additional bytes after each nine-byte copy, then computes `DE := DE + 12h`. The conditional helpers are `54E3h` (NZ) and `5A4Ch` (Z). Their complete code does not modify DE: `54E3h` reads IX+01/+07/+08 and writes ports F0/F1; `5A4Ch` reads IX+08/+01 and writes port 7F. Thus the per-template destination stride is conclusively 12h, not an unknown value.
+The shared tail writes five additional bytes after each nine-byte copy. It then advances DE by a further `12h` and executes one final `INC DE`, producing a net destination stride of `21h`. The conditional helpers are `54E3h` (NZ) and `5A4Ch` (Z). Their complete code does not modify DE: `54E3h` reads IX+01/+07/+08 and writes ports F0/F1; `5A4Ch` reads IX+08/+01 and writes port 7F.
 
 ## 3. Example template at 5D04h
 
@@ -121,13 +121,13 @@ Consequently, the selected template pointer alone does not identify the destinat
 **High confidence**
 - `DD02h` selects an index in `81h..96h` (97h is the exclusive upper bound); `DD00h` selects one of two paired pointer-table families.
 - Each selector maps to both a ROM template pointer and a setup-routine pointer.
-- `535Fh` is a shared template-copy entry. It reads a count byte and copies nine bytes per iteration, then writes six additional bytes and advances DE by exactly `12h` bytes per iteration.
+- `535Fh` is a shared template-copy entry. It reads a count byte, copies nine bytes, writes five additional bytes, then advances DE by a net `21h` bytes per iteration.
 - `5D04h` is a four-record template whose +03/+04 words are `4BB3h`, `4C49h`, `4CE5h`, `4D81h`.
 - `5D04h` record +01 values are `80h/A0h/C0h/E0h`; +05 is `F0h).
 
 **Still open**
 - Exact selector (+01) semantics and interpretation of the six-entry `5CCDh` family fields.
-- How the `12h`-byte template destination progression relates to the separate `20h`-byte service-record arrays at `DD4Dh` and `DD0Dh`.
+- How the `21h`-byte template destination progression relates to the separate `20h`-byte service-record arrays at `DD4Dh` and `DD0Dh`.
 - Initialization of +0Eh/+0Fh (the live VDP address state), including whether it is initialized by later services.
 - Exact selector (+01) semantics and how each stream cursor maps to event bytes and VRAM output.
 
@@ -175,11 +175,11 @@ The byte sequence at `535Fh..5390h` resolves the per-entry destination progressi
 5390 10 D4       DJNZ 5366
 ```
 
-There are five appended byte writes after the nine-byte LDIR. Their five `INC DE` instructions leave DE at source-entry start + `0Eh). The explicit `ADD HL,0012h / EX DE,HL` then advances it to start + `20h); the following `INC DE` makes the next iteration's destination start + `21h). Thus the exact template-copy destination stride is **21h bytes**.
+There are five appended byte writes after the nine-byte LDIR. Their five `INC DE` instructions leave DE at destination start + `0Eh`. The explicit `ADD HL,0012h / EX DE,HL` then advances it to start + `20h`; the following `INC DE` makes the next iteration's destination start + `21h`. Thus the exact template-copy destination stride is **21h bytes**.
 
 The helpers do not change this result. `54E3h` reads IX+01/+07/+08 and writes ports F0/F1; `5A4Ch` reads IX+08/+01 and writes port 7F. Neither writes DE or performs an indirect memory operation through DE.
 
-This is close to, but not identical with, the service loops' `20h)-byte stride. The first template entry is copied at the supplied DE base (for example DD4Dh), while the next begins at base +21h. The service loop checks DD4D, DD6D, DD8D, DDAD, DDCD, DDED. The one-byte offset divergence remains unexplained and must be resolved before claiming that this template loop directly initializes those service records.
+This is close to, but not identical with, the service loops' `20h`-byte stride. The first template entry is copied at the supplied DE base (for example DD4Dh), while the next begins at base +21h. The service loop checks DD4D, DD6D, DD8D, DDAD, DDCD, DDED. The one-byte offset divergence remains unexplained and must be resolved before claiming that this template loop directly initializes those service records.
 
 ## 8. Reproduction bytes
 
