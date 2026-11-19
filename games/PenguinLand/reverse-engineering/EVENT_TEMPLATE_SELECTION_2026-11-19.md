@@ -44,6 +44,23 @@ E9          JP (HL)
 
 The two pointer tables therefore must not be interpreted as one flat pointer list. The selector chooses both a ROM template and a setup routine.
 
+## 1A. Runtime selector caller
+
+The selector is not only a one-time startup initializer. There is a runtime caller at `56A3h`:
+
+```z80
+56A3 3A 01 DD    LD A,(DD01h)
+56A6 B7          OR A
+56A7 C8          RET Z
+56A8 1A          LD A,(DE)
+56A9 32 02 DD    LD (DD02h),A
+56AC C3 D2 51    JP 51D2h
+```
+
+When `DD01h` is nonzero, the byte at the current DE stream position becomes the `DD02h` selector and execution enters the paired-table lookup. This proves that template selection can be driven by a runtime event/script byte, not just by static startup configuration. The caller does not increment DE before jumping; the selected setup/copy path must therefore be examined together with the stream producer/consumer before assigning ownership of the cursor.
+
+The main event initialization path also calls `51D2h` directly from `50D5h`, after the preceding setup calls at `5129h`, `5142h), and `5170h`.
+
 ## 2. Shared template-copy entry
 
 Several setup paths converge on `535Fh`. Its opening instructions are:
