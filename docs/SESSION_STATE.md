@@ -1,3 +1,13 @@
+## USER GAMEPLAY-CAPTURE COLLABORATION PROTOCOL
+
+The user can supply **Chimera project archives** containing frame-indexed gameplay inputs and a frame counter, together with the **MP4 corresponding to that exact capture**. Use the Chimera data to recover the input sequence and frame positions; use the paired MP4 to identify and time-correlate visible gameplay events.
+
+Successors may explicitly request **new, precisely defined gameplay captures** whenever needed to test a hypothesis or distinguish competing explanations. Specify the required initial state, exact controls, press/hold durations or idle interval, and the event/transition to observe. Request both the Chimera project and its associated MP4. This applies to targeted experiments (movement, button semantics, enemy/egg interactions, idle behavior, collisions, death and respawn), not just the existing START01–START04 material.
+
+For every supplied pair: retain the original files, compute SHA-256, inspect Chimera metadata and input rows, identify the exact core/schema before decoding control columns, and validate frame-to-video alignment against visible events. Reuse the existing Chimera tools; do not recreate them. Clearly distinguish recorded input/frame facts from visual interpretation and inferred game behavior.
+
+---
+
 ## CURRENT HANDOFF — 2026-11-19 (DD01h gameplay watchpoint)
 
 - After deterministic Round 01 startup, RAM area 7 offset 1D00h reads DD00..DD03 = 01 00 80 00. RAM area 7 maps C000h–FFFFh; DD00h is offset 1D00h (offset 1A00h is DA00h and was an earlier exploratory addressing mistake).
