@@ -21,9 +21,9 @@ The shared clamp `0744h` returns a value unchanged for unsigned input below `C0h
 
 ```asm
 0AD9  XOR  A
-0ADB  LD   (IY+0Fh),A
-0ADE  LD   (IY+10h),A
-0AE1  RET
+0ADA  LD   (IY+0Fh),A
+0ADD  LD   (IY+10h),A
+0AE0  RET
 ```
 
 This clears the actor's horizontal velocity word at offsets +0F/+10. It is not a collision resolver; it is a velocity-stop primitive.
