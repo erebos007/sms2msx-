@@ -15,7 +15,7 @@
 
 - Added [07A6 helper analysis](games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07A6_2026-11-19.md) and [0828 lookup analysis](games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_LOOKUP_0828_2026-11-19.md).
 - `07A6h` direct callers are `0D44h`, `11D2h`, and `152Ch`. With B=X and C=Y, the helper returns B=X+5, leaves C unchanged, stores `clamp_C0(Y)` into both `C281h` and `C282h`, and returns that value in A. Its caller's `AND E0h` is true exactly for Y=`20h..BFh`. This is not an X/Y rectangle.
-- `07CBh` indexes the byte table at `0828h` with `(IY+0)`. The first three entries are `03h`, `32h`, `FFh` (+3, +50, −1 signed). Existing run #15 actor-pool snapshots show C400+0=0, C440+0=1 and C480+0=2, corroborating those first three indices. The helper selects offset sign from the sign bit of `IY+10h`, adds it to X, and separately computes Y−13.
+- `07CBh` indexes the byte table at `0828h` with `(IY+0)`. The first three entries are `FAh`, `F7h`, `3Eh` (−6, −9, +62 signed). Existing run #15 actor-pool snapshots show C400+0=0, C440+0=1 and C480+0=2, corroborating those first three indices. The helper selects offset sign from the sign bit of `IY+10h`, adds it to X, and separately computes Y−13.
 - Existing run #15 artifact was read locally and its ZIP SHA-256 recomputed: `bc0e2f5a3f8b55f7056246103862679706787a5a094f7033e0f9b4084c94a473`. No new Actions run or emulator execution was performed.
 - Static verifier now checks the 07A6 body, three direct call sites, and lookup bytes at 0828h. Local ROM hash and all six new/related signatures pass independent reproduction.
 - The `07CBh/07E5h/07A6h` helpers reuse C281/C282 with call-path-specific meanings. Never assign fixed coordinate semantics to these scratch bytes.
