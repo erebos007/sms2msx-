@@ -1,5 +1,19 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (coordinate callers and velocity stop)
+
+See [07CB caller analysis](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_CALLERS_2026-11-19.md).
+
+- Six direct callers: `0D6Ch`, `112Bh`, `1234h`, `12A7h`, `156Bh`, `162Bh`.
+- Callers select either `C281h` alone or `C281h OR C282h`, then test `AND E0h`. The helper is not a generic collision-bitfield producer.
+- `0AD9h` clears horizontal velocity at `IY+0Fh/IY+10h`. The `1234h` and `162Bh` call paths invoke it conditionally from the coordinate predicate. This supports an actor movement/range gate; precise geometric semantics remain unresolved.
+- The static verifier checks all six call sites and `0AD9h`.
+- No new emulator/Actions run. Existing run #15 actor-pool artifact supplies the subtype values; its SHA-256 is recorded in the lookup report.
+
+Next: trace full caller branches at `1234h` and `162Bh`, then close `C15A/C15D` clear paths at `216Ch` and `2310h`.
+
+
+
 ## Current recovery point — 2026-11-19 (coordinate helper family and lookup decoded)
 
 The latest analyses are:
