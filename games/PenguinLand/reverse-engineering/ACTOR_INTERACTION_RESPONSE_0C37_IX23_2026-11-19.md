@@ -46,8 +46,8 @@ This confirms that the `078Eh` call is not itself the pairwise collision test: a
 The pair interaction routine `0BEEh` writes the interacting actor's subtype/index from `(IY+0)` into `(IX+23h)` only when both geometric tests pass.
 
 Two downstream readers are present in the event/VDP handler code:
-- `5787h`: `LD A,(IX+23h)`, then uses it as the low byte of an address assembled from the table pointer at `DD7Bh`; it loads the destination selector from `DD6Eh` and calls `59FFh`.
-- `57B1h`: same pattern, but uses table pointer `DD9Bh` and selector `DD8Eh`.
+- `5787h`: `LD A,(IX+23h)`, then uses it as the low byte of an address whose high byte is read from RAM field `DD7Bh`; it loads the VDP address selector from `DD6Eh` and calls `59FFh`.
+- `57B1h`: same pattern, but uses address high-byte field `DD9Bh` and selector `DD8Eh`.
 
 The helper at `59FFh` programs the VDP address through port `7Fh) from HL and C. Thus the subtype/index selects a table-derived VRAM destination for the response/update path. The following instructions manipulate control bits in `DD6Dh` or `DD8Dh` and write VDP control values.
 
@@ -60,7 +60,7 @@ The code is reached through an indirect event dispatch: `557Ah` can jump to `564
 - **High:** `0C37h` tests a point against both IX coordinate intervals; in its caller IX=C580h and the point is (IY.X, IY.Y−16).
 - **High:** `IX+23h` is read at `5787h` and `57B1h`, used in table-derived address construction, and passed to the VDP address helper `59FFh`; event code F2h selects this handler through the 5663h table.
 - **Medium-high:** this is a subtype-dependent visual response to the pair interaction detected by `0BEEh). The data flow is direct; exact screen-level effect is not yet confirmed.
-- **Open:** identify the table contents behind `DD7Bh/DD9Bh`, the event values dispatched at `5649h`, and the exact VRAM region/patterns affected.
+- **Open:** identify how the event-service records at `DD6Dh/DD8Dh` update `DD7Bh/DD9Bh` and selectors `DD6Eh/DD8Eh`, the event values dispatched at `5649h`, and the exact VRAM region/patterns affected.
 
 ## Reproduction signatures
 
