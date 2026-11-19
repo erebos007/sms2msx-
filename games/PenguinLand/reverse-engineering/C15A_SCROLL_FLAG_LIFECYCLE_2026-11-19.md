@@ -31,11 +31,11 @@ This corrects the earlier writer inventory: `21A0h` was omitted from the previou
 The dispatcher at `215Ch` selects `2178h` when `C15D=1`. The initializer configures the VDP and loads the initial 13 map bands. Its active tail is:
 
 ```asm
-219E  XOR  A
-219F  LD   (C15Ah),A
-21A2  LD   (C15Bh),A
-21A5  LD   (C15Dh),A
-21A8  RET
+219F  XOR  A
+21A0  LD   (C15Ah),A
+21A3  LD   (C15Bh),A
+21A6  LD   (C15Dh),A
+21A9  RET
 ```
 
 Thus startup's `C15A=1/C15D=1` is cleared only after the scroll-window initialization work completes. Run #24's frame-15 clear and frame-16 first timer decrement are consistent with this tail; the artifact did not capture the PC, so the exact executing instruction at that frame remains statically inferred rather than directly traced.
