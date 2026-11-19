@@ -1,5 +1,18 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (coordinate helper 07CB/07E5 decoded)
+
+- Added `games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07E5_2026-11-19.md` (commit `febbe6f`): byte-level decode of the shared coordinate helper and the interior entry at `07E5h`.
+- Corrected interpretation: `07CBh` is the full helper; `07E5h` enters at `DEC C`, reusing the clamp/store/OR tail. It overwrites both `C281h` and `C282h`; the stale-`C281h` hypothesis for the `1408h` call is withdrawn.
+- `0744h` clamps an unsigned byte: return C when C < `C0h`, else return zero. Full entry `07CBh` computes an X/type-offset value and a Y−13 value. The `1408h` path enters at `07E5h` with C=(IY+6), IY=C440, and computes clamp(Y−1) plus clamp(Y−13).
+- Exhaustive 256-value arithmetic: the `1408h` caller's `(C281 OR C282) AND E0h` is nonzero exactly for Y=`21h..CCh`. This is a coordinate-range predicate, not a collision bitfield. Game-level meaning remains unproven.
+- The `1400h` caller computes a value into B before the `07E5h` call, but the called suffix and remaining caller path do not consume B. Its purpose is unknown; do not assign semantics.
+- Added exact byte-signature checks and a machine-readable `coordinate_gate` section to `tools/analyze_cameel_timer_static.py`. ROM hash remains `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- No emulator run or GitHub Actions run was needed. The ROM signatures and exhaustive arithmetic were checked locally. Full DevLab is still unavailable in this runtime; no DevLab validation is claimed.
+- **Next:** inspect `07A6h` and its callers (`0D44h`, `11D2h`, `152Ch`) and map the table at `0828h); then correlate the Y-range with state-12/state-13 behavior and C15A/C15D transitions. Only use Gearsystem if a concrete semantic ambiguity remains after static tracing.
+
+
+
 Last updated: 2026-11-18 (Cameel intervention run #14 analyzed; successor handoff refreshed)
 Repository: https://github.com/erebos007/sms2msx-
 Authoritative branch: main
