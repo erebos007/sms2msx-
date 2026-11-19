@@ -1397,5 +1397,6 @@ See `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`.
 - A SCREEN 4/G3 diagnostic implements a fixed 24-line HUD and one-pixel/frame playfield scroll: H.TIMI resets R#23=0 and arms R#19=24; FH applies the current R#23 offset and disables IE1 until the next VBlank.
 - openMSX 22.0 / C-BIOS MSX2 result: 16 KiB ROM2 SHA-256 `775bfb2a2aefaf15e5f19642388317229f4ff33ff4bf2e719f6e83942ee00ac0`; screenshot SHA-256 `63593c1be1eee7de584a259293d15b98dacaf8e2a5b8a266737584ab39ceddba`; split at active line 24 (capture y=48).
 - Counters: H.KEYI=2634, FH=1316, H.TIMI=1318; H.KEYI=FH+H.TIMI. A separate fixed-offset run yielded 1301 FH / 1301 H.TIMI / 2602 H.KEYI.
-- Emulator evidence only. Test overrides default C-BIOS hooks and does not chain existing resident hooks. Physical MSX2, vendor BIOS compatibility, hook chaining and PNT/sprite workload stress remain open.
-- Decision: R#19 split is viable in the tested C-BIOS/openMSX configuration. Keep full-screen R#23 fallback until physical and hook-chain tests pass.
+- Physical hardware update (2026-11-19): user reports the same R#19 diagnostic ROM tested successfully on a **Panasonic A1-WSX**. This is a real-hardware PASS in addition to openMSX. Exact BIOS revision, VRAM/RAM configuration, test duration and detailed visual observations were not supplied; do not infer them.
+- The diagnostic still overrides the default C-BIOS hooks and does not chain existing resident hooks. Compatibility with other vendor BIOS paths, hook chaining and PNT/sprite workload stress remain open.
+- Decision: R#19 split has passed in openMSX/C-BIOS and on the reported Panasonic A1-WSX. Keep full-screen R#23 fallback until hook chaining and workload stress pass.
