@@ -98,8 +98,8 @@ The first pointer in family A is `5D04h`. Its bytes are:
 5D04: 04
 5D05: 80 80 02 B3 4B F0 01 05 02
 5D0E: 80 A0 02 49 4C F0 00 02 03
-5D17: 80 C0 02 E5 4C F0 00 03 04
-5D20: 80 E0 02 81 4D F0 00 04 05
+5D17: 80 C0 02 E5 4C F0 00 05 04
+5D20: 80 E0 02 7F 5B 00 00 00 00
 ```
 
 The count byte is `04h`; the following data divides exactly into four nine-byte records. Their offsets within each record are:
@@ -109,7 +109,7 @@ The count byte is `04h`; the following data divides exactly into four nine-byte 
 | +00 | 80 | 80 | 80 | 80 |
 | +01 | 80 | A0 | C0 | E0 |
 | +02 | 02 | 02 | 02 | 02 |
-| +03/+04 | 4BB3 | 4C49 | 4CE5 | 4D81 |
+| +03/+04 | 4BB3 | 4C49 | 4CE5 | 5B7F |
 | +05 | F0 | F0 | F0 | F0 |
 | +06 | 01 | 00 | 00 | 00 |
 | +07 | 05 | 02 | 03 | 04 |
@@ -223,3 +223,10 @@ assert rom[0x5D04:0x5D29] == bytes.fromhex(
     "02 03 80 C0 02 E5 4C F0 00 03 04 80 E0 02 81 4D F0 00 04 05"
 )
 ```
+
+
+## 9. Correction — FE event caller and 5D04h record bytes (2026-11-19)
+
+The follow-up [FE event dispatch caller report](FE_EVENT_DISPATCH_CALLER_2026-11-19.md) establishes that both DD00 service configurations converge on the special record at DDADh, and both parser paths load DE from IX+03h/+04h before reading the event byte. After FEh is read and DE incremented, the handler at 569Ah uses (DE) as the DD02h selector when DD01h is nonzero.
+
+A direct re-read of the SHA-256-verified ROM also corrects the fourth 5D04h stream cursor to 5B7Fh (not 4D81h), record 2 +07/+08 to 05h/04h, and record 3 +05..+08 to zero. The corrected four-record byte table in section 3 supersedes the earlier values.
