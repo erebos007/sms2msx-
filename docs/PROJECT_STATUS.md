@@ -1401,3 +1401,10 @@ Evidence: [Cameel startup timer gate — run #24](../games/PenguinLand/reverse-e
 
 **Remaining:** close the C15A/C15D writer and transition lifecycle; then decode the `07E5h` collision helper and `AND E0h` branch in `1400h`. No additional Actions run is justified until static analysis is exhausted.
 
+
+
+## SCREEN 4 R#19 HUD split — 2026-11-19
+
+The R#19 line-interrupt path and a fixed 24-line HUD / scrolling SCREEN 4 playfield were validated in openMSX 22.0 using C-BIOS MSX2. H.KEYI detects S#1.FH and restores R#15=0 before returning to the BIOS; H.TIMI is called on VBlank and re-arms the next line event. The synthetic playfield scrolls by one pixel per frame while the HUD origin is reset at each VBlank.
+
+Evidence and limitations: `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`. ROM SHA-256 `775bfb2a2aefaf15e5f19642388317229f4ff33ff4bf2e719f6e83942ee00ac0`; screenshot SHA-256 `63593c1be1eee7de584a259293d15b98dacaf8e2a5b8a266737584ab39ceddba`. Emulator-only; physical V9938 validation and chaining of pre-existing H.KEYI/H.TIMI hooks are pending. Retain full-screen R#23 scrolling as a fallback until both are validated.
