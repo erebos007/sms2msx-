@@ -42,6 +42,13 @@ COORD_HELPER_07E5 = bytes.fromhex(
 COORD_CLAMP_0744 = bytes.fromhex("79 FE C0 38 02 AF C9")
 COORD_CALL_1408 = bytes.fromhex("CD E5 07 E6 E0 28 0F")
 COORD_CALL_162B = bytes.fromhex("CD CB 07 E6 E0 C4 D9 0A")
+COORD_HELPER_07A6 = bytes.fromhex(
+    "3E FB 80 47 CD 44 07 22 83 C2 32 81 C2 3E 0A 80 47 "
+    "CD 44 07 32 82 C2 57 3A 81 C2 B2 C9"
+)
+COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
+COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
+COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
 HORIZONTAL_MOVE = bytes.fromhex("FD 56 10 FD 5E 0F FD 66 08 FD 6E 07 19 FD 74 08 FD 75 07 C9")
 VERTICAL_MOVE = bytes.fromhex("FD 56 0E FD 5E 0D FD 66 06 FD 6E 05 19 FD 74 06 FD 75 05 C9")
 CAMEEL_HANDLER = bytes.fromhex(
@@ -74,6 +81,10 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("coordinate_helper_y_suffix", 0x07E5, COORD_HELPER_07E5),
         ("coordinate_helper_state12_call", 0x1408, COORD_CALL_1408),
         ("coordinate_helper_state13_call", 0x162B, COORD_CALL_162B),
+        ("coordinate_helper_07A6", 0x07A6, COORD_HELPER_07A6),
+        ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
+        ("coordinate_helper_state12_transition_call", 0x11D2, COORD_CALL_11D2),
+        ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
         ("horizontal_velocity_integrator", 0x1B07, HORIZONTAL_MOVE),
         ("vertical_velocity_integrator", 0x1AF3, VERTICAL_MOVE),
         ("cameel_update_handler", 0x2A81, CAMEEL_HANDLER),
@@ -104,7 +115,9 @@ def verify(rom: bytes) -> dict[str, Any]:
                            "state12_call":"1408 calls 07E5 with C=(IY+6), IY=C440; computes clamp(Y-1) and clamp(Y-13), then tests (OR & 0xE0)",
                            "state12_true_y_range":"0x21..0xCC inclusive",
                            "state13_call":"162B calls full 07CB helper then tests (OR & 0xE0)",
-                           "semantic_limit":"Arithmetic is exact; game-level meaning of the range and the separate 07A6 helper remains under investigation"},
+                           "helper_07A6":"Direct calls at 0D44, 11D2 and 152C clamp C=(IY+6) twice into C281/C282; return B=(incoming B-5)+10 = incoming X+5; C unchanged",
+                           "helper_07A6_true_y_range":"0x20..0xBF inclusive for (C281 OR C282) & 0xE0",
+                           "semantic_limit":"Arithmetic is exact; game-level meaning of both coordinate ranges and the 078C prefix reachability remain under investigation"},
         "startup_scroll_state":{"C15A":"game-loop diversion flag; initialized to 1 during startup transition",
                                 "C15D":"scroll-state selector; initialized to 1 alongside C15A",
                                 "observed_run24":"C15A=C15D=1 on frames 2-14; both clear on frame 15; timer first decrements on frame 16",
@@ -122,7 +135,7 @@ def verify(rom: bytes) -> dict[str, Any]:
             "The call site at 0274h is proven, but it is reached only when the C15A gate at 026A is clear. A nonzero C15A diverts through 214F and skips both actor dispatch and the Cameel timer call.",
             "Run 24 observed C15A=C15D=1 for startup frames 2-14, both zero from frame 15, and the first timer decrement at frame 16. This is dynamic evidence for the additional startup gate; the exact scroll-state transition semantics remain to be closed.",
             "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all.",
-            "The coordinate helper checks at 07CB/07E5 are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh), not a collision bitfield."
+            "The coordinate helper checks at 07CB/07E5/07A6 are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield."
         ]
     }
 
