@@ -1,7 +1,7 @@
 {
   "package": "SMS2MSX DevLab Linux x86-64",
   "version": "2026.11.19",
-  "archive": "devlab/package/sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz",
+  "archive": "devlab/package/sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.001 + .002 + .003",
   "archive_sha256": "78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565",
   "archive_size_bytes": 69616072,
   "tools": {
@@ -17,5 +17,19 @@
   "installer": "devlab/package/install_devkit.py",
   "platform": "Debian/Ubuntu compatible Linux x86-64",
   "msxgl": "not bundled; not currently used by repository build",
-  "archive_status": "generated in session sandbox; binary upload to GitHub still pending"
+  "archive_status": "three multipart binary parts uploaded to main; raw reconstruction and SHA-256 verification required",
+  "archive_parts": [
+    {
+      "path": "devlab/package/sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.001",
+      "git_blob_sha": "b0ded5c40a5b75d4cc4fc61bcbc1726613e48d6b"
+    },
+    {
+      "path": "devlab/package/sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.002",
+      "git_blob_sha": "86f6c986db274e2f44a3a8782cee78873a7e13e3"
+    },
+    {
+      "path": "devlab/package/sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.003",
+      "git_blob_sha": "59b3e4947b3caaca3dcebf2d897b876f6d36bcd2"
+    }
+  ]
 }
