@@ -10,8 +10,8 @@
 ## 1. 0BEEh is a two-axis actor-pair overlap test
 
 The two state handlers call `0BEEh` after setting IX to the other actor:
-- C400 state 04 (`122Ch)): IX=C440h, IY remains C400h.
-- C440 state 13 (`162Bh)): IX=C400h, IY remains C440h.
+- C400 state 04 (`122Ch`): IX=C440h, IY remains C400h.
+- C440 state 13 (`162Bh`): IX=C400h, IY remains C440h.
 
 The routine is:
 
@@ -53,7 +53,7 @@ In the second axis test, `0CA9h` builds both horizontal intervals:
 
 Only if the vertical point lies within the IX vertical interval **and** the horizontal intervals overlap does the routine set `(IX+22h)=1` and copy `(IY+0)` into `(IX+23h)`. Otherwise it clears `(IX+22h)`.
 
-This is a genuine actor-pair geometric interaction test, separate from the coarse coordinate-range gates at `07CBh). The exact semantic interpretation of fields +11..+14 (anchor/extent convention) is not named here; the arithmetic and interval relation are directly established.
+This is a genuine actor-pair geometric interaction test, separate from the coarse coordinate-range gates at `07CBh`. The exact semantic interpretation of fields +11..+14 (anchor/extent convention) is not named here; the arithmetic and interval relation are directly established.
 
 ## 2. Why 1234h and 162Bh use different range gates
 
@@ -76,7 +76,9 @@ The updater at `17DEh`:
 1. Loads the actor horizontal velocity word from `(IY+0Fh)/(IY+10h)`.
 2. Adds it to `(C28Ch)`.
 3. Stores the updated 16-bit word back to `C28Ch`.
-4. Derives `(IY+20h)` from bits of `C28Dh` for a state-specific actor field.
+4. Computes `((C28Dh + 2) AND 1Ch) >> 2`, then adds 1 and stores the result in `(IY+20h)`.
+
+The actor animation service at `3E56h` increments `(IY+20h)` once per service call, wraps it at 12, and uses it to index the frame-pair table at `3EEEh`, writing the selected pattern bytes to `C646h/C648h`. Thus +20 is an animation frame/phase field; `17DEh` re-seeds it from the horizontal position phase rather than leaving it as a free-running counter.
 
 Other consumers read `C28Dh` as an integer coordinate component (for example `0F8Eh` and `181Fh` add small offsets and mask its low bits before table/threshold operations).
 
@@ -86,8 +88,9 @@ Other consumers read `C28Dh` as an integer coordinate component (for example `0F
 
 - **High:** `0BEEh` checks vertical and horizontal relations separately; `0C88h` is the interval-overlap primitive; success writes IX+22=1 and IX+23=IY+0; failure clears IX+22.
 - **High:** `17DEh` advances C28Ch by the actor horizontal velocity; initialization uses the actor fractional X byte and integer X−8.
-- **Medium:** +22 is a collision/interaction flag and +23 identifies the interacting actor subtype. This follows the two-axis gate and stored subtype but downstream semantic naming should be confirmed.
-- **Open:** exact interpretation of actor extent fields +11..+14 and the derived +20 field.
+- **High:** +22 is a pairwise interaction flag and +23 records the other actor subtype/index.
+- **High:** +20 is consumed as an animation frame/phase by the actor animation service; the phase seeded by 17DE is derived from horizontal position.
+- **Open:** exact semantic naming of the actor extent fields +11..+14, and why the game synchronizes this actor's animation phase to its horizontal position.
 
 ## Reproduction signatures
 
