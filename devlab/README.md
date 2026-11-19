@@ -1,3 +1,13 @@
+## MANDATORY DEVLAB PACKAGE RECOVERY — 2026-11-19
+
+Every successor must attempt to recover and install the pinned portable DevLab package before doing project work. Read `devlab/PACKAGE.md` and `devlab/package/manifest.json`; run `python3 devlab/package/install_devkit.py --workspace .`, then source `.tools/sms2msx-env.sh` and run `sh devlab/doctor.sh` plus `sh devlab/validate-local.sh`.
+
+**Important current limitation:** package v2026.11.19 has been generated in the previous sandbox (67 MiB, SHA-256 `78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565`), but its binary archive has NOT yet been uploaded to GitHub. The GitHub connector available in that session supported text file/blob writes but no binary/release-asset upload. The installer is ready but the referenced archive path is currently absent. A successor must attempt retrieval once; if unavailable, explicitly ask the user to attach `sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz` and install with `--bundle /path/to/archive`. Do not retry indefinitely, rebuild tools manually, or claim installation succeeded without doctor checks.
+
+Whenever tool payloads, versions, dependencies or environment configuration change, rebuild/replace the package, update its SHA-256 and manifest, validate in a clean workspace, and commit both package and documentation updates to GitHub. Do not update the manifest checksum without replacing the archive itself.
+
+--- 
+
 ## User-supplied Chimera gameplay captures
 
 The user can supply Chimera project archives containing frame-indexed gameplay inputs and a frame counter, together with the MP4 corresponding to the same sequence. Successors should request a targeted capture whenever a controlled gameplay experiment would improve the investigation. Specify the start state, controls, exact hold/idle durations and target event; request both the Chimera archive and its associated MP4.
