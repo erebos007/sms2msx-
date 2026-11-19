@@ -25,18 +25,18 @@ The full coordinate helper at `07CBh` executes:
 The ROM bytes at `0828h` begin:
 
 ```
-0828: 03 32 FF FF 3A 60 C4 ...
+0828: FA F7 3E 03 32 FF FF 3A 60 C4 ...
 ```
 
 The first three lookup entries are therefore:
 
 | `(IY+0)` | ROM byte at `0828h + index` | Signed interpretation |
 |---:|---:|---:|
-| 0 | `03h` | +3 |
-| 1 | `32h` | +50 |
-| 2 | `FFh` | −1 |
+| 0 | `FAh` | −6 |
+| 1 | `F7h` | −9 |
+| 2 | `3Eh` | +62 |
 
-The following `FFh` at index 3 appears to be a sentinel/padding byte; the code at `082Ch` begins with `LD A,(C460h)`. Do not infer that all 256 values of `(IY+0)` are valid table entries.
+The lookup occupies eight bytes (`0828h..082Fh`); code begins at `0830h` with `LD A,(C460h)`. Do not infer that all 256 values of `(IY+0)` are valid table entries.
 
 The sign selection is exact:
 - `A=(IY+10h)`; `RLA` moves its sign bit into carry.
@@ -54,9 +54,9 @@ The archived run #15 full actor-pool snapshots read 1,536 bytes from `C400h` thr
 
 | Record | `+0` | `+1` state | `+6` Y | `+8` X | Lookup byte |
 |---|---:|---:|---:|---:|---:|
-| `C400h` | 0 | `02h` | `50h` | `88h` | `03h` (+3) |
-| `C440h` | 1 | `12h` | `50h` | `B8h` | `32h` (+50) |
-| `C480h` | 2 | `20h` | `80h` | `B8h` | `FFh` (−1) |
+| `C400h` | 0 | `02h` | `50h` | `88h` | `FAh` (−6) |
+| `C440h` | 1 | `12h` | `50h` | `B8h` | `F7h` (−9) |
+| `C480h` | 2 | `20h` | `80h` | `B8h` | `3Eh` (+62) |
 
 The three subtype/index values 0, 1 and 2 are observed in the actor pool and match the first three bytes at the lookup base exactly. This independently supports interpreting `(IY+0)` as an actor-class/subtype index for this helper. The formal field name remains unknown.
 
@@ -81,7 +81,7 @@ These helpers reuse the same scratch addresses with different meanings. Any futu
 ## Reproduction
 
 ```python
-assert rom[0x0828:0x082C] == bytes.fromhex("03 32 FF FF")
+assert rom[0x0828:0x0830] == bytes.fromhex("FA F7 3E 03 32 FF FF 3A")
 assert rom[0x07CB:0x07E5] == bytes.fromhex(
     "FD 5E 00 16 00 21 28 08 19 FD 46 08 FD 4E 06 FD 7E 10 "
     "17 7E 38 02 ED 44 80 47"
