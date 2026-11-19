@@ -2,7 +2,7 @@
 
 ## Latest reverse-engineering update — 2026-11-19 (F2 response dispatch)
 
-The `5757h` IX+23 response handler is selected by event code `F2h`: dispatcher `5649h` subtracts F0h and uses slot 2 at `5667h`. It is reached through the conditional jump at `5579h`. The readers at `5787h/57B1h` use event-record fields DD7B/DD9B and selectors DD6E/DD8E to build VDP addresses via `59FFh`. These fields are at offset +0Eh/+01h within event records based at DD6Dh/DD8Dh. Their initialization routines (`5946h`, `58A4h`) are the next target. The F2 pointer/jump signatures pass locally.
+The `5757h` IX+23 response handler is selected by event code `F2h`: dispatcher `5649h` subtracts F0h and uses slot 2 at `5667h`. It is reached through the conditional jump at `5579h`. The readers at `5787h/57B1h` use event-record fields DD7B/DD9B and selectors DD6E/DD8E to build VDP addresses via `59FFh`. DD7B/DD9B are VDP address high-byte fields at offset +0Eh, while DD6E/DD8E are selectors at +01h in records DD6Dh/DD8Dh. Their update paths through `5946h` and `58A4h` are the next target. The F2 pointer/jump signatures pass locally.
 
 
 
