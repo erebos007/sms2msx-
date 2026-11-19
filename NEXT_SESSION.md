@@ -1,3 +1,11 @@
+## Chat image display rule (mandatory for successor sessions)
+
+When showing a generated or captured image to the user, embed the verified file directly in the chat using Markdown image syntax, e.g. `![Capture openMSX](sandbox:/mnt/data/<verified-existing-file>.png)`. Verify the exact path exists in the current runtime first. Do not use an empty `<AsyncImage query="">`, do not provide only a download link, and do not merely mention a screenshot filename. A sandbox download link is not an inline image. If the image is not available, say so explicitly instead of pretending it was displayed.
+
+For the SCREEN 4 smoke test, the actual openMSX capture was verified at `build/screen4-vram-bank-smoke.png`; the expected reference is `build/screen4-msx2-test-pack/EXPECTED_SCREEN.png`. The user explicitly complained that previous replies linked artifacts but did not render the images; always display inline when asked.
+
+---
+
 ## Session update — 2026-11-19: SCREEN 4 diagnostic and historical ROM comparison
 
 - Rebuilt the five PenguinLand 55-band/scrolling ROMs with z88dk 2.5; all five binaries are byte-identical to the user's 2026-11-17 ROM archive.
