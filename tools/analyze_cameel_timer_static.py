@@ -46,6 +46,11 @@ COORD_HELPER_07A6 = bytes.fromhex(
     "3E FB 80 47 CD 44 07 22 83 C2 32 81 C2 3E 0A 80 47 "
     "CD 44 07 32 82 C2 57 3A 81 C2 B2 C9"
 )
+COORD_HELPER_078E = bytes.fromhex(
+    "FD 7E 06 FE C0 D2 C3 07 FD 46 08 FD 4E 06 FD 7E 0E "
+    "17 30 04 3E F0 81 4F"
+)
+COORD_CALL_106E = bytes.fromhex("CD 8E 07 E6 E0 CA 0B 11")
 COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
 COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
 COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
@@ -96,6 +101,8 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("coordinate_helper_state12_call", 0x1408, COORD_CALL_1408),
         ("coordinate_helper_state13_call", 0x162B, COORD_CALL_162B),
         ("coordinate_helper_07A6", 0x07A6, COORD_HELPER_07A6),
+        ("coordinate_helper_078E_prefix", 0x078E, COORD_HELPER_078E),
+        ("coordinate_helper_078E_call", 0x106E, COORD_CALL_106E),
         ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
         ("coordinate_helper_state12_transition_call", 0x11D2, COORD_CALL_11D2),
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
@@ -144,8 +151,12 @@ def verify(rom: bytes) -> dict[str, Any]:
                            "callers_07cb":["0D6C","112B","1234","12A7","156B","162B"],
                            "caller_effects":"1234 and 162B call 0AD9 when their selected range predicate is nonzero; 0D6C/112B/12A7/156B branch on the combined predicate",
                            "helper_07A6":"Direct calls at 0D44, 11D2 and 152C clamp C=(IY+6) twice into C281/C282; return B=(incoming B-5)+10 = incoming X+5; C unchanged",
+                           "helper_078E":"Direct caller at 106E; rejects Y>=C0 via 07C3 scratch clear, otherwise conditionally subtracts 16 from Y when vertical velocity sign bit is set, then falls through into 07A6",
+                           "state_context_1234":"Inside C400 actor state 04 handler 122C; tests only C281 before stopping horizontal velocity, then integrates and interacts with C440",
+                           "state_context_162B":"C440 actor state 13 handler 162B; tests C281 OR C282 before stopping horizontal velocity, then integrates and interacts with C400",
+                           "state13_bookkeeping_17DE":"Adds horizontal velocity word (IY+0F/IY+10) to C28C before movement integration",
                            "helper_07A6_true_y_range":"0x20..0xBF inclusive for (C281 OR C282) & 0xE0",
-                           "semantic_limit":"Arithmetic is exact; game-level meaning of both coordinate ranges and the 078C prefix reachability remain under investigation"},
+                           "semantic_limit":"Arithmetic and state-handler contexts are exact; precise game-design meaning of the state-specific range gates remains under investigation"},
         "scroll_flag_lifecycle":{"C15A_writes":["0163","16AC","1711","2021","216B","21A0","2310"],
                                  "active_initializer_clear":"21A0: scroll-window initializer 2178 clears C15A/C15B/C15D",
                                  "active_camera_stop_clear":"2310: camera-follow stop clears C15A/C15D when C446 < 0x51",
@@ -168,8 +179,9 @@ def verify(rom: bytes) -> dict[str, Any]:
             "The call site at 0274h is proven, but it is reached only when the C15A gate at 026A is clear. A nonzero C15A diverts through 214F and skips both actor dispatch and the Cameel timer call.",
             "Run 24 observed C15A=C15D=1 for startup frames 2-14, both zero from frame 15, and the first timer decrement at frame 16. This is dynamic evidence for the additional startup gate; the exact scroll-state transition semantics remain to be closed.",
             "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all.",
-            "The coordinate helper checks at 07CB/07E5/07A6, the 0828h lookup bytes, six 07CB callers and the 0AD9 velocity-stop helper are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield.",
-            "Existing callers show that the 07CB predicate is used as a movement/range gate; at 1234h and 162Bh a nonzero selected predicate invokes 0AD9h, which clears the actor horizontal velocity. Full geometric semantics remain unproven.",
+            "The coordinate helper checks at 07CB/07E5/07A6/078E, the 0828h lookup bytes, six 07CB callers and the 0AD9 velocity-stop helper are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield.",
+            "Existing callers show that the 07CB predicate is used as a movement/range gate; at 1234h and 162Bh a nonzero selected predicate invokes 0AD9h, which clears the actor horizontal velocity. 1234h is C400 state 04; 162Bh is C440 state 13. Full geometric semantics remain unproven.",
+            "The 078E prefix is directly called at 106E; the earlier no-caller interpretation was due to scanning 078C instead of the actual entry 078E.",
             "C15A direct-store inventory includes the initializer clear at 21A0, the camera stop clear at 2310 and a probably orphaned cleanup block at 216B; the active clear paths are distinct."
             "The 0828h lookup interpretation is cross-checked against the already archived run 15 actor-pool artifact; no new dynamic run was performed."
         ]
