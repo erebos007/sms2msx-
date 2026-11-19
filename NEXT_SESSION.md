@@ -1,14 +1,14 @@
 ## CURRENT HANDOFF — 2026-11-19 (FE event stream cursor provenance)
 
 - Added [FE event dispatch caller report](games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md) and `tools/verify_fe_dispatch_chain.py`.
-- Verified ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`; local verifier passes 18/18 checks.
+- Verified ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`; local verifier passes 21/21 checks.
 - Corrected service-loop interpretation: DD00=0 uses six records from DD4D and a B=3 special branch to 58A4; DD00!=0 uses nine records from DD0D and a B=4 special branch to 5396. Both special positions resolve to the same absolute record DDAD. The 58A4 call is not a second full pass.
 - Both parser paths load DE from the special record's IX+03h/+04h stream cursor. They read the event byte, increment DE, and dispatch values >=E0h. FEh maps through slot 14 at 567Fh to 569Ah.
 - 569Ah tests DD01h. If nonzero, it reads the byte immediately after FEh from (DE), writes it to DD02h and jumps to selector 51D2h. DD01h is proven to be an enable gate; its owner/semantic meaning and indirect writers remain unresolved.
 - Selector 96h maps to special routine 51FFh in both DD00 families. It sets DD0A=05h, DD0B=1Eh, clears DDADh, outputs FFh to port 7Fh, then resets DD02h to 80h. Whether a live FE event actually supplies 96h is not yet established.
 - Corrected template 5D04h record 3 cursor: 5B7Fh, not 4D81h. Record 2 +07/+08 are 05h/04h; record 3 +05..+08 are zero. The event-template report now carries the correction.
 - No emulator or Actions run. The DevLab is still not reconstructed locally; the ROM-only static verifier ran successfully.
-- **Next (bounded):** identify a concrete FE occurrence in the active DDAD stream and its following selector byte. Do not start a broad stream-grammar hunt. If static analysis cannot isolate it, design one targeted emulator trace after DevLab recovery.
+- **Next (bounded):** trace the initializer/writer of the live DDADh record, specifically +03h/+04h, and reconcile the 21h template-copy versus 20h service-loop stride. Only then follow the actual cursor for FEh. A raw FE byte at 806Eh was rejected as an asset-data false lead; the apparent F7 at 5CDCh is a template-record field, not a stream command. If the live cursor cannot be resolved statically, design one targeted emulator trace after DevLab recovery.
 
 ---
 
