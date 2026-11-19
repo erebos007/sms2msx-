@@ -101,7 +101,7 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
         ("coordinate_actor_offset_lookup", 0x0828, COORD_OFFSET_TABLE),
         ("coordinate_velocity_stop_helper", 0x0AD9, COORD_VELOCITY_STOP),
-        ("scroll_window_flag_clear", 0x219E, C15A_INIT_CLEAR),
+        ("scroll_window_flag_clear", 0x219F, C15A_INIT_CLEAR),
         ("camera_scroll_stop_flag_clear", 0x230F, C15A_CAMERA_CLEAR),
         ("legacy_scroll_cleanup_block", 0x216A, C15A_ORPHAN_CLEANUP),
         ("scroll_dispatch_unconditional_jump", 0x2167, C15A_DOWN_DISPATCH_TAIL),
