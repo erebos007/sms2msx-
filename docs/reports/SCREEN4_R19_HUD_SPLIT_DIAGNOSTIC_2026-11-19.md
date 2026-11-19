@@ -119,3 +119,12 @@ R#19 HUD splitting is technically viable in the tested C-BIOS/openMSX configurat
 - DevLab `validate-local.sh`: PASS (27 Python files, 48 JSON files, 13 active Gearsystem scenarios, 24 unit tests).
 - `tools/validate-toolchain.sh`: PASS; existing non-fatal z88dk warnings in older probes remain unchanged.
 - No GitHub Actions were triggered.
+
+
+## Physical hardware update — 2026-11-19
+
+The user reports that the diagnostic ROM identified above was tested on a **Panasonic A1-WSX** and works correctly. Record this as a successful physical MSX2 test, independent of the openMSX/C-BIOS result.
+
+No further test details were supplied: BIOS revision, installed RAM/VRAM, display/capture method, test duration, exact visual observations and workload conditions are unknown. The result validates basic operation on this particular reported machine; it does not establish compatibility across Panasonic models or other vendor BIOS implementations. In particular, this ROM still replaces the default C-BIOS hook slots and does not exercise preservation/chaining of pre-existing H.KEYI/H.TIMI handlers.
+
+**Updated conclusion:** R#19 HUD splitting has passed the openMSX/C-BIOS test and a user-reported physical Panasonic A1-WSX test. Hook chaining, resident-software coexistence and PNT/tile/sprite workload stress remain outstanding before production integration.
