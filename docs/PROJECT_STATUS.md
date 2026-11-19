@@ -1160,3 +1160,14 @@ The initialization sequence `31D0h–321Fh` writes `4Eh` to `+0Fh` for both play
 3. Keep the active Gearsystem scenario frame bound at 900 frames per request. Both modified scenarios are version 3 and use `900 + 900` for the 1800-frame baseline. The full local `devlab/validate-local.sh` could not be run because this container has no private-repository checkout or mounted local DevLab; no tools were reinstalled. The modified scenario JSON and frame bounds were checked, and the required .gitignore entries are present.
 
 Do not repeat the long-idle/first-cycle baseline, the five direct absolute writer tests, or the noisy C44F memory watchpoint.
+
+## Penguin Land — Cameel startup timer gate (2026-11-19)
+
+**Verified from Gearsystem run #24 and ROM static analysis.** The 16-bit Cameel counter at `C181:C182` is loaded to `0800h` during startup, but the main game loop does not call its update routine immediately. At `026Ah`, the loop tests `C15A`; when nonzero it branches to `214Fh` and skips both actor dispatch and the timer call at `0274h`. Startup code at `2017h–2024h` initializes `C15D=1` and `C15A=1`. Run #24 measured both flags high on frames 2–14, both clear on frame 15, and the first counter decrement (`0800h→07FFh`) on frame 16. Egg horizontal velocity was already zero from frame 2, so it cannot explain this startup delay.
+
+The timer routine's own conditions remain unchanged: it reloads while `C44F:C450 != 0` or `C741 != 0`, and otherwise decrements. `C15A` is an outer invocation gate, not an additional condition inside `29E7h`.
+
+Evidence: [Cameel startup timer gate — run #24](../games/PenguinLand/reverse-engineering/CAMEEL_STARTUP_TIMER_GATE_RUN24_2026-11-19.md). Run #24 artifact ID `14478543883`; ROM SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`. The exploratory run completed, but gameplay assertions were not evaluated.
+
+**Remaining:** close the C15A/C15D writer and transition lifecycle; then decode the `07E5h` collision helper and `AND E0h` branch in `1400h`. No additional Actions run is justified until static analysis is exhausted.
+
