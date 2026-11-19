@@ -2,9 +2,9 @@
 
 The [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) now traces the runtime gate beginning at 569Ah (56A3h is its final JP): when DD01h is nonzero, it reads the byte at (DE), stores it in DD02h and jumps to selector 51D2h. DD02h is therefore a runtime event/template selector. The main initialization path also calls 51D2h from 50D5h.
 
-The 535Fh copy loop advances its destination by 21h per template entry; this differs from the 20h stride used by the service pools. Helpers 54E3h/5A4Ch do not alter DE. A raw-ROM scan found no absolute DD01h writer and no direct CALL/JP target to the runtime gate at 569Ah; indirect/indexed writes and computed entry remain possible. The relationship between template destination records and service records remains open. No emulator or Actions run.
+The 535Fh copy loop advances its destination by 21h per template entry; this differs from the 20h stride used by the service pools. Helpers 54E3h/5A4Ch do not alter DE. Dispatcher 5649h routes event FEh through slot 14 at 567Fh to the runtime gate at 569Ah. A raw-ROM scan found no absolute DD01h writer; indirect/indexed writes remain possible. The relationship between template destination records and service records remains open. No emulator or Actions run.
 
-Next: inspect the immediate control-flow/data setup feeding 569Ah and the selected setup routine after 51D2h. Keep this bounded; do not start a broad stream-grammar hunt without a concrete lead.
+Next: inspect the FE dispatch caller to establish what DE points to and whether DD01h is a mode gate; then inspect only the selected setup routine after 51D2h.
 
 ## Latest reverse-engineering update — 2026-11-19 (event template selector and stride corrections)
 
