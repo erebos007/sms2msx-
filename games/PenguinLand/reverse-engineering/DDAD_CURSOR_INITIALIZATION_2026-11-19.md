@@ -128,6 +128,18 @@ The parser reads `F3h` at `53C4h`, increments DE, compares it with `E0h`, and br
 
 **Not yet established:** whether the subsequent stream eventually emits `FEh`, what selector follows such an FEh, or whether the DD01h gate is enabled at that later point.
 
+### 2.5 First live stream commands: F3 and F7
+
+The parser then processed the stream beyond its first byte:
+
+- At `5B7Fh), event `F3h` is followed by parameter `04h` at `5B80h`. Dispatcher slot 3 (`5669h`) targets `56E3h`.
+- The `56E3h` handler reads the parameter, forms `E4h` (`04h OR E0h`) and outputs it to port `7Fh`. It then executes `SET 6,(IX+0)`. Runtime RAM confirms `DDAD` changes from `80h` to `C0h`: bit 7 remains active and bit 6 is set by the F3 handler.
+- The parser subsequently consumes `85h` at `5B81h` with following data `0Ch` at `5B82h`, then continues through the stream.
+- A live `F7h` marker is reached at `5B92h`. Dispatcher slot 7 (`5671h`) targets `5846h`. That handler reads a parameter, uses it as an IX-relative field selector (base offset `+16`), and enters a loop through `5733h`. Further F7 markers are observed at `5BA1h` and `5BABh`; the handler's full timing/data semantics are not yet resolved.
+- At the latest captured stop, PC=`53E2h`, A=`F7h`, DE=`5BACh`, and the record cursor is `5BABh`. The stream bytes from `5BABh` begin `F7 00 02 A6 5B...`.
+
+No `FEh` event has been observed in this live DDAD stream so far. The F7 handler must be understood before interpreting later cursor progression; repeated F7 dispatches are part of the observed behavior, not evidence of a parser loop malfunction.
+
 ## 3. Corrected static simulation
 
 The portable simulator `tools/analyze_ddad_cursor_layout.py` previously used `de += 0x21`. It is corrected to `de += 0x20` and now models the actual `536Bh..5382h` sequence.
