@@ -1,3 +1,17 @@
+## CURRENT HANDOFF — 2026-11-19 (DDAD cursor overlay and DevLab partial recovery)
+
+- Added [DDAD cursor initialization report](games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md) and portable simulator `tools/analyze_ddad_cursor_layout.py`.
+- ROM SHA-256 remains `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`. FE verifier: 17 byte signatures + 3 structural checks + ROM hash = 21/21.
+- Selector-81 static simulation: family A copies template 5D04h to DD4D at 21h stride; DDAD+03/+04 (DDB0/DDB1) becomes E080h, while DDAD+00 bit 7 remains clear. Family B copies 5CCDh to DD0D; DDB0/DDB1 fall in a zero-filled gap and remain 0000h. These are conditional simulations, not live RAM captures.
+- DD00h is set by the hardware probe at 01C6h. The actual live selector and alternate-AF setup condition were not captured.
+- Only IX-indexed writes to event-record +03/+04 found are 55DFh/55E2h; parsers read these at 58CDh and 53BEh. DDAD's active-bit writer and whether it becomes active remain unresolved.
+- DevLab recovery is partial: z88dk 2.5 compiles a smoke ROM; openMSX 22.0 starts C-BIOS_MSX2 with a test ROM under Xvfb. Gearsystem 3.9.25 cannot start because libSDL3.so.0 is missing.
+- Fixed two DevLab defects: doctor.sh now checks zcc target configuration, z80asm, Gearsystem shared-library resolution and actual CLI startup; install-gearsystem.sh now preserves the complete release payload and diagnoses missing SDL3. devlab/README.md documents the runtime requirement and upstream headless MCP options.
+- No local Git checkout; full devlab/validate-local.sh was not run. No GitHub Actions/emulator run was performed.
+- User mentioned having a Gearsystem .mcpb bundle; it has not yet been supplied. Inspect it for a Linux x64 headless MCP path before deciding whether SDL3 installation or another runtime route is needed.
+
+**Next:** inspect the supplied Gearsystem MCPB if available. If it provides a usable Linux headless runtime, load the ROM and capture DD00/DD02/DD03, DDAD..DDB5, IX/DE and writes at DDAD/DDB0/DDB1. Otherwise resolve libSDL3.so.0. First determine whether DDAD bit 7 ever becomes set; do not assume the FE parser is live until observed. No Actions until the local/MCP runtime path is exhausted.
+
 ## CURRENT HANDOFF — 2026-11-19 (FE event stream cursor provenance)
 
 - Added [FE event dispatch caller report](games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md) and `tools/verify_fe_dispatch_chain.py`.
