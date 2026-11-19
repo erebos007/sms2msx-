@@ -1,5 +1,14 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (F2 event dispatch and IX+23 response)
+
+- Indirect event dispatch at `5649h` subtracts F0h and indexes the handler table at `5663h`. Slot 2 at `5667h` points to `5757h`, so event F2 selects the handler. It is reached through `5579h`.
+- The IX+23 readers at `5787h/57B1h` use event-record fields DD7B/DD9B and selectors DD6E/DD8E to construct VDP addresses via `59FFh`.
+- The fields DD7B/DD9B are offset +0Eh in event records DD6Dh/DD8Dh, which lie in the DD4Dh-based 0x20-stride record array. Their initialization is the next target (`5946h`, `58A4h`).
+- Corrected the earlier F3/slot-3 mapping; F2/slot-2 is verified by local ROM signatures.
+
+
+
 ## Current recovery point — 2026-11-19 (0C37 point test and IX+23 consumers)
 
 See [0C37/IX+23 response report](../games/PenguinLand/reverse-engineering/ACTOR_INTERACTION_RESPONSE_0C37_IX23_2026-11-19.md).
