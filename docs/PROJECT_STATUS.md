@@ -1,5 +1,12 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (event-record service chain)
+
+[Event-record service-chain report](../games/PenguinLand/reverse-engineering/EVENT_RECORD_SERVICE_CHAIN_2026-11-19.md) documents the per-frame event engine. The DD4D pool contains six 0x20-byte records, serviced by 5946h and then 58A4h; a separate DD0D pool contains nine records serviced by 53ECh. Routine 5946h increments the record timer (+0Bh) and evolves +0Eh using direction/sign (+12h) and overflow compensation (+0Fh), confirming DD7B/DD9B are dynamic VDP-address state. Routine 58CDh consumes a mutable event-stream cursor (+03h/+04h), recognizes E0h/80h markers and reloads +0Ah from +15h before entering common transition code at 55CFh. Initial templates, exact selector values, full stream grammar and final VRAM output remain open. Static ROM analysis only; no emulator or Actions run.
+
+Next: decode initialization at 51A0h–5390h and recover the six DD4D record templates and initial +01/+03/+04/+0Eh values, then map the event stream and VDP writes.
+
+
 ## Latest reverse-engineering update — 2026-11-19 (event record fields)
 
 DD7B/DD9B are now identified as RAM VDP-address high-byte fields at +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are address selectors at +01h. F2 handler 5757h combines these with actor IX+23 and calls 59FFh to program the VDP write address. The event service at 5104h iterates six 0x20-byte records and calls 5946h for active entries; this routine updates record +0Eh. A second pass invokes 58A4h. The record templates, exact selectors and final VDP pattern data are still under investigation.
