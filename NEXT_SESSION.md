@@ -6,7 +6,7 @@
 - The dispatch is reached through the conditional jump at `5579h` to `5649h`. The previous F3/slot-3 interpretation was an off-by-one table alignment error and is withdrawn.
 - The two IX+23 readers are at `5787h` and `57B1h`; they use per-channel fields DD7B/DD9B and DD6E/DD8E before calling `59FFh` to program the VDP address.
 - Static verifier includes the F2 pointer and dispatch jump. Both new signatures were checked locally and pass.
-- **Next:** inspect initialization paths for event records based at DD4Dh (notably records DD6Dh and DD8Dh, which contain DD7B/DD9B at offset +0Eh). Trace initializer routines `5946h` and `58A4h`, then identify the actual VRAM destinations/pattern data used by F2.
+- **Next:** inspect event-service records based at DD4Dh (notably DD6Dh and DD8Dh, whose +0Eh fields are VDP address high bytes DD7B/DD9B and +01h selectors DD6E/DD8E). Trace routines `5946h` and `58A4h`, then identify actual VRAM destinations/pattern data used by F2.
 
 
 
