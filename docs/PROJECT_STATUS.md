@@ -1,3 +1,14 @@
+## CURRENT HANDOFF — 2026-11-19 (DD01h gameplay watchpoint)
+
+- After deterministic Round 01 startup, RAM area 7 offset 1D00h reads DD00..DD03 = 01 00 80 00. RAM area 7 maps C000h–FFFFh; DD00h is offset 1D00h (offset 1A00h is DA00h and was an earlier exploratory addressing mistake).
+- DD01h write watchpoint installed only after active gameplay; no hit in 900 idle frames or six controlled windows (Right/Left/Up/Down/Button 1/Button 2, each 60 pressed + 60 released). FE execution breakpoint 569Ah also not hit.
+- A pre-boot DD01 watchpoint stopped at PC=007Ah during BIOS RAM clear; this is excluded as a game-level writer.
+- F8h/F9h execute breakpoints at 5818h/5833h did not hit during a separate 900-frame active Round 01 idle window. Static handler interpretation remains unverified dynamically.
+- Report: [DD01h gameplay write-watchpoint](games/PenguinLand/reverse-engineering/DD01_WRITE_WATCHPOINT_GAMEPLAY_2026-11-19.md).
+- A multi-segment asynchronous frame experiment did not provide synchronized completion/readback and is excluded from evidence. No Actions, RAM writes or ROM patches.
+- Next: retain DD01h write and 569Ah execute breakpoints through the known first Cameel egg-loss/respawn transition. Do not repeat title startup, 900-frame idle baseline, or the six-input sweep.
+
+
 ## CURRENT HANDOFF — 2026-11-19 (event-stream VM control flow and checkout validation)
 
 - F6h–F9h are control-flow opcodes in the event dispatcher: F6h = absolute stream jump (5733h), F7h = counted loop (5846h), F8h = stream call (5818h), F9h = stream return (5833h). F7h branch and exit paths were both single-stepped in Gearsystem; see [control-flow report](../games/PenguinLand/reverse-engineering/PENGUINLAND_EVENT_STREAM_CONTROL_FLOW_F6_F9_2026-11-19.md).
