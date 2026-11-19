@@ -49,6 +49,7 @@ COORD_HELPER_07A6 = bytes.fromhex(
 COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
 COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
 COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
+COORD_OFFSET_TABLE = bytes.fromhex("03 32 FF FF")
 HORIZONTAL_MOVE = bytes.fromhex("FD 56 10 FD 5E 0F FD 66 08 FD 6E 07 19 FD 74 08 FD 75 07 C9")
 VERTICAL_MOVE = bytes.fromhex("FD 56 0E FD 5E 0D FD 66 06 FD 6E 05 19 FD 74 06 FD 75 05 C9")
 CAMEEL_HANDLER = bytes.fromhex(
@@ -85,6 +86,7 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
         ("coordinate_helper_state12_transition_call", 0x11D2, COORD_CALL_11D2),
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
+        ("coordinate_actor_offset_lookup", 0x0828, COORD_OFFSET_TABLE),
         ("horizontal_velocity_integrator", 0x1B07, HORIZONTAL_MOVE),
         ("vertical_velocity_integrator", 0x1AF3, VERTICAL_MOVE),
         ("cameel_update_handler", 0x2A81, CAMEEL_HANDLER),
@@ -115,6 +117,9 @@ def verify(rom: bytes) -> dict[str, Any]:
                            "state12_call":"1408 calls 07E5 with C=(IY+6), IY=C440; computes clamp(Y-1) and clamp(Y-13), then tests (OR & 0xE0)",
                            "state12_true_y_range":"0x21..0xCC inclusive",
                            "state13_call":"162B calls full 07CB helper then tests (OR & 0xE0)",
+                           "actor_offset_lookup_0828":{"index_0":"0x03 (+3)","index_1":"0x32 (+50)","index_2":"0xFF (-1)"},
+                           "actor_offset_evidence":"Existing Gearsystem run 15 actor-pool samples show C400+0=0, C440+0=1 and C480+0=2; the indexed table lookup uses these as subtype indices",
+                           "offset_sign":"IY+10 sign bit set keeps table offset positive; clear sign bit applies NEG before adding to X",
                            "helper_07A6":"Direct calls at 0D44, 11D2 and 152C clamp C=(IY+6) twice into C281/C282; return B=(incoming B-5)+10 = incoming X+5; C unchanged",
                            "helper_07A6_true_y_range":"0x20..0xBF inclusive for (C281 OR C282) & 0xE0",
                            "semantic_limit":"Arithmetic is exact; game-level meaning of both coordinate ranges and the 078C prefix reachability remain under investigation"},
@@ -135,7 +140,8 @@ def verify(rom: bytes) -> dict[str, Any]:
             "The call site at 0274h is proven, but it is reached only when the C15A gate at 026A is clear. A nonzero C15A diverts through 214F and skips both actor dispatch and the Cameel timer call.",
             "Run 24 observed C15A=C15D=1 for startup frames 2-14, both zero from frame 15, and the first timer decrement at frame 16. This is dynamic evidence for the additional startup gate; the exact scroll-state transition semantics remain to be closed.",
             "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all.",
-            "The coordinate helper checks at 07CB/07E5/07A6 are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield."
+            "The coordinate helper checks at 07CB/07E5/07A6 and the 0828h lookup bytes are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield.",
+            "The 0828h lookup interpretation is cross-checked against the already archived run 15 actor-pool artifact; no new dynamic run was performed."
         ]
     }
 
