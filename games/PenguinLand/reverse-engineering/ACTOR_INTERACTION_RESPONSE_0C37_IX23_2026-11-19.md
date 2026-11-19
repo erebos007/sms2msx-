@@ -3,7 +3,7 @@
 ## Provenance
 
 - ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
-- Method: static byte-level tracing of `0C37h`, its caller at `1069h`, the indirect event dispatch at `5649h), and the two IX+23 readers at `5787h` and `57B1h`.
+- Method: static byte-level tracing of `0C37h`, its caller at `1069h`, the indirect event dispatch at `5649h`, and the two IX+23 readers at `5787h` and `57B1h`.
 - No new emulator or Actions run.
 
 ## 1. 0C37h is a point-in-rectangle test
