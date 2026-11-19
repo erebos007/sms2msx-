@@ -1,3 +1,18 @@
+## Newly supplied Chimera projects — 2026-11-19
+
+The user attached START01–START04 archives; all four were opened successfully as ZIP containers and their project metadata/input rows inspected. All use Gearsystem core commit `fbd5a45f9737955bfceb209f56d8d33408698a18`, core SHA-1 `C1FEB5574E52DA9BF575CBE461D4F05D9CA78650`, SMS system, and ROM SHA-1 `8762239C339A084DFB8443CC38515301476BDE28`.
+
+| Capture | SHA-256 | Input rows |
+|---|---|---:|
+| START01 | `b8b3853efa04e4a172cb6e17f3fd62f1e54d79df53df31c79715f6d98d23ab92` | 1,497 |
+| START02 | `02e0c08cc2073b2d740e67216032ef406114d223f9df83c73ece5dca2e08eac1` | 8,843 |
+| START03 | `f1802cecce30e530d878d876c823cf71b108db1d0a2f13acee64d3a5f35c4a94` | 4,219 |
+| START04 | `88a9b7d8433774740faab89d82d5c619e7c7801f4518f12ab5c60a5cda92b327` | 4,471 |
+
+The four original archives remain user-provided conversation attachments, not repository assets. **Request the matching MP4 recordings for START01, START02, START03 and START04** before attempting visual/frame correlation or inferring what the inputs did in-game. Do not ask for new captures until these existing pairs have been reviewed and a concrete information gap remains.
+
+---
+
 ## MANDATORY DEVLAB PACKAGE RECOVERY — 2026-11-19
 
 Every successor must attempt to recover and install the pinned portable DevLab package before doing project work. Read `devlab/PACKAGE.md` and `devlab/package/manifest.json`; run `python3 devlab/package/install_devkit.py --workspace .`, then source `.tools/sms2msx-env.sh` and run `sh devlab/doctor.sh` plus `sh devlab/validate-local.sh`.
