@@ -1387,3 +1387,15 @@ The initialization sequence `31D0h–321Fh` writes `4Eh` to `+0Fh` for both play
 3. Keep the active Gearsystem scenario frame bound at 900 frames per request. Both modified scenarios are version 3 and use `900 + 900` for the 1800-frame baseline. The full local `devlab/validate-local.sh` could not be run because this container has no private-repository checkout or mounted local DevLab; no tools were reinstalled. The modified scenario JSON and frame bounds were checked, and the required .gitignore entries are present.
 
 Do not repeat the long-idle/first-cycle baseline, the five direct absolute writer tests, or the noisy C44F memory watchpoint.
+
+
+## R#19 HUD split — 2026-11-19
+
+See `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`.
+
+- C-BIOS `keyint` calls H.KEYI (`FD9Ah`) before reading S#0; H.TIMI (`FD9Fh`) is reached only when S#0 bit 7 marks VBlank. H.KEYI can therefore inspect S#1.FH, acknowledge it, restore R#15=0, and return for the BIOS S#0 read.
+- A SCREEN 4/G3 diagnostic implements a fixed 24-line HUD and one-pixel/frame playfield scroll: H.TIMI resets R#23=0 and arms R#19=24; FH applies the current R#23 offset and disables IE1 until the next VBlank.
+- openMSX 22.0 / C-BIOS MSX2 result: 16 KiB ROM2 SHA-256 `775bfb2a2aefaf15e5f19642388317229f4ff33ff4bf2e719f6e83942ee00ac0`; screenshot SHA-256 `63593c1be1eee7de584a259293d15b98dacaf8e2a5b8a266737584ab39ceddba`; split at active line 24 (capture y=48).
+- Counters: H.KEYI=2634, FH=1316, H.TIMI=1318; H.KEYI=FH+H.TIMI. A separate fixed-offset run yielded 1301 FH / 1301 H.TIMI / 2602 H.KEYI.
+- Emulator evidence only. Test overrides default C-BIOS hooks and does not chain existing resident hooks. Physical MSX2, vendor BIOS compatibility, hook chaining and PNT/sprite workload stress remain open.
+- Decision: R#19 split is viable in the tested C-BIOS/openMSX configuration. Keep full-screen R#23 fallback until physical and hook-chain tests pass.
