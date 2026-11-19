@@ -1,5 +1,19 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (0BEE actor-pair interaction and C28C)
+
+See [actor-pair interaction report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md).
+
+- `0BEEh` performs a vertical point-in-interval test and a horizontal interval-overlap test between IY and IX actor records. The shared `0C88h` compare routine implements the interval relation; both axes must pass before IX+22 is set and IX+23 receives the IY subtype/index.
+- C400 state 04 calls it with IX=C440; C440 state 13 calls it with IX=C400. This is the pairwise geometric interaction test; the preceding 07CB predicate is a separate movement/range limiter.
+- C28Ch/C28Dh is a fixed-point horizontal anchor initialized from fractional X and integer X−8, then advanced by the actor horizontal velocity in `17DEh`. The derived IY+20 field still needs semantic identification.
+- The `078Eh` prefix is directly reachable from `106Eh`; its conditional Y−16 sample is documented separately. Previous “no direct caller” statement was wrong.
+- 11 additional ROM signatures were checked locally and passed. No new emulator/Actions run.
+
+Next: trace consumers of IX+22/IX+23 and the `0C37h` check at `1069h`; determine the role of the C28Dh-derived IY+20 field.
+
+
+
 ## Current recovery point — 2026-11-19 (actor-specific coordinate gates; 078E prefix reachable)
 
 New reports:
