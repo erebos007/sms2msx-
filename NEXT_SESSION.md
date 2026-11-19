@@ -1,3 +1,19 @@
+## CURRENT HANDOFF — 2026-11-19 (DDAD runtime trace; copy-stride correction)
+
+- Gearsystem 3.9.25 now runs in this sandbox using user-supplied SDL3 Debian packages extracted to a temporary prefix and `LD_LIBRARY_PATH`. No system-wide dpkg install was performed; APT remains unavailable. Headless MCP `initialize` and `tools/list` pass; ROM load succeeds. No .mcpb is required for this local path.
+- Original ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- **Runtime DDAD activation confirmed:** observed startup has `DD00=01`, `DD02=81`; template `5CCDh` (count 6) is copied to the pool beginning at `DD0Dh`. Its sixth record at `5CFBh` is copied to `DDADh`, setting `DDAD=80h` and cursor `DDAD+03/+04=7F 5B` (`5B7Fh`).
+- At PC `536Bh`, LDIR had just copied the first byte from `5CFBh` to `DDADh`: `IX=5CFB`, `HL=5CFC`, `DE=DDAE`, `BC=0008`. After the remaining eight bytes, `DDAD..DDB5 = 80 00 02 7F 5B 00 00 00 0F`.
+- Trailer `20 01 00 00 00` is written at `DDB6..DDBA`. The pointer arithmetic at `537B..5382` leaves `DE=DDCD`, proving a net record stride of `20h`.
+- The static simulator was wrong: `de += 0x21` is corrected to `de += 0x20`. Both selector-81 families now place their final template record at DDAD, active with cursor 5B7F. This removes the supposed 21h/20h overlay discrepancy.
+- Runtime service path: `50FB BIT 7,(IX+0)` with `IX=DDAD`, then `50FF CALL NZ,5396`; parser `53BE/53C1` loads `DE=5B7F`. The first stream byte at 5B7F is `F3h`, read at `53C4h`; it branches to `53E2h`. No FE marker has yet been observed.
+- Detailed evidence, protocol, package hashes and corrected model: [DDAD runtime initialization report](games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md).
+- DevLab remains partial: z88dk and openMSX pass; Gearsystem passes only with the temporary SDL3 library prefix. No local Git checkout; `devlab/validate-local.sh` not run. No Actions run.
+
+**Next:** continue the live parser from `53E2h`, following DE from `5B7Fh` through F3 and later stream bytes. Establish whether an FE marker occurs, whether DD01h enables its gate, and which selector is stored in DD02h. Do not repeat the DDAD initialization trace or the static 21h-stride analysis.
+
+---
+
 ## CURRENT HANDOFF — 2026-11-19 (DDAD cursor overlay and DevLab partial recovery)
 
 - Added [DDAD cursor initialization report](games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md) and portable simulator `tools/analyze_ddad_cursor_layout.py`.
