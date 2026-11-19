@@ -1,11 +1,11 @@
 ## CURRENT HANDOFF — 2026-11-19 (runtime event selector caller traced)
 
 - Added selector caller analysis to [event-template selection report](games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
-- Runtime gate begins at 569Ah; 56A3h is its final JP. It checks DD01h; if nonzero, it reads the byte at (DE), stores it in DD02h, then jumps to selector 51D2h. Thus DD02h is a runtime event/template selector driven by the current DE stream byte, not only a startup setting. The gate itself does not advance DE before selection.
+- Runtime gate begins at 569Ah; 56A3h is its final JP. It checks DD01h; if nonzero, it reads (DE), stores the byte in DD02h and jumps to selector 51D2h. A raw-ROM scan found no absolute DD01h writer and no direct CALL/JP target to 569Ah; indirect/indexed writes and computed entry remain possible. The gate does not advance DE.
 - Main initialization path at 50D5h also calls 51D2h after calls to 5129h, 5142h and 5170h.
 - Selector table corrections remain: accepted DD02h range 81h..96h; paired setup table base is family +2Ah.
 - Template copy stride is 21h; service pools remain 20h stride. Helpers 54E3h/5A4Ch do not modify DE. This discrepancy is unresolved; do not assume template records are the service records.
-- **Next:** trace who sets DD01h and DE before the gate at 569Ah, follow the stream byte/event IDs into selector choices, and map template destination records to actual service consumers. Inspect the full setup variants and stream grammar. No emulator/Actions run.
+- **Next (bounded):** inspect only the immediate control-flow/data setup feeding the 569Ah gate and the setup routine selected after 51D2h. Stop if DD01h/DE can only be resolved through a broad indirect-write hunt; do not expand into full stream grammar yet. No emulator/Actions run.
  
 ## CURRENT HANDOFF — 2026-11-19 (event template stride and selector corrections)
 
