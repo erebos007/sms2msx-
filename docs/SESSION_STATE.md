@@ -1,5 +1,17 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (0C37 point test and IX+23 consumers)
+
+See [0C37/IX+23 response report](../games/PenguinLand/reverse-engineering/ACTOR_INTERACTION_RESPONSE_0C37_IX23_2026-11-19.md).
+
+- `0C37h` tests the candidate point (IY.X, IY.Y−16) against IX=C580h intervals at caller `1069h`; carry branches to 10AAh.
+- IX+23 is consumed at `5787h` and `57B1h` as a subtype-indexed value used to build VDP addresses through `59FFh`. This is consistent with a subtype-specific visual response, but the exact table values/effect and the causal role of IX+22 remain open.
+- Five new signatures for the point test, caller, readers and VDP address helper pass locally. No emulator/Actions run.
+
+Next: resolve the `5663h` dispatch table, handler `5757h`, and the DD7B/DD9B lookup tables/initialization.
+
+
+
 ## Current recovery point — 2026-11-19 (pairwise interaction and animation phase)
 
 See [0BEE/C28C report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md).
