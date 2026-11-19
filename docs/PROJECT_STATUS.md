@@ -19,6 +19,10 @@ Next: reconcile the SCREEN 4 direction with the missing renderer implementation 
 
 ---
 
+## Physical MSX2 validation — 2026-11-19
+
+The user reports that the SCREEN 4 VRAM-bank smoke ROM was tested on their physical MSX2 and works correctly. This is a successful real-hardware validation, independent of the earlier openMSX result. Hardware model/configuration, test duration and observed result details beyond “works correctly” were not specified; do not invent them. The ROM remains a diagnostic only, not the PenguinLand SCREEN 4 renderer/port. ROM SHA-256: `ada5ed6a3062108b5304073a86cac01f13f4d0a970b09eb7fd6a64389af1a4d4`.
+
 ## DEVLAB MULTIPART PACKAGE — 2026-11-19 (uploaded by user)
 
 The portable DevLab archive is now present on GitHub main as three binary parts under `devlab/package/`:
