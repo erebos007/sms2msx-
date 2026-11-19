@@ -10,6 +10,12 @@ Reusable setup contract for each disposable engineering sandbox. Setup logic/man
 - `build/`: generated ROMs/maps/symbols/results (ignored).
 - Original SMS ROMs, BIOS images, private dumps and user media: never commit.
 
+## Gearsystem runtime
+
+The pinned Linux release is the Ubuntu 24.04 x86-64 build and dynamically requires SDL3. Ensure that `libSDL3.so.0` resolves before treating Gearsystem as installed. The installer preserves the complete release payload (controller database, shaders and MCP hardware resources) and reports unresolved shared libraries. `devlab/doctor.sh` checks actual command execution and dynamic-library resolution, not only executable presence.
+
+Gearsystem also offers an optional headless MCP interface. Its upstream documentation describes `--mcp-stdio --headless` and `--mcp-http --headless`; this is an alternative debugging interface, not a substitute for the pinned local executable validation. See [Gearsystem MCP documentation](https://github.com/drhelius/Gearsystem/blob/master/MCP_README.md).
+
 ## Fresh Debian/Ubuntu x86-64 sandbox
 
 ```sh
