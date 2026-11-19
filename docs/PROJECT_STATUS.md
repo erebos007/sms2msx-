@@ -1,3 +1,9 @@
+## Latest reverse-engineering update — 2026-11-19 (event template selection)
+
+[Event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) decodes the selector at 51D0h and the paired pointer tables at 522Ah/5280h. DD02h selects an index in 81h..97h; DD00h chooses a table family. Each index supplies both a ROM template pointer and a setup-routine pointer. Shared copy entry 535Fh reads a count and copies nine-byte records. Template 5D04h contains four records with selectors 80h/A0h/C0h/E0h and initial stream cursors 4BB3h/4C49h/4CE5h/4D81h. Template 5CCDh contains six records of the same width. The setup routine chooses the destination pool/base; exact DE progression and +0Eh/+0Fh initialization remain unresolved because helper calls 54E3h/5A4Ch may alter registers. Static local ROM analysis only; no emulator/Actions run.
+
+Next: trace setup routine variants and helper register effects, then map initial VDP address fields and decode selected event streams.
+
 # Project Status
 
 ## Latest reverse-engineering update — 2026-11-19 (event-record service chain)
