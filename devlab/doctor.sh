@@ -3,14 +3,34 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 . "$ROOT/tools/env.sh"
 FAIL=0
-check(){ if "$@"; then :; else echo "MISSING/FAIL: $*" >&2; FAIL=1; fi; }
-echo "SMS2MSX DevLab: $ROOT"; uname -srm; python3 --version
-check test -x "$Z88DK_HOME/bin/zcc"; check test -x "$Z88DK_HOME/bin/z88dk-z80asm"
-[ ! -x "$Z88DK_HOME/bin/zcc" ] || "$Z88DK_HOME/bin/zcc" +msx -version 2>&1 | head -n 3 || true
-check test -x "$OPENMSX_HOME/bin/openmsx"
-[ ! -x "$OPENMSX_HOME/bin/openmsx" ] || "$OPENMSX_HOME/bin/openmsx" --version 2>&1 | head -n 2
+check() {
+  if "$@" >/dev/null 2>&1; then
+    printf 'PASS: %s\n' "$*"
+  else
+    printf 'FAIL: %s\n' "$*" >&2
+    FAIL=1
+  fi
+}
+echo "SMS2MSX DevLab: $ROOT"
+uname -srm
+python3 --version
+check "$Z88DK_HOME/bin/zcc" +msx -specs
+check "$Z88DK_HOME/bin/z88dk-z80asm" -h
+check "$OPENMSX_HOME/bin/openmsx" --version
 GEARSYSTEM_HOME="${GEARSYSTEM_HOME:-$SMS2MSX_TOOLS_ROOT/gearsystem-3.9.25}"
-check test -x "$GEARSYSTEM_HOME/gearsystem"
-[ ! -x "$GEARSYSTEM_HOME/gearsystem" ] || "$GEARSYSTEM_HOME/gearsystem" --version 2>&1 | head -n 2 || true
-[ "$FAIL" -eq 0 ] || { echo "DevLab incomplete; run sh devlab/bootstrap.sh" >&2; exit 1; }
-echo "PASS: pinned DevLab executables present."
+if [ -x "$GEARSYSTEM_HOME/gearsystem" ]; then
+  if command -v ldd >/dev/null 2>&1; then
+    MISSING=$(ldd "$GEARSYSTEM_HOME/gearsystem" 2>&1 | grep 'not found' || true)
+    if [ -n "$MISSING" ]; then
+      printf 'FAIL: Gearsystem has unresolved shared libraries:\n%s\n' "$MISSING" >&2
+      FAIL=1
+    fi
+  fi
+  check "$GEARSYSTEM_HOME/gearsystem" --version
+  check "$GEARSYSTEM_HOME/gearsystem" --help
+else
+  echo "FAIL: Gearsystem executable missing at $GEARSYSTEM_HOME" >&2
+  FAIL=1
+fi
+[ "$FAIL" -eq 0 ] || { echo "DevLab incomplete; resolve the failures above." >&2; exit 1; }
+echo "PASS: pinned DevLab tools are runnable."
