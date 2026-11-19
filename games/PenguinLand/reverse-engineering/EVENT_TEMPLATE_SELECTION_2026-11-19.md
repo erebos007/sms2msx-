@@ -110,10 +110,10 @@ The count byte is `04h`; the following data divides exactly into four nine-byte 
 | +01 | 80 | A0 | C0 | E0 |
 | +02 | 02 | 02 | 02 | 02 |
 | +03/+04 | 4BB3 | 4C49 | 4CE5 | 5B7F |
-| +05 | F0 | F0 | F0 | F0 |
+| +05 | F0 | F0 | F0 | 00 |
 | +06 | 01 | 00 | 00 | 00 |
-| +07 | 05 | 02 | 03 | 04 |
-| +08 | 02 | 03 | 04 | 05 |
+| +07 | 05 | 02 | 05 | 00 |
+| +08 | 02 | 03 | 04 | 00 |
 
 The +03/+04 little-endian words are initial stream cursors, consistent with the independent finding that `58CDh` consumes and advances the mutable cursor at record +03/+04. The +01 values are distinct selectors (80/A0/C0/E0); their exact hardware/VDP semantics remain to be established.
 
@@ -148,7 +148,7 @@ Consequently, the selected template pointer alone does not identify the destinat
 - Runtime gate `569Ah..56A5h` reads `(DE)` into `DD02h` when `DD01h` is nonzero, then jumps to the selector at `51D2h`.
 - Each selector maps to both a ROM template pointer and a setup-routine pointer.
 - `535Fh` is a shared template-copy entry. It reads a count byte, copies nine bytes, writes five additional bytes, then advances DE by a net `21h` bytes per iteration.
-- `5D04h` is a four-record template whose +03/+04 words are `4BB3h`, `4C49h`, `4CE5h`, `4D81h`.
+- `5D04h` is a four-record template whose +03/+04 words are `4BB3h`, `4C49h`, `4CE5h`, `5B7Fh`.
 - `5D04h` record +01 values are `80h/A0h/C0h/E0h`; +05 is `F0h).
 
 **Still open**
