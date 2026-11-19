@@ -1,3 +1,15 @@
+## Current recovery point — 2026-11-19 (event template selection and copy path)
+
+See [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
+
+- 51D0h selects an index from DD02h (81h..97h) and DD00h selects one of two paired tables at 522Ah/5280h. Each index provides a template pointer and a setup-routine pointer from the parallel table at base + 2Bh.
+- 535Fh reads a count byte and copies nine-byte records from the selected ROM template. 5D04h is count 04h/four records; 5CCDh is count 06h/six records. Both use nine-byte records.
+- In 5D04h, +01 selectors are 80h/A0h/C0h/E0h and +03/+04 initial stream cursors are 4BB3h/4C49h/4CE5h/4D81h. The setup routine, not the template alone, chooses destination pool/base.
+- Helpers 54E3h and 5A4Ch execute inside the copy loop. Their register effects must be traced before asserting destination stride or field +0Eh/+0Fh initialization.
+- ROM SHA-256 remains 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310. Static analysis only; no emulator/Actions run.
+
+Next: trace setup routine variants and helper calls; determine destination progression and initial VDP address fields, then decode selected event streams.
+
 # Session State / Recovery Point
 
 ## Current recovery point — 2026-11-19 (event-record service chain)
