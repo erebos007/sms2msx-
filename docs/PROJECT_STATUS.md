@@ -1,3 +1,17 @@
+## CURRENT HANDOFF — 2026-11-19 (DDAD stream F3/F7 runtime dispatch)
+
+- DDAD activation and cursor provenance are closed: family-B selector 81h copies template record `5CFBh` to `DDADh`; active bit 7 is set and cursor is `5B7Fh`. Copy/service stride is `20h), not `21h`; simulator corrected.
+- Live parser reads `F3h` at `5B7Fh`, parameter `04h` at `5B80h). Dispatcher slot 3 points to `56E3h`; handler outputs `E4h` to port `7Fh` and sets bit 6 of DDAD. Runtime record byte changes `80h -> C0h`.
+- Parser then consumes `85h` at `5B81h) with data `0Ch` at `5B82h`.
+- Live `F7h` markers have been reached at `5B92h`, `5BA1h` and `5BABh`. Slot 7 points to handler `5846h`, which selects an IX-relative field using the following parameter and loops through `5733h`. Full F7 semantics remain open.
+- Current captured stop: PC=`53E2h`, A=`F7h`, DE=`5BACh`; DDAD cursor bytes are `AB 5B` (cursor `5BABh`). Stream begins there with `F7 00 02 A6 5B...`.
+- No FEh marker has yet been observed in this active DDAD stream. Do not infer FE from unrelated raw-ROM occurrences.
+- SDL3/Gearsystem recovery and corrected model are documented in [DDAD runtime report](games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md). Gearsystem runs only with the temporary SDL3 library prefix; no system-wide package installation, no local Git checkout, no full DevLab validation, no Actions.
+
+**Next:** trace handler `5846h` and its `5733h` loop for the F7 command at `5BABh`; determine its parameter/data consumption and the condition that advances the cursor. Then continue the same live stream until an FEh marker is actually dispatched. Do not repeat the DDAD initialization or stride experiment.
+
+---
+
 ## Latest update — 2026-11-19 (DDAD live activation and stream cursor confirmed)
 
 The [DDAD runtime initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md) replaces the previous static-only conclusion. Gearsystem 3.9.25 now runs in the current sandbox using user-supplied SDL3 packages extracted to a temporary library prefix; headless MCP initialization and ROM load pass.
