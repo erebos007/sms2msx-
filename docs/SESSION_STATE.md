@@ -1,5 +1,18 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (event-record service chain)
+
+See [event-record service-chain report](../games/PenguinLand/reverse-engineering/EVENT_RECORD_SERVICE_CHAIN_2026-11-19.md).
+
+- DD4D-based pool: six records at 0x20 stride; active records are serviced by 5946h, then 58A4h in a second pass. DD0D-based pool is separate: nine records serviced by 53ECh.
+- 5946h increments +0Bh, compares +0Ah/+0Bh, and advances +0Eh using +12h sign/direction and +0Fh overflow compensation. DD7B/DD9B therefore contain dynamic per-frame address state.
+- 58A4h is the second update pass. 58CDh parses a mutable stream pointer at +03h/+04h, recognizes E0h/80h markers, reloads +0Ah from +15h, and reaches common transition code at 55CFh.
+- 55CFh updates +0A/+0B/+0C/+0D/+13/+14/+15 and the stream cursor. Exact initial templates, selectors, stream grammar and final VRAM destinations remain unresolved.
+- Static local ROM analysis only; no emulator/Actions run. ROM SHA-256: 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310.
+
+Next: trace initialization at 51A0h–5390h, identify six record templates and initial +01/+03/+04/+0E values, then decode stream data and VDP helpers.
+
+
 ## Current recovery point — 2026-11-19 (event record address fields)
 
 - DD7B/DD9B are RAM VDP-address high-byte fields at offset +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are the corresponding selectors at +01h.
