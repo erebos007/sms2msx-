@@ -1,5 +1,17 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19
+
+The Cameel-related coordinate helper has been decoded at byte level. See [Cameel coordinate gate 07E5 analysis](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07E5_2026-11-19.md).
+
+- `07CBh` is the complete coordinate helper; `07E5h` is an interior entry at `DEC C`.
+- Clamp helper `0744h`: unsigned input below `C0h` is returned unchanged; input at/above `C0h` returns zero.
+- The `1408h` state-12 path derives `clamp(Y-1)` and `clamp(Y-13)` from `C440h), then tests their OR with `E0h`. Exhaustive evaluation gives true for Y=`21h..CCh`.
+- This is an arithmetic coordinate-range test, not a collision bitfield. Its exact gameplay purpose remains unconfirmed.
+- The static Cameel verifier now checks the helper and call-site byte signatures. No new emulator or Actions run was needed; no DevLab validation is claimed.
+
+
+
 Last updated: 2026-11-17 (HMMM atlas v5 runtime validation passed on generic C-BIOS MSX2 64K and Sony HB-F1 in openMSX 21.0)
 
 ## Reproducible DevLab
