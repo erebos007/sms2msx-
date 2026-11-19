@@ -1,3 +1,9 @@
+## User-supplied Chimera gameplay captures
+
+The user can supply Chimera project archives containing frame-indexed gameplay inputs and a frame counter, together with the MP4 corresponding to the same sequence. Successors should request a targeted capture whenever a controlled gameplay experiment would improve the investigation. Specify the start state, controls, exact hold/idle durations and target event; request both the Chimera archive and its associated MP4.
+
+Preserve originals and SHA-256 hashes. Decode input columns only with the matching Chimera core schema, then correlate frame indices with the paired video. Reuse `tools/chimera_input_inspect.py`, `tools/chimera_to_gearsystem.py` and their tests rather than rebuilding this workflow.
+
 # SMS2MSX DevLab
 
 Reusable setup contract for each disposable engineering sandbox. Setup logic/manifests are tracked; installed binaries and caches are local.
