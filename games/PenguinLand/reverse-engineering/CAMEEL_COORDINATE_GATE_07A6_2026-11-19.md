@@ -67,14 +67,14 @@ The first two call sites may consume returned `B=X+5` later in their respective 
 
 ## 3. Relationship to the code preceding 07A6h
 
-The bytes at `078Ch–07C8h` contain a separate entry/path:
+The bytes at `078Eh–07C8h` contain a separate, directly reachable entry/path (corrected by the later [078Eh caller analysis](COORDINATE_HELPER_ENTRY_078E_AND_CALLER_106E_2026-11-19.md)):
 
 - It checks `(IY+6) < C0h`; otherwise branches to `07C3h`, which clears both `C281h` and `C282h` and returns.
 - It loads `B=(IY+8)`, `C=(IY+6)), and tests the sign of `(IY+0Eh)` through `RLA`.
 - If the sign path is taken, it adds `F0h` to C (subtracts 16 modulo 256).
 - It then falls through into `07A6h`.
 
-This prefix is not executed by the three direct `CALL 07A6h` sites. The preceding entry has no direct CALL target found in the ROM; its reachability/entry mechanism remains unresolved. Do not conflate its optional Y−16 adjustment with the direct `07A6h` calls.
+This prefix is not executed by the three direct `CALL 07A6h` sites. It is reached by a direct `CALL 078Eh` at `106Eh`. Do not conflate its optional Y−16 adjustment with the direct `07A6h` calls.
 
 ## 4. Comparison with 07CBh/07E5h
 
@@ -87,7 +87,7 @@ This prefix is not executed by the three direct `CALL 07A6h` sites. The precedin
 
 - **High:** `07A6h` byte decode, clamp semantics, returned B/C effects, three direct call sites, and exact `20h..BFh` test range.
 - **Medium:** the range test represents a vertical actor-validity/playfield gate. The exact game-level purpose remains open.
-- **Open:** register liveness of returned B at `0D44h` and `11D2h`; reachability of the `078Ch` prefix; and semantic meaning of the `0828h+(IY+0)` table lookup used by `07CBh`.
+- **Open:** register liveness of returned B at `0D44h` and `11D2h`; the full gameplay meaning of the `078Eh` vertical-velocity-adjusted path; and semantic meaning of the `0828h+(IY+0)` table lookup used by `07CBh`.
 
 ## Reproduction signatures
 
