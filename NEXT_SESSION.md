@@ -1,3 +1,17 @@
+## USER GAMEPLAY-CAPTURE COLLABORATION PROTOCOL
+
+The user can provide **Chimera project archives** containing gameplay input sequences and their frame counter/indexing, plus the **MP4 recording corresponding to the same gameplay sequence**. Treat the Chimera project as the authoritative source for frame-indexed inputs and the MP4 as the visual reference for correlating game events, animation, timing and outcomes.
+
+Successors are explicitly allowed and encouraged to **ask the user to record a precise, targeted gameplay sequence whenever it would materially help an investigation** (for example, a controlled movement, button press/hold, idle interval, collision, enemy interaction, death/respawn or a specific state transition). Do not restrict requests to the four existing START captures. State the exact scenario to reproduce, the desired starting state, controls and durations, and the event/state to capture. Ask the user to send both:
+- the resulting Chimera project archive, preserving its input/frame data;
+- the MP4 recorded for that exact sequence.
+
+On receipt: preserve originals, calculate SHA-256 hashes, inspect project metadata/core identity and input rows, decode controls only against the matching Chimera core schema, and correlate frame indices with the associated MP4. Do not infer control meanings from column names alone. Reuse the existing Chimera inspection/conversion tools and tests; do not recreate them. Record any frame offset/alignment assumptions and validate them against visible events before drawing gameplay conclusions.
+
+This is an ongoing collaboration capability, not a one-time request: if a hypothesis needs a discriminating input sequence, ask the user for that sequence rather than relying only on speculative emulator control or passive captures.
+
+---
+
 ## CURRENT HANDOFF — 2026-11-19 (DD01h gameplay watchpoint)
 
 - After deterministic Round 01 startup, RAM area 7 offset 1D00h reads DD00..DD03 = 01 00 80 00. RAM area 7 maps C000h–FFFFh; DD00h is offset 1D00h (offset 1A00h is DA00h and was an earlier exploratory addressing mistake).
