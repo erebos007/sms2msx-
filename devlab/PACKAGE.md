@@ -28,7 +28,7 @@ sh devlab/doctor.sh
 sh devlab/validate-local.sh
 ```
 
-The installer downloads the bundle from the pinned GitHub path and verifies SHA-256 before extraction. If the download fails (including DNS failure), it prints an explicit request for the owner to provide the archive; pass it with `--bundle /path/to/archive.tar.xz`.
+The installer is prepared to download the bundle from the pinned GitHub path and verify SHA-256 before extraction. **The 67 MiB binary archive has been generated and tested for payload integrity, but its upload to the repository is still pending** because the connected GitHub interface in this session exposes text/blob operations but no binary file/release-asset upload operation. Until the archive appears at the path in the manifest, successors must request the archive from the user rather than repeatedly retrying a known-missing URL. If the download fails (including DNS failure), it prints an explicit request for the owner to provide the archive; pass it with `--bundle /path/to/archive.tar.xz`.
 
 The embedded installer unpacks Debian payloads into `.tools/runtime-debs`; it does not run `dpkg -i`, modify the system package database or require root. The host must provide a Debian/Ubuntu-compatible x86-64 baseline with GCC/G++, make, Perl, Python 3, cmake, dpkg-deb, tar and unzip, plus standard graphics/audio runtime libraries. It never attempts APT network access.
 
