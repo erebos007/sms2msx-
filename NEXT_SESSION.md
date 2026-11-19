@@ -1,3 +1,12 @@
+## CURRENT HANDOFF — 2026-11-19 (event template selection decoded)
+
+- Added [event-template selection report](games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
+- Selector at 51D0h reads DD02h (accepted range 81h..97h), subtracts 81h, and uses DD00h to choose one of two paired pointer-table families: 522Ah or 5280h. Each index selects both a ROM template pointer (loaded into BC) and a setup-routine pointer from the parallel table at family base + 2Bh (jumped through HL).
+- Shared copy entry 535Fh reads a count byte at the selected template pointer and copies nine bytes per record with LDIR. Template 5D04h has count 04h and four nine-byte records; +03/+04 initial cursors are 4BB3h, 4C49h, 4CE5h, 4D81h; +01 selectors are 80h/A0h/C0h/E0h. Template 5CCDh has count 06h and six nine-byte records (same width, different fields).
+- The paired setup routine chooses destination base/pool and flags. Do not infer destination from the template pointer alone. Helpers 54E3h/5A4Ch run inside the copy loop and may alter registers; final record stride and +0Eh/+0Fh initialization remain open.
+- ROM SHA-256: 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310. Static local byte analysis only; no emulator/Actions run.
+- **Next:** trace the selected setup routines (52D6h, 52EBh, 52F4h, 530Bh and other table targets), then helpers 54E3h/5A4Ch. Establish exact DE destination progression, +0Eh/+0Fh initialization, and the mapping from +01 selectors to VDP ports. Then decode the selected stream bytes at 4BB3h/4C49h/4CE5h/4D81h and their 5CCDh-family equivalents. Do not launch emulator until these paths are statically exhausted.
+
 # Next-session handoff
 
 ## CURRENT HANDOFF — 2026-11-19 (event-record service chain traced)
