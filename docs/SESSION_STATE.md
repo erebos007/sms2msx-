@@ -1,8 +1,30 @@
 # Session State / Recovery Point
 
-Last updated: 2026-11-18 (Cameel intervention run #14 analyzed; successor recovery point refreshed)  
+Last updated: 2026-11-19 (Cameel startup gate resolved from run #24)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
+
+## Current recovery point — 2026-11-19 (Cameel startup gate / run #24)
+
+The latest Cameel startup investigation is documented in [CAMEEL_STARTUP_TIMER_GATE_RUN24_2026-11-19.md](../games/PenguinLand/reverse-engineering/CAMEEL_STARTUP_TIMER_GATE_RUN24_2026-11-19.md).
+
+Run #24 used `penguinland-cameel-startup-timer-frame-probe-v1` v1 on Gearsystem 3.9.25. It completed 675 emulated frames and captured 40 consecutive one-frame RAM snapshots. Status is `execution_completed`, but `gameplay_validation=not_evaluated` and no assertions were executed. Artifact ID: `14478543883`; archive SHA-256: `af2f68a0b5fdabeeeb636da2c1f68153e8f3e1e748609bcefb5acb810648ac63`; report SHA-256: `9c0c6fab3f832b483c369218898a32bcac11bf19a45ad9e8d0b79c1780066641`. ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+
+### Confirmed startup timer gate
+
+- Main loop `026Ah` reads `C15A`; nonzero branches to `214Fh` and skips both actor dispatch `0B1Ch` and Cameel timer call `29E7h) at `0274h`.
+- Startup initializer `2017h–2024h` sets `C15D=1`, `C15A=1`, and `C110=1`; it then reloads the Cameel timer via `CALL 2A7Ah` at `202Dh`.
+- Run #24 RAM snapshots: frames 2–14 have `C15A=C15D=1`, `C181:C182=0800h`, and `C44F:C450=0000h`. Frame 15 clears both flags while the timer remains `0800h`; frame 16 first shows `07FFh`. Frames 16–40 decrement once per frame.
+- Therefore the delayed start is caused by the outer game-mode gate, not by residual egg velocity. The timer routine's own gate remains `C44F:C450==0 AND C741==0`; `C15A) determines whether that routine is called.
+- Static direct-reference scan found C15A reads at `013Dh`, `0205h`, `026Ah), `02A8h`; writes at `0163h`, `16ACh`, `1711h`, `2021h`, `216Bh`, `2310h`. Full transition semantics and the exact writer that clears the flags at frame 15 remain open.
+- `tools/analyze_cameel_timer_static.py` now verifies the outer gate and startup flag initializer separately from the timer routine.
+- No new Actions run was launched. The mounted ROM SHA-256 and exact signatures at `026Ah`, `2017h`, `214Fh), and `29E7h` were checked locally. No complete Git checkout or DevLab was present, so local DevLab scripts were not run.
+
+### Next actions
+
+1. Trace the C15A/C15D writer and transition paths, especially `0163h`, `16ACh`, `1711h`, `216Bh`, and `2310h`.
+2. Decode helper `07E5h` and the `AND E0h` test in `1400h`; do not assign bit semantics without tracing helper return construction and callers.
+3. Avoid repeating the run #24 startup sampling. Use a targeted execution trace only if static control-flow analysis cannot close the flag lifecycle.
 
 ## Operating rules
 
