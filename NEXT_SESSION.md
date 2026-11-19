@@ -1,5 +1,16 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (07CB callers mapped to velocity stop)
+
+- Added [coordinate caller analysis](games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_CALLERS_2026-11-19.md).
+- All six direct `07CBh` callers were identified: `0D6Ch`, `112Bh`, `1234h`, `12A7h`, `156Bh`, and `162Bh`.
+- Helper output is call-site-dependent: `C281=clamp(X ± subtype offset)`, `C282=clamp(Y−13)`; callers use either `C281` alone or `C281 OR C282`, then `AND E0h`.
+- Decoded `0AD9h`: XOR A; clear `(IY+0Fh)` and `(IY+10h)`; RET. It is a horizontal-velocity stop helper. Callers `1234h` and `162Bh` invoke it when their selected range predicate is nonzero. This strongly supports movement/range gating, but does not yet establish a precise geometric/collision contract.
+- Static verifier now checks all six 07CB call sites and the 0AD9 velocity-stop routine. No new emulator run or Actions execution.
+- **Next:** trace the complete state-specific branches at `1234h` and `162Bh`, and map C15A/C15D clear paths at `216Ch` and `2310h`. Do not repeat existing run #15/#24 sampling.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (07A6 and 0828 coordinate helpers decoded)
 
 - Added [07A6 helper analysis](games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07A6_2026-11-19.md) and [0828 lookup analysis](games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_LOOKUP_0828_2026-11-19.md).
