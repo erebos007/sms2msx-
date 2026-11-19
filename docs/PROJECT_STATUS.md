@@ -1,5 +1,13 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (actor-specific movement gates)
+
+The new [state-context report](../games/PenguinLand/reverse-engineering/COORDINATE_CALLER_STATE_CONTEXT_1234_162B_2026-11-19.md) establishes that `1234h` is C400 state 04 and tests only the X candidate C281, while `162Bh` is C440 state 13 and tests C281 OR C282 before stopping horizontal velocity. Both paths then integrate movement and invoke the pair interaction with the other actor. This is an actor/state-specific movement gate, not yet a proven generic collision test.
+
+The [078Eh entry report](../games/PenguinLand/reverse-engineering/COORDINATE_HELPER_ENTRY_078E_AND_CALLER_106E_2026-11-19.md) corrects a previous reachability error: the callable prefix begins at 078Eh (not 078Ch) and has a direct caller at 106Eh. It conditionally subtracts 16 from Y based on vertical velocity sign, then falls through into 07A6h. Static verifier includes the new byte signatures; no emulator/Actions run was required.
+
+
+
 ## Latest reverse-engineering update — 2026-11-19 (C15A lifecycle and coordinate data flow)
 
 [C15A/C15D lifecycle report](../games/PenguinLand/reverse-engineering/C15A_SCROLL_FLAG_LIFECYCLE_2026-11-19.md) identifies the active scroll-window clear at `21A0h` and camera-stop clear at `2310h`. The `216Ah` clear block has no direct absolute/relative branch target and is probably orphaned, though computed flow is not ruled out. The `0828h` subtype lookup was corrected to bytes `FA F7 3E` for indices 0/1/2 (−6/−9/+62); the previous byte alignment was wrong. Nineteen independent local ROM byte signatures pass. Existing run #15/#24 artifacts were reused; no new Actions/emulator run.
