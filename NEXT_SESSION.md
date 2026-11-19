@@ -1,3 +1,17 @@
+## CURRENT HANDOFF — 2026-11-19 (FE event stream cursor provenance)
+
+- Added [FE event dispatch caller report](games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md) and `tools/verify_fe_dispatch_chain.py`.
+- Verified ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`; local verifier passes 18/18 checks.
+- Corrected service-loop interpretation: DD00=0 uses six records from DD4D and a B=3 special branch to 58A4; DD00!=0 uses nine records from DD0D and a B=4 special branch to 5396. Both special positions resolve to the same absolute record DDAD. The 58A4 call is not a second full pass.
+- Both parser paths load DE from the special record's IX+03h/+04h stream cursor. They read the event byte, increment DE, and dispatch values >=E0h. FEh maps through slot 14 at 567Fh to 569Ah.
+- 569Ah tests DD01h. If nonzero, it reads the byte immediately after FEh from (DE), writes it to DD02h and jumps to selector 51D2h. DD01h is proven to be an enable gate; its owner/semantic meaning and indirect writers remain unresolved.
+- Selector 96h maps to special routine 51FFh in both DD00 families. It sets DD0A=05h, DD0B=1Eh, clears DDADh, outputs FFh to port 7Fh, then resets DD02h to 80h. Whether a live FE event actually supplies 96h is not yet established.
+- Corrected template 5D04h record 3 cursor: 5B7Fh, not 4D81h. Record 2 +07/+08 are 05h/04h; record 3 +05..+08 are zero. The event-template report now carries the correction.
+- No emulator or Actions run. The DevLab is still not reconstructed locally; the ROM-only static verifier ran successfully.
+- **Next (bounded):** identify a concrete FE occurrence in the active DDAD stream and its following selector byte. Do not start a broad stream-grammar hunt. If static analysis cannot isolate it, design one targeted emulator trace after DevLab recovery.
+
+---
+
 ## CURRENT HANDOFF — 2026-11-19 (runtime event selector caller traced)
 
 - Added selector caller analysis to [event-template selection report](games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
@@ -32,9 +46,9 @@
 ## CURRENT HANDOFF — 2026-11-19 (event-record service chain traced)
 
 - Added [event-record service-chain report](games/PenguinLand/reverse-engineering/EVENT_RECORD_SERVICE_CHAIN_2026-11-19.md).
-- The DD4D-based pool contains six records at 0x20 stride. The main service loop at 5104h calls 5946h for active records; a second pass at 5120h calls 58A4h. The separate DD0D-based pool has nine records and is serviced by 53ECh.
+- The DD4D-based pool contains six records at 0x20 stride. The main service loop at 5104h calls 5946h for active records; a B=3 special-case branch in the same loop calls 58A4h for DDADh (not a second full pass). The separate DD0D-based pool has nine records and is serviced by 53ECh.
 - 5946h increments +0Bh, handles the +0Ah threshold, and updates +0Eh using +12h direction/sign and +0Fh overflow compensation. Thus DD7B/DD9B are live per-frame address state, not static ROM lookup values.
-- 58A4h is a second per-frame pass. 58CDh consumes a mutable byte-stream pointer in +03h/+04h, interprets at least E0h/80h markers, reloads +0Ah from +15h and transfers to the common transition path at 55CFh. That path updates +0A/+0B/+0C/+0D/+13/+14/+15 and the stream pointer.
+- 58A4h is the special per-frame handler for DDADh in the DD00=0 loop, not a second full pass. 58CDh consumes a mutable byte-stream pointer in +03h/+04h, interprets at least E0h/80h markers, reloads +0Ah from +15h and transfers to the common transition path at 55CFh. That path updates +0A/+0B/+0C/+0D/+13/+14/+15 and the stream pointer.
 - No emulator or Actions run. Findings are local ROM byte analysis only; ROM SHA-256 remains 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310.
 - **Next:** decode initialization at 51A0h–5390h and recover the six DD4D record templates and their initial +01/+03/+04/+0E values. Then parse the event stream and trace VDP helpers 550Bh/5A14h/59FFh. Do not run the emulator until these static data paths are exhausted.
 
@@ -43,7 +57,7 @@
 
 - Corrected the IX+23 response analysis: DD7B/DD9B are **RAM VDP-address high-byte fields**, not ROM table pointers; DD6E/DD8E are the associated address selectors. They are +0Eh/+01h in event records based at DD6Dh/DD8Dh.
 - The F2 handler at 5757h reads actor IX+23 as the low byte of the VDP address, combines it with the relevant high byte and selector, and calls 59FFh to program the VDP write address.
-- Event-service loop at 5104h iterates six 0x20-byte records from DD4Dh and calls 5946h for active records; 5946h updates record +0Eh (therefore DD7B/DD9B when IX points at DD6D/DD8D). A second pass calls 58A4h. Exact record templates, selector values and resulting VRAM patterns remain open.
+- Event-service loop at 5104h iterates six 0x20-byte records from DD4Dh and calls 5946h for active records; 5946h updates record +0Eh (therefore DD7B/DD9B when IX points at DD6D/DD8D). The B=3 special-case branch calls 58A4h for DDADh. Exact record templates, selector values and resulting VRAM patterns remain open.
 - Dispatch table slot 2 at 5667h points to 5757h; input event F2h selects this handler. Conditional dispatch jump is at 5579h. Both signatures pass local ROM checks.
 - **Next:** decode record initialization/update chain around 50C0h, 53ECh, 5946h, 58A4h and 58CDh; identify the active record types and values of +01/+0E; then map the VDP destination bytes/patterns selected by IX+23. Do not launch emulator work until the static table/data path is exhausted.
 
