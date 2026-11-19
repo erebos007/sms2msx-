@@ -17,7 +17,7 @@ Three new reports document the shared coordinate helper family:
 
 Findings:
 - `07A6h` direct callers clamp Y into C281/C282, return B=X+5, and use `AND E0h` to test Y in `20h..BFh`.
-- `07CBh` indexes `0828h` using actor-record byte +0. The first entries are +3, +50 and −1; existing Gearsystem run #15 actor-pool captures show corresponding subtype indices 0, 1 and 2 in C400/C440/C480.
+- `07CBh` indexes `0828h` using actor-record byte +0. The first entries are −6, −9 and +62 (bytes FAh, F7h, 3Eh); existing Gearsystem run #15 actor-pool captures show corresponding subtype indices 0, 1 and 2 in C400/C440/C480.
 - `07CBh` derives a direction-dependent X reference point and Y−13; `07E5h` enters its common tail at DEC C and derives Y−1/Y−13.
 - These predicates are coordinate/range checks, not collision bitfields. Exact game-level geometric meaning remains under investigation.
 - Static verifier updated with exact ROM signatures. Existing run #15 artifact hash and original ROM hash were verified locally. No new emulator or Actions execution was needed.
