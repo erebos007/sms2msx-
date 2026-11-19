@@ -1,5 +1,15 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (F2 dispatch to IX+23 response handler)
+
+- The indirect event table at `5663h` was decoded far enough to identify the `5757h` handler: table slot 2 at `5667h` contains `5757h`, so event code `F2h` selects it (dispatcher subtracts F0h and doubles the index).
+- The dispatch is reached through the conditional jump at `5579h` to `5649h`. The previous F3/slot-3 interpretation was an off-by-one table alignment error and is withdrawn.
+- The two IX+23 readers are at `5787h` and `57B1h`; they use per-channel fields DD7B/DD9B and DD6E/DD8E before calling `59FFh` to program the VDP address.
+- Static verifier includes the F2 pointer and dispatch jump. Both new signatures were checked locally and pass.
+- **Next:** inspect initialization paths for event records based at DD4Dh (notably records DD6Dh and DD8Dh, which contain DD7B/DD9B at offset +0Eh). Trace initializer routines `5946h` and `58A4h`, then identify the actual VRAM destinations/pattern data used by F2.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (0C37 point test and IX+23 VDP readers)
 
 - Added [0C37/IX+23 response report](games/PenguinLand/reverse-engineering/ACTOR_INTERACTION_RESPONSE_0C37_IX23_2026-11-19.md).
