@@ -1,6 +1,6 @@
 ## Latest reverse-engineering update — 2026-11-19 (runtime template selector)
 
-The [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) now traces the runtime caller at 56A3h: when DD01h is nonzero, it reads the byte at (DE), stores it in DD02h and jumps to selector 51D2h. DD02h is therefore a runtime event/template selector. The main initialization path also calls 51D2h from 50D5h.
+The [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) now traces the runtime gate beginning at 569Ah (56A3h is its final JP): when DD01h is nonzero, it reads the byte at (DE), stores it in DD02h and jumps to selector 51D2h. DD02h is therefore a runtime event/template selector. The main initialization path also calls 51D2h from 50D5h.
 
 The 535Fh copy loop advances its destination by 21h per template entry; this differs from the 20h stride used by the service pools. Helpers 54E3h/5A4Ch do not alter DE. The relationship between template destination records and service records remains open. No emulator or Actions run.
 
