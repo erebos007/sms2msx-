@@ -13,7 +13,7 @@ The full helper at `07CBh` computes:
 - `C282h = clamp_C0(Y - 13)`
 - `A = C281h OR C282h`
 
-The subtype table at `0828h` has observed entries 0→`+3`, 1→`+50`, 2→`−1`. The offset is negated when the sign bit of `(IY+10h)` is clear and retained positive when that sign bit is set.
+The subtype table at `0828h` has observed entries 0→`−6`, 1→`−9`, 2→`+62`. The offset is negated when the sign bit of `(IY+10h)` is clear and retained positive when that sign bit is set.
 
 The shared clamp `0744h` returns a value unchanged for unsigned input below `C0h`, otherwise zero. The callers' `AND E0h` therefore tests whether at least one returned coordinate is in `20h..BFh`.
 
