@@ -9,9 +9,10 @@
 - Counters: H.KEYI=2634, FH=1316, H.TIMI=1318; H.KEYI equals FH+H.TIMI exactly. Two-event phase difference is startup/capture-related but not conclusively attributed. A fixed-offset run independently produced 1301 FH, 1301 VBlank and 2602 H.KEYI calls.
 - Installed C-BIOS ROM SHA-256: `625a740ba093e2987acc6c995825724feaba6200b2ecc845820cd8bd5447515a`. C-BIOS source inspected at commit `ce3094bddd38b169ab0bfab998cb192bb627e11e`.
 - The diagnostic replaces default C-BIOS hook slots and does not chain pre-existing hooks. Production use must preserve and chain existing H.KEYI/H.TIMI handlers and be checked against the user's vendor BIOS.
-- Emulator-only validation. Physical V9938 test, hook chaining and game-workload stress remain pending.
+- Validation: openMSX 22.0 / C-BIOS MSX2 PASS; user reports physical test on a Panasonic A1-WSX PASS (2026-11-19). The user supplied no further observations, timing, duration or configuration details.
+- Hook chaining and game-workload stress remain pending. The diagnostic still replaces the default C-BIOS hooks and is not proof of compatibility with arbitrary vendor BIOS/resident software.
 
-**Next:** provide the ROM for physical MSX2 testing; in parallel, implement a hook-chain test and stress the split with PNT streaming/sprites. Retain full-screen R#23 scrolling as fallback until physical and hook-chain tests pass. Do not repeat the 1300-frame emulator baseline.
+**Next:** implement a hook-chain test that preserves pre-existing H.KEYI/H.TIMI handlers, then stress the split with PNT streaming/sprites. Retain full-screen R#23 scrolling as fallback until hook chaining and workload stress pass. Do not repeat the 1300-frame emulator baseline or the already-passed Panasonic A1-WSX test.
 
 ---
 
