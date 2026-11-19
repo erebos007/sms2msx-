@@ -10,7 +10,7 @@ See [07CB caller analysis](../games/PenguinLand/reverse-engineering/CAMEEL_COORD
 - The static verifier checks all six call sites and `0AD9h`.
 - No new emulator/Actions run. Existing run #15 actor-pool artifact supplies the subtype values; its SHA-256 is recorded in the lookup report.
 
-Next: trace full caller branches at `1234h` and `162Bh`, then close `C15A/C15D` clear paths at `216Ch` and `2310h`.
+Next: trace full caller branches at `1234h` and `162Bh`, then distinguish the active `21A0h` initializer clear and `2310h` camera-stop clear from the probably orphaned `216Ah` cleanup block.
 
 
 
