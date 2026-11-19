@@ -1,5 +1,14 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (event record address fields)
+
+- DD7B/DD9B are RAM VDP-address high-byte fields at offset +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are the corresponding selectors at +01h.
+- Event handler 5757h (selected by F2 through slot 2 at 5667h) uses actor IX+23 as the low byte, then programs the VDP write address through 59FFh.
+- The event-service loop at 5104h iterates six records from DD4Dh at 0x20 stride and calls 5946h for active records. 5946h updates record +0Eh. A second pass calls 58A4h. Record template data and actual VDP output remain open.
+- Next: trace 50C0h/53ECh/5946h/58A4h/58CDh to recover record values and VDP destination/pattern data.
+
+
+
 ## Current recovery point — 2026-11-19 (F2 event dispatch and IX+23 response)
 
 - Indirect event dispatch at `5649h` subtracts F0h and indexes the handler table at `5663h`. Slot 2 at `5667h` points to `5757h`, so event F2 selects the handler. It is reached through `5579h`.
