@@ -2,11 +2,20 @@
   "package": "SMS2MSX DevLab Linux x86-64",
   "version": "2026.11.19",
   "archive": "devlab/package/sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz",
-  "archive_sha256": "217a6d9987a69cd1ff1b81ed17636a856e386c73c9179dea0fd9b8867f3dc3a4",
-  "archive_size_bytes": 70000000,
-  "tools": {"z88dk": "2.5", "openMSX": "22.0", "Gearsystem": "3.9.25"},
-  "runtime": {"SDL3": "3.2.10", "SDL3_image": "3.2.4", "libsndio": "1.10.0"},
+  "archive_sha256": "78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565",
+  "archive_size_bytes": 69616072,
+  "tools": {
+    "z88dk": "2.5",
+    "openMSX": "22.0",
+    "Gearsystem": "3.9.25"
+  },
+  "runtime": {
+    "SDL3": "3.2.10",
+    "SDL3_image": "3.2.4",
+    "libsndio": "1.10.0"
+  },
   "installer": "devlab/package/install_devkit.py",
   "platform": "Debian/Ubuntu compatible Linux x86-64",
-  "msxgl": "not bundled; not currently used by repository build"
+  "msxgl": "not bundled; not currently used by repository build",
+  "archive_status": "generated in session sandbox; binary upload to GitHub still pending"
 }
