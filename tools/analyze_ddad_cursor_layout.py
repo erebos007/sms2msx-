@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reconstruct the selector-81 template-copy overlay around the DDAD record.
+"""Reconstruct selector-81 template copies and the DDAD service record.
 
 This is a static layout simulation, not a runtime memory capture.
 Usage: python3 tools/analyze_ddad_cursor_layout.py /path/to/Penguin-Land.sms
@@ -40,7 +40,9 @@ def simulate_copy(rom: bytes, template: int, destination: int):
             "destination": f"{de:04X}",
             "bytes": payload.hex(" ").upper(),
         })
-        de += 0x21
+        # After five trailer stores DE points at record+13; +0x12 and INC DE
+        # therefore advance exactly 0x20 bytes to the next service-record base.
+        de += 0x20
     return memory, entries
 
 def main() -> int:
@@ -65,7 +67,7 @@ def main() -> int:
     result = {
         "rom_sha256": digest,
         "analysis_scope": "conditional static simulation of selector 81h only; not a runtime capture",
-        "copy_stride": "0x21",
+        "copy_stride": "0x20",
         "service_stride": "0x20",
         "families": {},
     }
