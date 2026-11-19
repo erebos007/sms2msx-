@@ -1,11 +1,11 @@
 ## Current recovery point — 2026-11-19 (runtime template selector caller)
 
-- Runtime caller 56A3h checks DD01h; if enabled, reads (DE), stores that byte in DD02h and jumps to selector 51D2h. DD02h therefore acts as a runtime event/template selector. The caller does not advance DE before selection.
+- Runtime gate begins at 569Ah; 56A3h is its final JP. It checks DD01h; if enabled, reads (DE), stores that byte in DD02h and jumps to selector 51D2h. DD02h therefore acts as a runtime event/template selector. The caller does not advance DE before selection.
 - Startup path 50D5h also calls 51D2h after 5129h/5142h/5170h.
 - Template-copy destination stride is 21h, not 20h. Helpers 54E3h/5A4Ch do not modify DE. This remains inconsistent with the 20h service-pool stride; structures are not yet proven identical.
 - Selector valid range 81h..96h; second pointer table begins at family base +2Ah.
 
-Next: trace producers of DD01h and DE for 56A3h, then reconcile the template destination layout with service-loop consumers and decode stream event IDs.
+Next: trace producers of DD01h and DE for the 569Ah gate, then reconcile the template destination layout with service-loop consumers and decode stream event IDs.
 
 ## Current recovery point — 2026-11-19 (event template selector and stride corrections)
 
