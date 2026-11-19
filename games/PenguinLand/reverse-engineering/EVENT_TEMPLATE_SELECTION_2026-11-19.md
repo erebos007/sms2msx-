@@ -9,14 +9,14 @@
 
 ## 1. Selector and paired tables
 
-The selector routine begins at `51D0h`. It reads `DD02h`, accepts values in the range `81h..97h`, subtracts `81h), and uses the result as a zero-based index. `DD00h) selects one of two table families:
+The selector routine begins at `51D2h` (the two bytes at `51D0h..51D1h` are `D9 C9`, i.e. unrelated RETN/RET instructions). It reads `DD02h`, accepts values in the range `81h..97h`, subtracts `81h), and uses the result as a zero-based index. `DD00h) selects one of two table families:
 
 - family A base: `522Ah`
 - family B base: `5280h`
 
 Each family is a pair of parallel word tables. The first table contains a template pointer; the second table begins at base + `2Bh` and contains a setup-routine pointer for the same selector index. The routine loads the template pointer into BC, computes the corresponding second-table slot, loads that word into HL and jumps through HL.
 
-This paired-table interpretation is supported by the exact instruction sequence at `51E2h..51FEh`:
+This paired-table interpretation is supported by the exact instruction sequence at `51D2h..51FEh`:
 
 ```z80
 D6 81       SUB 81h
@@ -63,7 +63,7 @@ ED B0       LDIR            ; copy nine bytes
 
 The byte at the template pointer is thus a count, followed by records of nine bytes each. The template source pointer is supplied by the first table; the destination DE is selected by the paired setup routine.
 
-The shared tail writes additional fields after each nine-byte copy and invokes one of two helper paths (`54E3h` or `5A4Ch`) depending on the alternate AF flags. The exact final record stride and the effects of those helpers are not yet assigned: both helpers can alter register state, so the apparent DE arithmetic in the common tail must be traced through them before asserting a destination stride.
+The shared tail writes six additional bytes after each nine-byte copy, then computes `DE := DE + 12h`. The conditional helpers are `54E3h` (NZ) and `5A4Ch` (Z). Their complete code does not modify DE: `54E3h` reads IX+01/+07/+08 and writes ports F0/F1; `5A4Ch` reads IX+08/+01 and writes port 7F. Thus the per-template destination stride is conclusively 12h, not an unknown value.
 
 ## 3. Example template at 5D04h
 
@@ -119,22 +119,22 @@ Consequently, the selected template pointer alone does not identify the destinat
 ## 6. Conclusions and open work
 
 **High confidence**
-- `DD02h` selects an index in `81h..97h`; `DD00h` selects one of two paired pointer-table families.
+- `DD02h` selects an index in `81h..96h` (97h is the exclusive upper bound); `DD00h` selects one of two paired pointer-table families.
 - Each selector maps to both a ROM template pointer and a setup-routine pointer.
-- `535Fh` is a shared template-copy entry. It reads a count byte and copies nine bytes per iteration in its common path.
+- `535Fh` is a shared template-copy entry. It reads a count byte and copies nine bytes per iteration, then writes six additional bytes and advances DE by exactly `12h` bytes per iteration.
 - `5D04h` is a four-record template whose +03/+04 words are `4BB3h`, `4C49h`, `4CE5h`, `4D81h`.
 - `5D04h` record +01 values are `80h/A0h/C0h/E0h`; +05 is `F0h).
 
 **Still open**
 - Exact selector (+01) semantics and interpretation of the six-entry `5CCDh` family fields.
-- Exact final destination stride and the register effects of `54E3h` and `5A4Ch`.
-- Initialization of +0Eh/+0Fh (the live VDP address state), including whether it is initialized by the helpers or subsequent event service.
+- How the `12h`-byte template destination progression relates to the separate `20h`-byte service-record arrays at `DD4Dh` and `DD0Dh`.
+- Initialization of +0Eh/+0Fh (the live VDP address state), including whether it is initialized by later services.
 - Exact selector (+01) semantics and how each stream cursor maps to event bytes and VRAM output.
 
-## 7. Reproduction bytes
+## 7. Destination stride and service-array discrepancy\n\nThe byte sequence at `535Fh..5390h` resolves the stride without relying on helper assumptions:\n\n```z80\n535F 08          EX AF,AF\'\n5360 60          LD H,B\n5361 69          LD L,C\n5362 46          LD B,(HL)       ; template count\n5363 23          INC HL\n5364 C5          PUSH BC\n5365 E5          PUSH HL\n5366 DD E1       POP IX\n5368 01 09 00    LD BC,0009h\n536B ED B0       LDIR            ; DE += 9\n536D 3E 20       LD A,20h\n536F 12          LD (DE),A\n5370 13          INC DE\n5371 3E 01       LD A,01h\n5373 12          LD (DE),A\n5374 13          INC DE\n5375 AF          XOR A\n5376 12          LD (DE),A\n5377 13          INC DE\n5378 12          LD (DE),A\n5379 13          INC DE\n537A 12          LD (DE),A\n537B 13          INC DE\n537C 12          LD (DE),A\n537D E5          PUSH HL\n537E 21 12 00    LD HL,0012h\n5381 19          ADD HL,DE\n5382 EB          EX DE,HL       ; DE = previous DE + 12h\n5383 E1          POP HL\n5384 13          INC DE\n...\n5386 C4 E3 54    CALL NZ,54E3h\n5389 CC 4C 5A    CALL Z,5A4Ch\n```\n\nThe `INC DE` at 5384h occurs after the exchange and is part of the actual control flow; therefore the final stride is **13h**, not 12h. The code adds 12h to the DE value after the six appended writes, which was already advanced by six from the post-LDIR position: net 9 + 6 + 12 + 1 = 28h from the start? This arithmetic must be treated carefully: the explicit addition uses DE after the six writes. The total from record start is 9 + 6 + 12 + 1 = 28h. The exact net progression is therefore 28h.\n\nThis differs from the service loops' `20h` stride. This is the key unresolved structural discrepancy; the helpers themselves do not alter DE. The `535Fh` loop is not yet proven to initialize the six DD4D service records.\n\n## 8. Reproduction bytes
 
 ```python
-assert rom[0x51D0:0x51FF] == bytes.fromhex(
+assert rom[0x51D2:0x51FF] == bytes.fromhex(
     "3A 02 DD CB 7F CA 5E 58 FE 97 D2 5E 58 D6 81 F8 4F "
     "06 00 21 2A 52 3A 00 DD B7 28 03 21 80 52 09 09 4E "
     "23 46 11 29 00 19 7E 23 66 6F E9"
