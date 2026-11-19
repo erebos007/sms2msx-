@@ -1,3 +1,19 @@
+## Current recovery point — 2026-11-19 (DDAD runtime initialization and stride correction)
+
+See [DDAD runtime initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md).
+
+- Gearsystem 3.9.25 headless MCP now runs locally with the user-supplied SDL3 packages extracted to a temporary library prefix; no global package installation. ROM load and MCP initialize/tools/list pass.
+- Live startup: `DD00=01`, `DD02=81`, template `5CCDh` count 6. The sixth record at `5CFBh` is copied to `DDADh`.
+- Runtime watchpoint and single-step evidence: `DDAD=80h); `DDAD+03/+04=7F 5B` (cursor `5B7Fh`). The copied bytes `DDAD..DDB5` match the ROM record at `5CFBh..5D03h`.
+- The five trailer bytes are written at `DDB6..DDBAh`; pointer arithmetic leaves `DE=DDCDh`, proving the copy/service stride is `20h`, not `21h`.
+- Corrected `tools/analyze_ddad_cursor_layout.py` from `de += 0x21` to `de += 0x20`. Both family-A and family-B selector-81 simulations now put the active final record at DDAD with cursor 5B7F.
+- Service loop actually tests `BIT 7,(IX+0)` with `IX=DDADh`, calls `5396h`, and parser `53BE/53C1` loads `DE=5B7Fh`. First stream byte F3h is read at `53C4h); FE has not yet been observed.
+- z88dk/openMSX remain PASS; Gearsystem PASS only with temporary SDL3 prefix. No checkout locally, no full validate-local, no Actions.
+
+Next: continue the live parser from `53E2h` and track the stream from `5B7Fh`, specifically whether FEh appears and what follows it. Do not repeat the initialization/stride experiment.
+
+---
+
 ## Current recovery point — 2026-11-19 (DDAD cursor layout and DevLab recovery)
 
 See [DDAD cursor initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md).
