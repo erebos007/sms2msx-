@@ -1,3 +1,13 @@
+## Latest update — 2026-11-19 (DDAD cursor initialization and DevLab partial recovery)
+
+The [DDAD cursor initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md) and portable simulator `tools/analyze_ddad_cursor_layout.py` document the selector-81 memory layout. With the family-A copy destination DD4D, the template's final entry begins at DDB0, exactly DDAD+03, producing cursor word E080h while DDAD+00 remains inactive. With the family-B destination DD0D, DDB0/DDB1 are in the zero-filled gap and remain 0000h. This makes the 21h/20h discrepancy structurally significant but does not prove the copied templates and service records are the same structure.
+
+The DDAD active-bit writer and actual live selector/cursor remain unresolved. No emulator or Actions run was made.
+
+DevLab recovery: z88dk 2.5 smoke compile and openMSX 22.0 C-BIOS_MSX2 startup passed locally. Gearsystem 3.9.25 is blocked by missing libSDL3.so.0. The DevLab doctor now checks actual runtime dependencies and command execution; the Gearsystem installer now preserves the full release payload and reports SDL3 failures. Full local validation remains unrun because there is no local Git checkout.
+
+Next: inspect the offered Gearsystem MCPB for a Linux headless runtime; otherwise resolve SDL3, then capture DDAD activation and cursor provenance with targeted breakpoints/watchpoints.
+
 ## Latest reverse-engineering update — 2026-11-19 (FE event dispatch caller)
 
 [FE event dispatch caller report](../games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md) traces the FE event from both DD00 service configurations. The six-record DD4D loop (DD00=0) and nine-record DD0D loop (DD00!=0) each branch to a special handler at a different loop count, but both resolve to the same absolute record DDADh. The 58A4h call is a special case in the same loop, not a second full pass.
