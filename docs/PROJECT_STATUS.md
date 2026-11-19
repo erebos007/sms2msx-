@@ -1,5 +1,13 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (pairwise interaction and animation phase)
+
+The [actor-pair report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md) establishes that `0BEEh` performs a vertical point-in-interval test and a horizontal interval-overlap test between actor records. It sets IX+22 and records the IY subtype/index in IX+23 only when both axes pass. This is separate from the `07CBh` movement/range gate.
+
+C28Ch/C28Dh is a fixed-point horizontal anchor initialized from fractional X and integer X−8, then advanced by horizontal velocity. The state-13 updater derives IY+20 from the horizontal coordinate phase; animation service `3E56h` consumes that field as a frame index (wrap at 12, lookup table `3EEEh`, output pattern bytes C646/C648). The exact reason for position-based phase seeding remains open. Static signatures for the pair helpers, tracker and animation consumer pass locally; no emulator/Actions run was required.
+
+
+
 ## Latest reverse-engineering update — 2026-11-19 (pairwise actor interaction)
 
 [Actor-pair interaction report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md) decodes `0BEEh` as a two-axis geometric interaction test: vertical point-in-interval followed by horizontal interval overlap. It sets `(IX+22h)` and records the other actor subtype/index in `(IX+23h)` only when both tests pass. This is separate from the coarse `07CBh` movement/range limiter used before movement integration.
