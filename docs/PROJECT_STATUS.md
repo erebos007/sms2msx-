@@ -1,5 +1,11 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (event record fields)
+
+DD7B/DD9B are now identified as RAM VDP-address high-byte fields at +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are address selectors at +01h. F2 handler 5757h combines these with actor IX+23 and calls 59FFh to program the VDP write address. The event service at 5104h iterates six 0x20-byte records and calls 5946h for active entries; this routine updates record +0Eh. A second pass invokes 58A4h. The record templates, exact selectors and final VDP pattern data are still under investigation.
+
+
+
 ## Latest reverse-engineering update — 2026-11-19 (F2 response dispatch)
 
 The `5757h` IX+23 response handler is selected by event code `F2h`: dispatcher `5649h` subtracts F0h and uses slot 2 at `5667h`. It is reached through the conditional jump at `5579h`. The readers at `5787h/57B1h` use event-record fields DD7B/DD9B and selectors DD6E/DD8E to build VDP addresses via `59FFh`. DD7B/DD9B are VDP address high-byte fields at offset +0Eh, while DD6E/DD8E are selectors at +01h in records DD6Dh/DD8Dh. Their update paths through `5946h` and `58A4h` are the next target. The F2 pointer/jump signatures pass locally.
