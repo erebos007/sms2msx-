@@ -16,6 +16,12 @@ The pinned Linux release is the Ubuntu 24.04 x86-64 build and dynamically requir
 
 Gearsystem also offers an optional headless MCP interface. Its upstream documentation describes `--mcp-stdio --headless` and `--mcp-http --headless`; this is an alternative debugging interface, not a substitute for the pinned local executable validation. See [Gearsystem MCP documentation](https://github.com/drhelius/Gearsystem/blob/master/MCP_README.md).
 
+
+
+### Current sandbox result (2026-11-19)
+
+Gearsystem 3.9.25 has been validated in headless MCP mode using the user-supplied Debian 13 packages for `libsndio7.0`, `libsdl3-0` and `libsdl3-image0`. In this sandbox they were extracted to a temporary library prefix and loaded with `LD_LIBRARY_PATH`; they were not installed system-wide with dpkg. The MCP initialize/tools-list handshake and Penguin Land ROM load passed. This is a session-level recovery, not yet a persistent dependency bootstrap for a fresh DevLab. A fresh environment must still provide SDL3 and satisfy the checks in `doctor.sh`.
+
 ## Fresh Debian/Ubuntu x86-64 sandbox
 
 ```sh
