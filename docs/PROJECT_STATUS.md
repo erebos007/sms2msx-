@@ -1,5 +1,11 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (coordinate caller data flow)
+
+[Coordinate caller report](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_CALLERS_2026-11-19.md) maps all six direct `07CBh` call sites and identifies `0AD9h` as a horizontal-velocity stop helper (`IY+0Fh/IY+10h`). The `1234h` and `162Bh` paths invoke it conditionally based on coordinate-range results. This establishes movement/range gating, not a full collision geometry model. Static checks were added for the six call sites and velocity-stop helper; no additional emulator/Actions execution was required.
+
+
+
 ## Latest reverse-engineering update — 2026-11-19 (coordinate helper family)
 
 Three new reports document the shared coordinate helper family:
