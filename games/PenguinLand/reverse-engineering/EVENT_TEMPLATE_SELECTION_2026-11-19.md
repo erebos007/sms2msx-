@@ -59,6 +59,8 @@ The selector is not only a one-time startup initializer. A runtime gate begins a
 
 When `DD01h` is nonzero, the byte at the current DE stream position becomes the `DD02h` selector and execution enters the paired-table lookup. This proves that template selection can be driven by a runtime event/script byte, not just by static startup configuration. The gate does not increment DE before jumping; the selected setup/copy path must therefore be examined together with the stream producer/consumer before assigning ownership of the cursor.
 
+The gate is reached through the event dispatcher, not through a direct CALL/JP reference. The dispatcher at `5649h` subtracts `F0h`, doubles the resulting index and reads a handler pointer from the table at `5663h`. The word at `567Fh` (slot 14, because `567Fh - 5663h = 1Ch)) is `569Ah`. Therefore **event code `FEh` dispatches to the runtime gate at `569Ah`**. This explains why a direct CALL/JP scan found no reference to the gate.
+
 A raw-ROM reference scan adds two constraints:
 - `3A 01 DD` (absolute `LD A,(DD01h)`) occurs only at `569Ah`. No absolute store opcode to `DD01h` was found (`32/22/ED43/ED53/ED73` forms).
 - No direct absolute `CALL` or `JP` operand targets `569Ah` or `569Fh`. The gate's entry mechanism and any indirect/indexed writer of `DD01h` remain unresolved.
