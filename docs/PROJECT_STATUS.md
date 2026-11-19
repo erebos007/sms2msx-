@@ -4,9 +4,9 @@
 
 Both special parsers load DE from IX+03h/+04h, read the event byte, increment DE, and dispatch values >=E0h. FEh selects handler 569Ah. If DD01h is nonzero, that handler reads the byte immediately after FEh into DD02h and enters selector 51D2h. DD01h is therefore an enable gate; its writer and higher-level meaning remain unresolved. Selector 96h maps to special routine 51FFh in both table families, but the actual post-FE selector value has not been observed.
 
-The same analysis corrects the 5D04h fourth record cursor to 5B7Fh (not 4D81h). The local verifier checks 18 signatures/conditions against the original ROM SHA-256 and passes 18/18. Static analysis only; no emulator or Actions run.
+The same analysis corrects the 5D04h fourth record cursor to 5B7Fh (not 4D81h). The local verifier checks 18 signatures/conditions against the original ROM SHA-256 and passes 21/21. Static analysis only; no emulator or Actions run.
 
-Next: identify one concrete FE occurrence in the active DDAD stream and its following selector byte. Keep the search bounded; if it requires broad stream-grammar reconstruction, design one targeted emulator trace after DevLab recovery.
+Next: trace the initializer/writer of the live DDADh record (+03h/+04h) and reconcile the 21h template-copy versus 20h service-loop stride. The apparent F7 at 5CDCh is template data and FE at 806Eh is not a proven event. Follow the live cursor only after its source is established; if static analysis cannot resolve it, design a targeted emulator trace after DevLab recovery.
 
 ## Latest reverse-engineering update — 2026-11-19 (runtime template selector)
 
