@@ -106,8 +106,8 @@ The last branch is the static lifecycle implied by the writer and reader paths; 
 ## Reproduction signatures
 
 ```python
-assert rom[0x219E:0x21A9] == bytes.fromhex(
-    "AF 32 5A C1 32 5B C1 32 5D C1 C9"
+assert rom[0x219F:0x21AA] == bytes.fromhex(
+    "AF 32 5A C1 32 5B C1 32 5D C1 C9
 )
 assert rom[0x230F:0x2317] == bytes.fromhex(
     "AF 32 5A C1 32 5D C1 C9"
