@@ -1,14 +1,13 @@
-## CURRENT HANDOFF — 2026-11-19 (DDAD stream F3/F7 runtime dispatch)
+## CURRENT HANDOFF — 2026-11-19 (event-stream VM control flow and checkout validation)
 
-- DDAD activation and cursor provenance are closed: family-B selector 81h copies template record `5CFBh` to `DDADh`; active bit 7 is set and cursor is `5B7Fh`. Copy/service stride is `20h), not `21h`; simulator corrected.
-- Live parser reads `F3h` at `5B7Fh`, parameter `04h` at `5B80h). Dispatcher slot 3 points to `56E3h`; handler outputs `E4h` to port `7Fh` and sets bit 6 of DDAD. Runtime record byte changes `80h -> C0h`.
-- Parser then consumes `85h` at `5B81h) with data `0Ch` at `5B82h`.
-- Live `F7h` markers have been reached at `5B92h`, `5BA1h` and `5BABh`. Slot 7 points to handler `5846h`, which selects an IX-relative field using the following parameter and loops through `5733h`. Full F7 semantics remain open.
-- Current captured stop: PC=`53E2h`, A=`F7h`, DE=`5BACh`; DDAD cursor bytes are `AB 5B` (cursor `5BABh`). Stream begins there with `F7 00 02 A6 5B...`.
-- No FEh marker has yet been observed in this active DDAD stream. Do not infer FE from unrelated raw-ROM occurrences.
-- SDL3/Gearsystem recovery and corrected model are documented in [DDAD runtime report](games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md). Gearsystem runs only with the temporary SDL3 library prefix; no system-wide package installation, no local Git checkout, no full DevLab validation, no Actions.
+- F6h–F9h are control-flow opcodes in the event dispatcher: F6h = absolute stream jump (5733h), F7h = counted loop (5846h), F8h = stream call (5818h), F9h = stream return (5833h). F7h branch and exit paths were both single-stepped in Gearsystem; see [control-flow report](../games/PenguinLand/reverse-engineering/PENGUINLAND_EVENT_STREAM_CONTROL_FLOW_F6_F9_2026-11-19.md).
+- Runtime F7h at DD2Dh: command F7 00 03 F2 4D, selected counter DD43h initialized to 03h, decremented to 02h, then branched to 4DF2h. Runtime F7h at DDADh: selected counter DDC3h entered at 01h, decremented to zero and fell through.
+- The active DD00!=0 pool snapshot had records DD0D/DD2D/DD4D/DD6D/DD8D/DDAD active. DD00..DD03 = 01 00 80 00; DD01h was zero. FEh handler breakpoint 569Ah was not reached during a 900-frame active-gameplay observation. Do not infer FEh from unrelated ROM bytes.
+- The stream uses per-record loop counters and a return stack (F8h/F9h static handler interpretation). Linear byte scanning is insufficient; follow F6h jumps, F7h loops and F8h/F9h calls/returns.
+- The supplied checkout ZIP SHA-256 is 4edfece3a1e85be40a4d541008d44efd101cace97d57cd752f821a2a9fe021fa; it has no .git directory but matches remote main HEAD b7011565325ed593dc673002fb3445c29f9b31fd.
+- Local validation: devlab/validate-local.sh PASS (27 Python, 48 JSON, 13 active Gearsystem scenarios, 24 unit tests); tools/validate-toolchain.sh PASS; devlab/doctor.sh PASS when existing tool roots and the temporary SDL3 library prefix are supplied. Gearsystem is not installed system-wide. No Actions run.
+- Next: map F6–F9 targets and return-stack evolution across the active DD0Dh pool; identify DD01h's indexed/computed writer and the scenario that enables it; then retain the 569Ah breakpoint to catch an actual FEh dispatch. Do not repeat DDAD initialization, the stride test, or the 900-frame idle baseline.
 
-**Next:** trace handler `5846h` and its `5733h` loop for the F7 command at `5BABh`; determine its parameter/data consumption and the condition that advances the cursor. Then continue the same live stream until an FEh marker is actually dispatched. Do not repeat the DDAD initialization or stride experiment.
 
 ---
 

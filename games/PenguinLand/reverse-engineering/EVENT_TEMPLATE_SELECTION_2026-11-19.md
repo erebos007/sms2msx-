@@ -230,3 +230,14 @@ assert rom[0x5D04:0x5D29] == bytes.fromhex(
 The follow-up [FE event dispatch caller report](FE_EVENT_DISPATCH_CALLER_2026-11-19.md) establishes that both DD00 service configurations converge on the special record at DDADh, and both parser paths load DE from IX+03h/+04h before reading the event byte. After FEh is read and DE incremented, the handler at 569Ah uses (DE) as the DD02h selector when DD01h is nonzero.
 
 A direct re-read of the SHA-256-verified ROM also corrects the fourth 5D04h stream cursor to 5B7Fh (not 4D81h), record 2 +07/+08 to 05h/04h, and record 3 +05..+08 to zero. The corrected four-record byte table in section 3 supersedes the earlier values.
+
+
+## 10. Runtime correction — template/service stride (2026-11-19)
+
+This section supersedes the 0x21-byte stride conclusions in sections 2, 6 and 7 above. The previous static arithmetic treated the final trailer write as though DE had advanced beyond it. Live Gearsystem single-stepping and the corrected simulator establish a net stride of 0x20 bytes, matching the service-record arrays.
+
+After the nine-byte LDIR, DE is at record base +09h. The copier writes trailer bytes at +09h, +0Ah, +0Bh, +0Ch and +0Dh. It executes only four INC DE instructions between those five writes, so DE remains at base +0Dh at 537Bh. The subsequent ADD HL,0012h advances it to base +1Fh; the final INC DE advances it to base +20h.
+
+Runtime evidence is documented in DDAD_CURSOR_INITIALIZATION_2026-11-19.md: the sixth family-B template record at ROM 5CFBh is copied to RAM DDADh, and the next destination is DDCDh. The corrected simulator tools/analyze_ddad_cursor_layout.py uses de += 0x20 and places the final selector-81 record at DDADh in both table families.
+
+The old 0x21-stride interpretation is withdrawn. The template-copy records and the service records are aligned at 0x20-byte intervals for the observed setup.

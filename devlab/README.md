@@ -20,7 +20,14 @@ Gearsystem also offers an optional headless MCP interface. Its upstream document
 
 ### Current sandbox result (2026-11-19)
 
-Gearsystem 3.9.25 has been validated in headless MCP mode using the user-supplied Debian 13 packages for `libsndio7.0`, `libsdl3-0` and `libsdl3-image0`. In this sandbox they were extracted to a temporary library prefix and loaded with `LD_LIBRARY_PATH`; they were not installed system-wide with dpkg. The MCP initialize/tools-list handshake and Penguin Land ROM load passed. This is a session-level recovery, not yet a persistent dependency bootstrap for a fresh DevLab. A fresh environment must still provide SDL3 and satisfy the checks in `doctor.sh`.
+The user-supplied Debian 13 packages for libsndio7.0, libsdl3-0 and libsdl3-image0 were extracted to a temporary library prefix and loaded through LD_LIBRARY_PATH; they were not installed system-wide with dpkg. Gearsystem 3.9.25 headless MCP initialization, tools listing and Penguin Land ROM load passed.
+
+The supplied repository ZIP matches remote main HEAD b7011565325ed593dc673002fb3445c29f9b31fd but contains no .git metadata. The existing z88dk 2.5 and openMSX 22.0 installations were reused rather than rebuilt. On this checkout:
+- sh devlab/validate-local.sh: PASS (27 Python files, 48 JSON files, 13 active Gearsystem scenarios, 24 unit tests).
+- sh tools/validate-toolchain.sh: PASS (HMMM/asset geometry tests and MSX2/V9938 build probes).
+- sh devlab/doctor.sh: PASS when SMS2MSX_TOOLS_ROOT, GEARSYSTEM_HOME and the temporary SDL3 LD_LIBRARY_PATH are supplied.
+
+This is a validated session environment, not yet a persistent fresh-sandbox SDL3 bootstrap. A fresh DevLab must still provide SDL3 and satisfy doctor.sh without session-specific temporary paths.
 
 ## Fresh Debian/Ubuntu x86-64 sandbox
 
