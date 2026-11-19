@@ -1,5 +1,23 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (07E5 coordinate helper decoded)
+
+The new report `games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07E5_2026-11-19.md` supersedes the earlier stale-scratch interpretation of the `1408h` call.
+
+- `07CBh` is the complete shared coordinate helper. `07E5h` is an interior entry at `DEC C`, not a standalone routine start.
+- `0744h` performs an unsigned clamp: values below `C0h` pass through; values at/above `C0h` become zero.
+- In the `1408h` path, `IY=C440h` and `C=(IY+6)`. The suffix writes `C281=clamp(Y-1)`, `C282=clamp(Y-13)`, returns their OR, and the caller tests `AND E0h`.
+- Exhaustive byte arithmetic establishes a nonzero test result exactly for `21h <= Y <= CCh`. This is a coordinate-range predicate, not a collision flag. Exact game-level meaning remains open.
+- The full `07CBh` entry additionally uses the actor type table at `0828h`, X integer coordinate and velocity sign. Its state-13 caller is at `162Bh`.
+- The apparent B-register calculation immediately before `1408h` is not consumed by the called suffix or the remaining caller path; purpose unknown.
+- The static verifier now includes exact signatures for `0744h`, `07CBh`, `07E5h`, and the call sites at `1408h` and `162Bh`.
+
+ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`. No Actions or emulator experiment was required. No local DevLab test is claimed.
+
+Next: decode `07A6h` and its three callers, inspect the `0828h` offset table, then relate the coordinate bounds to actor state transitions. Avoid repeating run #24 sampling.
+
+
+
 Last updated: 2026-11-19 (Cameel startup gate resolved from run #24)  
 Repository: https://github.com/erebos007/sms2msx-  
 Authoritative branch: `main`
