@@ -100,12 +100,15 @@ The first pointer in family B is `5CCDh`. It begins:
 
 ```text
 5CCD: 06
-5CCE: 80 10 02 B3 4B 03 01 30
-5CD6: 04 80 11 02 49 4C F7 00  E0
-5CDF: 05 80 12 02 E5 4C ...
+5CCE: 80 10 02 B3 4B 03 01 30 04
+5CD7: 80 11 02 49 4C F7 00 E0 05
+5CE0: 80 12 02 E5 4C 03 00 50 06
+5CE9: 80 13 02 B1 4B 03 00 40 08
+5CF2: 80 14 02 B2 4B 03 00 40 09
+5CFB: 80 00 02 7F 5B 00 00 00 0F
 ```
 
-This second family begins with a count of six, rather than four, and its records have a different apparent field layout/alignment from the `5D04h` example. Do not apply the nine-byte record interpretation to this family until its copy/dispatch path is checked against the paired setup routine and the actual source bytes. It may be a distinct event setup format.
+This second family also uses nine-byte records: the count is `06h`, followed by six entries. Its fields differ from the `5D04h` family (for example, +01 values are `10h..14h` then `00h`, and +05 values are `03h/ F7h/03h/03h/03h/00h`). The common copy entry's nine-byte LDIR therefore applies to both families. The six-entry family is not a different record width; it is a different template configuration.
 
 ## 5. Destination selection
 
@@ -123,7 +126,7 @@ Consequently, the selected template pointer alone does not identify the destinat
 - `5D04h` record +01 values are `80h/A0h/C0h/E0h`; +05 is `F0h).
 
 **Still open**
-- Full interpretation and alignment of the six-entry `5CCDh` family.
+- Exact selector (+01) semantics and interpretation of the six-entry `5CCDh` family fields.
 - Exact final destination stride and the register effects of `54E3h` and `5A4Ch`.
 - Initialization of +0Eh/+0Fh (the live VDP address state), including whether it is initialized by the helpers or subsequent event service.
 - Exact selector (+01) semantics and how each stream cursor maps to event bytes and VRAM output.
