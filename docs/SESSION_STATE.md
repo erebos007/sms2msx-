@@ -1,5 +1,18 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (pairwise interaction and animation phase)
+
+See [0BEE/C28C report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md).
+
+- `0BEEh` performs vertical point-in-interval and horizontal interval-overlap tests between IY and IX actors. Both must pass before it sets IX+22 and stores IY+0 in IX+23. `0C88h` is the interval comparator. This is distinct from the earlier `07CBh` movement limiter.
+- C28Ch is a 16-bit horizontal fixed-point anchor initialized from fractional X and integer X−8; `17DEh` adds horizontal velocity.
+- `17DEh` also derives IY+20 from C28Dh. Animation service `3E56h` increments IY+20, wraps at 12 and uses it to select a frame pair from `3EEEh`. It is an animation phase seeded from horizontal position; why the phase is position-derived remains open.
+- Static signatures for pair bounds/comparison, tracking update and animation consumer pass locally. No new emulator/Actions run.
+
+Next: trace IX+23 readers at `5787h/57B1h` and the `0C37h` check at `1069h`.
+
+
+
 ## Current recovery point — 2026-11-19 (0BEE actor-pair interaction and C28C)
 
 See [actor-pair interaction report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md).
