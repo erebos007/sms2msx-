@@ -51,6 +51,20 @@ COORD_HELPER_078E = bytes.fromhex(
     "17 30 04 3E F0 81 4F"
 )
 COORD_CALL_106E = bytes.fromhex("CD 8E 07 E6 E0 CA 0B 11")
+PAIR_INTERACTION_0BEE = bytes.fromhex(
+    "FD 7E 12 18 01 AF FD 86 06 FD 86 11 67 6F CD 9D 0C "
+    "CD 88 0C 30 13 CD A9 0C CD 88 0C 30 0B DD 36 22 01 "
+    "FD 7E 00 DD 77 23 C9 DD 36 22 00 C9"
+)
+PAIR_COMPARE_0C88 = bytes.fromhex("7C BA 30 04 7D BA 3F C9 BB C9")
+PAIR_VERTICAL_BOUNDS_0C9D = bytes.fromhex("DD 7E 06 DD 86 11 57 DD 86 12 5F C9")
+PAIR_HORIZONTAL_BOUNDS_0CA9 = bytes.fromhex(
+    "FD 7E 08 FD 86 13 67 FD 86 14 6F DD 7E 08 DD 86 13 57 DD 86 14 5F C9"
+)
+C28C_HORIZONTAL_TRACKER = bytes.fromhex(
+    "FD 56 10 FD 5E 0F 2A 8C C2 19 22 8C C2 3A 8D C2 "
+    "C6 02 E6 1C 0F 0F 3C FD 77 20 C9"
+)
 COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
 COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
 COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
@@ -103,6 +117,11 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("coordinate_helper_07A6", 0x07A6, COORD_HELPER_07A6),
         ("coordinate_helper_078E_prefix", 0x078E, COORD_HELPER_078E),
         ("coordinate_helper_078E_call", 0x106E, COORD_CALL_106E),
+        ("actor_pair_interaction", 0x0BEE, PAIR_INTERACTION_0BEE),
+        ("actor_pair_interval_compare", 0x0C88, PAIR_COMPARE_0C88),
+        ("actor_pair_vertical_bounds", 0x0C9D, PAIR_VERTICAL_BOUNDS_0C9D),
+        ("actor_pair_horizontal_bounds", 0x0CA9, PAIR_HORIZONTAL_BOUNDS_0CA9),
+        ("C28C_horizontal_tracking_update", 0x17DE, C28C_HORIZONTAL_TRACKER),
         ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
         ("coordinate_helper_state12_transition_call", 0x11D2, COORD_CALL_11D2),
         ("coordinate_helper_collision_call", 0x1525, COORD_CALL_152C),
@@ -182,6 +201,8 @@ def verify(rom: bytes) -> dict[str, Any]:
             "The coordinate helper checks at 07CB/07E5/07A6/078E, the 0828h lookup bytes, six 07CB callers and the 0AD9 velocity-stop helper are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh). Direct 07A6 calls test Y in 20h..BFh and leave B=X+5; neither predicate is a collision bitfield.",
             "Existing callers show that the 07CB predicate is used as a movement/range gate; at 1234h and 162Bh a nonzero selected predicate invokes 0AD9h, which clears the actor horizontal velocity. 1234h is C400 state 04; 162Bh is C440 state 13. Full geometric semantics remain unproven.",
             "The 078E prefix is directly called at 106E; the earlier no-caller interpretation was due to scanning 078C instead of the actual entry 078E.",
+            "The 0BEE pair interaction is distinct from the 07CB movement/range predicate: it performs separate vertical point-in-interval and horizontal interval-overlap tests before setting IX+22/IX+23.",
+            "C28C is updated as a fixed-point horizontal anchor by adding the actor horizontal velocity in 17DE; the derived IY+20 field's visual meaning remains open.",
             "C15A direct-store inventory includes the initializer clear at 21A0, the camera stop clear at 2310 and a probably orphaned cleanup block at 216B; the active clear paths are distinct."
             "The 0828h lookup interpretation is cross-checked against the already archived run 15 actor-pool artifact; no new dynamic run was performed."
         ]
