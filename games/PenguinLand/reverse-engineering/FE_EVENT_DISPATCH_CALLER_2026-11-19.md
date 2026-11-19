@@ -124,7 +124,7 @@ The local verifier `tools/verify_fe_dispatch_chain.py` checks:
 - convergence of both special-pool calculations on DDADh;
 - bounded absence of direct absolute DD01h store forms.
 
-Result: **18/18 checks pass** against the original ROM hash above.
+Result: **21/21 checks pass** against the original ROM hash above.
 
 ## 7. Conclusions and next bounded step
 
@@ -133,3 +133,26 @@ Result: **18/18 checks pass** against the original ROM hash above.
 **Unresolved:** the writer and higher-level meaning of DD01; the actual selector byte following a live FE event; whether/how the stream cursor is persisted after the selected routine; and the exact gameplay semantics of selector 96.
 
 Next: identify one concrete FE occurrence in the active DDAD stream and its following selector byte. Keep the search bounded to the active stream path. If static stream-pointer analysis cannot identify it without a broad grammar hunt, stop and design one targeted emulator trace after the DevLab runtime is available. No Actions run is justified yet.
+
+
+## 8. Selector fallback and rejection of an apparent FE lead
+
+The selector at `51D2h` does not simply reject values outside `81h..96h`. If DD02h has bit 7 clear, or is `97h` or greater, control transfers to `585Eh`.
+
+The fallback routine at `585Eh` preserves HL, DE and BC. It then:
+
+- performs an overlapping LDIR fill of `0123h` bytes beginning at `DD07h`, using the initial value at `DD06h` (destination range `DD07h..DE29h`);
+- sends nine bytes beginning at `5898h` to port `7Fh` using OTIR: `80 00 A0 00 C0 00 E0 00 FF`;
+- sends `20h..25h` to port `F0h`, with `00h` to port `F1h`, six times.
+
+Thus, if DD02h were `01h`, this fallback would run and preserve the stream cursor DE. This is a conditional interpretation only; no live FE event with selector `01h` has been established.
+
+A candidate FE at physical ROM offset `806Eh` followed by `01h` was rejected as event evidence. The apparent F7 sequence at `5CDCh` is actually field data inside the second nine-byte record of template `5CCDh` (`80 11 02 49 4C F7 00 E0 05`), not a stream command and not a pointer to `8005h`. The bytes at `806Eh` are in a data/asset region and no execution path to them has been demonstrated.
+
+The candidate special-stream cursors in template selectors `81h..85h` and `95h` are `5B7Fh`, `5BE0h`, `5C14h`, `5C71h`, `5C94h` and `5CB2h`. Their bounded blocks contain no `FEh`. Because the template-copy stride is still `21h` while the service-pool stride is `20h`, these template cursors must not be assumed to be the live `DDADh+03h/+04h` cursor.
+
+This closes the false lead: **the actual FE event occurrence and its selector byte remain unknown.**
+
+## 9. Revised next step
+
+Trace the initializer/writer of the live special record `DDADh`, specifically its `+03h/+04h` cursor, and reconcile it with the `21h` template-copy versus `20h` service-loop stride. Only after the actual cursor value is established should its stream graph be followed for FEh. If the cursor is dynamically built and cannot be resolved statically, prepare a targeted emulator watch/trace; do not infer an event from raw FE bytes in unrelated assets.
