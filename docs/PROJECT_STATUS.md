@@ -15,7 +15,7 @@ For the SCREEN 4 smoke test, the actual openMSX capture was verified at `build/s
 - The four Chimera projects were parsed and compiled into frame-indexed scenarios plus analog sidecars; none has been replayed. No matching MP4s are present, so gameplay-event correlation remains pending.
 - Detailed reuse assessment: `docs/reports/SCREEN4_AND_HISTORICAL_ROM_REUSE_2026-11-19.md`.
 
-Next: reconcile the SCREEN 4 direction with the missing renderer implementation in `main`; then validate the new ROM on the user's physical MSX2. Obtain the four matching START01–START04 MP4s before visual Chimera correlation. Do not repeat the already-passed SCREEN 5 build/runtime test.
+Next: reconcile the SCREEN 4 direction with the missing renderer implementation in `main`; the SCREEN 4 VRAM-bank diagnostic is now validated on the user's physical MSX2. Obtain the four matching START01–START04 MP4s before visual Chimera correlation. Do not repeat the already-passed SCREEN 5 build/runtime test or the physical SCREEN 4 smoke test.
 
 ---
 
