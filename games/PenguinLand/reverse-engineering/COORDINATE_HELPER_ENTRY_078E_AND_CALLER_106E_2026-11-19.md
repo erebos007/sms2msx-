@@ -43,7 +43,7 @@ The direct caller lies in the routine beginning at `105Bh`:
 1066  ADD  A,F0h
 1068  LD   C,A
 1069  CALL 0C37h
-106C  JR   C,10ABh
+106C  JR   C,10AAh
 106E  CALL 078Eh
 1071  AND  E0h
 1073  JP   Z,110Bh
