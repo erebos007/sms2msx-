@@ -1,3 +1,13 @@
+## GAMEPLAY CAPTURE INPUT AVAILABLE FROM USER
+
+The user can provide Chimera project archives with frame-indexed input sequences and a frame counter, paired with the MP4 recording of the same gameplay segment. The Chimera archive supplies deterministic input/frame evidence; the MP4 supplies the corresponding visual evidence for event correlation.
+
+For any investigation that would benefit from a controlled scenario, successors should ask the user for a targeted capture. Give a reproducible specification (starting state, exact controls, frame/hold duration, idle period and event to observe) and request both the Chimera project and its matching MP4. This is an available recurring workflow, not limited to the existing START captures.
+
+Preserve and hash originals, verify the Chimera core/schema before decoding inputs, correlate frame indices with MP4 frames, and reuse the repository's existing inspection/conversion tools.
+
+---
+
 ## CURRENT HANDOFF — 2026-11-19 (DD01h gameplay watchpoint)
 
 - After deterministic Round 01 startup, RAM area 7 offset 1D00h reads DD00..DD03 = 01 00 80 00. RAM area 7 maps C000h–FFFFh; DD00h is offset 1D00h (offset 1A00h is DA00h and was an earlier exploratory addressing mistake).
