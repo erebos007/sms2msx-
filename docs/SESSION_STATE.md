@@ -1,3 +1,18 @@
+## Current recovery point — 2026-11-19 (FE event stream cursor provenance)
+
+See [FE event dispatch caller report](../games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md).
+
+- The DD00=0 six-record loop and DD00!=0 nine-record loop each have one special branch; both special branches address DDADh. The 58A4h call is not a second full pass.
+- Both parser paths load DE from IX+03h/+04h in DDADh, read the event byte and increment DE before dispatch.
+- FEh maps through dispatcher slot 14 to 569Ah. If DD01h is nonzero, 569Ah reads the byte immediately after FEh into DD02h and jumps to 51D2h. DD01h is functionally an enable gate; its semantic owner remains unresolved.
+- Selector 96h maps to special routine 51FFh in both table families; actual selector value after a live FEh remains unobserved.
+- Corrected 5D04h record 3 cursor is 5B7Fh, not 4D81h.
+- Local ROM SHA-256 matches the project source; static verifier passes 18/18. No emulator/Actions run and no local DevLab validation is claimed.
+
+Next: identify one concrete FE occurrence in the active DDAD stream and its following selector byte. Keep this bounded; if it requires broad stream-grammar reconstruction, stop and design a targeted emulator trace after DevLab recovery.
+
+---
+
 ## Current recovery point — 2026-11-19 (runtime template selector caller)
 
 - Runtime gate begins at 569Ah; 56A3h is its final JP. Dispatcher 5649h routes event FEh through slot 14 at 567Fh to this gate. It checks DD01h; if enabled, reads (DE), stores that byte in DD02h and jumps to selector 51D2h. No absolute DD01h writer was found; indirect/indexed writes remain possible. The gate does not advance DE.
@@ -38,7 +53,7 @@ Next: trace setup routine variants and helper calls; determine destination progr
 
 See [event-record service-chain report](../games/PenguinLand/reverse-engineering/EVENT_RECORD_SERVICE_CHAIN_2026-11-19.md).
 
-- DD4D-based pool: six records at 0x20 stride; active records are serviced by 5946h, then 58A4h in a second pass. DD0D-based pool is separate: nine records serviced by 53ECh.
+- DD4D-based pool: six records at 0x20 stride; active records are serviced by 5946h, with a B=3 special-case branch to 58A4h for DDADh. DD0D-based pool is separate: nine records serviced by 53ECh.
 - 5946h increments +0Bh, compares +0Ah/+0Bh, and advances +0Eh using +12h sign/direction and +0Fh overflow compensation. DD7B/DD9B therefore contain dynamic per-frame address state.
 - 58A4h is the second update pass. 58CDh parses a mutable stream pointer at +03h/+04h, recognizes E0h/80h markers, reloads +0Ah from +15h, and reaches common transition code at 55CFh.
 - 55CFh updates +0A/+0B/+0C/+0D/+13/+14/+15 and the stream cursor. Exact initial templates, selectors, stream grammar and final VRAM destinations remain unresolved.
@@ -51,7 +66,7 @@ Next: trace initialization at 51A0h–5390h, identify six record templates and i
 
 - DD7B/DD9B are RAM VDP-address high-byte fields at offset +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are the corresponding selectors at +01h.
 - Event handler 5757h (selected by F2 through slot 2 at 5667h) uses actor IX+23 as the low byte, then programs the VDP write address through 59FFh.
-- The event-service loop at 5104h iterates six records from DD4Dh at 0x20 stride and calls 5946h for active records. 5946h updates record +0Eh. A second pass calls 58A4h. Record template data and actual VDP output remain open.
+- The event-service loop at 5104h iterates six records from DD4Dh at 0x20 stride and calls 5946h for active records. 5946h updates record +0Eh. The B=3 special-case branch calls 58A4h for DDADh. Record template data and actual VDP output remain open.
 - Next: trace 50C0h/53ECh/5946h/58A4h/58CDh to recover record values and VDP destination/pattern data.
 
 
