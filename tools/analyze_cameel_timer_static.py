@@ -137,7 +137,7 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("actor_animation_phase_consumer", 0x3E56, ACTOR_ANIMATION_PHASE_3E56),
         ("point_in_rectangle_helper", 0x0C37, POINT_RECT_TEST_0C37),
         ("point_in_rectangle_callsite", 0x1060, POINT_RECT_CALL_1060),
-        ("IX23_VDP_reader_5788", 0x5788, IX23_VDP_READER_5788),
+        ("IX23_VDP_reader_5787", 0x5787, IX23_VDP_READER_5788),
         ("IX23_VDP_reader_57B1", 0x57B1, IX23_VDP_READER_57B1),
         ("VDP_address_helper_59FF", 0x59FF, VDP_ADDRESS_HELPER_59FF),
         ("coordinate_helper_state02_call", 0x0D3E, COORD_CALL_0D44),
