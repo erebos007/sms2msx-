@@ -1,5 +1,16 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (0BEE pair test and actor animation phase)
+
+- Extended [0BEE/C28C report](games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md): `0BEEh` checks the IY actor's vertical point against the IX actor's vertical interval, then checks horizontal interval overlap. `0C88h` implements the overlap relation; both axes must pass before IX+22 is set and IX+23 receives IY+0. This is a separate geometric interaction test, not the `07CBh` movement/range gate.
+- `C28Ch/C28Dh` is a fixed-point horizontal anchor initialized from the actor's fractional X and integer X−8; `17DEh` advances it by horizontal velocity.
+- New finding: `17DEh` derives actor field +20 from `((C28Dh+2)&1Ch)>>2 + 1`. Animation service `3E56h` increments +20, wraps at 12, and uses it to select a frame pair from table `3EEEh`, writing pattern bytes to `C646h/C648h`. Thus +20 is an animation phase/frame index, seeded from horizontal position in state 13. The reason for this positional phase seeding remains open.
+- Static verifier now checks `0BEEh`, `0C88h`, `0C9Dh`, `0CA9h`, `17DEh` and `3E56h`. The newly added signatures were checked against the local ROM; all pass. No emulator/Actions run.
+- Corrected formatting/syntax in the C15A lifecycle report and corrected the 078Eh reachability statement.
+- **Next:** inspect the two readers of IX+23 at ROM offsets `5787h` and `57B1h`, identify the consumer of the pair-interaction result and how the subtype selects a response. Also trace `0C37h` at `1069h`. Do not assume the IX+22/23 effect is a collision response until downstream use is established.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (pair interaction and C28C tracking decoded)
 
 - Added [actor-pair interaction report](games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md).
