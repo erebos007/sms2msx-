@@ -1,5 +1,15 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (event-record service chain traced)
+
+- Added [event-record service-chain report](games/PenguinLand/reverse-engineering/EVENT_RECORD_SERVICE_CHAIN_2026-11-19.md).
+- The DD4D-based pool contains six records at 0x20 stride. The main service loop at 5104h calls 5946h for active records; a second pass at 5120h calls 58A4h. The separate DD0D-based pool has nine records and is serviced by 53ECh.
+- 5946h increments +0Bh, handles the +0Ah threshold, and updates +0Eh using +12h direction/sign and +0Fh overflow compensation. Thus DD7B/DD9B are live per-frame address state, not static ROM lookup values.
+- 58A4h is a second per-frame pass. 58CDh consumes a mutable byte-stream pointer in +03h/+04h, interprets at least E0h/80h markers, reloads +0Ah from +15h and transfers to the common transition path at 55CFh. That path updates +0A/+0B/+0C/+0D/+13/+14/+15 and the stream pointer.
+- No emulator or Actions run. Findings are local ROM byte analysis only; ROM SHA-256 remains 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310.
+- **Next:** decode initialization at 51A0h–5390h and recover the six DD4D record templates and their initial +01/+03/+04/+0E values. Then parse the event stream and trace VDP helpers 550Bh/5A14h/59FFh. Do not run the emulator until these static data paths are exhausted.
+
+
 ## CURRENT HANDOFF — 2026-11-19 (event record fields and F2 VDP path refined)
 
 - Corrected the IX+23 response analysis: DD7B/DD9B are **RAM VDP-address high-byte fields**, not ROM table pointers; DD6E/DD8E are the associated address selectors. They are +0Eh/+01h in event records based at DD6Dh/DD8Dh.
