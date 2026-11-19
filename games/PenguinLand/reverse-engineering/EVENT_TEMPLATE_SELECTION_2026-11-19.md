@@ -46,20 +46,20 @@ The two pointer tables therefore must not be interpreted as one flat pointer lis
 
 ## 1A. Runtime selector caller
 
-The selector is not only a one-time startup initializer. There is a runtime caller at `56A3h`:
+The selector is not only a one-time startup initializer. A runtime gate begins at `569Ah` and ends with a jump at `56A3h`:
 
 ```z80
-56A3 3A 01 DD    LD A,(DD01h)
-56A6 B7          OR A
-56A7 C8          RET Z
-56A8 1A          LD A,(DE)
-56A9 32 02 DD    LD (DD02h),A
-56AC C3 D2 51    JP 51D2h
+569A 3A 01 DD    LD A,(DD01h)
+569D B7          OR A
+569E C8          RET Z
+569F 1A          LD A,(DE)
+56A0 32 02 DD    LD (DD02h),A
+56A3 C3 D2 51    JP 51D2h
 ```
 
-When `DD01h` is nonzero, the byte at the current DE stream position becomes the `DD02h` selector and execution enters the paired-table lookup. This proves that template selection can be driven by a runtime event/script byte, not just by static startup configuration. The caller does not increment DE before jumping; the selected setup/copy path must therefore be examined together with the stream producer/consumer before assigning ownership of the cursor.
+When `DD01h` is nonzero, the byte at the current DE stream position becomes the `DD02h` selector and execution enters the paired-table lookup. This proves that template selection can be driven by a runtime event/script byte, not just by static startup configuration. The gate does not increment DE before jumping; the selected setup/copy path must therefore be examined together with the stream producer/consumer before assigning ownership of the cursor.
 
-The main event initialization path also calls `51D2h` directly from `50D5h`, after the preceding setup calls at `5129h`, `5142h), and `5170h`.
+The main event initialization path also calls `51D2h` directly from `50D5h`, after the preceding setup calls at `5129h`, `5142h` and `5170h`.
 
 ## 2. Shared template-copy entry
 
@@ -137,6 +137,7 @@ Consequently, the selected template pointer alone does not identify the destinat
 
 **High confidence**
 - `DD02h` selects an index in `81h..96h` (97h is the exclusive upper bound); `DD00h` selects one of two paired pointer-table families.
+- Runtime gate `569Ah..56A5h` reads `(DE)` into `DD02h` when `DD01h` is nonzero, then jumps to the selector at `51D2h`.
 - Each selector maps to both a ROM template pointer and a setup-routine pointer.
 - `535Fh` is a shared template-copy entry. It reads a count byte, copies nine bytes, writes five additional bytes, then advances DE by a net `21h` bytes per iteration.
 - `5D04h` is a four-record template whose +03/+04 words are `4BB3h`, `4C49h`, `4CE5h`, `4D81h`.
