@@ -49,7 +49,7 @@ COORD_HELPER_07A6 = bytes.fromhex(
 COORD_CALL_0D44 = bytes.fromhex("FD 46 08 FD 4E 06 CD A6 07")
 COORD_CALL_11D2 = bytes.fromhex("CD A6 07 E6 E0 C8")
 COORD_CALL_152C = bytes.fromhex("FD 46 08 FD 4E 06 C5 CD A6 07 E6 E0 C1")
-COORD_OFFSET_TABLE = bytes.fromhex("03 32 FF FF")
+COORD_OFFSET_TABLE = bytes.fromhex("FA F7 3E 03 32 FF FF 3A")
 COORD_VELOCITY_STOP = bytes.fromhex("AF FD 77 0F FD 77 10 C9")
 COORD_CALLS_07CB = [
     (0x0D6C, bytes.fromhex("CD CB 07 E6 E0 28 5E")),
@@ -137,7 +137,7 @@ def verify(rom: bytes) -> dict[str, Any]:
                            "state12_call":"1408 calls 07E5 with C=(IY+6), IY=C440; computes clamp(Y-1) and clamp(Y-13), then tests (OR & 0xE0)",
                            "state12_true_y_range":"0x21..0xCC inclusive",
                            "state13_call":"162B calls full 07CB helper then tests (OR & 0xE0)",
-                           "actor_offset_lookup_0828":{"index_0":"0x03 (+3)","index_1":"0x32 (+50)","index_2":"0xFF (-1)"},
+                           "actor_offset_lookup_0828":{"index_0":"0xFA (-6)","index_1":"0xF7 (-9)","index_2":"0x3E (+62)"},
                            "actor_offset_evidence":"Existing Gearsystem run 15 actor-pool samples show C400+0=0, C440+0=1 and C480+0=2; the indexed table lookup uses these as subtype indices",
                            "offset_sign":"IY+10 sign bit set keeps table offset positive; clear sign bit applies NEG before adding to X",
                            "velocity_stop_helper":"0AD9 clears IY+0F and IY+10 (horizontal velocity)",
