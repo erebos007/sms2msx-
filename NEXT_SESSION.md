@@ -1,5 +1,15 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (event record fields and F2 VDP path refined)
+
+- Corrected the IX+23 response analysis: DD7B/DD9B are **RAM VDP-address high-byte fields**, not ROM table pointers; DD6E/DD8E are the associated address selectors. They are +0Eh/+01h in event records based at DD6Dh/DD8Dh.
+- The F2 handler at 5757h reads actor IX+23 as the low byte of the VDP address, combines it with the relevant high byte and selector, and calls 59FFh to program the VDP write address.
+- Event-service loop at 5104h iterates six 0x20-byte records from DD4Dh and calls 5946h for active records; 5946h updates record +0Eh (therefore DD7B/DD9B when IX points at DD6D/DD8D). A second pass calls 58A4h. Exact record templates, selector values and resulting VRAM patterns remain open.
+- Dispatch table slot 2 at 5667h points to 5757h; input event F2h selects this handler. Conditional dispatch jump is at 5579h. Both signatures pass local ROM checks.
+- **Next:** decode record initialization/update chain around 50C0h, 53ECh, 5946h, 58A4h and 58CDh; identify the active record types and values of +01/+0E; then map the VDP destination bytes/patterns selected by IX+23. Do not launch emulator work until the static table/data path is exhausted.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (F2 dispatch to IX+23 response handler)
 
 - The indirect event table at `5663h` was decoded far enough to identify the `5757h` handler: table slot 2 at `5667h` contains `5757h`, so event code `F2h` selects it (dispatcher subtracts F0h and doubles the index).
