@@ -58,19 +58,19 @@ Trace the event-pool setup path around `51A0h–5390h`, including its pointer ta
 ```python
 assert rom[0x5104:0x5128] == bytes.fromhex(
     "DD 21 4D DD 06 06 C5 3E 03 B8 28 10 DD CB 00 7E C4 "
-    "46 59 11 20 00 DD 19 C1 10 EB C9 DD CB 00 7E C4 A4 58 18 EE"
+    "46 59 11 20 00 DD 19 C1 10 EB C9 DD CB 00 7E C4 A4 58 18"
 )
 assert rom[0x5946:0x5984] == bytes.fromhex(
     "DD 34 0B DD 7E 0A DD 96 0B CC 59 55 32 0C DD FE 80 "
     "CA 81 59 DD CB 00 6E CA 81 59 D9 36 80 D9 DD 7E 12 "
     "CB 7F 28 0A DD 86 0E 38 0D DD 35 0F 18 08 DD 86 0E "
-    "30 03 DD 34 0F DD 77 0E DD CB 00 56 C0"
+    "30 03 DD 34 0F DD 77 0E DD CB 00"
 )
 assert rom[0x58A4:0x58F4] == bytes.fromhex(
     "DD 34 0B DD 7E 0A DD 96 0B CC CD 58 DD CB 00 56 C0 "
     "DD CB 13 66 C0 DD 7E 07 3D F8 21 22 62 CD 0B 55 "
     "CD 14 5A F6 F0 D3 7F C9 DD 5E 03 DD 56 04 1A 13 "
     "FE E0 D2 F7 58 FE 80 DA BF 55 CD 01 59 1A 13 FE "
-    "80 DA BF 55 1B DD 7E 15 DD 77 0A C3 CF 55"
+    "80 DA BF 55 1B DD 7E 15 DD 77 0A C3 CF 55 1B"
 )
 ```
