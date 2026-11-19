@@ -1,5 +1,18 @@
 # Next-session handoff
 
+## CURRENT HANDOFF — 2026-11-19 (pair interaction and C28C tracking decoded)
+
+- Added [actor-pair interaction report](games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md).
+- `0BEEh` is distinct from the coarse `07CBh` movement/range gate. It performs two axis tests between the current actor (IY) and the counterpart (IX): a vertical point-in-interval test using the IY Y anchor plus offsets +11/+12 against the IX vertical interval; then a horizontal interval-overlap test using offsets +13/+14 on both actors. The comparison helper `0C88h` returns carry for interval overlap. Both tests must pass before it sets `(IX+22h)=1` and copies `(IY+0)` to `(IX+23h)`; otherwise it clears IX+22.
+- Both C400 state 04 and C440 state 13 invoke this pair interaction with IX set to the other actor. This separates movement limiting from actual actor-pair interaction.
+- C28Ch is a 16-bit horizontal fixed-point anchor: C440 state13 initializes it from the actor fractional X byte and integer X−8; `17DEh` adds the actor horizontal velocity word to it. The updater also derives actor field +20 from C28Dh; its visual/gameplay meaning remains open.
+- Added exact verifier signatures for `0BEEh`, `0C88h`, `0C9Dh`, `0CA9h`, and `17DEh`. The 11 newly added/affected signatures (078E prefix/call, actor state caller paths, pair helpers and C28C updater plus 21A0) were independently checked against the local ROM; all pass. ROM SHA-256 unchanged.
+- Corrected malformed code block and notation in the C15A lifecycle report. Updated the coordinate caller report to remove the stale 078Ch reachability question.
+- No new emulator/Actions run. Existing artifacts remain sufficient for these static findings.
+- **Next:** trace downstream consumers of `IX+22h/IX+23h` and the `0C37h` test at `1069h`; establish whether the pair-interaction flag drives egg/player state transitions and identify the exact meaning of C28Dh-derived actor field +20. Only use Gearsystem if a concrete runtime ambiguity remains.
+
+
+
 ## CURRENT HANDOFF — 2026-11-19 (actor-specific coordinate gates and 078E entry)
 
 - Added [state-context report for 1234h/162Bh](games/PenguinLand/reverse-engineering/COORDINATE_CALLER_STATE_CONTEXT_1234_162B_2026-11-19.md). The two calls are in different actor handlers: `1234h` is C400/player state `04h` handler `122Ch`; `162Bh` is C440/secondary-object state `13h` handler `162Bh`.
