@@ -1,128 +1,183 @@
-# Penguin Land — DDAD cursor initialization and template/service overlap
+# Penguin Land — DDAD runtime initialization and cursor provenance
 
 Date: 2026-11-19
-Repository: erebos007/sms2msx-, branch main
-ROM: Penguin Land (USA, Europe).sms, 131072 bytes
-ROM SHA-256: 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310
+Repository: `erebos007/sms2msx-`, branch `main`
+ROM: `Penguin Land (USA, Europe).sms`, 131072 bytes
+ROM SHA-256: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`
 
-## Scope and method
+## Executive result
 
-- Re-read the four mandatory project documents in the required order and the FE dispatch, template-selection and service-chain reports.
-- Verified the local ROM hash.
-- Disassembled the relevant setup, service, parser and dispatch routines with z88dk 2.5.
-- Parsed both selector tables and simulated the exact 585Eh zero-fill plus 535Fh template-copy writes.
-- Re-ran the FE dispatch verifier: 17 byte signatures + 3 structural checks + ROM hash = 21 checks, all passing.
-- No Gearsystem runtime, physical hardware or GitHub Actions run was used.
+The DDAD record is active in the real startup path. Its active bit and stream cursor are copied directly from the final record of the selected template. The earlier static simulation incorrectly modeled the copy stride as `0x21`; the actual stride is `0x20`, matching the service loop.
 
-## 1. DD00 is hardware-probe output
+For the observed startup:
 
-Code at 01A2h..01CEh probes port F2h and writes the resulting one-bit value to DD00h at 01C6h. DD00 selects the six-record or nine-record service family; it is not safe to assume it is always zero.
+- `DD00=01`, `DD02=81`: family B, selector 81h.
+- The selected template is `5CCDh`, count 6, copied to the service pool beginning at `DD0Dh`.
+- Its sixth entry at ROM `5CFBh` is copied to RAM `DDADh`.
+- `DDAD=80h`: bit 7 is set, so the service loop treats this record as active.
+- `DDAD+03/+04 = 7F 5B`, hence the little-endian cursor is `5B7Fh`.
+- The service loop reaches `IX=DDADh`, tests bit 7, calls `5396h), and the parser at `53BEh) loads `DE=5B7Fh`.
+- The first byte read from that stream is `F3h). This proves the cursor is consumed at runtime; it does not yet prove that an FEh event is reached.
 
-The main event initialization path at 50CCh..50D5h calls 5129h, 5142h, 5170h and then 51D2h. Routine 5142h reads DD03h; when bit 7 is set it copies the selected value to DD02h, otherwise it clears DD03h. The actual selector used at a live startup was not captured.
+## 1. Runtime environment and protocol
 
-## 2. Selector 81h and the exact copy destinations
+The Gearsystem 3.9.25 Ubuntu 24.04 x86-64 binary was extracted from the supplied release archive. SDL3 runtime packages supplied by the user were extracted to a temporary library prefix and resolved through `LD_LIBRARY_PATH`; they were **not** installed system-wide with dpkg because this execution environment has no root privileges and APT repository access is unavailable.
 
-Both selector tables map selector 81h to setup routine 52D6h:
-- Family A template 5D04h, count 04h.
-- Family B template 5CCDh, count 06h.
+Package versions and SHA-256:
 
-The 52D6h setup path calls 585Eh, selects one of the two service-pool destinations (DD4Dh or DD0Dh) according to its saved alternate-AF condition, then enters the shared copier at 535Fh. The selector table family itself is selected by DD00h. The live alternate-AF condition was not captured here, so both destination cases are simulated independently rather than asserted from a runtime trace.
+| Package | Version | SHA-256 |
+|---|---|---|
+| `libsndio7.0` | 1.10.0-0.1 | `4ddb8b7c9cafbea65b65727dbba207e3a33c08457ef6c179b23296cb9d5b52dc` |
+| `libsdl3-0` | 3.2.10+ds-1 | `61a129998d64240b912b1cf0339e7033af1aa9fd4095a2430f2f7ce2fd3ab3e4` |
+| `libsdl3-image0` | 3.2.4+ds-1+deb13u1 | `4666f697d0ef681e43d98a0b7198b1eb24d1b11df5fdc086f1aba1f0aa1689c6` |
 
-The copier performs, per entry:
-1. LDIR copies 9 template bytes.
-2. Five bytes are written: 20 01 00 00 00.
-3. DE advances by 12h and then one additional INC DE.
+Validation:
+- `ldd` resolves all Gearsystem shared-library dependencies with the temporary library prefix.
+- `gearsystem --version` and `--help` both exit 0; version reports 3.9.25.
+- Headless MCP stdio `initialize` succeeds (server protocol 2025-11-25); `tools/list` exposes debugger, memory, breakpoint, input and screenshot tools.
+- ROM load succeeds: 128 KiB Sega Master System ROM, CRC `F97E9875`.
+- The emulator renders the Penguin Land title screen.
 
-The net destination stride is 21h, confirmed by instructions 536Bh..538Eh.
+Gearsystem executable SHA-256: `f68cfbcf75d34be8ec7b4cdedbb91e510ba7666be8b82aa5aff5cd53a9b9f1b3`.
 
-### Family A layout
+## 2. Runtime protocol and observations
 
-The four entries from 5D04h are copied to DD4D, DD6E, DD8F and DDB0. The service loop uses DD4D, DD6D, DD8D, DDAD, DDCD and DDED at 20h stride.
+The trace used Gearsystem 3.9.25 headless MCP, with the original ROM loaded and the machine reset between targeted probes. No ROM bytes were patched.
 
-Therefore DDAD+03/+04 is DDB0/DDB1. After this copy, those bytes are 80 E0, giving the little-endian word E080. DDAD..DDAF remain zero after the 585Eh clear and this copy; its active bit 7 is therefore clear in this simulated state.
+### 2.1 Selected family and template
 
-### Family B layout
+At execution breakpoint `535Fh), after the initial RAM clear:
 
-The six entries from 5CCDh are copied to DD0D, DD2E, DD4F, DD70, DD91 and DDB2. The nine-record service loop uses DD0D, DD2D, DD4D, DD6D, DD8D, DDAD, DDCD, DDED and DE0D.
+- CPU PC = `535Fh`
+- `DE=DD0Dh`
+- `BC=5CCDh` (selected template pointer)
+- `DD00=01h`
+- `DD02=81h`
+- `DDAD..DDB4` was still zero before the copy.
 
-Again DDAD+03/+04 is DDB0/DDB1, but these bytes lie in the zero-filled gap immediately before the last copied entry at DDB2. The cursor word remains 0000h and DDAD+00 remains inactive.
+The template count byte at `5CCDh` is `06h`. Its sixth nine-byte record starts at `5CFBh`:
 
-## 3. Interpretation of the 21h/20h discrepancy
+```text
+ROM 5CFB: 80 00 02 7F 5B 00 00 00 0F
+```
 
-The copied template entries do not align one-to-one with the service records after the first entry. Their offset increases by one byte per entry. In the family-A selector-81 layout, the final template entry starts exactly at DDAD+03; in family B, those cursor bytes fall in a zero-filled gap.
+### 2.2 DDAD activation and cursor copy
 
-This is a concrete structural relationship, not proof that the template entries and service records are the same structure. It may be an intentional overlay, staging layout, or partial initialization completed by later code. The family-dependent result prevents treating every template +03/+04 field as the live service cursor.
+A write breakpoint was placed on `DDADh` after the initial RAM clear. During the sixth template copy, Gearsystem stopped inside the repeated `LDIR` at `536Bh) immediately after the first byte transfer:
 
-## 4. DDAD field writers and activation status
+- `IX=5CFBh` (source record base)
+- `HL=5CFCh` (source advanced by one byte)
+- `DE=DDAEh` (destination advanced by one byte)
+- `BC=0008h` (eight bytes remain)
+- `DDAD=80h`
 
-Direct ROM references to DDADh found by full disassembly:
-- 520Ah: LD (DDADh),A after XOR A; clears the byte.
-- 52EEh and 5305h: LD HL,DDADh followed by SET 2,(HL).
-- 579Bh and 57DAh: LD HL,DDADh followed by RES 2,(HL).
+This is the expected post-transfer state for the first `LDIR` byte: ROM `5CFBh=80h` has been copied to RAM `DDADh). It directly identifies the writer and source of the active bit.
 
-No direct absolute reference to DDB0h or DDB1h was found. The template copier writes them dynamically through DE.
+After stepping the remaining eight transfers, `BC=0000h`, `DE=DDB6h), and RAM `DDAD..DDB5` is:
 
-The only IX-indexed writes to offsets +03h/+04h found across the ROM are:
-~~~z80
-55DF  LD (IX+03h),E
-55E2  LD (IX+04h),D
-~~~
+```text
+80 00 02 7F 5B 00 00 00 0F
+```
 
-The parser entries read those same fields:
-~~~z80
-53BE  LD E,(IX+03h)   ; DD00!=0 parser
-53C1  LD D,(IX+04h)
-58CD  LD E,(IX+03h)   ; DD00=0 parser
-58D0  LD D,(IX+04h)
-~~~
+The copied record bytes match ROM `5CFBh..5D03h` exactly. In particular, offsets +03/+04 are `7F 5B`, so the cursor is `5B7Fh`.
 
-Setup 52EBh can set bit 2 in DDADh (and DD8Dh), but does not set bit 7. Selector 96h at 51FFh clears DDADh. The F2 handler has paths that reset bit 2.
+### 2.3 Trailer and actual destination stride
 
-A bounded scan found no SET 7,(IX+00h), SET 7,(HL), or other IX-indexed write to +00h that sets a nonzero value. This does not prove that no indirect/computed writer exists. Both simulated selector-81 layouts leave bit 7 of DDADh clear, while the service loop calls 58A4h/5396h only when bit 7 is set.
+The copier writes five trailer bytes at `DDB6h..DDBAh`:
 
-## 5. Conclusions
+```text
+20 01 00 00 00
+```
 
-High confidence:
-- DD00h is written by a hardware probe at 01C6h and selects the service-pool family.
-- Selector 81h maps to setup 52D6h; its copy path chooses DD4Dh or DD0Dh according to the saved setup condition.
-- The copier advances by 21h; service loops advance by 20h.
-- In the family-A selector-81 simulation, DDAD+03/+04 becomes E080h; in family B it remains 0000h.
-- DDAD+00 remains inactive (bit 7 clear) in both simulations.
-- Parser cursor persistence is performed by 55DFh/55E2h.
+The pointer arithmetic then executes:
 
-Medium-confidence inference:
-- The 21h template stride may intentionally stage or overlay data used by the 20h service records. The family-A alignment of the final template entry with DDAD+03 is suggestive, but the family-B zero-gap result prevents a general claim.
+```z80
+537B  PUSH HL
+537C  LD HL,$0012
+537F  ADD HL,DE
+5380  EX DE,HL
+5381  POP HL
+5382  INC DE
+```
 
-Unresolved:
-- Which selector is actually used during live startup or transitions.
-- Whether E080h is a live RAM stream pointer and what exists at its mirrored RAM location.
-- What code sets bit 7 of DDADh, if any, and whether this special record becomes active during normal gameplay.
-- Whether DDADh is initialized through another dynamic pointer/copy path after selector-81 setup.
+At this point DE is `DDCDh`, exactly `20h` bytes after the current record base `DDADh`. The service-record stride is therefore `0x20`, not `0x21`.
 
-## 6. Next discriminating test
+The source of the earlier arithmetic error was treating DE as one-past the final trailer byte. It is still pointing at offset +13 when `ADD HL,0012h` executes; the final `INC DE` produces a net advance of `0x20`.
 
-A targeted Gearsystem trace should capture, from clean game start through the first selector transition:
-- Execution breakpoints at 51D2h, 52D6h, 535Fh, 58A4h, 58CDh, 5396h, 53BEh and 55DFh.
-- Memory write breakpoints for DDADh, DDB0h and DDB1h.
-- Snapshots of DD00h, DD02h, DD03h, DDADh..DDB5h, IX, DE and bytes at E080h (plus mirrored C080h if exposed).
+### 2.4 The service loop consumes DDAD
 
-First decision: does DDADh ever become active (bit 7 set)? If not, stop treating its FE parser as a live path for that scenario. If it does, the write trace should identify the activation instruction and cursor provenance. Do not infer a live FE event from unrelated raw-ROM FEh bytes.
+A separate trace reached the service loop with `IX=DDADh`. The executed sequence is:
 
-## 7. DevLab recovery status
+```z80
+50FB  BIT 7,(IX+0)
+50FF  CALL NZ,$5396
+...
+53BE  LD E,(IX+3)
+53C1  LD D,(IX+4)
+```
 
-The local working area has the pinned binaries and archives, but no Git checkout; the repository source tree and complete local validation inputs are absent.
+The nonzero result of `BIT 7,(IX+0)` takes the call at `50FFh). At `53BEh/53C1h`, the CPU loads `DE=5B7Fh` from the live record.
 
-- z88dk 2.5 archive hash verified; zcc and z80asm are present. ZCCCFG must point to lib/config. zcc +msx -specs succeeds.
-- Smoke compile succeeded. Output SHA-256: 3f7655ace225a6940bdcfc4a5eb0ad916229c24f691250b658e66d2e3f1e486e.
-- openMSX 22.0 has no unresolved shared libraries. C-BIOS_MSX2 startup with a disposable 16 KiB test ROM under Xvfb exited successfully; only headless ALSA/SDL audio warnings were emitted.
-- Gearsystem 3.9.25 executable is present but cannot start because libSDL3.so.0 is missing. The official zip contains the executable, controller database, shaders and MCP hardware resources, but no SDL3 runtime.
-- The current main doctor.sh only checks executable presence and suppresses the Gearsystem version command failure; it incorrectly reports PASS. A local patch now tests zcc +msx -specs, z88dk-z80asm -h, Gearsystem shared-library resolution, --version and --help. It correctly exits 1 on the missing SDL3 dependency. Patch SHA-256: 68e994e5794b7fc66453b32aac5c99409d1084020c49323b281341e9e5585bc0.
-- bison, flex and libmodern-perl are already installed at the expected versions.
-- Full devlab/validate-local.sh was not run because there is no repository checkout, tests, active scenario files or .gitignore in the local working area. Do not claim full DevLab validation.
+The ROM bytes at `5B7Fh` begin:
 
-## Reproduction artifacts
+```text
+F3 04 85 0C 85 85 85 12 81 06 ...
+```
 
-- tools/analyze_ddad_cursor_layout.py — portable static simulator; SHA-256 6ec6e28f24e2e47f9350dfc38509e8dec90353164532824db77dbdb8b0b34c5e.
-- tools/verify_fe_dispatch_chain.py — reconstructed from current main; SHA-256 69e3be1ec490790697b4fd44c570e40b248e864b9b00f56e01470f425c6a4ce4.
-- Generated layout JSON SHA-256: 80dfc4ebc571f7603e70680cf8896080c616d5e452369cf4477b1cce26d4edde.
-- Generated FE verifier JSON SHA-256: aa61a9270e803b46111f0affe63dca247d7cd06e7ddecf9300b5fd36bf21e0da.
+The parser reads `F3h` at `53C4h`, increments DE, compares it with `E0h`, and branches to `53E2h`. The cursor is therefore not merely initialized: the active service path actually dereferences it.
+
+**Not yet established:** whether the subsequent stream eventually emits `FEh`, what selector follows such an FEh, or whether the DD01h gate is enabled at that later point.
+
+## 3. Corrected static simulation
+
+The portable simulator `tools/analyze_ddad_cursor_layout.py` previously used `de += 0x21`. It is corrected to `de += 0x20` and now models the actual `536Bh..5382h` sequence.
+
+Corrected selector-81 destinations:
+
+| Family | Template | Count | Destination entries |
+|---|---:|---:|---|
+| A (`DD00=0`) | `5D04h` | 4 | `DD4D, DD6D, DD8D, DDAD` |
+| B (`DD00!=0`) | `5CCDh` | 6 | `DD0D, DD2D, DD4D, DD6D, DD8D, DDAD` |
+
+Both final entries now land on the special service record `DDADh`:
+
+- Family A: `80 E0 02 7F 5B 00 00 00 00`
+- Family B: `80 00 02 7F 5B 00 00 00 0F`
+
+In both families:
+- DDAD bit 7 is set by the copied template byte.
+- DDAD+03/+04 is `7F 5B`, cursor `5B7Fh`.
+- The copied entries align with the 20h-stride service records; there is no 21h/20h overlay discrepancy.
+
+The corrected simulation was run against the pinned ROM and agrees with the observed family-B runtime record.
+
+## 4. Conclusions and confidence
+
+**High confidence — directly observed in Gearsystem and cross-checked against ROM bytes**
+- The real startup selects family B and selector 81h.
+- The final template record at ROM `5CFBh` is copied to RAM `DDADh`.
+- That copy sets DDAD bit 7 and initializes the cursor to `5B7Fh`.
+- The copy stride is `20h`, matching the service-loop stride.
+- The special service loop calls `5396h` for DDAD and the parser loads the live cursor from IX+03/+04.
+- The parser reads the first stream byte `F3h` from ROM address `5B7Fh`.
+
+**Open**
+- Decode the stream from `5B7Fh` through the next control markers and determine whether/when `FEh` is encountered.
+- Follow the `F3h` branch at `53E2h` and establish how DE advances across normal and control records.
+- Observe whether `DD01h` is nonzero when an FEh marker is processed and which selector is then stored in `DD02h`.
+- Exercise the title-menu Game Start path only if needed to distinguish title initialization from an active round; do not repeat the initialization trace.
+
+## 5. DevLab status
+
+- z88dk 2.5 smoke compile: PASS (output SHA-256 `3f7655ace225a6940bdcfc4a5eb0ad916229c24f691250b658e66d2e3f1e486e`).
+- openMSX 22.0 C-BIOS_MSX2 headless startup under Xvfb: PASS.
+- Gearsystem 3.9.25: PASS in this sandbox using the user-supplied SDL3 packages extracted to a temporary library prefix. This is not a system-wide dpkg installation and is not yet encoded as a persistent DevLab dependency bootstrap.
+- The local workspace still has no Git checkout; `devlab/validate-local.sh` was not run. Do not claim full DevLab validation.
+- No GitHub Actions run was launched.
+
+## Reproduction hashes
+
+- Original ROM: `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- Gearsystem executable: `f68cfbcf75d34be8ec7b4cdedbb91e510ba7666be8b82aa5aff5cd53a9b9f1b3`.
+- SDL3 packages: hashes listed in §1.
+- Corrected static-layout JSON: `dd1654b2618364aff4be41c50e1b0926a61d7d3f3a1ecdc0fe49038f1406b3e5`.
