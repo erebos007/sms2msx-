@@ -1,3 +1,16 @@
+## Session update — 2026-11-19: SCREEN 4 diagnostic and historical ROM comparison
+
+- Rebuilt the five PenguinLand 55-band/scrolling ROMs with z88dk 2.5; all five binaries are byte-identical to the user's 2026-11-17 ROM archive.
+- Executed the real-assets 55-band ROM in openMSX 22.0 on a C-BIOS MSX2 profile (64 KiB RAM, V9938, 128 KiB VRAM): 3,520 HMMM commands, 112,640 bytes compared, zero mismatches, 880 frames, max four commands/frame, zero VBlank overruns.
+- Added `tests/vdp/screen4_vram_bank_smoke.c`, its capture Tcl and `tools/build-screen4-vram-bank-smoke.sh`. The ROM uses BIOS CHGMOD(4), builds the three G3 pattern/colour sections, and checks distinct VRAM bank 0/2 signatures through R#14. openMSX result PASS; ROM SHA-256 `ada5ed6a3062108b5304073a86cac01f13f4d0a970b09eb7fd6a64389af1a4d4`.
+- Important divergence: current `main` still has only the SCREEN 5 VDP mode initializer and no SCREEN 4 PenguinLand renderer. The new ROM is a hardware diagnostic, not the port. Keep SCREEN 4 and SCREEN 5 as per-game backend choices in the framework.
+- The four Chimera projects were parsed and compiled into frame-indexed scenarios plus analog sidecars; none has been replayed. No matching MP4s are present, so gameplay-event correlation remains pending.
+- Detailed reuse assessment: `docs/reports/SCREEN4_AND_HISTORICAL_ROM_REUSE_2026-11-19.md`.
+
+Next: reconcile the SCREEN 4 direction with the missing renderer implementation in `main`; then validate the new ROM on the user's physical MSX2. Obtain the four matching START01–START04 MP4s before visual Chimera correlation. Do not repeat the already-passed SCREEN 5 build/runtime test.
+
+---
+
 ## DEVLAB MULTIPART PACKAGE — 2026-11-19 (uploaded by user)
 
 The portable DevLab archive is now present on GitHub main as three binary parts under `devlab/package/`:
