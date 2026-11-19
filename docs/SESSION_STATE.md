@@ -7,9 +7,9 @@ See [FE event dispatch caller report](../games/PenguinLand/reverse-engineering/F
 - FEh maps through dispatcher slot 14 to 569Ah. If DD01h is nonzero, 569Ah reads the byte immediately after FEh into DD02h and jumps to 51D2h. DD01h is functionally an enable gate; its semantic owner remains unresolved.
 - Selector 96h maps to special routine 51FFh in both table families; actual selector value after a live FEh remains unobserved.
 - Corrected 5D04h record 3 cursor is 5B7Fh, not 4D81h.
-- Local ROM SHA-256 matches the project source; static verifier passes 18/18. No emulator/Actions run and no local DevLab validation is claimed.
+- Local ROM SHA-256 matches the project source; static verifier passes 21/21. No emulator/Actions run and no local DevLab validation is claimed.
 
-Next: identify one concrete FE occurrence in the active DDAD stream and its following selector byte. Keep this bounded; if it requires broad stream-grammar reconstruction, stop and design a targeted emulator trace after DevLab recovery.
+Next: trace the initializer/writer of the live DDADh record (+03h/+04h) and reconcile the 21h template-copy versus 20h service-loop stride. Do not treat the apparent F7 at 5CDCh or FE at 806Eh as event evidence; both were false leads. Then follow the actual cursor. If static analysis cannot resolve it, design a targeted emulator trace after DevLab recovery.
 
 ---
 
