@@ -1,5 +1,13 @@
 # Project Status
 
+## Latest reverse-engineering update — 2026-11-19 (pairwise actor interaction)
+
+[Actor-pair interaction report](../games/PenguinLand/reverse-engineering/ACTOR_PAIR_INTERACTION_0BEE_AND_C28C_2026-11-19.md) decodes `0BEEh` as a two-axis geometric interaction test: vertical point-in-interval followed by horizontal interval overlap. It sets `(IX+22h)` and records the other actor subtype/index in `(IX+23h)` only when both tests pass. This is separate from the coarse `07CBh` movement/range limiter used before movement integration.
+
+The report also identifies C28Ch/C28Dh as a fixed-point horizontal anchor initialized from fractional X and integer X−8, then advanced by horizontal velocity at `17DEh`. The semantic role of the derived actor field +20 remains open. Static byte checks were extended for the pair helper, its comparison/bounds routines and C28C updater; 11 affected/new signatures pass against the local ROM. No new emulator/Actions run.
+
+
+
 ## Latest reverse-engineering update — 2026-11-19 (actor-specific movement gates)
 
 The new [state-context report](../games/PenguinLand/reverse-engineering/COORDINATE_CALLER_STATE_CONTEXT_1234_162B_2026-11-19.md) establishes that `1234h` is C400 state 04 and tests only the X candidate C281, while `162Bh` is C440 state 13 and tests C281 OR C282 before stopping horizontal velocity. Both paths then integrate movement and invoke the pair interaction with the other actor. This is an actor/state-specific movement gate, not yet a proven generic collision test.
