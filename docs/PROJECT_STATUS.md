@@ -1,3 +1,13 @@
+## Latest reverse-engineering update — 2026-11-19 (FE event dispatch caller)
+
+[FE event dispatch caller report](../games/PenguinLand/reverse-engineering/FE_EVENT_DISPATCH_CALLER_2026-11-19.md) traces the FE event from both DD00 service configurations. The six-record DD4D loop (DD00=0) and nine-record DD0D loop (DD00!=0) each branch to a special handler at a different loop count, but both resolve to the same absolute record DDADh. The 58A4h call is a special case in the same loop, not a second full pass.
+
+Both special parsers load DE from IX+03h/+04h, read the event byte, increment DE, and dispatch values >=E0h. FEh selects handler 569Ah. If DD01h is nonzero, that handler reads the byte immediately after FEh into DD02h and enters selector 51D2h. DD01h is therefore an enable gate; its writer and higher-level meaning remain unresolved. Selector 96h maps to special routine 51FFh in both table families, but the actual post-FE selector value has not been observed.
+
+The same analysis corrects the 5D04h fourth record cursor to 5B7Fh (not 4D81h). The local verifier checks 18 signatures/conditions against the original ROM SHA-256 and passes 18/18. Static analysis only; no emulator or Actions run.
+
+Next: identify one concrete FE occurrence in the active DDAD stream and its following selector byte. Keep the search bounded; if it requires broad stream-grammar reconstruction, design one targeted emulator trace after DevLab recovery.
+
 ## Latest reverse-engineering update — 2026-11-19 (runtime template selector)
 
 The [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md) now traces the runtime gate beginning at 569Ah (56A3h is its final JP): when DD01h is nonzero, it reads the byte at (DE), stores it in DD02h and jumps to selector 51D2h. DD02h is therefore a runtime event/template selector. The main initialization path also calls 51D2h from 50D5h.
@@ -31,7 +41,7 @@ Next: decode initialization at 51A0h–5390h and recover the six DD4D record tem
 
 ## Latest reverse-engineering update — 2026-11-19 (event record fields)
 
-DD7B/DD9B are now identified as RAM VDP-address high-byte fields at +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are address selectors at +01h. F2 handler 5757h combines these with actor IX+23 and calls 59FFh to program the VDP write address. The event service at 5104h iterates six 0x20-byte records and calls 5946h for active entries; this routine updates record +0Eh. A second pass invokes 58A4h. The record templates, exact selectors and final VDP pattern data are still under investigation.
+DD7B/DD9B are now identified as RAM VDP-address high-byte fields at +0Eh in event records DD6Dh/DD8Dh; DD6E/DD8E are address selectors at +01h. F2 handler 5757h combines these with actor IX+23 and calls 59FFh to program the VDP write address. The event service at 5104h iterates six 0x20-byte records and calls 5946h for active entries; this routine updates record +0Eh. The B=3 special-case branch invokes 58A4h for DDADh. The record templates, exact selectors and final VDP pattern data are still under investigation.
 
 
 
