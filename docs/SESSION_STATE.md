@@ -1,5 +1,24 @@
 # Session State / Recovery Point
 
+## Current recovery point — 2026-11-19 (coordinate helper family and lookup decoded)
+
+The latest analyses are:
+- [07E5 shared-tail / Y gate](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07E5_2026-11-19.md)
+- [07A6 direct helper](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07A6_2026-11-19.md)
+- [0828 subtype lookup](../games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_LOOKUP_0828_2026-11-19.md)
+
+Key verified details:
+- `07A6h` direct calls at `0D44h`, `11D2h`, and `152Ch`: with B=X and C=Y, returns B=X+5, leaves C unchanged, stores the same `clamp_C0(Y)` in C281/C282, and returns it in A. The `AND E0h` predicate is true for Y=`20h..BFh`.
+- `07CBh` uses `(IY+0)` to index `0828h). First three bytes are `03h`, `32h`, `FFh`; the existing run #15 actor pool independently shows indices 0/1/2 at C400/C440/C480 respectively.
+- `07CBh` uses the sign of `IY+10h` to select ± subtype offset from X and computes Y−13. `07E5h` enters its common tail at DEC C and computes Y−1/Y−13 instead.
+- C281/C282 are scratch outputs, not stable semantic variables; their meaning depends on the entry point.
+- Existing run #15 artifact ZIP SHA-256 was verified locally. No new emulator/Actions run was required. Local ROM SHA-256 remains `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+- The static verifier has byte checks for the helper bodies, call sites and lookup bytes.
+
+Next: trace all six 07CB callers and the downstream consumer at 0AD9h; independently close the C15A/C15D clear paths at 216Ch and 2310h. Do not repeat existing run #15/#24 sampling.
+
+
+
 ## Current recovery point — 2026-11-19 (07E5 coordinate helper decoded)
 
 The new report `games/PenguinLand/reverse-engineering/CAMEEL_COORDINATE_GATE_07E5_2026-11-19.md` supersedes the earlier stale-scratch interpretation of the `1408h` call.
