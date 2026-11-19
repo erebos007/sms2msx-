@@ -1,3 +1,20 @@
+# CURRENT HANDOFF — 2026-11-19 — SCREEN 4 R#19 HUD split
+
+**Latest result:** `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`.
+
+- R#19/FH handling is validated in openMSX 22.0 on `C-BIOS_MSX2`, using H.KEYI (`FD9Ah`) to inspect S#1.FH and restore R#15=0 before the BIOS reads S#0. H.TIMI (`FD9Fh`) is called by the inspected C-BIOS implementation only after S#0 bit 7 identifies VBlank.
+- Synthetic SCREEN 4/G3 diagnostic implements a fixed 24-line HUD and a playfield whose R#23 offset increments one pixel per frame. H.TIMI resets R#23=0, programs R#19=24 and rearms IE1; FH switches R#23 to the current playfield offset and disables IE1 until the next VBlank.
+- Final ROM SHA-256: `775bfb2a2aefaf15e5f19642388317229f4ff33ff4bf2e719f6e83942ee00ac0` (16 KiB ROM2).
+- Final capture SHA-256: `63593c1be1eee7de584a259293d15b98dacaf8e2a5b8a266737584ab39ceddba`; split boundary y=48 in 320×240 capture, i.e. 24 active lines.
+- Counters: H.KEYI=2634, FH=1316, H.TIMI=1318; H.KEYI equals FH+H.TIMI exactly. Two-event phase difference is startup/capture-related but not conclusively attributed. A fixed-offset run independently produced 1301 FH, 1301 VBlank and 2602 H.KEYI calls.
+- Installed C-BIOS ROM SHA-256: `625a740ba093e2987acc6c995825724feaba6200b2ecc845820cd8bd5447515a`. C-BIOS source inspected at commit `ce3094bddd38b169ab0bfab998cb192bb627e11e`.
+- The diagnostic replaces default C-BIOS hook slots and does not chain pre-existing hooks. Production use must preserve and chain existing H.KEYI/H.TIMI handlers and be checked against the user's vendor BIOS.
+- Emulator-only validation. Physical V9938 test, hook chaining and game-workload stress remain pending.
+
+**Next:** provide the ROM for physical MSX2 testing; in parallel, implement a hook-chain test and stress the split with PNT streaming/sprites. Retain full-screen R#23 scrolling as fallback until physical and hook-chain tests pass. Do not repeat the 1300-frame emulator baseline.
+
+---
+
 ## Chat image display rule (mandatory for successor sessions)
 
 When showing a generated or captured image to the user, embed the verified file directly in the chat using Markdown image syntax, e.g. `![Capture openMSX](sandbox:/mnt/data/<verified-existing-file>.png)`. Verify the exact path exists in the current runtime first. Do not use an empty `<AsyncImage query="">`, do not provide only a download link, and do not merely mention a screenshot filename. A sandbox download link is not an inline image. If the image is not available, say so explicitly instead of pretending it was displayed.
