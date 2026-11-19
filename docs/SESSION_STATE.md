@@ -1,3 +1,16 @@
+## Current recovery point — 2026-11-19 (event template selector and stride corrections)
+
+See [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
+
+- Selector entry is 51D2h; DD02h valid values are 81h..96h (97h exclusive). The second pointer table starts at family base +2Ah, not +2Bh.
+- The selector supplies both template pointer and setup-routine pointer.
+- The 535Fh copy loop copies 9 bytes, writes five additional bytes, then advances DE by a net 21h per template entry.
+- Helpers 54E3h and 5A4Ch do not modify DE; they perform selector/port writes using IX-relative source-template fields.
+- The 21h template-copy stride does not match the 20h stride of the DD4D/DD0D event-service arrays. It remains unproven that the template loop initializes those service arrays. Treat them as separate structures pending cross-reference closure.
+- ROM SHA-256 remains 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310. Static analysis only; no emulator/Actions run.
+
+Next: identify the 535Fh structure's readers/writers and reconcile it with the 20h-stride event-service arrays; then decode setup variants and event streams.
+
 ## Current recovery point — 2026-11-19 (event template selection and copy path)
 
 See [event-template selection report](../games/PenguinLand/reverse-engineering/EVENT_TEMPLATE_SELECTION_2026-11-19.md).
