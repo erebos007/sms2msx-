@@ -29,6 +29,19 @@ GAME_LOOP_GATE = bytes.fromhex("3A 5A C1 B7 C2 4F 21 CD 1C 0B CD E7 29")
 # 026A checks C15A; a nonzero value diverts to 214F and skips the timer call.
 GAME_LOOP_CALLSITE = bytes.fromhex("CD E7 29")  # 0274 CALL 29E7 after CALL 0B1C
 STARTUP_SCROLL_FLAGS = bytes.fromhex("3E 0C 32 5C C1 3E 01 32 5D C1 32 5A C1 32 10 C1")
+# Shared coordinate helper: 07E5 is an interior entry at DEC C, not a routine start.
+COORD_HELPER_07CB = bytes.fromhex(
+    "FD 5E 00 16 00 21 28 08 19 FD 46 08 FD 4E 06 FD 7E 10 "
+    "17 7E 38 02 ED 44 80 47 0D CD 44 07 22 83 C2 32 81 C2 "
+    "3E F4 81 4F CD 44 07 32 82 C2 57 3A 81 C2 B2 C9"
+)
+COORD_HELPER_07E5 = bytes.fromhex(
+    "0D CD 44 07 22 83 C2 32 81 C2 3E F4 81 4F CD 44 07 "
+    "32 82 C2 57 3A 81 C2 B2 C9"
+)
+COORD_CLAMP_0744 = bytes.fromhex("79 FE C0 38 02 AF C9")
+COORD_CALL_1408 = bytes.fromhex("CD E5 07 E6 E0 28 0F")
+COORD_CALL_162B = bytes.fromhex("CD CB 07 E6 E0 C4 D9 0A")
 HORIZONTAL_MOVE = bytes.fromhex("FD 56 10 FD 5E 0F FD 66 08 FD 6E 07 19 FD 74 08 FD 75 07 C9")
 VERTICAL_MOVE = bytes.fromhex("FD 56 0E FD 5E 0D FD 66 06 FD 6E 05 19 FD 74 06 FD 75 05 C9")
 CAMEEL_HANDLER = bytes.fromhex(
@@ -56,6 +69,11 @@ def verify(rom: bytes) -> dict[str, Any]:
         ("timer_reload", 0x2A7A, RELOAD),
         ("actor_type_dispatch", 0x1BC4, DISPATCH),
         ("main_game_loop_timer_call", 0x0274, GAME_LOOP_CALLSITE),
+        ("coordinate_clamp_helper", 0x0744, COORD_CLAMP_0744),
+        ("coordinate_helper_full_entry", 0x07CB, COORD_HELPER_07CB),
+        ("coordinate_helper_y_suffix", 0x07E5, COORD_HELPER_07E5),
+        ("coordinate_helper_state12_call", 0x1408, COORD_CALL_1408),
+        ("coordinate_helper_state13_call", 0x162B, COORD_CALL_162B),
         ("horizontal_velocity_integrator", 0x1B07, HORIZONTAL_MOVE),
         ("vertical_velocity_integrator", 0x1AF3, VERTICAL_MOVE),
         ("cameel_update_handler", 0x2A81, CAMEEL_HANDLER),
@@ -80,6 +98,13 @@ def verify(rom: bytes) -> dict[str, Any]:
                  "invocation_condition":"C15A == 0",
                  "call_gate":"game loop at 026A diverts to 214F while C15A != 0; CALL 29E7 at 0274 is skipped",
                  "zero_action":"initialize actor records C740 and C780"},
+        "coordinate_gate":{"helper_entry":"07CB",
+                           "shared_tail_entry":"07E5 (DEC C; interior entry, not standalone routine)",
+                           "clamp":"0744: unsigned C >= 0xC0 returns zero; otherwise returns C",
+                           "state12_call":"1408 calls 07E5 with C=(IY+6), IY=C440; computes clamp(Y-1) and clamp(Y-13), then tests (OR & 0xE0)",
+                           "state12_true_y_range":"0x21..0xCC inclusive",
+                           "state13_call":"162B calls full 07CB helper then tests (OR & 0xE0)",
+                           "semantic_limit":"Arithmetic is exact; game-level meaning of the range and the separate 07A6 helper remains under investigation"},
         "startup_scroll_state":{"C15A":"game-loop diversion flag; initialized to 1 during startup transition",
                                 "C15D":"scroll-state selector; initialized to 1 alongside C15A",
                                 "observed_run24":"C15A=C15D=1 on frames 2-14; both clear on frame 15; timer first decrements on frame 16",
@@ -96,7 +121,8 @@ def verify(rom: bytes) -> dict[str, Any]:
             "C44F:C450 is an egg-associated motion/push word; its complete semantics and every writer/consumer remain to be mapped.",
             "The call site at 0274h is proven, but it is reached only when the C15A gate at 026A is clear. A nonzero C15A diverts through 214F and skips both actor dispatch and the Cameel timer call.",
             "Run 24 observed C15A=C15D=1 for startup frames 2-14, both zero from frame 15, and the first timer decrement at frame 16. This is dynamic evidence for the additional startup gate; the exact scroll-state transition semantics remain to be closed.",
-            "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all."
+            "The timer routine itself still decrements only when C44F:C450 == 0 and C741 == 0; C15A controls whether the routine is invoked at all.",
+            "The coordinate helper checks at 07CB/07E5 are exact byte-signature checks. In the 1408h path, 07E5 is an interior entry at DEC C and the AND E0h result is a Y-range predicate (21h..CCh), not a collision bitfield."
         ]
     }
 
