@@ -58,7 +58,7 @@ Therefore, when called at `07CBh`, the helper forms:
 - `C281h = clamp_C0(X + signed_type_offset)`
 - `C282h = clamp_C0(Y - 13)`
 
-where `clamp_C0(v)` returns `v` for unsigned `v < C0h`, otherwise zero. The first coordinate uses the actor type lookup at `0828h + (IY+0)` and the sign of `IY+10h`.
+where `clamp_C0(v)` returns `v` for unsigned `v < C0h`, otherwise zero. The first coordinate uses the actor subtype lookup at `0828h + (IY+0)` and the sign of `IY+10h`. The first three table bytes are `03h`, `32h`, and `FFh`, corresponding to observed actor-record indices 0, 1, and 2 in the existing run #15 pool snapshots. See [the 0828h lookup analysis](CAMEEL_COORDINATE_LOOKUP_0828_2026-11-19.md).
 
 ### Mid-routine entry at 07E5h
 
@@ -82,7 +82,7 @@ Thus the branch at `140Bh` is true exactly for `21h <= Y <= CCh`. The result fol
 
 - `162Bh`: `CALL 07CBh; AND E0h; CALL NZ,0AD9h`. This uses the complete type-offset/X plus Y-bound helper in the state-13 actor path.
 - `1408h`: `CALL 07E5h; AND E0h; JR Z,...`. This enters only the Y-bound suffix in the state-12 movement path.
-- `07A6h` is a separate helper with direct callers at `0D44h`, `11D2h`, and `152Ch`; it must not be conflated with the `07CBh/07E5h` entry pair.
+- `07A6h` is a separate Y-clamp helper with direct callers at `0D44h`, `11D2h`, and `152Ch`; it must not be conflated with the `07CBh/07E5h` entry pair. It leaves B=X+5 and stores the clamped Y value twice. See [the 07A6h analysis](CAMEEL_COORDINATE_GATE_07A6_2026-11-19.md).
 
 At `13F2h–1407h`, the `1408h` caller also computes an X/velocity-derived value into B. The called suffix does not read B, and the remaining caller path does not consume it after return. This is an apparent dead/vestigial calculation in this path; its historical purpose is unknown. Do not assign it a role in the Y gate.
 
@@ -94,7 +94,7 @@ Any earlier description of `07E5h` as computing a second coordinate while OR-ing
 
 - **High confidence:** instruction boundaries and formulas at `07CBh–07FCh`, clamp semantics at `0744h`, call-site addresses, and the exhaustive Y range.
 - **Medium confidence:** describing the result as a vertical playfield/range gate. The arithmetic is certain, but its game-level purpose requires tracing all callers and the surrounding state transitions.
-- **Open:** why the `1400h` caller computes B before entering the Y-only suffix; the semantic purpose of the distinct `07A6h` helper; and whether the `21h..CCh` interval corresponds to a camera, collision, sprite, or actor-validity boundary.
+- **Open:** why the `1400h` caller computes B before entering the Y-only suffix; exact geometric meaning of the subtype-dependent X offset; and whether the coordinate intervals correspond to camera, collision, sprite, or actor-validity boundaries.
 
 ## Reproduction
 
