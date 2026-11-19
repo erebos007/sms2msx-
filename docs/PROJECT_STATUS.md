@@ -1,3 +1,17 @@
+## Latest update — 2026-11-19 (DDAD live activation and stream cursor confirmed)
+
+The [DDAD runtime initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md) replaces the previous static-only conclusion. Gearsystem 3.9.25 now runs in the current sandbox using user-supplied SDL3 packages extracted to a temporary library prefix; headless MCP initialization and ROM load pass.
+
+A live startup selected `DD00=01`, `DD02=81` and copied the sixth record of template `5CCDh` (source `5CFBh`) to `DDADh`. The copied record sets `DDAD=80h` and initializes the stream cursor at `5B7Fh`. The service loop tests bit 7 at `50FBh`, calls `5396h`, and the parser loads `DE=5B7Fh` from IX+03/+04. The first stream byte `F3h` is read at `53C4h`.
+
+This runtime trace exposed an arithmetic error in the previous static simulator. The copier writes five trailer bytes through offset +13, then adds `12h` and increments DE; because DE still points at +13, the net stride is `20h`, not `21h`. The simulator is corrected. Both selector-81 families place their final template record at DDAD, active with cursor 5B7F. The supposed template/service stride discrepancy is withdrawn.
+
+The first stream byte is F3h; whether the stream later reaches FEh and activates the DD01h gate remains open. No Actions run. Full local DevLab validation remains unrun because the workspace has no Git checkout; Gearsystem's SDL3 resolution is temporary rather than a system-wide installation.
+
+Next: continue the live parser from `53E2h`, follow the stream cursor from `5B7Fh`, and establish whether/when FEh is processed and which selector follows it.
+
+---
+
 ## Latest update — 2026-11-19 (DDAD cursor initialization and DevLab partial recovery)
 
 The [DDAD cursor initialization report](../games/PenguinLand/reverse-engineering/DDAD_CURSOR_INITIALIZATION_2026-11-19.md) and portable simulator `tools/analyze_ddad_cursor_layout.py` document the selector-81 memory layout. With the family-A copy destination DD4D, the template's final entry begins at DDB0, exactly DDAD+03, producing cursor word E080h while DDAD+00 remains inactive. With the family-B destination DD0D, DDB0/DDB1 are in the zero-filled gap and remain 0000h. This makes the 21h/20h discrepancy structurally significant but does not prove the copied templates and service records are the same structure.
