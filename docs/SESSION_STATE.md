@@ -1,3 +1,16 @@
+## DEVLAB MULTIPART PACKAGE — 2026-11-19 (uploaded by user)
+
+The portable DevLab archive is now present on GitHub main as three binary parts under `devlab/package/`:
+- `sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.001` — Git blob b0ded5c40a5b75d4cc4fc61bcbc1726613e48d6b
+- `sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.002` — Git blob 86f6c986db274e2f44a3a8782cee78873a7e13e3
+- `sms2msx-devlab-linux-x86_64-2026.11.19_MULTIPART.tar.xz.003` — Git blob 59b3e4947b3caaca3dcebf2d897b876f6d36bcd2
+
+The GitHub file fetch endpoint confirms all three paths exist, but returns no decoded content for binary blobs. Do not treat an empty text response as an empty file. Reconstruct by downloading the three raw files in lexical order and concatenating their bytes (no separators), then verify the resulting archive SHA-256 against `78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565` and expected size 69,616,072 bytes before extraction. The single-file archive name in the original installer is obsolete; use the multipart-aware installer. If a raw download fails (DNS/network or HTTP), ask the user for the three parts or a joined archive; do not rebuild toolchains manually.
+
+After reconstruction: run `python3 devlab/package/install_devkit.py --workspace .`, source `.tools/sms2msx-env.sh`, then run `sh devlab/doctor.sh` and `sh devlab/validate-local.sh`. Record exact outcome; do not claim success until checks pass. Preserve the three uploaded source parts. Any package update must replace all three parts consistently and update hashes/manifest/docs.
+
+---
+
 ## Newly supplied Chimera projects — 2026-11-19
 
 The user attached START01–START04 archives; all four were opened successfully as ZIP containers and their project metadata/input rows inspected. All use Gearsystem core commit `fbd5a45f9737955bfceb209f56d8d33408698a18`, core SHA-1 `C1FEB5574E52DA9BF575CBE461D4F05D9CA78650`, SMS system, and ROM SHA-1 `8762239C339A084DFB8443CC38515301476BDE28`.
@@ -13,15 +26,7 @@ The four original archives remain user-provided conversation attachments, not re
 
 ---
 
-## MANDATORY DEVLAB PACKAGE RECOVERY — 2026-11-19
-
-Every successor must attempt to recover and install the pinned portable DevLab package before doing project work. Read `devlab/PACKAGE.md` and `devlab/package/manifest.json`; run `python3 devlab/package/install_devkit.py --workspace .`, then source `.tools/sms2msx-env.sh` and run `sh devlab/doctor.sh` plus `sh devlab/validate-local.sh`.
-
-**Important current limitation:** package v2026.11.19 has been generated in the previous sandbox (67 MiB, SHA-256 `78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565`), but its binary archive has NOT yet been uploaded to GitHub. The GitHub connector available in that session supported text file/blob writes but no binary/release-asset upload. The installer is ready but the referenced archive path is currently absent. A successor must attempt retrieval once; if unavailable, explicitly ask the user to attach `sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz` and install with `--bundle /path/to/archive`. Do not retry indefinitely, rebuild tools manually, or claim installation succeeded without doctor checks.
-
-Whenever tool payloads, versions, dependencies or environment configuration change, rebuild/replace the package, update its SHA-256 and manifest, validate in a clean workspace, and commit both package and documentation updates to GitHub. Do not update the manifest checksum without replacing the archive itself.
-
---- 
+ 
 
 ## USER GAMEPLAY-CAPTURE COLLABORATION PROTOCOL
 
