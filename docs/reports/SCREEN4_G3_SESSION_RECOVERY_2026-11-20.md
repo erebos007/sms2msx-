@@ -4,8 +4,8 @@
 This report records the SCREEN 4/G3 work recovered in the 2026-11-20 session and the Sprite Mode 2 address audit. The source patch is distributed to the user as a complete local archive; the source files are **not yet committed to this repository**.
 
 - Remote base observed: `main` at `91f501f17db8d4571c0b77a41b1b6b6960b16182`.
-- Complete source archive SHA-256: `a2bd5e9f96163c3e08d482008ecfee1e8419ca07f91ad8476ac695f60d9624da`.
-- Unified patch SHA-256: `b2e312df0fa6f1fdf03561fc439e5fc3ecd216aee2eaa7187beb02a604f64e10`.
+- Complete source archive SHA-256: `f137c5e5634671d3df4ceb1748e0de65545c327e0cd71a67b2b552b974ccdda5`.
+- Unified patch SHA-256: `c1d81beecd94a75596bf7cf734b2e7083f03b0485672de41ec87488925b88732`.
 - Archive contains the complete changed/new file snapshots and a patch generated against the current main tree (the e5c8e3 base with the subsequent deleted DevLab part removed).
 
 ## Four-section G3 scroll ring — previously tested
