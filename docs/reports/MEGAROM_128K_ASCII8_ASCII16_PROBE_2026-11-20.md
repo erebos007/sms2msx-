@@ -85,3 +85,23 @@ The command uses the pinned source-built z80asm if the installed prefix is absen
 5. Sound/SCC and parallax remain deferred. Physical Panasonic A1-WSX: one targeted integrated ROM acceptance later, not a hardware matrix.
 
 No GitHub Actions were triggered.
+
+
+## Addendum — actual z88dk C CRT bootstrap tested (same session)
+
+After the pure Z80 bank-selection test, a separate **zcc C-language startup** smoke was built with the pinned z88dk 2.5 tools:
+
+```sh
+sh tools/mapper/run_zcc_c_bootstrap_smoke.sh
+```
+
+New source `tests/memory/megarom_c_bootstrap_probe.c` (three-byte RAM signature, infinite loop), capture `tools/mapper/capture_zcc_c_bootstrap.tcl`, and shell runner `tools/mapper/run_zcc_c_bootstrap_smoke.sh`.
+
+- Compiled with `zcc +msx -subtype=rom -pragma-define:MAPPER_ASCII8 -create-app` and the analogous `MAPPER_ASCII16`. The CRT source confirmed locally is `z88dk/lib/target/msx/classic/rom.asm`, with the BIOS-safe slot activation and relevant mapper definitions. Both compile into **16,384-byte startup ROM images**. The runner pads these to **131,072 bytes with FFh**, forcing the intended mapper type in openMSX. This padding is only a boot-format test; it is **not banked C placement**.
+- Under openMSX 22.0/C-BIOS MSX2, both enter `main()`, initialize page 3 RAM and write expected `A5 5A CC` to C000h..C002h. **Both PASS**.
+- ASCII8 native zcc 16K ROM SHA-256: `d590a980c938f4c08b04576c1e91eeb6d39a927b20a98898c521e31d2731132f`; padded 128K SHA-256: `5cf06ddead89a5ca16e33c3de44b77b3d7e19dc6351c119f23f074a15279007b`.
+- ASCII16 native zcc 16K ROM SHA-256: `a4031fcd2327c3a0440bd27c0e4978e60ec9118e5b7bb5fd6e9cf94975d8e95f`; padded 128K SHA-256: `2e9d47677d7430bb0351c584f90b93063697af06e27b71ffddd5d1532f8ecfd1`.
+- Both 3-byte result SHA-256: `72e8c700d7a99b297831d74dacaa2a56572493b7736fbed067ed41e1da97f4bb`.
+- All three new GitHub text blobs matched the locally executed files exactly.
+
+**Interpretation:** the existing z88dk 2.5 C CRT works with a mapper profile for both 128KiB cartridge types. **Not yet proved:** C code linked into bank 1+, banked calls/returns and interrupt safety. A future banked C test should place executable code or data in a nonzero bank and validate switching/return, not merely pad the working 16KiB image.
