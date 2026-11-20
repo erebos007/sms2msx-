@@ -388,3 +388,12 @@ Detailed report:
 
 Evidence bundle in the user Library:
 `/SMS2MSX/PenguinLand/Runtime/HMMM_atlas_runtime_validation_2026-11-17.zip`.
+
+
+## SCREEN 4/G3 Round 01 palette extraction
+
+- A 16-byte Round 01 background CRAM subset is stored as `assets/level01_sms_cram.bin.b64`; its decoded binary SHA-256 is `30db728f6575e9a326f1935e823dd683c7666f45eedcc9399b01315ac9e89acd`.
+- The source is bytes 0..15 of the 32-byte `initial_cram.bin` block at physical ROM offset `01E6Eh`; the complete block SHA-256 is `a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761`.
+- The final bulk CRAM upload in the bounded 333-frame Gearsystem 3.9.25 Round 01 entry/settle trace matched the source block. This does not exclude later dynamic CRAM writes.
+- Converter: `tools/extract/convert_sms_cram_to_v9938.py`. SMS 2-bit channel levels map to V9938 levels `[0,2,5,7]`; converted palette SHA-256 `65f7842334fdff74b556d740a0b140a5e349a4f72758561e877f54eeb100c500`.
+- Reproduction and manifest: `assets/level01_sms_cram_manifest.json`. The probe scripts decode the base64 asset to a local ignored binary before building.
