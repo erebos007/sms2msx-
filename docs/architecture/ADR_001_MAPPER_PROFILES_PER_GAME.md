@@ -1,0 +1,52 @@
+# ADR-001 — One mapper profile per SMS2MSX game
+
+**Decision date:** 2026-11-20  
+**Status:** Proposed / research-confirmed, **not implemented or runtime-tested**  
+**Reference:** [MSX_MEGAROM_MAPPER_REFERENCE.md](MSX_MEGAROM_MAPPER_REFERENCE.md)
+
+## Context
+
+The initial Penguin Land Round 01 SCREEN4/G3 full-level scheduler now works under openMSX 22.0 in a 16 KiB ROM2 proof of concept, with just 309 bytes reported free in that bank. The original SMS game is reported as 128 KiB. Our current bottleneck is **the ROM2 bank's available code/data space**, not a demonstrated VRAM bandwidth problem.
+
+SMS2MSX is a reusable framework: different converted games may have very different asset sizes, code/level layouts, bank-crossing patterns and eventual sound requirements.
+
+## Decision
+
+1. **Do not hard-code a mapper in the renderer or gameplay framework.** Mapper selection belongs to a **per-game build profile**, with a neutral bank manager and explicit memory-window capabilities.
+2. **First candidate for Penguin Land: 128 KiB ASCII8** (16×8 KiB). It offers an established MSX ecosystem mapper with fine-grained asset windows, and is the default suggested by the MSXgl author documentation.
+3. **Also prototype 128 KiB ASCII16** (8×16 KiB) as a valid, potentially simpler alternative for contiguous 16 KiB code or asset blocks. **ASCII16 does not grant extra headroom over ASCII8 at equal total ROM size.**
+4. **Retain Konami4 as a compatibility option** for future ports, not the default for Penguin Land; its first 8 KiB is conventionally fixed.
+5. **Retain Konami5/SCC as a future option**, separately selected only when we deliberately want SCC audio and target hardware/loader provides an SCC. Do not make SCC mandatory for SMS2MSX or conflate it with PSG support.
+6. Select **128/256/512 KiB ROM capacity independently of mapper granularity**. The final size follows actual linker occupancy and asset packing, not the original SMS ROM file size.
+
+## Guardrails
+
+- Always-visible bootstrap, ISR and VBlank-critical scheduler must not depend on an unmapped bank.
+- Preserve SCREEN4/G3 32-byte row precomputation + OTIR discipline.
+- Mapper writes must not disturb code currently executing from the changed window; bank switches happen outside the VBlank critical section where possible.
+- The 64 KiB logical Z80 address space, 64 KiB MSX2 RAM requirement and 128 KiB V9938 VRAM are **independent** of cartridge ROM capacity.
+- A mapper profile is **not validated** until a correctly sized ROM with distinct bank signatures has run under openMSX with forced mapper type.
+- Keep model/mapper-specific hardware checks minimal and targeted; one physical Panasonic A1-WSX test after stable integration.
+
+## Prototype-specific experiments
+
+| Step | Objective | Success criterion |
+|---|---|---|
+| A1 | Build a 128 KiB ASCII8 ROM with pinned z88dk 2.5 / chosen linker | 16×8 KiB, fixed boot, unique signatures |
+| A2 | Select at least two independent 8 KiB data windows | Read back distinct bank signatures at 8000h and A000h |
+| A3 | Build 128 KiB ASCII16 | 8×16 KiB, signatures at 8000h–BFFFh after 7000h writes |
+| A4 | Run representative Level01 pattern/PNT sourcing from ROM banks | Same asset hashes/VRAM result as validated ROM2 |
+| A5 | Measure fixed-bank code occupancy and switching overhead | Document bank map, calls and cycles; no ISR hazard |
+| B | If 128 KiB cannot hold actual game | Escalate to 256 KiB *within chosen mapper* before changing mapper type |
+| C | When audio integration begins | Independently test PSG fallback and Konami5 SCC hardware/volume/frequency access |
+
+**Decision point:** choose one production mapper for the Penguin Land build *after A1–A5*, while keeping all four profile identifiers in design documentation for subsequent games. Until then, ASCII8 is a **preferred candidate**, not an established project-wide binary interface.
+
+## Links to primary technical references
+
+- [MSXgl mapped-ROM build specification](https://aoineko.org/msxgl/index.php?title=Create_a_mapped_ROM)
+- [MSXgl supported targets and ROM sizes](https://aoineko.org/msxgl/index.php?title=Target)
+- [z88dk MSX mapped-ROM conventions](https://github-wiki-see.page/m/z88dk/z88dk/wiki/Platform---MSX)
+- [z88dk classic ROM startup](https://github.com/z88dk/z88dk/blob/master/lib/target/msx/classic/rom.asm)
+- [openMSX mapper factory](https://github.com/openMSX/openMSX/blob/master/src/memory/RomFactory.cc)
+- [MSX mapper hardware reference](https://www.msx.org/wiki/ROM_mappers)
