@@ -39,9 +39,11 @@ for n in 1 2 4 5 6 7; do
 done
 cp tests/openmsx/machines/C-BIOS_MSX2_64K.xml "$OPENMSX_USER_DATA/machines/"
 for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
- source_rom=$(find "$OPENMSX_HOME" -type f -name "$rom" -print -quit)
+ source_rom=$(find "$OPENMSX_HOME/share" -type f -name "$rom" -print -quit)
  test -n "$source_rom" || { echo "Missing C-BIOS $rom" >&2; exit 3; }
- cp "$source_rom" "$OPENMSX_USER_DATA/systemroms/$rom"
+ if [ "$source_rom" != "$OPENMSX_USER_DATA/systemroms/$rom" ]; then
+  cp "$source_rom" "$OPENMSX_USER_DATA/systemroms/$rom"
+ fi
 done
 for mapper in ASCII8 ASCII16; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; esac
