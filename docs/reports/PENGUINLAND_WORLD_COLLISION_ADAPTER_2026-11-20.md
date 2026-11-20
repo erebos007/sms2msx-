@@ -37,3 +37,14 @@ A reproducible ROM2 test was added in `tests/vdp/penguinland_runtime_kernel_smok
 - Native tests: `sh devlab/validate-local.sh` 42/42 PASS.
 
 Next: replace synthetic solidity table with measured SMS tile collision semantics and drive actors + camera from a deterministic game state. The runtime smoke proves link compatibility only.
+
+
+## 2026-11-20 continuation — dirty world tile to ring PNT address
+
+The world collision adapter now includes `pl_world_ring_pnt_address(tile_x,tile_y,scroll_row,&vram_addr)`. Its return value is 1 only when the tile lies in the current **32-row resident interval** `[scroll_row, scroll_row+32)`, with bounds `x<32, y<110`. The physical VRAM cell is `0x8000 + ((world_y & 31)*32) + x`. This is address resolution, **not** a direct VRAM write; keep all writes in the known precompute/OTIR VBlank scheduler. When a world mutation is nonresident, the world array already holds the new ID and the future row streamer must load it when the row becomes resident. The helper deliberately does not assume a solid/diggable tile classification.
+
+A native GCC `-Wall -Wextra -Werror -fsanitize=undefined` test exhaustively iterates all 32 x 110 world cells for scroll rows 0 through 86 (306,240 candidate positions), checking resident decisions and addresses, out-of-bounds and a wrapped slot alias (world row 0 when scroll row 32). PASS.
+
+The existing z88dk 2.5 ROM2 smoke additionally evaluates resident world tile (31,86) at scroll row 86 -> VRAM **0x82DF** and nonresident world tile (1,0) at scroll row 32 -> FALSE. Tcl capture was increased from four to eight realtime seconds after an initial early capture yielded an all-zero result; at eight seconds, target signature **`11 01 00 FF 07 01 01 35 DF 82 00`** passed. ROM SHA-256 **`50bfd3dade81660c7dd357149a235e5fe001389dcd140110d1aae67e594537ba`**, 11-byte result SHA-256 **`f0b67bb7ebafa72d5988e3530e9f15b7c79a02c3cf13ce418e33d6c928fd96db`**. No render path changed and no 688-frame rerun was required. Host suite still **43/43 PASS**. The older 5-byte and 8-byte smoke hashes above are historical and superseded for current code by the 11-byte result.
+
+Remaining integration work: queue/deduplicate dirty tile edits, arbitrate against 32-byte row replacement within VBlank, and derive actual SMS terrain collision rules independently of graphics.
