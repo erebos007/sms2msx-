@@ -15,7 +15,8 @@ static uint8_t solid_ids[256];
 int main(void) {
  pl_world_collision w={map,solid_ids};
  pl_actor actor,egg;
- uint16_t i;
+ uint16_t i,addr;
+ unsigned scroll,y,x;
  solid_ids[9]=1;
  for(i=0;i<PL_WORLD_WIDTH;++i)
     if(!pl_world_replace_tile(&w,i,8,9)) return 1;
@@ -36,6 +37,23 @@ int main(void) {
  if(!pl_world_replace_tile(&w,8,4,0) || !pl_world_replace_tile(&w,8,5,0)) return 9;
  if(pl_actor_push_egg(&actor,&egg,1,pl_world_is_solid,&w)!=1) return 10;
  if(pl_world_replace_tile(&w,31,110,0)!=0) return 11;
+ /* World row residency is independent of the 32-row wrapping VRAM slot. */
+ for(scroll=0;scroll<=86;++scroll) {
+  for(y=0;y<110;++y) for(x=0;x<32;++x) {
+   uint8_t expected=(uint8_t)(y>=scroll && y<scroll+32);
+   uint8_t actual=pl_world_ring_pnt_address((uint16_t)x,(uint16_t)y,
+                                                 (uint8_t)scroll,&addr);
+   if(actual!=expected) return 12;
+   if(actual && addr!=(uint16_t)(PL_WORLD_PNT_BASE+(y%32)*32+x)) return 13;
+  }
+ }
+ if(pl_world_ring_pnt_address(32,0,0,&addr) ||
+    pl_world_ring_pnt_address(0,110,86,&addr) ||
+    pl_world_ring_pnt_address(0,0,0,0)) return 14;
+ /* Overwritten ring slot must never receive a deferred write to a distant
+    world row merely because the physical slot number aliases. */
+ if(pl_world_ring_pnt_address(1,0,32,&addr)) return 15;
+ if(!pl_world_ring_pnt_address(31,86,86,&addr) || addr!=0x82DF) return 16;
  return 0;
 }
 '''
