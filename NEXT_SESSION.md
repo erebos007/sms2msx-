@@ -2748,3 +2748,11 @@ Do not repeat the long-idle/first-cycle baseline, the five direct absolute write
 
 
 2026-11-20: User correction — PenguinLand has no HUD. The fixed 24-line HUD in the R#19 test ROM is only a synthetic VDP diagnostic, not a game feature or renderer requirement. Do not reserve HUD rows or design a permanent split around it. R#19/FH remains an optional technical capability; evaluate it only if actual gameplay requirements justify it. The production objective is full-screen PenguinLand rendering and scrolling.
+
+
+## Continuation 2026-11-20 — isolated actor kernel committed
+
+- Read `docs/reports/ACTOR_KERNEL_AND_VBLANK_BUDGET_2026-11-20.md`. A conservative 8.8 actor/egg collision kernel plus native GCC test was committed to `main`; its test passes, but this is not yet original SMS gameplay or a target-ROM pass.
+- Verified both user ZIP and pinned DevLab archive SHA-256. ZIP differs from `main` on streamer and reports: do not overwrite remote with old snapshots. The prior 688-frame/86-row ROM test was not repeated.
+- Pinned DevLab installer started z88dk build but execution timeout interrupted it; openMSX and toolchain validation NOT RUN this continuation. Baseline asset `games/PenguinLand/assets/level01_sms_cram.bin` is absent in the ZIP and `main`; restore only with verified hash.
+- **Next**: instrument real VBlank timing of 32-byte PNT transfer + SAT write, then connect moving actor/egg to the renderer; recover original collision/timer semantics before Cameel. No Actions or all-model MSX2 campaign.
