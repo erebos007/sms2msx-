@@ -4,6 +4,7 @@ void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q)
     if (!q) return;
     q->count=0;
     q->needs_resync=0;
+    q->revision=0;
 }
 uint8_t pl_pnt_dirty_edit(pl_pnt_dirty_queue *q, pl_world_collision *world,
                           uint8_t x, uint8_t y, uint8_t tile_id,
@@ -13,6 +14,7 @@ uint8_t pl_pnt_dirty_edit(pl_pnt_dirty_queue *q, pl_world_collision *world,
     uint16_t address;
     if (!q || !world || !world->world_pnt ||
         !pl_world_replace_tile(world,x,y,tile_id)) return PL_PNT_EDIT_INVALID;
+    ++q->revision;
     if (q->needs_resync) return PL_PNT_EDIT_RESYNC;
     if (!pl_world_ring_pnt_address(x,y,scroll_row,&address))
         return PL_PNT_EDIT_NONRESIDENT;
