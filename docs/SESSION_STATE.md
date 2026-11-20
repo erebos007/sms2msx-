@@ -1455,3 +1455,14 @@ Next: obtain a local source checkout/ZIP through an available channel; finish or
 - Validation: 39 local tests; toolchain validation includes Sprite Mode 2 and world-row streamer ROM2 builds. Emulator reproduction scripts are committed.
 - Detailed result and hashes: docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
 - Remaining: one targeted Panasonic A1-WSX test, VBlank timing margin measurement, then actor coordinate integration and gameplay logic.
+
+
+## World-space actor and R#23 interaction — 2026-11-20
+
+- The 32×110 row-streamer probe now includes one 16×16 Sprite Mode 2 actor at world Y=40 (SAT Y byte 39), X=100.
+- SAT Y remains unchanged during all 688 one-pixel scroll frames. At final R#23=176 the actor is rendered at screen Y=120; screenshot confirms the sprite.
+- This establishes that R#23 scrolls the hardware sprite plane along with the G3 background. Do not subtract R#23 from world-space actor SAT coordinates every frame.
+- Screen-fixed overlays need the inverse compensation: SAT world Y = desired screen Y + R#23 modulo 256, then SAT Y byte = world Y−1.
+- Updated result signature: A5 5A 00 00 56 B0 FF FF 00 00 00 78 27.
+- Updated ROM SHA-256: 48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237.
+- Updated screenshot SHA-256: d5f562d2e897325fe44d0e1ea5f5c5b112b38d3f1e95cebca8cb4e74dc763cb4.
