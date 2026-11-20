@@ -1,24 +1,9 @@
 name: SMS2MSX ROM Build
 
+# CI is strictly opt-in to protect GitHub Actions quota.
+# All routine compilation and emulator tests run in the local DevLab.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/rom-build.yml"
-      - ".github/workflows/openmsx-diagnostics.yml"
-      - ".github/actions/setup-gearsystem/**"
-      - "src/**"
-      - "games/**/*.c"
-      - "games/**/*.h"
-      - "games/**/*.asm"
-      - "games/**/*.inc"
-      - "games/**/*.json"
-      - "games/**/*.bin"
-      - "games/**/*.b64"
-      - "tests/**"
-      - "tools/**"
-      - "environment/**"
 
 permissions:
   contents: read
