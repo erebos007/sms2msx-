@@ -1,3 +1,13 @@
+# REPRISE PRIORITAIRE APRÈS INTERRUPTION — 2026-11-20
+
+Lire immédiatement `docs/reports/SESSION_INTERRUPTION_HANDOFF_2026-11-20.md` pour la vérification des deux archives de reprise, leurs empreintes SHA-256, la connectivité GitHub et les critères de poursuite. Le dernier commit distant vérifié avant cette note était `5cfa9f3c07b6d9f0349f0075cb8ccf2c4f35423b`.
+
+**Point capital :** les archives sont des instantanés du workspace sans `.git`, parfois différents de `main`; le dépôt distant est la source du code. Ne jamais écraser `main` avec une archive sans comparaison. Le DevLab complet est inclus dans l'archive hors ligne et son empreinte a été vérifiée.
+
+**Dernier contrôle local réel :** `sh devlab/validate-local.sh` PASS 39/39. ROM final streamer + sprite SHA-256 `48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237`, signature `A5 5A 00 00 56 B0 FF FF 00 00 00 78 27`. Priorité suivante : budget VBlank, acteur mobile, collisions et Cameel/œuf. Une seule validation matérielle ciblée sur Panasonic A1-WSX une fois stabilisé.
+
+---
+
 # CURRENT HANDOFF — 2026-11-20 — G3 world streamer + Sprite Mode 2 actor
 
 Latest confirmed remote commit before this handoff update: caeb624ff99e25c0a8165a19e1d6dccba6d9d9ce; branch main.
