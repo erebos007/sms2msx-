@@ -1,3 +1,28 @@
+# CURRENT HANDOFF — 2026-11-20 — 32×110 G3 streamer + world-space actor
+
+Latest confirmed remote commit before this handoff update: 6de938b438e262ab29e22539d3d38e0deabde163; branch main.
+
+## Validated state
+
+- Sprite Mode 2 probe and four-offset R#23 sweep pass in openMSX 22.0 / C-BIOS MSX2 / V9938 / 128 KiB VRAM. Pattern A000h uses R#6=14h; color table A800h; SAT AA00h. Readback signature A5 5A 00 00 00 14.
+- 32×110 world PNT (3,520 bytes) streams through a 32×32 ring. 688 per-frame R#23 steps and 86 row replacements pass; final 1,024-byte ring readback has zero mismatches.
+- Row replacement order: at tile-row transition k, advance R#23 first, then replace world row k+31 in slot (k+31)&31. Rows 110..117 are blank.
+- One 16×16 Sprite Mode 2 actor at world Y=40 (SAT Y=39) remains fixed in world coordinates during the scroll. At R#23=176 it appears at screen Y=120. R#23 scrolls the hardware sprite plane too; do not subtract R#23 from world-space SAT coordinates each frame. Screen-fixed overlays require inverse compensation.
+- VDP control-port transactions are protected by DI/EI; VBlank polling masks interrupts so the BIOS ISR cannot consume the status flag.
+- Final streamer+actor signature: A5 5A 00 00 56 B0 FF FF 00 00 00 78 27.
+- ROM SHA-256: 48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237.
+- Screenshot SHA-256: d5f562d2e897325fe44d0e1ea5f5c5b112b38d3f1e95cebca8cb4e74dc763cb4.
+- Local validation: 39 tests; DevLab doctor; toolchain validation including both Sprite Mode 2 and streamer ROM2 builds.
+- Reports: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md and docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
+
+## Next work
+
+1. Targeted physical test of the streamer+actor ROM on Panasonic A1-WSX (no broad MSX2 campaign).
+2. Measure VBlank budget and upload timing; production code should not perform readback.
+3. Implement real actor movement and collision/gameplay. Keep actor SAT coordinates in world space; only compensate for R#23 for screen-fixed overlays.
+4. Then implement Cameel/egg gameplay behavior.
+
+Do not repeat emulator row-streaming or static Sprite Mode 2 tests unless code changes.
 # CURRENT HANDOFF — 2026-11-20 — 32×110 G3 row streamer
 
 Latest confirmed remote commit before this handoff update: 08a8b1ccb4536e5050107e56f2351c9135c880ac; branch main.
