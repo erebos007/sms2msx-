@@ -1466,3 +1466,16 @@ Next: obtain a local source checkout/ZIP through an available channel; finish or
 - Updated result signature: A5 5A 00 00 56 B0 FF FF 00 00 00 78 27.
 - Updated ROM SHA-256: 48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237.
 - Updated screenshot SHA-256: d5f562d2e897325fe44d0e1ea5f5c5b112b38d3f1e95cebca8cb4e74dc763cb4.
+
+
+## Actor/world-scroll validation update — 2026-11-20
+
+The row-streamer probe now includes a real Sprite Mode 2 actor at world Y=40 (SAT Y byte 39). SAT Y is left unchanged for the entire 688-frame scroll. At final R#23=176, openMSX renders the sprite at screen Y=120. This confirms that R#23 scrolls the sprite plane along with the G3 background.
+
+Consequences for the game adapter:
+- Keep world-space actors in world coordinates in SAT; do not subtract R#23 each frame.
+- For a screen-fixed overlay, set SAT world Y = desired screen Y + R#23 modulo 256, then encode SAT Y as world Y−1.
+- Updated probe signature: A5 5A 00 00 56 B0 FF FF 00 00 00 78 27.
+- ROM SHA-256: 48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237.
+- Screenshot SHA-256: 0ad385615a87e6473840f8ccc229f45b8fe2d0bf2c9124d56f2b79e5e6a2ca6d.
+- Report: docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
