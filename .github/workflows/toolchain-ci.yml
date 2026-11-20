@@ -1,19 +1,9 @@
 name: SMS2MSX Toolchain CI
 
+# Manual-only CI: protect the GitHub Actions quota.
+# Pinned toolchain validation runs locally in the SMS2MSX DevLab.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/toolchain-ci.yml"
-      - "environment/**"
-      - "tools/env.sh"
-      - ".github/actions/setup-gearsystem/**"
-      - "tools/gearsystem-mcp-smoke.py"
-      - "tools/stage_gearsystem_rom.py"
-      - "tests/gearsystem/**"
-      - "tools/setup-gearsystem-mcp.sh"
-      - ".vscode/mcp.json"
 
 permissions:
   contents: read
