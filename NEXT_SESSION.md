@@ -2922,3 +2922,16 @@ Full tested source/blob checks, protocol, hashes, limitations and next decision 
 
 ### Host DevLab regression verification (2026-11-21)
 In the restored **local snapshot**, `sh devlab/validate-local.sh` initially failed because `actor_sim.c` and `actor_sim.h` were absent locally; both exist on GitHub `main`. Restored exact versions (blob IDs `3b4f56cb9bbd7a63895df30f12e24aded89937bb` and `34efca1f5568a802f22c21a9924b41ad1fcfde02`) and then obtained **45/45 PASS** (host suite in this snapshot). Validation log SHA256 `81623d9c1c3fb7fbbff0c51b35dfebd0307aeb5be31577997f6a009f052e7a23`. Do not misclassify missing snapshot inputs as runtime regressions; do not claim the 45 tests represent all possible remote tests. The two newly added MegaROM diagnostics remain distinct openMSX tests with exact results already recorded. 
+
+
+## 2026-11-21 — URGENT GitHub Actions quota protection: manual-only workflows
+
+The GitHub Actions quota was reported ~90% consumed after many sequential source commits. Investigation found that `.github/workflows/rom-build.yml` auto-triggered on `push` to `main` for `tests/**`, `tools/**`, game sources etc.; `.github/workflows/openmsx-diagnostics.yml` chained via `workflow_run` after successful ROM Build; `.github/workflows/toolchain-ci.yml` also had a push trigger. **Publishing one file per commit unintentionally caused excess CI activity.** Not triggering `workflow_dispatch` was insufficient to avoid quota use.
+
+**Remediation COMMITTED and VERIFIED on remote `main`:**
+- `.github/workflows/rom-build.yml` changed to **only `on: workflow_dispatch`**, commit `10b4a1943b206c47a56a5737818ecb104ca38d0f`.
+- `.github/workflows/openmsx-diagnostics.yml` removed `workflow_run`, retaining **only `workflow_dispatch`**, commit `ce84fbf1d1ca7ffa1312160c9405419a9abba59f`.
+- `.github/workflows/toolchain-ci.yml` removed `push`, retaining **only `workflow_dispatch`**, commit `d68d0f665eaf671d8412743ef706bdd05e7e42c2`.
+- Fetched all three YAML files again from `main` and parsed their top-level trigger blocks: all three expose **exactly one event: `workflow_dispatch`**. No GitHub Actions were intentionally dispatched for this fix.
+
+**Mandatory ongoing policy:** all routine builds, testing, and emulation are **LOCAL** in the existing pinned DevLab. Do not restore automatic `push`/`workflow_run`/schedule triggers. Remote CI is exceptional, must have a specific technical necessity and **explicit user agreement before any manual dispatch**, given quota exhaustion. Prepare and validate changes locally and publish in **one coherent commit/batch** when possible; never again commit individual files repeatedly without considering CI triggers. These manual-only YAML changes are a priority protection and must survive session handoff. The three affected workflows are now inert on ordinary pushes; other repository workflows (if any) require separate inspection.
