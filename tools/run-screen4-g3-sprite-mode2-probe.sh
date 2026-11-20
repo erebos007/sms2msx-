@@ -10,6 +10,13 @@ for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
   test -n "$source_rom" || { echo "Missing C-BIOS ROM: $rom" >&2; exit 3; }
   cp "$source_rom" "$OPENMSX_USER_DATA/systemroms/$rom"
 done
+python3 - <<'PYASSET'
+from pathlib import Path
+import base64
+asset=Path("games/PenguinLand/assets/level01_sms_cram.bin")
+if not asset.exists():
+    asset.write_bytes(base64.b64decode(Path(str(asset)+".b64").read_text().strip()))
+PYASSET
 if [ ! -s build/assets/level01_patterns_v9938_packed_90.bin ] || [ ! -s build/assets/level01_tilemap_v9938_compact.bin ]; then
 python3 - <<'PYEXTRACT'
 import base64,io,zipfile
