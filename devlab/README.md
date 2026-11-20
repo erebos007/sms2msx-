@@ -91,3 +91,8 @@ Closeout: update handoff, session state, project status and technical reports. P
 The SCREEN 4 R#19/HUD split diagnostic is documented in `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`. It builds as a 16 KiB ROM2 with z88dk 2.5 and passed openMSX 22.0 / C-BIOS MSX2 plus a user-reported physical test on a Panasonic A1-WSX (2026-11-19). It does not replace the BIOS IM 1 vector; it installs test hooks at H.KEYI/H.TIMI. Hook chaining, coexistence with resident software and PNT/tile/sprite workload stress remain pending.
 
 For the existing sandbox, source `tools/env.sh` from the repository root, then set `GEARSYSTEM_HOME="$SMS2MSX_TOOLS_ROOT/gearsystem-3.9.25"` and prepend the supplied temporary SDL3 library directories to `LD_LIBRARY_PATH` (libsdl3-0, libsdl3-image0 and libsndio7.0 under `$SMS2MSX_TOOLS_ROOT/runtime-debs`). The `.tools/sms2msx-env.sh` helper uses `$0` to determine its root and is not the verified source entry point in an interactive shell. No system-wide package installation is needed.
+
+
+### R#19 continuation handoff (2026-11-20)
+
+The accepted baseline is openMSX 22.0 / C-BIOS MSX2 plus the user-reported Panasonic A1-WSX hardware PASS. No cross-model MSX2 certification campaign is planned. The next work is hook chaining and then bounded tile/PNT/sprite workload testing. The interrupted workspace on 2026-11-20 contained only generated PNG captures and no repository checkout or toolchain; do not reinstall pinned tools or assume those captures are passing results. See the top of `NEXT_SESSION.md` for exact source locations, test facts, capture hashes, stop conditions and the deterministic next-step plan.
