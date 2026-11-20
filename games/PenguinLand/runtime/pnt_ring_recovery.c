@@ -1,0 +1,63 @@
+#include "pnt_ring_recovery.h"
+
+void pl_pnt_ring_recovery_init(pl_pnt_ring_recovery *r)
+{
+    if (!r) return;
+    r->active=0;
+    r->next_row=0;
+    r->scroll_row=0;
+    r->revision=0;
+    r->prepared=0;
+    r->prepared_row=0;
+}
+
+uint8_t pl_pnt_ring_recovery_prepare(pl_pnt_ring_recovery *r,
+        const pl_pnt_dirty_queue *q, const pl_world_collision *world,
+        uint8_t scroll_row, pl_pnt_ring_transfer *transfer)
+{
+    uint16_t world_row;
+    uint8_t i;
+    if (!r || !q || !world || !world->world_pnt || !transfer ||
+        !q->needs_resync || scroll_row>86) return 0;
+    if (!r->active || r->scroll_row!=scroll_row ||
+        r->revision!=q->revision) {
+        r->active=1;
+        r->next_row=0;
+        r->scroll_row=scroll_row;
+        r->revision=q->revision;
+    }
+    if (r->next_row>=32) return 0;
+    /* Sequence is world top row through top+31, but ring slot follows
+     * absolute world row modulo 32 (independent of scroll position). */
+    world_row=(uint16_t)scroll_row+r->next_row;
+    transfer->vram_address=(uint16_t)(PL_WORLD_PNT_BASE+
+        (uint16_t)(world_row&31U)*PL_WORLD_WIDTH);
+    for (i=0;i<32;++i) {
+        transfer->row[i]=(world_row<PL_WORLD_HEIGHT)
+            ? world->world_pnt[world_row*PL_WORLD_WIDTH+i] : 0;
+    }
+    r->prepared=1;
+    r->prepared_row=r->next_row;
+    return 1;
+}
+
+uint8_t pl_pnt_ring_recovery_commit(pl_pnt_ring_recovery *r,
+        pl_pnt_dirty_queue *q, uint8_t scroll_row)
+{
+    if (!r || !q || !r->active || !r->prepared || !q->needs_resync)
+        return 0;
+    r->prepared=0;
+    if (r->scroll_row!=scroll_row || r->revision!=q->revision ||
+        r->prepared_row!=r->next_row) {
+        r->active=0; /* retry from row zero at next prepare */
+        return 0;
+    }
+    ++r->next_row;
+    if (r->next_row==32) {
+        /* Only this full successful pass may acknowledge overflow. */
+        pl_pnt_dirty_reset(q);
+        r->active=0;
+        return 1;
+    }
+    return 0;
+}
