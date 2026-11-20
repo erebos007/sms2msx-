@@ -2,8 +2,8 @@
 #define PENGUINLAND_PNT_DIRTY_QUEUE_H
 #include <stdint.h>
 #include "world_collision.h"
-/* Intentionally small, bounded and allocation-free. VRAM writes are performed
- * by a caller-provided callback inside the established VBlank critical section.
+/* Bounded, allocation-free. Flush callback normally stages writes BEFORE
+ * VBlank; the caller later performs only prepared VDP transfers in VBlank.
  */
 #define PL_PNT_DIRTY_CAPACITY 16U
 #define PL_PNT_NO_REPLACED_ROW 0xffffU
@@ -27,8 +27,9 @@ void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q);
 uint8_t pl_pnt_dirty_edit(pl_pnt_dirty_queue *q, pl_world_collision *world,
                           uint8_t x, uint8_t y, uint8_t tile_id,
                           uint8_t scroll_row);
-/* Call after R#23 advances AND after row streaming, inside VBlank. A newly
- * streamed row supersedes all single-cell writes for that same world row.
+/* Compute the post-scroll ring residency BEFORE VBlank, using the scroll
+ * row and incoming streamed world row for that frame. A newly streamed row
+ * supersedes all single-cell writes for that same world row.
  * Budget is the maximum number of one-byte VRAM writes in this frame.
  * No writes occur while needs_resync=1.
  */
