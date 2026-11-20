@@ -12,9 +12,20 @@
 #define TOTAL_SCROLL_PIXELS (MAX_SCROLL_ROW * 8U)
 
 static uint8_t row_buffer[ROW_BYTES];
+static const uint8_t actor_pattern[32] = {
+    0xaa,0x55,0xaa,0x55,0xaa,0x55,0xaa,0x55,
+    0x55,0xaa,0x55,0xaa,0x55,0xaa,0x55,0xaa,
+    0xaa,0x55,0xaa,0x55,0xaa,0x55,0xaa,0x55,
+    0x55,0xaa,0x55,0xaa,0x55,0xaa,0x55,0xaa
+};
+static const uint8_t actor_color[16] = {
+    0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,
+    0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e
+};
+static const uint8_t actor_sat[8] = {39,100,0,0,0xd0,0,0,0};
 static uint16_t errors;
 static uint32_t first_bad_address=0xffffffffUL;
-static uint8_t first_bad_expected=0, first_bad_actual=0, current_scroll_row=0, first_bad_scroll_row=0;
+static uint8_t first_bad_expected=0,first_bad_actual=0,current_scroll_row=0,first_bad_scroll_row=0;
 
 static void bios_screen4(void) {
 #asm
@@ -72,9 +83,9 @@ static uint16_t verify_final_ring(void) {
     return mismatches;
 }
 int main(void) {
-    uint8_t scroll_row=0;
-    errors=0;
-    for(scroll_row=0;scroll_row<11;++scroll_row) RESULT[scroll_row]=0;
+    uint8_t scroll_row=0; errors=0;
+    for(scroll_row=0;scroll_row<13;++scroll_row) RESULT[scroll_row]=0;
+    scroll_row=0;
     bios_screen4(); sms2msx_vdp_blank(); sms2msx_vdp_set_palette(level01_v9938_palette,16);
     sms2msx_vdp_write_register(2,0x20); sms2msx_vdp_write_register(3,0xff); sms2msx_vdp_write_register(4,0x07);
     sms2msx_vdp_write_register(5,0x54); sms2msx_vdp_write_register(6,0x14);
@@ -82,7 +93,11 @@ int main(void) {
     upload_g3_section(0x2000UL,0x6000UL); upload_g3_section(0x2800UL,0x6800UL);
     upload_g3_section(0x3000UL,0x7000UL); upload_g3_section(0x3800UL,0x7800UL);
     upload(PNT_BASE,level01_g3_pnt_32,1024);
+    upload(0xA000UL,actor_pattern,sizeof(actor_pattern));
+    upload(0xA800UL,actor_color,sizeof(actor_color));
+    upload(0xAA00UL,actor_sat,sizeof(actor_sat));
     sms2msx_vdp_write_register(23,0); sms2msx_vdp_unblank();
+    sms2msx_vdp_write_register(1,0xe2);
     {
         uint16_t pixel;
         for(pixel=1;pixel<=TOTAL_SCROLL_PIXELS;++pixel) {
@@ -105,6 +120,12 @@ int main(void) {
     di
 #endasm
     errors+=verify_final_ring();
+    {
+        uint8_t final_screen_y=(uint8_t)(40U-(uint8_t)TOTAL_SCROLL_PIXELS);
+        row_buffer[0]=39;
+        errors+=verify(0xAA00UL,row_buffer,1);
+        RESULT[11]=final_screen_y; RESULT[12]=39;
+    }
 #asm
     ei
 #endasm
@@ -113,7 +134,8 @@ int main(void) {
     RESULT[4]=MAX_SCROLL_ROW; RESULT[5]=(uint8_t)TOTAL_SCROLL_PIXELS;
     RESULT[6]=(uint8_t)first_bad_address; RESULT[7]=(uint8_t)(first_bad_address>>8);
     RESULT[8]=first_bad_expected; RESULT[9]=first_bad_actual; RESULT[10]=first_bad_scroll_row;
-    sms2msx_vdp_write_register(23,(uint8_t)TOTAL_SCROLL_PIXELS); sms2msx_vdp_unblank();
+    sms2msx_vdp_write_register(23,(uint8_t)TOTAL_SCROLL_PIXELS);
+    sms2msx_vdp_unblank(); sms2msx_vdp_write_register(1,0xe2);
     for(;;) {
 #asm
         halt
