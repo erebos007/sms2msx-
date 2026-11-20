@@ -1,3 +1,26 @@
+# CURRENT HANDOFF — 2026-11-20 — 32×110 G3 row streamer
+
+Latest confirmed remote commit before this handoff update: 19c8073461e514f12c77462b28be1986080bbe29; branch main.
+
+## Validated state
+
+- Sprite Mode 2 probe and four-offset R#23 sweep pass in openMSX 22.0 / C-BIOS MSX2 / V9938 / 128 KiB VRAM. Pattern A000h uses R#6=14h; color table A800h; SAT AA00h. Readback signature: A5 5A 00 00 00 14.
+- Sprite screen Y follows (world_y-R#23) modulo 256; tested offsets 0, 8, 64, 192.
+- Packer now emits 32×110 world PNT (3,520 bytes), in addition to the 32×32 initial ring.
+- Row streamer passed 688 one-pixel VBlank scroll steps and 86 row replacements. At each tile-row transition k, advance R#23 first, then replace world row k+31 in slot (k+31)&31. Rows 110..117 are blank.
+- Final 1,024-byte PNT ring readback has zero mismatches. Signature: A5 5A 00 00 56 B0 FF FF 00 00 00.
+- VDP control-port transactions must be protected with DI/EI against BIOS VBlank interrupt interleaving. VBlank polling masks interrupts to prevent the BIOS ISR consuming the status flag.
+- Local validation: 39 tests, DevLab doctor, and toolchain validation including both new ROM2 probes pass.
+- Reports: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md and docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
+
+## Next work
+
+1. Targeted physical test of the row-streamer ROM on the Panasonic A1-WSX (no broad MSX2 campaign).
+2. Measure VBlank budget and upload timing; production code should not perform readback.
+3. Integrate actor world coordinates using screen_y=(world_y-scroll_pixel) modulo 256 and clip to 0..191.
+4. Then implement Cameel/egg gameplay behavior.
+
+Do not repeat the emulator row-streaming or static Sprite Mode 2 tests unless their code changes.
 # CURRENT HANDOFF — 2026-11-20 — Sprite Mode 2 and R#23 validation
 
 Latest validated state: Sprite Mode 2 compiles and runs in the restored DevLab. Do not repeat the baseline probe or four-offset sweep unless code changes.
