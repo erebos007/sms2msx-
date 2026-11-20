@@ -1493,3 +1493,8 @@ Continue with VBlank budget measurement, moving actor and gameplay/collision int
 ## 2026-11-20 — provisional gameplay kernel status
 
 SCREEN4/G3 streamer and Sprite Mode 2 validated baseline unchanged. A new, isolated 8.8 actor collision/egg push kernel has passed native host tests; it is neither integrated into an openMSX ROM nor known to match original SMS gameplay physics. Real VBlank budget measurements and actor integration are next; Cameel timing remains unknown. Refer to `docs/reports/ACTOR_KERNEL_AND_VBLANK_BUDGET_2026-11-20.md` for evidence, hashes, blockers, and decision tree.
+
+
+## 2026-11-20 — SCREEN 4 DevLab fix merged and tested
+
+PR #1 (`fix/screen4-devlab`) was squash-merged into `main` at `23ed48167e1b9c6ca55fce03bf0191307b14cd63`. Four paths changed: `src/backend/msx2/vdp.c`, `src/backend/msx2/vdp.h`, `tools/validate-toolchain.sh`, and `tests/vdp/screen4_penguinland_tile_preview.c`. Targeted local openMSX 22.0 tests passed: SCREEN 4 ROM2 compile + 5,088 VRAM bytes read back with result `A5 5A 00 00`; VDP palette 32/32 bytes exact; SCREEN 5 ROM2 compile + 26-byte HMMM/readback signature exact on C-BIOS MSX2. The historical Sony HB-F1 test profile could not run because its proprietary BIOS is absent. The full z88dk DevLab build remains incomplete, though the targeted compiles succeeded. No Actions launched, and no repeated 688-frame streamer test. Full evidence and SHA-256: `docs/reports/SCREEN4_DEVLAB_FIX_VALIDATION_2026-11-20.md`. Next: instrument VBlank row-upload budget and integrate dynamic actors; retain one targeted hardware validation when ready.
