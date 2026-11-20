@@ -59,3 +59,10 @@ The ASCII8 and ASCII16 128 KiB candidates are now **validated for actual Z80 exe
 This **does not yet validate C linker-generated banked calls or ISR safety**, nor fix the measured occupancy of the full Level01 renderer. Thus ASCII8 remains the leading candidate, not a finalized production ABI. Next: z88dk banked-C/trampoline + linker map; then move Level01 resources to banks.
 
 **Rendering profile correction:** Penguin Land has **NO HUD**. Its SCREEN4/G3 rendering uses full-screen R#23; do not deploy an R#19 raster split or HUD-specific sprite compensation in this game. Keep R#19/HUD as an independently enabled *framework feature for other games*. Confirm against `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`. Sprite SAT `D8h` sentinel protection remains generally required.
+
+
+## Implementation evidence update — 2026-11-20: genuine C-linked MegaROM and Level01 ROM storage
+
+**Decision status: ASCII8 remains preferred; both implementations now validated for banked C calls.** The pinned z88dk 2.5 compiler/linker has emitted full, genuinely linked **128 KiB** ASCII8 and ASCII16 ROM images with functions in banks 1–7. openMSX 22.0 confirmed direct and nested C `__banked` calls and return-path restoration, not simply Z80 hand-written calls or 16 KiB images padded to 128 KiB. Source/tests: `tests/mapper/c_128k/`, `tools/mapper/run_banked_c_128k_smoke.sh`, report `docs/reports/MEGAROM_C_BANKED_CALLS_AND_LEVEL01_ROM_DATA_2026-11-20.md`.
+
+Real Level01 **3,520-byte converted PNT** was also linked into **RODATA_3**, with CRC-16/CCITT-FALSE EAD4h calculated by an actual C function in **CODE_3**; both ASCII8 and ASCII16 ROMs pass. The current production architecture should keep the VBlank-critical renderer in fixed code, stage row contents into RAM outside VBlank, and use a writable RAM world mirror initially for destructible terrain. A sparse overlay is an optional later optimization. Remaining gate: full banked SCREEN4/G3 688-scroll ROM and IRQ-safe VDP + mapper interactions; neither has been demonstrated by the small banked C smokes.
