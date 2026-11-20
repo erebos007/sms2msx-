@@ -10,6 +10,9 @@ cmp assembler-smoke.bin expected.bin
 python3 "$HERE/tools/test-hmmm-command-generator.py"
 python3 -m unittest discover -s "$HERE/tests" -p 'test_penguinland_initial_vdp.py' -v
 python3 -m unittest discover -s "$HERE/tests" -p 'test_level01_hmmm_atlas_packer.py' -v
+python3 -m unittest discover -s "$HERE/tests" -p 'test_level01_screen4_g3_packer.py' -v
+python3 -m unittest discover -s "$HERE/tests" -p 'test_sms_cram_to_v9938.py' -v
+python3 -m unittest discover -s "$HERE/tests" -p 'test_screen4_g3_sprite_layout.py' -v
 python3 -m unittest discover -s "$HERE/tests" -p 'test_gearsystem_palette_trace.py' -v
 python3 -m unittest discover -s "$HERE/tests/gearsystem" -p 'test_gameplay_analysis.py' -v
 sh "$HERE/tools/build-penguinland-55band-probe-smoke.sh"
@@ -32,6 +35,15 @@ zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o vram-bank-isolation-pro
   "$HERE/tests/vdp/v9938_vram_bank_isolation_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s vram-bank-isolation-probe.rom
 test "$(wc -c < vram-bank-isolation-probe.rom)" -eq 16384
+sh "$HERE/tools/build-screen4-penguinland-tile-preview.sh"
+zcc +msx -subtype=rom2 -create-app -I"$HERE/build/screen4-assets" -o screen4-g3-sprite-mode2 \\
+  "$HERE/tests/vdp/screen4_g3_sprite_mode2_probe.c" "$HERE/src/backend/msx2/vdp.c"
+test -s screen4-g3-sprite-mode2.rom
+test "$(wc -c < screen4-g3-sprite-mode2.rom)" -eq 16384
+zcc +msx -subtype=rom2 -create-app -I"$HERE/build/screen4-assets" -o screen4-g3-world-row-stream \\
+  "$HERE/tests/vdp/screen4_g3_world_row_stream_probe.c" "$HERE/src/backend/msx2/vdp.c"
+test -s screen4-g3-world-row-stream.rom
+test "$(wc -c < screen4-g3-world-row-stream.rom)" -eq 16384
 zcc +msx -subtype=rom2 -create-app -o generic-page3-ram-probe \
   "$HERE/tests/memory/generic_page3_ram_probe.c"
 test -s generic-page3-ram-probe.rom
