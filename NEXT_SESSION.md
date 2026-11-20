@@ -1,3 +1,57 @@
+# IMMEDIATE HANDOFF — 2026-11-20 — R#19 chain/workload investigation
+
+## User direction (priority)
+Do not pursue validation across all MSX2 models. The accepted validation baseline is openMSX 22.0 / C-BIOS MSX2 plus the user's successful physical test on a Panasonic A1-WSX. Continue engineering work; do not ask for broad compatibility campaigns or repeat those tests without a concrete regression or technical reason.
+
+## Current project state
+- GitHub repository: `erebos007/sms2msx-`, branch `main`.
+- Latest confirmed commit at handoff preparation: `49d73bd35224de293bd72fa3bc3d614859cc1c37` (Panasonic A1-WSX validation recorded).
+- Read these in order at session start: this file, `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, `devlab/README.md`.
+- Current workspace mounted for this interrupted session is NOT a repository checkout. It contains only generated PNG captures under `build/`; no `.git`, source tree, z88dk, openMSX or DevLab executables are present here. Do not mistake this workspace for a reconstructed development environment or start reinstalling tools blindly.
+- Existing known-good DevLab contract and package instructions remain in `devlab/README.md`. Reuse the existing pinned z88dk 2.5, openMSX 22.0 and Gearsystem 3.9.25 package; SDL3 Debian libraries were previously extracted to `.tools/runtime-debs` and exposed through `LD_LIBRARY_PATH`. Use `tools/env.sh` from a real repository checkout. No GitHub Actions were needed for the R#19 work so far.
+
+## R#19 baseline — accepted
+- Diagnostic ROM: 16 KiB ROM2, SHA-256 `775bfb2a2aefaf15e5f19642388317229f4ff33ff4bf2e719f6e83942ee00ac0`.
+- openMSX 22.0 / C-BIOS MSX2: PASS. Fixed 24-active-line HUD, scrolling lower playfield; H.KEYI distinguishes S#1.FH from VBlank and restores R#15=0; H.TIMI resets R#23, sets R#19=24 and rearms IE1.
+- User reports physical Panasonic A1-WSX: PASS. Treat this as sufficient real-hardware validation for the current engineering milestone.
+- Do not generalize beyond evidence, but equally do not turn this into a cross-model certification project.
+- Diagnostic implementation currently overwrites H.KEYI/H.TIMI hook slots. It does NOT chain prior handlers. Production work must preserve the previous hook target and invoke it correctly, but keep the implementation scoped to the established target baseline.
+
+## Interrupted work in the previous response
+The user saw an “Error in input stream”. The assistant's attempted tool orchestration was interrupted; do not assume that any proposed source changes, test source files or GitHub commits were completed. The last known repository commit remains the one above unless independently checked.
+
+Two local PNGs were produced and inspected:
+- `build/screen4-r19-hook-chain.png`, 320x240, SHA-256 `9cbf74147af22325ccf1dc40b13587697b71082e9e731337b67660a27b39e8bb`. It shows horizontal color bands only. This is a capture artifact, NOT evidence of successful hook chaining or a complete HUD split.
+- `build/screen4-split-workload.png`, 320x240, SHA-256 `93a2c27674915571c0981c299f0afa6e9820fed751ba0e254c4d39b516e6132c`. It shows a dense patterned region with apparent raster/graphics corruption. Treat as an unsuccessful or inconclusive workload capture; do not claim stress-test PASS.
+These PNGs exist only in the interrupted workspace and have not been committed to the repository. They are not reproducible artifacts until the corresponding source, build command, emulator script and result data are recovered/recreated.
+
+## Important implementation facts from the original R#19 probe
+Source: `tests/vdp/screen4_r19_irq_probe.c`.
+- H.KEYI hook address slot: `FD9Ah`; H.TIMI: `FD9Fh`.
+- Hook installer writes a JP (`C3 lo hi`) into each hook slot.
+- H.KEYI saves AF/BC/HL, reads S#1 by selecting R#15=1, tests FH bit 0, increments FH counter, writes playfield offset to R#23, clears R#0.IE1, then restores R#15=0 before returning. It returns with RET.
+- H.TIMI saves AF/BC/HL, advances scroll offset, sets R#23=0, R#19=24, enables IE1, then RET.
+- The test initializes SCREEN 4/G3, pattern generator at 0000h, color table at 2000h, PNT at 4000h; it uses 128 KiB VRAM.
+- Existing probe overwrites default C-BIOS hook contents. It must not be used as a production hook-chain implementation.
+- C-BIOS source investigation: H.KEYI is called before BIOS S#0 qualification; H.TIMI follows only VBlank. H.KEYI must acknowledge S#1.FH and restore R#15=0. Exact details are C-BIOS-specific.
+
+## Next engineering objective — proceed without user checkpoint
+Implement a minimal, deterministic hook-chain diagnostic, then use the same openMSX profile and existing hardware baseline only if useful:
+1. Read and preserve the original three-byte contents of H.KEYI and H.TIMI before patching. Determine whether each slot is a JP, RET, or another valid hook form; reject unsupported forms rather than guessing.
+2. Install wrapper hooks. Each wrapper must preserve all registers/flags it or the underlying handler contract requires. Perform R#19 work at the correct point relative to the prior hook; document ordering. Chain to the saved target via an explicit JP/call trampoline, not by assuming the slot was RET.
+3. Avoid clobbering the original handler's scratch state, stack assumptions, R#15 selection, or VDP two-byte register-write sequence. In particular, preserve/restore R#15=0 before returning to the BIOS S#0 read.
+4. Build a controlled diagnostic with separate counters/signatures proving (a) wrapper executed, (b) prior KEYI/TIMI handler executed, (c) FH and VBlank classification remains correct, and (d) return path remains stable. Seed test hook targets with known harmless test handlers first; do not rely on unknown real resident hooks for the unit test.
+5. Run a short openMSX test first, then the established 1300-frame regression only if short test passes. Verify screenshot, RAM counters and VDP registers. Do not repeat the Panasonic A1-WSX test unless the code change creates a meaningful new hardware risk.
+6. Once chaining is proven, combine it with a bounded tile/PNT/sprite update workload. The previous workload capture is inconclusive; isolate the source of corruption by enabling one workload class at a time. Record per-frame command counts, missed FH/VBlank counts and any display artifacts.
+7. Keep full-screen R#23 scrolling as a fallback. Do not integrate the split into the production SCREEN4 backend until the chain and bounded workload are stable.
+
+## Stop conditions / don't repeat
+- Do not repeat the already-passed baseline ROM on openMSX or Panasonic A1-WSX without a regression.
+- Do not launch GitHub Actions when local openMSX is available.
+- Do not start a campaign across all MSX2 vendors/models.
+- Do not claim the two new PNG captures are test passes.
+- Do not invent source files, hashes or run IDs. Commit only after a source file and its build/test results have been verified.
+
 # CURRENT HANDOFF — 2026-11-19 — SCREEN 4 R#19 HUD split
 
 **Latest result:** `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`.
