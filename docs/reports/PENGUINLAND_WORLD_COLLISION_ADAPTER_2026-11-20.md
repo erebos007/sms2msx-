@@ -22,3 +22,18 @@ The visual PNT contains converted graphics pattern indices, **not a verified sol
 2. Integrate world collision queries, player and egg movement into deterministic simulation frames, including the source-derived Cameel timer.
 3. Propagate world tile mutation events to the visible ring/PNT only when the affected world row is mapped and visible.
 4. Connect multi-sprite actor composition and collision/gameplay state to ROM input/output, then test with openMSX and targeted physical MSX2.
+
+
+## Target Z80/MSX2 integration smoke (later in same session)
+
+A reproducible ROM2 test was added in `tests/vdp/penguinland_runtime_kernel_smoke.c`, `tests/vdp/capture_penguinland_runtime_kernel_smoke.tcl` and `tools/run-penguinland-runtime-kernel-smoke.sh`. The ROM links **all three** actual runtime sources: `actor_sim.c`, `world_collision.c`, and `cameel_timer.c` with z88dk 2.5. This proves target compilation/linking and execution; it is not yet a playable control loop.
+
+- Target: ROM2, 16,384 bytes.
+- Machine: openMSX 22.0 C-BIOS MSX2 / V9938 / 128 KiB VRAM.
+- Result `11 01 00 FF 07`: player moved from Y=16 to 17, egg push succeeded, Cameel timer returned no spawn and decremented from 0800h to 07FFh.
+- Validation: PASS, exactly 5 bytes.
+- ROM SHA-256: `a4f170a902c9dc2741fc9ac24de23920bed5351a6bcf922d4d84926f3e6fdd76`.
+- Result SHA-256: `e0f3d6dabffde9422edb85c82647b2116e27cbbd79ebf84fce85a2cf03a766bd`.
+- Native tests: `sh devlab/validate-local.sh` 42/42 PASS.
+
+Next: replace synthetic solidity table with measured SMS tile collision semantics and drive actors + camera from a deterministic game state. The runtime smoke proves link compatibility only.
