@@ -2618,3 +2618,6 @@ The initialization sequence `31D0h–321Fh` writes `4Eh` to `+0Fh` for both play
 3. Keep the active Gearsystem scenario frame bound at 900 frames per request. Both modified scenarios are version 3 and use `900 + 900` for the 1800-frame baseline. The full local `devlab/validate-local.sh` could not be run because this container has no private-repository checkout or mounted local DevLab; no tools were reinstalled. The modified scenario JSON and frame bounds were checked, and the required .gitignore entries are present.
 
 Do not repeat the long-idle/first-cycle baseline, the five direct absolute writer tests, or the noisy C44F memory watchpoint.
+
+
+2026-11-20: User correction — PenguinLand has no HUD. The fixed 24-line HUD in the R#19 test ROM is only a synthetic VDP diagnostic, not a game feature or renderer requirement. Do not reserve HUD rows or design a permanent split around it. R#19/FH remains an optional technical capability; evaluate it only if actual gameplay requirements justify it. The production objective is full-screen PenguinLand rendering and scrolling.
