@@ -20,10 +20,10 @@ timeout 35s env SDL_AUDIODRIVER=dummy xvfb-run -a \
 python3 - <<'PYVERIFY'
 from pathlib import Path
 result=Path("build/screen4-g3-world-row-stream-result.bin").read_bytes()
-expected=bytes((0xA5,0x5A,0,0,86,176,0xFF,0xFF,0,0,0))
+expected=bytes((0xA5,0x5A,0,0,86,176,0xFF,0xFF,0,0,0,120,39))
 assert result==expected, f"world row streamer result {result.hex()} != {expected.hex()}"
 image=Path("build/screen4-g3-world-row-stream.png")
 assert image.is_file() and image.stat().st_size>0
-print("PASS: 688 per-frame R#23 updates, 86 streamed rows, final 32-row PNT ring readback exact")
+print("PASS: 688 per-frame R#23 updates, 86 streamed rows, final PNT ring and world-space actor readback exact")
 PYVERIFY
 sha256sum build/screen4-g3-world-row-stream/row-stream.rom build/screen4-g3-world-row-stream.png
