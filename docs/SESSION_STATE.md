@@ -1488,3 +1488,8 @@ The follow-up to the “Error in input stream” is recorded in `docs/reports/SE
 `sh devlab/validate-local.sh` was rerun during packaging: 39/39 tests PASS. The final streamer+actor ROM SHA-256 is `48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237`; the verified 13-byte result is `A5 5A 00 00 56 B0 FF FF 00 00 00 78 27`. Direct sandbox `git ls-remote` fails resolving github.com, while the GitHub connector has successfully read/written the private repo. No GitHub Actions were triggered during this handoff.
 
 Continue with VBlank budget measurement, moving actor and gameplay/collision integration, and a targeted physical test when appropriate.
+
+
+## 2026-11-20 — next engineering continuation (new commits)
+
+Host-native provisional `games/PenguinLand/runtime/actor_sim.{h,c}` and its GCC sanitizer regression test were added; test PASS. No target-ROM integration nor original-physics fidelity claimed. `docs/reports/ACTOR_KERNEL_AND_VBLANK_BUDGET_2026-11-20.md` provides SHA-256, VBlank analytical floor vs still-missing measurement, archive/main divergences and next tests. Existing palette asset missing from archive/main; z88dk bundle setup interrupted by timeout. Avoid repeating 688-frame streamer validation without relevant code changes.
