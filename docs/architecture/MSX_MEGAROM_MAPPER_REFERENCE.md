@@ -182,3 +182,10 @@ Do **not** adopt a 128 KiB production layout on paper without a real banked ROM 
 5. Current project `docs/reports/SCREEN4_G3_REAL_LEVEL_688_SCROLL_SCHEDULER_2026-11-20.md`: actual ROM2 size pressure and proven renderer constraints.
 
 **Confidence:** high for classic 8/16 KiB memory windows and register addresses; high that MSXgl documents the four targets and openMSX implements them; medium for behavior of arbitrary programmable/flash physical cartridges, which vary in mirrors, SCC implementation and reset semantics; **unvalidated** for z88dk 2.5 mapped-ROM build and actual game performance in SMS2MSX. These require the experiments above.
+
+
+## Actual project implementation status — 2026-11-20
+
+The older sentence claiming z88dk 2.5 mapped-ROM build is `unvalidated` is **historical**: three successive profiles now pass under pinned z88dk 2.5 and openMSX 22.0: (1) hand-written Z80 mapper signature probe, (2) actual Z80 banked CALL/RET probe, (3) **genuine, linker-generated 131,072-byte C ROMs** with `#pragma bank 1..7` and `__banked` prototypes, including nested C banked calls. Both ASCII8 and ASCII16 pass. A further C test placed real Level01 3,520-byte PNT in `RODATA_3` and executed a `CODE_3` CRC routine (EAD4h). Full hashes in `docs/reports/MEGAROM_C_BANKED_CALLS_AND_LEVEL01_ROM_DATA_2026-11-20.md`.
+
+**Critical distinction:** z88dk's banked C abstraction uses 16 KiB *logical* banks under both mappers, mapping a pair of physical 8 KiB ASCII8 segments together. An independent 8 KiB ASCII8 slot is available to hardware but **not automatically exposed by z88dk's `__banked` call ABI**. Do not mix custom 8 KiB switching into a currently executing C banked call. Test helper on data-only windows and preserve bank state before exploiting this difference. The live Level01 renderer, IRQ safety, and physical mapper flash carts remain unvalidated.
