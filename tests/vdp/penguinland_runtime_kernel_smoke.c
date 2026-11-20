@@ -3,6 +3,7 @@
 #include "cameel_timer.h"
 #include "world_collision.h"
 #include "actor_pair.h"
+#include "pnt_dirty_queue.h"
 static uint8_t map[PL_WORLD_CELLS];
 static uint8_t solids[256];
 static pl_world_collision world;
@@ -10,6 +11,12 @@ static pl_actor player,egg;
 static pl_cameel_timer timer;
 static pl_sms_pair_actor source,target;
 static uint16_t dirty_vram_address;
+static pl_pnt_dirty_queue changes;
+static uint16_t callback_address;
+static uint8_t callback_value;
+static void sample_write(uint16_t address,uint8_t value,void *ctx) {
+    (void)ctx; callback_address=address; callback_value=value;
+}
 int main(void) {
     volatile uint8_t *result=(volatile uint8_t *)0xC000;
     world.world_pnt=map; world.solid_ids=solids;
@@ -34,6 +41,15 @@ int main(void) {
         result[8]=(uint8_t)dirty_vram_address;
         result[9]=(uint8_t)(dirty_vram_address>>8);
     }
+    pl_pnt_dirty_reset(&changes);
+    result[11]=pl_pnt_dirty_edit(&changes,&world,31,86,0x27,86);
+    result[12]=pl_pnt_dirty_edit(&changes,&world,31,86,0x2a,86);
+    result[13]=pl_pnt_dirty_flush(&changes,&world,86,PL_PNT_NO_REPLACED_ROW,
+                                  1,sample_write,0);
+    result[14]=(uint8_t)callback_address;
+    result[15]=(uint8_t)(callback_address>>8);
+    result[16]=callback_value;
+    result[17]=changes.count;
     for(;;) { }
     return 0;
 }
