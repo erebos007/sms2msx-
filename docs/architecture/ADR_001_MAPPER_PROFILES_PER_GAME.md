@@ -50,3 +50,12 @@ SMS2MSX is a reusable framework: different converted games may have very differe
 - [z88dk classic ROM startup](https://github.com/z88dk/z88dk/blob/master/lib/target/msx/classic/rom.asm)
 - [openMSX mapper factory](https://github.com/openMSX/openMSX/blob/master/src/memory/RomFactory.cc)
 - [MSX mapper hardware reference](https://www.msx.org/wiki/ROM_mappers)
+
+
+## Evidence update — 2026-11-20: executable bank windows, and game-specific screen policy
+
+The ASCII8 and ASCII16 128 KiB candidates are now **validated for actual Z80 execution and return from switched banks** under openMSX 22.0: a permanent bank-0 bootstrap selects every ROM bank, calls a function at 9000h and B000h, and verifies read-only bytes in the same windows. 32/32 (ASCII8) and 16/16 (ASCII16) calls succeed; memory signatures and zero-error counter verified. Detailed binary hashes, negative control and reproduction: `docs/reports/MEGAROM_CROSSBANK_EXECUTION_2026-11-20.md`.
+
+This **does not yet validate C linker-generated banked calls or ISR safety**, nor fix the measured occupancy of the full Level01 renderer. Thus ASCII8 remains the leading candidate, not a finalized production ABI. Next: z88dk banked-C/trampoline + linker map; then move Level01 resources to banks.
+
+**Rendering profile correction:** Penguin Land has **NO HUD**. Its SCREEN4/G3 rendering uses full-screen R#23; do not deploy an R#19 raster split or HUD-specific sprite compensation in this game. Keep R#19/HUD as an independently enabled *framework feature for other games*. Confirm against `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`. Sprite SAT `D8h` sentinel protection remains generally required.
