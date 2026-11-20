@@ -397,3 +397,12 @@ Evidence bundle in the user Library:
 - The final bulk CRAM upload in the bounded 333-frame Gearsystem 3.9.25 Round 01 entry/settle trace matched the source block. This does not exclude later dynamic CRAM writes.
 - Converter: `tools/extract/convert_sms_cram_to_v9938.py`. SMS 2-bit channel levels map to V9938 levels `[0,2,5,7]`; converted palette SHA-256 `65f7842334fdff74b556d740a0b140a5e349a4f72758561e877f54eeb100c500`.
 - Reproduction and manifest: `assets/level01_sms_cram_manifest.json`. The probe scripts decode the base64 asset to a local ignored binary before building.
+
+
+## SCREEN 4/G3 world PNT stream
+
+The packer emits:
+- `screen4_g3_pnt_32.bin`: initial 32×32 PNT ring (1,024 bytes).
+- `screen4_g3_pnt_world.bin`: complete 32×110 world PNT (3,520 bytes).
+
+For scroll-row transition k=1..86, advance R#23 to k×8 modulo 256, then write world row k+31 into ring slot (k+31)&31. The final viewport at scroll row 86 contains world rows 86..109; ring rows 110..117 are blank. The 86-row emulator test and exact VRAM readback are documented in docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
