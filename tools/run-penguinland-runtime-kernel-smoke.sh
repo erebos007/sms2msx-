@@ -16,7 +16,8 @@ done
  games/PenguinLand/runtime/actor_sim.c \
  games/PenguinLand/runtime/world_collision.c \
  games/PenguinLand/runtime/cameel_timer.c \
- games/PenguinLand/runtime/actor_pair.c
+ games/PenguinLand/runtime/actor_pair.c \
+ games/PenguinLand/runtime/pnt_dirty_queue.c
 [ "$(wc -c < build/runtime-kernel-smoke/smoke.rom | tr -d ' ')" = 16384 ]
 rm -f build/runtime-kernel-smoke/result.bin
 timeout 12s env SDL_AUDIODRIVER=dummy xvfb-run -a \
@@ -27,7 +28,7 @@ timeout 12s env SDL_AUDIODRIVER=dummy xvfb-run -a \
 python3 - <<'PYVERIFY'
 from pathlib import Path
 r=Path('build/runtime-kernel-smoke/result.bin').read_bytes()
-assert r == bytes((17,1,0,255,7,1,1,0x35,0xDF,0x82,0)), f'Runtime kernel ROM mismatch: {r.hex()}'
-print('PASS: MSX ROM2 actor + world collision + Cameel timer, 11-byte result exact')
+assert r == bytes((17,1,0,255,7,1,1,0x35,0xDF,0x82,0,1,1,1,0xDF,0x82,0x2A,0)), f'Runtime kernel ROM mismatch: {r.hex()}'
+print('PASS: MSX ROM2 actor + world collision + Cameel timer, 18-byte result exact')
 PYVERIFY
 sha256sum build/runtime-kernel-smoke/smoke.rom build/runtime-kernel-smoke/result.bin
