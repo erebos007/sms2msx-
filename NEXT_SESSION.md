@@ -1,6 +1,6 @@
 # SESSION HANDOFF — 2026-11-20 — SCREEN4/G3 Sprite Mode 2 audit
 
-- Latest source archive (complete changed/new files): SHA-256 `a2bd5e9f96163c3e08d482008ecfee1e8419ca07f91ad8476ac695f60d9624da`; patch SHA-256 `b2e312df0fa6f1fdf03561fc439e5fc3ecd216aee2eaa7187beb02a604f64e10`. The archive was supplied to the user. **The code changes are not yet in remote main**; do not assume the paths exist in this checkout.
+- Latest source archive (complete changed/new files): SHA-256 `f137c5e5634671d3df4ceb1748e0de65545c327e0cd71a67b2b552b974ccdda5`; patch SHA-256 `c1d81beecd94a75596bf7cf734b2e7083f03b0485672de41ec87488925b88732`. The archive was supplied to the user. **The code changes are not yet in remote main**; do not assume the paths exist in this checkout.
 - The archive patch base is remote main `91f501f17db8d4571c0b77a41b1b6b6960b16182`.
 - Four-section G3 ring previously passed openMSX 22.0 at R#23=0,8,64,192 with result `A5 5A 00 00` and 5,760 pattern/color bytes read back. It remains an experimental V9938 extension, not yet physically validated.
 - Corrected sprite-pattern base register: R#6=`14h` selects A000h. Previous R#6=`17h` selects B800h, not A000h. SAT AA00h is R#5=`54h` + R#11=`01h`; Sprite Mode 2 color table is SAT−512=A800h.
