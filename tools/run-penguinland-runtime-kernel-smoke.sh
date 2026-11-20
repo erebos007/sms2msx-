@@ -27,7 +27,7 @@ timeout 12s env SDL_AUDIODRIVER=dummy xvfb-run -a \
 python3 - <<'PYVERIFY'
 from pathlib import Path
 r=Path('build/runtime-kernel-smoke/result.bin').read_bytes()
-assert r == bytes((17,1,0,255,7,1,1,0x35)), f'Runtime kernel ROM mismatch: {r.hex()}'
-print('PASS: MSX ROM2 actor + world collision + Cameel timer, 8-byte result exact')
+assert r == bytes((17,1,0,255,7,1,1,0x35,0xDF,0x82,0)), f'Runtime kernel ROM mismatch: {r.hex()}'
+print('PASS: MSX ROM2 actor + world collision + Cameel timer, 11-byte result exact')
 PYVERIFY
 sha256sum build/runtime-kernel-smoke/smoke.rom build/runtime-kernel-smoke/result.bin
