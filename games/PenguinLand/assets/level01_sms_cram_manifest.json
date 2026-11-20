@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "asset": "level01_sms_cram.bin",
+  "encoded_asset": "level01_sms_cram.bin.b64",
+  "bytes": 16,
+  "sha256": "30db728f6575e9a326f1935e823dd683c7666f45eedcc9399b01315ac9e89acd",
+  "meaning": "Round 01 base background palette: CRAM entries 0..15",
+  "source_rom": {
+    "filename": "Penguin Land (USA, Europe).sms",
+    "size_bytes": 131072,
+    "sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310"
+  },
+  "source_block": {
+    "file": "initial_cram.bin",
+    "physical_rom_offset": "0x01E6E",
+    "length_bytes": 32,
+    "sha256": "a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761",
+    "subset": "bytes 0..15"
+  },
+  "runtime_evidence": {
+    "emulator": "Gearsystem 3.9.25 local MCP",
+    "scenario": "penguinland-level01-cram-trace-local-v1",
+    "rom_sha256": "4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310",
+    "trace_filter": "vdp.cram",
+    "complete_32_byte_uploads": 4,
+    "last_upload_timestamp_tstates": 16884938,
+    "last_upload_sha256": "a32b30576459a49c4b48e4806f694202453ddecea888da0b1f9b967d384ca761",
+    "last_upload_matches": "initial_cram.bin",
+    "scope": "The final bulk CRAM upload in the 333-frame Round 01 entry/settle scenario matches initial_cram.bin. No later CRAM writes were present in that bounded run. This does not exclude later dynamic writes."
+  },
+  "conversion": {
+    "tool": "tools/extract/convert_sms_cram_to_v9938.py",
+    "sms_format": "--BBGGRR",
+    "v9938_format": "0RRR0BBB, then 00000GGG",
+    "channel_level_map": [0, 2, 5, 7],
+    "output_sha256": "65f7842334fdff74b556d740a0b140a5e349a4f72758561e877f54eeb100c500"
+  }
+}
