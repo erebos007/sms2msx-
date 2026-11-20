@@ -53,7 +53,7 @@ for kind in ('ascii8','ascii16'):
     mapping=(out/f'c_128k_{kind}.map').read_text(errors='replace')
     for n in range(1,8):
         assert f'_sms_bank{n}' in mapping,(kind,n,'missing mapped function')
-    print(f'PASS {kind}: genuine 128KiB linked C MegaROM, 9/9 results, '
+    print(f'PASS {kind}: genuine 128KiB linked C MegaROM, 8/8 function results, '
           f'bank1->bank2 nested and return; '
           f'ROM SHA-256={hashlib.sha256(rom).hexdigest()}, '
           f'result SHA-256={hashlib.sha256(result).hexdigest()}')
