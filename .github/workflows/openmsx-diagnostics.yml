@@ -1,10 +1,9 @@
 name: SMS2MSX openMSX Diagnostics
 
+# Manual execution only: do not chain this workflow after ROM Build.
+# See repository DevLab for routine diagnostic runs.
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: ["SMS2MSX ROM Build"]
-    types: [completed]
 
 permissions:
   actions: read
