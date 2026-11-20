@@ -30,6 +30,20 @@ class Screen4G3PackerTests(unittest.TestCase):
                 i=(y*32+x)*2; tilemap[i:i+2]=value.to_bytes(2,"little")
         pnt,metadata=mod.build_pnt32(bytes(tilemap))
         self.assertEqual(len(pnt),1024); self.assertEqual(pnt[31*32+7],(31*32+7)%90); self.assertEqual(metadata,1)
+    def test_builds_full_110_row_world_pnt(self):
+        tilemap=b"".join(((i%90)|(0x1000 if i==3500 else 0)).to_bytes(2,"little") for i in range(32*110))
+        pnt=mod.build_pnt_world(tilemap)
+        self.assertEqual(len(pnt),32*110); self.assertEqual(pnt[109*32+31],(109*32+31)%90); self.assertEqual(pnt[3500],3500%90)
+    def test_streaming_updates_only_the_row_outside_viewport(self):
+        tilemap=b"".join((i%90).to_bytes(2,"little") for i in range(32*110)); world=mod.build_pnt_world(tilemap)
+        ring=bytearray(world[:32*32])
+        for scroll_row in range(1,87):
+            slot,row=mod.pnt_ring_row_update(world,scroll_row); ring[slot*32:(slot+1)*32]=row
+        expected=bytearray(32*32)
+        for world_row in range(86,118):
+            row=world[world_row*32:(world_row+1)*32] if world_row<110 else bytes(32)
+            expected[(world_row&31)*32:((world_row&31)+1)*32]=row
+        self.assertEqual(bytes(ring),bytes(expected))
     def test_rejects_pattern_out_of_range(self):
         patterns=bytes(90*32); tilemap=bytearray(7040); tilemap[0:2]=(90).to_bytes(2,"little")
         with self.assertRaises(ValueError): mod.convert(patterns,bytes(tilemap))
