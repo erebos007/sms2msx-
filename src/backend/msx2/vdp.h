@@ -17,6 +17,7 @@ void sms2msx_vdp_set_vram_read_address(uint32_t address);
 void sms2msx_vdp_write_vram_byte(uint8_t value);
 uint8_t sms2msx_vdp_read_vram_byte(void);
 void sms2msx_vdp_set_screen5(void);
+void sms2msx_vdp_set_palette(const uint8_t *palette, uint8_t count);
 void sms2msx_vdp_blank(void);
 void sms2msx_vdp_unblank(void);
 
