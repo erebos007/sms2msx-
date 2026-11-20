@@ -1408,3 +1408,10 @@ Evidence: [Cameel startup timer gate — run #24](../games/PenguinLand/reverse-e
 The R#19 line-interrupt path and a fixed 24-line HUD / scrolling SCREEN 4 playfield were validated in openMSX 22.0 using C-BIOS MSX2. H.KEYI detects S#1.FH and restores R#15=0 before returning to the BIOS; H.TIMI is called on VBlank and re-arms the next line event. The synthetic playfield scrolls by one pixel per frame while the HUD origin is reset at each VBlank.
 
 Evidence and limitations: `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`. ROM SHA-256 `775bfb2a2aefaf15e5f19642388317229f4ff33ff4bf2e719f6e83942ee00ac0`; screenshot SHA-256 `63593c1be1eee7de584a259293d15b98dacaf8e2a5b8a266737584ab39ceddba`. Validation: openMSX 22.0 / C-BIOS MSX2 PASS; user-reported physical Panasonic A1-WSX PASS (2026-11-19). BIOS revision, memory configuration, duration and detailed observations were not supplied. Hook chaining, vendor BIOS compatibility beyond this tested machine, and PNT/sprite workload stress remain pending. Retain full-screen R#23 scrolling as fallback until the latter tests pass.
+
+
+## R#19 continuation — 2026-11-20
+
+The R#19 split is accepted as validated for the current milestone: openMSX 22.0 / C-BIOS MSX2 and user-reported physical Panasonic A1-WSX. The user explicitly does not want broad cross-model validation. Remaining engineering tasks are narrowly scoped: preserve and chain the prior H.KEYI/H.TIMI hook targets, then validate the split under bounded PNT/tile/sprite updates. The current diagnostic overwrites hook slots and is not production-safe.
+
+The attempted chain and workload captures from the interrupted 2026-11-20 session are inconclusive, not PASS. Their hashes and interpretation, plus a step-by-step continuation plan, are recorded at the top of `NEXT_SESSION.md`. Do not repeat baseline tests or initiate GitHub Actions without a technical need.
