@@ -2886,3 +2886,20 @@ Beyond Z80 assembler bank selection, `zcc +msx -subtype=rom -pragma-define:MAPPE
 - **Current limits:** Valid C banked calls and banked *read-only* PNT, but no banked production SCREEN4/G3 renderer/688-pixel test, IRQ safety or physical machine proof. For mutable bricks, choose a 3,520-byte RAM mirror initially (simple, compatible with existing dirty queue), or benchmark a sparse overlay later. R#19/HUD is *not* part of Penguin Land; full-screen R#23 only.
 - **Next concrete objective:** bank3 Level01 row accessor preparing 32 RAM bytes outside VBlank, integrate with existing SCREEN4/G3 688-pixel scheduler, verify full ring and S#2 VR at VBlank checkpoints; then verify recoveries, sprite SAT D8h, and source-derived egg/Cameel collisions. One targeted Panasonic A1-WSX acceptance when representative game POC is stable.
 
+
+
+## 2026-11-20 — Genuine 128 KiB banked Level01 PNT streaming: ASCII8 + ASCII16 PASS
+
+**New validated boundary:** real 3,520-byte Round01 visual PNT stays in `#pragma bank 3` ROM and a C `__banked` row accessor prepares each 32-byte row in RAM **before VBlank**. The fixed SCREEN4/G3 driver performs R#23 pixel updates, 32-byte `z80_otir` once per eight pixels and SAT X writes. **Both** z88dk 2.5 linker-produced 128 KiB ASCII8 and ASCII16 ROMs passed under openMSX 22.0/C-BIOS MSX2/V9938/128KiB VRAM: **688/688** scroll pixels, **86/86** incoming row uploads, **688/688** S#2 VR checks after PNT and SAT, **zero mismatch** on final 1,024-byte ring VRAM compared against bank3 source, SAT X=116. Exact result **`a55a0000b00256b002b00274da`**; SHA256 `3d4bd8c254054656fa90aa5656b7591640058b851ad0c79615eba67c02a9f446`. ROM SHA256 ASCII8 `6ecc19dd7e016d9d350fd65e152a414560c75a3c7105d1e31287fb2cae7fab59`, ASCII16 `a7baff5b985a6432aef442bdc05c2f2694e19c18d8f753ad14707d9aae235f5b`. **No HUD, no R#19 split**, consistent with the Penguin Land game contract.
+
+Permanent files (exact Git blob equality checked against locally compiled/executed files):
+- `tests/vdp/screen4_g3_megarom_row_probe.c`
+- `tools/mapper/generate_level01_row_bank.py` (asserts world 3,520-byte SHA256 `181616570a187a47184ee5ed417b5df662d0aa5a378569a672a42ca531844ed4`)
+- `tests/vdp/capture_megarom_row_probe.tcl`
+- `tools/mapper/run_level01_banked_row_stream.sh`; run `sh tools/mapper/run_level01_banked_row_stream.sh` with pinned DevLab available.
+
+**Detailed report / limits / reproduction:** `docs/reports/MEGAROM_BANK3_LEVEL01_PNT_STREAM_2026-11-20.md`.
+
+**Critical distinction:** This successful ROM tests banked PNT source staging, scrolling and SAT only; it does **NOT** contain the four-sector G3 pattern/color uploads, mutable terrain, the `pnt_frame_scheduler` and its overflow recovery or gameplay. A first monolithic attempt with the older complete renderer and scheduler linked but did **not** yield a valid finished result; its exact failure cause is unresolved. The reduced test proves bank3 streaming and VDP can coexist and is the new reliable stepping stone. Do not report the earlier 720-frame dirty/recovery ROM2 results as if reproduced inside MegaROM. The small mapped test reports ~14.2KiB free in its main bank; **not production headroom**.
+
+**Next prioritized work:** incrementally restore four-section G3 patterns/color palette and exact screen readback to this working banked ROM, isolating any startup/BIOS slot/IRQ interaction; then add writable world state, existing per-frame dirty queue and overflow recovery, preserving 688/720 VBlank tests. Only then player/egg/Cameel; R#23 SAT D8h test before multi-actor rendering. No Actions; no physical test in this session.
