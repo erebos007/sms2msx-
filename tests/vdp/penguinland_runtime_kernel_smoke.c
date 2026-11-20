@@ -9,6 +9,7 @@ static pl_world_collision world;
 static pl_actor player,egg;
 static pl_cameel_timer timer;
 static pl_sms_pair_actor source,target;
+static uint16_t dirty_vram_address;
 int main(void) {
     volatile uint8_t *result=(volatile uint8_t *)0xC000;
     world.world_pnt=map; world.solid_ids=solids;
@@ -28,6 +29,11 @@ int main(void) {
     result[5]=pl_sms_actor_pair_check(&source,&target);
     result[6]=target.interaction;
     result[7]=target.other_subtype;
+    result[10]=pl_world_ring_pnt_address(1,0,32,&dirty_vram_address);
+    if (pl_world_ring_pnt_address(31,86,86,&dirty_vram_address)) {
+        result[8]=(uint8_t)dirty_vram_address;
+        result[9]=(uint8_t)(dirty_vram_address>>8);
+    }
     for(;;) { }
     return 0;
 }
