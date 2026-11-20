@@ -36,11 +36,11 @@ zcc +msx -subtype=rom2 -create-app -Isrc/backend/msx2 -o vram-bank-isolation-pro
 test -s vram-bank-isolation-probe.rom
 test "$(wc -c < vram-bank-isolation-probe.rom)" -eq 16384
 sh "$HERE/tools/build-screen4-penguinland-tile-preview.sh"
-zcc +msx -subtype=rom2 -create-app -I"$HERE/build/screen4-assets" -o screen4-g3-sprite-mode2 \\
+zcc +msx -subtype=rom2 -create-app -I"$HERE/build/screen4-assets" -o screen4-g3-sprite-mode2 \
   "$HERE/tests/vdp/screen4_g3_sprite_mode2_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s screen4-g3-sprite-mode2.rom
 test "$(wc -c < screen4-g3-sprite-mode2.rom)" -eq 16384
-zcc +msx -subtype=rom2 -create-app -I"$HERE/build/screen4-assets" -o screen4-g3-world-row-stream \\
+zcc +msx -subtype=rom2 -create-app -I"$HERE/build/screen4-assets" -o screen4-g3-world-row-stream \
   "$HERE/tests/vdp/screen4_g3_world_row_stream_probe.c" "$HERE/src/backend/msx2/vdp.c"
 test -s screen4-g3-world-row-stream.rom
 test "$(wc -c < screen4-g3-world-row-stream.rom)" -eq 16384
