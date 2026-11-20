@@ -2828,3 +2828,16 @@ Real WORLD PNT 3520 bytes SHA-256 `181616570a187a47184ee5ed417b5df662d0aa5a37856
 **Limitations**: edits are synthetic scheduler stress, not original SMS breakable-tile semantics; real egg/Cameel gameplay still unimplemented. VR sampling is not exact T-state headroom; four-sector G3 needs one targeted physical validation after integrated gameplay. Details and reproducible commands: `docs/reports/SCREEN4_G3_REAL_LEVEL_688_SCROLL_SCHEDULER_2026-11-20.md`.
 
 **Next**: obtain ROM bank-layout headroom and define target memory map; reverse-engineer real SMS tile solidity/digging; connect player, egg and Cameel into the deterministic scheduler. Avoid unnecessary repeating baseline 688-frame tests unless engine code changes.
+
+
+## 2026-11-20 — Mapper MegaROM architecture research (no code / no runtime test)
+
+The ROM2 Level01 integrated renderer remains validated (688 scroll pixels in 720 frames, 46/46 host tests in preceding work) but has only **309 bytes free in its single 16KiB ROM bank**, so expansion needs a banked ROM design.
+
+New permanent references:
+- `docs/architecture/MSX_MEGAROM_MAPPER_REFERENCE.md`: canonical CPU windows and register write addresses for ASCII8, ASCII16, Konami4 and Konami5/SCC; separate ROM capacity from bank switching granularity; z88dk/MSXgl/openMSX support; SCC hardware caveats, interrupt/slot constraints, comparative table and test protocol.
+- `docs/architecture/ADR_001_MAPPER_PROFILES_PER_GAME.md`: **proposed** architecture for choosing a mapper *per converted SMS game* and sharing a neutral mapper API. **128 KiB ASCII8 preferred for Penguin Land as first experiment**, 128 KiB ASCII16 as comparator. Konami4 compatibility and Konami5/SCC optional audio variant; audio deferred.
+
+**Verified from documentation, not local runtime:** at 128 KiB, ASCII8 = 16 x 8KiB segments and ASCII16 = 8 x 16KiB; neither has an inherent capacity advantage. Konami4 has fixed 4000h–5FFFh; Konami5 SCC activation uses register at 9000h with bits 0..5 = 3Fh and SCC RAM/IO at 9800h–9FFFh, only if actual hardware emulates/provides SCC. Public z88dk classic CRT documents `MAPPER_ASCII8`, `MAPPER_ASCII16`, `MAPPER_KONAMI` (without SCC), logical fixed 4000h–7FFFh plus banked 8000h–BFFFh 16KiB model. MSXgl supports all four mappers, including Konami5. **Pinned z88dk 2.5 not yet locally verified for mapped build**; do not confuse `-subtype=rom` mapped ROM with our previously tested `-subtype=rom2` 16KiB. No mapper test ROM was built, no Actions run, no source engine modification.
+
+**Next step:** compile two distinct, explicitly typed 128KiB MegaROM signature smokes (ASCII8 and ASCII16) with pinned toolchain, exercise registers under openMSX 22.0 with forced mapper selection, verify bank restore/ISR stability, compare fixed-bank headroom, then move existing actual Level01 renderer and assets to the chosen mapped layout. Only after this evidence finalize Penguin Land's mapper; size can increase to 256KiB independent of mapper choice.
