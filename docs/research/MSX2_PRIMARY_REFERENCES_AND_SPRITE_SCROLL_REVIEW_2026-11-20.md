@@ -80,3 +80,14 @@ No runtime code was changed and no emulator probe executed in this documentation
 4. Parallax is an optional visual enhancement **after** stable gameplay and measured VBlank headroom, not a near-term optimization.
 
 **Confidence:** high on documented D8h/CC/cart-header rules, medium on the proposed HUD-specific SAT compensation until a scanline test, low on the practical benefit of pattern-byte parallax without a dedicated renderer trial.
+
+
+## Correction de périmètre — 2026-11-20 : Penguin Land ne possède PAS de HUD
+
+**Rectification explicite, demandée par l'utilisateur.** Le contrat principal de Penguin Land, `games/PenguinLand/poc/POC_SCOPE_AND_GAMEPLAY_CONTRACT_2026-11-18.md`, précise déjà : **« Penguin Land has no HUD; do not reserve rows or implement a fixed HUD/playfield split. »** Ce contrat prime sur les formulations génériques du présent rapport. Dans la table précédente, toute mention « HUD / split R#19 P0 » doit être lue comme **une possibilité future du framework**, et non comme un prérequis du jeu.
+
+Pour **Penguin Land** : rendu SCREEN4/G3 plein écran, un seul régime de R#23, aucun partage HUD/zone de jeu, aucune interruption R#19 nécessaire. Les tests antérieurs confirment même une propriété pratique : un acteur de coordonnée monde Y=40, écrit dans la SAT avec Y brut=39, apparaît à l'écran à Y=120 après 688 pixels de défilement (R#23=176). La représentation en coordonnées monde dans la SAT est donc le **point de départ validé** pour ce jeu ; il n'est pas justifié de recalculer Y dans la SAT à chaque pixel de caméra. Éviter l'erreur consistant à appliquer une compensation R#23 supplémentaire une seconde fois.
+
+Le problème de **la valeur spéciale brute `D8h` (216)** demeure pertinent pour Penguin Land : contrôler les coordonnées SAT générées, maintenir une liste d'entrées actives cohérente, réserver la sentinelle à la fin et valider la transition R#23=255→0. Les expériences R#19 / HUD sont classées en **extension facultative du moteur multi-jeux**, pas dans le chemin critique Penguin Land. Tests supplémentaires pour Penguin Land : balayage plein écran R#23/Y et sentinelle SAT, sans hook raster.
+
+Le prochain jalon prioritaire reste le placement du gameplay et des ressources dans les banques MegaROM, puis l'intégration joueur/œuf/Cameel. Conserver les diagnostics HUD déjà validés comme références *framework*, sans les insérer dans la ROM Penguin Land.
