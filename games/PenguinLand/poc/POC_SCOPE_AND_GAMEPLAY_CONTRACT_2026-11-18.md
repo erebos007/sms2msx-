@@ -2,6 +2,8 @@
 
 Date: 2026-11-18
 
+> **Implementation direction update — 2026-11-20:** The earlier SCREEN 5 bitmap/ring-buffer architecture in this planning note is superseded for the Penguin Land production renderer. The selected path is SCREEN 4 / GRAPHIC 3 (G3), full-screen 256×192 tile rendering. Penguin Land has no HUD; do not reserve rows or implement a fixed HUD/playfield split. Existing SCREEN 5 work remains useful as independent backend/benchmark research, not as the selected game renderer. The current G3 pipeline converts the 32×110 world map to a 3,520-byte PNT source and streams it through a 32×32 (256-line) ring. openMSX validation covers 688 one-pixel R#23 updates, 86 PNT row replacements and zero-error readback of the final ring. Sprite Mode 2 is validated at A000h/A800h/AA00h; the VDP applies R#23 scrolling to the sprite plane too, so world-space SAT coordinates remain fixed. A 16×16 test actor at world Y=40 appears at screen Y=120 after 688 pixels of scrolling. The four-section G3 layout remains experimental and pending one targeted Panasonic A1-WSX validation; no broad model campaign is planned. See `docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md` and `docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md`. Gameplay scope and reverse-engineering evidence below remain valid unless separately superseded.
+
 ## Goal
 
 Deliver a genuinely playable Level 1 vertical slice on MSX2, using the original USA/Europe Master System ROM as the behavioral reference. This is not another VDP benchmark or a visual-only mock-up.
@@ -44,7 +46,7 @@ Keep three boundaries explicit:
 
 1. PenguinLand game adapter — actor state machines, input semantics, level rules, terrain interaction, egg/objective behavior, game-specific collision and transitions.
 2. SMS2MSX core — fixed-point actor model, controller abstraction, collision queries, tile-map mutation events, animation state and deterministic frame scheduling. Promote only genuinely reusable behavior here.
-3. MSX2/V9938 backend — SCREEN 5 bitmap, R#23 scrolling, ring-band producer, HMMM/CPU upload strategy, sprite composition and palette conversion.
+3. MSX2/V9938 backend — SCREEN 4/G3 pattern/color tables, 32×32 PNT ring and 32×110 row streamer, R#23 scrolling, Sprite Mode 2 SAT composition and palette conversion. SCREEN 5/HMMM remains a separate backend experiment.
 
 The game simulation must not depend on HMMM completion or on a particular renderer. It emits a frame snapshot / dirty-region events; the backend consumes those. This allows CPU-stream and grouped-HMMM renderers to be compared without changing gameplay logic.
 
@@ -69,10 +71,11 @@ The game simulation must not depend on HMMM completion or on a particular render
 
 ### P2 — camera and renderer integration
 
-- Connect game-world coordinates to V9938 R#23.
-- Stream new 16-pixel bands into the 256-line SCREEN 5 ring without visible exposure.
-- Compare CPU-stream and grouped-HMMM upload paths under the same deterministic gameplay replay.
-- Keep the renderer asynchronous and frame-budgeted; never stall game simulation while polling CE.
+- Connect game-world coordinates to V9938 R#23; the 688-frame openMSX test confirms one-pixel scroll progression.
+- Stream one 32-byte PNT row every 8 pixels into the 32×32 G3 ring. Advance R#23 first, then replace world row k+31 in slot (k+31)&31; blank-fill rows beyond the 110-row map.
+- Keep actor SAT Y in world coordinates: R#23 also scrolls the sprite plane. Apply inverse R#23 compensation only to screen-fixed overlays.
+- Protect VDP control-port sequences with DI/EI and perform row uploads in VBlank. The emulator probe confirms readback; physical timing margin still needs measurement.
+- Keep the renderer frame-budgeted and independent from game simulation.
 
 ### P3 — fidelity and completeness
 
