@@ -1479,3 +1479,12 @@ Consequences for the game adapter:
 - ROM SHA-256: 48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237.
 - Screenshot SHA-256: 0ad385615a87e6473840f8ccc229f45b8fe2d0bf2c9124d56f2b79e5e6a2ca6d.
 - Report: docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
+
+
+## Interruption and handoff — 2026-11-20
+
+The follow-up to the “Error in input stream” is recorded in `docs/reports/SESSION_INTERRUPTION_HANDOFF_2026-11-20.md`. Two validated downloadable ZIP snapshots (source-only and complete with pinned offline DevLab) were supplied in the ChatGPT conversation, with SHA-256 checksums and a `SHA256SUMS.txt` for every included file. The source workspace has no `.git` and is not guaranteed byte-identical to remote `main`; the GitHub repository remains authoritative.
+
+`sh devlab/validate-local.sh` was rerun during packaging: 39/39 tests PASS. The final streamer+actor ROM SHA-256 is `48b0520f696166bc70ccba75016ab2c596b387c8be178ef21731b505317d2237`; the verified 13-byte result is `A5 5A 00 00 56 B0 FF FF 00 00 00 78 27`. Direct sandbox `git ls-remote` fails resolving github.com, while the GitHub connector has successfully read/written the private repo. No GitHub Actions were triggered during this handoff.
+
+Continue with VBlank budget measurement, moving actor and gameplay/collision integration, and a targeted physical test when appropriate.
