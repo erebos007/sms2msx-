@@ -4,7 +4,7 @@
 - The archive patch base is remote main `91f501f17db8d4571c0b77a41b1b6b6960b16182`.
 - Four-section G3 ring previously passed openMSX 22.0 at R#23=0,8,64,192 with result `A5 5A 00 00` and 5,760 pattern/color bytes read back. It remains an experimental V9938 extension, not yet physically validated.
 - Corrected sprite-pattern base register: R#6=`14h` selects A000h. Previous R#6=`17h` selects B800h, not A000h. SAT AA00h is R#5=`54h` + R#11=`01h`; Sprite Mode 2 color table is SAT−512=A800h.
-- New Sprite Mode 2 probe source is in the archive. Its expected result is `A5 5A 00 00 00 14`. Local Python tests: 13/13 PASS; AST/JSON/shell syntax PASS. Emulator compile/run and screenshot inspection NOT RUN because DevLab/z88dk/openMSX are not mounted.
+- New Sprite Mode 2 probe source is in the archive. Its expected result is `A5 5A 00 00 00 14`. Local Python tests: 13/13 PASS; AST/JSON/shell syntax and host C syntax PASS (z88dk assembly blocks stripped; not a target build). Emulator compile/run and screenshot inspection NOT RUN because DevLab/z88dk/openMSX are not mounted.
 - Detailed recovery report: `docs/reports/SCREEN4_G3_SESSION_RECOVERY_2026-11-20.md` (now committed remotely).
 - GitHub Actions workflow inspection: existing `rom-build.yml` and `toolchain-ci.yml` use `contents: read`; the available GitHub connector has no workflow-dispatch action. Actions are not currently a viable archive-upload bridge.
 - Next: restore the pinned DevLab, run the sprite probe and inspect its screenshot; then test R#23 wrap with the sprite visible; then implement the 32×110 PNT row streamer. One targeted Panasonic A1-WSX validation after emulator pass; no broad MSX2 campaign.
