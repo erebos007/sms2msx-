@@ -1444,3 +1444,14 @@ R#23 offsets 0, 8, 64 and 192 were tested with the sprite enabled. The sprite re
 The pinned DevLab is reconstructed and usable. devlab/doctor.sh, devlab/validate-local.sh (37 tests), and tools/validate-toolchain.sh pass. Detailed hashes and reproduction commands: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md.
 
 Next engineering objective: implement the 32×110 world-row streamer and a controlled per-frame scroll/sprite update test. No broad MSX2 hardware campaign.
+
+
+## 2026-11-20 — 32×110 world-row streamer
+
+The packer now emits a complete 32×110 PNT world map (3,520 bytes). The emulator probe advances R#23 one pixel per VBlank for 688 frames and streams 86 tile rows into a 32×32 PNT ring. It updates R#23 before replacing the outgoing row; world rows 110..117 are blank-filled. The final 1,024-byte ring readback has zero mismatches (signature A5 5A 00 00 56 B0 FF FF 00 00 00).
+
+The experiment also established that VDP control-port sequences must be protected against BIOS interrupt interleaving. DI/EI is applied around the R#23 write and PNT upload; VBlank polling masks interrupts to prevent the BIOS handler from consuming the status flag.
+
+Validation: 39 local tests; the target toolchain validation now compiles both Sprite Mode 2 and row-streamer ROM2 probes. Full report: docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
+
+Next: targeted physical validation on Panasonic A1-WSX, measure VBlank timing margin, then integrate world-space actor coordinates and gameplay.
