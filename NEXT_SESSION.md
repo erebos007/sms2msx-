@@ -1,3 +1,33 @@
+# CURRENT HANDOFF — 2026-11-20 — Sprite Mode 2 and R#23 validation
+
+Latest validated state: Sprite Mode 2 compiles and runs in the restored DevLab. Do not repeat the baseline probe or four-offset sweep unless code changes.
+
+- Latest remote commit before this handoff update: 76fd63d2a6551a828ecb5a60561af632db9aa88d; branch main.
+- Report: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md.
+- Reproduction: tools/run-screen4-g3-sprite-mode2-probe.sh and tools/run-screen4-g3-sprite-r23-sweep.sh.
+- Every tested offset returned A5 5A 00 00 00 14. This confirms bytewise readback of sprite pattern A000h, color table A800h and SAT AA00h; R#6=14h.
+- Differential captures against no-sprite ROMs prove that the 16×16 checkerboard sprite is rendered. Screen Y positions: R#23=0→80, 8→72, 64→16, 192→144. Relation: screen_y=(world_y-R#23) mod 256. At R#23=192 the sprite wraps to Y=144; it is not missing.
+- Local checks: devlab/doctor.sh PASS; devlab/validate-local.sh PASS (37 Python tests, 50 JSON files, 13 active scenario bounds); tools/validate-toolchain.sh PASS.
+- z88dk 2.5 was built from the existing DevLab source bundle. Bundled bison/flex/Modern::Perl were used; the large generated z80asm action source required -O0. Target compiler, assembler and ROM2 builds now work. No GitHub Actions were triggered.
+- Source files for the SCREEN4 G3 packer, CRAM converter, Sprite Mode 2 probe, capture Tcl, layout tests and scripts have been committed. Palette source is represented by level01_sms_cram.bin.b64 plus its manifest; scripts materialize the 16-byte binary locally.
+- The four-section G3 ring remains experimental and has not yet been tested on the Panasonic A1-WSX. No broad model campaign.
+
+## Next work
+
+1. Implement the 32×110 world-row streamer using the validated 32×32 PNT ring.
+2. Add a minimal actor update path. Convert world Y to screen Y using the measured R#23 relationship and clip against the 192-line viewport.
+3. Add a controlled per-frame R#23 update test with one actor and compare screenshots/readback. Only then add Cameel/egg gameplay logic.
+4. Keep palette fidelity and dynamic SMS palette behavior separate; current CRAM conversion is a bounded Round 01 background palette.
+5. One targeted physical validation on the Panasonic A1-WSX is sufficient after emulator behavior is stable.
+
+## Current artifact hashes
+
+- Sprite ROM (R#23=0): c6ceeb777c544350d2775ddd9c5ccd25ebc972dcaea165bd40826bc59aa7bd25.
+- Sprite screenshot (R#23=0): 829151afed6bd4e79ae573d05cab05396472e522a34633ede65a9060e3529ec7.
+- R#23 screenshots: 0 829151afed6bd4e79ae573d05cab05396472e522a34633ede65a9060e3529ec7; 8 c93f91af795d5c8b6b6e8419d9272632fb02580757139d3ef92dd40e54fd0616; 64 f7485668fe16840026208254d8da270b7c00b45253b151af30a8a3d61c118346; 192 d678749c21b0b941a4408273105fad90e800130c2bfd83ac46e0f0b76f728d75.
+
+---
+
 # SESSION HANDOFF — 2026-11-20 — SCREEN4/G3 Sprite Mode 2 audit
 
 - Latest source archive (complete changed/new files): SHA-256 `f137c5e5634671d3df4ceb1748e0de65545c327e0cd71a67b2b552b974ccdda5`; patch SHA-256 `c1d81beecd94a75596bf7cf734b2e7083f03b0485672de41ec87488925b88732`. The archive was supplied to the user. **The code changes are not yet in remote main**; do not assume the paths exist in this checkout.
