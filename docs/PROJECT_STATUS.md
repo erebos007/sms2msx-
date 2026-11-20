@@ -1415,3 +1415,8 @@ Evidence and limitations: `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11
 The R#19 split is accepted as validated for the current milestone: openMSX 22.0 / C-BIOS MSX2 and user-reported physical Panasonic A1-WSX. The user explicitly does not want broad cross-model validation. Remaining engineering tasks are narrowly scoped: preserve and chain the prior H.KEYI/H.TIMI hook targets, then validate the split under bounded PNT/tile/sprite updates. The current diagnostic overwrites hook slots and is not production-safe.
 
 The attempted chain and workload captures from the interrupted 2026-11-20 session are inconclusive, not PASS. Their hashes and interpretation, plus a step-by-step continuation plan, are recorded at the top of `NEXT_SESSION.md`. Do not repeat baseline tests or initiate GitHub Actions without a technical need.
+
+
+## Scope clarification — 2026-11-20
+
+PenguinLand does not have a HUD. The 24-line HUD used in the SCREEN 4 R#19 diagnostic is synthetic test content only. It validates the V9938 R#19/FH interrupt mechanism and is not part of the game's design. The production PenguinLand renderer must not reserve 24 rows or assume a fixed HUD/playfield split. Treat R#19/FH as an optional low-level capability; the game target remains full-screen rendering and scrolling.
