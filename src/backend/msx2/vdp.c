@@ -57,6 +57,17 @@ void sms2msx_vdp_unblank(void)
     sms2msx_vdp_write_register(1, 0xe0);
 }
 
+void sms2msx_vdp_set_palette(const uint8_t *palette, uint8_t count)
+{
+    uint8_t i;
+    if (count > 16) count = 16;
+    for (i = 0; i < count; ++i) {
+        sms2msx_vdp_write_register(16, i);
+        z80_outp(SMS2MSX_VDP_PORT_PALETTE, palette[(uint16_t)i * 2]);
+        z80_outp(SMS2MSX_VDP_PORT_PALETTE, palette[(uint16_t)i * 2 + 1]);
+    }
+}
+
 void sms2msx_vdp_set_screen5(void)
 {
     /*
