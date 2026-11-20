@@ -86,3 +86,8 @@ sh tools/mapper/run_level01_banked_mutable_scheduler.sh
 Both scripts generate binary assets/ROMs only under ignored `build/megarom-gfx/`, plus `build/screen4-assets/`.
 
 **Next discriminating step**: verify the combined mutable MegaROM also retains all eight 720-byte G3 VRAM sections after 720 frames, or use an independent screenshot comparison. Then test multi-actor sprite SAT raw Y=0xD8 termination and full-screen R#23 wrap (no HUD). After that, source-derived terrain destruction and egg/Cameel gameplay can be integrated with the scheduler, with measured ROM/RAM occupancy and no unnecessary repeated baseline diagnostics.
+
+
+## Supplemental independent host validation (same session)
+
+The restored local source archive was initially incomplete: `games/PenguinLand/runtime/actor_sim.{c,h}` was missing even though both files are tracked on `main`. Therefore `sh devlab/validate-local.sh` initially failed at GCC invocation (missing files), **not** at a code assertion. The exact GitHub versions were restored, verifying local Git blob hashes `3b4f56cb9bbd7a63895df30f12e24aded89937bb` and `34efca1f5568a802f22c21a9924b41ad1fcfde02`. After restoration, the local suite completed **45/45 PASS**, including the 688-pixel real-level scheduler host regression and all current tests present in this snapshot. `local-validation.log` SHA-256: `81623d9c1c3fb7fbbff0c51b35dfebd0307aeb5be31577997f6a009f052e7a23`. The count pertains to this restored snapshot and should not be treated as an exhaustive comparison with all files in the current remote repository. 
