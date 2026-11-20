@@ -71,7 +71,8 @@ int main(void) {
 #asm
         di
 #endasm
-        sms2msx_vdp_write_register(23,(uint8_t)(scheduler.scroll_row<<3));
+        /* Advance hardware scroll before replacing the ring slot. */
+        sms2msx_vdp_write_register(23,(uint8_t)(scheduler.transfer.scroll_row<<3));
         if (kind) {
             sms2msx_vdp_set_vram_write_address(scheduler.transfer.vram_address);
             if (scheduler.transfer.size==32)
