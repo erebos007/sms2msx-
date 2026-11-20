@@ -17,6 +17,7 @@ typedef struct {
     pl_pnt_dirty_cell cells[PL_PNT_DIRTY_CAPACITY];
     uint8_t count;
     uint8_t needs_resync;
+    uint16_t revision; /* increments for every valid WORLD mutation */
 } pl_pnt_dirty_queue;
 typedef void (*pl_pnt_write_fn)(uint16_t addr, uint8_t tile_id, void *ctx);
 void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q);
