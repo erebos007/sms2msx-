@@ -1,6 +1,6 @@
 # CURRENT HANDOFF — 2026-11-20 — G3 world streamer + Sprite Mode 2 actor
 
-Latest confirmed remote commit before this handoff update: b48ac24ad97373e70474365a7454e9420844fad0; branch main.
+Latest confirmed remote commit before this handoff update: efd1fc75f7a994ecfa492ade95697efda36a6765; branch main.
 
 ## Validated state
 
