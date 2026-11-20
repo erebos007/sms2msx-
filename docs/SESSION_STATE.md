@@ -1400,3 +1400,14 @@ See `docs/reports/SCREEN4_R19_HUD_SPLIT_DIAGNOSTIC_2026-11-19.md`.
 - Physical hardware update (2026-11-19): user reports the same R#19 diagnostic ROM tested successfully on a **Panasonic A1-WSX**. This is a real-hardware PASS in addition to openMSX. Exact BIOS revision, VRAM/RAM configuration, test duration and detailed visual observations were not supplied; do not infer them.
 - The diagnostic still overrides the default C-BIOS hooks and does not chain existing resident hooks. Compatibility with other vendor BIOS paths, hook chaining and PNT/sprite workload stress remain open.
 - Decision: R#19 split has passed in openMSX/C-BIOS and on the reported Panasonic A1-WSX. Keep full-screen R#23 fallback until hook chaining and workload stress pass.
+
+
+## 2026-11-20 — R#19 continuation after interrupted stream
+
+User direction: do not pursue all-model MSX2 certification. The accepted validation baseline is openMSX 22.0 / C-BIOS MSX2 plus the user's physical Panasonic A1-WSX PASS. Continue with engineering of hook chaining and bounded workload; do not repeat those baselines without a regression or concrete risk.
+
+The interrupted assistant stream produced two local captures, but neither is a passing result and neither is committed:
+- `screen4-r19-hook-chain.png`, 320×240, SHA-256 `9cbf74147af22325ccf1dc40b13587697b71082e9e731337b67660a27b39e8bb`: horizontal color bands only; inconclusive for chaining.
+- `screen4-split-workload.png`, 320×240, SHA-256 `93a2c27674915571c0981c299f0afa6e9820fed751ba0e254c4d39b516e6132c`: apparent raster/graphics corruption; workload test not passed.
+
+The workspace available in that interrupted session contained only PNGs in `build/`, no Git metadata or source/toolchain. Do not assume the interrupted source edits or experiments were committed. The new detailed successor instructions and exact next test plan are at the top of `NEXT_SESSION.md`.
