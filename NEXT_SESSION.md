@@ -2,7 +2,7 @@
 
 Latest validated state: Sprite Mode 2 compiles and runs in the restored DevLab. Do not repeat the baseline probe or four-offset sweep unless code changes.
 
-- Latest remote commit before this handoff update: 76fd63d2a6551a828ecb5a60561af632db9aa88d; branch main.
+- Latest confirmed remote commit: 1cd4d35e6a00668aadd5e16540520ffdc486d530; branch main.
 - Report: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md.
 - Reproduction: tools/run-screen4-g3-sprite-mode2-probe.sh and tools/run-screen4-g3-sprite-r23-sweep.sh.
 - Every tested offset returned A5 5A 00 00 00 14. This confirms bytewise readback of sprite pattern A000h, color table A800h and SAT AA00h; R#6=14h.
