@@ -1411,3 +1411,12 @@ The interrupted assistant stream produced two local captures, but neither is a p
 - `screen4-split-workload.png`, 320×240, SHA-256 `93a2c27674915571c0981c299f0afa6e9820fed751ba0e254c4d39b516e6132c`: apparent raster/graphics corruption; workload test not passed.
 
 The workspace available in that interrupted session contained only PNGs in `build/`, no Git metadata or source/toolchain. Do not assume the interrupted source edits or experiments were committed. The new detailed successor instructions and exact next test plan are at the top of `NEXT_SESSION.md`.
+
+
+## Session update — 2026-11-20 (HUD scope correction and DevLab recovery)
+
+The user explicitly corrected the project scope: PenguinLand has no HUD. The 24-line HUD in the R#19 ROM is synthetic test content used only to validate V9938 line interrupts. It must not be treated as a gameplay element, reserved screen region, or production renderer requirement. Keep R#19/FH as an independent VDP capability, not a default game feature.
+
+The user supplied `sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz`. Archive size 69,616,072 bytes and SHA-256 `78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565` match the expected package. All embedded payload hashes match the installer manifest. SDL3 runtime packages were extracted locally without system package installation. openMSX 22.0 and Gearsystem 3.9.25 were unpacked and executable checks passed (Gearsystem with isolated SDL3 library path). z88dk 2.5 native build is incomplete: the isolated Bison package needs `BISON_PKGDATADIR` set to its extracted share directory; after applying this environment fix, build progressed but exceeded the sandbox's 300-second command limit repeatedly during compilation. No z88dk success is claimed. GitHub DNS resolution from the container is unavailable, so no local Git checkout was recovered. No project source was modified and no Actions were launched.
+
+Next: obtain a local source checkout/ZIP through an available channel; finish or reuse the z88dk build without restarting completed compilation; run the repository's actual `devlab/doctor.sh` and `devlab/validate-local.sh`; then resume the SCREEN 4 full-screen renderer work without a HUD assumption.
