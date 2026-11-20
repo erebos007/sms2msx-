@@ -1,6 +1,6 @@
 # CURRENT HANDOFF — 2026-11-20 — 32×110 G3 row streamer
 
-Latest confirmed remote commit before this handoff update: 19c8073461e514f12c77462b28be1986080bbe29; branch main.
+Latest confirmed remote commit before this handoff update: 08a8b1ccb4536e5050107e56f2351c9135c880ac; branch main.
 
 ## Validated state
 
