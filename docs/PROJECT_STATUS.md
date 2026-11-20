@@ -1433,3 +1433,14 @@ The attempted chain and workload captures from the interrupted 2026-11-20 sessio
 ## Scope clarification — 2026-11-20
 
 PenguinLand does not have a HUD. The 24-line HUD used in the SCREEN 4 R#19 diagnostic is synthetic test content only. It validates the V9938 R#19/FH interrupt mechanism and is not part of the game's design. The production PenguinLand renderer must not reserve 24 rows or assume a fixed HUD/playfield split. Treat R#19/FH as an optional low-level capability; the game target remains full-screen rendering and scrolling.
+
+
+## 2026-11-20 — Sprite Mode 2 emulator validation
+
+Sprite Mode 2 has passed the openMSX 22.0 probe. A 16×16 checkerboard sprite is rendered from pattern table A000h (R#6=14h), color table A800h and SAT AA00h. Pattern/color/SAT bytewise readback is zero-error, signature A5 5A 00 00 00 14.
+
+R#23 offsets 0, 8, 64 and 192 were tested with the sprite enabled. The sprite remains present and follows the 256-line ring: visible Y positions 80, 72, 16 and 144, consistent with screen_y=(world_y-R#23) mod 256. This establishes Sprite Mode 2 coexistence for the tested static offsets, not tear-free per-frame updates or general actor throughput.
+
+The pinned DevLab is reconstructed and usable. devlab/doctor.sh, devlab/validate-local.sh (37 tests), and tools/validate-toolchain.sh pass. Detailed hashes and reproduction commands: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md.
+
+Next engineering objective: implement the 32×110 world-row streamer and a controlled per-frame scroll/sprite update test. No broad MSX2 hardware campaign.
