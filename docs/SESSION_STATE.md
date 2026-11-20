@@ -1443,3 +1443,15 @@ Next: obtain a local source checkout/ZIP through an available channel; finish or
 - R#6=14h correctly selects A000h; sprite color table A800h is SAT AA00h−512. The old 17h setting selected B800h.
 - Full results and hashes: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md.
 - Next: 32×110 world-row streamer, then a controlled per-frame R#23 update with one actor. The experimental four-section ring has not been physically validated.
+
+
+## 32×110 world-row streamer — 2026-11-20
+
+- Packer now emits the full 3,520-byte PNT world map and a helper describing safe 32-byte ring-row replacement.
+- Emulator probe scrolled 688 pixels at one pixel per VBlank, advanced R#23 every frame and streamed 86 rows at 8-pixel boundaries.
+- For each tile-row transition k, R#23 is advanced first, then world row k+31 is written to slot (k+31)&31. Rows 110..117 are blank-filled.
+- Final ring covers world rows 86..117; all 1,024 bytes were read back with zero mismatches. Signature: A5 5A 00 00 56 B0 FF FF 00 00 00.
+- VDP control-port transactions require DI/EI protection against BIOS VBlank interrupt activity. The VBlank polling loop also masks interrupts so the BIOS handler cannot consume the status flag first.
+- Validation: 39 local tests; toolchain validation includes Sprite Mode 2 and world-row streamer ROM2 builds. Emulator reproduction scripts are committed.
+- Detailed result and hashes: docs/reports/SCREEN4_G3_WORLD_ROW_STREAM_VALIDATION_2026-11-20.md.
+- Remaining: one targeted Panasonic A1-WSX test, VBlank timing margin measurement, then actor coordinate integration and gameplay logic.
