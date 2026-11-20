@@ -1433,3 +1433,13 @@ The user explicitly corrected the project scope: PenguinLand has no HUD. The 24-
 The user supplied `sms2msx-devlab-linux-x86_64-2026.11.19.tar.xz`. Archive size 69,616,072 bytes and SHA-256 `78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565` match the expected package. All embedded payload hashes match the installer manifest. SDL3 runtime packages were extracted locally without system package installation. openMSX 22.0 and Gearsystem 3.9.25 were unpacked and executable checks passed (Gearsystem with isolated SDL3 library path). z88dk 2.5 native build is incomplete: the isolated Bison package needs `BISON_PKGDATADIR` set to its extracted share directory; after applying this environment fix, build progressed but exceeded the sandbox's 300-second command limit repeatedly during compilation. No z88dk success is claimed. GitHub DNS resolution from the container is unavailable, so no local Git checkout was recovered. No project source was modified and no Actions were launched.
 
 Next: obtain a local source checkout/ZIP through an available channel; finish or reuse the z88dk build without restarting completed compilation; run the repository's actual `devlab/doctor.sh` and `devlab/validate-local.sh`; then resume the SCREEN 4 full-screen renderer work without a HUD assumption.
+
+
+## Sprite Mode 2 validation — 2026-11-20
+
+- Restored the pinned DevLab bundle in the current workspace; openMSX 22.0, Gearsystem 3.9.25 and z88dk 2.5 are runnable. devlab/doctor.sh, devlab/validate-local.sh (37 Python tests), and tools/validate-toolchain.sh pass.
+- Sprite Mode 2 probe builds as a 16 KiB ROM2 and runs under C-BIOS MSX2 / V9938 / 128 KiB VRAM. All tested R#23 offsets return A5 5A 00 00 00 14.
+- Differential screenshots against no-sprite runs prove the 16×16 sprite is rendered. Its visible Y coordinate is 80, 72, 16 and 144 for R#23 values 0, 8, 64 and 192; this matches (world_y-R#23) mod 256.
+- R#6=14h correctly selects A000h; sprite color table A800h is SAT AA00h−512. The old 17h setting selected B800h.
+- Full results and hashes: docs/reports/SCREEN4_G3_SPRITE_MODE2_VALIDATION_2026-11-20.md.
+- Next: 32×110 world-row streamer, then a controlled per-frame R#23 update with one actor. The experimental four-section ring has not been physically validated.
