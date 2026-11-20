@@ -36,7 +36,7 @@ The ROM sets up the four-section G3 background, uploads a 16×16 checkerboard sp
 
 Local validation in this session:
 - 13/13 Python unit tests passed (4 sprite-layout, 5 G3 packer, 4 CRAM converter).
-- Python AST parse, JSON parse and shell syntax checks passed.
+- Python AST parse, JSON parse, shell syntax and host C syntax checks passed. The host C syntax check stripped z88dk #asm blocks and used stub VDP I/O functions; it is not a z88dk target build.
 - z88dk/openMSX execution and screenshot inspection were **not run**: those executables and the pinned DevLab were not mounted in this workspace.
 - Sprite rendering, Sprite Mode 2 table fetch, sprite/background priority and simultaneous R#23 scrolling remain unverified.
 - No physical validation of the fourth section or sprite overlay has yet been performed on the Panasonic A1-WSX.
