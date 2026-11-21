@@ -102,6 +102,26 @@ int main(void)
     assert(status==(PL_C0_WORLD_APPLIED|PL_C0_WORLD_RESYNC));
     assert(dirty.needs_resync && dirty.revision==20);
     check_block(10,10,0,0x45);
+    /* Verify the actual ring-recovery implementation rebuilds every slot
+     * from authoritative WORLD after queue overflow. */
+    {
+        unsigned recovery_rows=0, x, ry;
+        while(dirty.needs_resync) {
+            uint16_t address;
+            assert(pl_pnt_frame_prepare(&scheduler,&dirty,&world,0)==PL_PNT_TX_RECOVERY);
+            assert(scheduler.transfer.size==32);
+            address=scheduler.transfer.vram_address;
+            assert(address>=0x8000U && address<=0x83e0U);
+            memcpy(&ring[address-0x8000U],scheduler.transfer.bytes,32);
+            assert(pl_pnt_frame_commit(&scheduler,&dirty,&world));
+            ++recovery_rows;
+            assert(recovery_rows<=32);
+        }
+        assert(recovery_rows==32);
+        for(ry=0;ry<32;ry++)for(x=0;x<32;x++)
+            assert(ring[ry*32U+x]==graphics[ry*32U+x]);
+        assert(dirty.count==0 && dirty.revision==0);
+    }
     puts("PASS C0 WORLD adapter: atomic preflight, 5 phases, 20 commits, nonresident, overflow recovery");
     return 0;
 }
