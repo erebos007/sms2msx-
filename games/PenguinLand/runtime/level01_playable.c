@@ -277,7 +277,13 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         216U
 #endif
         ) {
-          uint16_t next=(uint16_t)(*pixel+2U);
+          uint16_t next=(uint16_t)(*pixel+
+#ifdef PL_B2_H24_DIAGNOSTIC
+              1U /* Slow synthetic camera so DIRTY edits can drain. */
+#else
+              2U
+#endif
+          );
           if(next>wanted) wanted=next;
       }
 #endif

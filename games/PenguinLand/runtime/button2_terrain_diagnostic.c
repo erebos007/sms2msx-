@@ -14,12 +14,68 @@ void pl_b2_diag_init(pl_b2_diagnostic *ctx,uint8_t *classes,
  ctx->terrain.dirty=dirty;ctx->scheduler=scheduler;
  ctx->class20_art=class20;ctx->class40_art=class40;
  ctx->started=ctx->class20_changes=ctx->class40_changes=ctx->final_restore=0U;
+#ifdef PL_B2_H24_DIAGNOSTIC
+ ctx->h24_started=ctx->h24_changes=ctx->h24_gate_result=0U;
+ pl_b2_init(&ctx->h24_state);
+#endif
 }
+#ifdef PL_B2_H24_DIAGNOSTIC
+/* Source-grounded Level01 H24/H23 diagnostic, before camera scrolling.
+ * Player state02 and new edge are SYNTHETIC here; no claim that the MSX2
+ * prototype already implements original SMS actor state transition.
+ * The terrain reader, source address and H24 guards use actual Level01
+ * mutable class data and the original 0766/07FF name-table algorithms.
+ */
+static void h24_probe_step(pl_b2_diagnostic *ctx)
+{
+ pl_b2_terrain_write out[PL_B2_MAX_WRITES];
+ uint8_t count,i;
+ if(ctx->scheduler->scroll_row!=0U) return;
+ if(!ctx->h24_started) {
+   pl_h24_input input={2U,0U,1U,122U,80U,0U,0U,0U};
+   pl_h24_world_reader reader;
+   pl_h24_result decision;
+   reader.classes=ctx->terrain.classes;
+   reader.anchor.world_top_row=0U;
+   reader.anchor.physical_top_row=0U;
+   reader.anchor.anchor_valid=1U;
+   ctx->h24_gate_result=pl_h24_begin_world(&input,&reader,
+        &ctx->h24_state,1U,&decision,&out[0]);
+   if(ctx->h24_gate_result!=PL_H24_CLASS20 ||
+      decision.name_word_address!=0x3a98U)return;
+   ctx->h24_started=1U;
+ }
+ count=pl_b2_service(&ctx->h24_state,PL_B2_TICK_NATURAL20,out);
+ for(i=0U;i<count;++i){
+   if(out[i].effect!=PL_B2_EFFECT_NATURAL20)continue;
+   pl_terrain_world_set2x2(&ctx->terrain,out[i].x,out[i].y,
+       ctx->scheduler->scroll_row,out[i].class_value,
+       ctx->class20_art+4U*(out[i].phase-1U));
+   ++ctx->h24_changes;
+ }
+}
+#endif
 void pl_b2_diag_step(pl_b2_diagnostic *ctx)
 {
  uint8_t count,i,restore_eligible;
  pl_b2_terrain_write writes[PL_B2_MAX_WRITES];
  if(!ctx || !ctx->scheduler || ctx->scheduler->pending) return;
+#ifdef PL_B2_H24_DIAGNOSTIC
+ h24_probe_step(ctx);
+ /* Publish source-gate diagnostics before the later WORLD50/66 test starts. */
+ { volatile uint8_t *r=(volatile uint8_t *)0xD800;
+   r[35]=ctx->h24_gate_result;
+   r[36]=ctx->h24_changes;
+   r[37]=ctx->terrain.classes[10U*32U+12U];
+   r[38]=ctx->terrain.world->world_pnt[10U*32U+12U];
+   r[39]=ctx->terrain.dirty->count;
+   r[40]=ctx->scheduler->scroll_row;
+   r[41]=(uint8_t)ctx->terrain.dirty->revision;
+   r[42]=ctx->scheduler->transfer.kind;
+   r[43]=ctx->terrain.dirty->count?ctx->terrain.dirty->cells[0].x:0xffU;
+   r[44]=ctx->terrain.dirty->count?ctx->terrain.dirty->cells[0].y:0xffU;
+ }
+#endif
  if(!ctx->started) {
    if(ctx->scheduler->scroll_row<43U ||
       ctx->terrain.classes[50U*32U+4U]!=0x20U ||
@@ -62,6 +118,12 @@ void pl_b2_diag_step(pl_b2_diagnostic *ctx)
    r[33]=ctx->terrain.world->world_pnt[66U*32U+10U];
    r[34]=(uint8_t)(ctx->started && ctx->class20_changes==6U &&
                    ctx->class40_changes==3U && ctx->final_restore);
+#ifdef PL_B2_H24_DIAGNOSTIC
+   r[35]=ctx->h24_gate_result;
+   r[36]=ctx->h24_changes;
+   r[37]=ctx->terrain.classes[10U*32U+12U];
+   r[38]=ctx->terrain.world->world_pnt[10U*32U+12U];
+#endif
  }
 
 }
