@@ -1,3 +1,13 @@
+# 2026-11-21 — Gameplay actor kernel avancé, premier vertical slice encore non livré
+
+**État :** corrections fonctionnelles ciblées du noyau acteur existant, pas de jeu jouable. Le contact au sol au repos est maintenu et la poussée de l'œuf est annulée lorsque la destination joueur OU œuf heurte un obstacle. Test natif GCC UBSan et régression `tests/test_actor_floor_and_push.py` PASS. Rapport `docs/reports/PENGUINLAND_ACTOR_GROUND_PUSH_2026-11-21.md`; commits de code `3b4b36a` et test `0152c2f`.
+
+**Blocage environnement observé :** outils du DevLab absents du conteneur actif, `git clone` bloqué par DNS ; dépôt GitHub lisible et modifiable uniquement par connecteur. Aucun build z88dk, aucune validation openMSX, aucune ROM ni SHA-256 ROM revendiqués.
+
+**P0 inchangée :** premier programme de jeu SCREEN4/G3 contrôlable dans le vrai niveau 1, collisions, animations, SAT et scrolling; ensuite briques/œuf/Cameel. Ne pas sacrifier cette livraison à de nouvelles investigations VDP non bloquantes. Les 5 workflows sont manuels, zéro GitHub Action lancée.
+
+---
+
 # 2026-11-21 — Pilotage recentré sur le Penguin Land jouable
 
 Directive de pilotage utilisateur intégrale ajoutée à `docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md` ; désormais cinquième lecture obligatoire à la reprise, après les quatre documents de suivi/DevLab. Elle complète les références techniques, sans les remplacer. Priorité P0 : clore au minimum nécessaire le risque visuel PNT partiellement écrit puis produire une ROM de niveau 1 avec pingouin réellement contrôlable, animations, collisions et scrolling sur le runtime existant. Jalons suivants : briques/œuf, Cameel et effets PSG ; mesurer alors les charges CPU réelles. Après deux jalons purement techniques, imposer une progression fonctionnelle sauf blocage critique. Commits sur main, aucune Action déclenchée. SHA-256 directive : `9a5f43ac910d132327fa566e4584344236393825c05dc4e853d4cd166ad3ea72`.
