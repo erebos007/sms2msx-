@@ -1,3 +1,13 @@
+# REPRISE — 2026-11-21 — Validation des slots PNT recyclés
+
+**Dernier test** : `tests/test_pnt_sparse_slot_reuse.py`, documenté dans `docs/reports/PNT_SPARSE_SLOT_REUSE_2026-11-21.md`. Régression C hôte utilisant les vrais modules WORLD/dirty/recovery/scheduler/chunker : **86 transitions de caméra**, contrôle intégral du ring physique 1024 octets après chaque transition, mutations non résidentes puis prises en compte au streaming, dirty writes ordinaires, et trois interruptions de ROW à top=30/31/62 (franchissement de la frontière des 32 slots). La récupération reconstruit précisément **deux slots distincts** (ligne sortante et ligne entrante partagent le même slot), puis reprend sans écraser les modifications WORLD. 50 tests hôte PASS.
+
+**Contrôle de non-régression indépendant** : diagnostic MegaROM existant compilé/réexécuté localement en ASCII8 et ASCII16, sparse32 + modifications réparties, stratégie G3 OUTI×8 : 694/694 contrôles S#2.VR positifs par mapper, PNT 0/1024 et G3 0/5760, SAT/couleurs conformes, résultats binaires identiques. Le nouveau scénario spécifique aux slots recyclés est validé au niveau C hôte ; **il n'est PAS encore injecté dans une ROM openMSX**. Prochaine étape : capture VRAM avant/après interruption de ROW à la frontière d'un slot physique (top 31→32), puis budgets PSG, collisions et IA Cameel.
+
+**Règles** : GitHub main référence, DevLab local existant, commits de jalons testés autorisés. **Aucune GitHub Action**, cinq workflows doivent rester uniquement manuels. `OTIR` reste le repli ; `OUTI×8` est le défaut SCREEN4/G3 sans validation physique V9938. Pas de HUD dans Penguin Land.
+
+---
+
 # REPRISE — 2026-11-21 — PREUVE intermédiaire multi-lignes du ring PNT
 
 **Complément au jalon sparse/32B** : voir le nouvel addendum dans `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`. Le scénario `SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1` injecte 17 modifications réparties entre les lignes WORLD 45–47 : bitmap de 3 slots, trois récupérations de 32 octets, 694 frames sur ASCII8 ET ASCII16, 694/694 VBlank positifs, deux exécutions reproductibles par mapper. Le test hôte vérifie aussi exactement trois lignes réécrites.

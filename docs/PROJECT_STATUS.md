@@ -1,3 +1,9 @@
+# 2026-11-21 — Physical ring slot reuse verified at host level
+
+50 local tests PASS. The latest test exercises all 86 camera row transitions with authoritative WORLD-to-1024B-ring comparison, including 31→0 physical slot wrap, offscreen edits, resident dirty writes, and controlled 8/32-byte ROW interruption at camera rows 30/31/62. Correct sparse recovery touches exactly two distinct physical slots and restores the outgoing row before retrying incoming streaming; no production module required modification. Existing ASCII8/ASCII16 sparse32 MegaROM benchmark remains 694/694 S#2.VR, VRAM PNT/G3/SAT/colors exact. Important distinction: **the new slot-race scenario has only been simulated with the real C modules on the host**, not yet executed in an openMSX ROM. Follow-up: machine-level intermediate capture at slot rollover, then sound/AI/collision CPU budgeting and gameplay. Report `docs/reports/PNT_SPARSE_SLOT_REUSE_2026-11-21.md`. All 5 Actions workflows manual-only.
+
+---
+
 # 2026-11-21 — PNT sparse recovery verified before affected rows leave VRAM
 
 Independent mid-session openMSX debugger capture validates all 1024 physical ring bytes immediately after reconstructing three modified WORLD rows 45–47 (at camera tile row 39). 17 distributed edits recover in exactly three one-VBlank 32-byte row transactions, with 694/694 positive S#2.VR checks on ASCII8/ASCII16, two identical repetitions per mapper, 49 host tests PASS. The previous final-ring-only VRAM check cannot prove correctness for earlier evicted rows; this gap is now explicitly covered. Reusable flags: `SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1`, `SPARSE=1`, `RECOVERY32=1`, and `CAPTURE_AFTER=1` for one-shot verification. Generic backend and legacy full-ring fallback remain. Hardware V9938 timing and future PSG/AI/gameplay CPU budget not yet validated. Report addendum: `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`. Actions manual-only.

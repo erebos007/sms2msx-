@@ -1,3 +1,12 @@
+# 2026-11-21 — PNT slot-reuse stress regression
+
+- Added `tests/test_pnt_sparse_slot_reuse.py`: 86 camera tile-row transitions, full ring 1024B invariant after each commit, nonresident edits incorporated into subsequent row upload, dirty cell commits every seventh row, and three torn streaming row interventions around slot wrap at camera 30,31,62.
+- Proven host-model behavior: outgoing row and incoming row alias the **same** physical PNT slot; sparse mask deduplicates this with one additional edited resident slot, hence exactly two recovery rows. Camera freezes on aborted partial transaction and only resumes after recovery; edited incoming tile is preserved.
+- Local `devlab/validate-local.sh`: 50 PASS. Existing MegaROM integration rerun locally (not new slot-race ROM): ASCII8/ASCII16 sparse32+distributed edits G3 default 694/694 VBlank checks each, PNT/G3/SAT/color exact. Relevant SHA256/protocol: `docs/reports/PNT_SPARSE_SLOT_REUSE_2026-11-21.md`.
+- No production runtime code changed. Next: emulator-level capture at recycling slot boundary and real subsystem CPU budget (PSG/Cameel/collision). Five workflows remain manual-only, no Actions.
+
+---
+
 # 2026-11-21 — Distributed sparse recovery and pre-eviction VRAM verification
 
 - New `SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1`: edit 17 distinct cells spread over WORLD rows 45,46,47; track and rewrite exactly three physical PNT slots.
