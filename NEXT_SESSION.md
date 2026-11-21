@@ -1,3 +1,11 @@
+# 2026-11-21 — Coordination multi-agents intégrée (PR #5 et #2)
+
+**Constat vérifié sur GitHub main :** PR [#5](https://github.com/erebos007/sms2msx-/pull/5) (gouvernance) et [#2](https://github.com/erebos007/sms2msx-/pull/2) (handoff RE H01/H02) fusionnées. Les neuf documents du protocole de reprise existent désormais dans main, dont `docs/coordination/PROJECT_INSTRUCTIONS.md`, `AGENT_GOVERNANCE.md`, `RE_DEVELOPMENT_INTERFACE.md` et `COORDINATOR_HANDOFF.md`. Les notes historiques ci-dessous décrivent l'état **avant** ces fusions et ne doivent pas être lues comme statut actuel.
+
+**Coordinateur :** consulter `docs/coordination/COORDINATOR_HANDOFF.md`, vérifier les branches et Issues #3/#4, puis poursuivre la coordination. **A :** utiliser les preuves H01/H02 intégrées sans interpréter les classes SMS comme des booléens de solidité ; préserver la préversion interactive. **B :** fournir les prédicats de collision et les traces de mutation de briques demandés dans #3/#4. Ne pas déclencher de GitHub Actions.
+
+---
+
 # 2026-11-21 — Interface de coordination RE agent B / gameplay agent A
 
 Agent B : branche `research/penguinland-sms-re`, HEAD consulté `c611318f0f0586fb5d2c33d8e5e338c727d1ba08` ; **aucune PR trouvée** à cette lecture et aucune spécification B fusionnée dans `main`. Interface proposée (branche B uniquement) : `docs/coordination/RE_DEVELOPMENT_INTERFACE.md`. Ne pas modifier ni fusionner aveuglément la branche B.
