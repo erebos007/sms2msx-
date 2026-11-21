@@ -1,3 +1,13 @@
+# REPRISE — 2026-11-21 — PREUVE intermédiaire multi-lignes du ring PNT
+
+**Complément au jalon sparse/32B** : voir le nouvel addendum dans `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`. Le scénario `SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1` injecte 17 modifications réparties entre les lignes WORLD 45–47 : bitmap de 3 slots, trois récupérations de 32 octets, 694 frames sur ASCII8 ET ASCII16, 694/694 VBlank positifs, deux exécutions reproductibles par mapper. Le test hôte vérifie aussi exactement trois lignes réécrites.
+
+**Preuve discriminante** : `SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER=1` interrompt le diagnostic immédiatement après la troisième ligne reconstruite, avant éviction des lignes 45–47. `tools/mapper/verify_sparse_after_recovery.py` compare le PNT physique complet (1024/1024 octets exacts) et les trois lignes au WORLD de référence ; caméra top tile row 39, SHA256 snapshot `e8f4a1058ae0eb4b18b086edd3b9ba4832d4499ea35b11fbf771425d7a8c82e7`, ASCII8=ASCII16. Attention : la simple vérification VRAM à la fin de 688 pixels ne permet pas de vérifier ces lignes évincées.
+
+**PROCHAINE PRIORITÉ** : injecter des modifications pendant le défilement et la réaffectation du même slot physique, puis intégrer son/IA/collisions pour connaître la marge CPU réelle. Les résultats actuels ne garantissent pas le rythme de VRAM sur V9938 physique. Reprise avec GitHub main et DevLab existant ; ne PAS lancer GitHub Actions (5 workflows manuels) ; committer les jalons vérifiés sur main. Aucun HUD dans Penguin Land.
+
+---
+
 # REPRISE PRIORITAIRE — 2026-11-21 — Récupération PNT sélective / ligne entière en VBlank
 
 **HEAD de référence : main (voir dernier commit).** Rapport : `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`. Le moteur PNT propose désormais `PL_PNT_SPARSE_RECOVERY` (opt-in) : un bitmap de 32 slots physiques (4 octets) permet de ne reconstruire QUE les lignes touchées par les tuiles modifiées ou par une transaction interrompue. Sur le débordement synthétique de 17 modifications concentrées dans la ligne 45, une seule ligne est réécrite, et non les 32. La sauvegarde de WORLD et les mutations concurrentes restent cohérentes.

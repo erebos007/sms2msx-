@@ -24,6 +24,20 @@ proc capture_mutable_sat_chunk {} {
         set ::mid_captured 1
         exit
     }
+    if {[info exists ::env(SMS2MSX_CAPTURE_AFTER)] && $::env(SMS2MSX_CAPTURE_AFTER) == 1 &&
+        [debug read memory 0xD828] == 109} {
+        foreach {name region address length} {
+            after_recovery_pnt VRAM 0x8000 1024
+            after_recovery_meta memory 0xD828 4
+        } {
+            set f [open "$::out_dir/$name.bin" w]
+            fconfigure $f -translation binary -encoding binary
+            puts -nonewline $f [debug read_block $region $address $length]
+            close $f
+        }
+        screenshot -raw "$::out_dir/after_recovery_screenshot.png"
+        exit
+    }
     if {[debug read memory 0xD81F] != 126} {
         after realtime 0.2 capture_mutable_sat_chunk
         return

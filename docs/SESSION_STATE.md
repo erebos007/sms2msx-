@@ -1,3 +1,12 @@
+# 2026-11-21 — Distributed sparse recovery and pre-eviction VRAM verification
+
+- New `SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1`: edit 17 distinct cells spread over WORLD rows 45,46,47; track and rewrite exactly three physical PNT slots.
+- Two independent openMSX runs per mapper ASCII8+ASCII16: 694 physical frames, 694/694 positive S#2.VR, 3 recovery row commits, final VRAM exact; result SHA256 `d8d34bc2f76ff36b58595ef80306250341e825da5182ffcdb60f33bf585d20cf` all four.
+- New one-shot `SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER=1` and `verify_sparse_after_recovery.py`: at scroll tile row 39 immediately after third row commit, checks 1024/1024 physical PNT bytes and modified resident rows 45..47. Snapshot SHA256 `e8f4a1058ae0eb4b18b086edd3b9ba4832d4499ea35b11fbf771425d7a8c82e7` on both mappers. This closes the final-ring-eviction verification gap.
+- Host distributed-three-row test PASS; local host suite 49 PASS. No GitHub Actions. Next: scrolling slot reuse, multirow races, real PSG/AI/collision cost, physical V9938 tests. Details in addendum to `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`.
+
+---
+
 # 2026-11-21 — Selective PNT recovery and intermediate VRAM proof
 
 - New optional `PL_PNT_SPARSE_RECOVERY` keeps a 32-physical-row / 4-byte bitmap; tracks overflowed queued resident edits and torn writes. Recovery clears only successfully reconstructed slots and resumes once the bitmap is empty. Existing complete-ring fallback remains unmodified unless the macro is enabled.

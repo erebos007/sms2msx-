@@ -17,6 +17,7 @@ p.add_argument('--race', choices=['0','1'], default='0')
 p.add_argument('--recovery16', choices=['0','1'], default='0')
 p.add_argument('--recovery32', choices=['0','1'], default='0')
 p.add_argument('--sparse', choices=['0','1'], default='0')
+p.add_argument('--distributed', choices=['0','1'], default='0')
 p.add_argument('--require-zero-vblank-misses', action='store_true',
                help='strict timing gate; normal regression reports missed checks separately')
 a=p.parse_args()
@@ -36,7 +37,7 @@ if a.sparse=='0':
     assert frames==expected_frames,('frame count',frames,expected_frames,result.hex())
 else:
     assert 688 <= frames < expected_frames,('sparse frame count',frames,expected_frames,result.hex())
-expected_recovery = (3 if a.race=='1' else 1) if a.sparse=='1' else (80 if a.race=='1' else 32)
+expected_recovery = (3 if a.race=='1' else (3 if a.distributed=='1' else 1)) if a.sparse=='1' else (80 if a.race=='1' else 32)
 if a.sparse=='1' and a.recovery32=='1' and a.race=='1':
     expected_recovery=3
 assert result[10]==86 and result[12]==(2 if a.race=='1' else 3) and result[11]==expected_recovery,('row/recovery/dirty counts',result.hex())
@@ -66,7 +67,10 @@ if a.race=='1':
     # scroll position from final state separately when necessary.
     # Injection during recovery follows the last scroll row before overflow.
     world[45*32+7]=0x5b
-for x in range(17):world[45*32+x]=0x60+x
+if a.distributed=='1':
+    for x in range(17):world[(45+x%3)*32+x//3]=0x60+x
+else:
+    for x in range(17):world[45*32+x]=0x60+x
 ring=bytearray(1024)
 for world_row in range(86,118):
     slot=world_row&31

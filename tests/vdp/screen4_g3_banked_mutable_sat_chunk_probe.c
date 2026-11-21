@@ -235,7 +235,12 @@ static void scripted_mutations(void) {
         mutate(5,30,0x54); edited_flags|=8;
     }
     if (!(edited_flags&16) && frame_count>=320) {
+#ifdef SMS2MSX_TEST_DISTRIBUTED_EDITS
+        for (x=0;x<17;++x)
+            mutate((uint8_t)(x/3U),(uint8_t)(45U+x%3U),(uint8_t)(0x60U+x));
+#else
         for (x=0;x<17;++x) mutate(x,45,(uint8_t)(0x60+x));
+#endif
         edited_flags|=16;
         ++resync_count;
     }
@@ -350,6 +355,20 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         if(committed_kind==PL_PNT_TX_ROW) ++row_count;
         else if(committed_kind==PL_PNT_TX_DIRTY) ++dirty_count;
         else if(committed_kind==PL_PNT_TX_RECOVERY) ++recovery_count;
+#ifdef SMS2MSX_CAPTURE_AFTER_RECOVERY
+        /* Capture only after all deliberately modified rows were restored,
+         * before scrolling can evict them from the physical ring. */
+        if(edited_flags==31U && !dirty.needs_resync && recovery_count==3U) {
+            RESULT[42]=scheduler.scroll_row;
+            RESULT[43]=(uint8_t)recovery_count;
+            RESULT[40]=0x6d;
+            for(;;) {
+#asm
+                halt
+#endasm
+            }
+        }
+#endif
     }
     *pixel=wanted;
     return 1;
@@ -451,7 +470,11 @@ int main(void)
        !race_row_done || !race_recovery_done || recovery_count!=3U ||
 #endif
 #else
+#ifdef SMS2MSX_TEST_DISTRIBUTED_EDITS
+       recovery_count!=3U ||
+#else
        recovery_count!=1U ||
+#endif
 #endif
 #else
 #ifdef SMS2MSX_TEST_REVISION_RACE

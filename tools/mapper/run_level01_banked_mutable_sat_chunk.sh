@@ -53,7 +53,9 @@ done
 : "${SMS2MSX_MUTABLE_SAT_RECOVERY16:=0}"
 : "${SMS2MSX_MUTABLE_SAT_RECOVERY32:=0}"
 : "${SMS2MSX_MUTABLE_SAT_SPARSE:=0}"
+: "${SMS2MSX_MUTABLE_SAT_DISTRIBUTED:=0}"
 : "${SMS2MSX_MUTABLE_SAT_CAPTURE_MID:=0}"
+: "${SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER:=0}"
 : "${SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK:=0}"
 case "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" in 0|1);; *) echo "invalid strict VBlank setting" >&2; exit 2;; esac
 if [ "$SMS2MSX_MUTABLE_SAT_RECOVERY32" = 1 ] && [ "$SMS2MSX_MUTABLE_SAT_SPARSE" != 1 ]; then
@@ -90,13 +92,23 @@ for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
             sparseflag="-DPL_PNT_SPARSE_RECOVERY"
             rom="${rom}_sparse"
         fi
+        distribute_flag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_DISTRIBUTED" = 1 ]; then
+            distribute_flag="-DSMS2MSX_TEST_DISTRIBUTED_EDITS"
+            rom="${rom}_distributed"
+        fi
         midflag=""
         if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" = 1 ]; then
             midflag="-DSMS2MSX_CAPTURE_MID_RECOVERY"
             rom="${rom}_mid"
         fi
+        afterflag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER" = 1 ]; then
+            afterflag="-DSMS2MSX_CAPTURE_AFTER_RECOVERY"
+            rom="${rom}_after"
+        fi
         "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag $sparseflag $midflag -create-app -m \
+            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag $sparseflag $distribute_flag $midflag $afterflag -create-app -m \
             -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" \
             -o "$rom" tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c \
             src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
@@ -123,11 +135,19 @@ PYMAP
             capture_dir="$OUT/${short}_${policy}_run$n"
             mkdir -p "$capture_dir"
             rm -f "$capture_dir"/*.bin
-            SMS2MSX_CAPTURE_MID="$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" SMS2MSX_CAPTURE_DIR="$capture_dir" timeout 50s env SDL_AUDIODRIVER=dummy \
+            SMS2MSX_CAPTURE_AFTER="$SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER" SMS2MSX_CAPTURE_MID="$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" SMS2MSX_CAPTURE_DIR="$capture_dir" timeout 50s env SDL_AUDIODRIVER=dummy \
                 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
                 -machine C-BIOS_MSX2_64K -cart "$rom.rom" -romtype "$mapper" \
                 -script tests/vdp/capture_megarom_mutable_sat_chunk.tcl \
                 >"$capture_dir/openmsx.log" 2>&1
+            if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER" = 1 ]; then
+                test -s "$capture_dir/after_recovery_pnt.bin"
+                test -s "$capture_dir/after_recovery_meta.bin"
+                python3 tools/mapper/verify_sparse_after_recovery.py \
+                    --assets "$ASSETS" --capture-dir "$capture_dir"
+                n=$((n+1))
+                continue
+            fi
             if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" = 1 ]; then
                 test -s "$capture_dir/intermediate_pnt.bin"
                 test -s "$capture_dir/intermediate_meta.bin"
@@ -140,7 +160,7 @@ PYMAP
             if [ "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" = 1 ]; then strictflag="--require-zero-vblank-misses"; fi
             python3 tools/mapper/verify_mutable_sat_chunk.py \
                 --assets "$ASSETS" --capture-dir "$capture_dir" --policy "$policy" \
-                --race "$SMS2MSX_MUTABLE_SAT_RACE" --recovery16 "$SMS2MSX_MUTABLE_SAT_RECOVERY16" --recovery32 "$SMS2MSX_MUTABLE_SAT_RECOVERY32" --sparse "$SMS2MSX_MUTABLE_SAT_SPARSE" $strictflag
+                --race "$SMS2MSX_MUTABLE_SAT_RACE" --recovery16 "$SMS2MSX_MUTABLE_SAT_RECOVERY16" --recovery32 "$SMS2MSX_MUTABLE_SAT_RECOVERY32" --sparse "$SMS2MSX_MUTABLE_SAT_SPARSE" --distributed "$SMS2MSX_MUTABLE_SAT_DISTRIBUTED" $strictflag
             n=$((n+1))
         done
     done

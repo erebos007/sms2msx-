@@ -1,3 +1,31 @@
+## Addendum — 2026-11-21: distributed edits and pre-eviction full-ring audit
+
+The sparse bitmap was then tested with **17 edits distributed across three resident rows** (world rows 45, 46 and 47), rather than all on one row. A new host scenario verifies that exactly **three** physical slots are reconstructed, checks all 1,024 ring bytes and confirms that `needs_resync` clears only after the third successful whole-row ACK.
+
+The emulator fixture now supports `SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1` with sparse 32-byte recovery. Both ASCII8 and ASCII16 reproduce **694 frames, 694/694 positive S#2.VR checks, three recovered rows, and zero final PNT/G3/SAT/color errors**. There are two independent, byte-identical repetitions per mapper. The 48-byte result SHA-256 on both mappers is `d8d34bc2f76ff36b58595ef80306250341e825da5182ffcdb60f33bf585d20cf`. Note that final VRAM at camera tile row 86 does not contain rows 45–47; final VRAM integrity alone is insufficient evidence for those edits.
+
+Therefore a **new one-shot mid-session capture** `SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER=1` pauses the emulator as soon as the third selective row has been committed. A Tcl debugger capture records the full 1,024-byte PNT and a four-byte metadata marker; `tools/mapper/verify_sparse_after_recovery.py` independently constructs the expected physical ring from the pinned original WORLD map and all scripted mutations. At camera top **world row 39**, every PNT byte is correct, and the three modified rows are individually checked **before they leave the VRAM ring**. Both mappers independently yielded snapshot SHA-256 `e8f4a1058ae0eb4b18b086edd3b9ba4832d4499ea35b11fbf771425d7a8c82e7`.
+
+Reproducible commands:
+
+```sh
+# 694 frames, strict VBlank + final VRAM, two repetitions per mapper:
+SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1 SMS2MSX_MUTABLE_SAT_SPARSE=1 \
+ SMS2MSX_MUTABLE_SAT_RECOVERY32=1 SMS2MSX_MUTABLE_SAT_REPEAT=2 \
+ SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK=1 \
+ SMS2MSX_MUTABLE_SAT_POLICIES=g3default \
+ sh tools/mapper/run_level01_banked_mutable_sat_chunk.sh
+
+# Capture at the THIRD recovered row, before camera advances again:
+SMS2MSX_MUTABLE_SAT_DISTRIBUTED=1 SMS2MSX_MUTABLE_SAT_SPARSE=1 \
+ SMS2MSX_MUTABLE_SAT_RECOVERY32=1 SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER=1 \
+ SMS2MSX_MUTABLE_SAT_REPEAT=1 \
+ sh tools/mapper/run_level01_banked_mutable_sat_chunk.sh
+```
+
+Logs SHA-256: distributed two-repetition runs `4cabb45397f81b8991f12f2e384abe1cadb192e3915b3af680373ca929149a24` (capture log: `19113dcd3c7546aba4bdeb0c82c27a9f3df46a8c3d52162bcfd53db74431c3b2`). `sh devlab/validate-local.sh`: **49 host tests PASS**. This confirms functional correctness for the three-row fixture; it is not a proof of real-game CPU budget, uninterrupted display during all future mutation patterns, or physical V9938 timing. No GitHub Actions.
+
+---
 # SMS2MSX — Selective PNT recovery, VRAM mid-flight evidence, whole-row VBlank test
 
 **2026-11-21**. Base of work: `main` at `94799b38b10f629789ed8b7c79ee9992267bd8f1`.

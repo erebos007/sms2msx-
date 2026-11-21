@@ -94,6 +94,23 @@ int main(void){
         if(pl_pnt_dirty_edit(&dirty,&world,(uint8_t)x,51,(uint8_t)(0x50+x),30)==PL_PNT_EDIT_INVALID)return 29;
     if(!dirty.needs_resync || upload_next(32)!=1 || dirty.needs_resync)return 30;
     for(x=0;x<32;x++)if(vram[(51&31)*32+x]!=mem[51*32+x])return 31;
+    /* 17 edits spread over three resident WORLD rows must rebuild precisely
+     * three physical slots, rather than degenerate to a full 32-row pass. */
+    for(x=0;x<17;x++) {
+        uint8_t row=(uint8_t)(39+(x%3));
+        if(pl_pnt_dirty_edit(&dirty,&world,(uint8_t)(x/3),row,
+                             (uint8_t)(0x90+x),30)==PL_PNT_EDIT_INVALID)return 32;
+    }
+    if(!dirty.needs_resync)return 33;
+    {uint8_t visited=0;
+     while(dirty.needs_resync){
+         if(++visited>3)return 34;
+         if(upload_next(32)!=1)return 35;
+     }
+     if(visited!=3)return 36;
+    }
+    for(y=30;y<62;y++)for(x=0;x<32;x++)
+        if(vram[(y&31)*32+x]!=mem[y*32+x])return 37;
     return 0;
 }
 '''
