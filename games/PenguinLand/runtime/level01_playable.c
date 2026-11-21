@@ -290,6 +290,17 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
+#ifdef PL_C0_DIAGNOSTIC
+      /* Deterministic camera sweep for the opt-in emulator acceptance test:
+       * advance 2 px/frame until WORLD row 27 is the top visible row,
+       * placing the original C0 macrocell at WORLD (2,50) on-screen.
+       * Strictly excluded from production/non-diagnostic builds. */
+      if(frame_count>=60U && wanted<216U) {
+          uint16_t next=(uint16_t)(*pixel+2U);
+          if(next>216U) next=216U;
+          if(next>wanted) wanted=next;
+      }
+#endif
       if(wanted/8U>(uint16_t)scheduler.scroll_row+1U)
           wanted=(uint16_t)(scheduler.scroll_row+1U)*8U;
     }
