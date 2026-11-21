@@ -1,0 +1,68 @@
+#!/bin/sh
+# Local-only playable Penguin Land Level 1 ROM, using shared SCREEN4/G3 engine.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+cd "$ROOT"
+SMS2MSX_ROOT="$ROOT"; export SMS2MSX_ROOT
+. "$ROOT/tools/env.sh"
+export PATH="$Z88DK_HOME/bin:$PATH" ZCCCFG="$Z88DK_HOME/lib/config"
+: "${SMS2MSX_PLAYABLE_MAPPERS:=ASCII8}"
+OUT="$ROOT/build/penguinland-playable"
+ASSETS="$ROOT/build/screen4-assets"
+mkdir -p "$OUT" "$ASSETS"
+python3 - <<'PY'
+from pathlib import Path
+import base64, hashlib, io, zipfile
+assets=Path('games/PenguinLand/assets'); out=Path('build/screen4-assets')
+with zipfile.ZipFile(io.BytesIO(base64.b64decode((assets/'Level1_V9938_runtime_assets_v1.zip.b64').read_bytes()))) as z:
+ for name in ('level01_patterns_v9938_packed_90.bin','level01_tilemap_v9938_compact.bin'):
+  (out/name).write_bytes(z.read(name))
+cram=base64.b64decode((assets/'level01_sms_cram.bin.b64').read_bytes())
+assert len(cram)==16
+assert hashlib.sha256(cram).hexdigest()=='30db728f6575e9a326f1935e823dd683c7666f45eedcc9399b01315ac9e89acd'
+(out/'level01_sms_cram.bin').write_bytes(cram)
+PY
+python3 tools/extract/pack_level01_screen4_g3.py \
+  --patterns "$ASSETS/level01_patterns_v9938_packed_90.bin" \
+  --tilemap "$ASSETS/level01_tilemap_v9938_compact.bin" \
+  --out-dir "$ASSETS" > "$OUT/assets.log"
+python3 tools/extract/convert_sms_cram_to_v9938.py \
+  --cram "$ASSETS/level01_sms_cram.bin" \
+  --out-bin "$ASSETS/level01_v9938_palette.bin" \
+  --out-header "$ASSETS/level01_v9938_palette.h" > "$OUT/palette.log"
+python3 tools/mapper/generate_level01_sat_bank3.py --assets "$ASSETS" \
+  --out "$OUT/bank3.c" > "$OUT/bank3.log"
+for bank in 1 2 4 5 6 7; do
+  printf '#pragma bank %s\nunsigned char bank%s(void){return %s;}\n' \
+     "$bank" "$bank" "$bank" > "$OUT/bank$bank.c"
+done
+for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
+ case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
+ rom="$OUT/penguinland_level01_${short}"
+ "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
+  -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH -create-app -m \
+  -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -o "$rom" \
+  games/PenguinLand/runtime/level01_playable.c \
+  src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
+  src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
+  games/PenguinLand/runtime/world_collision.c \
+  games/PenguinLand/runtime/actor_sim.c \
+  games/PenguinLand/runtime/pnt_ring_recovery.c \
+  games/PenguinLand/runtime/pnt_dirty_queue.c \
+  games/PenguinLand/runtime/pnt_frame_scheduler.c \
+  games/PenguinLand/runtime/pnt_chunk_upload.c \
+  "$OUT/bank1.c" "$OUT/bank2.c" "$OUT/bank3.c" "$OUT/bank4.c" \
+  "$OUT/bank5.c" "$OUT/bank6.c" "$OUT/bank7.c" > "$rom.build.log" 2>&1
+ test "$(wc -c < "$rom.rom" | tr -d ' ')" = 131072
+ python3 - "$rom.map" <<'PYMAP'
+from pathlib import Path
+import re,sys
+s=Path(sys.argv[1]).read_text()
+m=re.search(r'^__CODE_END_head\s*= \$([0-9A-Fa-f]+)',s,re.M)
+assert m, 'fixed ROM code head not found'
+end=int(m.group(1),16)
+assert end<0x5F00, f'fixed ROM code head exceeds conservative limit: 0x{end:04x}'
+print('fixed CODE end',hex(end))
+PYMAP
+ sha256sum "$rom.rom"
+done
