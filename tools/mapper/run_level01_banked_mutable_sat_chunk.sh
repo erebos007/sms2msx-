@@ -49,13 +49,19 @@ done
 : "${SMS2MSX_MUTABLE_SAT_REPEAT:=2}"
 : "${SMS2MSX_MUTABLE_SAT_MAPPERS:=ASCII8 ASCII16}"
 : "${SMS2MSX_MUTABLE_SAT_POLICIES:=otir outi8}"
+: "${SMS2MSX_MUTABLE_SAT_RACE:=0}"
 for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
     case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) exit 2;; esac
     for policy in $SMS2MSX_MUTABLE_SAT_POLICIES; do
         case "$policy" in otir) extra=;; outi8) extra=-DSMS2MSX_BENCH_OUTI8;; *) exit 2;; esac
         rom="$OUT/${short}_${policy}"
+        raceflag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_RACE" = 1 ]; then
+            raceflag="-DSMS2MSX_TEST_REVISION_RACE"
+            rom="${rom}_race"
+        fi
         "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-            -DPL_MUTABLE_BANKED $extra -create-app -m \
+            -DPL_MUTABLE_BANKED $extra $raceflag -create-app -m \
             -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" \
             -o "$rom" tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c \
             src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
@@ -88,7 +94,8 @@ PYMAP
                 -script tests/vdp/capture_megarom_mutable_sat_chunk.tcl \
                 >"$capture_dir/openmsx.log" 2>&1
             python3 tools/mapper/verify_mutable_sat_chunk.py \
-                --assets "$ASSETS" --capture-dir "$capture_dir" --policy "$policy"
+                --assets "$ASSETS" --capture-dir "$capture_dir" --policy "$policy" \
+                --race "$SMS2MSX_MUTABLE_SAT_RACE"
             n=$((n+1))
         done
     done

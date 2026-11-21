@@ -1,3 +1,15 @@
+# REPRISE — 2026-11-21 — Races WORLD/PNT et recovery sécurisé
+
+**Dernier travail validé :** voir `docs/reports/PNT_PARTIAL_REVISION_ABORT_RECOVERY_2026-11-21.md`. Une modification WORLD peut désormais interrompre un transfert PNT fractionné sans valider des octets périmés. `pl_pnt_frame_abort_partial()` invalide la transaction, force `needs_resync=1`, conserve les modifications du monde et redémarre une récupération complète avec caméra figée. Les deux injections diagnostiques surviennent après 8/32 octets : une ligne streamée, puis une ligne en récupération.
+
+**Validation locale :** 8 exécutions openMSX 22.0 de MegaROM ASCII8/ASCII16 et `OTIR`/`OUTI×8` (4 avec deux races, 4 sans races), toutes PASS. RACE=1 : 1012 frames, 80 lignes de recovery, 23 edits, 1012/1012 contrôles VBlank positifs, zéro différence PNT 1024B / G3 5760B / SAT / couleurs. RACE=0 : 820 frames, zéro erreur. Host suite 45 PASS ; objet z88dk 2.5 PASS ; doctor PASS avec les bibliothèques SDL3 déjà présentes dans `LD_LIBRARY_PATH`. Aucune GitHub Action déclenchée.
+
+**Priorité suivante :** réduire ou masquer la récupération de 128 frames sans exposer de rangée PNT partiellement reconstruite. Faire une capture VRAM *intermédiaire* après récupération, car les deux tuiles modifiées pendant les races ne sont plus dans le ring final. Ne pas confondre cohérence finale et absence d'artefacts pendant le gameplay. Continuer ensuite vers collisions/œuf/Cameel et mesurer le budget CPU du son et de l'IA.
+
+**GitHub :** dépôt `erebos007/sms2msx-` sur `main`. Tous les cinq workflows doivent rester `workflow_dispatch` uniquement : ne PAS déclencher d'Actions ; committer normalement les jalons validés sur `main`. Aucune sauvegarde du workspace ancien ne doit écraser `main`.
+
+---
+
 # REPRISE PRIORITAIRE — 2026-11-21 — MegaROM mutable + SAT/G3 intégrés et validés
 
 **Dernier jalon :** `docs/reports/MEGAROM_MUTABLE_SAT_CHUNKED_2026-11-21.md`. L'intégration des modules PNT mutables (dirty queue, overflow, récupération) avec trois sprites SAT mobiles synthétiques et les ressources G3 du niveau 1 a été validée localement avec z88dk 2.5 / openMSX 22.0 sur ASCII8 et ASCII16, deux exécutions indépendantes pour chaque stratégie `OTIR` et `OUTI×8` (huit tests). **820 frames**, 688 px, 86 remplacements de lignes, 32 lignes récupérées en 128 transferts de 8 octets, 3 transferts dirty, 21 éditions synthétiques, 9 exclusions D8h. Vérification indépendante : 0 erreur sur 1024 octets PNT, 5760 octets G3, SAT et couleurs. Contrôles VBlank : ASCII8 OTIR 818/820, ASCII8 OUTI×8 820/820, ASCII16 OTIR 820/820, ASCII16 OUTI×8 820/820. Les contrôles négatifs ne sont pas des images perdues prouvées.

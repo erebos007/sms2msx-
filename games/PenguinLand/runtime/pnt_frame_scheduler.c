@@ -117,3 +117,16 @@ uint8_t pl_pnt_frame_commit(pl_pnt_frame_scheduler *s,
     }
     return 1;
 }
+
+uint8_t pl_pnt_frame_abort_partial(pl_pnt_frame_scheduler *s,
+        pl_pnt_dirty_queue *q)
+{
+    if (!s || !q || !s->pending) return 0;
+    /* No commit: previous chunks may have overwritten the physical ring. */
+    q->needs_resync=1;
+    s->pending=0;
+    s->transfer.kind=PL_PNT_TX_NONE;
+    s->recovery.active=0;
+    s->recovery.prepared=0;
+    return 1;
+}

@@ -46,4 +46,13 @@ uint8_t pl_pnt_frame_prepare(pl_pnt_frame_scheduler *s,
  */
 uint8_t pl_pnt_frame_commit(pl_pnt_frame_scheduler *s,
         pl_pnt_dirty_queue *q, const pl_world_collision *world) PL_RUNTIME_ABI;
+/* Cancel a transaction that may have written only a subset of its bytes.
+ * Latch full ring resynchronization even if the dirty queue had not
+ * overflowed: the physical PNT may now contain torn/stale row data.
+ * No queue edits are discarded. Caller must separately abort its chunk
+ * snapshot. Any camera advancement must remain frozen until recovery.
+ * Returns 1 if a pending transfer was aborted, 0 otherwise.
+ */
+uint8_t pl_pnt_frame_abort_partial(pl_pnt_frame_scheduler *s,
+        pl_pnt_dirty_queue *q) PL_RUNTIME_ABI;
 #endif

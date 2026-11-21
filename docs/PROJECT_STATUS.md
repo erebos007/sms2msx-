@@ -1,3 +1,9 @@
+# 2026-11-21 — Conservative recovery after mid-transfer tile mutations
+
+The mutable PNT scheduler now has an explicit abort/resync path for a partially uploaded 32-byte ROW or RECOVERY that becomes stale after a WORLD revision change. The full 32x32 physical name-table ring is rebuilt before gameplay scrolling resumes; original dirty edits remain authoritative. Local tests: four 1012-frame race-injection MegaROM runs (ASCII8/ASCII16, OTIR/OUTI×8) and four unchanged 820-frame regressions PASS with independent PNT/G3/SAT/color VRAM readback; 45 host unit tests PASS. This safety mechanism does **not** solve the existing 128-frame stall; two injected races add 192 frames. Real audio, AI, collision, palette updates and future games remain unbudgeted. Capture intermediate ring state and optimize/avoid recovery before authentic Penguin Land gameplay. Report: `docs/reports/PNT_PARTIAL_REVISION_ABORT_RECOVERY_2026-11-21.md`. All five GitHub workflows manual-only; ordinary commits on main expected.
+
+---
+
 # 2026-11-21 — Jalon intégré MegaROM mutable/SAT/G3 validé
 
 Intégration du streaming Level01 G3, 32×110 WORLD mutable, dirty queue, overflow et recovery PNT fractionné (8 octets/VBlank), trois sprites SAT synthétiques mobiles, couleurs Sprite Mode 2 et contrôle du terminateur D8h. Modules PNT de grande taille déplaçables en banque ROM 4 avec `PL_MUTABLE_BANKED`, sans coût de changement de banque dans DI. Les 8 validations ouvertes (ASCII8/ASCII16, OTIR/OUTI×8, deux répétitions) passent : 820 frames, 688 px, 86 lignes, 32 recovery, 3 dirty et 21 edits, zéro erreur de VRAM indépendante PNT (1024), G3 (5760), SAT/couleurs. OUTI×8 obtient 820/820 contrôles VBlank sur les deux mappers ; OTIR 818/820 sur ASCII8, 820/820 ASCII16. Les contrôles S#2 ne sont pas des mesures exactes de T-states. Rapport `docs/reports/MEGAROM_MUTABLE_SAT_CHUNKED_2026-11-21.md`.

@@ -1,3 +1,13 @@
+# 2026-11-21 — WORLD/PNT revision invalidation tested
+
+- Added `pl_pnt_frame_abort_partial` to mutable scheduler; a stale or interrupted 8/32-byte PNT transaction forces full-ring resync and freezes camera instead of silently acknowledging stale VRAM. Caller first aborts `pl_pnt_chunk_upload` and re-prepares RECOVERY. Existing queue and WORLD edits are retained.
+- New opt-in `SMS2MSX_TEST_REVISION_RACE`, runner `SMS2MSX_MUTABLE_SAT_RACE=1`, and independent debugger VRAM checks. Two controlled edits injected after first chunk of ROW and after first chunk of RECOVERY (16 rows into overflow pass).
+- 4 emulator race configurations PASS: 1012 frames, 86 streamed rows, 80 recovery rows, 23 edits, 2 dirty transfers, 0/1024 PNT errors, 0/5760 G3 errors, SAT/color exact, 1012/1012 S#2.VR checks. Four more no-race configurations PASS at 820 frames.
+- `sh devlab/validate-local.sh` 45 PASS; host simulated recovery test PASS; z88dk bank4 object build PASS. Gearsystem doctor PASS using bundled SDL3 paths. No GitHub Actions.
+- Detailed reproduction, caveats and hashes: `docs/reports/PNT_PARTIAL_REVISION_ABORT_RECOVERY_2026-11-21.md`. **Not a shorter production recovery policy**: race scenario costs +192 frames. Intermediate VRAM state needs checking before claiming artifact-free gameplay.
+
+---
+
 # 2026-11-21 — MegaROM mutable + 3 sprites SAT: intégration openMSX validée
 
 - Régression combinée et reproductible : `tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c`, capture `tests/vdp/capture_megarom_mutable_sat_chunk.tcl`, runner `tools/mapper/run_level01_banked_mutable_sat_chunk.sh`, vérificateur VRAM `tools/mapper/verify_mutable_sat_chunk.py`.

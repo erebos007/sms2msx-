@@ -65,6 +65,7 @@ static pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
+static uint8_t race_row_done, race_recovery_done;
 static uint8_t edited_flags;
 static uint16_t row_count, dirty_count, recovery_count, frame_count;
 static uint16_t pending_failures, resync_count, edit_count, first_vblank_miss;
@@ -220,6 +221,26 @@ static uint8_t mutate(uint8_t x, uint8_t y, uint8_t tile) {
 }
 static void scripted_mutations(void) {
     uint8_t x;
+#ifdef SMS2MSX_TEST_REVISION_RACE
+    /* Inject exactly after the FIRST 8-byte chunk of a pending PNT ROW.
+     * Target a resident tile not contained in that row. */
+    if (!race_row_done && slice.active && slice.sent==8 &&
+        scheduler.transfer.kind==PL_PNT_TX_ROW) {
+        mutate(4,(uint8_t)(scheduler.scroll_row+5U),0x5a);
+        race_row_done=1;
+        return;
+    }
+    /* A second revision change AFTER a recovery row's first chunk.
+     * Only run once in the deliberately overflow-triggered recovery. */
+    if (race_row_done && !race_recovery_done && edited_flags==31U &&
+        slice.active && slice.sent==8 &&
+        scheduler.transfer.kind==PL_PNT_TX_RECOVERY &&
+        scheduler.recovery.next_row>=16) {
+        mutate(7,45,0x5b);
+        race_recovery_done=1;
+        return;
+    }
+#endif
     if (scheduler.pending || slice.active || dirty.needs_resync) return;
     if (!(edited_flags&1) && frame_count>=12) {
         mutate(4,10,0x51); edited_flags|=1;
@@ -261,8 +282,20 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         }
     }
     if(dirty.revision!=scheduler.transfer.revision) {
-        /* Test purposely avoids this case; never silently ack a stale row. */
-        ++pending_failures; return 0;
+        /* A torn row may already be in physical VRAM; do not merely drop
+         * pending state and leave mixed old/new data. Fail closed and force
+         * full-ring resync at the currently committed camera position. */
+        pl_pnt_chunk_abort(&slice);
+        if(!pl_pnt_frame_abort_partial(&scheduler,&dirty)) {
+            ++pending_failures; return 0;
+        }
+        wanted=*pixel; /* freeze camera before preparing recovery */
+        kind=pl_pnt_frame_prepare(&scheduler,&dirty,&world,(uint8_t)(wanted>>3));
+        if(!scheduler.pending || kind!=PL_PNT_TX_RECOVERY ||
+           !pl_pnt_chunk_begin(&slice,scheduler.transfer.vram_address,
+                          scheduler.transfer.bytes,scheduler.transfer.size)) {
+            ++pending_failures;return 0;
+        }
     }
     prepare_actors(wanted);
     n=packed.written;
@@ -355,7 +388,7 @@ int main(void)
     sms2msx_vdp_write_register(23,0);
     sms2msx_vdp_unblank();
     sms2msx_vdp_write_register(1,0xe2);
-    while(frame_count<950U && (pixel<TOTAL_SCROLL_PIXELS ||
+    while(frame_count<1200U && (pixel<TOTAL_SCROLL_PIXELS ||
              scheduler.pending || slice.active || edited_flags!=31U ||
              frame_count<820U)) {
         if(!run_one_frame(&pixel)) break;
@@ -385,7 +418,13 @@ int main(void)
     RESULT[1]=(ring_errors || sat_errors || color_errors || pending_failures ||
        pixel!=TOTAL_SCROLL_PIXELS || scheduler.scroll_row!=86 || dirty.needs_resync ||
        scheduler.pending || slice.active || edited_flags!=31U ||
-       recovery_count!=32 || row_count!=86) ? 0xE1 : 0x5A;
+       row_count!=86 ||
+#ifdef SMS2MSX_TEST_REVISION_RACE
+       !race_row_done || !race_recovery_done || recovery_count!=80U ||
+#else
+       recovery_count!=32 ||
+#endif
+       0) ? 0xE1 : 0x5A;
     RESULT[2]=(uint8_t)ring_errors;
     RESULT[3]=(uint8_t)(ring_errors>>8);
     RESULT[4]=(uint8_t)sat_errors;
@@ -413,8 +452,8 @@ int main(void)
     RESULT[26]=sat_shadow[8];
     RESULT[27]=(uint8_t)first_vblank_miss;
     RESULT[28]=(uint8_t)(first_vblank_miss>>8);
-    RESULT[29]=(uint8_t)(first_bad_address>>16);
-    RESULT[30]=(uint8_t)(first_bad_address>>24);
+    RESULT[29]=race_row_done;
+    RESULT[30]=race_recovery_done;
     RESULT[31]=0x7e; /* completion after all Z80 readbacks */
     sms2msx_vdp_write_register(23,(uint8_t)pixel);
     sms2msx_vdp_unblank();

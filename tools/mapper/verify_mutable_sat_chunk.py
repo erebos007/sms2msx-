@@ -13,6 +13,7 @@ p=argparse.ArgumentParser()
 p.add_argument('--assets',type=Path,required=True)
 p.add_argument('--capture-dir',type=Path,required=True)
 p.add_argument('--policy',choices=['otir','outi8'],required=True)
+p.add_argument('--race', choices=['0','1'], default='0')
 a=p.parse_args()
 files={name:(a.capture_dir/f'{name}.bin').read_bytes() for name in
        ('result','pnt','patterns','gfx_colors','sat','sprite_colors')}
@@ -21,13 +22,16 @@ assert len(result)==48,('result length',len(result))
 assert result[:2]==bytes.fromhex('a55a') and result[31]==0x7e,('signature',result.hex())
 assert result[2:6]==bytes(4),('Z80 VRAM audit',result.hex())
 assert int.from_bytes(result[6:8],'little')==688,('scroll',result.hex())
-assert int.from_bytes(result[8:10],'little')==820,('frame count',result.hex())
-assert result[10:14]==bytes((86,32,3,21)),('row/recovery/dirty/edit counts',result.hex())
+frames=int.from_bytes(result[8:10],'little')
+assert frames>=820 if a.race=='1' else frames==820,('frame count',result.hex())
+assert result[10]==86 and result[12]==(2 if a.race=='1' else 3) and result[11]==(80 if a.race=='1' else 32),('row/recovery/dirty counts',result.hex())
+assert result[13]==(23 if a.race=='1' else 21),('edit count',result.hex())
 passed=int.from_bytes(result[14:16],'little')
 missed=int.from_bytes(result[16:18],'little')
-assert passed+missed==820,(passed,missed)
+assert passed+missed==frames,(passed,missed)
 assert result[18:24]==bytes((0,1,9,16,86,31)),('scheduler/SAT state',result.hex())
-if a.policy=='outi8':
+assert result[29:31]==(bytes((1,1)) if a.race=='1' else bytes((0,0))),('race flags',result.hex())
+if a.policy=='outi8' and a.race=='0':
     assert missed==0,('OUTI8 VBlank budget',passed,missed)
 assert result[32:48]==(a.assets/'screen4_g3_patterns.bin').read_bytes()[:16]
 world=bytearray((a.assets/'screen4_g3_pnt_world.bin').read_bytes())
@@ -35,6 +39,13 @@ assert len(world)==3520
 world[10*32+4]=0x52
 world[77*32+9]=0x53
 world[30*32+5]=0x54
+if a.race=='1':
+    # First ROW race at scroll row=1 => resident row 5.
+    world[5*32+4]=0x5a
+    # Overflow/recovery race at then-current row: check decoded runtime
+    # scroll position from final state separately when necessary.
+    # Injection during recovery follows the last scroll row before overflow.
+    world[45*32+7]=0x5b
 for x in range(17):world[45*32+x]=0x60+x
 ring=bytearray(1024)
 for world_row in range(86,118):
@@ -54,7 +65,7 @@ assert len(files['sat'])==128 and files['sat'][:16]==bytes.fromhex(
     'ef3800000f7600002fb40000d8000000'),('SAT',files['sat'][:16].hex())
 assert files['sprite_colors']==bytes([14]*16+[15]*16+[6]*16)
 print('PASS',a.capture_dir,'policy',a.policy,
-      'VBlank',passed,'/',820,'missed',missed,'PNT=0/1024 errors',
+      'VBlank',passed,'/',frames,'missed',missed,'PNT=0/1024 errors',
       'G3=0/5760 errors','SAT and colors exact')
 for name,data in files.items():
     print('SHA256',name,hashlib.sha256(data).hexdigest())
