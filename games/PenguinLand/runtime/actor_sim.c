@@ -42,6 +42,7 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
     a->x_fp=px*256L+(a->x_fp%256L);
     a->y_fp=py*256L+(a->y_fp%256L);
 }
+#ifndef PL_NO_EGG_PUSH
 static uint8_t intersect(int32_t x1,int32_t y1,int32_t x2,int32_t y2)
 {
     return (x1<x2+PL_ACTOR_SIZE && x2<x1+PL_ACTOR_SIZE &&
@@ -61,3 +62,5 @@ uint8_t pl_actor_push_egg(pl_actor *player, pl_actor *egg,
     player->x_fp+=(int32_t)direction*256L;
     return 1;
 }
+
+#endif /* PL_NO_EGG_PUSH */
