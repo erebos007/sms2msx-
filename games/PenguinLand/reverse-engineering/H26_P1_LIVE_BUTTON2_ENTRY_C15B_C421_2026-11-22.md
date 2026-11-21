@@ -45,3 +45,23 @@ The previously supplied Chimera analysis archive contains offline input-derived 
 Recommended next experiment: short original input-only movie from the same ROM boot/save state reaching **class40 macro (9,9)**; reuse `save_state/load_state` smoke-validated in H25 and install breakpoint 0F57 before pressing Button2. Follow with deliberate descent to source row36 to reach adjacent unique **A0 (9,36)** and **80 (11,36)**, detecting sprite/scroll position first. Do not infer collision semantics merely from source class.
 
 Confidence HIGH: 1497 live CPU/RAM snapshot and ROM source coordinates. UNKNOWN: other gameplay contact results. No GitHub Actions, merges, copyrighted ROM upload or Agent A runtime edits.
+
+## Additional input-only descent experiment — first class40 routing attempt
+
+The frame1497 original SMS gameplay baseline was recreated without memory patching. Frame1497 is player X=8800h,Y=5000h (136,80), state02 and C15B=0. The visible name table at this point has exactly four class40 words in **name-table row18/19, columns18/19** at `3CA4h,3CA6h,3CE4h,3CE6h`. These correspond to original source macro **(9,9)**, screen X144..159/Y144..159 with C15B=0. **Important address correction:** the first word is 3CA4h, *not* 3C64h.
+
+Input-only scripted test, no actor/VRAM patches:
+
+- At frame1497 press Button2 for 1 frame, release; wait 70 frames → frame1568: player (136,80) state02, C292=0; initial class20 block near name table `3A9Ch` has become class00.
+- Hold Left 25 frames → frame1593: player X=7780h=119.5px, Y=5060h=80.375px, state03.
+- Release Left and wait 60 frames → frame1653: player X=75B0h=117.6875px, Y=6000h=96px, state02. **Authentic descent from y80 to y96 achieved.**
+- Branch A: hold Right 100 frames → frame1753 player X=7A90h=122.5625px, Y=6000h; wait60 → frame1813 unchanged.
+- Branch B (independent fresh boot/replay): from frame1653 hold Left100 frames → frame1753 player remains X=75B0h=117.6875px, Y=6000h; wait60 unchanged.
+
+This opening is a **dead end for continued horizontal motion at Y96** in these simple input sequences; no further descent, no class40 contact and no 0F57 breakpoint attained. The observation is limited to the tested control sequences, not a claim the target is inherently unreachable. The original map row10 name tile class20→00 was verified; no code or runtime injected.
+
+Experiment log SHA256:
+- Initial Left25 then Right30: `a1464ac9d07aaf1f5b5f37626f102b1a499424d92b3ff10b699f976fa7398cdb`
+- Left25 then Right100: `ddc5627e28a2678e896c8b432e210c8bbd258fc9d8f54dbbc6f8e86534743a42`
+
+Further navigation must start from a different first-level opening or require another in-game action; brute-forcing more of the same held direction provides no new evidence. Natural class40/80/A0 P1 remains outstanding.
