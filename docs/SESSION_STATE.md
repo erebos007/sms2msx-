@@ -1,3 +1,13 @@
+# 2026-11-21 — Correctifs actor kernel : contact au sol et poussée atomique
+
+- GitHub `main` initial à `24190a755f457483a23833dae6e2118dac048290` ; cinq workflows `workflow_dispatch` exclusivement ; zéro Action lancée.
+- Le module existant `actor_sim.c` conserve désormais `grounded` pendant les frames immobiles sur une tuile solide ; une poussée de l'œuf teste désormais le déplacement des deux hitboxes avant modification atomique.
+- Nouveau `tests/test_actor_floor_and_push.py` : GCC C99 `-Wall -Wextra -Werror -fsanitize=undefined`, 1/1 PASS, contact, saut, poussée permise et poussée bloquée. SHA-256 C local `606b140e66eaa0f5974035840bc994f3072bf00485b0ec20e8a4fdc92badd85f`. Rapport `docs/reports/PENGUINLAND_ACTOR_GROUND_PUSH_2026-11-21.md`.
+- La sandbox ne dispose pas du checkout/DevLab binaire, `zcc` et `openmsx` absents, DNS GitHub indisponible pour git. **Ni ROM produite ni test emulator exécuté.** Correctif du composant gameplay mais non intégré à une boucle de jeu.
+- Priorité stricte : récupérer le DevLab existant, compiler le moteur G3 avec contrôle utilisateur et acteur SAT, puis publier ROM/SHA-256, collisions, animations et scrolling. PNT partiellement écrit : défaut visuel éventuel à documenter sans détourner la priorité.
+
+---
+
 # 2026-11-21 — Directive stratégique intégrée au protocole de reprise
 
 - Nouvelle référence de pilotage obligatoire : **`docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md`** (copie fidèle de la directive utilisateur du 21 novembre 2026, SHA-256 `9a5f43ac910d132327fa566e4584344236393825c05dc4e853d4cd166ad3ea72`). Lecture **après** `NEXT_SESSION.md`, `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, `devlab/README.md` ; les rapports techniques restent obligatoires en fonction du sujet et ne sont pas remplacés.
