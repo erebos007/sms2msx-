@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 4
+#endif
 #include "terrain_c0_coordinates.h"
 uint16_t pl_sms_name_address_0766(uint8_t x_pixel,uint8_t y_pixel,
                                   uint8_t c15b_scroll)
