@@ -1,3 +1,19 @@
+# Offline DevLab corrected bundle — 2026-11-21
+
+The **validated isolated-Bison path fix** is packaged as `SMS2MSX_DevLab_OFFLINE_2026-11-21_PATHFIX.zip`, persisted in the user's Library at `/SMS2MSX/Archives/` (not in this Git repository).
+
+- ZIP size: **74,469,061 bytes**
+- SHA-256: `572620e176b3b0a356433791a99a1a70b89a29b34fb04820032f53fb4d94a0a0`
+- Contents: original nine pinned archive payloads (z88dk 2.5 source, openMSX 22.0, Gearsystem 3.9.25, isolated Debian deps), corrected `installer/install_devkit.py`, manifest, SHA256 manifest and README.
+- Fix: explicit extracted `bison_*/usr/bin`, `flex_*/usr/bin` and `BISON_PKGDATADIR` mapping, carried through generated environment; Bison parser-skeleton smoke-test; mandatory `z88dk-z80asm` and `z88dk-appmake` checks in addition to `zcc`.
+- **Clean offline preflight performed:** archive checksums PASS 9/9, packages extracted successfully, Bison/Flex invocation PASS and test parser generated successfully. ZIP CRC and all internal SHA-256 manifest entries verified.
+- **Not yet claimed:** completed z88dk source build and full devlab/validate-local.sh. A partial prior compilation is not an installation PASS.
+- Normal use: extract ZIP outside repository; run `python3 installer/install_devkit.py --workspace /path/to/current/checkout --verify-dependencies-only`, followed by the same command without that option to build tools. Do not use `--force` unless needed.
+- The archived GitHub multipart DevLab (2026-11-19) remains the historical pinned payload; its wrapper cannot automatically resolve a file in the personal Library. Future sessions should prefer the new corrected Library bundle when accessible; never overwrite the latest checkout with handoff source files.
+- No GitHub Actions were started.
+
+---
+
 # SMS2MSX DevLab portable package
 
 ## Purpose
