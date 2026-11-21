@@ -17,6 +17,7 @@ BASE="-std=c99 -Wall -Wextra -Werror -fsanitize=undefined,bounds -fno-sanitize-r
     "$ROOT/tests/test_button2_world.c" -o "$TMP/b2world"
 "$TMP/b2world"
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
+    python3 "$ROOT/tests/test_button2_level01_anchors.py" "$SMS2MSX_ORIGINAL_SMS_ROM"
     for script in verify_h10_button2_actions.py verify_h11_overlay_lifetime.py \
                   verify_h12_button2_class40_actor.py verify_h13_class_90_b0.py \
                   verify_h14_state_dispatch.py; do
