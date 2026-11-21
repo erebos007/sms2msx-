@@ -12,7 +12,7 @@ The adapter supports `PL_MUTABLE_BANKED` via bank 4 and `PL_RUNTIME_ABI`. No cha
 
 ## Executed tests
 
-**Local host:** strict C99 with `-Wall -Wextra -Werror -fsanitize=undefined,bounds -fno-sanitize-recover=all`; built with local mirrors of main `world_collision`, `pnt_dirty_queue`, `pnt_frame_scheduler` and a stub of the unused ring-recovery code path. PASS: invalid requests leave both planes and queue unchanged; five phases produce 20 committed PNT writes with four distinct visual IDs per phase and correct logical classes; four edits to nonresident rows modify WORLD only; full dirty queue latches resync without dropping the authoritative WORLD edits. Test source SHA-256: `a9ee028170d6aed5894ff68b6d19817424da6f3099d56743e7fda2af76632897`.
+**Local host:** strict C99 with `-Wall -Wextra -Werror -fsanitize=undefined,bounds -fno-sanitize-recover=all`; built with local mirrors of main `world_collision`, `pnt_dirty_queue`, `pnt_frame_scheduler` and the actual main `pnt_ring_recovery.c` implementation. The overflow path was exercised through full ring recovery (32 row transfers), and all 1,024 physical ring bytes matched authoritative WORLD after acknowledgment. PASS: invalid requests leave both planes and queue unchanged; five phases produce 20 committed PNT writes with four distinct visual IDs per phase and correct logical classes; four edits to nonresident rows modify WORLD only; full dirty queue latches resync without dropping the authoritative WORLD edits. Test source SHA-256: `9dc9b8476402d1352d15f162367f5679a9c54de6c1ebc5245f6dd81b7479f9c5`.
 
 **z88dk 2.5:** `zcc +msx -c` of `terrain_c0_world.c` PASS; second pass with `-DPL_MUTABLE_BANKED` PASS, banked object 3628 bytes. The header declares `PL_RUNTIME_ABI` so the 16-bit banked call ABI is visible to consumers.
 
@@ -38,7 +38,7 @@ SMS2MSX_C0_RESULT_FILE=/tmp/c0_world_result.txt \
 
 ## Evidence boundaries and next integration
 
-- Host tests use local source mirrors because direct `git clone` is blocked by container DNS; one branch test must be repeated on an exact current checkout against real `pnt_ring_recovery.c`.
+- Host tests use local source mirrors because direct `git clone` is blocked by container DNS; the actual content of `pnt_ring_recovery.c` was mirrored and executed, though the entire main checkout was not available. Repeat tests against exact main checkout during integration review.
 - The ROM2 smoke runs actual Z80 adapter code, but only the **nonresident** path: PNT writes and the VDP are not tested in that smoke. Resident scheduler was validated by host tests only.
 - The current source does not supply the source-ROM→world-position adapter or a verified visual tile conversion. Those are prerequisites before wiring into gameplay.
 - Do **not** use graphical tile IDs as logical collision classifications or claim Button-2 trigger semantics. B pending PR #17/#18 identify a different temporary overlay mechanism (90/B0 classes), not equivalent to H06 C0 destruction.
