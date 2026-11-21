@@ -1,3 +1,13 @@
+# 2026-11-21 — openMSX slot-rollover recovery snapshot
+
+- New compile-time one-shot G3/SAT probe `SMS2MSX_TEST_SLOT_ROLLOVER`, runner `SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT=1`, capture Tcl and independent `tools/mapper/verify_sparse_slot_reuse_capture.py`.
+- At camera scroll top 31, incoming WORLD row 63 partially overwrites outgoing physical slot 31; concurrent edits target resident world row 31 x3, resident row 36 x7, nonresident row 63 x4. After abort/recovery the camera stays at 31, exactly two physical slots are reconstructed, and row63 is not installed prematurely.
+- Independent openMSX PNT debugger capture: 1024/1024 physical bytes exactly match expected WORLD rows31–62; SHA256 `e5d4f809c59c5aa0ff5836733488266121c3fc79ba4e495c4314dbf9bfae31d1` identical across ASCII8/ASCII16 × two repetitions. Capture-only ROM halts on marker; this is not a completed gameplay benchmark.
+- Standard sparse32+distributed MegaROM rerun on both mappers: 694/694 VBlank positive, PNT/G3/SAT/colors conform; host suite 50 PASS. Logs and protocols: `docs/reports/PNT_SLOT_ROLLOVER_OPENMSX_CAPTURE_2026-11-21.md`.
+- No production runtime change; no GitHub Actions. Remaining risk: mixed VRAM state before abort might be displayed; physical V9938 timing and real PSG/AI/collision budget unknown.
+
+---
+
 # 2026-11-21 — PNT slot-reuse stress regression
 
 - Added `tests/test_pnt_sparse_slot_reuse.py`: 86 camera tile-row transitions, full ring 1024B invariant after each commit, nonresident edits incorporated into subsequent row upload, dirty cell commits every seventh row, and three torn streaming row interventions around slot wrap at camera 30,31,62.

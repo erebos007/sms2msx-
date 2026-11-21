@@ -59,6 +59,9 @@ static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
 static uint8_t race_row_done, race_recovery_done;
+#ifdef SMS2MSX_TEST_SLOT_ROLLOVER
+static uint8_t slot_rollover_done;
+#endif
 #ifdef SMS2MSX_CAPTURE_MID_RECOVERY
 static uint8_t mid_capture_done;
 #endif
@@ -190,6 +193,19 @@ static uint8_t mutate(uint8_t x, uint8_t y, uint8_t tile) {
     return status;
 }
 static void scripted_mutations(void) {
+#ifdef SMS2MSX_TEST_SLOT_ROLLOVER
+    /* Interrupted incoming ROW 63 aliases outgoing WORLD row 31 in slot 31.
+     * Concurrent edits affect the outgoing line, a different resident line,
+     * and the not-yet-resident incoming line. */
+    if(!slot_rollover_done && scheduler.scroll_row==31 && slice.active &&
+       slice.sent==8 && scheduler.transfer.kind==PL_PNT_TX_ROW) {
+        mutate(3,31,0x91);
+        mutate(4,63,0x92);
+        mutate(7,36,0x93);
+        slot_rollover_done=1;
+    }
+    return;
+#else
     uint8_t x;
 #ifdef SMS2MSX_TEST_REVISION_RACE
     /* Inject exactly after the FIRST 8-byte chunk of a pending PNT ROW.
@@ -244,6 +260,7 @@ static void scripted_mutations(void) {
         edited_flags|=16;
         ++resync_count;
     }
+#endif /* !SMS2MSX_TEST_SLOT_ROLLOVER */
 }
 static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t wanted=*pixel;
@@ -355,6 +372,19 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         if(committed_kind==PL_PNT_TX_ROW) ++row_count;
         else if(committed_kind==PL_PNT_TX_DIRTY) ++dirty_count;
         else if(committed_kind==PL_PNT_TX_RECOVERY) ++recovery_count;
+#ifdef SMS2MSX_CAPTURE_SLOT_ROLLOVER
+        if(slot_rollover_done && !dirty.needs_resync &&
+           committed_kind==PL_PNT_TX_RECOVERY) {
+            RESULT[42]=scheduler.scroll_row;
+            RESULT[43]=(uint8_t)recovery_count;
+            RESULT[40]=0x6e;
+            for(;;) {
+#asm
+                halt
+#endasm
+            }
+        }
+#endif
 #ifdef SMS2MSX_CAPTURE_AFTER_RECOVERY
         /* Capture only after all deliberately modified rows were restored,
          * before scrolling can evict them from the physical ring. */

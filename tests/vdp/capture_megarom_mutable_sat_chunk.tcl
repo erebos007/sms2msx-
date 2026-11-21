@@ -9,6 +9,20 @@ file mkdir $out_dir
 set speed 500
 set mid_captured 0
 proc capture_mutable_sat_chunk {} {
+    if {[info exists ::env(SMS2MSX_CAPTURE_SLOT)] && $::env(SMS2MSX_CAPTURE_SLOT) == 1 &&
+        [debug read memory 0xD828] == 110} {
+        foreach {name region address length} {
+            slot_reuse_pnt VRAM 0x8000 1024
+            slot_reuse_meta memory 0xD828 4
+        } {
+            set f [open "$::out_dir/$name.bin" w]
+            fconfigure $f -translation binary -encoding binary
+            puts -nonewline $f [debug read_block $region $address $length]
+            close $f
+        }
+        screenshot -raw "$::out_dir/slot_reuse_screenshot.png"
+        exit
+    }
     if {[info exists ::env(SMS2MSX_CAPTURE_MID)] && $::env(SMS2MSX_CAPTURE_MID) == 1 && !$::mid_captured &&
         [debug read memory 0xD828] == 108} {
         foreach {name region address length} {

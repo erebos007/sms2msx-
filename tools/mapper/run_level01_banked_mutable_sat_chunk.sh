@@ -56,6 +56,7 @@ done
 : "${SMS2MSX_MUTABLE_SAT_DISTRIBUTED:=0}"
 : "${SMS2MSX_MUTABLE_SAT_CAPTURE_MID:=0}"
 : "${SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER:=0}"
+: "${SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT:=0}"
 : "${SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK:=0}"
 case "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" in 0|1);; *) echo "invalid strict VBlank setting" >&2; exit 2;; esac
 if [ "$SMS2MSX_MUTABLE_SAT_RECOVERY32" = 1 ] && [ "$SMS2MSX_MUTABLE_SAT_SPARSE" != 1 ]; then
@@ -107,8 +108,15 @@ for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
             afterflag="-DSMS2MSX_CAPTURE_AFTER_RECOVERY"
             rom="${rom}_after"
         fi
+        slotflag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT" = 1 ]; then
+            test "$SMS2MSX_MUTABLE_SAT_SPARSE" = 1 || { echo "SLOT capture requires SPARSE=1" >&2; exit 2; }
+            test "$SMS2MSX_MUTABLE_SAT_RECOVERY32" = 1 || { echo "SLOT capture requires RECOVERY32=1" >&2; exit 2; }
+            slotflag="-DSMS2MSX_TEST_SLOT_ROLLOVER -DSMS2MSX_CAPTURE_SLOT_ROLLOVER"
+            rom="${rom}_slot"
+        fi
         "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag $sparseflag $distribute_flag $midflag $afterflag -create-app -m \
+            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag $sparseflag $distribute_flag $midflag $afterflag $slotflag -create-app -m \
             -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" \
             -o "$rom" tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c \
             src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
@@ -135,11 +143,19 @@ PYMAP
             capture_dir="$OUT/${short}_${policy}_run$n"
             mkdir -p "$capture_dir"
             rm -f "$capture_dir"/*.bin
-            SMS2MSX_CAPTURE_AFTER="$SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER" SMS2MSX_CAPTURE_MID="$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" SMS2MSX_CAPTURE_DIR="$capture_dir" timeout 50s env SDL_AUDIODRIVER=dummy \
+            SMS2MSX_CAPTURE_SLOT="$SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT" SMS2MSX_CAPTURE_AFTER="$SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER" SMS2MSX_CAPTURE_MID="$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" SMS2MSX_CAPTURE_DIR="$capture_dir" timeout 50s env SDL_AUDIODRIVER=dummy \
                 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
                 -machine C-BIOS_MSX2_64K -cart "$rom.rom" -romtype "$mapper" \
                 -script tests/vdp/capture_megarom_mutable_sat_chunk.tcl \
                 >"$capture_dir/openmsx.log" 2>&1
+            if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT" = 1 ]; then
+                test -s "$capture_dir/slot_reuse_pnt.bin"
+                test -s "$capture_dir/slot_reuse_meta.bin"
+                python3 tools/mapper/verify_sparse_slot_reuse_capture.py \
+                    --assets "$ASSETS" --capture-dir "$capture_dir"
+                n=$((n+1))
+                continue
+            fi
             if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_AFTER" = 1 ]; then
                 test -s "$capture_dir/after_recovery_pnt.bin"
                 test -s "$capture_dir/after_recovery_meta.bin"

@@ -1,3 +1,13 @@
+# REPRISE — 2026-11-21 — PREUVE VRAM openMSX du slot recyclé au passage caméra 31
+
+**Jalon machine-level** : `docs/reports/PNT_SLOT_ROLLOVER_OPENMSX_CAPTURE_2026-11-21.md`. Le nouveau diagnostic `SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT=1` reproduit sous openMSX un transfert incomplet de la future ligne 63 dans le slot VRAM 31, une modification WORLD concurrente sur les lignes 31 et 36 et sur la ligne future 63, puis une récupération sélective de deux slots sous caméra figée à top=31. Une capture juste après les deux ACK de récupération, avant tout retry du stream, valide **1024/1024 octets PNT exacts** et l'absence de remplacement prématuré de la ligne 31 par la ligne 63. SHA-256 snapshot `e5d4f809c59c5aa0ff5836733488266121c3fc79ba4e495c4314dbf9bfae31d1`, identique pour ASCII8 et ASCII16 et leurs deux répétitions. La ROM de capture s'arrête volontairement au marqueur `D828h=6Eh` : ne pas lui demander un résultat final 48 octets.
+
+**Non-régression** : scénario principal MegaROM G3/SAT mutable, sparse32/distributed, recompilé et testé avec les deux mappers : 694/694 contrôles S#2.VR positifs et VRAM PNT/G3/SAT/couleurs conforme. 50 tests hôte PASS. Aucun changement du moteur de production dans ce jalon, uniquement des macros de diagnostic, Tcl, vérificateur et rapport.
+
+**Prochain problème** : capturer l'état partiellement écrit AVANT la réparation, analyser sa visibilité possible au raster, puis tester une mitigation safe (shadow/offscreen). Ensuite mesurer le budget CPU son/IA/collisions et passer au gameplay authentique. `OUTI×8` par défaut sur G3, `OTIR` disponible en fallback ; validation V9938 physique toujours nécessaire. Dépôt GitHub `main` fait foi, DevLab existant ; cinq workflows Actions uniquement manuels, **aucune Action à déclencher**.
+
+---
+
 # REPRISE — 2026-11-21 — Validation des slots PNT recyclés
 
 **Dernier test** : `tests/test_pnt_sparse_slot_reuse.py`, documenté dans `docs/reports/PNT_SPARSE_SLOT_REUSE_2026-11-21.md`. Régression C hôte utilisant les vrais modules WORLD/dirty/recovery/scheduler/chunker : **86 transitions de caméra**, contrôle intégral du ring physique 1024 octets après chaque transition, mutations non résidentes puis prises en compte au streaming, dirty writes ordinaires, et trois interruptions de ROW à top=30/31/62 (franchissement de la frontière des 32 slots). La récupération reconstruit précisément **deux slots distincts** (ligne sortante et ligne entrante partagent le même slot), puis reprend sans écraser les modifications WORLD. 50 tests hôte PASS.
