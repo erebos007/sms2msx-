@@ -48,3 +48,25 @@ These remain local, not published with private ROM or state bytes. Source-only t
 - The source macro-screen is not a physical collision specification: retain actor-specific rules, H19 conditional state25 class40 restoration, H23 class20 animation and H25 egg collision hypotheses.
 
 **Confidence HIGH**: original ROM map and name-table coordinates, direct Gearsystem no-patch inputs and RAM states. **Inference MEDIUM**: practical button2 viability of candidate macrocells inferred from H24; **UNKNOWN** actual no-patch special trigger. No Actions, merges or Agent A runtime edits.
+
+## H27 continuation: third genuine class20 opening, reaches Y160
+
+An additional fresh original-SMS, input-only Gearsystem sequence from the **same canonical 1497-frame state** extends the right-directed route:
+
+```
+RIGHT 3 frames; Button2 1 frame; WAIT 68;
+RIGHT 45; WAIT 65; RIGHT 50
+# boundary at Y144: state02 X196.0, Y144.0, C15B=00, C421=1
+Button2 1 frame
+# player state04 X200,Y144; C292=1, C290=3CB4h, C29C=C29D=0
+WAIT 70
+# player state02 X200,Y144; C292=0
+RIGHT 60
+# player state02 X218.5,Y160; C15B=00, C292=0
+WAIT 70
+# player unchanged at X218.5,Y160
+```
+
+This is **a third genuinely input-triggered class20 mutation** along the descending route, at name word base `3CB4h`; no 0F57/0F6D/0F8E hit is asserted. The last 70-frame idle result was recorded, even though the external command wrapper reported a wall-time limit afterward: rely on actual log lines, not the wrapper status. The source macro corresponding to target `3CB4h` is at SMS name row 18, column 26, which is in a solid class20 platform to the right of source macro class40 (9,9).
+
+Local trace `probe_p1_y144_deeper.log` SHA-256 `b5ff4ee36eaec81b0b49c01fc6f0763b068491e830189978926c137fac6397fe`. No continuous frame-by-frame VRAM trace at this third mutation, and no 40/80/A0 natural trigger. The next step is to decode the **overhead class20** at the Y160 right-neighbor geometry and find a different entry orientation or dig path; do not keep pressing Button2 at a geometrically blocked cell.
