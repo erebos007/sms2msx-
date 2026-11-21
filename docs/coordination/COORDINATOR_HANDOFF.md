@@ -1,6 +1,6 @@
 # SMS2MSX — Relève du coordinateur
 
-**Date du constat :** 2026-11-21. **Source :** documents de `main`, proposition de B sur sa branche, PR #2, Issues #3 et #4.  
+**Date du constat :** 2026-11-21, après intégration des PR #5 et #2. **Source :** documents de `main`, PR #5/#2 et Issues #3/#4.  
 **Statut :** instantané de coordination, à actualiser lors de la prochaine revue. Ne pas considérer les statuts ci-dessous comme une surveillance en temps réel.
 
 ## Mission
@@ -14,7 +14,7 @@
 - B : RE SMS, branche `research/penguinland-sms-re`.
 - Coordinateur : arbitrage, qualité, dépendances, décisions et transmission.
 - `main` : référence intégrée ; branche B : recherche non nécessairement fusionnée.
-- Références : `PROJECT_INSTRUCTIONS.md`, `AGENT_GOVERNANCE.md`, `RE_DEVELOPMENT_INTERFACE.md` (proposée par B dans PR #2).
+- Références : `PROJECT_INSTRUCTIONS.md`, `AGENT_GOVERNANCE.md`, `RE_DEVELOPMENT_INTERFACE.md` (intégrée à `main` par PR #2).
 
 ## Dernier état technique rapporté dans main
 
@@ -26,7 +26,7 @@ SHA-256 rapportés :
 
 Ces empreintes sont celles des artefacts **rapportés**, non recalculées pendant la présente revue. Consulter `docs/reports/PENGUINLAND_LEVEL01_INTERACTIVE_PREVIEW_2026-11-21.md`.
 
-**B — analyse terrain niveau 1 :** PR [#2](https://github.com/erebos007/sms2msx-/pull/2) ouverte/proposée, contenant une interface A↔B et des preuves statiques de décodage du niveau 1 (440 octets, 16×55 macrocodes, classes d'attributs SMS). Les classes ne prouvent **pas** une table universelle de solidité ; absence de validation dynamique dans le périmètre H01/H02. Ne pas transformer `tile_id>4` en règle SMS vérifiée.
+**B — analyse terrain niveau 1 :** PR [#2](https://github.com/erebos007/sms2msx-/pull/2) fusionnée dans `main`, contenant une interface A↔B et des preuves statiques de décodage du niveau 1 (440 octets, 16×55 macrocodes, classes d'attributs SMS). Les classes ne prouvent **pas** une table universelle de solidité ; absence de validation dynamique dans le périmètre H01/H02. Ne pas transformer `tile_id>4` en règle SMS vérifiée.
 
 **Besoins bloquants :**
 - [Issue #3](https://github.com/erebos007/sms2msx-/issues/3) : prédicats de collision joueur/œuf et vecteurs SMS déterministes.
@@ -36,7 +36,7 @@ Ces empreintes sont celles des artefacts **rapportés**, non recalculées pendan
 
 1. **P0 A :** valider une compilation/test de la version exacte de `main`, préserver la ROM interactive et remplacer progressivement les hypothèses de collision par des règles démontrées.
 2. **P0 B :** répondre aux Issues #3/#4 par preuves ROM et tests dynamiques, sans attendre un désassemblage complet.
-3. **P0 coordination :** examiner la PR #2 ; préserver la proposition d'interface de B et décider de son intégration sans écraser son travail.
+3. **P0 coordination :** maintenir l'interface A↔B intégrée par PR #2, suivre les nouvelles preuves et arbitrer les dépendances sans écraser les contributions de B.
 4. **P1 A :** mutations de briques et œuf, puis Cameel et autres mécaniques du niveau 1 ; mesurer les performances réelles lorsque nécessaire.
 5. **Framework :** capitaliser les interfaces réutilisables, sans refonte spéculative du moteur.
 
@@ -52,7 +52,7 @@ Ces empreintes sont celles des artefacts **rapportés**, non recalculées pendan
 
 1. Relire les neuf documents de démarrage dans l'ordre.
 2. Vérifier les HEAD `main` et branche B, PR et Issues ; rechercher toute nouvelle branche de A.
-3. Vérifier le statut de la PR #2 et les nouvelles preuves sur #3/#4.
+3. Vérifier les nouveaux commits/PR de B après la PR #2 fusionnée et les nouvelles preuves sur #3/#4.
 4. Comparer les rapports de A et B : écarts, dépendances, prochaine ROM et critères d'acceptation.
 5. Consigner décisions et références précises dans ce fichier ; ne pas recopier les rapports entiers.
 6. Proposer les PR de coordination nécessaires sans fusion unilatérale.
