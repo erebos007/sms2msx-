@@ -2,12 +2,12 @@
 # Usage: SMS2MSX_PROBE_REPORT=/tmp/result.txt SMS2MSX_PROBE_PNG=/tmp/screen.png
 #   openmsx -machine C-BIOS_MSX2_64K -cart ROM -romtype ASCII8 \
 #     -script tests/openmsx/penguinland_c0_pr25_probe.tcl
-# Runs after 40 simulated seconds to allow the original Level01 boot and
+# Runs after 30 simulated seconds to allow the original Level01 boot and
 # the opt-in diagnostic camera sweep to complete; no input is injected.
 if {![info exists ::env(SMS2MSX_PROBE_REPORT)]} {
     error "SMS2MSX_PROBE_REPORT is required"
 }
-after time 40 {
+after time 30 {
     set f [open $::env(SMS2MSX_PROBE_REPORT) w]
     puts $f "pc=[reg PC]"
     for {set i 0} {$i < 28} {incr i} {
