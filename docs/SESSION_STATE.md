@@ -1,3 +1,12 @@
+# 2026-11-21 — SCREEN4/G3 default OUTI×8, generic MSX2 remains OTIR
+
+- Added `src/backend/msx2/screen4_g3_transfer_policy.h`; sets eight-byte transfer strategy to OUTI×8 when no caller override is set, then delegates to generic policy. Compile-time `SMS2MSX_VDP_TRANSFER8_STRATEGY=0` retains OTIR. SCREEN5 and generic MSX2 policy remain unchanged.
+- Mutable SAT+PNT MegaROM probe now includes the G3 policy and runner defaults to `g3default otir` for regression; `outi8` still explicit. Checker recognizes `g3default`. Three additional host policy tests validate default, fallback, invalid config.
+- OpenMSX 22.0/z88dk 2.5: with optional 16-byte recovery, ASCII8+ASCII16 both 755/755 S#2.VR checks good (no revision race) and 852/852 (two races), no PNT/G3/SAT/color errors; explicit OTIR fallback remains memory-correct with 1/2 VBlank checks negative. 48 host tests PASS.
+- See `docs/reports/SCREEN4_G3_OUTI8_DEFAULT_2026-11-21.md` for commands and hashes. This does NOT establish safety of OUTI's 16-T port pacing on all physical V9938, nor include sound, collisions, AI and sprite compound costs. Next: interim VRAM/ring coherence and nonblocking recovery. No Actions.
+
+---
+
 # 2026-11-21 — Recovery 16-byte opt-in and split timing/integrity verdicts
 
 - Implemented `pl_pnt_chunk_begin_limited` with explicit immutable 8/16-byte limit. Default `pl_pnt_chunk_begin` retains 8 bytes; diagnostic applies 16 only for RECOVERY, including recovery restart after revision invalidation.

@@ -10,11 +10,9 @@ static uint8_t level_world[3520];
 #include "level01_v9938_palette.h"
 #include "../../src/backend/msx2/sprite_sat_writer.h"
 #include "../../src/backend/msx2/vdp_burst.h"
-/* Select a framework capability at compile time for this benchmark. */
-#ifdef SMS2MSX_BENCH_OUTI8
-#define SMS2MSX_VDP_TRANSFER8_STRATEGY 1
-#endif
-#include "../../src/backend/msx2/vdp_transfer_policy.h"
+/* SCREEN4/G3 uses OUTI×8 by default; test runner can override with
+ * -DSMS2MSX_VDP_TRANSFER8_STRATEGY=0 for the OTIR reference. */
+#include "../../src/backend/msx2/screen4_g3_transfer_policy.h"
 #define PL_MUTABLE_BANKED 1
 #include "pnt_frame_scheduler.h"
 #include "pnt_chunk_upload.h"

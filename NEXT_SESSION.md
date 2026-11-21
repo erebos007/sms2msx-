@@ -1,3 +1,13 @@
+# REPRISE — 2026-11-21 — SCREEN 4/G3 utilise OUTI×8 par défaut
+
+**Nouveau jalon :** `docs/reports/SCREEN4_G3_OUTI8_DEFAULT_2026-11-21.md`. SCREEN 4/G3 inclut désormais `src/backend/msx2/screen4_g3_transfer_policy.h`, qui choisit `OUTI×8` par défaut pour les transferts PNT fixes de huit octets. Repli explicite par `-DSMS2MSX_VDP_TRANSFER8_STRATEGY=0`; la politique générique MSX2/S5 demeure `OTIR`. Le runner accepte `g3default` (absence d'override), `otir`, `outi8`, et exécute `g3default otir` par défaut. Ne pas confondre l'option 16 octets de récupération (toujours opt-in) avec ce changement.
+
+**Validation locale avec récupération 16 octets :** deux MegaROM 128 Kio, ASCII8 et ASCII16. `g3default` : 755/755 contrôles VBlank positifs sans races et 852/852 avec deux mutations concurrentes ; PNT 0/1024, G3 0/5760, SAT/couleurs exactes. Repli `otir` : 754/755 (ASCII8), 753/755 (ASCII16), mais VRAM conforme. 48 tests locaux PASS, dont trois nouveaux tests du défaut G3. V9938 physique NON testé avec `OUTI×8` : conserver le repli OTIR pour essais matériels.
+
+**Priorité suite :** capture VRAM intermédiaire en cours de récupération, puis suppression/masquage des 64 frames de gel sans incohérence visible ; développer ensuite déplacements/collisions/œuf/Cameel/PSG et remesurer le budget. SOUND/IA non comptabilisés dans nos diagnostics. Toujours committer les résultats testés sur `main`, ne déclencher AUCUNE Action GitHub ; vérifier systématiquement les cinq workflows manuels. Pas de HUD dans Penguin Land.
+
+---
+
 # REPRISE — 2026-11-21 — Récupération PNT 16 octets expérimentale
 
 **Nouveau jalon** : `docs/reports/PNT_RECOVERY_16BYTE_VBLANK_2026-11-21.md`. Le fractionneur PNT propose désormais une taille de bloc de 8 ou 16 octets. L'option `SMS2MSX_MUTABLE_SAT_RECOVERY16=1` applique 16 octets seulement aux lignes de récupération ; streaming normal 8 octets et `OTIR` par défaut inchangés. Tests ASCII8/ASCII16 et `OTIR`/`OUTI×8` en émulation : intégrité VRAM PNT/G3/SAT/couleurs conforme avec et sans modifications WORLD concurrentes. 820→755 frames sans race et 1012→852 frames avec deux races ; le gel complet de 32 lignes passe de 128 à 64 transactions VBlank. `OUTI×8` obtient 755/755 et 852/852 contrôles VBlank, `OTIR` présente 1–2 contrôles négatifs, sans corruption détectée. 45 tests locaux PASS.

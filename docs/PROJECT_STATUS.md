@@ -1,3 +1,9 @@
+# 2026-11-21 — SCREEN4/G3 OUTI×8 default, per-backend compile-time policy
+
+G3 fixed eight-byte RAM→VRAM transactions now select OUTI×8 by default through a dedicated header; generic MSX2 transfer API and SCREEN5 remain OTIR by default. Explicit `-DSMS2MSX_VDP_TRANSFER8_STRATEGY=0` retains OTIR fallback. Local ASCII8/ASCII16 MegaROM diagnostics on openMSX 22.0 with opt-in 16-byte recovery report 755/755 VBlank checks (no race) and 852/852 (concurrent WORLD edits), exact PNT 1024B / G3 5760B / SAT / colors. OTIR fallback still functionally correct but shows 1–2 negative VBlank checks. Host 48 tests PASS. This is not a hardware timing guarantee. Actual PSG/AI/collision workload remains unimplemented, and 64-frame ring recovery freeze remains the next P0 performance bottleneck. Report `docs/reports/SCREEN4_G3_OUTI8_DEFAULT_2026-11-21.md`. GitHub Actions manual-only; normal direct commits to main.
+
+---
+
 # 2026-11-21 — Selectable accelerated PNT recovery pacing
 
 Framework now allows PNT 8- or 16-byte chunk transaction pacing, explicitly selected by the caller. A diagnostic opt-in uses 16 bytes per RECOVERY VBlank while leaving streaming ROW at 8, restoring full physical PNT ring in 64 instead of 128 frame transactions. Local ASCII8/ASCII16 MegaROM tests with synthetic actors, dirty edits and concurrent WORLD revision races show exact independent VRAM PNT/G3/SAT/colors. Overall completion improved 820→755 frames (no races) and 1012→852 (two races), without asserting accurate physical V9938 margins. VBlank checks: OUTI×8 755/755 and 852/852; OTIR 1–2 negative checks, VRAM exact. `OTIR` remains default, `OUTI×8` opt-in; 16-byte recovery also opt-in. Audio, AI, collisions and authentic Penguin Land gameplay are not included. The 64-frame camera freeze is still unsuitable for production. Detailed report: `docs/reports/PNT_RECOVERY_16BYTE_VBLANK_2026-11-21.md`. All five workflows manual-only.

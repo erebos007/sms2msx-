@@ -48,7 +48,7 @@ for bank in 1 2 4 5 6 7; do
 done
 : "${SMS2MSX_MUTABLE_SAT_REPEAT:=2}"
 : "${SMS2MSX_MUTABLE_SAT_MAPPERS:=ASCII8 ASCII16}"
-: "${SMS2MSX_MUTABLE_SAT_POLICIES:=otir outi8}"
+: "${SMS2MSX_MUTABLE_SAT_POLICIES:=g3default otir}"
 : "${SMS2MSX_MUTABLE_SAT_RACE:=0}"
 : "${SMS2MSX_MUTABLE_SAT_RECOVERY16:=0}"
 : "${SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK:=0}"
@@ -56,7 +56,7 @@ case "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" in 0|1);; *) echo "invalid strict VBl
 for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
     case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) exit 2;; esac
     for policy in $SMS2MSX_MUTABLE_SAT_POLICIES; do
-        case "$policy" in otir) extra=;; outi8) extra=-DSMS2MSX_BENCH_OUTI8;; *) exit 2;; esac
+        case "$policy" in otir) extra=-DSMS2MSX_VDP_TRANSFER8_STRATEGY=0;; outi8) extra=-DSMS2MSX_VDP_TRANSFER8_STRATEGY=1;; g3default) extra=;; *) exit 2;; esac
         rom="$OUT/${short}_${policy}"
         raceflag=""
         if [ "$SMS2MSX_MUTABLE_SAT_RACE" = 1 ]; then

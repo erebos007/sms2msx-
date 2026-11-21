@@ -12,7 +12,7 @@ from pathlib import Path
 p=argparse.ArgumentParser()
 p.add_argument('--assets',type=Path,required=True)
 p.add_argument('--capture-dir',type=Path,required=True)
-p.add_argument('--policy',choices=['otir','outi8'],required=True)
+p.add_argument('--policy',choices=['otir','outi8','g3default'],required=True)
 p.add_argument('--race', choices=['0','1'], default='0')
 p.add_argument('--recovery16', choices=['0','1'], default='0')
 p.add_argument('--require-zero-vblank-misses', action='store_true',
