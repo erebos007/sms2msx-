@@ -1,3 +1,15 @@
+# 2026-11-21 — First Level 1 interactive preview ROM produced
+
+**Functional progress:** a 128-KiB MegaROM starts directly in real Level 1 SCREEN4/G3 and accepts MSX keyboard/joystick input. Temporary penguin moves left/right, jumps, lands on tiles, and causes vertical camera/PNT scrolling. The program uses existing engine modules rather than a standalone mock renderer. Two emulated mappers (ASCII8, ASCII16) passed input/jump/scroll capture-based tests with zero recorded VBlank overruns or scheduler errors. No HUD.
+
+**Available ROMs (local validated reconstructed baseline):** ASCII8 SHA-256 `f17d692caa1a5cf6a30b6fcfaf16d03dd8fc539b6f6b9379f23a359549c3d02e`; ASCII16 `d1d8e4f370bc5334ed71c25a68f62f1e7f6b8ab8e716ff7ee036e0e38711a78e`. Bundle `SMS2MSX_PenguinLand_Level01_InteractivePreview_2026-11-21.zip` in Library `/SMS2MSX/PenguinLand/Runtime`, SHA-256 `89cfdfe3fc8a42efa5a6fde8ad13c617185532ba1e71c390082d5dd89d2db2fd`.
+
+**Not yet authentic:** collision/physics numbers provisional, temporary silhouette, camera still follows player rather than secondary egg actor; no tile destruction, egg puzzle, Cameel or sound. This is an *interactive preview*, not complete vertical slice/game. Full emulator VRAM verification and exact latest `main` build still required (local sources were reconstructed from archival handoff due no Git DNS).
+
+**Immediate priority:** compile/test exact committed `main` then replace provisional collision map and sprite/animation via SMS observations, implement brick mutations/egg, then Cameel. No GitHub Actions, five workflows manual only; preserve the strategic development directive and existing technical evidence. Report: `docs/reports/PENGUINLAND_LEVEL01_INTERACTIVE_PREVIEW_2026-11-21.md`.
+
+---
+
 # 2026-11-21 — Gameplay actor kernel avancé, premier vertical slice encore non livré
 
 **État :** corrections fonctionnelles ciblées du noyau acteur existant, pas de jeu jouable. Le contact au sol au repos est maintenu et la poussée de l'œuf est annulée lorsque la destination joueur OU œuf heurte un obstacle. Test natif GCC UBSan et régression `tests/test_actor_floor_and_push.py` PASS. Rapport `docs/reports/PENGUINLAND_ACTOR_GROUND_PUSH_2026-11-21.md`; commits de code `3b4b36a` et test `0152c2f`.
