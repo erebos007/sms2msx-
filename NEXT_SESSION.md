@@ -1,3 +1,15 @@
+# 2026-11-21 — Interface de coordination RE agent B / gameplay agent A
+
+Agent B : branche `research/penguinland-sms-re`, HEAD consulté `c611318f0f0586fb5d2c33d8e5e338c727d1ba08` ; **aucune PR trouvée** à cette lecture et aucune spécification B fusionnée dans `main`. Interface proposée (branche B uniquement) : `docs/coordination/RE_DEVELOPMENT_INTERFACE.md`. Ne pas modifier ni fusionner aveuglément la branche B.
+
+Spécifications B consultées : `LEVEL01_DIRECT_ROM_CLASS_DECODER_2026-11-21.md`, `LEVEL01_ORIGINAL_TERRAIN_CLASSES_2026-11-21.md`, `TERRAIN_ATTRIBUTE_READER_0744_2026-11-21.md`, `RE_P0_COLLISION_HANDOFF_2026-11-21.md`. Fait important : source ROM level01 = 440 octets de macrocodes (16×55) ; les classes de terrain SMS proviennent des attributs des name-words, non des indices de motifs V9938. La classification actuelle `tile_id>4` reste **provisoire** ; les classes retrouvées 00/20/40/60/70/80/A0/C0/E0 **ne sont pas des solidités prouvées**. Ne pas intégrer cette table sans réponse acteur/état et test dynamique.
+
+Demandes RE publiées : [Issue #3](https://github.com/erebos007/sms2msx-/issues/3) : prédicats terrain joueur/œuf et vecteurs de contact ; [Issue #4](https://github.com/erebos007/sms2msx-/issues/4) : destruction/mutation des briques, Button 2, C0/C2A2-C2A3 et passages œuf. Les résultats de B seront repris au fil des commits/PR, en privilégiant leurs versions fusionnées à `main`.
+
+**Priorité immédiate inchangée :** consolider et rendre plus fidèle la ROM interactive déjà produite, sans attendre B si une information n'est pas nécessaire. Valider sous openMSX et publier ROM+SHA256 par jalon. Aucun GitHub Actions ; cinq workflows manuels.
+
+---
+
 # 2026-11-21 — Premier Penguin Land niveau 1 interactif en ROM ASCII8/ASCII16 (préversion)
 
 **Livrable réalisé :** `games/PenguinLand/runtime/level01_playable.c`, `tools/mapper/build_level01_playable.sh`, `tools/mapper/run_level01_playable_local.sh`, `tools/mapper/verify_level01_playable.py` et deux scripts Tcl sous `tests/vdp/`. Le nouvel entrypoint réutilise le moteur SCREEN4/G3, le WORLD 32×110, le scheduler PNT, le chunker, la SAT Sprite Mode 2, le transfert VDP et `actor_sim` ; **aucun HUD**. `actor_sim.c` supporte désormais `PL_NO_EGG_PUSH` pour écarter uniquement du premier build la poussée non encore connectée, sans modifier le défaut et ses tests.
