@@ -37,6 +37,7 @@ static uint8_t c0_phase_graphics[32];
 #endif
 #include "terrain_c0_world.h"
 #include "terrain_c0_event.h"
+#include "terrain_c0_coordinates.h"
 #endif
 
 #define RESULT ((volatile uint8_t *)0xD800)
@@ -253,8 +254,22 @@ static uint8_t run_one_frame(uint16_t *pixel) {
      * the WORLD revision during a partially uploaded PNT row. */
     if(!scheduler.pending) {
         if(!c0_started && frame_count>=40U &&
+           scheduler.scroll_row>=27U && scheduler.scroll_row<=50U &&
            level_classes[50U*32U+2U]==0xc0U) {
-            c0_started=pl_c0_event_enqueue(&c0_event,0x3d84U);
+            /* Build a source name address from the current MSX2 world-row
+             * epoch. It is a DIAGNOSTIC synthesis, not observed SMS C15B:
+             * the original egg and input state machine is not ported yet. */
+            uint16_t abs_scroll=(uint16_t)scheduler.scroll_row*8U;
+            uint8_t sms_scroll=(uint8_t)(abs_scroll%224U);
+            uint8_t sms_y=(uint8_t)((50U-scheduler.scroll_row)*8U);
+            uint16_t sms_addr=pl_sms_name_address_0766(16U,sms_y,sms_scroll);
+            pl_sms_world_anchor anchor;
+            pl_c0_world_coord target;
+            if(sms_addr!=PL_SMS_NAME_INVALID &&
+               pl_sms_make_anchor(abs_scroll,sms_scroll,&anchor) &&
+               pl_c0_name_to_world(sms_addr,&anchor,&target) &&
+               target.x==2U && target.y==50U)
+                c0_started=pl_c0_event_enqueue(&c0_event,sms_addr);
         }
         if(c0_started && c0_event.tag) {
             pl_c0_transition phase;
