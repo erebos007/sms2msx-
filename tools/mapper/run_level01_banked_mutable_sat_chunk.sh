@@ -51,8 +51,20 @@ done
 : "${SMS2MSX_MUTABLE_SAT_POLICIES:=g3default otir}"
 : "${SMS2MSX_MUTABLE_SAT_RACE:=0}"
 : "${SMS2MSX_MUTABLE_SAT_RECOVERY16:=0}"
+: "${SMS2MSX_MUTABLE_SAT_RECOVERY32:=0}"
+: "${SMS2MSX_MUTABLE_SAT_SPARSE:=0}"
+: "${SMS2MSX_MUTABLE_SAT_CAPTURE_MID:=0}"
 : "${SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK:=0}"
 case "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" in 0|1);; *) echo "invalid strict VBlank setting" >&2; exit 2;; esac
+if [ "$SMS2MSX_MUTABLE_SAT_RECOVERY32" = 1 ] && [ "$SMS2MSX_MUTABLE_SAT_SPARSE" != 1 ]; then
+    echo "RECOVERY32 is only implemented for the selective PNT recovery diagnostic" >&2
+    exit 2
+fi
+if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" = 1 ] &&
+   { [ "$SMS2MSX_MUTABLE_SAT_RECOVERY16" != 1 ] || [ "$SMS2MSX_MUTABLE_SAT_SPARSE" != 1 ]; }; then
+    echo "Intermediate 16-byte PNT capture requires SPARSE=1 and RECOVERY16=1" >&2
+    exit 2
+fi
 for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
     case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) exit 2;; esac
     for policy in $SMS2MSX_MUTABLE_SAT_POLICIES; do
@@ -68,8 +80,23 @@ for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
             paceflag="-DSMS2MSX_TEST_RECOVERY16"
             rom="${rom}_recovery16"
         fi
+        if [ "$SMS2MSX_MUTABLE_SAT_RECOVERY32" = 1 ]; then
+            if [ "$SMS2MSX_MUTABLE_SAT_RECOVERY16" = 1 ]; then echo "Cannot select both recovery sizes" >&2; exit 2; fi
+            paceflag="-DSMS2MSX_TEST_RECOVERY32"
+            rom="${rom}_recovery32"
+        fi
+        sparseflag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_SPARSE" = 1 ]; then
+            sparseflag="-DPL_PNT_SPARSE_RECOVERY"
+            rom="${rom}_sparse"
+        fi
+        midflag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" = 1 ]; then
+            midflag="-DSMS2MSX_CAPTURE_MID_RECOVERY"
+            rom="${rom}_mid"
+        fi
         "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag -create-app -m \
+            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag $sparseflag $midflag -create-app -m \
             -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" \
             -o "$rom" tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c \
             src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
@@ -88,7 +115,7 @@ from pathlib import Path
 import re,sys
 m=Path(sys.argv[1]).read_text()
 a=re.search(r'^__CODE_END_head\s*= \$([0-9A-Fa-f]+)',m,re.M)
-assert a and int(a.group(1),16)<0x6000,('fixed code crosses bank window',a.group(1) if a else None)
+assert a and int(a.group(1),16)<0x5F00,('fixed code enters reserved safety margin below bank window',a.group(1) if a else None)
 PYMAP
         n=1
         while [ "$n" -le "$SMS2MSX_MUTABLE_SAT_REPEAT" ]; do
@@ -96,16 +123,24 @@ PYMAP
             capture_dir="$OUT/${short}_${policy}_run$n"
             mkdir -p "$capture_dir"
             rm -f "$capture_dir"/*.bin
-            SMS2MSX_CAPTURE_DIR="$capture_dir" timeout 50s env SDL_AUDIODRIVER=dummy \
+            SMS2MSX_CAPTURE_MID="$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" SMS2MSX_CAPTURE_DIR="$capture_dir" timeout 50s env SDL_AUDIODRIVER=dummy \
                 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" \
                 -machine C-BIOS_MSX2_64K -cart "$rom.rom" -romtype "$mapper" \
                 -script tests/vdp/capture_megarom_mutable_sat_chunk.tcl \
                 >"$capture_dir/openmsx.log" 2>&1
+            if [ "$SMS2MSX_MUTABLE_SAT_CAPTURE_MID" = 1 ]; then
+                test -s "$capture_dir/intermediate_pnt.bin"
+                test -s "$capture_dir/intermediate_meta.bin"
+                python3 tools/mapper/verify_sparse_mid_recovery.py \
+                    --assets "$ASSETS" --capture-dir "$capture_dir"
+                n=$((n+1))
+                continue
+            fi
             strictflag=""
             if [ "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" = 1 ]; then strictflag="--require-zero-vblank-misses"; fi
             python3 tools/mapper/verify_mutable_sat_chunk.py \
                 --assets "$ASSETS" --capture-dir "$capture_dir" --policy "$policy" \
-                --race "$SMS2MSX_MUTABLE_SAT_RACE" --recovery16 "$SMS2MSX_MUTABLE_SAT_RECOVERY16" $strictflag
+                --race "$SMS2MSX_MUTABLE_SAT_RACE" --recovery16 "$SMS2MSX_MUTABLE_SAT_RECOVERY16" --recovery32 "$SMS2MSX_MUTABLE_SAT_RECOVERY32" --sparse "$SMS2MSX_MUTABLE_SAT_SPARSE" $strictflag
             n=$((n+1))
         done
     done

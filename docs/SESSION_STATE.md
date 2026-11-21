@@ -1,3 +1,13 @@
+# 2026-11-21 — Selective PNT recovery and intermediate VRAM proof
+
+- New optional `PL_PNT_SPARSE_RECOVERY` keeps a 32-physical-row / 4-byte bitmap; tracks overflowed queued resident edits and torn writes. Recovery clears only successfully reconstructed slots and resumes once the bitmap is empty. Existing complete-ring fallback remains unmodified unless the macro is enabled.
+- New opt-in `SMS2MSX_MUTABLE_SAT_RECOVERY32=1` (requires SPARSE=1) sends the entire 32-byte row in ONE VBlank with prepared OTIR; standard G3 8-byte streaming still OUTI×8. `pl_pnt_chunk_begin_limited` supports 8/16/32. Banked chunk `peek` moved outside DI. More conservative ROM fixed-code-head limit `0x5F00`.
+- Local tests: 49 host PASS; repeated ASCII8/ASCII16 openMSX 22.0 normal mode **692/692** S#2.VR, mid-ROW mutation **694/694**; final 1024-byte PNT, 5760-byte G3, SAT and colors independently correct and results byte-identical across repetitions. Original full-ring recovery16 path remains 755/755; sparse16 normal 693/693, two mid-transfer races 698/698.
+- New one-shot intermediate Tcl+Z80 capture demonstrates that after the first 16-byte write to physical slot 13/world row 45, byte x16 remains old 0x03 instead of new 0x70. Reporter distinguishes this transient physical name-table inconsistency from final VRAM correctness. Capture-only mode intentionally halts and emulator exits on marker.
+- Caveats: 32-byte whole-row test with `RACE=1` exercises ONE ROW race, not a second mid-recovery race (single recovery transfer has no inter-frame split). No real V9938 hardware timing, no real PSG/IA/collision budget. Report: `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`. No GitHub Actions.
+
+---
+
 # 2026-11-21 — SCREEN4/G3 default OUTI×8, generic MSX2 remains OTIR
 
 - Added `src/backend/msx2/screen4_g3_transfer_policy.h`; sets eight-byte transfer strategy to OUTI×8 when no caller override is set, then delegates to generic policy. Compile-time `SMS2MSX_VDP_TRANSFER8_STRATEGY=0` retains OTIR. SCREEN5 and generic MSX2 policy remain unchanged.

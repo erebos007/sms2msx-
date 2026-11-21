@@ -60,6 +60,12 @@ int main(void) {
     if(!pl_pnt_chunk_peek(&p,&address,&buf,&length) || length!=16 || address!=0x8210)return 25;
     if(!pl_pnt_chunk_ack(&p))return 26;
     if(pl_pnt_chunk_begin_limited(&p,0x8200,src,32,12))return 27;
+    /* Whole-row upload is one atomic scheduling unit (single VBlank). */
+    if(!pl_pnt_chunk_begin_limited(&p,0x8300,src,32,32))return 28;
+    if(!pl_pnt_chunk_peek(&p,&address,&buf,&length) ||
+       length!=32 || address!=0x8300)return 29;
+    if(memcmp(buf,src,32))return 30;
+    if(!pl_pnt_chunk_ack(&p) || p.active)return 31;
     return 0;
 }
 '''

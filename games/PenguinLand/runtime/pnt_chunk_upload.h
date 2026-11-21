@@ -26,7 +26,7 @@ void pl_pnt_chunk_reset(pl_pnt_chunk_upload *p) PL_RUNTIME_ABI;
  * prepared buffer to be reused only AFTER scheduler commit. */
 uint8_t pl_pnt_chunk_begin(pl_pnt_chunk_upload *p, uint16_t addr,
                             const uint8_t *bytes, uint8_t size) PL_RUNTIME_ABI;
-/* Optional recovery pacing: 8- or 16-byte chunks. Affects PNT only;
+/* Optional recovery pacing: 8-, 16- or 32-byte chunks. Affects PNT only;
  * physical VBlank budget must be verified for the actual SAT workload.
  */
 uint8_t pl_pnt_chunk_begin_limited(pl_pnt_chunk_upload *p, uint16_t addr,

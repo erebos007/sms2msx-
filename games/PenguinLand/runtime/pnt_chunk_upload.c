@@ -17,7 +17,7 @@ uint8_t pl_pnt_chunk_begin_limited(pl_pnt_chunk_upload *p, uint16_t addr,
     if (!p || !bytes || p->active || size==0 ||
         size>PL_PNT_MAX_TRANSFER_BYTES ||
         (size!=1 && (size & (PL_PNT_CHUNK_BYTES-1U))) ||
-        (chunk_bytes!=8 && chunk_bytes!=16)) return 0;
+        (chunk_bytes!=8 && chunk_bytes!=16 && chunk_bytes!=32)) return 0;
     p->base=addr; p->size=size; p->sent=0; p->in_flight=0;
     p->chunk_bytes=chunk_bytes;
     for(i=0;i<size;++i) p->bytes[i]=bytes[i];

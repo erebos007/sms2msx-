@@ -123,7 +123,16 @@ uint8_t pl_pnt_frame_abort_partial(pl_pnt_frame_scheduler *s,
 {
     if (!s || !q || !s->pending) return 0;
     /* No commit: previous chunks may have overwritten the physical ring. */
+#ifdef PL_PNT_SPARSE_RECOVERY
+    if(s->transfer.kind==PL_PNT_TX_ROW ||
+       s->transfer.kind==PL_PNT_TX_RECOVERY ||
+       s->transfer.kind==PL_PNT_TX_DIRTY)
+        pl_pnt_dirty_force_resync(q,s->scroll_row,
+            (uint8_t)(((s->transfer.vram_address-PL_WORLD_PNT_BASE)>>5)&31u));
+    else q->needs_resync=1;
+#else
     q->needs_resync=1;
+#endif
     s->pending=0;
     s->transfer.kind=PL_PNT_TX_NONE;
     s->recovery.active=0;

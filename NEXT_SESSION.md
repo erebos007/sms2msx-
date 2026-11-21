@@ -1,3 +1,15 @@
+# REPRISE PRIORITAIRE — 2026-11-21 — Récupération PNT sélective / ligne entière en VBlank
+
+**HEAD de référence : main (voir dernier commit).** Rapport : `docs/reports/PNT_SPARSE_WHOLE_ROW_RECOVERY_2026-11-21.md`. Le moteur PNT propose désormais `PL_PNT_SPARSE_RECOVERY` (opt-in) : un bitmap de 32 slots physiques (4 octets) permet de ne reconstruire QUE les lignes touchées par les tuiles modifiées ou par une transaction interrompue. Sur le débordement synthétique de 17 modifications concentrées dans la ligne 45, une seule ligne est réécrite, et non les 32. La sauvegarde de WORLD et les mutations concurrentes restent cohérentes.
+
+**Nouvelle option de diagnostic** : `SMS2MSX_MUTABLE_SAT_SPARSE=1 SMS2MSX_MUTABLE_SAT_RECOVERY32=1` : reconstruire chaque ligne touchée en une seule transaction de 32 octets pendant VBlank. Transferts réguliers de 8 octets = `OUTI×8` sur G3, récupération 32 octets = `OTIR` préparé ; le backend générique et SCREEN5 ne changent pas. Les alternatives historiques full-ring / recovery16 restent disponibles. La récupération sélective n'est PAS encore un défaut de production, faute de marge CPU mesurée avec son/IA/collisions et de validation V9938 physique.
+
+**Preuves locales** : 49 tests hôte PASS, openMSX 22.0 + z88dk 2.5. Deux exécutions par mapper (ASCII8/ASCII16) SANS race : **692/692 VBlank positifs** et PNT/G3/SAT/couleurs exactes ; deux exécutions par mapper AVEC mutation interrompant une ligne ROW : **694/694 positifs**, mêmes lectures VRAM et sorties binaires reproductibles. L'ancien chemin full-ring recovery16 reste à 755/755 ; les variantes sparse16 donnent 693/693 et, avec deux races, 698/698. L'option de capture intermédiaire prouve qu'après 16 octets de la ligne 45, x16 vaut encore 0x03 au lieu de 0x70 ; **un état PNT mixte réel existe**. Le transfert complet 32 octets dans le même VBlank évite cette fenêtre entre deux frames dans le scénario étudié.
+
+**Prochaine étape** : tests discriminants sur des modifications réparties sur plusieurs lignes et mutations en mouvement de caméra ; quantifier les VBlank avec charge audio, IA, collisions et sprites composites ; essai physique Panasonic A1-WSX avant toute généralisation. Puis gameplay pingouin/œuf/Cameel. Pas de HUD dans Penguin Land. Vérifier les cinq workflows en `workflow_dispatch` uniquement, ne lancer AUCUNE GitHub Action, committer les jalons testés sur `main`. Le dépôt GitHub est la référence ; ne jamais pousser l'ancien ZIP local en bloc.
+
+---
+
 # REPRISE — 2026-11-21 — SCREEN 4/G3 utilise OUTI×8 par défaut
 
 **Nouveau jalon :** `docs/reports/SCREEN4_G3_OUTI8_DEFAULT_2026-11-21.md`. SCREEN 4/G3 inclut désormais `src/backend/msx2/screen4_g3_transfer_policy.h`, qui choisit `OUTI×8` par défaut pour les transferts PNT fixes de huit octets. Repli explicite par `-DSMS2MSX_VDP_TRANSFER8_STRATEGY=0`; la politique générique MSX2/S5 demeure `OTIR`. Le runner accepte `g3default` (absence d'override), `otir`, `outi8`, et exécute `g3default otir` par défaut. Ne pas confondre l'option 16 octets de récupération (toujours opt-in) avec ce changement.

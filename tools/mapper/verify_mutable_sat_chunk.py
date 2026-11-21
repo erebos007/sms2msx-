@@ -15,6 +15,8 @@ p.add_argument('--capture-dir',type=Path,required=True)
 p.add_argument('--policy',choices=['otir','outi8','g3default'],required=True)
 p.add_argument('--race', choices=['0','1'], default='0')
 p.add_argument('--recovery16', choices=['0','1'], default='0')
+p.add_argument('--recovery32', choices=['0','1'], default='0')
+p.add_argument('--sparse', choices=['0','1'], default='0')
 p.add_argument('--require-zero-vblank-misses', action='store_true',
                help='strict timing gate; normal regression reports missed checks separately')
 a=p.parse_args()
@@ -27,14 +29,28 @@ assert result[2:6]==bytes(4),('Z80 VRAM audit',result.hex())
 assert int.from_bytes(result[6:8],'little')==688,('scroll',result.hex())
 frames=int.from_bytes(result[8:10],'little')
 expected_frames = (1012 if a.race=='1' else 820) if a.recovery16=='0' else (852 if a.race=='1' else 755)
-assert frames==expected_frames,('frame count',frames,expected_frames,result.hex())
-assert result[10]==86 and result[12]==(2 if a.race=='1' else 3) and result[11]==(80 if a.race=='1' else 32),('row/recovery/dirty counts',result.hex())
-assert result[13]==(23 if a.race=='1' else 21),('edit count',result.hex())
+if a.recovery32=='1':
+    assert a.sparse=='1', 'recovery32 currently exercised only in sparse probe'
+    expected_frames=700
+if a.sparse=='0':
+    assert frames==expected_frames,('frame count',frames,expected_frames,result.hex())
+else:
+    assert 688 <= frames < expected_frames,('sparse frame count',frames,expected_frames,result.hex())
+expected_recovery = (3 if a.race=='1' else 1) if a.sparse=='1' else (80 if a.race=='1' else 32)
+if a.sparse=='1' and a.recovery32=='1' and a.race=='1':
+    expected_recovery=3
+assert result[10]==86 and result[12]==(2 if a.race=='1' else 3) and result[11]==expected_recovery,('row/recovery/dirty counts',result.hex())
+expected_edits = (22 if a.recovery32=='1' else 23) if a.race=='1' else 21
+assert result[13]==expected_edits,('edit count',result.hex())
 passed=int.from_bytes(result[14:16],'little')
 missed=int.from_bytes(result[16:18],'little')
 assert passed+missed==frames,(passed,missed)
-assert result[18:24]==bytes((0,1,9,16,86,31)),('scheduler/SAT state',result.hex())
-assert result[29:31]==(bytes((1,1)) if a.race=='1' else bytes((0,0))),('race flags',result.hex())
+if a.sparse=='1':
+    assert result[18:20]==bytes((0,1)) and result[20]>0 and result[21:24]==bytes((16,86,31)),('scheduler/SAT state',result.hex())
+else:
+    assert result[18:24]==bytes((0,1,9,16,86,31)),('scheduler/SAT state',result.hex())
+expected_race=(bytes((1,0)) if a.recovery32=='1' else bytes((1,1))) if a.race=='1' else bytes((0,0))
+assert result[29:31]==expected_race,('race flags',result.hex())
 if a.require_zero_vblank_misses:
     assert missed==0,('strict VBlank timing gate',passed,missed)
 assert result[32:48]==(a.assets/'screen4_g3_patterns.bin').read_bytes()[:16]

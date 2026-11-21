@@ -19,12 +19,22 @@ typedef struct {
     uint8_t count;
     uint8_t needs_resync;
     uint16_t revision; /* increments for every valid WORLD mutation */
+#ifdef PL_PNT_SPARSE_RECOVERY
+    uint8_t resync_slots[4]; /* 32 physical ring slots, bitmap */
+#endif
 } pl_pnt_dirty_queue;
 typedef void (*pl_pnt_write_fn)(uint16_t addr, uint8_t tile_id, void *ctx);
 void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q) PL_RUNTIME_ABI;
+#ifdef PL_PNT_SPARSE_RECOVERY
+/* Force resync of the torn physical slot plus ALL queued resident edits.
+ * The caller must freeze scrolling while this mask is consumed. */
+void pl_pnt_dirty_force_resync(pl_pnt_dirty_queue *q,
+        uint8_t scroll_row, uint8_t physical_slot) PL_RUNTIME_ABI;
+#endif
 /* Mutates authoritative WORLD map. Nonresident rows need no VRAM update.
- * On overflow, latch needs_resync: caller MUST re-upload the resident ring
- * from WORLD data before reset; do NOT silently lose pending changes.
+ * On overflow, latch needs_resync: caller MUST reconcile physical PNT
+ * against WORLD (all 32 rows, or tracked affected slots when compiled
+ * with PL_PNT_SPARSE_RECOVERY) before clearing pending changes.
  */
 uint8_t pl_pnt_dirty_edit(pl_pnt_dirty_queue *q, pl_world_collision *world,
                           uint8_t x, uint8_t y, uint8_t tile_id,

@@ -7,7 +7,23 @@ if {[info exists ::env(SMS2MSX_CAPTURE_DIR)]} {
 }
 file mkdir $out_dir
 set speed 500
+set mid_captured 0
 proc capture_mutable_sat_chunk {} {
+    if {[info exists ::env(SMS2MSX_CAPTURE_MID)] && $::env(SMS2MSX_CAPTURE_MID) == 1 && !$::mid_captured &&
+        [debug read memory 0xD828] == 108} {
+        foreach {name region address length} {
+            intermediate_pnt VRAM 0x8000 1024
+            intermediate_meta memory 0xD828 4
+        } {
+            set f [open "$::out_dir/$name.bin" w]
+            fconfigure $f -translation binary -encoding binary
+            puts -nonewline $f [debug read_block $region $address $length]
+            close $f
+        }
+        screenshot -raw "$::out_dir/intermediate_screenshot.png"
+        set ::mid_captured 1
+        exit
+    }
     if {[debug read memory 0xD81F] != 126} {
         after realtime 0.2 capture_mutable_sat_chunk
         return
@@ -24,6 +40,10 @@ proc capture_mutable_sat_chunk {} {
         fconfigure $f -translation binary -encoding binary
         puts -nonewline $f [debug read_block $region $address $length]
         close $f
+    }
+    if {[info exists ::env(SMS2MSX_CAPTURE_MID)] && $::env(SMS2MSX_CAPTURE_MID) == 1 && !$::mid_captured} {
+        puts stderr "Intermediate recovery capture was never reached"
+        exit 4
     }
     screenshot -raw "$::out_dir/screenshot.png"
     exit

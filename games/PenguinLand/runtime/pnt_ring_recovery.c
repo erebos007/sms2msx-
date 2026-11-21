@@ -26,6 +26,15 @@ uint8_t pl_pnt_ring_recovery_prepare(pl_pnt_ring_recovery *r,
         r->scroll_row=scroll_row;
         r->revision=q->revision;
     }
+#ifdef PL_PNT_SPARSE_RECOVERY
+    /* Skip untouched physical rows. Preserve cursor order so a revision
+     * abort restarts scanning at zero without losing previously cleared bits. */
+    while (r->next_row<32) {
+        uint8_t slot=(uint8_t)((scroll_row+r->next_row)&31u);
+        if(q->resync_slots[slot>>3] & (uint8_t)(1u<<(slot&7u))) break;
+        ++r->next_row;
+    }
+#endif
     if (r->next_row>=32) return 0;
     /* Sequence is world top row through top+31, but ring slot follows
      * absolute world row modulo 32 (independent of scroll position). */
@@ -52,12 +61,30 @@ uint8_t pl_pnt_ring_recovery_commit(pl_pnt_ring_recovery *r,
         r->active=0; /* retry from row zero at next prepare */
         return 0;
     }
+#ifdef PL_PNT_SPARSE_RECOVERY
+    {
+        uint8_t slot=(uint8_t)((scroll_row+r->next_row)&31u);
+        q->resync_slots[slot>>3] &= (uint8_t)~(1u << (slot&7u));
+    }
+#endif
     ++r->next_row;
+#ifdef PL_PNT_SPARSE_RECOVERY
+    {
+        uint8_t i,any=0;
+        for(i=0;i<4;++i) any|=q->resync_slots[i];
+        if(!any) {
+            pl_pnt_dirty_reset(q);
+            r->active=0;
+            return 1;
+        }
+    }
+#else
     if (r->next_row==32) {
         /* Only this full successful pass may acknowledge overflow. */
         pl_pnt_dirty_reset(q);
         r->active=0;
         return 1;
     }
+#endif
     return 0;
 }

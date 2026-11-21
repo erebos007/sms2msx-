@@ -44,7 +44,7 @@ static uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
 static sms2msx_sat_actor actors[3];
 static sms2msx_sat_pack_result packed;
 static uint16_t dropped_d8, good_frames, line_overrun, color_updates;
-static uint8_t prev_count=255, prev_indices[3]={255,255,255};
+static uint8_t prev_indices[3]={255,255,255};
 static uint8_t color_first, color_length;
 static const uint8_t actor_palettes[3]={0x0e,0x0f,0x06};
 
@@ -54,23 +54,18 @@ static const uint8_t actor_pattern[32] = {
     0xaa,0x55,0xaa,0x55,0xaa,0x55,0xaa,0x55,
     0x55,0xaa,0x55,0xaa,0x55,0xaa,0x55,0xaa
 };
-static const uint8_t actor_color[16] = {
-    0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,
-    0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e
-};
-static const uint8_t actor_sat[8] = {39,100,0,0,0xd0,0,0,0};
 static pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
 static uint8_t race_row_done, race_recovery_done;
+#ifdef SMS2MSX_CAPTURE_MID_RECOVERY
+static uint8_t mid_capture_done;
+#endif
 static uint8_t edited_flags;
 static uint16_t row_count, dirty_count, recovery_count, frame_count;
 static uint16_t pending_failures, resync_count, edit_count, first_vblank_miss;
 static uint16_t errors;
-static uint32_t first_bad_address=0xffffffffUL;
-static uint8_t first_bad_expected=0, first_bad_actual=0;
-static uint8_t current_scroll_row=0, first_bad_scroll_row=0;
 
 static void bios_screen4(void)
 {
@@ -100,12 +95,6 @@ static uint16_t verify(uint32_t address, const uint8_t *data, uint16_t length)
     for (i=0; i<length; ++i) {
         uint8_t actual=sms2msx_vdp_read_vram_byte();
         if (actual!=data[i]) {
-            if (first_bad_address==0xffffffffUL) {
-                first_bad_address=address+i;
-                first_bad_expected=data[i];
-                first_bad_actual=actual;
-                first_bad_scroll_row=current_scroll_row;
-            }
             ++mismatches;
         }
     }
@@ -143,22 +132,6 @@ static void upload_g3_section(uint32_t pattern_base, uint32_t color_base)
 
 /* After scrolling by k tile rows, world row k+31 is below the viewport.
  * Its physical ring slot is safe to replace before it enters the viewport. */
-
-static void prepare_stream_row(uint8_t scroll_row)
-{
-    uint16_t world_row=(uint16_t)scroll_row+31U;
-    uint8_t x;
-    for(x=0; x<32;++x)
-        row_buffer[x]=(world_row < WORLD_ROWS)
-            ? level_world[world_row*32U+x] : 0;
-}
-static void upload_stream_chunk(uint8_t scroll_row,uint8_t chunk)
-{
-    uint16_t world_row=(uint16_t)scroll_row+31U;
-    uint8_t offset=(uint8_t)(chunk*8U);
-    uint8_t slot=(uint8_t)(world_row&31U);
-    sms2msx_vdp_upload_fixed8_prepared(PNT_BASE+(uint32_t)slot*32U+offset,row_buffer+offset);
-}
 
 static uint16_t verify_final_ring(void)
 {
@@ -200,7 +173,6 @@ static void prepare_actors(uint16_t scroll)
         for(j=0;j<16;++j) color_shadow[(uint16_t)i*16U+j]=actor_palettes[packed_indices[i]];
     }
     for(i=packed.written;i<3;++i) prev_indices[i]=255;
-    prev_count=packed.written;
     if(color_first!=255) {
         color_length=(uint8_t)((packed.written-color_first)*16u);
         ++color_updates;
@@ -231,13 +203,19 @@ static void scripted_mutations(void) {
     /* A second revision change AFTER a recovery row's first chunk.
      * Only run once in the deliberately overflow-triggered recovery. */
     if (race_row_done && !race_recovery_done && edited_flags==31U &&
-#ifdef SMS2MSX_TEST_RECOVERY16
+#ifdef SMS2MSX_TEST_RECOVERY32
+        slice.active && slice.sent==32 &&
+#elif defined(SMS2MSX_TEST_RECOVERY16)
         slice.active && slice.sent==16 &&
 #else
         slice.active && slice.sent==8 &&
 #endif
         scheduler.transfer.kind==PL_PNT_TX_RECOVERY &&
+        #ifdef PL_PNT_SPARSE_RECOVERY
+        scheduler.recovery.next_row<32) {
+#else
         scheduler.recovery.next_row>=16) {
+#endif
         mutate(7,45,0x5b);
         race_recovery_done=1;
         return;
@@ -267,7 +245,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint8_t kind=PL_PNT_TX_NONE, done=0, n, vstatus;
     uint16_t address;
     const uint8_t *bytes;
-    uint8_t size;
+    uint8_t size, has_slice;
     ++frame_count;
     scripted_mutations();
     if(!dirty.needs_resync && wanted<TOTAL_SCROLL_PIXELS) ++wanted;
@@ -279,7 +257,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         if(kind!=PL_PNT_TX_NONE) {
             if(!pl_pnt_chunk_begin_limited(&slice,scheduler.transfer.vram_address,
                        scheduler.transfer.bytes,scheduler.transfer.size,
-#ifdef SMS2MSX_TEST_RECOVERY16
+#ifdef SMS2MSX_TEST_RECOVERY32
+                       kind==PL_PNT_TX_RECOVERY ? 32 : 8
+#elif defined(SMS2MSX_TEST_RECOVERY16)
                        kind==PL_PNT_TX_RECOVERY ? 16 : 8
 #else
                        8
@@ -302,7 +282,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         if(!scheduler.pending || kind!=PL_PNT_TX_RECOVERY ||
            !pl_pnt_chunk_begin_limited(&slice,scheduler.transfer.vram_address,
                           scheduler.transfer.bytes,scheduler.transfer.size,
-#ifdef SMS2MSX_TEST_RECOVERY16
+#ifdef SMS2MSX_TEST_RECOVERY32
+                          32
+#elif defined(SMS2MSX_TEST_RECOVERY16)
                           16
 #else
                           8
@@ -311,6 +293,12 @@ static uint8_t run_one_frame(uint16_t *pixel) {
             ++pending_failures;return 0;
         }
     }
+    /* Banked chunker ABI must not execute in the VBlank DI section.
+     * Prepare the stable RAM chunk and physical address ahead of time. */
+    has_slice=slice.active;
+    if(has_slice && !pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) {
+        ++pending_failures;return 0;
+    }
     prepare_actors(wanted);
     n=packed.written;
     wait_vblank();
@@ -318,9 +306,8 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     di
 #endasm
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
-    if(slice.active) {
-        if(!pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) { ++pending_failures; }
-        else if(size==8) sms2msx_vdp_upload_fixed8_prepared(address,bytes);
+    if(has_slice) {
+        if(size==8) sms2msx_vdp_upload_fixed8_prepared(address,bytes);
         else sms2msx_vdp_upload_ram_prepared(address,bytes,size);
     }
     sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<3 ? n+1 : n)*4));
@@ -335,6 +322,25 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     if(vstatus&0x40U) ++good_frames; else { ++line_overrun; if(!first_vblank_miss) first_vblank_miss=frame_count; }
     if(slice.active) {
         done=pl_pnt_chunk_ack(&slice);
+#ifdef SMS2MSX_CAPTURE_MID_RECOVERY
+        /* Emulator handshake at a precisely staged *half-written* row.
+         * Outside the DI critical section. This pause exists only in the
+         * diagnostic ROM and must never be linked into actual gameplay. */
+        if(!mid_capture_done && edited_flags==31U && dirty.needs_resync &&
+           scheduler.transfer.kind==PL_PNT_TX_RECOVERY &&
+           slice.active && slice.sent==16U) {
+            RESULT[42]=scheduler.scroll_row;
+            RESULT[43]=(uint8_t)(((scheduler.transfer.vram_address-PNT_BASE)>>5)&31U);
+            RESULT[40]=0x6c;
+            /* Dedicated capture-only ROM: Tcl reads VRAM on marker and
+             * terminates. Do not attempt to resume a stopped transaction. */
+            for(;;) {
+#asm
+                halt
+#endasm
+            }
+        }
+#endif
     } else done=1;
     if(done) {
         uint8_t committed_kind=scheduler.transfer.kind;
@@ -404,7 +410,7 @@ int main(void)
     sms2msx_vdp_write_register(1,0xe2);
     while(frame_count<1200U && (pixel<TOTAL_SCROLL_PIXELS ||
              scheduler.pending || slice.active || edited_flags!=31U ||
-#ifndef SMS2MSX_TEST_RECOVERY16
+#if !defined(SMS2MSX_TEST_RECOVERY16) && !defined(SMS2MSX_TEST_RECOVERY32)
              frame_count<820U
 #else
              0
@@ -416,7 +422,6 @@ int main(void)
 #asm
     di
 #endasm
-    current_scroll_row=scheduler.scroll_row;
     ring_errors=verify_final_ring();
     for(i=0;i<12;++i) {
         uint8_t v;
@@ -438,10 +443,22 @@ int main(void)
        pixel!=TOTAL_SCROLL_PIXELS || scheduler.scroll_row!=86 || dirty.needs_resync ||
        scheduler.pending || slice.active || edited_flags!=31U ||
        row_count!=86 ||
+#ifdef PL_PNT_SPARSE_RECOVERY
+#ifdef SMS2MSX_TEST_REVISION_RACE
+#ifdef SMS2MSX_TEST_RECOVERY32
+       !race_row_done || race_recovery_done || recovery_count!=3U ||
+#else
+       !race_row_done || !race_recovery_done || recovery_count!=3U ||
+#endif
+#else
+       recovery_count!=1U ||
+#endif
+#else
 #ifdef SMS2MSX_TEST_REVISION_RACE
        !race_row_done || !race_recovery_done || recovery_count!=80U ||
 #else
        recovery_count!=32 ||
+#endif
 #endif
        0) ? 0xE1 : 0x5A;
     RESULT[2]=(uint8_t)ring_errors;
