@@ -24,7 +24,7 @@ uint8_t pl_sms_probe_07cb_x(uint8_t x, uint8_t subtype, uint8_t vx_high)
     if ((vx_high & 0x80U)==0U) offset=(uint8_t)(0U-offset);
     return (uint8_t)(x+offset);
 }
-uint8_t pl_sms_player_state04_stop(const pl_sms_terrain_samples *samples)
+uint8_t pl_sms_player_state05_stop(const pl_sms_terrain_samples *samples)
 {
     return samples ? (uint8_t)((samples->first & 0xe0U)!=0U) : 0U;
 }
