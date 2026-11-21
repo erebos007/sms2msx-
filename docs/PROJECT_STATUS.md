@@ -1,3 +1,9 @@
+# 2026-11-21 — Pilotage recentré sur le Penguin Land jouable
+
+Directive de pilotage utilisateur intégrale ajoutée à `docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md` ; désormais cinquième lecture obligatoire à la reprise, après les quatre documents de suivi/DevLab. Elle complète les références techniques, sans les remplacer. Priorité P0 : clore au minimum nécessaire le risque visuel PNT partiellement écrit puis produire une ROM de niveau 1 avec pingouin réellement contrôlable, animations, collisions et scrolling sur le runtime existant. Jalons suivants : briques/œuf, Cameel et effets PSG ; mesurer alors les charges CPU réelles. Après deux jalons purement techniques, imposer une progression fonctionnelle sauf blocage critique. Commits sur main, aucune Action déclenchée. SHA-256 directive : `9a5f43ac910d132327fa566e4584344236393825c05dc4e853d4cd166ad3ea72`.
+
+---
+
 # 2026-11-21 — Slot rollover: openMSX capture corroborates C host invariant
 
 The sparse PNT runtime's torn-ROW recovery at camera top 31 is now validated by independent openMSX VRAM capture: interrupted upload of incoming row 63 aliases outgoing physical slot 31; two selective 32-byte recovery commits restore the outgoing row and another concurrently edited resident row without prematurely showing row 63. The full 1024-byte VRAM ring matches expected WORLD data (four byte-identical snapshots, ASCII8/ASCII16 × two runs, SHA256 `e5d4f809c59c5aa0ff5836733488266121c3fc79ba4e495c4314dbf9bfae31d1`). Main MegaROM benchmark remains 694/694 positive S#2.VR on both mappers, all PNT/G3/SAT/color checks exact, host suite 50 PASS. This diagnostic does **not** establish that the *pre-abort mixed slot* is never displayed. Physical V9938 timing, PSG/AI/collision workload and authentic gameplay remain untested. Report `docs/reports/PNT_SLOT_ROLLOVER_OPENMSX_CAPTURE_2026-11-21.md`. Five GitHub Actions workflows manual-only.

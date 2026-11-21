@@ -1,3 +1,12 @@
+# 2026-11-21 — Directive stratégique intégrée au protocole de reprise
+
+- Nouvelle référence de pilotage obligatoire : **`docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md`** (copie fidèle de la directive utilisateur du 21 novembre 2026, SHA-256 `9a5f43ac910d132327fa566e4584344236393825c05dc4e853d4cd166ad3ea72`). Lecture **après** `NEXT_SESSION.md`, `docs/SESSION_STATE.md`, `docs/PROJECT_STATUS.md`, `devlab/README.md` ; les rapports techniques restent obligatoires en fonction du sujet et ne sont pas remplacés.
+- Orientation : arrêter les travaux VDP marginaux ; conclure brièvement la question des artefacts PNT partiels, puis construire une **ROM de Penguin Land interactive : pingouin contrôlable et collisions sur niveau 1** avec moteur existant. Prochaines étapes : briques/œuf, Cameel et audio/performance réels.
+- Discipline : après deux jalons exclusivement infrastructure/diagnostics, exiger un livrable fonctionnel, sauf blocage critique démontré. ROM testable + SHA-256 par jalon fonctionnel ; pas de GitHub Actions, commits ordinaires sur `main`.
+- Aucune modification du runtime et aucun résultat de test gameplay revendiqué dans cette mise à jour documentaire.
+
+---
+
 # 2026-11-21 — openMSX slot-rollover recovery snapshot
 
 - New compile-time one-shot G3/SAT probe `SMS2MSX_TEST_SLOT_ROLLOVER`, runner `SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT=1`, capture Tcl and independent `tools/mapper/verify_sparse_slot_reuse_capture.py`.

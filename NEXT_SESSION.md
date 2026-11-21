@@ -1,3 +1,20 @@
+# DIRECTIVE DE PILOTAGE OBLIGATOIRE — 2026-11-21
+
+**Lire impérativement au début de CHAQUE nouvelle session, dans cet ordre :**
+1. `NEXT_SESSION.md` (ce document).
+2. `docs/SESSION_STATE.md`.
+3. `docs/PROJECT_STATUS.md`.
+4. `devlab/README.md`.
+5. **`docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md` — directive stratégique de pilotage obligatoire**, conservée intégralement, sans modifier ni remplacer les spécifications, analyses, rapports techniques et autres références du dépôt.
+
+**Priorité fonctionnelle mise à jour :** terminer brièvement la vérification de visibilité des écritures PNT partielles, choisir le correctif minimal sûr et produire **une ROM jouable avec le pingouin contrôlable, ses animations et collisions dans le décor réel du niveau 1**. Conserver et utiliser les composants existants du moteur. Ne pas entreprendre une nouvelle campagne d'optimisation VDP sans blocage démontré. Après deux jalons purement techniques consécutifs, le suivant doit démontrer une fonctionnalité jouable (sauf blocage critique prouvé). Chaque jalon fonctionnel doit produire ROM testable, tests et SHA-256.
+
+**Gouvernance :** cette directive pilote les priorités et la livraison ; elle **ne remplace PAS** les documents techniques. Les sources du dépôt `main` restent la référence du code. Réutiliser le DevLab, ne lancer **AUCUNE GitHub Action**, conserver les cinq workflows en mode manuel et committer normalement les modifications locales testées sur `main`.
+
+**Intégrité du document de pilotage :** SHA-256 `9a5f43ac910d132327fa566e4584344236393825c05dc4e853d4cd166ad3ea72`. Son contenu est copié tel que reçu et n'a pas été réécrit.
+
+---
+
 # REPRISE — 2026-11-21 — PREUVE VRAM openMSX du slot recyclé au passage caméra 31
 
 **Jalon machine-level** : `docs/reports/PNT_SLOT_ROLLOVER_OPENMSX_CAPTURE_2026-11-21.md`. Le nouveau diagnostic `SMS2MSX_MUTABLE_SAT_CAPTURE_SLOT=1` reproduit sous openMSX un transfert incomplet de la future ligne 63 dans le slot VRAM 31, une modification WORLD concurrente sur les lignes 31 et 36 et sur la ligne future 63, puis une récupération sélective de deux slots sous caméra figée à top=31. Une capture juste après les deux ACK de récupération, avant tout retry du stream, valide **1024/1024 octets PNT exacts** et l'absence de remplacement prématuré de la ligne 31 par la ligne 63. SHA-256 snapshot `e5d4f809c59c5aa0ff5836733488266121c3fc79ba4e495c4314dbf9bfae31d1`, identique pour ASCII8 et ASCII16 et leurs deux répétitions. La ROM de capture s'arrête volontairement au marqueur `D828h=6Eh` : ne pas lui demander un résultat final 48 octets.
