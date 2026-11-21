@@ -15,8 +15,8 @@ void pl_sms_probe_07a6(uint8_t x, uint8_t y, pl_sms_class_query query,
 void pl_sms_probe_07e5(uint8_t caller_b, uint8_t y, pl_sms_class_query query,
                         void *context, pl_sms_terrain_samples *samples);
 uint8_t pl_sms_probe_07cb_x(uint8_t x, uint8_t subtype, uint8_t vx_high);
-/* Predicate for player state 04: (C281 & E0h) != 0. */
-uint8_t pl_sms_player_state04_stop(const pl_sms_terrain_samples *samples);
+/* Predicate for player state 05: (C281 & E0h) != 0. */
+uint8_t pl_sms_player_state05_stop(const pl_sms_terrain_samples *samples);
 /* Predicate for secondary/egg state 13: ((C281|C282)&E0h)!=0. */
 uint8_t pl_sms_secondary_state13_stop(const pl_sms_terrain_samples *samples);
 #endif
