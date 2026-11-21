@@ -26,20 +26,20 @@ int main(void)
     f=(fixture){106,79,0x20,106,67,0x00,0};
     pl_sms_probe_07e5(106,80,query,&f,&s);
     assert(s.first==0x20 && s.second==0);
-    assert(pl_sms_player_state04_stop(&s)==1);
+    assert(pl_sms_player_state05_stop(&s)==1);
     f=(fixture){91,79,0,91,67,0x40,0};
     pl_sms_probe_07e5(91,80,query,&f,&s);
     assert(s.first==0 && s.second==0x40);
-    assert(pl_sms_player_state04_stop(&s)==0);
+    assert(pl_sms_player_state05_stop(&s)==0);
     assert(pl_sms_secondary_state13_stop(&s)==1);
     f=(fixture){77,99,0,77,87,0x60,0};
     pl_sms_probe_07e5(77,100,query,&f,&s);
     assert(s.second==0x60 && pl_sms_secondary_state13_stop(&s));
     s.first=0x10; s.second=0x10;
-    assert(!pl_sms_player_state04_stop(&s));
+    assert(!pl_sms_player_state05_stop(&s));
     assert(!pl_sms_secondary_state13_stop(&s));
     s.first=0xe0; s.second=0;
-    assert(pl_sms_player_state04_stop(&s));
+    assert(pl_sms_player_state05_stop(&s));
     puts("PASS H03/H04 SMS terrain probe geometry and actor predicates");
     return 0;
 }
