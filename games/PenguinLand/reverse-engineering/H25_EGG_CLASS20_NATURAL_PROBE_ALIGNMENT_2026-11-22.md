@@ -36,3 +36,30 @@ Reuse the precise no-injection Chimera state at boundary **2858** (or save state
 **Remaining P0:** natural contacts class40 at (5,33), 80 at (11,36), A0 at (9,36); dynamic original egg C0, E0/C19C and other player/egg collisions; live C15B and IY+21 at entry 0EB2. An attempt to re-run the 2808 entry breakpoint in this session again timed out *before reaching the breakpoint*, no additional runtime success claimed.
 
 **Verification:** SHA-gated, deterministic offline H25 checker over actual H22/H23 recorded evidence: **PASS** locally. Trace cross-correlation is empirical; the causal interpretation remains **MEDIUM** and target readback is **UNKNOWN** until breakpoint/counterfactual.
+
+## Additional original Z80 proof: empty terrain route 15EEh→1613h
+
+Further fixed-bank disassembly after the report was first published verifies the **exact conditional route** from `1532h JP Z,15EEh`:
+
+```asm
+15EE  DD 21 C0 C4   LD IX,C4C0h
+15F2  06 03         LD B,03h
+15F4  DD 7E 01      LD A,(IX+01h)
+15F7  B7            OR A
+15F8  28 06         JR Z,1600h      ; inactive slot: skip actor overlap
+15FA  CD EE 0B      CALL 0BEEh      ; test against egg, return carry on overlap
+15FD  DA 5E 15      JP C,155Eh      ; overlap aborts falling/state change
+1600  11 40 00      LD DE,0040h
+1603  DD 19         ADD IX,DE       ; next actor record
+1605  10 ED         DJNZ 15F4h     ; three slots C4C0/C500/C540
+1607  FD 6E 07      LD L,(IY+07h)  ; egg X fraction
+160A  FD 7E 08      LD A,(IY+08h)  ; egg X integer
+160D  D6 08         SUB 08h
+160F  67            LD H,A
+1610  22 8C C2      LD (C28Ch),HL
+1613  FD 36 01 13   LD (IY+01h),13h
+```
+
+Thus the source **does** establish that the paired 07A6 result becoming zero enters an actor-pool collision gate and, **if no active slot overlaps**, writes egg state13 at 1613h. The natural replay shows spatially matching probes and the state12→13 transition on the same frame; whether the CPU specifically executed `JP Z 15EE` and passed all three `0BEE` tests on frame2859 still awaits PC trace. This is a stronger conditional mechanism, not a newly completed emulator test. In particular do not omit the actor-pool overlap check when implementing the transition.
+
+Validation of this supplementary source span against the user-supplied ROM: exact bytes `15EE..1617` verified locally. The no-mutation counterfactual and live C15B/C281/C282 collection remain outstanding.
