@@ -37,7 +37,7 @@ static uint8_t c0_phase_graphics[32];
 #endif
 #include "terrain_c0_world.h"
 #include "terrain_c0_event.h"
-#include "terrain_c0_coordinates.h"
+#include "terrain_c0_diagnostic.h"
 #endif
 
 #define RESULT ((volatile uint8_t *)0xD800)
@@ -64,9 +64,7 @@ static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
 #ifdef PL_C0_DIAGNOSTIC
-static pl_c0_world_adapter c0_adapter;
-static pl_c0_event c0_event;
-static uint8_t c0_started, c0_phase_count, c0_last_status;
+static pl_c0_diag c0_diag;
 #endif
 static uint8_t edited_flags;
 static uint16_t row_count, dirty_count, recovery_count, frame_count;
@@ -248,44 +246,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     ++frame_count;
     gameplay_step();
 #ifdef PL_C0_DIAGNOSTIC
-    /* Isolated, opt-in renderer diagnostic. (2,50) is a ROM-verified C0
-     * macrocell in Level01; this is NOT an original input/egg trigger.
-     * Mutate only before preparing the next VDP transaction: never alter
-     * the WORLD revision during a partially uploaded PNT row. */
-    if(!scheduler.pending) {
-        if(!c0_started && frame_count>=40U &&
-           scheduler.scroll_row>=27U && scheduler.scroll_row<=50U &&
-           level_classes[50U*32U+2U]==0xc0U) {
-            /* Build a source name address from the current MSX2 world-row
-             * epoch. It is a DIAGNOSTIC synthesis, not observed SMS C15B:
-             * the original egg and input state machine is not ported yet. */
-            uint16_t abs_scroll=(uint16_t)scheduler.scroll_row*8U;
-            uint8_t sms_scroll=(uint8_t)(abs_scroll%224U);
-            uint8_t sms_y=(uint8_t)((50U-scheduler.scroll_row)*8U);
-            uint16_t sms_addr=pl_sms_name_address_0766(16U,sms_y,sms_scroll);
-            pl_sms_world_anchor anchor;
-            pl_c0_world_coord target;
-            if(sms_addr!=PL_SMS_NAME_INVALID &&
-               pl_sms_make_anchor(abs_scroll,sms_scroll,&anchor) &&
-               pl_c0_name_to_world(sms_addr,&anchor,&target) &&
-               target.x==2U && target.y==50U)
-                c0_started=pl_c0_event_enqueue(&c0_event,sms_addr);
-        }
-        if(c0_started && c0_event.tag) {
-            pl_c0_transition phase;
-            pl_c0_event_service(&c0_event,&phase);
-            if(phase.changed) {
-                uint8_t id[4],off,i;
-                off=(uint8_t)((phase.phase==1U)?
-                    (16U+4U*(frame_count&3U)):
-                    (4U*(5U-phase.phase)));
-                for(i=0;i<4U;++i) id[i]=c0_phase_graphics[off+i];
-                c0_last_status=pl_c0_world_apply(&c0_adapter,2U,50U,
-                         scheduler.scroll_row,&phase,id);
-                ++c0_phase_count;
-            }
-        }
-    }
+    pl_c0_diag_step(&c0_diag,frame_count);
 #endif
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
@@ -370,11 +331,13 @@ int main(void)
     sms_banked_copy_c0_graphics(c0_phase_graphics);
 #endif
 #ifdef PL_C0_DIAGNOSTIC
-    c0_adapter.logical_classes=level_classes;
-    c0_adapter.world=&world;
-    c0_adapter.dirty=&dirty;
-    c0_started=0; c0_phase_count=0; c0_last_status=0;
-    c0_event.tag=0; c0_event.timer=0;
+    c0_diag.adapter.logical_classes=level_classes;
+    c0_diag.adapter.world=&world;
+    c0_diag.adapter.dirty=&dirty;
+    c0_diag.phase_graphics=c0_phase_graphics;
+    c0_diag.scheduler=&scheduler;
+    c0_diag.started=0; c0_diag.phase_count=0; c0_diag.last_status=0;
+    c0_diag.event.tag=0; c0_diag.event.timer=0;
 #endif
     gameplay_init();
     bios_screen4();
@@ -435,14 +398,14 @@ int main(void)
         RESULT[14]=(uint8_t)row_count;
         RESULT[15]=packed.written;
 #ifdef PL_C0_DIAGNOSTIC
-        RESULT[20]=(uint8_t)((c0_started && !c0_event.tag &&
-                    c0_phase_count==5U)?0xa5U:0U);
-        RESULT[21]=c0_phase_count;
+        RESULT[20]=(uint8_t)((c0_diag.started && !c0_diag.event.tag &&
+                    c0_diag.phase_count==5U)?0xa5U:0U);
+        RESULT[21]=c0_diag.phase_count;
         RESULT[22]=level_classes[50U*32U+2U];
         RESULT[23]=level_world[50U*32U+2U];
         RESULT[24]=(uint8_t)dirty.revision;
-        RESULT[25]=c0_last_status;
-        RESULT[26]=c0_event.tag;
+        RESULT[25]=c0_diag.last_status;
+        RESULT[26]=c0_diag.event.tag;
         RESULT[27]=(uint8_t)frame_count;
 #endif
     }
