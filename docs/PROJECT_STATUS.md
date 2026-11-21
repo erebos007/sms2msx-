@@ -1,3 +1,9 @@
+# 2026-11-21 — Prepared PNT chunk upload for mutable MegaROM scheduler
+
+A small reusable PNT upload slicer is added to Penguin Land runtime; it snapshots 1- or 8/16/24/32-byte uploads and yields at most 8 bytes per acknowledgement. Host test PASS, 44 local tests PASS, z88dk object compilation PASS. It does not itself update the scheduler, camera, IRQ state or VRAM. This is a preparatory, **not a completed 720-frame MegaROM+SAT integration**; existing regression remains authoritative. Next: integrate PNT chunk commit/revision/recovery paths into the mutable 720-frame test and verify independently in openMSX ASCII8/ASCII16, preserving budget for unimplemented sound and enemy logic. Reference: `docs/reports/PNT_MUTABLE_CHUNKED_INTEGRATION_PLAN_2026-11-21.md`. GitHub Actions manual only.
+
+---
+
 # 2026-11-21 — Framework SAT/VDP opt-in transfer strategies published
 
 Framework components published: multi-actor SAT packing (`sprite_sat_writer`), Z80 RAM-to-VRAM prepared uploads (`vdp_burst`), and compile-time fixed-8-byte policy (`vdp_transfer_policy`: `OTIR` default, `OUTI×8` opt-in). MegaROM ASCII8/ASCII16 synthetic-VBlank benchmark and reproducible runner published alongside report `docs/reports/V9938_OUTI8_VBLANK_HEADROOM_2026-11-21.md`.

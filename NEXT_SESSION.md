@@ -1,3 +1,11 @@
+# 2026-11-21 — PNT mutable: fractionnement en 8 octets (étape de préparation validée)
+
+Le dépôt `main` contient désormais `games/PenguinLand/runtime/pnt_chunk_upload.{h,c}` et `tests/test_pnt_chunk_upload.py`. Ce composant indépendant découpe une transaction PNT de 32 octets en quatre blocs acquittés successivement et protège l'invariant « pas de `pl_pnt_frame_commit` avant la fin ». Test hôte PASS, 44/44 tests du DevLab PASS, compilation objet z88dk 2.5 PASS. **Attention : la ROM MegaROM mutable 720 frames + SAT n'est PAS encore intégrée ni validée.** Le document de référence est `docs/reports/PNT_MUTABLE_CHUNKED_INTEGRATION_PLAN_2026-11-21.md`.
+
+**Prochain objectif prioritaire** : récupérer depuis `main` les sources et dépendances exactes du scheduler mutable 720 frames (elles ne figurent pas dans l'ancien ZIP local), connecter l'acquittement de blocs au `pl_pnt_frame_commit` uniquement après quatre transferts, tester les mutations concurrentes de WORLD (révision obsolète), la récupération des 32 lignes et le scrolling, puis mesurer avec SAT/couleurs sur ASCII8/ASCII16. Ne pas supposer 720 frames si la récupération étalée en exige davantage. Compter les ressources futures de son/IA. Ne pas déclencher GitHub Actions ; committer les jalons testés sur `main`.
+
+---
+
 # REPRISE — 2026-11-21 — SAT multi-acteurs et benchmark OUTI×8 publiés sur main
 
 **Nouveau jalon (source publiée) :** voir `docs/reports/V9938_OUTI8_VBLANK_HEADROOM_2026-11-21.md`. Le framework MSX2 possède désormais `sprite_sat_writer.{c,h}`, `vdp_burst.{c,h}` et une sélection à la compilation de `OTIR` (défaut) ou `OUTI×8` (expérimental, sans validation matérielle). Le diagnostic `tests/vdp/screen4_g3_banked_sat_budget_probe.c`, son runner et le test hôte sont suivis dans le dépôt. Ressources, ROM et captures binaires demeurent dans l'archive locale de reprise.

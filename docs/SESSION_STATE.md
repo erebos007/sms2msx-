@@ -1,3 +1,13 @@
+# 2026-11-21 — PNT slice/recovery integration checkpoint
+
+- Extracted a **host-tested** pure C PNT transaction slicer into `games/PenguinLand/runtime/pnt_chunk_upload.{c,h}`. Only 8 bytes per VBlank for row/recovery, one byte for dirty; commit not permitted before final acknowledged chunk.
+- Host test verifies 4 chunks per 32-byte row, repeated peek, rejected double begin, abort, 1-byte dirty update and simulated 32-row recovery. `sh devlab/validate-local.sh` 44/44 PASS; z88dk 2.5 object compilation PASS. Source SHA-256 in report `docs/reports/PNT_MUTABLE_CHUNKED_INTEGRATION_PLAN_2026-11-21.md`.
+- **Not yet integrated with 720-frame mutable MegaROM and not yet emulator-validated in combined scenario.** Local offline ZIP predates `main` sources; GitHub remains canonical. Do not infer positive runtime results.
+- Critical integration invariant: dirty revision changes during partial row upload must trigger a controlled resynchronization/retry, never stale commit.
+- No Actions. Next: reconstruct exact main 720-frame source locally; integrate/re-test both mappers and SAT/colors.
+
+---
+
 # 2026-11-21 — SAT / VDP transfer policy and VBlank headroom (committed source)
 
 - New MSX2 backend modules: `sprite_sat_writer.{h,c}` (SAT priority packing, 8 sprites/line, D8h guard via existing `sprite_sat.c`), `vdp_burst.{h,c}` (caller-held DI prepared upload), `vdp_transfer_policy.h` (OTIR default / opt-in OUTI×8).
