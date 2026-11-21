@@ -1,3 +1,14 @@
+# 2026-11-21 — SAT / VDP transfer policy and VBlank headroom (committed source)
+
+- New MSX2 backend modules: `sprite_sat_writer.{h,c}` (SAT priority packing, 8 sprites/line, D8h guard via existing `sprite_sat.c`), `vdp_burst.{h,c}` (caller-held DI prepared upload), `vdp_transfer_policy.h` (OTIR default / opt-in OUTI×8).
+- New MegaROM diagnostic, capture Tcl, bank-3 fixture generator, repeatable budget sweep runner, host transfer-policy tests. Full protocol and numerical results in `docs/reports/V9938_OUTI8_VBLANK_HEADROOM_2026-11-21.md`.
+- Prior local proof: 43 local Python tests PASS, z88dk/openMSX/doctor PASS; 691 frames and independent VRAM readback for both ASCII8 and ASCII16, without GitHub Actions. This update publishes previously validated source; does not claim a new remote CI run.
+- Current main mutable 720-frame regression remains distinct; merge and validate rather than overwrite it. Binary ROMs, outputs and captures deliberately not committed.
+- Next: 720-frame mutable scheduler + multi-actor SAT integration with G3/PNT/SAT/colour VRAM checks; then gameplay and reserve measurement for future sound/AI.
+- Policy: GitHub Actions manual-only; commit ordinary tested changes directly to `main`.
+
+---
+
 # SESSION HANDOFF — 2026-11-20 — SCREEN4/G3 Sprite Mode 2 audit
 
 - Latest source archive (complete changed/new files): SHA-256 `f137c5e5634671d3df4ceb1748e0de65545c327e0cd71a67b2b552b974ccdda5`; patch SHA-256 `c1d81beecd94a75596bf7cf734b2e7083f03b0485672de41ec87488925b88732`. The archive was supplied to the user. **The code changes are not yet in remote main**; do not assume the paths exist in this checkout.

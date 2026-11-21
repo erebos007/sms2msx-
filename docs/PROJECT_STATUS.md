@@ -1,3 +1,13 @@
+# 2026-11-21 — Framework SAT/VDP opt-in transfer strategies published
+
+Framework components published: multi-actor SAT packing (`sprite_sat_writer`), Z80 RAM-to-VRAM prepared uploads (`vdp_burst`), and compile-time fixed-8-byte policy (`vdp_transfer_policy`: `OTIR` default, `OUTI×8` opt-in). MegaROM ASCII8/ASCII16 synthetic-VBlank benchmark and reproducible runner published alongside report `docs/reports/V9938_OUTI8_VBLANK_HEADROOM_2026-11-21.md`.
+
+Local emulator measurements: 691/691 positive checks at zero extra load; at +2178 synthetic T-states OTIR has 1 (ASCII8) / 2 (ASCII16) negative checks while OUTI×8 has zero; at +2586 T, respectively 7/6 vs 3/4. No PNT/SAT/colour/G3 VRAM mismatches in tested runs. The checks are NOT missed-frame counts and no hardware timing is claimed. Sound/AI/collisions are not yet implemented or budgeted. Original mutable MegaROM 720-frame scheduler is NOT yet integrated with SAT writer. Gameplay remains the priority.
+
+Keep SCREEN4/G3 and SCREEN5 backends separate. Penguin Land has no HUD. All three workflows remain manual-only; no Actions required for normal commits.
+
+---
+
 # SESSION HANDOFF — 2026-11-20 — SCREEN4/G3 Sprite Mode 2 audit
 
 - Latest source archive (complete changed/new files): SHA-256 `f137c5e5634671d3df4ceb1748e0de65545c327e0cd71a67b2b552b974ccdda5`; patch SHA-256 `c1d81beecd94a75596bf7cf734b2e7083f03b0485672de41ec87488925b88732`. The archive was supplied to the user. **The code changes are not yet in remote main**; do not assume the paths exist in this checkout.

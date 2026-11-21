@@ -1,3 +1,13 @@
+# REPRISE — 2026-11-21 — SAT multi-acteurs et benchmark OUTI×8 publiés sur main
+
+**Nouveau jalon (source publiée) :** voir `docs/reports/V9938_OUTI8_VBLANK_HEADROOM_2026-11-21.md`. Le framework MSX2 possède désormais `sprite_sat_writer.{c,h}`, `vdp_burst.{c,h}` et une sélection à la compilation de `OTIR` (défaut) ou `OUTI×8` (expérimental, sans validation matérielle). Le diagnostic `tests/vdp/screen4_g3_banked_sat_budget_probe.c`, son runner et le test hôte sont suivis dans le dépôt. Ressources, ROM et captures binaires demeurent dans l'archive locale de reprise.
+
+**Validation historique reproductible en openMSX 22.0 / z88dk 2.5 :** 691 contrôles S#2.VR, 688 pixels, 86 remplacements PNT, trois sprites synthétiques, neuf exclusions D8h, vérifications PNT/SAT/couleurs et G3 sans erreur. Comparaison CPU synthétique à +2178 T : négatifs OTIR/OUTI = ASCII8 1/0, ASCII16 2/0. À +2586 T : ASCII8 7/3, ASCII16 6/4. Ne pas confondre ces compteurs avec des frames perdues ni considérer le coût réel du son/IA comme déjà comptabilisé.
+
+**IMPORTANT :** ce diagnostic 691 frames ne remplace PAS le `main` MegaROM mutable de 720 frames (dirty queue, 32 recovery rows). Prochaine étape : intégration dans ce scheduler existant, tests ASCII8/ASCII16 avec contrôles VRAM indépendants, puis gameplay authentique (pingouin/œuf/Cameel). Pas de HUD dans Penguin Land. Maintenir les trois workflows uniquement en `workflow_dispatch`, ne lancer aucune GitHub Action sans accord explicite ; **les commits sur main sont autorisés et attendus**.
+
+---
+
 # REPRISE PRIORITAIRE APRÈS INTERRUPTION — 2026-11-20
 
 Lire immédiatement `docs/reports/SESSION_INTERRUPTION_HANDOFF_2026-11-20.md` pour la vérification des deux archives de reprise, leurs empreintes SHA-256, la connectivité GitHub et les critères de poursuite. Le dernier commit distant vérifié avant cette note était `5cfa9f3c07b6d9f0349f0075cb8ccf2c4f35423b`.
