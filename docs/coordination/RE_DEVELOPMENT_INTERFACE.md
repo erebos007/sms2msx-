@@ -1,6 +1,6 @@
-# RE ↔ Development Interface — Penguin Land (proposed, 2026-11-21)
+# RE ↔ Development Interface — Penguin Land (2026-11-21)
 
-**Status: PROPOSAL / research branch only.** Owner RE: branch `research/penguinland-sms-re`. Development owner: Agent A; integration/review: coordinator. This file is the **only cross-team status interface** proposed by Agent B; it does **not** replace `NEXT_SESSION.md`, `docs/SESSION_STATE.md`, or `docs/PROJECT_STATUS.md`. Do not treat a linked research commit as merged until its PR is accepted.
+**Status: H01/H02 integrated into `main` by [PR #2](https://github.com/erebos007/sms2msx-/pull/2).** Owner RE: Agent B, research branch `research/penguinland-sms-re`. Development owner: Agent A; integration/review: coordinator. This is the shared cross-team status interface; it does **not** replace `NEXT_SESSION.md`, `docs/SESSION_STATE.md`, or `docs/PROJECT_STATUS.md`. Future research commits remain unmerged until their own PRs are accepted.
 
 ## Request intake / deliverables contract
 
@@ -48,4 +48,4 @@ Each A request should specify: **target gameplay scenario, original SMS observab
 - `fce851b` / `ca0d565` historical level 01 class provenance checks;
 - `4afddcd` / `7a6c404` ROM-only level-class extractor and documentation.
 
-**Review hint:** prioritize H01 source map decoding and H02 query semantics; audit source script output before accepting numeric gameplay assumptions. PR status/link to be added by coordinator or a separate RE branch commit once PR exists.
+**Review hint:** prioritize H01 source map decoding and H02 query semantics; audit source script output before accepting numeric gameplay assumptions. H01/H02 integrated by [PR #2](https://github.com/erebos007/sms2msx-/pull/2); future research results require their own integration review.
