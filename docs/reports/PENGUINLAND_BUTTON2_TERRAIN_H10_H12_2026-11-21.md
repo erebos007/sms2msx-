@@ -38,3 +38,7 @@ For initial 80/90 or A0/B0 overlays, descriptor words differ in attribute high b
 3. Integrate 32/64 serviced-tick scheduling with game-mode pauses (not arbitrary wall-clock frames), and original actor/sprite animation where proven.
 4. Link both ASCII8/ASCII16 MegaROMs and validate under openMSX, including WORLD tiles, rendered PNT and input replay. These tests are **not yet performed** for this patch.
 5. Keep the PR as **Draft** until ROM-level validation; Agent C owns review/merge. No GitHub Actions or original ROM bytes published.
+
+## Independent asset-identity cross-check
+
+`tests/test_button2_level01_anchors.py` independently checks the original ROM SHA, the 440-byte level record SHA, the compact source MSX2 tilemap SHA, the original macrocode descriptor classes and the **actual four converted visual tile IDs** for the three Level01 anchors (80h at 22,72; A0h at 18,72; 40h at 10,66). Executed on the user-supplied original ROM: **3/3 PASS**. This script is called by the local validator when `SMS2MSX_ORIGINAL_SMS_ROM` is present. The compact tilemap is read from the already committed source `.zip.b64` and no proprietary binary is committed.
