@@ -1,3 +1,12 @@
+# 2026-11-21 — Recovery 16-byte opt-in and split timing/integrity verdicts
+
+- Implemented `pl_pnt_chunk_begin_limited` with explicit immutable 8/16-byte limit. Default `pl_pnt_chunk_begin` retains 8 bytes; diagnostic applies 16 only for RECOVERY, including recovery restart after revision invalidation.
+- Runner: `SMS2MSX_MUTABLE_SAT_RECOVERY16=1` (default 0); strict budget: `SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK=1`. Checker reports VRAM integrity independently of negative S#2.VR samples; strict option enforces zero negatives. Host suite 45 PASS.
+- Local openMSX ASCII8/ASCII16 OTIR/OUTI×8 with 16-byte recovery: no race 755 frames, two races 852 frames, PNT 0/1024, G3 0/5760, SAT/colors exact. OUTI8: 755/755 and 852/852 S#2.VR; OTIR: 1–2 negative checks. Two repeated OUTI8 race runs show matching 48-byte result SHA-256.
+- Detailed results and limitations: `docs/reports/PNT_RECOVERY_16BYTE_VBLANK_2026-11-21.md`. Remaining priority: instrument mid-recovery visual coherence and remove/avoid long camera freeze; real PSG/AI/collision CPU budget unknown. No Actions.
+
+---
+
 # 2026-11-21 — WORLD/PNT revision invalidation tested
 
 - Added `pl_pnt_frame_abort_partial` to mutable scheduler; a stale or interrupted 8/32-byte PNT transaction forces full-ring resync and freezes camera instead of silently acknowledging stale VRAM. Caller first aborts `pl_pnt_chunk_upload` and re-prepares RECOVERY. Existing queue and WORLD edits are retained.

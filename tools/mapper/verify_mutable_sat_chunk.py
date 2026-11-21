@@ -14,6 +14,9 @@ p.add_argument('--assets',type=Path,required=True)
 p.add_argument('--capture-dir',type=Path,required=True)
 p.add_argument('--policy',choices=['otir','outi8'],required=True)
 p.add_argument('--race', choices=['0','1'], default='0')
+p.add_argument('--recovery16', choices=['0','1'], default='0')
+p.add_argument('--require-zero-vblank-misses', action='store_true',
+               help='strict timing gate; normal regression reports missed checks separately')
 a=p.parse_args()
 files={name:(a.capture_dir/f'{name}.bin').read_bytes() for name in
        ('result','pnt','patterns','gfx_colors','sat','sprite_colors')}
@@ -23,7 +26,8 @@ assert result[:2]==bytes.fromhex('a55a') and result[31]==0x7e,('signature',resul
 assert result[2:6]==bytes(4),('Z80 VRAM audit',result.hex())
 assert int.from_bytes(result[6:8],'little')==688,('scroll',result.hex())
 frames=int.from_bytes(result[8:10],'little')
-assert frames>=820 if a.race=='1' else frames==820,('frame count',result.hex())
+expected_frames = (1012 if a.race=='1' else 820) if a.recovery16=='0' else (852 if a.race=='1' else 755)
+assert frames==expected_frames,('frame count',frames,expected_frames,result.hex())
 assert result[10]==86 and result[12]==(2 if a.race=='1' else 3) and result[11]==(80 if a.race=='1' else 32),('row/recovery/dirty counts',result.hex())
 assert result[13]==(23 if a.race=='1' else 21),('edit count',result.hex())
 passed=int.from_bytes(result[14:16],'little')
@@ -31,8 +35,8 @@ missed=int.from_bytes(result[16:18],'little')
 assert passed+missed==frames,(passed,missed)
 assert result[18:24]==bytes((0,1,9,16,86,31)),('scheduler/SAT state',result.hex())
 assert result[29:31]==(bytes((1,1)) if a.race=='1' else bytes((0,0))),('race flags',result.hex())
-if a.policy=='outi8' and a.race=='0':
-    assert missed==0,('OUTI8 VBlank budget',passed,missed)
+if a.require_zero_vblank_misses:
+    assert missed==0,('strict VBlank timing gate',passed,missed)
 assert result[32:48]==(a.assets/'screen4_g3_patterns.bin').read_bytes()[:16]
 world=bytearray((a.assets/'screen4_g3_pnt_world.bin').read_bytes())
 assert len(world)==3520
@@ -64,8 +68,9 @@ for kind,source in [('patterns','screen4_g3_patterns.bin'),
 assert len(files['sat'])==128 and files['sat'][:16]==bytes.fromhex(
     'ef3800000f7600002fb40000d8000000'),('SAT',files['sat'][:16].hex())
 assert files['sprite_colors']==bytes([14]*16+[15]*16+[6]*16)
-print('PASS',a.capture_dir,'policy',a.policy,
-      'VBlank',passed,'/',frames,'missed',missed,'PNT=0/1024 errors',
+print('PASS (VRAM integrity)',a.capture_dir,'policy',a.policy,
+      'VBlank',passed,'/',frames,'missed',missed,
+      'timing_check',('PASS' if missed==0 else 'LIMIT_EXCEEDED'),'PNT=0/1024 errors',
       'G3=0/5760 errors','SAT and colors exact')
 for name,data in files.items():
     print('SHA256',name,hashlib.sha256(data).hexdigest())

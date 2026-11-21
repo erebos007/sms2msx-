@@ -233,7 +233,11 @@ static void scripted_mutations(void) {
     /* A second revision change AFTER a recovery row's first chunk.
      * Only run once in the deliberately overflow-triggered recovery. */
     if (race_row_done && !race_recovery_done && edited_flags==31U &&
+#ifdef SMS2MSX_TEST_RECOVERY16
+        slice.active && slice.sent==16 &&
+#else
         slice.active && slice.sent==8 &&
+#endif
         scheduler.transfer.kind==PL_PNT_TX_RECOVERY &&
         scheduler.recovery.next_row>=16) {
         mutate(7,45,0x5b);
@@ -275,8 +279,14 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         kind=pl_pnt_frame_prepare(&scheduler,&dirty,&world,(uint8_t)(wanted>>3));
         if(!scheduler.pending) { ++pending_failures;return 0; }
         if(kind!=PL_PNT_TX_NONE) {
-            if(!pl_pnt_chunk_begin(&slice,scheduler.transfer.vram_address,
-                       scheduler.transfer.bytes,scheduler.transfer.size)) {
+            if(!pl_pnt_chunk_begin_limited(&slice,scheduler.transfer.vram_address,
+                       scheduler.transfer.bytes,scheduler.transfer.size,
+#ifdef SMS2MSX_TEST_RECOVERY16
+                       kind==PL_PNT_TX_RECOVERY ? 16 : 8
+#else
+                       8
+#endif
+                       )) {
                 ++pending_failures; return 0;
             }
         }
@@ -292,8 +302,14 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         wanted=*pixel; /* freeze camera before preparing recovery */
         kind=pl_pnt_frame_prepare(&scheduler,&dirty,&world,(uint8_t)(wanted>>3));
         if(!scheduler.pending || kind!=PL_PNT_TX_RECOVERY ||
-           !pl_pnt_chunk_begin(&slice,scheduler.transfer.vram_address,
-                          scheduler.transfer.bytes,scheduler.transfer.size)) {
+           !pl_pnt_chunk_begin_limited(&slice,scheduler.transfer.vram_address,
+                          scheduler.transfer.bytes,scheduler.transfer.size,
+#ifdef SMS2MSX_TEST_RECOVERY16
+                          16
+#else
+                          8
+#endif
+                          )) {
             ++pending_failures;return 0;
         }
     }
@@ -390,7 +406,12 @@ int main(void)
     sms2msx_vdp_write_register(1,0xe2);
     while(frame_count<1200U && (pixel<TOTAL_SCROLL_PIXELS ||
              scheduler.pending || slice.active || edited_flags!=31U ||
-             frame_count<820U)) {
+#ifndef SMS2MSX_TEST_RECOVERY16
+             frame_count<820U
+#else
+             0
+#endif
+             )) {
         if(!run_one_frame(&pixel)) break;
     }
     sms2msx_vdp_blank();

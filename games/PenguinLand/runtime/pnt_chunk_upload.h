@@ -17,6 +17,7 @@ typedef struct {
     uint8_t sent;
     uint8_t in_flight;
     uint8_t active;
+    uint8_t chunk_bytes; /* immutable until completed or aborted */
     uint8_t bytes[PL_PNT_MAX_TRANSFER_BYTES];
 } pl_pnt_chunk_upload;
 
@@ -25,6 +26,12 @@ void pl_pnt_chunk_reset(pl_pnt_chunk_upload *p) PL_RUNTIME_ABI;
  * prepared buffer to be reused only AFTER scheduler commit. */
 uint8_t pl_pnt_chunk_begin(pl_pnt_chunk_upload *p, uint16_t addr,
                             const uint8_t *bytes, uint8_t size) PL_RUNTIME_ABI;
+/* Optional recovery pacing: 8- or 16-byte chunks. Affects PNT only;
+ * physical VBlank budget must be verified for the actual SAT workload.
+ */
+uint8_t pl_pnt_chunk_begin_limited(pl_pnt_chunk_upload *p, uint16_t addr,
+                            const uint8_t *bytes, uint8_t size,
+                            uint8_t chunk_bytes) PL_RUNTIME_ABI;
 /* returns the next chunk; calling twice without acknowledgement is safe. */
 uint8_t pl_pnt_chunk_peek(pl_pnt_chunk_upload *p, uint16_t *addr,
                            const uint8_t **bytes, uint8_t *size) PL_RUNTIME_ABI;

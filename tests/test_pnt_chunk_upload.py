@@ -53,6 +53,13 @@ int main(void) {
       if(commits!=row+1)return 20;
     }
     if(chunks!=128||commits!=32)return 21;}
+    /* 16-byte recovery path: exactly two chunks per 32-byte row. */
+    if(!pl_pnt_chunk_begin_limited(&p,0x8200,src,32,16))return 22;
+    if(pl_pnt_chunk_peek(&p,&address,&buf,&length)==0 || length!=16 || address!=0x8200)return 23;
+    if(pl_pnt_chunk_ack(&p))return 24;
+    if(!pl_pnt_chunk_peek(&p,&address,&buf,&length) || length!=16 || address!=0x8210)return 25;
+    if(!pl_pnt_chunk_ack(&p))return 26;
+    if(pl_pnt_chunk_begin_limited(&p,0x8200,src,32,12))return 27;
     return 0;
 }
 '''

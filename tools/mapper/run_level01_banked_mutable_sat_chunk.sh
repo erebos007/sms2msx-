@@ -50,6 +50,9 @@ done
 : "${SMS2MSX_MUTABLE_SAT_MAPPERS:=ASCII8 ASCII16}"
 : "${SMS2MSX_MUTABLE_SAT_POLICIES:=otir outi8}"
 : "${SMS2MSX_MUTABLE_SAT_RACE:=0}"
+: "${SMS2MSX_MUTABLE_SAT_RECOVERY16:=0}"
+: "${SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK:=0}"
+case "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" in 0|1);; *) echo "invalid strict VBlank setting" >&2; exit 2;; esac
 for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
     case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) exit 2;; esac
     for policy in $SMS2MSX_MUTABLE_SAT_POLICIES; do
@@ -60,8 +63,13 @@ for mapper in $SMS2MSX_MUTABLE_SAT_MAPPERS; do
             raceflag="-DSMS2MSX_TEST_REVISION_RACE"
             rom="${rom}_race"
         fi
+        paceflag=""
+        if [ "$SMS2MSX_MUTABLE_SAT_RECOVERY16" = 1 ]; then
+            paceflag="-DSMS2MSX_TEST_RECOVERY16"
+            rom="${rom}_recovery16"
+        fi
         "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-            -DPL_MUTABLE_BANKED $extra $raceflag -create-app -m \
+            -DPL_MUTABLE_BANKED $extra $raceflag $paceflag -create-app -m \
             -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" \
             -o "$rom" tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c \
             src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
@@ -93,9 +101,11 @@ PYMAP
                 -machine C-BIOS_MSX2_64K -cart "$rom.rom" -romtype "$mapper" \
                 -script tests/vdp/capture_megarom_mutable_sat_chunk.tcl \
                 >"$capture_dir/openmsx.log" 2>&1
+            strictflag=""
+            if [ "$SMS2MSX_MUTABLE_SAT_REQUIRE_VBLANK" = 1 ]; then strictflag="--require-zero-vblank-misses"; fi
             python3 tools/mapper/verify_mutable_sat_chunk.py \
                 --assets "$ASSETS" --capture-dir "$capture_dir" --policy "$policy" \
-                --race "$SMS2MSX_MUTABLE_SAT_RACE"
+                --race "$SMS2MSX_MUTABLE_SAT_RACE" --recovery16 "$SMS2MSX_MUTABLE_SAT_RECOVERY16" $strictflag
             n=$((n+1))
         done
     done
