@@ -72,3 +72,39 @@ To establish a control for subsequent modified-ROM regression, the two previousl
 - At **20 simulated seconds** both mapper variants returned decimal `199 176 96 0 0 0 0 170 1 1 0 0 0 0 0 1` for D800..D80F, first marker hex **C7**. Both profiles agreed byte-for-byte. The 16-byte capture files have SHA-256 `6fbf63561366a1974e0b63fbbfd58652a9f9983d6c1a2ecc0e016b802fe5af92`.
 
 This independently confirms that the **existing pre-change ROM binaries** boot and reach their interactive runtime under the available emulator. It does **not** prove the newly generated 128KiB MegaROM build, change implementation, or lack of regression. The latter remains the acceptance blocker before the PR can be marked ready.
+
+## Agent C follow-up: MegaROM acceptance work (2026-11-21)
+
+Review requested three checks: ASCII8+ASCII16 linker capacity, openMSX WORLD row50 and physical PNT mutation, and baseline scrolling/rendering/VDP non-regression. **These are not yet all PASS. Do not merge PR #25.**
+
+### Bank-3 object measurement (actual local build)
+The original user-supplied SMS ROM and verified V9938 ZIP were reprocessed locally by `augment_level01_c0_assets.py` and `generate_level01_c0_bank3.py`. Both succeeded. The resulting `bank3.c` SHA-256 is `b13103ad0739d82f88bb570d42e11f61057d9eb7d597de7a48519ea59395dcf4`.
+`zcc +msx -c bank3.c` PASS, and `z88dk-z80nm bank3.o` reports `RODATA_3=5699` and `CODE_3=418`, for **6117 / 8192 bytes** at object-section level, **2075 bytes nominal headroom** before linker placement/other bank overhead. This does **not** prove final MegaROM linker headroom; dual mapper linking remains required.
+
+### Baseline emulator check (actual local execution)
+Recovered the two previously validated 131072-byte Level01 preview ROMs (ASCII8 SHA-256 `f17d692caa1a5cf6a30b6fcfaf16d03dd8fc539b6f6b9379f23a359549c3d02e`, ASCII16 SHA-256 `d1d8e4f370bc5334ed71c25a68f62f1e7f6b8ab8e716ff7ee036e0e38711a78e`). Launch: openMSX 22.0, C-BIOS MSX2 64KiB RAM custom profile, explicit `-romtype ASCII8` / `-romtype ASCII16`; simulate **30 seconds** (5 seconds was insufficient and produced a blue screen / zero markers).
+
+At 30 seconds **both original reference builds show the same visible Level01 scene** and identical D800..D80F data bytes:
+`C7 B0 60 00 00 00 00 D5 02 01 00 00 00 00 00 01`
+(PC differs, as expected across mappers); D800=C7 active-game marker, D80D=00 no scheduler failure, D80C=00 scroll row (this is baseline, not WORLD50). This verifies useful reference operation, but not a before/after comparison with new PR code. The screenshot files differ by hash but appear visually identical; no pixel-identical claim.
+A 40-second attempted replay exceeded the container execution limit without completing and is explicitly **INCONCLUSIVE**, not evidence of a game defect.
+
+### Additional PR-test coverage
+`tests/openmsx/penguinland_c0_pr25_probe.tcl` captures D800..D81B, VDP R#23, and the exact four physical PNT bytes for WORLD(2,50) at MSX VRAM `0x8242,0x8243,0x8262,0x8263`.
+`tests/openmsx/validate_penguinland_pr25.sh` provides a strict local dual-mapper procedure to rebuild no-diagnostic and diagnostic ROMs, boot both mapper types, compare runtime markers, verify reaching scroll row ≥27, check five C0 phases, final class 00 and logical/physical PNT synchronization. It is **committed but not executed end-to-end** in this container; do not report those assertions as passing.
+
+Only when `SMS2MSX_ORIGINAL_SMS_ROM` is set are the original-asset extension and class plane generated. Only when `SMS2MSX_C0_DIAGNOSTIC=1` in addition does the synthesis path, C0 animation, and deterministic 2px/frame camera sweep to WORLD row27 activate. This diagnostic is explicitly artificial and disabled in the standard build; player control remains in the standard game loop. The test does **not** validate the original SMS Button2/egg state trigger.
+
+### Blocking integration problem
+Current GitHub tree and branch files were read using the authorized GitHub connector, but this container cannot clone the private repo because DNS resolution to github.com fails. Older historical ZIP snapshots in Library could not be materialized to the filesystem. Consequently the exact 128KiB PR#25 ASCII8/ASCII16 MegaROMs have **not been linked or run** here; bank3 object sizing and previously compiled small ROM2 smoke are not a substitute. Agent C should keep PR draft pending actual two-mapper link map + openMSX VDP tests and compare to the no-diagnostic build. No GitHub Action was triggered.
+
+### Reproducibility
+From a full current branch checkout with z88dk and openMSX available, export:
+```
+export Z88DK_HOME=/path/to/z88dk
+export OPENMSX_SYSTEM_DATA=/path/to/openmsx/share
+export OPENMSX_BIN=/path/to/openmsx
+export SMS2MSX_ORIGINAL_SMS_ROM=/private/Penguin_Land_original.sms
+sh tests/openmsx/validate_penguinland_pr25.sh
+```
+The script writes logs, screenshots, ROM SHA256 and field-level dumps under `build/pr25-validation` and fails closed on incorrect markers and mapper divergence. It is a local harness, not a CI/Actions workflow.
