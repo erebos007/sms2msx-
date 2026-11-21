@@ -1,3 +1,9 @@
+# 2026-11-21 — DevLab offline corrigé et conservé en Bibliothèque
+
+Nouveau bundle offline complet (ne contient pas une compilation z88dk préconstruite) dans **Bibliothèque /SMS2MSX/Archives/SMS2MSX_DevLab_OFFLINE_2026-11-21_PATHFIX.zip** ; 74 469 061 octets, SHA-256 `572620e176b3b0a356433791a99a1a70b89a29b34fb04820032f53fb4d94a0a0`. Il remplace le chemin d'installation fragile de Bison/Flex grâce à `BISON_PKGDATADIR` explicite et aux chemins binaires isolés. Vérification propre `--verify-dependencies-only` : 9/9 SHA-256 PASS, Bison/Flex PASS, génération parser Bison PASS. Installation complète z88dk et test ROM PAS encore exécutés. Voir `devlab/PACKAGE.md`. La directive stratégique, les cinq workflows manuels et la priorité ROM jouable restent inchangés. Aucune Action déclenchée.
+
+---
+
 # REPRISE — 2026-11-21 — Correctifs du noyau acteur, ROM jouable encore absente
 
 **Périmètre effectué dans cette session :** audit de `main` à `24190a755f457483a23833dae6e2118dac048290`, cinq workflows vérifiés `workflow_dispatch` uniquement, aucun lancement. La directive `docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md` reste obligatoire et prioritaire. Correctif gameplay `actor_sim.c` : contact au sol conservé au repos ; poussée de l'œuf atomique vis-à-vis des collisions **joueur et œuf**. Test hôte ciblé `tests/test_actor_floor_and_push.py` : PASS 1/1 avec GCC UBSan. Rapport `docs/reports/PENGUINLAND_ACTOR_GROUND_PUSH_2026-11-21.md`. Commits : `3b4b36a`, `0152c2f` et rapport.
