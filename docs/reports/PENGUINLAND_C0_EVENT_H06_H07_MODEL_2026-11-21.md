@@ -43,3 +43,16 @@ The exact `main` MegaROM could not be rebuilt here: direct GitHub clone from the
 - Interpretation: success marker, final class 00h, last phase 1, five transition writes.
 - The project-local `C-BIOS_MSX2_64K` profile was not mounted in this session; this run deliberately used built-in `C-BIOS_MSX2`.
 - Source harness, Tcl and generated ROM are retained in the v2 session archive. This does not establish Penguin Land MegaROM behavior or original SMS physics.
+
+## Follow-on integration test (Agent A; 2026-11-21)
+Coordinator has merged B PR #11 (H06) and #13 (H07) into `main`. Their source-level handoff is therefore no longer a pending-review dependency.
+
+Host test added in this branch: `tests/test_c0_pnt_scheduler.c`. Recreates an artificial 2×2 WORLD tile block whose **logical** class follows the C0 service phases; distinct synthetic visual tile IDs flow via existing `pl_pnt_dirty_edit` and `pl_pnt_frame_prepare/commit`. No actual ROM asset map or class→graphics conversion is implied.
+
+Two local GCC strict/UBSan validation paths PASS:
+1. `terrain_c0_event.c` + `world_collision.c` + `pnt_dirty_queue.c` (preexisting main logic mirrored for the local test): five phase changes, 20 synthetic PNT ring writes, four nonresident WORLD edits, revision 24. Executable SHA-256 `8d4ed7c481889562335ad4362f46d9c833d19df4c699904456ac843638ae374c`.
+2. The same components + a local mirror of `pnt_frame_scheduler.c` (normal dirty path) and test-only stub for the *unused* recovery branch: five phase changes, 20 committed DIRTY transactions, four nonresident edits, revision 24. Executable SHA-256 `cdedaa3f694c6d6444d55d0c64a5df0c877e4252126285ee78a6af1788a262de`.
+
+**Validity limit:** modules were manually mirrored from GitHub `main` because container Git DNS is unavailable; compilation against an exact checkout and the actual ring-recovery implementation is still required for full reproducibility. VDP output was simulated with a 1024-byte RAM ring. This is neither a z88dk MegaROM build nor a real openMSX/Penguin Land integration. The test in the PR must be run on an exact checkout during review. No GitHub Actions were triggered.
+
+The current PR is reviewable as a **standalone feature/model and synthetic regression**, not as a finished brick mechanic. Hooking the original asset/class adapters and real gameplay is future work.
