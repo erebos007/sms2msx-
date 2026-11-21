@@ -35,3 +35,11 @@ The exact `main` MegaROM could not be rebuilt here: direct GitHub clone from the
 2. Obtain actual input/state and dynamic terrain traces on original SMS (Issue #4).
 3. Map verified class changes into a mutable logical plane, then hook existing WORLD/PNT dirty updates and validate an interactive ROM under openMSX.
 4. Maintain both ASCII8 and ASCII16 and do not trigger GitHub Actions.
+
+## Machine-level smoke, executed after initial report
+- z88dk 2.5 linked a standalone ROM2 of 16384 bytes including `terrain_c0_event.c`.
+- ROM SHA-256 `80ba23f4ffd01410d2968b13256478bae0f5ec521d1c25af395776b4dcf03945`.
+- openMSX 22.0 with integrated `C-BIOS_MSX2` machine, 4 seconds simulated: debugger reads RAM D800..D803 = decimal `165,0,1,5` (hex `A5 00 01 05`).
+- Interpretation: success marker, final class 00h, last phase 1, five transition writes.
+- The project-local `C-BIOS_MSX2_64K` profile was not mounted in this session; this run deliberately used built-in `C-BIOS_MSX2`.
+- Source harness, Tcl and generated ROM are retained in the v2 session archive. This does not establish Penguin Land MegaROM behavior or original SMS physics.
