@@ -8,6 +8,17 @@ uint16_t banked_gfx_offset;
 extern void sms_banked_stage_gfx(void) __banked;
 extern void sms_banked_copy_world(uint8_t *dst) __banked;
 static uint8_t level_world[3520];
+#ifdef PL_REAL_LEVEL01_C0_ASSETS
+/* The original packed class record and graphical phase IDs are staged from
+ * bank 3 at boot; the visual tile IDs NEVER substitute for SMS classes. */
+extern void sms_banked_copy_classes(uint8_t *dst) __banked;
+extern void sms_banked_copy_c0_graphics(uint8_t *dst) __banked;
+static uint8_t level_classes[3520];
+static uint8_t c0_phase_graphics[32];
+#define PL_G3_BANK_SECTION_BYTES 848U
+#else
+#define PL_G3_BANK_SECTION_BYTES 720U
+#endif
 #include "level01_v9938_palette.h"
 #include "../../../src/backend/msx2/sprite_sat_writer.h"
 #include "../../../src/backend/msx2/vdp_burst.h"
@@ -20,6 +31,14 @@ static uint8_t level_world[3520];
 #include "pnt_frame_scheduler.h"
 #include "pnt_chunk_upload.h"
 #include "actor_sim.h"
+#ifdef PL_C0_DIAGNOSTIC
+#ifndef PL_REAL_LEVEL01_C0_ASSETS
+#error PL_C0_DIAGNOSTIC requires PL_REAL_LEVEL01_C0_ASSETS
+#endif
+#include "terrain_c0_world.h"
+#include "terrain_c0_event.h"
+#include "terrain_c0_diagnostic.h"
+#endif
 
 #define RESULT ((volatile uint8_t *)0xD800)
 #define PNT_BASE 0x8000UL
@@ -44,6 +63,9 @@ static pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
+#ifdef PL_C0_DIAGNOSTIC
+static pl_c0_diag c0_diag;
+#endif
 static uint8_t edited_flags;
 static uint16_t row_count, dirty_count, recovery_count, frame_count;
 static uint16_t pending_failures, resync_count, edit_count, first_vblank_miss;
@@ -166,7 +188,7 @@ static void upload_banked_gfx(uint32_t base, uint8_t kind)
 {
     uint16_t off;
     banked_gfx_kind=kind;
-    for(off=0;off<720;off+=16) {
+    for(off=0;off<PL_G3_BANK_SECTION_BYTES;off+=16) {
         banked_gfx_offset=off;
         sms_banked_stage_gfx(); /* mapper switch OUTSIDE critical section */
         sms2msx_vdp_upload_ram_atomic(base+(uint32_t)off,row_buffer,16);
@@ -223,9 +245,23 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint8_t size;
     ++frame_count;
     gameplay_step();
+#ifdef PL_C0_DIAGNOSTIC
+    pl_c0_diag_step(&c0_diag,frame_count);
+#endif
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
+#ifdef PL_C0_DIAGNOSTIC
+      /* Deterministic camera sweep for the opt-in emulator acceptance test:
+       * advance 2 px/frame until WORLD row 27 is the top visible row,
+       * placing the original C0 macrocell at WORLD (2,50) on-screen.
+       * Strictly excluded from production/non-diagnostic builds. */
+      if(frame_count>=60U && wanted<216U) {
+          uint16_t next=(uint16_t)(*pixel+2U);
+          if(next>216U) next=216U;
+          if(next>wanted) wanted=next;
+      }
+#endif
       if(wanted/8U>(uint16_t)scheduler.scroll_row+1U)
           wanted=(uint16_t)(scheduler.scroll_row+1U)*8U;
     }
@@ -290,6 +326,19 @@ int main(void)
     for(i=0;i<48;++i) RESULT[i]=0;
     sms_banked_copy_world(level_world);
     world.world_pnt=level_world; world.solid_ids=0;
+#ifdef PL_REAL_LEVEL01_C0_ASSETS
+    sms_banked_copy_classes(level_classes);
+    sms_banked_copy_c0_graphics(c0_phase_graphics);
+#endif
+#ifdef PL_C0_DIAGNOSTIC
+    c0_diag.adapter.logical_classes=level_classes;
+    c0_diag.adapter.world=&world;
+    c0_diag.adapter.dirty=&dirty;
+    c0_diag.phase_graphics=c0_phase_graphics;
+    c0_diag.scheduler=&scheduler;
+    c0_diag.started=0; c0_diag.phase_count=0; c0_diag.last_status=0;
+    c0_diag.event.tag=0; c0_diag.event.timer=0;
+#endif
     gameplay_init();
     bios_screen4();
     sms2msx_vdp_blank();
@@ -348,6 +397,17 @@ int main(void)
         RESULT[13]=(uint8_t)pending_failures;
         RESULT[14]=(uint8_t)row_count;
         RESULT[15]=packed.written;
+#ifdef PL_C0_DIAGNOSTIC
+        RESULT[20]=(uint8_t)((c0_diag.started && !c0_diag.event.tag &&
+                    c0_diag.phase_count==5U)?0xa5U:0U);
+        RESULT[21]=c0_diag.phase_count;
+        RESULT[22]=level_classes[50U*32U+2U];
+        RESULT[23]=level_world[50U*32U+2U];
+        RESULT[24]=(uint8_t)dirty.revision;
+        RESULT[25]=c0_diag.last_status;
+        RESULT[26]=c0_diag.event.tag;
+        RESULT[27]=(uint8_t)frame_count;
+#endif
     }
     return 0;
 }

@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 4
+#endif
 #include "terrain_c0_event.h"
 uint8_t pl_c0_local_gate(uint8_t x, uint8_t y, pl_c0_class_query query, void *context)
 {

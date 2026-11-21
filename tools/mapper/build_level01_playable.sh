@@ -30,8 +30,28 @@ python3 tools/extract/convert_sms_cram_to_v9938.py \
   --cram "$ASSETS/level01_sms_cram.bin" \
   --out-bin "$ASSETS/level01_v9938_palette.bin" \
   --out-header "$ASSETS/level01_v9938_palette.h" > "$OUT/palette.log"
-python3 tools/mapper/generate_level01_sat_bank3.py --assets "$ASSETS" \
-  --out "$OUT/bank3.c" > "$OUT/bank3.log"
+# Default build is byte-for-byte unchanged. The opt-in path requires the
+# private original SMS ROM and verifies its SHA-256 before generating the
+# complete C0 class plane and 106-pattern SCREEN4 assets. No ROM assets are
+# checked in; the source file is read locally only.
+C0_COMPILE_FLAGS=""
+C0_EXTRA_SOURCES=""
+if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
+  python3 tools/mapper/augment_level01_c0_assets.py \
+    --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
+    --asset-b64 "$ROOT/games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64" \
+    --out "$ASSETS" > "$OUT/c0-assets.log"
+  python3 tools/mapper/generate_level01_c0_bank3.py --assets "$ASSETS" \
+    --out "$OUT/bank3.c" > "$OUT/bank3.log"
+  C0_COMPILE_FLAGS="-DPL_REAL_LEVEL01_C0_ASSETS"
+  if [ "${SMS2MSX_C0_DIAGNOSTIC:-0}" = "1" ]; then
+    C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_C0_DIAGNOSTIC"
+    C0_EXTRA_SOURCES="games/PenguinLand/runtime/terrain_c0_event.c games/PenguinLand/runtime/terrain_c0_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/terrain_c0_diagnostic.c"
+  fi
+else
+  python3 tools/mapper/generate_level01_sat_bank3.py --assets "$ASSETS" \
+    --out "$OUT/bank3.c" > "$OUT/bank3.log"
+fi
 for bank in 1 2 4 5 6 7; do
   printf '#pragma bank %s\nunsigned char bank%s(void){return %s;}\n' \
      "$bank" "$bank" "$bank" > "$OUT/bank$bank.c"
@@ -40,13 +60,14 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
  rom="$OUT/penguinland_level01_${short}"
  "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-  -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH -create-app -m \
+  -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -create-app -m \
   -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -o "$rom" \
   games/PenguinLand/runtime/level01_playable.c \
   src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
   games/PenguinLand/runtime/world_collision.c \
   games/PenguinLand/runtime/actor_sim.c \
+  $C0_EXTRA_SOURCES \
   games/PenguinLand/runtime/pnt_ring_recovery.c \
   games/PenguinLand/runtime/pnt_dirty_queue.c \
   games/PenguinLand/runtime/pnt_frame_scheduler.c \
