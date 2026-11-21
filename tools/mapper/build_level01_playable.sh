@@ -35,6 +35,7 @@ python3 tools/extract/convert_sms_cram_to_v9938.py \
 # complete C0 class plane and 106-pattern SCREEN4 assets. No ROM assets are
 # checked in; the source file is read locally only.
 C0_COMPILE_FLAGS=""
+C0_EXTRA_SOURCES=""
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 tools/mapper/augment_level01_c0_assets.py \
     --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
@@ -45,6 +46,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   C0_COMPILE_FLAGS="-DPL_REAL_LEVEL01_C0_ASSETS"
   if [ "${SMS2MSX_C0_DIAGNOSTIC:-0}" = "1" ]; then
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_C0_DIAGNOSTIC"
+    C0_EXTRA_SOURCES="games/PenguinLand/runtime/terrain_c0_event.c games/PenguinLand/runtime/terrain_c0_world.c"
   fi
 else
   python3 tools/mapper/generate_level01_sat_bank3.py --assets "$ASSETS" \
@@ -65,8 +67,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
   games/PenguinLand/runtime/world_collision.c \
   games/PenguinLand/runtime/actor_sim.c \
-  games/PenguinLand/runtime/terrain_c0_event.c \
-  games/PenguinLand/runtime/terrain_c0_world.c \
+  $C0_EXTRA_SOURCES \
   games/PenguinLand/runtime/pnt_ring_recovery.c \
   games/PenguinLand/runtime/pnt_dirty_queue.c \
   games/PenguinLand/runtime/pnt_frame_scheduler.c \
