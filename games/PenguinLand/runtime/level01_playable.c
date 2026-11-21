@@ -15,6 +15,11 @@ extern void sms_banked_copy_classes(uint8_t *dst) __banked;
 extern void sms_banked_copy_c0_graphics(uint8_t *dst) __banked;
 static uint8_t level_classes[3520];
 static uint8_t c0_phase_graphics[32];
+#ifdef PL_B2_DIAGNOSTIC
+extern void sms_banked_copy_b2_graphics(uint8_t *dst) __banked;
+extern void sms_banked_copy_b2_class40_graphics(uint8_t *dst) __banked;
+static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
+#endif
 #define PL_G3_BANK_SECTION_BYTES 848U
 #else
 #define PL_G3_BANK_SECTION_BYTES 720U
@@ -31,6 +36,9 @@ static uint8_t c0_phase_graphics[32];
 #include "pnt_frame_scheduler.h"
 #include "pnt_chunk_upload.h"
 #include "actor_sim.h"
+#ifdef PL_B2_DIAGNOSTIC
+#include "button2_terrain_diagnostic.h"
+#endif
 #ifdef PL_C0_DIAGNOSTIC
 #ifndef PL_REAL_LEVEL01_C0_ASSETS
 #error PL_C0_DIAGNOSTIC requires PL_REAL_LEVEL01_C0_ASSETS
@@ -63,6 +71,9 @@ static pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
+#ifdef PL_B2_DIAGNOSTIC
+static pl_b2_diagnostic b2_diag;
+#endif
 #ifdef PL_C0_DIAGNOSTIC
 static pl_c0_diag c0_diag;
 #endif
@@ -248,6 +259,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #ifdef PL_C0_DIAGNOSTIC
     pl_c0_diag_step(&c0_diag,frame_count);
 #endif
+#ifdef PL_B2_DIAGNOSTIC
+    pl_b2_diag_step(&b2_diag);
+#endif
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
@@ -256,9 +270,14 @@ static uint8_t run_one_frame(uint16_t *pixel) {
        * advance 2 px/frame until WORLD row 27 is the top visible row,
        * placing the original C0 macrocell at WORLD (2,50) on-screen.
        * Strictly excluded from production/non-diagnostic builds. */
-      if(frame_count>=60U && wanted<216U) {
+      if(frame_count>=60U && wanted<
+#ifdef PL_B2_DIAGNOSTIC
+        344U
+#else
+        216U
+#endif
+        ) {
           uint16_t next=(uint16_t)(*pixel+2U);
-          if(next>216U) next=216U;
           if(next>wanted) wanted=next;
       }
 #endif
@@ -329,6 +348,10 @@ int main(void)
 #ifdef PL_REAL_LEVEL01_C0_ASSETS
     sms_banked_copy_classes(level_classes);
     sms_banked_copy_c0_graphics(c0_phase_graphics);
+#ifdef PL_B2_DIAGNOSTIC
+    sms_banked_copy_b2_graphics(b2_phase_graphics);
+    sms_banked_copy_b2_class40_graphics(b2_class40_graphics);
+#endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC
     c0_diag.adapter.logical_classes=level_classes;
@@ -338,6 +361,10 @@ int main(void)
     c0_diag.scheduler=&scheduler;
     c0_diag.started=0; c0_diag.phase_count=0; c0_diag.last_status=0;
     c0_diag.event.tag=0; c0_diag.event.timer=0;
+#endif
+#ifdef PL_B2_DIAGNOSTIC
+    pl_b2_diag_init(&b2_diag,level_classes,&world,&dirty,&scheduler,
+                    b2_phase_graphics,b2_class40_graphics);
 #endif
     gameplay_init();
     bios_screen4();
@@ -408,6 +435,7 @@ int main(void)
         RESULT[26]=c0_diag.event.tag;
         RESULT[27]=(uint8_t)frame_count;
 #endif
+
     }
     return 0;
 }

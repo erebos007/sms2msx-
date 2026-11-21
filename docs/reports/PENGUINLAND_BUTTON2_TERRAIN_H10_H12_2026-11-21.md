@@ -1,3 +1,5 @@
+> **Correctif H19/H23 (2026-11-21) :** la suppression permanente de classe40 décrite ci-dessous est infirmée par H19 dans le scénario instrumenté : `40→60→00→40`, restauration conditionnelle à l'état25 puis libération de l'acteur. H23 valide séparément la destruction naturelle de classe20 `20→60→00` en six phases. Voir `PENGUINLAND_BUTTON2_H19_H23_MEGAROM_VALIDATION_2026-11-21.md` pour l'implémentation, les tests MegaROM et les limites de portée.
+
 # Agent A — Button 2 source-grounded terrain mutations H10/H11/H12 (2026-11-21)
 
 ## Baseline and purpose

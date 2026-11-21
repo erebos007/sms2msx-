@@ -1,5 +1,5 @@
 #!/bin/sh
-# Local-only source-ROM-static H10-H12 Button2 semantics + mutable WORLD tests.
+# Local-only H19/H23 Button2 semantics and H10-H14 byte-source checks + mutable WORLD tests.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TMP=$(mktemp -d)
