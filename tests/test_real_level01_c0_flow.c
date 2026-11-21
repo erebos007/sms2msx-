@@ -29,26 +29,30 @@ int main(void)
     for(i=0;i<8;i++) {
         uint8_t x=real_c0_positions[i][0],y=real_c0_positions[i][1];
         for(top=0;top<=86;top++) {
+            unsigned cy,source_y;
             uint16_t address;
             pl_c0_world_coord out;
-            if(y<top || y+1U>=top+32U)continue;
-            /* Explicit stream ledger: physical SMS row top tracks the world
-             * top modulo 32. This is a FIXTURE, NOT a decoded C15B rule. */
-            anchor.world_top_row=(uint8_t)top;
-            anchor.physical_top_row=(uint8_t)(top&31U);
-            anchor.anchor_valid=1;
-            address=(uint16_t)(0x3800U+((y&31U)*64U)+x*2U);
+            if(y<top)continue;
+            cy=y-top;
+            if(cy>=24U || y+1U>=110U)continue; /* 0744h accepts Y<C0 */
+            source_y=cy*8U;
+            assert(pl_sms_make_anchor((uint16_t)(top*8U),
+                   (uint8_t)((top*8U)%224U),&anchor));
+            address=pl_sms_name_address_0766((uint8_t)(x*8U),
+                   (uint8_t)source_y,(uint8_t)((top*8U)%224U));
+            assert(address!=PL_SMS_NAME_INVALID);
             assert(pl_c0_name_to_world(address,&anchor,&out));
             assert(out.x==x && out.y==y);
         }
     }
     /* Use an actually present C0 macro at WORLD (2,50). At scroll top
      * 40, the ledger anchors physical row 8 -> name row 18. */
-    anchor=(pl_sms_world_anchor){40,8,1};
-    assert(pl_c0_name_to_world(0x3c84U,&anchor,&selected));
+    assert(pl_sms_make_anchor(320U,96U,&anchor));
+    assert(pl_sms_name_address_0766(16U,80U,96U)==0x3d84U);
+    assert(pl_c0_name_to_world(0x3d84U,&anchor,&selected));
     assert(selected.x==2 && selected.y==50);
     /* Our PNT ring top=40; a 2x2 at y=50 is resident. */
-    assert(pl_c0_event_enqueue(&e,0x3c84U));
+    assert(pl_c0_event_enqueue(&e,0x3d84U));
     for(tick=1;tick<=81;tick++) {
         uint8_t status,phase_index;
         pl_c0_event_service(&e,&transition);
@@ -80,11 +84,11 @@ int main(void)
     assert(logical_classes[50U*32U+2U]==0);
     /* Same physical name address after a different anchored scroll epoch
      * can refer to a DIFFERENT absolute WORLD block. */
-    anchor=(pl_sms_world_anchor){60,28,1};
-    assert(pl_c0_name_to_world(0x3c84U,&anchor,&selected));
-    assert(selected.x==2 && selected.y==82);
+    assert(pl_sms_make_anchor(480U,32U,&anchor));
+    assert(pl_c0_name_to_world(0x3d84U,&anchor,&selected));
+    assert(selected.x==2 && selected.y==78);
     anchor.anchor_valid=0;
-    assert(!pl_c0_name_to_world(0x3c84U,&anchor,&selected));
+    assert(!pl_c0_name_to_world(0x3d84U,&anchor,&selected));
     printf("PASS real Level01: 8 C0 anchors, 5 original graphic phases, %u committed PNT writes\n",commits);
     return 0;
 }
