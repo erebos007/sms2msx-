@@ -57,3 +57,11 @@ Emulator after 30 simulated seconds, both mappers identical:
 The live SMS Button2->state/geometry guards 0EB2–0F2A, actor overlap response in state25, original egg 12→13 contact cause, and natural reachability of H19 class40 still need B's dynamic/byte evidence and an original input film replay comparison. The H19/H23 ROM-level tests are **synthetic diagnostics only** and cannot claim the same Button2 input effects occur naturally on MSX2. The old player solidity heuristic `tile_id >4` remains provisional in normal runtime; it was NOT replaced by a guessed global SMS class truth table.
 
 No GitHub Action was triggered. PR review and merge remain the coordinator's responsibility.
+## Final binary-identical default build regression
+
+After passing the PR25 runtime test, independently built the **fully default** path (neither `SMS2MSX_ORIGINAL_SMS_ROM`, `SMS2MSX_C0_DIAGNOSTIC`, nor `SMS2MSX_B2_DIAGNOSTIC` set): ASCII8 and ASCII16 compiled successfully, heads `5D45h`/`5D26h`. Final SHA-256:
+
+- ASCII8 `cffd773d361035fc1b3e88f6814d6e2b911d4a1e495b4c96cdcfe2279c3afe57`
+- ASCII16 `df92664402ee15bdb5d72639b88cc365d7b443205e8e5a5d9cd65c50ace39b38`
+
+Both checksums **exactly match** the independently archived PR25 `default-no-original-assets-build.log`. This establishes byte-identical default build output for this reconstructed source baseline, stronger than the sampled PR25 runtime non-regression alone. The new feature's entire test and synthetic camera code is compile-time opt-in; its original trigger is still not implemented.
