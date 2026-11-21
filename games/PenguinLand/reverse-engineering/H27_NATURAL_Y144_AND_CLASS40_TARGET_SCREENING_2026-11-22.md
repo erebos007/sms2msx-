@@ -49,7 +49,7 @@ These remain local, not published with private ROM or state bytes. Source-only t
 
 **Confidence HIGH**: original ROM map and name-table coordinates, direct Gearsystem no-patch inputs and RAM states. **Inference MEDIUM**: practical button2 viability of candidate macrocells inferred from H24; **UNKNOWN** actual no-patch special trigger. No Actions, merges or Agent A runtime edits.
 
-## H27 continuation: third genuine class20 opening, reaches Y160
+## H27 continuation: second class20 opening on the rightward route, reaches Y160
 
 An additional fresh original-SMS, input-only Gearsystem sequence from the **same canonical 1497-frame state** extends the right-directed route:
 
@@ -67,6 +67,6 @@ WAIT 70
 # player unchanged at X218.5,Y160
 ```
 
-This is **a third genuinely input-triggered class20 mutation** along the descending route, at name word base `3CB4h`; no 0F57/0F6D/0F8E hit is asserted. The last 70-frame idle result was recorded, even though the external command wrapper reported a wall-time limit afterward: rely on actual log lines, not the wrapper status. The source macro corresponding to target `3CB4h` is at SMS name row 18, column 26, which is in a solid class20 platform to the right of source macro class40 (9,9).
+This is **the second genuinely input-triggered class20 mutation on this rightward descending route** (the earlier leftward branch gives another independently observed target), at name word base `3CB4h`; no 0F57/0F6D/0F8E hit is asserted. The last 70-frame idle result was recorded, even though the external command wrapper reported a wall-time limit afterward: rely on actual log lines, not the wrapper status. The source macro corresponding to target `3CB4h` is at SMS name row 18, column 26, which is in a solid class20 platform to the right of source macro class40 (9,9).
 
 Local trace `probe_p1_y144_deeper.log` SHA-256 `b5ff4ee36eaec81b0b49c01fc6f0763b068491e830189978926c137fac6397fe`. No continuous frame-by-frame VRAM trace at this third mutation, and no 40/80/A0 natural trigger. The next step is to decode the **overhead class20** at the Y160 right-neighbor geometry and find a different entry orientation or dig path; do not keep pressing Button2 at a geometrically blocked cell.
