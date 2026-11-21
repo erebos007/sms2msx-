@@ -2,12 +2,6 @@ name: Penguin Land Cameel startup timer frame probe
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/penguinland-gameplay-probe.yml"
-      - ".github/poc/penguinland-cameel-startup-timer-frame-probe-v1.json"
-
 permissions:
   contents: read
 
