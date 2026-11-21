@@ -11,16 +11,16 @@ int main(void)
 {
     volatile uint8_t *r=(volatile uint8_t*)0xd800;
     pl_c0_world_coord coord={0,0};
-    pl_sms_world_anchor anchor={40,8,1};
+    pl_sms_world_anchor anchor={40,12,1};
     pl_c0_event event={0,0,0};
     pl_c0_transition phase;
     uint8_t count=0,tick,index,i,status;
     for(i=0;i<8;i++)r[i]=0;
-    if(!pl_c0_name_to_world(0x3c84,&anchor,&coord))for(;;){}
+    if(!pl_c0_name_to_world(0x3d84,&anchor,&coord))for(;;){}
     if(coord.x!=2 || coord.y!=50)for(;;){}
     classes[50U*32U+2U]=0xc0;
     pl_pnt_dirty_reset(&dirty);
-    if(!pl_c0_event_enqueue(&event,0x3c84))for(;;){}
+    if(!pl_c0_event_enqueue(&event,0x3d84))for(;;){}
     for(tick=1;tick<=81;tick++) {
         pl_c0_event_service(&event,&phase);
         if(!phase.changed)continue;
@@ -35,8 +35,8 @@ int main(void)
     r[1]=count;r[2]=(uint8_t)dirty.revision;
     r[3]=classes[50U*32U+2U];r[4]=world_tiles[51U*32U+3U];
     r[5]=coord.x;r[6]=coord.y;
-    anchor.world_top_row=60;anchor.physical_top_row=28;
-    if(!pl_c0_name_to_world(0x3c84,&anchor,&coord) || coord.y!=82)for(;;){}
+    anchor.world_top_row=60;anchor.physical_top_row=4;
+    if(!pl_c0_name_to_world(0x3d84,&anchor,&coord) || coord.y!=78)for(;;){}
     r[7]=coord.y;
     r[0]=0xa5;
     for(;;){}
