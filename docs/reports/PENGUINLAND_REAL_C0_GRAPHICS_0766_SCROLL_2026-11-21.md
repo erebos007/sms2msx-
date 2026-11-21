@@ -63,3 +63,12 @@ Then launch both generated `build/penguinland-playable/penguinland_level01_ascii
 4. Original ROM and byte-exact extracted proprietary graphics remain private and are neither committed nor placed in the handoff source ZIP.
 5. Preserve bank-aware VDP transaction boundaries and record exact code/data bank sizes, ROM hashes and openMSX traces upon full MegaROM reproduction.
 6. No GitHub Action was triggered.
+
+## Existing playable MegaROM baseline replay (2026-11-21)
+To establish a control for subsequent modified-ROM regression, the two previously archived interactive preview ROMs were extracted from `SMS2MSX_PenguinLand_Level01_InteractivePreview_2026-11-21.zip` and independently run with openMSX 22.0 on built-in `C-BIOS_MSX2`.
+- ASCII8 original archive SHA-256: `f17d692caa1a5cf6a30b6fcfaf16d03dd8fc539b6f6b9379f23a359549c3d02e`.
+- ASCII16 original archive SHA-256: `d1d8e4f370bc5334ed71c25a68f62f1e7f6b8ab8e716ff7ee036e0e38711a78e`.
+- At 5 simulated seconds the D800..D80F readback was all zero (not sufficient to infer runtime failure; program had not yet reached the marker).
+- At **20 simulated seconds** both mapper variants returned decimal `199 176 96 0 0 0 0 170 1 1 0 0 0 0 0 1` for D800..D80F, first marker hex **C7**. Both profiles agreed byte-for-byte. The 16-byte capture files have SHA-256 `6fbf63561366a1974e0b63fbbfd58652a9f9983d6c1a2ecc0e016b802fe5af92`.
+
+This independently confirms that the **existing pre-change ROM binaries** boot and reach their interactive runtime under the available emulator. It does **not** prove the newly generated 128KiB MegaROM build, change implementation, or lack of regression. The latter remains the acceptance blocker before the PR can be marked ready.
