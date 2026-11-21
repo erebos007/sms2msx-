@@ -6,7 +6,7 @@ Builds a small independent model of the **static** SMS probe geometry identified
 - `07A6h`: sample (X−5,Y) and (X+5,Y).
 - `07CBh`: subtype offsets FA/F7/3E; when high byte of horizontal velocity is negative retain offset, otherwise negate.
 - `07E5h`: sample (caller B,Y−1) and (caller B,Y−13).
-- Player state 04: stop iff (C281 & E0h) nonzero.
+- Player state 05: stop iff (C281 & E0h) nonzero.
 - Secondary state 13: stop iff ((C281 | C282) & E0h) nonzero.
 
 All coordinates use modulo-256 byte arithmetic. The callback must eventually implement 0744h and its E0/C19C side effect; this module does **not** make graphical tile IDs into solid flags.
@@ -28,3 +28,6 @@ All coordinates use modulo-256 byte arithmetic. The callback must eventually imp
 2. Connect verified original macrocell class data to an independent mutable logic layer only once source data is available; keep UI PNT ID separate.
 3. Await B live actor traces and transition rules before changing physical collision or WORLD mutations.
 4. Do not trigger GitHub Actions. No hardware verification claimed.
+
+## H14 state-dispatch correction (2026-11-21)
+Agent B H14 (merged PR #22) corrects H04 caller assignment: 1234h belongs to **player state 05h** (handler 122Ch), not state 04h. The original masked C281-only predicate is unchanged. Accordingly the API is now `pl_sms_player_state05_stop`. No source-level semantics or actor physics change; no claim of dynamic contact validation.
