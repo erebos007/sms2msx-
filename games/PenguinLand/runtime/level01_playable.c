@@ -254,7 +254,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     if(!scheduler.pending) {
         if(!c0_started && frame_count>=40U &&
            level_classes[50U*32U+2U]==0xc0U) {
-            c0_started=pl_c0_event_enqueue(&c0_event,0x3c84U);
+            c0_started=pl_c0_event_enqueue(&c0_event,0x3d84U);
         }
         if(c0_started && c0_event.tag) {
             pl_c0_transition phase;
