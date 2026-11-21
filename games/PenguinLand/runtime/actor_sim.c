@@ -37,6 +37,8 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
         }
         py=ny;
     }
+    /* An actor with zero vertical velocity remains grounded on contact. */
+    if (dy>=0 && occupied(px,py+1,solid,ctx)) a->grounded=1;
     a->x_fp=px*256L+(a->x_fp%256L);
     a->y_fp=py*256L+(a->y_fp%256L);
 }
@@ -52,6 +54,7 @@ uint8_t pl_actor_push_egg(pl_actor *player, pl_actor *egg,
     int32_t ex=egg->x_fp/256L, ey=egg->y_fp/256L;
     if (direction!=1 && direction!=-1) return 0;
     if (!intersect(px+direction,py,ex,ey)) return 0;
+    if (occupied(px+direction,py,solid,ctx)) return 0;
     if (occupied(ex+direction,ey,solid,ctx)) return 0;
     /* Atomic: commit only after both hitboxes have been tested. */
     egg->x_fp+=(int32_t)direction*256L;
