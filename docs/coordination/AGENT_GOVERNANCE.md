@@ -1,7 +1,7 @@
 # SMS2MSX — Gouvernance multi-agents
 
 **Référence :** `erebos007/sms2msx-`, branche `main`.  
-**Statut :** règles de coordination proposées pour intégration, sous réserve de revue.  
+**Statut :** intégré à `main` par la [PR #5](https://github.com/erebos007/sms2msx-/pull/5) ; évolutions par revue ciblée.  
 **Objectif stratégique :** framework réutilisable de portage SMS→MSX2 ; Penguin Land est le premier portage de validation.
 
 ## Rôles et périmètres
@@ -47,7 +47,7 @@ L'agent doit identifier son rôle à chaque reprise. Une session ne s'attribue p
 4. A privilégie les spécifications fusionnées ; les hypothèses restent explicitement provisoires.
 5. Le coordinateur arbitre les conflits de priorité et vérifie les écarts SMS/MSX2.
 
-**Référence de suivi :** `docs/coordination/RE_DEVELOPMENT_INTERFACE.md`. Ne pas recréer une seconde interface parallèle ; préserver la proposition de B dans la PR #2.
+**Référence de suivi :** `docs/coordination/RE_DEVELOPMENT_INTERFACE.md`. Ne pas recréer une seconde interface parallèle ; la version H01/H02 de B a été intégrée par la [PR #2](https://github.com/erebos007/sms2msx-/pull/2).
 
 ## Critères de revue
 
