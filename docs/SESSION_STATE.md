@@ -1,3 +1,14 @@
+# 2026-11-21 — MegaROM mutable + 3 sprites SAT: intégration openMSX validée
+
+- Régression combinée et reproductible : `tests/vdp/screen4_g3_banked_mutable_sat_chunk_probe.c`, capture `tests/vdp/capture_megarom_mutable_sat_chunk.tcl`, runner `tools/mapper/run_level01_banked_mutable_sat_chunk.sh`, vérificateur VRAM `tools/mapper/verify_mutable_sat_chunk.py`.
+- Module `runtime_bank_policy.h` et ABI `PL_MUTABLE_BANKED` permettent de placer `pnt_dirty_queue`, `pnt_frame_scheduler` et `pnt_chunk_upload` en banque ROM 4 ; fonctions appelées hors du VBlank et hors DI. Chargeur G3 : synchronisation explicite S#0 + R#15=0 avant premier transfert.
+- Huit exécutions locales (ASCII8/ASCII16 × OTIR/OUTI×8 × deux répétitions) : 820 frames, 688 px, 86 lignes streamées, 32 lignes recovery sur 128 VBlank, 3 dirty, 21 edits, 9 gardes D8h ; PNT 0/1024 erreurs, G3 0/5760, SAT/couleurs exactes. VBlank positifs : 818/820, 820/820, 820/820, 820/820 respectivement. Les ROM/RAM/VRAM se reproduisent à l'identique pour chaque cas.
+- `sh devlab/validate-local.sh` 44 tests PASS et `sh tools/validate-toolchain.sh` PASS. Zéro Actions. Détails, limites et SHA256 dans `docs/reports/MEGAROM_MUTABLE_SAT_CHUNKED_2026-11-21.md`.
+- Limitations P0 : récupération sur 128 frames = gel prolongé ; modifications du monde pendant un transfert partiel différées (non éprouvées) ; pas de coût son, IA ni collisions ; sécurité physique V9938 OUTI×8 non vérifiée.
+- Prochaine tâche : recovery non bloquant ou accéléré et test ciblé de révision mutable pendant les 4 blocs, puis gameplay. La régression mutable originale 720 frames reste préservée.
+
+---
+
 # 2026-11-21 — PNT slice/recovery integration checkpoint
 
 - Extracted a **host-tested** pure C PNT transaction slicer into `games/PenguinLand/runtime/pnt_chunk_upload.{c,h}`. Only 8 bytes per VBlank for row/recovery, one byte for dirty; commit not permitted before final acknowledged chunk.

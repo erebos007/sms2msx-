@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 4
+#endif
 #include "pnt_frame_scheduler.h"
 
 static void remove_dirty(pl_pnt_dirty_queue *q, uint8_t index)

@@ -1,3 +1,13 @@
+# REPRISE PRIORITAIRE — 2026-11-21 — MegaROM mutable + SAT/G3 intégrés et validés
+
+**Dernier jalon :** `docs/reports/MEGAROM_MUTABLE_SAT_CHUNKED_2026-11-21.md`. L'intégration des modules PNT mutables (dirty queue, overflow, récupération) avec trois sprites SAT mobiles synthétiques et les ressources G3 du niveau 1 a été validée localement avec z88dk 2.5 / openMSX 22.0 sur ASCII8 et ASCII16, deux exécutions indépendantes pour chaque stratégie `OTIR` et `OUTI×8` (huit tests). **820 frames**, 688 px, 86 remplacements de lignes, 32 lignes récupérées en 128 transferts de 8 octets, 3 transferts dirty, 21 éditions synthétiques, 9 exclusions D8h. Vérification indépendante : 0 erreur sur 1024 octets PNT, 5760 octets G3, SAT et couleurs. Contrôles VBlank : ASCII8 OTIR 818/820, ASCII8 OUTI×8 820/820, ASCII16 OTIR 820/820, ASCII16 OUTI×8 820/820. Les contrôles négatifs ne sont pas des images perdues prouvées.
+
+**Architecture :** composants PNT mutables optionnellement en banque 4 via `PL_MUTABLE_BANKED`, appels hors transactions VDP critiques ; ajout d'une synchronisation S#0/R#15 avant le premier chargement G3 qui corrige les 16 octets initiaux corrompus. Le code de jeu reste synthétique, le son/IA/collisions ne sont pas comptabilisés et `OUTI×8` n'a pas de preuve de sûreté sur V9938 physique.
+
+**Prochaine priorité :** réduire la récupération de 128 frames (gel trop long pour jouer), tester une édition WORLD pendant les quatre blocs d'un transfert PNT et mettre en œuvre une reprise sûre sur révision obsolète. Conserver la régression originale MegaROM mutable de 720 frames et les deux backends SCREEN4/SCREEN5. Puis passer aux mouvements/collisions/œuf/Cameel authentiques. Ne pas ajouter de HUD à Penguin Land. Ne déclencher aucune GitHub Action ; committer normalement les jalons testés sur `main`.
+
+---
+
 # 2026-11-21 — PNT mutable: fractionnement en 8 octets (étape de préparation validée)
 
 Le dépôt `main` contient désormais `games/PenguinLand/runtime/pnt_chunk_upload.{h,c}` et `tests/test_pnt_chunk_upload.py`. Ce composant indépendant découpe une transaction PNT de 32 octets en quatre blocs acquittés successivement et protège l'invariant « pas de `pl_pnt_frame_commit` avant la fin ». Test hôte PASS, 44/44 tests du DevLab PASS, compilation objet z88dk 2.5 PASS. **Attention : la ROM MegaROM mutable 720 frames + SAT n'est PAS encore intégrée ni validée.** Le document de référence est `docs/reports/PNT_MUTABLE_CHUNKED_INTEGRATION_PLAN_2026-11-21.md`.

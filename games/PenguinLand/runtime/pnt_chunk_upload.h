@@ -1,6 +1,7 @@
 #ifndef PENGUINLAND_PNT_CHUNK_UPLOAD_H
 #define PENGUINLAND_PNT_CHUNK_UPLOAD_H
 #include <stdint.h>
+#include "runtime_bank_policy.h"
 /* Pure-VRAM-work slicer for prepared PNT transactions. Never changes WORLD,
  * queue revision, mapper, camera or interrupt state. Caller commits the
  * original scheduler transfer ONLY after the final acknowledged chunk.
@@ -19,18 +20,18 @@ typedef struct {
     uint8_t bytes[PL_PNT_MAX_TRANSFER_BYTES];
 } pl_pnt_chunk_upload;
 
-void pl_pnt_chunk_reset(pl_pnt_chunk_upload *p);
+void pl_pnt_chunk_reset(pl_pnt_chunk_upload *p) PL_RUNTIME_ABI;
 /* size must be 1,8,16,24 or 32; copying snapshots allows caller's
  * prepared buffer to be reused only AFTER scheduler commit. */
 uint8_t pl_pnt_chunk_begin(pl_pnt_chunk_upload *p, uint16_t addr,
-                            const uint8_t *bytes, uint8_t size);
+                            const uint8_t *bytes, uint8_t size) PL_RUNTIME_ABI;
 /* returns the next chunk; calling twice without acknowledgement is safe. */
 uint8_t pl_pnt_chunk_peek(pl_pnt_chunk_upload *p, uint16_t *addr,
-                           const uint8_t **bytes, uint8_t *size);
+                           const uint8_t **bytes, uint8_t *size) PL_RUNTIME_ABI;
 /* Call only when VDP transfer successfully completed (address+data).
  * Returns 1 only once the entire snapshot has been transferred.
  */
-uint8_t pl_pnt_chunk_ack(pl_pnt_chunk_upload *p);
+uint8_t pl_pnt_chunk_ack(pl_pnt_chunk_upload *p) PL_RUNTIME_ABI;
 /* Abandon partial transaction; scheduler must re-prepare/recover if needed. */
-void pl_pnt_chunk_abort(pl_pnt_chunk_upload *p);
+void pl_pnt_chunk_abort(pl_pnt_chunk_upload *p) PL_RUNTIME_ABI;
 #endif

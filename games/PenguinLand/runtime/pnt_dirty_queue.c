@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 4
+#endif
 #include "pnt_dirty_queue.h"
 void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q)
 {

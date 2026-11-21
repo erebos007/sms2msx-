@@ -1,6 +1,7 @@
 #ifndef PENGUINLAND_PNT_DIRTY_QUEUE_H
 #define PENGUINLAND_PNT_DIRTY_QUEUE_H
 #include <stdint.h>
+#include "runtime_bank_policy.h"
 #include "world_collision.h"
 /* Bounded, allocation-free. Flush callback normally stages writes BEFORE
  * VBlank; the caller later performs only prepared VDP transfers in VBlank.
@@ -20,14 +21,14 @@ typedef struct {
     uint16_t revision; /* increments for every valid WORLD mutation */
 } pl_pnt_dirty_queue;
 typedef void (*pl_pnt_write_fn)(uint16_t addr, uint8_t tile_id, void *ctx);
-void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q);
+void pl_pnt_dirty_reset(pl_pnt_dirty_queue *q) PL_RUNTIME_ABI;
 /* Mutates authoritative WORLD map. Nonresident rows need no VRAM update.
  * On overflow, latch needs_resync: caller MUST re-upload the resident ring
  * from WORLD data before reset; do NOT silently lose pending changes.
  */
 uint8_t pl_pnt_dirty_edit(pl_pnt_dirty_queue *q, pl_world_collision *world,
                           uint8_t x, uint8_t y, uint8_t tile_id,
-                          uint8_t scroll_row);
+                          uint8_t scroll_row) PL_RUNTIME_ABI;
 /* Compute the post-scroll ring residency BEFORE VBlank, using the scroll
  * row and incoming streamed world row for that frame. A newly streamed row
  * supersedes all single-cell writes for that same world row.
@@ -37,5 +38,5 @@ uint8_t pl_pnt_dirty_edit(pl_pnt_dirty_queue *q, pl_world_collision *world,
 uint8_t pl_pnt_dirty_flush(pl_pnt_dirty_queue *q,
                            const pl_world_collision *world,
                            uint8_t scroll_row, uint16_t replaced_world_row,
-                           uint8_t budget, pl_pnt_write_fn write, void *ctx);
+                           uint8_t budget, pl_pnt_write_fn write, void *ctx) PL_RUNTIME_ABI;
 #endif

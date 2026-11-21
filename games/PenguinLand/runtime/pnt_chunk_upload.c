@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 4
+#endif
 #include "pnt_chunk_upload.h"
 
 void pl_pnt_chunk_reset(pl_pnt_chunk_upload *p)

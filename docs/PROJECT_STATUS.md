@@ -1,3 +1,11 @@
+# 2026-11-21 — Jalon intégré MegaROM mutable/SAT/G3 validé
+
+Intégration du streaming Level01 G3, 32×110 WORLD mutable, dirty queue, overflow et recovery PNT fractionné (8 octets/VBlank), trois sprites SAT synthétiques mobiles, couleurs Sprite Mode 2 et contrôle du terminateur D8h. Modules PNT de grande taille déplaçables en banque ROM 4 avec `PL_MUTABLE_BANKED`, sans coût de changement de banque dans DI. Les 8 validations ouvertes (ASCII8/ASCII16, OTIR/OUTI×8, deux répétitions) passent : 820 frames, 688 px, 86 lignes, 32 recovery, 3 dirty et 21 edits, zéro erreur de VRAM indépendante PNT (1024), G3 (5760), SAT/couleurs. OUTI×8 obtient 820/820 contrôles VBlank sur les deux mappers ; OTIR 818/820 sur ASCII8, 820/820 ASCII16. Les contrôles S#2 ne sont pas des mesures exactes de T-states. Rapport `docs/reports/MEGAROM_MUTABLE_SAT_CHUNKED_2026-11-21.md`.
+
+Points ouverts : gel de récupération trop long (128 frames) ; édition WORLD en cours de transfert à éprouver et sécuriser ; son/IA/collisions absents ; acteurs synthétiques ; pas de garantie OUTI×8 matérielle. La régression initiale mutable 720 frames reste disponible. Conservation des choix SCREEN4/G3 et SCREEN5 par jeu, Penguin Land sans HUD. CI exclusivement manuelle ; commits ordinaires sur `main` sans GitHub Actions.
+
+---
+
 # 2026-11-21 — Prepared PNT chunk upload for mutable MegaROM scheduler
 
 A small reusable PNT upload slicer is added to Penguin Land runtime; it snapshots 1- or 8/16/24/32-byte uploads and yields at most 8 bytes per acknowledgement. Host test PASS, 44 local tests PASS, z88dk object compilation PASS. It does not itself update the scheduler, camera, IRQ state or VRAM. This is a preparatory, **not a completed 720-frame MegaROM+SAT integration**; existing regression remains authoritative. Next: integrate PNT chunk commit/revision/recovery paths into the mutable 720-frame test and verify independently in openMSX ASCII8/ASCII16, preserving budget for unimplemented sound and enemy logic. Reference: `docs/reports/PNT_MUTABLE_CHUNKED_INTEGRATION_PLAN_2026-11-21.md`. GitHub Actions manual only.

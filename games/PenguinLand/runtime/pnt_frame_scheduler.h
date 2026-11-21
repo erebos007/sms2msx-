@@ -1,6 +1,7 @@
 #ifndef PENGUINLAND_PNT_FRAME_SCHEDULER_H
 #define PENGUINLAND_PNT_FRAME_SCHEDULER_H
 #include <stdint.h>
+#include "runtime_bank_policy.h"
 #include "pnt_ring_recovery.h"
 
 /* Pure frame-to-VDP plan. A single transfer is prepared OUTSIDE VBlank.
@@ -32,17 +33,17 @@ typedef struct {
     pl_pnt_frame_transfer transfer;
 } pl_pnt_frame_scheduler;
 
-void pl_pnt_frame_scheduler_init(pl_pnt_frame_scheduler *s, uint8_t scroll_row);
+void pl_pnt_frame_scheduler_init(pl_pnt_frame_scheduler *s, uint8_t scroll_row) PL_RUNTIME_ABI;
 /* proposed top row is either unchanged or exactly +1; no skips.
  * Return transfer kind; zero means no PNT work (but camera may have
  * advanced only if commit() is called). A pending transfer is not replaced.
  */
 uint8_t pl_pnt_frame_prepare(pl_pnt_frame_scheduler *s,
         const pl_pnt_dirty_queue *q, const pl_world_collision *world,
-        uint8_t requested_scroll_row);
+        uint8_t requested_scroll_row) PL_RUNTIME_ABI;
 /* Acknowledge physical upload; returns 1 on success, 0 on invalidation.
  * For NONE, use commit to acknowledge a frame with no PNT transfer.
  */
 uint8_t pl_pnt_frame_commit(pl_pnt_frame_scheduler *s,
-        pl_pnt_dirty_queue *q, const pl_world_collision *world);
+        pl_pnt_dirty_queue *q, const pl_world_collision *world) PL_RUNTIME_ABI;
 #endif
