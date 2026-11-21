@@ -20,7 +20,7 @@ python3 -m unittest discover -s tests -p 'test_actor_floor_and_push.py' -v
 
 Observed: native harness PASS (exit 0), Python discovery 1 test PASS. The test covers landing, stationary ground contact, upward departure, successful actor/egg push and atomic cancellation when only the player's destination is blocked.
 
-Local staged C source SHA-256: `73eb698b15783f07206422780b2e4b560200d6cf03bc4c59874fec3829b85278`. This hash belongs to the local staged C copy; it is **not** a compiled ROM hash.
+Local staged C source SHA-256: `606b140e66eaa0f5974035840bc994f3072bf00485b0ec20e8a4fdc92badd85f`. This SHA-256 covers the exact local C implementation retested after comment alignment; it is **not** a compiled ROM hash.
 
 GitHub source change commit: `3b4b36a307db7c9611b469abe873bfac3d331f00`.
 Tracked regression commit: `0152c2f8a83adf7a236453ec11754dca4431db3c`.
