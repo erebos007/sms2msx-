@@ -1,3 +1,13 @@
+# 2026-11-21 — Level01 interactive ROM: player input, jump, collision and scrolling validated locally
+
+- Added a dedicated Level 1 game entrypoint using the established SCREEN4/G3 backend and mutable PNT/SAT stack, plus local build and deterministic emulator replay scripts. No HUD; no independent renderer. Source: `games/PenguinLand/runtime/level01_playable.c`.
+- openMSX 22.0 C-BIOS MSX2: two mappers (ASCII8, ASCII16), each tested with right-arrow and space-jump replay. Trace `D800h=C7h`, X 176→240, Y 96→81→96, landing grounded, scrolling 0→32+ px, zero scheduler failures and recorded VBlank overruns in sampled windows. Existing synthetic mutable/SAT probe was separately verified 820/820 VBlank and complete VRAM PNT/G3/SAT readback before gameplay changes. Native actor regression GCC UBSan 1/1 PASS.
+- ROM ASCII8: 131072B SHA-256 `f17d692caa1a5cf6a30b6fcfaf16d03dd8fc539b6f6b9379f23a359549c3d02e`; ASCII16: `d1d8e4f370bc5334ed71c25a68f62f1e7f6b8ab8e716ff7ee036e0e38711a78e`. Fixed head `5D41h` / `5D22h`. Artifact bundle in Library `/SMS2MSX/PenguinLand/Runtime/SMS2MSX_PenguinLand_Level01_InteractivePreview_2026-11-21.zip`, SHA-256 `89cfdfe3fc8a42efa5a6fde8ad13c617185532ba1e71c390082d5dd89d2db2fd`.
+- **Limitations:** this is a playable *preview*, not a complete authentic slice. Solidity table for tile indices >4 and jump physics are provisional, sprite silhouette is stand-in, camera follows player instead of SMS secondary actor/egg. No brick destruction, egg, Cameel, PSG, victory/failure. Exact GitHub HEAD was not locally cloned; local build uses reconstructed handoff sources. Need rebuild main itself before strict branch parity claim.
+- Read the full report `docs/reports/PENGUINLAND_LEVEL01_INTERACTIVE_PREVIEW_2026-11-21.md`. Next: source-exact build, SMS solid-ID analysis and authentic player sprites, then bricks and egg. No GitHub Actions.
+
+---
+
 # 2026-11-21 — Correctifs actor kernel : contact au sol et poussée atomique
 
 - GitHub `main` initial à `24190a755f457483a23833dae6e2118dac048290` ; cinq workflows `workflow_dispatch` exclusivement ; zéro Action lancée.
