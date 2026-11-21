@@ -46,7 +46,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   C0_COMPILE_FLAGS="-DPL_REAL_LEVEL01_C0_ASSETS"
   if [ "${SMS2MSX_C0_DIAGNOSTIC:-0}" = "1" ]; then
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_C0_DIAGNOSTIC"
-    C0_EXTRA_SOURCES="games/PenguinLand/runtime/terrain_c0_event.c games/PenguinLand/runtime/terrain_c0_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c"
+    C0_EXTRA_SOURCES="games/PenguinLand/runtime/terrain_c0_event.c games/PenguinLand/runtime/terrain_c0_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/terrain_c0_diagnostic.c"
   fi
 else
   python3 tools/mapper/generate_level01_sat_bank3.py --assets "$ASSETS" \
