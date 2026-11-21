@@ -1,3 +1,13 @@
+# REPRISE — 2026-11-21 — Correctifs du noyau acteur, ROM jouable encore absente
+
+**Périmètre effectué dans cette session :** audit de `main` à `24190a755f457483a23833dae6e2118dac048290`, cinq workflows vérifiés `workflow_dispatch` uniquement, aucun lancement. La directive `docs/STRATEGIC_DEVELOPMENT_DIRECTIVE.md` reste obligatoire et prioritaire. Correctif gameplay `actor_sim.c` : contact au sol conservé au repos ; poussée de l'œuf atomique vis-à-vis des collisions **joueur et œuf**. Test hôte ciblé `tests/test_actor_floor_and_push.py` : PASS 1/1 avec GCC UBSan. Rapport `docs/reports/PENGUINLAND_ACTOR_GROUND_PUSH_2026-11-21.md`. Commits : `3b4b36a`, `0152c2f` et rapport.
+
+**Important :** l'environnement conteneur de cette session ne contient ni checkout ni DevLab binaire : pas de `zcc`, pas d'`openmsx`, et DNS GitHub indisponible pour `git clone`. Sources consultées et commits réalisés avec le connecteur GitHub. **Aucune ROM construite ; ne pas revendiquer un vertical slice jouable.** Les tests hôtes n'équivalent pas à un test emulator. Vérifier la suite complète lors de la récupération du DevLab existant, sans reconstruction inutile.
+
+**Prochain objectif non négociable :** fournir une ROM interactive exploitant le moteur G3, le décor réel niveau 1, les entrées du contrôleur et le SAT, puis collisions/animation/scroll. La preuve PNT intermédiaire reste un risque visuel potentiellement temporaire et n'est pas un blocage gameplay démontré. Ne pas créer de runtime parallèle, ne pas ajouter de HUD, ne pas relancer de campagne VDP, **aucune GitHub Action**.
+
+---
+
 # DIRECTIVE DE PILOTAGE OBLIGATOIRE — 2026-11-21
 
 **Lire impérativement au début de CHAQUE nouvelle session, dans cet ordre :**
