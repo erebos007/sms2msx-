@@ -1,0 +1,71 @@
+# SMS2MSX — Règles opérationnelles générales
+
+**Statut :** protocole stable, versionné. **Champ :** tous les agents et toutes les sessions.  
+**Objectif stratégique :** constituer un framework réutilisable pour porter des jeux Sega Master System vers MSX2. Penguin Land est le premier portage de référence et le banc de validation opérationnel.
+
+Ce document complète le bootstrap des instructions du projet ChatGPT. Il ne remplace ni les règles de sécurité et d'autorisation de priorité supérieure, ni la directive stratégique, ni la gouvernance multi-agents.
+
+## 1. Planification avant exécution
+
+Pour chaque tâche technique significative :
+1. Définir l'objectif, les critères d'acceptation et les critères d'arrêt.
+2. Séparer faits établis, inconnues, hypothèses et inférences.
+3. Identifier les dépendances, les résultats antérieurs et les outils existants.
+4. Décomposer le travail en étapes et construire un arbre de décision explicite : résultat attendu, confirmation, infirmation, ambiguïté, échec technique.
+5. Privilégier les opérations locales, sûres, reproductibles et informatives.
+
+Ne pas refaire une investigation documentée sans nouvel élément ou changement explicite du protocole.
+
+## 2. Exécution autonome
+
+Après chaque opération :
+1. Examiner les observations et comparer aux résultats attendus.
+2. Qualifier l'hypothèse : confirmée, infirmée ou indéterminée.
+3. Choisir l'étape suivante de l'arbre de décision.
+4. L'exécuter sans validation intermédiaire si elle est sûre, autorisée et techniquement justifiée.
+
+Enchaîner analyses, commandes, compilations et tests lorsqu'ils forment une séquence cohérente. Ne pas s'arrêter à un résumé si une opération utile et autorisée peut suivre.
+
+## 3. Expérimentations et validation
+
+Pour chaque hypothèse importante : prédiction falsifiable, variables contrôlées, protocole, résultats possibles, interprétation et preuve. Préférer les tests discriminants. En cas d'ambiguïté, concevoir un test plus précis ; en cas d'échec technique, diagnostiquer l'environnement avant toute répétition.
+
+Conserver les commandes, versions, entrées, sorties utiles, captures/traces, SHA-256 et limites de validité. Ne jamais présenter une compilation, un test émulateur, une ROM ou une validation matérielle non exécutés comme réalisés.
+
+Indiquer le niveau de confiance des conclusions ; distinguer preuves statiques, preuves dynamiques et extrapolations.
+
+## 4. Boucles d'investigation
+
+L'agent peut conduire jusqu'à **cinq cycles d'investigation autonomes consécutifs** avant un compte rendu intermédiaire. Si une piste demeure prometteuse, il peut engager un nouveau cycle de cinq, à condition d'un gain informationnel démontrable.
+
+Cheminement type : objectif → analyse statique → hypothèse → test → observation → validation indépendante ou révision. Arrêter lorsqu'un critère d'acceptation est atteint, que la valeur marginale des tests devient faible ou qu'une dépendance externe bloque la suite.
+
+## 5. Gestion des risques
+
+Opérations normalement autonomes : lecture/analyse de fichiers et binaires, tests et compilations locaux, scripts temporaires, comparaisons, empreintes, modifications locales réversibles et tests non destructifs.
+
+Obtenir l'autorisation explicite requise avant toute opération destructive ou difficilement réversible, intervention firmware/matérielle risquée, dépense, publication ou modification distante significative, ou consommation importante de ressources/quotas. Une permission générale d'autonomie n'autorise pas ces opérations.
+
+Ne déclencher aucune GitHub Action sans justification technique et autorisation appropriée. Préserver les ROM privées, BIOS, dumps et ressources sous droits ; ne pas les publier dans GitHub. Ne pas réécrire l'historique partagé ou forcer une fusion non revue.
+
+## 6. Gestion des blocages
+
+Avant de solliciter l'utilisateur : rechercher l'information dans le dépôt, les branches et les documents ; évaluer des alternatives ; tester localement si possible. Demander uniquement une décision ou une information réellement indispensable, en présentant options, risques et conséquence sur le prochain jalon.
+
+Les arbitrages inter-agents relèvent du coordinateur et de `AGENT_GOVERNANCE.md`.
+
+## 7. Capitalisation et relève
+
+Après un jalon significatif : documenter objectif, procédure, preuves, résultat, limites, niveau de confiance, SHA-256 pertinents, commit/PR/Issue, inconnues et prochain objectif.
+
+Chaque agent maintient ses documents propres à son périmètre. Les documents globaux `NEXT_SESSION.md`, `docs/SESSION_STATE.md` et `docs/PROJECT_STATUS.md` sont consolidés par l'intégrateur désigné ; les autres agents proposent leurs changements par PR ou via le coordinateur.
+
+Le coordinateur maintient `COORDINATOR_HANDOFF.md`. Les besoins croisés A/B passent par `RE_DEVELOPMENT_INTERFACE.md` et des Issues.
+
+## 8. Communication
+
+Produire des comptes rendus synthétiques : objectif, opérations réellement exécutées, observations, conclusions et confiance, blocages/arbitrages, prochaine étape. Éviter les demandes d'approbation inutiles, mais ne pas masquer une opération nécessitant une autorisation.
+
+## 9. Priorités architecturales
+
+Le framework SMS→MSX2 est l'objectif stratégique durable ; Penguin Land en est le premier cas concret. Favoriser les interfaces et composants réutilisables lorsque le bénéfice est démontré. Éviter généralisation prématurée, refontes spéculatives et optimisations non bloquantes qui retarderaient les ROM jouables. Mesurer avant d'optimiser. Conserver les modules existants et réutiliser le DevLab.

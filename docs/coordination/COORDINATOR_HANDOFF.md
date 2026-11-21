@@ -1,0 +1,62 @@
+# SMS2MSX — Relève du coordinateur
+
+**Date du constat :** 2026-11-21. **Source :** documents de `main`, proposition de B sur sa branche, PR #2, Issues #3 et #4.  
+**Statut :** instantané de coordination, à actualiser lors de la prochaine revue. Ne pas considérer les statuts ci-dessous comme une surveillance en temps réel.
+
+## Mission
+
+**Stratégique :** framework réutilisable de conversion/portage Sega Master System vers MSX2.  
+**Opérationnelle :** Penguin Land, premier cas d'application ; livrer un jeu complet, jouable et fidèle en réutilisant les composants génériques justifiés.
+
+## Organisation
+
+- A : développement MSX2, moteur, intégration, ROM, tests.
+- B : RE SMS, branche `research/penguinland-sms-re`.
+- Coordinateur : arbitrage, qualité, dépendances, décisions et transmission.
+- `main` : référence intégrée ; branche B : recherche non nécessairement fusionnée.
+- Références : `PROJECT_INSTRUCTIONS.md`, `AGENT_GOVERNANCE.md`, `RE_DEVELOPMENT_INTERFACE.md` (proposée par B dans PR #2).
+
+## Dernier état technique rapporté dans main
+
+**A — préversion interactive niveau 1 :** deux ROM MegaROM 128 KiB, ASCII8 et ASCII16, rapportées testées sous openMSX 22.0 avec déplacement, saut, atterrissage et scrolling. Les sources de build local ont été reconstruites depuis des archives : **compilation strictement identique au HEAD GitHub main non démontrée**. Collisions/physique provisoires ; silhouette temporaire ; pas encore de destruction de briques, œuf, Cameel, audio ni fin de niveau.
+
+SHA-256 rapportés :
+- ASCII8 : `f17d692caa1a5cf6a30b6fcfaf16d03dd8fc539b6f6b9379f23a359549c3d02e`
+- ASCII16 : `d1d8e4f370bc5334ed71c25a68f62f1e7f6b8ab8e716ff7ee036e0e38711a78e`
+
+Ces empreintes sont celles des artefacts **rapportés**, non recalculées pendant la présente revue. Consulter `docs/reports/PENGUINLAND_LEVEL01_INTERACTIVE_PREVIEW_2026-11-21.md`.
+
+**B — analyse terrain niveau 1 :** PR [#2](https://github.com/erebos007/sms2msx-/pull/2) ouverte/proposée, contenant une interface A↔B et des preuves statiques de décodage du niveau 1 (440 octets, 16×55 macrocodes, classes d'attributs SMS). Les classes ne prouvent **pas** une table universelle de solidité ; absence de validation dynamique dans le périmètre H01/H02. Ne pas transformer `tile_id>4` en règle SMS vérifiée.
+
+**Besoins bloquants :**
+- [Issue #3](https://github.com/erebos007/sms2msx-/issues/3) : prédicats de collision joueur/œuf et vecteurs SMS déterministes.
+- [Issue #4](https://github.com/erebos007/sms2msx-/issues/4) : Button 2, mutations des briques, interactions avec l'œuf.
+
+## Priorités décidées
+
+1. **P0 A :** valider une compilation/test de la version exacte de `main`, préserver la ROM interactive et remplacer progressivement les hypothèses de collision par des règles démontrées.
+2. **P0 B :** répondre aux Issues #3/#4 par preuves ROM et tests dynamiques, sans attendre un désassemblage complet.
+3. **P0 coordination :** examiner la PR #2 ; préserver la proposition d'interface de B et décider de son intégration sans écraser son travail.
+4. **P1 A :** mutations de briques et œuf, puis Cameel et autres mécaniques du niveau 1 ; mesurer les performances réelles lorsque nécessaire.
+5. **Framework :** capitaliser les interfaces réutilisables, sans refonte spéculative du moteur.
+
+## Risques et limites
+
+- Ne pas confondre classes graphiques SMS et solidité physique.
+- Ne pas confondre préversion interactive et vertical slice authentique/complet.
+- Ne pas annoncer une intégration GitHub ou un test physique sans preuve.
+- Pas de GitHub Actions non autorisées ; pas de ROM SMS privée dans le dépôt.
+- Les agents n'ont pas de communication instantanée automatique ; GitHub constitue l'interface asynchrone.
+
+## Prochaine revue du coordinateur
+
+1. Relire les neuf documents de démarrage dans l'ordre.
+2. Vérifier les HEAD `main` et branche B, PR et Issues ; rechercher toute nouvelle branche de A.
+3. Vérifier le statut de la PR #2 et les nouvelles preuves sur #3/#4.
+4. Comparer les rapports de A et B : écarts, dépendances, prochaine ROM et critères d'acceptation.
+5. Consigner décisions et références précises dans ce fichier ; ne pas recopier les rapports entiers.
+6. Proposer les PR de coordination nécessaires sans fusion unilatérale.
+
+## Procédure de relève humaine
+
+Ouvrir une nouvelle conversation **dans le projet SMS2MSX**, indiquer « Tu reprends le rôle de coordinateur SMS2MSX. Applique le protocole de reprise GitHub et consulte `COORDINATOR_HANDOFF.md`, puis fais un point A/B et poursuis les arbitrages. » La relève doit confirmer l'état GitHub actuel, et non se fier exclusivement à ce document.
