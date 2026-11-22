@@ -1,3 +1,5 @@
+> **Mise à jour H28 — 2026-11-22 (preuve originale de B).** Le contrefactuel de la frame2859 est désormais **réalisé et concluant** : le code SMS normal lit classe00, suit `1532h→15EEh` et l'œuf passe en état13 ; en conservant deux attributs classe60 juste avant les sondes, le saut n'est pas pris et l'œuf reste12. La causalité de ce *gate* pour ce contact est **prouvée**, mais ne remplace pas les vérifications du préfiltre H08 et des trois acteurs `0BEEh`. L'ancien texte ci-dessous décrivant cette preuve comme en attente constitue l'état historique de la première version. Voir `PENGUINLAND_H28_CAUSAL_EGG_STATE12_2026-11-22.md` et `egg_state12_step.c` pour la nouvelle implémentation conditionnelle. Aucune exécution MegaROM de ce code n'a encore été effectuée.
+
 # Agent A — H25: egg state12 terrain and actor-pool guard (2026-11-22)
 
 ## Scope and source
