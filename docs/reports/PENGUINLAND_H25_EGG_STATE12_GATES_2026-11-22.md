@@ -25,7 +25,7 @@ Source-verified original Z80 spans:
 3. Same strict GCC/UBSan flags, `tests/test_egg_state12_world.c` => **PASS**: byte-level logical class queries, scroll +64px row epoch, E0/C19C suppression, fail-closed off-WORLD reads, original 0744 Y>=192 behavior.
 4. `python3 tests/verify_h25_source.py private_original.sms` => **PASS**: original ROM 128KiB hash, exact opcode spans at 1525h, 15EEh, 1600h, source 440-byte Level01 record hash, macrocell (6,5) code1/20h.
 
-Four strict host tests and ROM verification pass. No z88dk compilation, MSX2 MegaROM linking or openMSX execution of this new egg module has been performed yet; a restored local z88dk executable is not available in this runtime. Host tests and ROM static proof do **not** certify code placement or dynamic game integration.
+Four strict host tests and ROM verification pass. **Post-report validation (2026-11-22)**: after restoring the pinned offline DevLab toolchain, all three new modules compile successfully with `zcc +msx -c -DPL_MUTABLE_BANKED`. The unbanked `egg_state12.c` plus `egg_state12_prefilter.c` also link into a 16,384-byte ROM2 test, SHA256 `6fca8b343e7f1c8b4683167c80fadcc6af73bf3089effc74b92f7139e4df1ae5`. Under openMSX 22.0 built-in `C-BIOS_MSX2` at 8 simulated seconds, RAM `D800..D805 = A5 00 03 00 00 12`: valid prefilter, H25 route eligible, class samples00, **egg state still12**. This is an actual Z80 execution test, but NOT a playable Penguin Land MegaROM or bank4 linking test.
 
 ## Evidence and hard boundary
 
@@ -45,3 +45,5 @@ No private ROM committed, no GitHub Action triggered, no producer gameplay file 
 The original 14F0h state12 prefix checks actor record C580h (state32h). If its rectangle does not contain the egg, the handler proceeds to the H25 terrain checks. If its rectangle contains the egg and `IX+33h!=0`, the handler bypasses terrain probes without movement. If `IX+33h==0`, it adds actor X velocity (`IX+0F/10`) to the egg X 8.8 coordinate (`IY+07/08`) modulo 65536 and bypasses H25 entirely. `egg_state12_prefilter.h/.c` implements that branch selection; geometry result must be explicitly supplied or returns UNKNOWN.
 
 A fourth strict C99 GCC/UBSan test checks actor state, rectangle unknown/inside/outside, the flag branch, the 8.8 displacement and 16-bit wrap. Source verifier additionally checks ROM signatures at 14F0h, 1502h and 150Fh. **No original SMS actor rectangle is invented, nor is a C580 instance created in the MSX2 game.** Gate composition is intended for the future egg FSM.
+
+Reproduction: `sh tests/validate_egg_h25_rom2.sh` with `ZCCCFG`, `OPENMSX_SYSTEM_DATA`, `OPENMSX_BIN` and z88dk `bin` in PATH. This performs an exact six-byte RAM assertion. Original 8-second wait avoids falsely measuring zeroed RAM before C-BIOS ROM startup.
