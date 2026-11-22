@@ -1,0 +1,37 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 4
+#endif
+#include <stdint.h>
+#include "playable_gameplay.h"
+#include "actor_sim.h"
+#include "world_collision.h"
+extern pl_world_collision world;
+extern pl_actor penguin;
+extern uint8_t previous_trigger,gravity_clock,idle_clock,input_last,input_trig,penguin_frame;
+extern uint16_t frame_count;
+extern uint8_t read_direction(void),read_jump(void);
+#ifdef PL_B2_LIVE
+extern uint8_t player_facing_right;
+#endif
+void pl_gameplay_step(void) {
+    uint8_t stick=read_direction();
+    uint8_t trig=read_jump();
+    input_last=stick;input_trig=trig;
+#ifdef PL_B2_LIVE
+    if(stick==7 || stick==6 || stick==8) player_facing_right=0U;
+    else if(stick==3 || stick==2 || stick==4) player_facing_right=1U;
+#endif
+    if(stick==7 || stick==6 || stick==8) {penguin.vx=-2;idle_clock=0;}
+    else if(stick==3 || stick==2 || stick==4) {penguin.vx=2;idle_clock=0;}
+    else if (++idle_clock>=2) {penguin.vx=0;idle_clock=2;}
+    if(trig && !previous_trigger && penguin.grounded) {
+        penguin.vy=-6;penguin.grounded=0;
+    }
+    previous_trigger=trig;
+    if(++gravity_clock>=3) {
+        gravity_clock=0;
+        if(penguin.vy<4) ++penguin.vy;
+    }
+    pl_actor_step(&penguin,pl_world_is_solid,&world);
+    penguin_frame=(uint8_t)((frame_count>>3)&1U);
+}
