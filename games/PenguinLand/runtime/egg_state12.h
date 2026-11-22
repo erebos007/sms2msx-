@@ -2,8 +2,8 @@
 #define PL_EGG_STATE12_H
 #include <stdint.h>
 #include "runtime_bank_policy.h"
-/* H03/H25 original SMS: egg state12, 1525/1532/15EE/1613.
- * Source-qualified actor predicate. Never mutate egg on Button2/C0 events.
+/* H03/H25/H28 original SMS: egg state12, 1525/1532/15EE/1613.
+ * Source-qualified actor predicate. Never mutate egg directly on Button2/C0 events.
  * Terrain callback uses original 0744 semantics, NOT G3 graphical IDs.
  */
 #define PL_EGG12_NONZERO 0U
@@ -31,7 +31,8 @@ uint8_t pl_egg12_probe(uint8_t egg_state,uint8_t x,uint8_t y,
     pl_egg12_class_query query,void *context,
     const pl_egg12_actor_slot *actors,
     pl_egg12_decision *decision) PL_RUNTIME_ABI;
-/* Eligible alone is not proof of causality or a complete FSM. Other
+/* H28 proves the zero-class branch causally enables this state13 route in
+ * the tested contact, but eligibility alone is not a complete FSM. Other
  * original actor-state gates must be positively established by caller.
  */
 uint8_t pl_egg12_commit_state13(uint8_t *egg_state,
