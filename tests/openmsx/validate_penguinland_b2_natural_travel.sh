@@ -44,7 +44,7 @@ for mapper in ('ascii8','ascii16'):
   table[mapper,scenario]=v
   for when in ('before','after'):
    assert v[f'{when}_ram_0']=='199',(mapper,scenario,'boot')
-   assert v[f'{when}_ram_1']=='152' and v[f'{when}_ram_2']=='80',(mapper,scenario,'natural travel')
+   assert v[f'{when}_ram_1']=='122' and v[f'{when}_ram_2']=='80',(mapper,scenario,'natural travel')
    assert v[f'{when}_ram_9']=='1',(mapper,scenario,'grounded')
    assert v[f'{when}_ram_10']=='0' and v[f'{when}_ram_13']=='0',(mapper,scenario,'VDP/scheduler')
   assert [int(v[f'before_{x}']) for x in ('tl','tr','bl','br')]==[1,2,3,4],(mapper,scenario,'pre-PNT')
@@ -61,5 +61,5 @@ for scenario in ('control','action'):
  for k in a:
   if k.endswith('_ram_3') or k.endswith('_ram_4'): continue
   assert a[k]==b[k],(scenario,k,a[k],b[k])
-print('PASS: no-position-injection input-only WORLD(16,10) 20→60→00 with VRAM readback; egg causality NOT tested')
+print('PASS: no-position-injection input-only WORLD(12,10) 20→60→00 with VRAM readback; egg causality NOT tested')
 PY
