@@ -8,7 +8,7 @@ At original frame boundary 2858, secondary actor state12 at X=0x6740 (103.25 pix
 
 ## Agent A implementation
 
-New `egg_state12_step.h/.c` composes existing source-aligned H08 C580 prefilter, H25 `0744/07A6` paired `(X-5,Y)/(X+5,Y)` WORLD queries including `E0/C19C`, and H25 actor-pool overlap witnesses. If all three active actor slots are known non-overlapping, returns `PL_EGG12_STEP_ENTER13`, atomically writes actor state13 and source C28C = eggX-0x800 modulo16bit. C580 bypass may move egg X without any state change, and unknown rectangle/overlap/WORLD data returns UNRESOLVED, never promotes to state13.
+New `egg_state12_step.h/.c` composes existing source-aligned H08 C580 prefilter, H25 `0744/07A6` paired `(X-5,Y)/(X+5,Y)` WORLD queries including `E0/C19C`, and H25 actor-pool overlap witnesses. The caller must additionally supply `actor_pool_verified=1`: an all-zero array of uninitialized actors is **not** sufficient. If all three active actor slots are known non-overlapping, returns `PL_EGG12_STEP_ENTER13`, atomically writes actor state13 and source C28C = eggX-0x800 modulo16bit. C580 bypass may move egg X without any state change, and unknown rectangle/overlap/WORLD data returns UNRESOLVED, never promotes to state13.
 
 This is an **opt-in caller-owned gameplay step**, not an event callback from Button2. The state12 actor must be advanced with the same world/scroll epoch following relevant mutators; the caller must provide actual source-equivalent `0BEE` overlap witnesses and C580 rectangle. No placeholders are supplied for these values, and this module is not yet wired into `level01_playable.c`. State13 movement/exit, egg SAT sprite, original camera follow, win/lose and Cameel are not included.
 
@@ -16,7 +16,7 @@ This is an **opt-in caller-owned gameplay step**, not an event callback from But
 
 Local original private SMS ROM 131072 B SHA256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`. `SMS2MSX_ORIGINAL_SMS_ROM=... sh tests/validate_egg_h28_local.sh` PASS:
 
-1. Strict GCC C99 `-Wall -Wextra -Werror -fsanitize=undefined,bounds -fno-sanitize-recover=all`, source-only H28: X0x6740/Y80 two class60 → remain state12, same exact positions with two class00 → state13, source C28C=0x5F40; positive overlap → remain12; unknown overlap or C580 rectangle → UNRESOLVED; C580 motion is X-only; E0/C19C gate and WORLD out-of-bound fail closed.
+1. Strict GCC C99 `-Wall -Wextra -Werror -fsanitize=undefined,bounds -fno-sanitize-recover=all`, source-only H28: X0x6740/Y80 two class60 → remain state12, same exact positions with two class00 → state13, source C28C=0x5F40; positive overlap → remain12; unverified actor pool, unknown overlap or C580 rectangle → UNRESOLVED; C580 motion is X-only; E0/C19C gate and WORLD out-of-bound fail closed.
 2. Integrated host H23 time machine: class20→60×4→00×2 at service ticks 3,15,27,39,51,63; at service51 branch becomes eligible and transitions egg12→13 **only when no actor overlaps**; a separate otherwise-identical case with an overlapping actor keeps state12 throughout. This is a host model, NOT original movie/replay timing proof.
 3. Private original ROM SHA and byte-exact spans at 1525, 15EE, 1600 including 1532 branch, three overlapping actor-slot checks and state13 writer: PASS.
 4. Previous `tests/validate_egg_h25_local.sh` re-executed after retrieving missing original `button2_terrain.c/h` from Agent A bundle: 4/4 GCC/UBSan tests plus original ROM signatures PASS.
@@ -30,3 +30,7 @@ Local original private SMS ROM 131072 B SHA256 `4e18938c4274266da1cdf352ef5b9b80
 - No GitHub Actions and no upload of ROM or original save-state files.
 
 **Next:** integrate bounded egg actor state12/13 with properly measured actor overlap and 0C37 geometry, add sprite SAT and optional openMSX diagnostics; then reproduce the original game contact on both mapper variants.
+
+## Toolchain portability note
+
+The previously uploaded full-checkout ZIP contains a historical DevLab package whose concatenated archive is 68,693,168 bytes / SHA256 `f5521f0d277cc5f5dad456d6143d23d6b9aae97a6d7372a2c5d005e6a841c75b`, which **differs** from the currently documented DevLab multipart size/hash (69,616,072 bytes / `78712aba01e884202a22fe63e8b4ca75cdfdb0ceb433a3365be6472f6de65565`). Therefore Agent A did **not** treat that older package as the authoritative toolchain nor claim new z88dk/openMSX validation. Use the current verified multipart package for the next full MSX2 build.

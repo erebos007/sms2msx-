@@ -35,7 +35,7 @@ static void scenario(uint8_t block_actor) {
       write_macro(writes[0].class_value);
     }
     if(egg.state==0x12U) {
-      uint8_t decision=pl_egg12_step_h28(&egg,&external,&world,actors,&ev);
+      uint8_t decision=pl_egg12_step_h28(&egg,&external,&world,actors,1U,&ev);
       if(service<51U) {
         assert(decision==PL_EGG12_STEP_STAY && egg.state==0x12U);
       } else if(block_actor) {

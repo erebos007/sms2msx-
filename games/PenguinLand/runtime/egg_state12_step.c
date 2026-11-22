@@ -5,7 +5,7 @@
 uint8_t pl_egg12_step_h28(pl_egg12_actor_state *egg,
     const pl_egg12_c580 *external_actor,
     pl_egg12_world *world,
-    const pl_egg12_actor_slot *slots,
+    const pl_egg12_actor_slot *slots, uint8_t actor_pool_verified,
     pl_egg12_step_evidence *evidence)
 {
     uint8_t pre,route;
@@ -26,6 +26,8 @@ uint8_t pl_egg12_step_h28(pl_egg12_actor_state *egg,
     if(pre==PL_EGG12_PREFILTER_SKIP) return evidence->result=
           (uint8_t)(egg->x_fp!=original_x?PL_EGG12_STEP_EXTERNAL_X:PL_EGG12_STEP_STAY);
     if(pre!=PL_EGG12_PREFILTER_TERRAIN)return PL_EGG12_STEP_INVALID;
+    if(!actor_pool_verified || !slots)
+        return evidence->result=PL_EGG12_STEP_UNRESOLVED;
     route=pl_egg12_probe_world(egg->state,(uint8_t)(egg->x_fp>>8),
                                egg->screen_y,world,slots,&evidence->terrain);
     if(route==PL_EGG12_UNKNOWN)return evidence->result=PL_EGG12_STEP_UNRESOLVED;

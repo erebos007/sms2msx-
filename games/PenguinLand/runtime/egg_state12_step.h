@@ -27,11 +27,14 @@ typedef struct {
 
 /* Caller supplies current C580 record/rectangle and the three C4C0/C500/C540
  * overlap witnesses. NULL/unknown witnesses cannot authorize state13.
+ * Caller MUST certify that all three active/inactive actor records are
+ * sourced from an authoritative runtime actor pool (actor_pool_verified=1),
+ * not merely zero-initialized placeholders.
  * Run only after all WORLD mutations for the same original time epoch.
  */
 uint8_t pl_egg12_step_h28(pl_egg12_actor_state *egg,
     const pl_egg12_c580 *external_actor,
     pl_egg12_world *world,
-    const pl_egg12_actor_slot *slots,
+    const pl_egg12_actor_slot *slots, uint8_t actor_pool_verified,
     pl_egg12_step_evidence *evidence) PL_RUNTIME_ABI;
 #endif
