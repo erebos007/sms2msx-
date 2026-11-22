@@ -1,0 +1,41 @@
+# Agent A — H25: egg state12 terrain and actor-pool guard (2026-11-22)
+
+## Scope and source
+
+Independent **unactivated** runtime building block for the Penguin Land MSX2 port. It models the exact source-supported decision **after** the original egg state12 handler reaches `1525h`; it must not be invoked merely because a Button2 mutation was committed. Source: Agent B H03/H08/H25, original private ROM SHA-256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`.
+
+Source-verified original Z80 spans:
+
+- `1525h`: integer egg X/Y, `CALL 07A6h` querying `X−5,Y` and `X+5,Y` with original `0744h`, `AND E0h`.
+- `1532h`: `JP Z,15EEh` only if the combined terrain query result has no E0-mask bits.
+- `15EEh..1605h`: 3 actor slots C4C0/C500/C540. An active slot invokes original `0BEEh` overlap test; a carry blocks the transition and returns to `155Eh`.
+- `1613h`: writes state13, conditional on traversing the preceding gates; original also sets C28C beforehand.
+- Prior state12 actor-C580 prefilter H08 at `14F0h..1524h` may bypass the entire probe. This **has not been implemented** in this module.
+
+## Components
+
+`egg_state12.h/.c`: `pl_egg12_probe` returns **NONZERO**, **OVERLAP**, **UNKNOWN**, **ELIGIBLE**, or **INVALID**. Samples use byte-wrapping X±5 and high-nibble classes. No generic class-to-solid predicate. Three actor slots are needed; absent or not-yet-verified overlap is **UNKNOWN**, never assumed clear. `pl_egg12_commit_state13` is a guarded helper deliberately **not called** by the Button2 or terrain mutation pipeline; it requires an explicit additional source FSM gate and state12 input.
+
+`egg_state12_world.h/.c`: calls the same gate against the mutable 32×110 **SMS class plane**, using screen-relative pixel Y and explicitly supplied corresponding scroll epoch. Original `0744h` semantics: Y>=192 returns class0 without memory read; E0h is still recorded as an event and suppressed to0 when C19C !=0; out-of-bounds WORLD reads fail closed as UNKNOWN. This is **not** a replacement for the SMS name-table address and scroll validation elsewhere in the runtime, nor a global collision policy.
+
+## Executed tests, not inferred
+
+1. `cc -std=c99 -Wall -Wextra -Werror -fsanitize=undefined,bounds -fno-sanitize-recover=all ... tests/test_egg_state12.c` => **PASS**: H25 frame2858 class60/nonzero, candidate frame2859 class00/eligible, unknown actor, overlapping actor, source gate refusal, X-byte wrap.
+2. Same strict GCC/UBSan flags, `tests/test_egg_h25_h23_bridge.c` with the **existing** source-verified `button2_terrain.c` => **PASS**: H23 six phases at service counts 3/15/27/39/51/63; H25 paired probes remain nonzero through service50 and become eligible from service51; the test intentionally retains egg state12 and never infers causality.
+3. Same strict GCC/UBSan flags, `tests/test_egg_state12_world.c` => **PASS**: byte-level logical class queries, scroll +64px row epoch, E0/C19C suppression, fail-closed off-WORLD reads, original 0744 Y>=192 behavior.
+4. `python3 tests/verify_h25_source.py private_original.sms` => **PASS**: original ROM 128KiB hash, exact opcode spans at 1525h, 15EEh, 1600h, source 440-byte Level01 record hash, macrocell (6,5) code1/20h.
+
+No z88dk compilation, MSX2 MegaROM linking or openMSX execution of this new egg module has been performed yet; a restored local z88dk executable is not available in this runtime. Host tests and ROM static proof do **not** certify code placement or dynamic game integration.
+
+## Evidence and hard boundary
+
+H23 natural SMS frame2859 captures `6128/6129` → `012C/012D` and egg C441 state12→13 at the same frame. H25 source code shows a **plausible conditional route**: zero-class probe followed by three overlap checks then writing state13. **Causality remains unproven** pending B's true no-mutation counterfactual from frame2858; MSX2 code must not automatically set egg state13 upon any terrain write. The test's `other_source_gates_passed` parameter must not be hardcoded to true in production gameplay. The external actor C580 prefilter, true `0BEE` geometry, actual C28C value and full actor state13 behavior need separate implementation and testing.
+
+## Next safe integration
+
+- Add H08 actor C580 prefilter as separate callback before invoking this predicate.
+- Port exact `0BEE` geometry and actor state storage; leave UNKNOWN while the actual actor pool is unimplemented.
+- Have the egg's own state12 update request these probes once per source-qualified service tick; never dispatch them from Button2 or H23.
+- Obtain B's counterfactual and verify state12/13 trajectories and collision observations against original SMS, then build and execute ASCII8/ASCII16 MegaROM tests with regression and VDP checks.
+
+No private ROM committed, no GitHub Action triggered, no producer gameplay file modified.
