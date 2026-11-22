@@ -25,7 +25,7 @@ Source-verified original Z80 spans:
 3. Same strict GCC/UBSan flags, `tests/test_egg_state12_world.c` => **PASS**: byte-level logical class queries, scroll +64px row epoch, E0/C19C suppression, fail-closed off-WORLD reads, original 0744 Y>=192 behavior.
 4. `python3 tests/verify_h25_source.py private_original.sms` => **PASS**: original ROM 128KiB hash, exact opcode spans at 1525h, 15EEh, 1600h, source 440-byte Level01 record hash, macrocell (6,5) code1/20h.
 
-No z88dk compilation, MSX2 MegaROM linking or openMSX execution of this new egg module has been performed yet; a restored local z88dk executable is not available in this runtime. Host tests and ROM static proof do **not** certify code placement or dynamic game integration.
+Four strict host tests and ROM verification pass. No z88dk compilation, MSX2 MegaROM linking or openMSX execution of this new egg module has been performed yet; a restored local z88dk executable is not available in this runtime. Host tests and ROM static proof do **not** certify code placement or dynamic game integration.
 
 ## Evidence and hard boundary
 
@@ -33,9 +33,15 @@ H23 natural SMS frame2859 captures `6128/6129` → `012C/012D` and egg C441 stat
 
 ## Next safe integration
 
-- Add H08 actor C580 prefilter as separate callback before invoking this predicate.
+- Compose the new H08 actor C580 prefilter before invoking the H25 predicate in an authentic egg-state12 update; retain UNKNOWN for unimplemented rectangle geometry.
 - Port exact `0BEE` geometry and actor state storage; leave UNKNOWN while the actual actor pool is unimplemented.
 - Have the egg's own state12 update request these probes once per source-qualified service tick; never dispatch them from Button2 or H23.
 - Obtain B's counterfactual and verify state12/13 trajectories and collision observations against original SMS, then build and execute ASCII8/ASCII16 MegaROM tests with regression and VDP checks.
 
 No private ROM committed, no GitHub Action triggered, no producer gameplay file modified.
+
+## H08 source prefilter appended
+
+The original 14F0h state12 prefix checks actor record C580h (state32h). If its rectangle does not contain the egg, the handler proceeds to the H25 terrain checks. If its rectangle contains the egg and `IX+33h!=0`, the handler bypasses terrain probes without movement. If `IX+33h==0`, it adds actor X velocity (`IX+0F/10`) to the egg X 8.8 coordinate (`IY+07/08`) modulo 65536 and bypasses H25 entirely. `egg_state12_prefilter.h/.c` implements that branch selection; geometry result must be explicitly supplied or returns UNKNOWN.
+
+A fourth strict C99 GCC/UBSan test checks actor state, rectangle unknown/inside/outside, the flag branch, the 8.8 displacement and 16-bit wrap. Source verifier additionally checks ROM signatures at 14F0h, 1502h and 150Fh. **No original SMS actor rectangle is invented, nor is a C580 instance created in the MSX2 game.** Gate composition is intended for the future egg FSM.

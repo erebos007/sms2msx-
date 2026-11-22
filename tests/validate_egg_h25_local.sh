@@ -13,6 +13,8 @@ $CC $FLAGS $INC "$ROOT/games/PenguinLand/runtime/egg_state12.c" "$ROOT/games/Pen
 "$TMP/cross"
 $CC $FLAGS $INC "$ROOT/games/PenguinLand/runtime/egg_state12.c" "$ROOT/games/PenguinLand/runtime/egg_state12_world.c" "$ROOT/tests/test_egg_state12_world.c" -o "$TMP/world"
 "$TMP/world"
+$CC $FLAGS $INC "$ROOT/games/PenguinLand/runtime/egg_state12_prefilter.c" "$ROOT/tests/test_egg_state12_prefilter.c" -o "$TMP/prefilter"
+"$TMP/prefilter"
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 "$ROOT/tests/verify_h25_source.py" "$SMS2MSX_ORIGINAL_SMS_ROM"
 else
