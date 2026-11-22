@@ -12,24 +12,27 @@ proc snapshot {prefix} {
   foreach i {0 1 2 3 4 9 10 11 12 13 40 41 42 43 44 45 46 47} {
     puts $out "${prefix}_ram_$i=[debug read memory [expr {0xD800+$i}]]"
   }
-  foreach {name address} {tl 0x8150 tr 0x8151 bl 0x8170 br 0x8171} {
+  foreach {name address} {tl 0x814c tr 0x814d bl 0x816c br 0x816d} {
     puts $out "${prefix}_$name=[debug read VRAM $address]"
   }
   flush $out
 }
 # Run the exact same natural travel in action and control:
-# walk LEFT to the obstacle, jump over it, stop at the 20h macrocell.
+# walk LEFT to the obstacle, jump over it, then reach source H22 X122/Y80.
 after time 9.6 {keymatrixdown 8 16}
 after time 10.0 {keymatrixup 8 16}
 after time 10.1 {keymatrixdown 8 16; keymatrixdown 8 1}
 after time 10.2 {keymatrixup 8 1}
 after time 10.5 {keymatrixup 8 16}
-after time 11.3 {snapshot before}
+# A second real LEFT move reaches the exact H22 actor coordinate X122/Y80.
+after time 11.4 {keymatrixdown 8 16}
+after time 12.11 {keymatrixup 8 16}
+after time 12.4 {snapshot before}
 if {$scenario eq "action"} {
-  after time 11.4 {keymatrixdown 6 2}
-  after time 11.6 {keymatrixup 6 2}
+  after time 12.5 {keymatrixdown 6 2}
+  after time 12.7 {keymatrixup 6 2}
 }
-after time 19 {
+after time 20 {
   snapshot after
   close $out
   exit
