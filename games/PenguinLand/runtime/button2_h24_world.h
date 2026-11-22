@@ -21,4 +21,9 @@ uint8_t pl_h24_begin_world(const pl_h24_input *in,
     pl_h24_world_reader *world,pl_b2_terrain_state *b2,
     uint8_t branch_guard_passed,pl_h24_result *decision,
     pl_b2_terrain_write *immediate) PL_RUNTIME_ABI;
+/* Live gameplay subset: permits only the observed natural class20 path.
+ * Returns NONE for 40/80/A0 without creating actor slots or overlays. */
+uint8_t pl_h24_begin_world_natural20(const pl_h24_input *in,
+    pl_h24_world_reader *world,pl_b2_terrain_state *b2,
+    pl_h24_result *decision) PL_RUNTIME_ABI;
 #endif

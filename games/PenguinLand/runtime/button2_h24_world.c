@@ -68,3 +68,21 @@ uint8_t pl_h24_begin_world(const pl_h24_input *in,
  }
  return PL_H24_NONE;
 }
+
+uint8_t pl_h24_begin_world_natural20(const pl_h24_input *in,
+    pl_h24_world_reader *reader,pl_b2_terrain_state *b2,
+    pl_h24_result *decision)
+{
+ pl_c0_world_coord target;
+ uint8_t action;
+ if(!in||!reader||!reader->classes||!decision||!b2||
+    reader->anchor.anchor_valid!=1U)return PL_H24_NONE;
+ reader->invalid_read=0U;
+ action=pl_h24_button2_gate(in,from_world,y_07ff,reader,decision);
+ if(action!=PL_H24_CLASS20 || reader->invalid_read ||
+    !pl_c0_name_to_world(decision->name_word_address,&reader->anchor,&target) ||
+    reader->classes[(uint16_t)target.y*32U+target.x]!=0x20U)
+     return PL_H24_NONE;
+ return pl_b2_request_natural20(b2,0x20U,target.x,target.y,1U)?
+        PL_H24_CLASS20:PL_H24_NONE;
+}

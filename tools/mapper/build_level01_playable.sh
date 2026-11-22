@@ -34,6 +34,16 @@ python3 tools/extract/convert_sms_cram_to_v9938.py \
 # private original SMS ROM and verifies its SHA-256 before generating the
 # complete C0 class plane and 106-pattern SCREEN4 assets. No ROM assets are
 # checked in; the source file is read locally only.
+if [ "${SMS2MSX_B2_LIVE:-0}" = "1" ] && [ -z "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
+  echo "Live Button2 requires a source-verified original ROM for logical terrain classes" >&2
+  exit 2
+fi
+if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ] && [ "${SMS2MSX_B2_LIVE:-0}" != "1" ]; then
+  echo "Test positioning requires live Button2" >&2; exit 2
+fi
+if [ "${SMS2MSX_B2_LIVE:-0}" = "1" ] && [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" = "1" ]; then
+  echo "Live input and synthetic Button2 diagnostics are mutually exclusive" >&2;exit 2
+fi
 if [ "${SMS2MSX_B2_H24_DIAGNOSTIC:-0}" = "1" ] && [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" != "1" ]; then
   echo "H24 gate diagnostic requires the Button2 diagnostic and source assets" >&2
   exit 2
@@ -53,6 +63,15 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 tools/mapper/generate_level01_c0_bank3.py --assets "$ASSETS" \
     --out "$OUT/bank3.c" > "$OUT/bank3.log"
   C0_COMPILE_FLAGS="-DPL_REAL_LEVEL01_C0_ASSETS"
+  if [ "${SMS2MSX_B2_LIVE:-0}" = "1" ]; then
+    python3 tools/mapper/augment_level01_button2_assets.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/button2-live-assets.log"
+    python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
+    C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
+    if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
+      C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE_TEST_POSITION"
+    fi
+  fi
   if [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" = "1" ]; then
     if [ "${SMS2MSX_B2_H24_DIAGNOSTIC:-0}" = "1" ]; then
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_H24_DIAGNOSTIC"
