@@ -15,12 +15,16 @@ extern void sms_banked_copy_classes(uint8_t *dst) __banked;
 extern void sms_banked_copy_c0_graphics(uint8_t *dst) __banked;
 static uint8_t level_classes[3520];
 static uint8_t c0_phase_graphics[32];
-#ifdef PL_B2_DIAGNOSTIC
+#if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
 extern void sms_banked_copy_b2_graphics(uint8_t *dst) __banked;
 extern void sms_banked_copy_b2_class40_graphics(uint8_t *dst) __banked;
 static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #endif
+#if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
+#define PL_G3_BANK_SECTION_BYTES 880U
+#else
 #define PL_G3_BANK_SECTION_BYTES 848U
+#endif
 #else
 #define PL_G3_BANK_SECTION_BYTES 720U
 #endif
@@ -36,6 +40,9 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "pnt_frame_scheduler.h"
 #include "pnt_chunk_upload.h"
 #include "actor_sim.h"
+#ifdef PL_B2_LIVE
+#include "button2_live.h"
+#endif
 #ifdef PL_B2_DIAGNOSTIC
 #include "button2_terrain_diagnostic.h"
 #endif
@@ -71,6 +78,10 @@ static pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
+#ifdef PL_B2_LIVE
+static pl_b2_live b2_live;
+static uint8_t player_facing_right=0U; /* provisional MSX actor orientation */
+#endif
 #ifdef PL_B2_DIAGNOSTIC
 static pl_b2_diagnostic b2_diag;
 #endif
@@ -145,6 +156,10 @@ static void gameplay_step(void) {
     uint8_t stick=read_direction();
     uint8_t trig=read_jump();
     input_last=stick;input_trig=trig;
+#ifdef PL_B2_LIVE
+    if(stick==7 || stick==6 || stick==8) player_facing_right=0U;
+    else if(stick==3 || stick==2 || stick==4) player_facing_right=1U;
+#endif
     if(stick==7 || stick==6 || stick==8) {penguin.vx=-2;idle_clock=0;}
     else if(stick==3 || stick==2 || stick==4) {penguin.vx=2;idle_clock=0;}
     else if (++idle_clock>=2) {penguin.vx=0;idle_clock=2;}
@@ -256,6 +271,22 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint8_t size;
     ++frame_count;
     gameplay_step();
+#ifdef PL_B2_LIVE
+#ifdef PL_B2_LIVE_TEST_POSITION
+    /* OPENMSX INPUT TEST ONLY: anchor player to a source-verified natural
+     * H22/H23 contact so the REAL joystick B edge can be replayed without
+     * reimplementing 3020 original SMS frames. No change in normal game. */
+    if(!b2_live.accepted) {
+        penguin.x_fp=122L*256L; penguin.y_fp=80L*256L;
+        penguin.grounded=1U;penguin.vy=0;
+        player_facing_right=0U;
+    }
+#endif
+    pl_b2_live_step_bios(&b2_live,input_trig,
+        (uint8_t)(penguin.grounded && penguin.vy==0),
+        (uint8_t)(penguin.x_fp/256L),(uint16_t)(penguin.y_fp/256L),
+        player_facing_right,(uint16_t)scheduler.scroll_row*8U);
+#endif
 #ifdef PL_C0_DIAGNOSTIC
     pl_c0_diag_step(&c0_diag,frame_count);
 #endif
@@ -354,7 +385,7 @@ int main(void)
 #ifdef PL_REAL_LEVEL01_C0_ASSETS
     sms_banked_copy_classes(level_classes);
     sms_banked_copy_c0_graphics(c0_phase_graphics);
-#ifdef PL_B2_DIAGNOSTIC
+#if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
     sms_banked_copy_b2_graphics(b2_phase_graphics);
     sms_banked_copy_b2_class40_graphics(b2_class40_graphics);
 #endif
@@ -371,6 +402,10 @@ int main(void)
 #ifdef PL_B2_DIAGNOSTIC
     pl_b2_diag_init(&b2_diag,level_classes,&world,&dirty,&scheduler,
                     b2_phase_graphics,b2_class40_graphics);
+#endif
+#ifdef PL_B2_LIVE
+    pl_b2_live_init(&b2_live,level_classes,&world,&dirty,&scheduler,
+                    b2_phase_graphics);
 #endif
     gameplay_init();
     bios_screen4();
@@ -430,6 +465,9 @@ int main(void)
         RESULT[13]=(uint8_t)pending_failures;
         RESULT[14]=(uint8_t)row_count;
         RESULT[15]=packed.written;
+#ifdef PL_B2_LIVE
+        pl_b2_live_report(&b2_live);
+#endif
 #ifdef PL_C0_DIAGNOSTIC
         RESULT[20]=(uint8_t)((c0_diag.started && !c0_diag.event.tag &&
                     c0_diag.phase_count==5U)?0xa5U:0U);
