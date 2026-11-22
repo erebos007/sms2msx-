@@ -34,12 +34,17 @@ python3 tools/extract/convert_sms_cram_to_v9938.py \
 # private original SMS ROM and verifies its SHA-256 before generating the
 # complete C0 class plane and 106-pattern SCREEN4 assets. No ROM assets are
 # checked in; the source file is read locally only.
+if [ "${SMS2MSX_B2_H24_DIAGNOSTIC:-0}" = "1" ] && [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" != "1" ]; then
+  echo "H24 gate diagnostic requires the Button2 diagnostic and source assets" >&2
+  exit 2
+fi
 if [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" = "1" ] && [ -z "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   echo "Button 2 diagnostic requires the verified original SMS ROM" >&2
   exit 2
 fi
 C0_COMPILE_FLAGS=""
 C0_EXTRA_SOURCES=""
+C0_EXTRA_H24=""
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 tools/mapper/augment_level01_c0_assets.py \
     --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
@@ -49,6 +54,10 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     --out "$OUT/bank3.c" > "$OUT/bank3.log"
   C0_COMPILE_FLAGS="-DPL_REAL_LEVEL01_C0_ASSETS"
   if [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" = "1" ]; then
+    if [ "${SMS2MSX_B2_H24_DIAGNOSTIC:-0}" = "1" ]; then
+      C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_H24_DIAGNOSTIC"
+      C0_EXTRA_H24="games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c"
+    fi
     if [ "${SMS2MSX_C0_DIAGNOSTIC:-0}" != "1" ]; then echo "B2 diagnostic requires C0 diagnostic camera sweep" >&2;exit 2; fi
     python3 tools/mapper/augment_level01_button2_assets.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/button2-assets.log"
     python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
@@ -80,7 +89,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
   games/PenguinLand/runtime/world_collision.c \
   games/PenguinLand/runtime/actor_sim.c \
-  $C0_EXTRA_SOURCES \
+  $C0_EXTRA_SOURCES $C0_EXTRA_H24 \
   games/PenguinLand/runtime/pnt_ring_recovery.c \
   games/PenguinLand/runtime/pnt_dirty_queue.c \
   games/PenguinLand/runtime/pnt_frame_scheduler.c \
