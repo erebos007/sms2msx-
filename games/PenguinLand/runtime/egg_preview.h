@@ -6,6 +6,14 @@
  * and egg art are deliberately provisional. No egg-state mutation from B2. */
 extern uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 extern uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
+/* WORLD Y is 16-bit. The legacy preview_egg_y is its low byte solely
+ * for existing D800 diagnostics; SAT and physics MUST use world_y. */
+extern uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
+extern uint8_t pl_preview_egg_grounded;
+/* Actual class values returned by the H28 world query, 0xFF if unknown. */
+extern uint8_t pl_preview_egg_left_class,pl_preview_egg_right_class;
+extern uint16_t pl_preview_egg_probe_world_y;
+
 void pl_preview_egg_init(void) PL_RUNTIME_ABI;
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px) PL_RUNTIME_ABI;
 #endif
