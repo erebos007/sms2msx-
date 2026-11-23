@@ -41,6 +41,13 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "pnt_chunk_upload.h"
 #include "actor_sim.h"
 #ifdef PL_B2_LIVE
+#include "playable_sat.h"
+#include "playable_gameplay.h"
+#endif
+#ifdef PL_EGG_PLAYABLE
+#include "egg_preview.h"
+#endif
+#ifdef PL_B2_LIVE
 #include "button2_live.h"
 #endif
 #ifdef PL_B2_DIAGNOSTIC
@@ -64,23 +71,28 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #define TOTAL_SCROLL_PIXELS (MAX_SCROLL_ROW * 8U)
 
 
-static uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
-static uint8_t color_shadow[48];
-static uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
-static sms2msx_sat_actor actors[3];
-static sms2msx_sat_pack_result packed;
-static uint16_t dropped_d8, good_frames, line_overrun, color_updates;
-static uint8_t prev_count=255, prev_indices[3]={255,255,255};
-static uint8_t color_first, color_length;
+#ifdef PL_B2_LIVE
+#define PL_SHARED
+#else
+#define PL_SHARED static
+static uint8_t prev_count=255,prev_indices[3]={255,255,255};
 static const uint8_t actor_palettes[3]={0x0e,0x0f,0x06};
+#endif
+PL_SHARED uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
+PL_SHARED uint8_t color_shadow[48];
+PL_SHARED uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
+PL_SHARED sms2msx_sat_actor actors[3];
+PL_SHARED sms2msx_sat_pack_result packed;
+PL_SHARED uint16_t dropped_d8, good_frames, line_overrun, color_updates;
+PL_SHARED uint8_t color_first, color_length;
 
-static pl_world_collision world;
+PL_SHARED pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
 static pl_pnt_frame_scheduler scheduler;
 static pl_pnt_chunk_upload slice;
 #ifdef PL_B2_LIVE
 static pl_b2_live b2_live;
-static uint8_t player_facing_right=0U; /* provisional MSX actor orientation */
+PL_SHARED uint8_t player_facing_right=0U; /* provisional MSX actor orientation */
 #endif
 #ifdef PL_B2_DIAGNOSTIC
 static pl_b2_diagnostic b2_diag;
@@ -89,7 +101,7 @@ static pl_b2_diagnostic b2_diag;
 static pl_c0_diag c0_diag;
 #endif
 static uint8_t edited_flags;
-static uint16_t row_count, dirty_count, recovery_count, frame_count;
+PL_SHARED uint16_t row_count, dirty_count, recovery_count, frame_count;
 static uint16_t pending_failures, resync_count, edit_count, first_vblank_miss;
 static uint16_t errors;
 static uint32_t first_bad_address=0xffffffffUL;
@@ -97,7 +109,13 @@ static uint8_t first_bad_expected=0, first_bad_actual=0;
 static uint8_t current_scroll_row=0, first_bad_scroll_row=0;
 
 /* Temporary 16x16 two-frame penguin silhouettes. Not the original SMS art. */
-static const uint8_t playable_patterns[64] = {
+static const uint8_t playable_patterns[
+#ifdef PL_EGG_PLAYABLE
+96
+#else
+64
+#endif
+] = {
   0x00,0x00,0x03,0x0f,0x1f,0x3f,0x3f,0x7f,
   0x7f,0x7f,0x3f,0x3f,0x1f,0x1b,0x13,0x31,
   0x00,0x00,0xc0,0xf0,0xf8,0xfc,0xfc,0xfe,
@@ -106,16 +124,22 @@ static const uint8_t playable_patterns[64] = {
   0x7f,0x7f,0x3f,0x3f,0x1f,0x1b,0x31,0x23,
   0x00,0x00,0xc0,0xf0,0xf8,0xfc,0xfc,0xfe,
   0xfe,0xfe,0xfc,0xfc,0xf8,0xd8,0x8c,0xc4
+#ifdef PL_EGG_PLAYABLE
+  ,0x00,0x00,0x01,0x03,0x07,0x0f,0x0f,0x1f,
+  0x1f,0x0f,0x0f,0x07,0x03,0x01,0x00,0x00,
+  0x00,0x00,0x80,0xc0,0xe0,0xf0,0xf0,0xf8,
+  0xf8,0xf0,0xf0,0xe0,0xc0,0x80,0x00,0x00
+#endif
 };
-static pl_actor penguin;
+PL_SHARED pl_actor penguin;
 static uint8_t solid_ids[256];
-static uint8_t previous_trigger=0;
-static uint8_t gravity_clock=0;
-static uint8_t idle_clock=0;
-static uint8_t input_last=0;
-static uint8_t input_trig=0;
-static uint8_t penguin_frame=0;
-static uint8_t read_direction(void)
+PL_SHARED uint8_t previous_trigger=0;
+PL_SHARED uint8_t gravity_clock=0;
+PL_SHARED uint8_t idle_clock=0;
+PL_SHARED uint8_t input_last=0;
+PL_SHARED uint8_t input_trig=0;
+PL_SHARED uint8_t penguin_frame=0;
+PL_SHARED uint8_t read_direction(void)
 {
 #asm
     xor a
@@ -128,7 +152,7 @@ read_direction_ready:
     ld l,a
 #endasm
 }
-static uint8_t read_jump(void)
+PL_SHARED uint8_t read_jump(void)
 {
 #asm
     xor a
@@ -152,6 +176,7 @@ static void gameplay_init(void) {
     /* Force floor-contact query on first stationary frame. */
     /* Ground contact established during first simulation step. */
 }
+#ifndef PL_B2_LIVE
 static void gameplay_step(void) {
     uint8_t stick=read_direction();
     uint8_t trig=read_jump();
@@ -177,6 +202,8 @@ static void gameplay_step(void) {
 
 
 
+#define pl_gameplay_step gameplay_step
+#endif
 static void bios_screen4(void)
 {
 #asm
@@ -231,6 +258,7 @@ static void upload_g3_section(uint32_t pattern_base, uint32_t color_base)
 
 /* All frame transactions use the shared OTIR RAM-to-VDP primitive.
  * Precomputed world/sprite/color buffers are stable before entering DI. */
+#ifndef PL_B2_LIVE
 static void prepare_actors(uint16_t scroll)
 {
     uint8_t i,j;
@@ -259,10 +287,10 @@ static void prepare_actors(uint16_t scroll)
 }
 
 
+#define pl_prepare_actors prepare_actors
+#endif
 /* Synthetic modifications intentionally scheduled when no ROW transfer is
- * partially uploaded. This is a bounded diagnostic, not a gameplay model.
- * A separate test must inject revision changes mid-transfer and verify the
- * recovery policy before accepting gameplay edits that occur at any time. */
+ * partially uploaded. Recovery must be tested before uncontrolled edits. */
 static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t wanted=*pixel;
     uint8_t kind=PL_PNT_TX_NONE, done=0, n, vstatus;
@@ -270,7 +298,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     const uint8_t *bytes;
     uint8_t size;
     ++frame_count;
-    gameplay_step();
+    pl_gameplay_step();
 #ifdef PL_B2_LIVE
 #ifdef PL_B2_LIVE_TEST_POSITION
     /* OPENMSX INPUT TEST ONLY: anchor player to a source-verified natural
@@ -286,6 +314,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         (uint8_t)(penguin.grounded && penguin.vy==0),
         (uint8_t)(penguin.x_fp/256L),(uint16_t)(penguin.y_fp/256L),
         player_facing_right,(uint16_t)scheduler.scroll_row*8U);
+#endif
+#ifdef PL_EGG_PLAYABLE
+    pl_preview_egg_tick(level_classes,(uint16_t)scheduler.scroll_row*8U);
 #endif
 #ifdef PL_C0_DIAGNOSTIC
     pl_c0_diag_step(&c0_diag,frame_count);
@@ -337,7 +368,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         /* Test purposely avoids this case; never silently ack a stale row. */
         ++pending_failures; return 0;
     }
-    prepare_actors(wanted);
+    pl_prepare_actors(wanted);
     n=packed.written;
     wait_vblank();
 #asm
@@ -408,6 +439,9 @@ int main(void)
                     b2_phase_graphics);
 #endif
     gameplay_init();
+#ifdef PL_EGG_PLAYABLE
+    pl_preview_egg_init();
+#endif
     bios_screen4();
     sms2msx_vdp_blank();
     sms2msx_vdp_set_palette(level01_v9938_palette,16);
@@ -435,7 +469,7 @@ int main(void)
     pl_pnt_frame_scheduler_init(&scheduler,0);
     pl_pnt_chunk_reset(&slice);
     upload(0xA000UL,playable_patterns,sizeof(playable_patterns));
-    prepare_actors(0);
+    pl_prepare_actors(0);
     sms2msx_vdp_upload_ram_atomic(0xA800UL,color_shadow,(uint8_t)(packed.written*16U));
     sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,16);
     sms2msx_vdp_write_register(23,0);
@@ -467,6 +501,12 @@ int main(void)
         RESULT[15]=packed.written;
 #ifdef PL_B2_LIVE
         pl_b2_live_report(&b2_live);
+#ifdef PL_EGG_PLAYABLE
+        RESULT[35]=pl_preview_egg_state;
+        RESULT[36]=pl_preview_egg_y;
+        RESULT[37]=pl_preview_egg_outcome;
+        RESULT[38]=pl_preview_egg_falls;
+#endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC
         RESULT[20]=(uint8_t)((c0_diag.started && !c0_diag.event.tag &&

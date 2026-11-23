@@ -1,0 +1,67 @@
+#!/bin/sh
+# First interactive vertical slice: input-only controller path and H28 egg transition.
+# Requires the user-owned SMS ROM locally; never upload it to the repository.
+set -eu
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
+: "${SMS2MSX_ORIGINAL_SMS_ROM:?Set the path to the original user-owned Penguin Land SMS ROM}"
+: "${OPENMSX_SYSTEM_DATA:?Set openMSX 22.0 share directory}"
+: "${OPENMSX_USER_DATA:?Set openMSX machine configuration directory}"
+OPENMSX_BIN=${OPENMSX_BIN:-openmsx}
+OUT=${PL_EGG_ACCEPTANCE_OUT:-"$ROOT/build/egg-playable-acceptance"}
+mkdir -p "$OUT"
+SMS2MSX_PLAYABLE_MAPPERS='ASCII8 ASCII16' SMS2MSX_B2_LIVE=1 SMS2MSX_EGG_PLAYABLE=1 \
+  sh "$ROOT/tools/mapper/build_level01_playable.sh" > "$OUT/build.log" 2>&1
+export SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-dummy}
+for mapper in ascii8 ascii16; do
+ case "$mapper" in ascii8) romtype=ASCII8;; ascii16) romtype=ASCII16;; esac
+ rom="$ROOT/build/penguinland-playable/penguinland_level01_$mapper.rom"
+ cp "$rom" "$OUT/$mapper.rom"
+ cp "$ROOT/build/penguinland-playable/penguinland_level01_$mapper.map" "$OUT/$mapper.map"
+ for scenario in action control; do
+  export PROBE_SCENARIO="$scenario" PROBE_OUT="$OUT/$mapper-$scenario.trace" PROBE_PNG="$OUT/$mapper-$scenario.png"
+  if command -v xvfb-run >/dev/null 2>&1; then
+   xvfb-run -a "$OPENMSX_BIN" -machine C-BIOS_MSX2_64K -cart "$rom" -romtype "$romtype" \
+      -script "$ROOT/tests/openmsx/penguinland_egg_playable_replay.tcl" > "$OUT/$mapper-$scenario.log" 2>&1
+  else
+   "$OPENMSX_BIN" -machine C-BIOS_MSX2_64K -cart "$rom" -romtype "$romtype" \
+      -script "$ROOT/tests/openmsx/penguinland_egg_playable_replay.tcl" > "$OUT/$mapper-$scenario.log" 2>&1
+  fi
+ done
+done
+python3 - "$OUT" <<'PY'
+from pathlib import Path
+import sys,hashlib,re
+out=Path(sys.argv[1]); records={}
+for mapper in ('ascii8','ascii16'):
+ rom=(out/f'{mapper}.rom').read_bytes()
+ assert len(rom)==131072
+ print(mapper,'ROM_SHA256',hashlib.sha256(rom).hexdigest())
+ m=(out/f'{mapper}.map').read_text()
+ head=int(re.search(r'^__CODE_END_head\s*= \$([0-9A-Fa-f]+)',m,re.M).group(1),16)
+ assert head<0x5f00, f'{mapper}: fixed bank overflow {head:x}'
+ for scenario in ('action','control'):
+  data=dict(line.split('=',1) for line in (out/f'{mapper}-{scenario}.trace').read_text().splitlines())
+  v=lambda k:int(data[k]); records[mapper,scenario]=data
+  assert v('before_ram_0')==v('after_ram_0')==199, (mapper,scenario,'boot')
+  assert v('before_ram_15')==v('after_ram_15')==2, (mapper,scenario,'two actors visible')
+  assert v('before_ram_35')==18 and v('before_ram_36')==80
+  assert 118<=v('before_ram_1')<=130 and v('before_ram_2')==80
+  assert v('after_ram_10')==v('after_ram_13')==0
+  pnt=[v('after_pnt_'+s) for s in ('tl','tr','bl','br')]
+  if scenario=='action':
+   assert [v('after_ram_'+str(i)) for i in (40,41,42)]==[1,1,6]
+   assert v('after_ram_35')==19 and v('after_ram_37')==1
+   assert 80<v('after_ram_36') and v('after_ram_38')>0
+   assert pnt==[25,26,27,28]
+  else:
+   assert [v('after_ram_'+str(i)) for i in (40,41,42)]==[0,0,0]
+   assert [v('after_ram_'+str(i)) for i in (35,36,37,38)]==[18,80,0,0]
+   assert pnt==[1,2,3,4]
+  assert (out/f'{mapper}-{scenario}.png').stat().st_size>3000, 'renderer capture missing'
+  print('PASS',mapper,scenario,'egg',v('after_ram_35'),'Y',v('after_ram_36'),'PNT',pnt)
+for scenario in ('action','control'):
+ a=records['ascii8',scenario]; b=records['ascii16',scenario]
+ for k in ('after_ram_0','after_ram_35','after_ram_37','after_ram_40','after_ram_41','after_ram_42'):
+  assert a[k]==b[k],(scenario,k)
+print('PASS full dual-mapper real-input egg vertical slice')
+PY
