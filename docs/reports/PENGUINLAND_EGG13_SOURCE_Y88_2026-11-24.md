@@ -14,7 +14,7 @@ Run: `python3 -m unittest tests/test_egg13_vertical_source.py -v` (or `python3 -
 
 Pure recurrence checks: Y[1]=80, Y[5]=82.5, Y[10]=91.25; `Vy<=0x0700`; Y 254+6=260 in WORLD fp. Integrated egg_preview host stub: H28 transition mocked, WORLD Y grows beyond 255, stops at 871 at bottom, stops at Y87 for row12 class60, and at Y103 for row14 class20; byte telemetry saturates. The integration test *does not* prove the original SMS transition H28, original terrain predicates, or original state13 exit.
 
-**NOT RUN:** a full z88dk build of this branch, mapper ASCII8/ASCII16 bank size checks, PR46/48 emulator tests, a live opt-in MSX trace of the new acceleration, and physical V9938. Current container contains PR48 ROM artifacts but **not** the full offline toolchain or raw source SMS ROM. Do not merge before these gates pass. `main` no-option code path is unchanged statically because egg_preview.c only compiles when `PL_EGG_PLAYABLE`.
+**NOT RUN:** a full z88dk build of this branch, mapper ASCII8/ASCII16 bank size checks, PR46/48 emulator tests, a live opt-in MSX trace of the new acceleration, and physical V9938. Current container contains PR48 ROM artifacts and the offline DevLab installation archives, **but no installed z88dk/openMSX binaries**; the original private SMS ROM is present and its SHA-256 must be verified before any actual build. The complete Git source graph of this branch is not yet reconstructed locally. Do not merge before these gates pass. `main` no-option code path is unchanged statically because egg_preview.c only compiles when `PL_EGG_PLAYABLE`.
 
 ## Next acceptance gates
 
