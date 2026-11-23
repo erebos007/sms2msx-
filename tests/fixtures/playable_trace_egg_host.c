@@ -8,7 +8,7 @@
 static int activate;
 uint8_t pl_egg12_step_h28(pl_egg12_actor_state *e,const pl_egg12_c580 *a,pl_egg12_world *w,const pl_egg12_actor_slot *s,uint8_t verified,pl_egg12_step_evidence *p){
  (void)a;(void)w;(void)s;(void)verified;
- p->terrain.left_class=0x20;p->terrain.right_class=0;
+ p->prefilter=0;p->terrain.route=3;p->terrain.left_class=0x20;p->terrain.right_class=0;
  if(activate){e->state=0x13;return 1;}return 0;
 }
 static uint16_t u16(const volatile uint8_t *p){return (uint16_t)(p[0]|(uint16_t)p[1]<<8);}
