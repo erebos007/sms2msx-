@@ -49,3 +49,13 @@ Each A request should specify: **target gameplay scenario, original SMS observab
 - `4afddcd` / `7a6c404` ROM-only level-class extractor and documentation.
 
 **Review hint:** prioritize H01 source map decoding and H02 query semantics; audit source script output before accepting numeric gameplay assumptions. H01/H02 integrated by [PR #2](https://github.com/erebos007/sms2msx-/pull/2); future research results require their own integration review.
+
+## Mise à jour relève B — 2026-11-23 : priorité à la ROM jouable
+
+**Décision de coordination** : B se concentre sur les divergences/blocages concrets de l'agent A ; reverse engineering exploratoire = P2. Référence opératoire : [relève Agent B du 23 novembre](../../games/PenguinLand/reverse-engineering/AGENT_B_HANDOFF_2026-11-23.md). H31 [PR #44](https://github.com/erebos007/sms2msx-/pull/44) et H32 [PR #45](https://github.com/erebos007/sms2msx-/pull/45) sont présents sur `main`, selon décision C.
+
+**READY FOR A (H32, scénario unique naturel)** : saut Button1 à4981 + gauche à4983, terrain classe40 macro(9,9) → acteur rocher C4C0 état22 à5003, quatre name-words classe00 à5004, translation gauche de 1px/frame, état25/chute à5018, collision rocher–Gangow C600 à5032 (writer `2984`, IX rocher/IY ours), puis +200 BCD `C117:00→02` et libération Gangow à5164 (`1EAB`/`1B40`). Contrefactuels du même checkpoint confirment la causalité. **Ce n'est PAS le chemin Button2 classe40 `0F57` / états23→24→25 / restauration H19**.
+
+**À demander à B uniquement si A en a besoin** : gardes d'entrée de `C4C1=22` à5003 ; conditions exactes de transition22→25 ; prédicat d'impact avant writer2984 ; condition du délai de libération/score à5164. Reproduire par le replay H32 déjà disponible, sans scan général ni refabrication de traces. Contrat de preuve : PC/registre, actor state, 8.8 X/Y, classe logique, frame + comparaison originale/adaptée, SHA et confiance.
+
+**P2 tant que non bloquants** : contact naturel Button2 `0F57`, 80 `0F8E`, A0 `0F6D`, C0, E0, Cameel. Les anciens tableaux de priorités dans cette interface sont historiques ; **la règle de ce paragraphe prime pour la file de travail B à partir du 2026-11-23**, sans modifier l'autorité de la gouvernance ou des instructions globales. GitHub Actions interdites sans autorisation ; pas de ROM/état privé publié.
