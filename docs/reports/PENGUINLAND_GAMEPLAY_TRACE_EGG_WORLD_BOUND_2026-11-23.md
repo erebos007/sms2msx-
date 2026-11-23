@@ -50,3 +50,23 @@ Native `gcc -std=c99 -Wall -Wextra -Werror -fsanitize=undefined` test exercises 
 ## RE follow-up for Agent B, only if it blocks gameplay
 
 For state13 gravity/contact: provide original SMS C440 egg state13 tick samples of world Y (with scroll C15B), collision probe addresses/classes, collision-stop condition, and source Z80 branch/velocity values. This will allow replacement of provisional 1 px/3 updates and class-mask solidity without speculative constants. No H32 exploratory campaign requested.
+
+## Current local acceptance status — 2026-11-23
+
+This session's isolated Linux environment was rebuilt from the Library's offline PATHFIX bundle. Dependency preflight completed successfully (all pinned archive checksums and Bison parser generation), and MSX z88dk tools were restored. The host's `TARGET` variable must be unset when invoking z88dk's own Makefiles. A full repository checkout is unavailable via ordinary Git DNS, hence full-game ROM output remains unverified for this PR despite the connector-backed source and a committed PR branch.
+
+| Actual test | Result | Evidence |
+|---|---|---|
+| Python comparator deterministic tests | PASS 4/4 | `python3 tests/test_gameplay_comparator.py` |
+| Python binary-event JSON decoder tests | PASS 2/2 | `python3 tests/test_decode_playable_trace.py` |
+| GCC 14.2.0 host C boundary/trace harness, `-fsanitize=undefined -Wall -Wextra -Werror` | PASS | H28 decision isolated by a test stub; no SMS original behavior claim |
+| z88dk 2.5 `zcc +msx -c` with trace enabled, `egg_preview.c` and `playable_trace.c` | PASS both | Stub headers allow isolated compilation only; full cross-bank link untested |
+| MSX toolchain independent 16K smoke ROM | PASS | 16,384 bytes SHA-256 `6683d229fc9d086ccbdcd20940c44a67ada230d701bc9708f6acfce1d5a93f12` |
+| Build script POSIX shell syntax | PASS | `sh -n tools/mapper/build_level01_playable.sh` |
+| Full Penguin Land ASCII8/ASCII16 build with trace | NOT RUN | Clean verified complete HEAD source set and link still required |
+| New-gameplay openMSX replays and real RAM trace | NOT RUN | Requires newly linked game ROMs |
+| No-option ROM SHA regression and bank4 limit | NOT RUN | Requires newly linked game ROMs |
+
+Toolchain: Debian 13 x86_64, GCC 14.2.0, Python 3.13.5, pinned z88dk 2.5 (`v26997-37960a1a59-20261111`). Intermediate z88dk objects are not ROM deliverables. SHA-256 egg object `3053ed479578786cb83318b34a447cba15dbfef13aff1002d637d909162fd63c`; trace object `45157827fa583d249dbcda9cbe1561e72c6236e4783b6e64ec4bbf7b38677637` (host-stub build artifacts). The pre-existing PR #46 reference emulator data is not misrepresented as a new live trace.
+
+B has been asked for the minimum original SMS egg state13 velocity/probe/contact evidence under Issue #3, with H28 event as the synchronization point; no extended H32 study is requested.
