@@ -84,4 +84,4 @@ B has been asked for the minimum original SMS egg state13 velocity/probe/contact
 
 **Limites restantes :** la gravité et le contact état13 sont provisoires ; aucune trace SMS équivalente n'est disponible pour prouver la première divergence SMS/MSX2 ; pas de test V9938 physique. Banque4 tracée proche de la limite (807 octets disponibles). Aucun workflow GitHub Actions exécuté.
 
-**Preuves archivées localement :** `SMS2MSX_PR48_ExactHEAD_Acceptance_20261123.zip`, SHA256 `7d1ac3fb7f7eaaad5c0bbd5540c399ea828d6a0dd7aae7393c004e7a38a62730`. Contient résultats, maps, ROM MSX2 générées, traces/captures et un manifeste SHA256, sans ROM SMS originale ni BIOS.
+**Preuves archivées localement :** `SMS2MSX_PR48_ExactHEAD_Acceptance_20261123.zip`, SHA256 `a71b9d4dbe4d5e26921f508ace54368c19c7a6075c50108243564ad0c5ae8859`. Contient résultats, maps, ROM MSX2 générées, traces/captures et un manifeste SHA256, sans ROM SMS originale ni BIOS.
