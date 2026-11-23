@@ -61,9 +61,12 @@ def decode(snap,ring):
               {'terrain_probe_id':'egg-right','world_x':min(255,x+5),
                'world_y':y,'terrain_class':None if e[10]==255 else e[10],
                'class_mask':0xf0,'provenance':'observed_msx2' if e[10]!=255 else 'unavailable'}]
-            event['causal_status']='observed_msx2'
+            event['causal_status']='pending'
+            event['provenance']='observed_msx2'
         elif e[2]==4:
-            event['causal_status']='provisional_msx'
+            event['causal_status']='pending'
+            event['implementation_status']='provisional_msx'
+            event['provenance']='observed_msx2'
         events.append(event)
     return {'schema':'sms2msx-gameplay-v2' if version==2 else 'sms2msx-gameplay-v1',
             'sample_phase':'after_gameplay',
