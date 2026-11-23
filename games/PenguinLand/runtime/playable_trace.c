@@ -58,7 +58,7 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
     player_world_y=(int16_t)(player->y_fp/256L);
     if(b2->accepted!=previous_accept){
         append_event(EVENT_BUTTON2,1U,previous_accept,b2->accepted,
-            0x20U,(uint8_t)player_world_x,(uint16_t)player_world_y,
+            0x20U,b2->b2.natural20.x,b2->b2.natural20.y,
             b2->last_action);
         previous_accept=b2->accepted;events|=1U;
     }
