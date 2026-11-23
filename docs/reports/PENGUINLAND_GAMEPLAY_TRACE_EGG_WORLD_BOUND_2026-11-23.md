@@ -28,7 +28,7 @@ Offsets are byte indexes in `pl_trace_snapshot[64]`, little endian. The player u
 | 44..50 | H28/foot left and right returned WORLD classes (FF unknown), left probe X, probe WORLD Y, H24 action/H23 status |
 | 51..52 | Event ring next-write index and committed scroll top row |
 
-Each event entry is 12 bytes: tick u16, event code (1=H24 accepted, 2=H23 WORLD mutation, 3=H28 egg state change, 4=preview egg WORLD contact), actor ID, `from`, `to`, returned class (FF unavailable), world X, world Y u16, auxiliary event value and A7 validity marker. Six H23 phase classes are 60h for phases1–4, 00h for phases5–6. A class or actor state absent in the original runtime is explicitly marked unavailable, never inferred from an art tile ID.
+Each event entry is 12 bytes: tick u16, event code (1=H24 accepted, 2=H23 WORLD mutation, 3=H28 egg state change, 4=preview egg WORLD contact), actor ID, `from`, `to`, returned class (FF unavailable), world X, world Y u16, auxiliary event value and A7 validity marker. H24/H23 event world_x/world_y identify the actual class20 macrocell origin, not the player position. Six H23 phase classes are 60h for phases1–4, 00h for phases5–6. A class or actor state absent in the original runtime is explicitly marked unavailable, never inferred from an art tile ID.
 
 ## Reproduction
 
