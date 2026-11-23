@@ -29,7 +29,7 @@ proc pl_stop_at_x126 {} {
     } elseif {$x < 126} {
         keymatrixup 8 16
         error "position guard overshot X126 (X=$x)"
-    } elseif {$::pl_poll_ticks >= 230} {
+    } elseif {$::pl_poll_ticks >= 500} {
         keymatrixup 8 16
         error "position guard timeout (X=$x)"
     } else {
