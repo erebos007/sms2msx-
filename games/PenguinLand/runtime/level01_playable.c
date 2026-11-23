@@ -46,6 +46,9 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #endif
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
+#ifdef PL_GAMEPLAY_TRACE
+#include "playable_trace.h"
+#endif
 #endif
 #ifdef PL_B2_LIVE
 #include "button2_live.h"
@@ -317,6 +320,10 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #endif
 #ifdef PL_EGG_PLAYABLE
     pl_preview_egg_tick(level_classes,(uint16_t)scheduler.scroll_row*8U);
+#ifdef PL_GAMEPLAY_TRACE
+    pl_trace_capture(&penguin,input_last,input_trig,&b2_live,
+                     (uint16_t)scheduler.scroll_row*8U);
+#endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC
     pl_c0_diag_step(&c0_diag,frame_count);

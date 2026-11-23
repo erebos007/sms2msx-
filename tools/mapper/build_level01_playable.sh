@@ -38,6 +38,9 @@ if [ "${SMS2MSX_B2_LIVE:-0}" = "1" ] && [ -z "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; 
   echo "Live Button2 requires a source-verified original ROM for logical terrain classes" >&2
   exit 2
 fi
+if [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" = "1" ] && [ "${SMS2MSX_EGG_PLAYABLE:-0}" != "1" ]; then
+  echo "Gameplay trace requires B2 live + egg playable" >&2; exit 2
+fi
 if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ] && [ "${SMS2MSX_B2_LIVE:-0}" != "1" ]; then
   echo "Egg playable requires real Button2 classes and source assets" >&2; exit 2
 fi
@@ -73,6 +76,10 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c"
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
+      if [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" = "1" ]; then
+        C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
+      fi
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"

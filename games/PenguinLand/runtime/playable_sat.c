@@ -27,7 +27,7 @@ void pl_prepare_actors(uint16_t scroll)
     actors[0].pattern=(uint8_t)(penguin_frame*4U);
     actors[0].attribute=0; actors[0].enabled=1;
     #ifdef PL_EGG_PLAYABLE
-    actors[1].world_y=pl_preview_egg_y;
+    actors[1].world_y=pl_preview_egg_world_y;
     actors[1].screen_x=pl_preview_egg_x;
     actors[1].pattern=8; /* the appended provisional 16x16 egg pattern */
     actors[1].attribute=0;actors[1].enabled=1;
