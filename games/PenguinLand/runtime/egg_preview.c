@@ -52,9 +52,17 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
         egg.screen_y=(uint8_t)(pl_preview_egg_world_y-scroll_px);
         pl_preview_egg_outcome=pl_egg12_step_h28(&egg,&external,&w,actors,1U,&proof);
         pl_preview_egg_state=egg.state;
-        pl_preview_egg_left_class=proof.terrain.left_class;
-        pl_preview_egg_right_class=proof.terrain.right_class;
-        pl_preview_egg_probe_world_y=pl_preview_egg_world_y;
+        /* A prefilter SKIP/UNKNOWN did not query the WORLD at all.
+         * Never expose its zero-initialized evidence as a real class read. */
+        if(proof.prefilter==PL_EGG12_PREFILTER_TERRAIN &&
+           proof.terrain.route!=PL_EGG12_INVALID &&
+           proof.terrain.route!=PL_EGG12_UNKNOWN) {
+            pl_preview_egg_left_class=proof.terrain.left_class;
+            pl_preview_egg_right_class=proof.terrain.right_class;
+            pl_preview_egg_probe_world_y=pl_preview_egg_world_y;
+        } else {
+            pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
+        }
     } else if(egg.state==0x13U){
         /* Provisional visible gravity for an early vertical slice; NOT
          * claimed to reproduce original state13 movement/physics. */
