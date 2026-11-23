@@ -52,6 +52,8 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
     uint8_t probe_x;
     if(!player || !b2)return;
     ++trace_tick;  /* Actual gameplay updates, NOT VBlank/host time. */
+    ++trace_sequence;
+    pl_trace_snapshot[2]=(uint8_t)(trace_sequence|1U);
     player_world_x=(int16_t)(player->x_fp/256L);
     player_world_y=(int16_t)(player->y_fp/256L);
     if(b2->accepted!=previous_accept){
@@ -81,8 +83,6 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
     }
     previous_grounded=pl_preview_egg_grounded;
     /* Start/end sequence is written last/first so readers reject tearing. */
-    ++trace_sequence;
-    pl_trace_snapshot[2]=(uint8_t)(trace_sequence|1U);
     pl_trace_snapshot[0]=0xA7U;pl_trace_snapshot[1]=1U;
     put16(pl_trace_snapshot+3,trace_tick);
     pl_trace_snapshot[5]=stick;
