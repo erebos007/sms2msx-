@@ -8,6 +8,10 @@
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
 #endif
+#ifdef PL_H32_TEST
+#include "rock40_h32.h"
+extern pl_h32_rock pl_h32_rock_actor;
+#endif
 extern uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
 extern uint8_t color_shadow[48];
 extern uint16_t packed_indices[];
@@ -34,7 +38,20 @@ void pl_prepare_actors(uint16_t scroll)
 #else
     actors[1].enabled=0;
 #endif
+#ifdef PL_H32_TEST
+    actors[2].world_y=(uint16_t)(pl_h32_rock_actor.y_fp>>8);
+    actors[2].screen_x=pl_h32_rock_actor.x;
+#ifdef PL_EGG_PLAYABLE
+    actors[2].pattern=12U; /* provisional rock sprite after the egg */
+#else
+    actors[2].pattern=8U; /* provisional rock sprite after two penguin frames */
+#endif
+    actors[2].attribute=0U;
+    actors[2].enabled=(uint8_t)(pl_h32_rock_actor.state==PL_H32_ROCK_PUSH ||
+                                pl_h32_rock_actor.state==PL_H32_ROCK_FALL);
+#else
     actors[2].enabled=0;
+#endif
     for(i=0;i<3;++i) packed_indices[i]=255;
     sms2msx_sat_pack_fullscreen(actors,3,scroll,sat_shadow,packed_indices,&packed);
     dropped_d8+=packed.forbidden_y;
