@@ -7,7 +7,15 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 : "${OPENMSX_SYSTEM_DATA:?openMSX system share required}"
 OPENMSX_BIN=${OPENMSX_BIN:-openmsx}
 OUT=${H32_ACCEPTANCE_OUT:-"$ROOT/build/h32-rock-acceptance"}
-mkdir -p "$OUT"
+export OPENMSX_USER_DATA="$OUT/openmsx-user"
+mkdir -p "$OPENMSX_USER_DATA/machines" "$OPENMSX_USER_DATA/systemroms"
+cp "$ROOT/tests/openmsx/machines/C-BIOS_MSX2_64K.xml" "$OPENMSX_USER_DATA/machines/"
+for cbios in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
+  cp "$OPENMSX_SYSTEM_DATA/machines/$cbios" "$OPENMSX_USER_DATA/systemroms/"
+done
+if ! command -v xvfb-run >/dev/null 2>&1 && [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+  export SDL_VIDEODRIVER="${SDL_VIDEODRIVER:-offscreen}"
+fi
 for variant in positive negative; do
   if [ "$variant" = negative ]; then neg=1; else neg=0; fi
   SMS2MSX_PLAYABLE_MAPPERS='ASCII8 ASCII16' SMS2MSX_B2_LIVE=1 \
