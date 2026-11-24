@@ -2,6 +2,24 @@
 #include <assert.h>
 #include <stdio.h>
 #include "egg13_vertical.h"
+#include "egg13_contact.h"
+
+static void check_contact(void)
+{
+    assert(pl_egg13_contact(114, 128, 0x20, 0)==PL_EGG13_LAND);
+    assert(pl_egg13_contact(114, 104, 0x20, 0)==PL_EGG13_ROUND_OUTCOME);
+    assert(pl_egg13_contact(136, 128, 0x20, 0)==PL_EGG13_LAND);
+    assert(pl_egg13_contact(137, 128, 0x20, 0)==PL_EGG13_ROUND_OUTCOME);
+    assert(pl_egg13_contact(114, 128, 0xe0, 0)==PL_EGG13_LAND);
+    assert(pl_egg13_contact(114, 128, 0xe0, 1)==PL_EGG13_NO_CONTACT);
+    assert(pl_egg13_contact(114, 128, 0x90, 0)==PL_EGG13_NO_CONTACT);
+    assert(pl_egg13_contact(114, 128, 0x00, 0)==PL_EGG13_NO_CONTACT);
+    assert(pl_egg13_contact(4, 0xfc, 0x20, 0)==PL_EGG13_LAND);
+    assert(pl_egg13_contact(5, 0xfc, 0x20, 0)==PL_EGG13_ROUND_OUTCOME);
+    assert(pl_egg13_contact(0xb7, 0xc0, 0, 0)==PL_EGG13_NO_CONTACT);
+    assert(pl_egg13_contact(0xb8, 0xc0, 0, 0)==PL_EGG13_ROUND_OUTCOME);
+}
+
 int main(void){
  uint16_t vy=0; uint32_t y=80UL<<8;unsigned i;
  /* Pure ROM-model arithmetic: Y[1]=80, Y[5]=82.5, Y[10]=91.25. */
@@ -20,5 +38,6 @@ int main(void){
  y=254UL<<8;vy=0x0600;
  y=pl_egg13_integrate_y(y,&vy);
  assert((y>>8)==260U);
- puts("PASS egg13 source-law integrator and WORLD 8.8 range");return 0;
+ check_contact();
+ puts("PASS egg13 integrator, WORLD range and center-contact routing");return 0;
 }

@@ -4,10 +4,12 @@
 #include "egg_preview.h"
 #include "egg_state12_step.h"
 #include "egg13_vertical.h"
+#include "egg13_contact.h"
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
 uint8_t pl_preview_egg_grounded;
+uint8_t pl_preview_egg_marker_screen_y;
 uint8_t pl_preview_egg_left_class,pl_preview_egg_right_class;
 uint16_t pl_preview_egg_probe_world_y;
 static pl_egg12_actor_state egg;
@@ -36,6 +38,7 @@ void pl_preview_egg_init(void)
     pl_preview_egg_x=103;pl_preview_egg_y=80;
     pl_preview_egg_world_y=80U;pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_grounded=0U;
+    pl_preview_egg_marker_screen_y=0x80U;
     pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
     pl_preview_egg_probe_world_y=80U;
     pl_preview_egg_state=0x12;pl_preview_egg_outcome=0;pl_preview_egg_falls=0;
@@ -93,14 +96,13 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
 
             /* 16CDh/16E3h: one center probe after this actor service.
-             * The level 1 preview has the default SCREEN marker Y=80h.
-             * Marker bonuses, player/projectile contact and breakage
-             * require their own actor and round-state paths. */
+             * Round outcomes and marker bonus updates are separate paths. */
             if(!pl_preview_egg_grounded && next_y>=scroll_px &&
-               (uint16_t)(next_y-scroll_px)<=0x88U) {
+               (uint16_t)(next_y-scroll_px)<PL_EGG13_CONTACT_CUTOFF) {
                 uint8_t screen_y=(uint8_t)(next_y-scroll_px);
-                uint8_t klass=classes[(next_y>>3)*32U+(pl_preview_egg_x>>3)]&0xf0U;
-                if(klass!=0U && klass!=0x90U) {
+                uint8_t klass=classes[(next_y>>3)*32U+(pl_preview_egg_x>>3)];
+                if(pl_egg13_contact(screen_y,pl_preview_egg_marker_screen_y,
+                                    klass,w.c19c)==PL_EGG13_LAND) {
                     egg.state=pl_preview_egg_state=0x12U;
                     egg.screen_y=(uint8_t)(screen_y&0xf0U);
                     next_y=scroll_px+egg.screen_y;

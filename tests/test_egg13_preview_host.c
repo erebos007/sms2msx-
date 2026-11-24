@@ -42,6 +42,14 @@ int main(void){
  for(n=0;n<17;n++)pl_preview_egg_tick(classes,2);
  assert(pl_preview_egg_state==0x12 && pl_preview_egg_world_y==114);
 
+ /* A lower marker threshold must affect the actual actor update. */
+ pl_preview_egg_init();
+ pl_preview_egg_marker_screen_y=0x68;
+ pl_preview_egg_tick(classes,0);
+ for(n=0;n<17;n++)pl_preview_egg_tick(classes,0);
+ assert(pl_preview_egg_probe_world_y==114);
+ assert(pl_preview_egg_state==0x13 && !pl_preview_egg_grounded);
+
  /* Class 90 is excluded, and a nonempty cell below the marker is insufficient. */
  pl_preview_egg_init();memset(classes,0,sizeof classes);
  classes[14*32+12]=0x90;classes[18*32+12]=0x20;
