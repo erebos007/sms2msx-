@@ -360,10 +360,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
 #ifdef PL_EGG_PLAYABLE
-      if(egg_camera_target>wanted) {
-          uint16_t next=(uint16_t)(*pixel+2U);
-          wanted=next<egg_camera_target ? next : egg_camera_target;
-      }
+      if(egg_camera_target>wanted) wanted=egg_camera_target;
+      /* Follow both actors at the SMS two-pixel scroll step. */
+      if(wanted>*pixel+2U) wanted=*pixel+2U;
 #endif
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
 #ifdef PL_C0_DIAGNOSTIC
@@ -397,8 +396,17 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         kind=pl_pnt_frame_prepare(&scheduler,&dirty,&world,(uint8_t)(wanted>>3));
         if(!scheduler.pending) { ++pending_failures;return 0; }
         if(kind!=PL_PNT_TX_NONE) {
+#ifdef PL_EGG_PLAYABLE
+            /* A streamed row is outside the viewport. Upload it as a
+             * single transaction so the camera never waits across frames
+             * for the tail of a row while following the falling actor. */
+            if(!pl_pnt_chunk_begin_limited(&slice,scheduler.transfer.vram_address,
+                       scheduler.transfer.bytes,scheduler.transfer.size,
+                       kind==PL_PNT_TX_ROW ? 32U : PL_PNT_CHUNK_BYTES)) {
+#else
             if(!pl_pnt_chunk_begin(&slice,scheduler.transfer.vram_address,
                        scheduler.transfer.bytes,scheduler.transfer.size)) {
+#endif
                 ++pending_failures; return 0;
             }
         }
@@ -413,12 +421,17 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #asm
     di
 #endasm
+#ifndef PL_EGG_PLAYABLE
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
+#endif
     if(slice.active) {
         if(!pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) { ++pending_failures; }
         else if(size==8) sms2msx_vdp_upload_fixed8_prepared(address,bytes);
         else sms2msx_vdp_upload_ram_prepared(address,bytes,size);
     }
+#ifdef PL_EGG_PLAYABLE
+    if(wanted!=*pixel) sms2msx_vdp_write_register(23,(uint8_t)wanted);
+#endif
     sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
     if(color_length)
         sms2msx_vdp_upload_ram_prepared(0xA800UL+(uint32_t)color_first*16U,
