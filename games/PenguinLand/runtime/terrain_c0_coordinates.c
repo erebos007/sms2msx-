@@ -2,6 +2,7 @@
 #pragma bank 4
 #endif
 #include "terrain_c0_coordinates.h"
+#include "world_collision.h"
 uint16_t pl_sms_name_address_0766(uint8_t x_pixel,uint8_t y_pixel,
                                   uint8_t c15b_scroll)
 {
@@ -22,7 +23,7 @@ uint8_t pl_sms_make_anchor(uint16_t absolute_scroll_px,uint8_t c15b_scroll,
 {
     if(!out) return 0;
     out->anchor_valid=0;
-    if(absolute_scroll_px>688U || c15b_scroll>=224U ||
+    if(absolute_scroll_px>PL_WORLD_MAX_SCROLL_ROW*8U || c15b_scroll>=224U ||
        (uint8_t)(absolute_scroll_px%224U)!=c15b_scroll)
         return 0;
     out->world_top_row=(uint8_t)(absolute_scroll_px>>3);
@@ -37,7 +38,7 @@ uint8_t pl_c0_name_to_world(uint16_t sms_name_addr,
     uint16_t offset;
     uint8_t x, physical, delta;
     if(!out || !anchor || anchor->anchor_valid!=1U ||
-       anchor->world_top_row>86U || anchor->physical_top_row>=28U ||
+       anchor->world_top_row>PL_WORLD_MAX_SCROLL_ROW || anchor->physical_top_row>=28U ||
        sms_name_addr<PL_SMS_NAME_BASE || sms_name_addr>=0x4000U ||
        (sms_name_addr&0x0043U)!=0U ||
        ((anchor->world_top_row^anchor->physical_top_row)&1U)!=0U)

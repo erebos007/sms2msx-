@@ -32,7 +32,7 @@ void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
  if(edged) {
    ++ctx->edges;
    if(!a_edge && contact_ready && !ctx->pending &&
-      scroll_px<=688U && (scroll_px&7U)==0U &&
+      scroll_px<=PL_WORLD_MAX_SCROLL_ROW*8U && (scroll_px&7U)==0U &&
       player_y>=scroll_px && (uint16_t)(player_y-scroll_px)<192U) {
      ctx->queued_scroll_px=scroll_px;
      ctx->queued.actor_state=2U; /* provisional state adapter */

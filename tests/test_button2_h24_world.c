@@ -36,6 +36,24 @@ int main(void){
  in.button1_edge=0;in.actor_state=4;assert(!pl_h24_begin_world(&in,&reader,&state,1,&decision,&immediate));
  in.actor_state=2;reader.anchor.anchor_valid=0;
  assert(!pl_h24_begin_world(&in,&reader,&state,1,&decision,&immediate));
+#ifdef PL_EGG_PLAYABLE
+ /* Level 1 bottom: the top of the final class-20 platform is row 108.
+  * Its opening at column 2 is diggable from the right, with camera at 736. */
+ pl_b2_init(&state);
+ memset(classes,0,sizeof classes);
+ classes[108*32+2]=classes[108*32+4]=0x20;
+ in.player_x=32;
+ in.player_y=128;
+ in.scroll_c15b=64;
+ assert(pl_sms_make_anchor(736,64,&reader.anchor));
+ assert(pl_h24_begin_world_natural20(&in,&reader,&state,&decision)==PL_H24_CLASS20);
+ assert(state.natural20.x==2 && state.natural20.y==108);
+ writes_seen=0;
+ for(i=1;i<=23;++i)
+  writes_seen+=pl_b2_service(&state,PL_B2_TICK_NATURAL20,writes);
+ assert(writes_seen==6 && !state.natural20.active);
+ assert(!pl_sms_make_anchor(792,120,&reader.anchor));
+#endif
  puts("PASS H24 real-class WORLD bridge -> independent H23 six-phase service");
  return 0;
 }
