@@ -14,6 +14,8 @@ extern uint8_t read_direction(void),read_jump(void);
 extern uint8_t player_facing_right;
 #endif
 #ifdef PL_EGG_PLAYABLE
+int16_t pl_player_vy_fp;
+extern uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
 #endif
 void pl_gameplay_step(void) {
@@ -33,23 +35,45 @@ void pl_gameplay_step(void) {
 #else
     else if (++idle_clock>=2) {penguin.vx=0;idle_clock=2;}
 #endif
+#ifdef PL_EGG_PLAYABLE
+    {
+        int16_t next_y;
+        int8_t dy;
+        if(trig && !previous_trigger && penguin.grounded) {
+            /* B012 checks the class 40 pixels above the foot anchor. */
+            uint16_t y=(uint16_t)((uint32_t)penguin.y_fp>>8);
+            uint16_t x=(uint16_t)((uint32_t)penguin.x_fp>>8)+8U;
+            pl_player_vy_fp=-(int16_t)0x0380;
+            if(y>=pl_player_scroll_px+24U &&
+               pl_player_terrain_solid(x>>3,(y-24U)>>3,&world))
+                pl_player_vy_fp=-(int16_t)0x0280;
+        }
+        next_y=(uint8_t)penguin.y_fp+pl_player_vy_fp;
+        dy=(int8_t)((uint16_t)next_y>>8);
+        penguin.vy=dy;
+        pl_player_vy_fp+=0x20;
+        if(pl_player_vy_fp>=0x0700)
+            pl_player_vy_fp=(int16_t)(pl_player_vy_fp&0xff00);
+        if(!trig && previous_trigger && pl_player_vy_fp<0)
+            pl_player_vy_fp=(pl_player_vy_fp-1)/2;
+        pl_actor_step(&penguin,pl_player_terrain_solid,&world);
+        if(penguin.grounded || (dy && !penguin.vy)) {
+            pl_player_vy_fp=0;
+            penguin.y_fp&=~255L;
+        } else {
+            penguin.y_fp=(penguin.y_fp&~255L)+(uint8_t)next_y;
+        }
+    }
+#else
     if(trig && !previous_trigger && penguin.grounded) {
         penguin.vy=-6;penguin.grounded=0;
     }
-#ifdef PL_EGG_PLAYABLE
-    /* SMS Object_Gravity halves upward speed when jump is released. */
-    if(!trig && previous_trigger && penguin.vy<0)
-        penguin.vy/=2;
-#endif
-    previous_trigger=trig;
     if(++gravity_clock>=3) {
         gravity_clock=0;
         if(penguin.vy<4) ++penguin.vy;
     }
-#ifdef PL_EGG_PLAYABLE
-    pl_actor_step(&penguin,pl_player_terrain_solid,&world);
-#else
     pl_actor_step(&penguin,pl_world_is_solid,&world);
 #endif
+    previous_trigger=trig;
     penguin_frame=(uint8_t)((frame_count>>3)&1U);
 }
