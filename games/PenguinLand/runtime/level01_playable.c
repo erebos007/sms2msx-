@@ -44,8 +44,8 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "pnt_frame_scheduler.h"
 #include "pnt_chunk_upload.h"
 #include "actor_sim.h"
-#ifdef PL_B2_LIVE
 #include "playable_sat.h"
+#ifdef PL_B2_LIVE
 #include "playable_gameplay.h"
 #endif
 #ifdef PL_EGG_PLAYABLE
@@ -85,9 +85,9 @@ static uint8_t prev_count=255,prev_indices[3]={255,255,255};
 static const uint8_t actor_palettes[3]={0x0e,0x0f,0x06};
 #endif
 PL_SHARED uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
-PL_SHARED uint8_t color_shadow[48];
+PL_SHARED uint8_t color_shadow[PL_PLAYABLE_SPRITES*16U];
 PL_SHARED uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
-PL_SHARED sms2msx_sat_actor actors[3];
+PL_SHARED sms2msx_sat_actor actors[PL_PLAYABLE_SPRITES];
 PL_SHARED sms2msx_sat_pack_result packed;
 PL_SHARED uint16_t dropped_d8, good_frames, line_overrun, color_updates;
 PL_SHARED uint8_t color_first, color_length;
@@ -114,14 +114,8 @@ static uint32_t first_bad_address=0xffffffffUL;
 static uint8_t first_bad_expected=0, first_bad_actual=0;
 static uint8_t current_scroll_row=0, first_bad_scroll_row=0;
 
-/* Temporary 16x16 two-frame penguin silhouettes. Not the original SMS art. */
-static const uint8_t playable_patterns[
-#ifdef PL_EGG_PLAYABLE
-96
-#else
-64
-#endif
-] = {
+#ifndef PL_EGG_PLAYABLE
+static const uint8_t playable_patterns[64] = {
   0x00,0x00,0x03,0x0f,0x1f,0x3f,0x3f,0x7f,
   0x7f,0x7f,0x3f,0x3f,0x1f,0x1b,0x13,0x31,
   0x00,0x00,0xc0,0xf0,0xf8,0xfc,0xfc,0xfe,
@@ -130,13 +124,9 @@ static const uint8_t playable_patterns[
   0x7f,0x7f,0x3f,0x3f,0x1f,0x1b,0x31,0x23,
   0x00,0x00,0xc0,0xf0,0xf8,0xfc,0xfc,0xfe,
   0xfe,0xfe,0xfc,0xfc,0xf8,0xd8,0x8c,0xc4
-#ifdef PL_EGG_PLAYABLE
-  ,0x00,0x00,0x01,0x03,0x07,0x0f,0x0f,0x1f,
-  0x1f,0x0f,0x0f,0x07,0x03,0x01,0x00,0x00,
-  0x00,0x00,0x80,0xc0,0xe0,0xf0,0xf0,0xf8,
-  0xf8,0xf0,0xf0,0xe0,0xc0,0x80,0x00,0x00
-#endif
+
 };
+#endif
 PL_SHARED pl_actor penguin;
 #ifndef PL_EGG_PLAYABLE
 static uint8_t solid_ids[256];
@@ -429,7 +419,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         else if(size==8) sms2msx_vdp_upload_fixed8_prepared(address,bytes);
         else sms2msx_vdp_upload_ram_prepared(address,bytes,size);
     }
-    sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<3 ? n+1 : n)*4));
+    sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
     if(color_length)
         sms2msx_vdp_upload_ram_prepared(0xA800UL+(uint32_t)color_first*16U,
                            color_shadow+(uint16_t)color_first*16U,color_length);
@@ -543,10 +533,14 @@ reset_round:
     pl_pnt_dirty_reset(&dirty);
     pl_pnt_frame_scheduler_init(&scheduler,0);
     pl_pnt_chunk_reset(&slice);
+#ifdef PL_EGG_PLAYABLE
+    pl_upload_source_sprites();
+#else
     upload(0xA000UL,playable_patterns,sizeof(playable_patterns));
+#endif
     pl_prepare_actors(0);
     sms2msx_vdp_upload_ram_atomic(0xA800UL,color_shadow,(uint8_t)(packed.written*16U));
-    sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,16);
+    sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,(PL_PLAYABLE_SPRITES+1U)*4U);
     sms2msx_vdp_write_register(23,0);
     sms2msx_vdp_unblank();
     sms2msx_vdp_write_register(1,0xe2);

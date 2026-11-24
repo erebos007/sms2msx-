@@ -37,8 +37,20 @@ after time 16.5 {
         nudge_right
     }
 }
-after time 17 {set throttle on; set speed 100}
-after time 18 {
+after time 17.1 {
+    if {[debug read memory 0xD801] > 112} {
+        keymatrixdown 8 16
+        stop_at_opening
+    }
+}
+after time 17.3 {set throttle on; set speed 100}
+after time 17.8 {
+    if {[debug read memory 0xD801] < 112} {
+        keymatrixdown 8 128
+        nudge_right
+    }
+}
+after time 19 {
     if {[info exists ::env(PROBE_PNG)]} {screenshot $::env(PROBE_PNG)}
     close $out
     exit

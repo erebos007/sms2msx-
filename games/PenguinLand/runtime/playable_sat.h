@@ -2,6 +2,11 @@
 #define PL_PLAYABLE_SAT_H
 #include <stdint.h>
 #include "runtime_bank_policy.h"
-/* Move per-frame SAT packing to bank4; preserve original renderer. */
+#ifdef PL_EGG_PLAYABLE
+#define PL_PLAYABLE_SPRITES 10U
+void pl_upload_source_sprites(void) PL_RUNTIME_ABI;
+#else
+#define PL_PLAYABLE_SPRITES 3U
+#endif
 void pl_prepare_actors(uint16_t scroll) PL_RUNTIME_ABI;
 #endif

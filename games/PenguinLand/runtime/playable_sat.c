@@ -1,5 +1,9 @@
 #ifdef PL_MUTABLE_BANKED
+#ifdef PL_EGG_PLAYABLE
+#pragma bank 6
+#else
 #pragma bank 4
+#endif
 #endif
 #include <stdint.h>
 #include "playable_sat.h"
@@ -7,15 +11,70 @@
 #include "../../../src/backend/msx2/sprite_sat_writer.h"
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
+#include "level01_source_sprites.h"
+#include "vdp_burst.h"
+#include <string.h>
 #endif
 extern uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
-extern uint8_t color_shadow[48];
+extern uint8_t color_shadow[PL_PLAYABLE_SPRITES*16U];
 extern uint16_t packed_indices[];
-extern sms2msx_sat_actor actors[3];
+extern sms2msx_sat_actor actors[PL_PLAYABLE_SPRITES];
 extern sms2msx_sat_pack_result packed;
 extern uint16_t dropped_d8,color_updates;
 extern uint8_t color_first,color_length,penguin_frame;
 extern pl_actor penguin;
+#ifdef PL_EGG_PLAYABLE
+extern uint8_t player_facing_right;
+static uint8_t previous_patterns[PL_PLAYABLE_SPRITES]={255,255,255,255,255,255,255,255,255,255};
+
+void pl_upload_source_sprites(void)
+{
+    uint16_t offset;
+    for(offset=0;offset<512U;offset+=128U)
+        sms2msx_vdp_upload_ram_atomic(0xA000UL+offset,pl_source_sprite_patterns+offset,128U);
+    sms2msx_vdp_upload_ram_atomic(0xA200UL,pl_source_sprite_patterns+512U,64U);
+}
+
+void pl_prepare_actors(uint16_t scroll)
+{
+    uint8_t i,pattern=(uint8_t)(player_facing_right ? 32U : 0U);
+    uint8_t x=(uint8_t)(penguin.x_fp/256L);
+    uint16_t y=(uint16_t)(penguin.y_fp/256L);
+    /* SMS offsets use a foot anchor, 8 px right and 16 px down
+     * from the provisional collision box. */
+    for(i=0;i<8;++i) {
+        actors[i].screen_x=(uint8_t)(x+(i&2U ? 12U : -4));
+        actors[i].world_y=(uint16_t)(y+(i&4U ? 8U : -8));
+        actors[i].enabled=(uint8_t)((i&4U) || y>=8U);
+        actors[i].pattern=(uint8_t)(pattern+i*4U);
+        actors[i].attribute=0;
+    }
+    for(i=8;i<10;++i) {
+        actors[i].screen_x=(uint8_t)(pl_preview_egg_x-8U);
+        actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
+        actors[i].pattern=(uint8_t)(32U+i*4U);
+        actors[i].attribute=0;
+        actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
+    }
+    sms2msx_sat_pack_fullscreen(actors,PL_PLAYABLE_SPRITES,scroll,sat_shadow,packed_indices,&packed);
+    dropped_d8+=packed.forbidden_y;
+    color_first=255;
+    color_length=0;
+    for(i=0;i<packed.written;++i) {
+        pattern=sat_shadow[i*4U+2U];
+        if(pattern!=previous_patterns[i]) {
+            memcpy(color_shadow+i*16U,pl_source_sprite_colors+pattern*4U,16U);
+            if(color_first==255U) color_first=i;
+        }
+        previous_patterns[i]=pattern;
+    }
+    for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_patterns[i]=255U;
+    if(color_first!=255U) {
+        color_length=(uint8_t)((packed.written-color_first)*16U);
+        ++color_updates;
+    }
+}
+#else
 static uint8_t prev_count=255, prev_indices[3]={255,255,255};
 static const uint8_t actor_palettes[3]={0x0e,0x0f,0x06};
 void pl_prepare_actors(uint16_t scroll)
@@ -26,14 +85,7 @@ void pl_prepare_actors(uint16_t scroll)
     actors[0].screen_x=(uint8_t)(penguin.x_fp/256L);
     actors[0].pattern=(uint8_t)(penguin_frame*4U);
     actors[0].attribute=0; actors[0].enabled=1;
-    #ifdef PL_EGG_PLAYABLE
-    actors[1].world_y=pl_preview_egg_world_y;
-    actors[1].screen_x=pl_preview_egg_x;
-    actors[1].pattern=8; /* the appended provisional 16x16 egg pattern */
-    actors[1].attribute=0;actors[1].enabled=1;
-#else
     actors[1].enabled=0;
-#endif
     actors[2].enabled=0;
     for(i=0;i<3;++i) packed_indices[i]=255;
     sms2msx_sat_pack_fullscreen(actors,3,scroll,sat_shadow,packed_indices,&packed);
@@ -52,3 +104,4 @@ void pl_prepare_actors(uint16_t scroll)
         ++color_updates;
     }
 }
+#endif
