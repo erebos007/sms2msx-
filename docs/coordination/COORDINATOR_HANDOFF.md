@@ -1,3 +1,18 @@
+# Relève opérationnelle — 2026-11-24
+
+Lire impérativement [COORDINATOR_TASKS.md](COORDINATOR_TASKS.md) après le bootstrap. Ce bloc actualise le rapport historique ci-dessous.
+
+- HEAD observé avant ce checkpoint : `bb46c291c1e38ecc3027dee82c1d28fb5a7dbc1f` (protocole de succession).
+- A001 et B001 publiées sur main ; utilisateur confirme transmission. Activation effective des réveils à vérifier, ne pas créer de doublons. C H+00, B H+10, A H+20.
+- Codex reprend le développement fonctionnel ; C001 active. A support intégration/validation et lots non revendiqués ; B RE ciblé.
+- Dernière lecture PR ouvertes : #49 tête `29ae9b0758870db1ca9d39ca49e9fdfba42ced13`, #50 tête `f1530f055b0db5dda186cb86b06f3e983518cd1a`. Revalider les SHA, diffs et statuts. Ne pas fusionner sur la base de ce seul checkpoint. PR51/52 intégrées selon C001.
+- Aucun test gameplay indépendant exécuté lors de la mise en place des directives. C001 exige builds complets ASCII8/ASCII16, limites bancaires, replays openMSX, régression sans options. Résultats Codex à distinguer des tests de C.
+- Cinq workflows lus au HEAD `3ef66635d623de369537e09ee4fc96732d2e1622` : exclusivement workflow_dispatch. Aucun déclenchement demandé. Refaire le contrôle avant toute écriture.
+- Prochaine action : revue C001 et PR49/50, arbitrer les périmètres A/B/Codex, vérifier les tâches planifiées et mettre à jour ce checkpoint aux jalons utiles.
+- Autorisation utilisateur : création/fusion des PR Codex après revue concluante et contrôle SHA ; aucune Action même indirecte. Aucun accès direct à la session Cloud Codex.
+
+---
+
 # SMS2MSX — Relève du coordinateur
 
 **Date du constat :** 2026-11-21, après intégration des PR #5 et #2. **Source :** documents de `main`, PR #5/#2 et Issues #3/#4.  
