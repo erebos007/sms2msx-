@@ -54,6 +54,7 @@ for mapper in ('ascii8','ascii16'):
   assert v('before_ram_12')==0
   assert 118<=v('before_ram_1')<=130 and v('before_ram_2')==80
   assert v('after_ram_10')==v('after_ram_13')==0
+  assert v('before_ram_39')==v('after_ram_39')==0
   pnt=[v('after_pnt_'+s) for s in ('tl','tr','bl','br')]
   if scenario=='action':
    assert v('after_ram_12')==4, (mapper,'egg landing should scroll 32 pixels')

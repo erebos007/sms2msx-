@@ -20,7 +20,7 @@ int main(void){
  for(n=0;n<10;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_world_y_fp==((91UL<<8)+0x40));
  assert(pl_preview_egg_vy_fp==0x280);
- for(n=0;n<200;n++)pl_preview_egg_tick(classes,0);
+ for(n=0;n<200;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
  assert(pl_preview_egg_world_y==871&&pl_preview_egg_grounded);
  assert(pl_preview_egg_falls==255); /* saturating byte telemetry */
  /* Side-only contact must not stop the egg before the central probe. */
@@ -49,15 +49,26 @@ int main(void){
  for(n=0;n<17;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_probe_world_y==114);
  assert(pl_preview_egg_state==0x13 && !pl_preview_egg_grounded);
+ assert(pl_preview_round_lost);
 
- /* Class 90 is excluded, and a nonempty cell below the marker is insufficient. */
+ /* Class 90 is excluded. An unguarded contact below the marker loses the round. */
  pl_preview_egg_init();memset(classes,0,sizeof classes);
  classes[14*32+12]=0x90;classes[18*32+12]=0x20;
  pl_preview_egg_tick(classes,0);
- for(n=0;n<36;n++){
+ for(n=0;n<36 && !pl_preview_round_lost;n++){
   pl_preview_egg_tick(classes,0);
   assert(pl_preview_egg_state==0x13 && !pl_preview_egg_grounded);
  }
- assert(pl_preview_egg_world_y>152);
- puts("PASS center probe, marker guard, SCREEN alignment and WORLD bound");return 0;
+ assert(pl_preview_round_lost && pl_preview_egg_world_y>=144 && pl_preview_egg_world_y<152);
+ {
+    uint16_t y=pl_preview_egg_world_y;
+    pl_preview_egg_tick(classes,0);
+    assert(pl_preview_egg_world_y==y);
+ }
+ pl_preview_egg_init();memset(classes,0,sizeof classes);
+ assert(!pl_preview_round_lost);
+ pl_preview_egg_tick(classes,0);
+ for(n=0;n<50 && !pl_preview_round_lost;n++)pl_preview_egg_tick(classes,0);
+ assert(pl_preview_round_lost && pl_preview_egg_world_y>=0xb8);
+ puts("PASS center probe, marker guard, round loss, SCREEN alignment and WORLD bound");return 0;
 }

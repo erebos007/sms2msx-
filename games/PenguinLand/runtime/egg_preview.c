@@ -10,6 +10,7 @@ uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
 uint8_t pl_preview_egg_grounded;
 uint8_t pl_preview_egg_marker_screen_y;
+uint8_t pl_preview_round_lost;
 uint8_t pl_preview_egg_left_class,pl_preview_egg_right_class;
 uint16_t pl_preview_egg_probe_world_y;
 static pl_egg12_actor_state egg;
@@ -39,6 +40,7 @@ void pl_preview_egg_init(void)
     pl_preview_egg_world_y=80U;pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_grounded=0U;
     pl_preview_egg_marker_screen_y=0x80U;
+    pl_preview_round_lost=0U;
     pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
     pl_preview_egg_probe_world_y=80U;
     pl_preview_egg_state=0x12;pl_preview_egg_outcome=0;pl_preview_egg_falls=0;
@@ -47,7 +49,7 @@ void pl_preview_egg_init(void)
 }
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 {
-    if(!classes)return;
+    if(!classes || pl_preview_round_lost)return;
     w.classes=classes;w.scroll_px=scroll_px;w.c19c=0;
     if(egg.state==0x12U){
         /* Run original H08/H25/H28 terrain gate once per actor update.
@@ -95,19 +97,24 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             pl_preview_egg_probe_world_y=next_y;
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
 
-            /* 16CDh/16E3h: one center probe after this actor service.
-             * Round outcomes and marker bonus updates are separate paths. */
-            if(!pl_preview_egg_grounded && next_y>=scroll_px &&
-               (uint16_t)(next_y-scroll_px)<PL_EGG13_CONTACT_CUTOFF) {
-                uint8_t screen_y=(uint8_t)(next_y-scroll_px);
-                uint8_t klass=classes[(next_y>>3)*32U+(pl_preview_egg_x>>3)];
-                if(pl_egg13_contact(screen_y,pl_preview_egg_marker_screen_y,
-                                    klass,w.c19c)==PL_EGG13_LAND) {
+            /* The playable map streams its 110 terrain rows only. The SMS
+             * post-map rows that select the ending instead of loss are absent. */
+            if(!pl_preview_egg_grounded && next_y>=scroll_px) {
+                uint16_t screen_y=next_y-scroll_px;
+                uint8_t route=PL_EGG13_ROUND_OUTCOME;
+                if(screen_y<PL_EGG13_CONTACT_CUTOFF) {
+                    uint8_t klass=classes[(next_y>>3)*32U+(pl_preview_egg_x>>3)];
+                    route=pl_egg13_contact((uint8_t)screen_y,
+                                           pl_preview_egg_marker_screen_y,klass,w.c19c);
+                }
+                if(route==PL_EGG13_LAND) {
                     egg.state=pl_preview_egg_state=0x12U;
                     egg.screen_y=(uint8_t)(screen_y&0xf0U);
                     next_y=scroll_px+egg.screen_y;
                     candidate_fp=(uint32_t)next_y<<8;
                     pl_preview_egg_grounded=1U;
+                } else if(route==PL_EGG13_ROUND_OUTCOME) {
+                    pl_preview_round_lost=1U;
                 }
             }
             pl_preview_egg_world_y=next_y;

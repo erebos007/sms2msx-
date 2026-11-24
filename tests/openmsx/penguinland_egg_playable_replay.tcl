@@ -5,7 +5,7 @@ set f [open $::env(PROBE_OUT) w]
 proc snap {prefix} {
  global f
  puts $f "${prefix}_PC=[reg PC]"
- foreach i {0 1 2 9 10 11 12 13 15 35 36 37 38 40 41 42 43 44 45 46 47} {puts $f "${prefix}_ram_$i=[debug read memory [expr {0xD800+$i}]]"}
+ foreach i {0 1 2 9 10 11 12 13 15 35 36 37 38 39 40 41 42 43 44 45 46 47} {puts $f "${prefix}_ram_$i=[debug read memory [expr {0xD800+$i}]]"}
  foreach {name address} {tl 0x814c tr 0x814d bl 0x816c br 0x816d} {puts $f "${prefix}_pnt_$name=[debug read VRAM $address]"}
  flush $f
 }

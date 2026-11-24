@@ -530,6 +530,22 @@ int main(void)
         RESULT[36]=pl_preview_egg_y;
         RESULT[37]=pl_preview_egg_outcome;
         RESULT[38]=pl_preview_egg_falls;
+        if(pl_preview_round_lost) {
+            RESULT[39]=1U;
+            wait_vblank();
+#asm
+            di
+#endasm
+            sms2msx_vdp_write_register(7,0x08U);
+#asm
+            ei
+#endasm
+            for(;;) {
+#asm
+                halt
+#endasm
+            }
+        }
 #endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC

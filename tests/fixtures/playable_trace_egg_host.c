@@ -42,7 +42,7 @@ int main(void){
  b.phases=6;pl_trace_capture(&p,0,0,&b,0);
  assert(pl_trace_events[48+6]==0xff);
  classes[10*32+12]=0;
- for(n=0;n<2400;n++)pl_preview_egg_tick(classes,0);
+ for(n=0;n<2400;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
  assert(pl_preview_egg_world_y>255);assert(pl_preview_egg_world_y<=871);
  assert(pl_preview_egg_grounded);assert(pl_preview_egg_world_y==871);
  assert(pl_preview_egg_y==(uint8_t)871); /* legacy byte is diagnostic only */

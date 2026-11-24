@@ -11,6 +11,7 @@ extern uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 extern uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
 extern uint8_t pl_preview_egg_grounded;
 extern uint8_t pl_preview_egg_marker_screen_y;
+extern uint8_t pl_preview_round_lost;
 /* Source-backed state13 vertical 8.8 accumulator, WORLD extended to 32-bit.
  * Contact is still provisional; do not assert SMS state13 fidelity. */
 extern uint32_t pl_preview_egg_world_y_fp;
