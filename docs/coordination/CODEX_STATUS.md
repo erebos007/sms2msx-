@@ -85,3 +85,12 @@
 | Avec trace | ASCII16 | 5CFAh | 3FABh | `2af6aa2cb42edaefb6c3d0239de183bc0393ceae758a08d8eeefba6231120138` |
 
 - La banque 4 avec trace dispose de 85 octets. Archive locale `SMS2MSX-C002-round-retry-c1b22ef.zip`, SHA-256 `e6cbc64d9f4d1520d9fe6290153ea787b5640dbae3e333c79b6601f2461c6208`, 94 entrées vérifiées avec CRC et manifeste. Elle contient les ROM MSX2, maps, replays, journaux et captures. Aucun binaire privé dans Git ou dans le ZIP. Aucune GitHub Action.
+
+## Trois vies par partie · 2026-11-24
+
+- Branche `codex/c002-round-lives` sur le jalon de relance `4238b5f`. Source compilée `4affc6321d252f2c7d9afef0a499f9aa0ee584f1`. Directives relues sur `origin/main` à `fb03b29`.
+- Le code SMS privé confirme l’initialisation à trois vies et le retrait d’une vie par manche perdue (ram_Lives, C119h). Sur MSX2 le niveau est relancé avec les vies restantes, le bord rouge sombre distingue la fin de partie et la pression suivante démarre une nouvelle partie à trois vies. Le compteur reste interne. Le HUD, la présentation originale et l’issue victorieuse restent à traiter.
+- 79 tests hôtes (`sh devlab/validate-local.sh`), 4 replays ordinaires sans trace via `tests/openmsx/validate_penguinland_egg_playable.sh` et 8 replays ordinaires tracés via `tests/openmsx/trace_penguinland_egg_playable_replay.tcl` réussis. Quatre replays additionnels C-BIOS/Sony × ASCII8/ASCII16 valident 3 → 2 → 1 → 0 → 3 et le maintien de la fin de partie tant qu’Espace reste enfoncé. Le premier contact utilise un marqueur forcé, les deux pertes suivantes injectent directement le signal de perte.
+- Code fixe jouable ASCII8/16 : 5D0Dh/5CEEh, banque 4 3904h. Avec trace : 5D41h/5D22h, banque 4 3FABh (85 octets libres). Builds sans options bit-identiques aux références.
+- SHA-256 ROM jouables ASCII8/16 : `d6d429d40f538ca042a31d20a0ea45b5b22fb2c44045a02f6710b7d0fcfc876b` et `9c94b4a5a69d9eb1d3cb224947b8ef09bdf8ca95152eff337860a9da570b5284`. Avec trace : `10c58a048953731a3892b9128282bc5f05f7068550bd7fb95f1125827ef03b9f` et `19127fc3f54e4377147fa1cb28a754f68dcd3bdfef6005131cedb57378821123`.
+- Archive locale `SMS2MSX-C002-round-lives-4affc63.zip`, SHA-256 `329bb2858b3e284d3d02b672d9d260f354cff8e13a46fe7e68b96a46dec56191`, 100 entrées contrôlées, ROM MSX2 et résultats seulement. Aucune GitHub Action.
