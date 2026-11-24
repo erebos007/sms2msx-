@@ -58,6 +58,12 @@ if [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" = "1" ] && [ -z "${SMS2MSX_ORIGINAL_SMS_ROM:-
   echo "Button 2 diagnostic requires the verified original SMS ROM" >&2
   exit 2
 fi
+if [ "${SMS2MSX_H32_TEST:-0}" = "1" ] && [ "${SMS2MSX_B2_LIVE:-0}" != "1" ]; then
+  echo "H32 diagnostic requires source-backed B2 live terrain assets" >&2; exit 2
+fi
+if [ "${SMS2MSX_H32_NEGATIVE:-0}" = "1" ] && [ "${SMS2MSX_H32_TEST:-0}" != "1" ]; then
+  echo "H32 negative test requires H32 test" >&2; exit 2
+fi
 C0_COMPILE_FLAGS=""
 C0_EXTRA_SOURCES=""
 C0_EXTRA_H24=""
@@ -71,7 +77,17 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   C0_COMPILE_FLAGS="-DPL_REAL_LEVEL01_C0_ASSETS"
   if [ "${SMS2MSX_B2_LIVE:-0}" = "1" ]; then
     python3 tools/mapper/augment_level01_button2_assets.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/button2-live-assets.log"
-    python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
+    if [ "${SMS2MSX_H32_TEST:-0}" = "1" ]; then
+      python3 tools/mapper/augment_h32_rock40_atlas.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/h32-atlas.log"
+      python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" --h32 > "$OUT/bank3.log"
+      C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_H32_TEST"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/rock40_h32.c games/PenguinLand/runtime/rock40_h32_world.c"
+      if [ "${SMS2MSX_H32_NEGATIVE:-0}" = "1" ]; then
+        C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_H32_NEGATIVE"
+      fi
+    else
+      python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
+    fi
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE"
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c"
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
