@@ -1,5 +1,9 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## P0 checkpoint — B013 and walk candidate
+
+Audit latest consolidated P0 candidate, currently walk dc2fa8b archive commit 448bc6f4e94745120f3057cc9bfac6536c7ee6a4 SHA256 0683fe06675b105079429a8c62d4437bb8263399a666572538774080fd0f53ad. Use B013 c69edaf corrected descriptor oracle, distinguish initial and dynamic pattern data; verify anchors, natural descent, dig and animation both mappers. Report exact source and first divergence. H32 remains suspended.
+
 ## P0 checkpoint — player terrain 4f625db
 
 Independently retrieve SMS2MSX-C002-player-terrain-4f625db.zip at archive commit 31013ee8b9adc5a432afb224e5ab2c17e1b58d0c, SHA256 1e835857773a9ad851f2a520ec29ef26dfbc8200df5ee30092532171bab69bd1. Rebuild source 4f625db46f1bf71a5077cc8ec38fe801eeb6a87b and reproduce four old/four new input-only replays. Check platform, wall, jump, landing and compare SMS. Report first divergence; do not accept full gameplay yet. No Actions.
