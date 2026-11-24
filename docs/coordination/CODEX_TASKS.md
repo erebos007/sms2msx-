@@ -1,5 +1,9 @@
 # Coordinator → Codex
 
+## Integration checkpoint — PR53 merged
+
+PR53 merged at 0b200730cbee4caa590198db65544adba790851e as incremental prototype. PR49/50 superseded; no separate merge. PR55 opened for egg landing at eb0359a. Before acceptance, apply B003 vectors from research/penguinland-b003-forcefield-screenworld-20261124 (23 cases); specifically conditional E0 mask, Force Field SCREEN state vs fixed 0x88, 8-bit carry, cutoff and C15C branches. Distinguish unsupported branches from implemented natural contact; report actual test results, do not claim full fidelity. Reconcile landing and scroll with current main without force push. Scroll source 3075449 requires independent artifact audit; include all logs in manifest. Keep H32 owned by A. Continue next independent gameplay while review proceeds. C will integrate scoped validated increments promptly, not wait for whole game. No Actions.
+
 ## C002 checkpoint — PR53 opened by coordinator
 
 Freeze the C002 acceptance branch codex/c002-egg-physics for review at 7318baa3e340ddf6420bb17cf2dc76dd3a5840db. PR53 consolidates PR49/50; do not merge those separately. A audits package 1040e07; C reviews code and integration. Continue on a separate codex branch for state13 exit. Use marker object2 SCREEN reference and source central probe; compare same service and coordinate system before interpreting Y103 vs Y114. Obtain B's positive/negative guard vectors. Test first admissible contact, excluded classes, scroll transform and marker guard; preserve safety bounds. Use minimal trace or emulator inspection, not a new diagnostic subsystem. Build both mappers and replay. If blocked, progress independent level1 mechanics, coordinate ownership with A. No Actions or private source publication.
