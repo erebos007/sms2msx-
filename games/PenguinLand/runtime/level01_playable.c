@@ -356,8 +356,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     if(frame_count>50U && pl_h32_rock_actor.state==PL_H32_ROCK_PUSH) {
         if(!pl_h32_rock_actor.removed_terrain) {
             if(!scheduler.pending)
-                h32_demo_cleared=pl_h32_remove_terrain(&pl_h32_rock_actor,
-                                         pl_h32_clear_world,&h32_bridge);
+                h32_demo_cleared=pl_h32_clear_rock_world(&pl_h32_rock_actor,&h32_bridge);
         } else if(pl_h32_rock_actor.x>136U)
             (void)pl_h32_push_left(&pl_h32_rock_actor,136U);
     }
