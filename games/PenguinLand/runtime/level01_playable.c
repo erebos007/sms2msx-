@@ -429,11 +429,16 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     return 1;
 }
 
+#ifdef PL_EGG_PLAYABLE
+volatile uint8_t pl_round_lives;
+#endif
+
 int main(void)
 {
     uint16_t pixel=0, ring_errors, sat_errors=0, color_errors=0;
     uint8_t i;
 #ifdef PL_EGG_PLAYABLE
+    pl_round_lives=3U;
 reset_round:
     pixel=0U;
     frame_count=row_count=dirty_count=recovery_count=0U;
@@ -543,12 +548,13 @@ reset_round:
         RESULT[37]=pl_preview_egg_outcome;
         RESULT[38]=pl_preview_egg_falls;
         if(pl_preview_round_lost) {
+            --pl_round_lives;
             RESULT[39]=1U;
             wait_vblank();
 #asm
             di
 #endasm
-            sms2msx_vdp_write_register(7,0x08U);
+            sms2msx_vdp_write_register(7,pl_round_lives ? 0x08U : 0x06U);
 #asm
             ei
 #endasm
@@ -557,6 +563,7 @@ reset_round:
             while(read_jump()) wait_vblank();
             while(!read_jump()) wait_vblank();
             while(read_jump()) wait_vblank();
+            if(!pl_round_lives) pl_round_lives=3U;
             goto reset_round;
         }
 #endif
