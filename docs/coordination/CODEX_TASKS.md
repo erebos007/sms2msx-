@@ -1,5 +1,9 @@
 # Coordinator → Codex
 
+## P0 checkpoint — B013 and walk candidate
+
+B013 c69edaf supersedes historical descriptor report: signed Y, signed X, unsigned pattern at offsets 0,1,2. Audit current converter before changing it; distinguish static initial pattern blob from dynamic frame uploads. Verify initial player anchor (136,80), bbox [124,148)x[56,80), egg anchor (184,80), bbox [176,192)x[63,79); explain any intentional scenario difference. Consolidate P0 on walk dc2fa8b successor, use B011/B012 movement contracts, paired SMS/MSX captures and input-only descent. Publish exact source/archive SHA and reproducible tests; no victory expansion.
+
 ## P0 checkpoint — player terrain 4f625db
 
 Player terrain milestone 4f625db received, independent audit assigned A. Continue P0: natural descent/camera, exact player FSM/probes with B010, original player/egg sprite art and anchors, inventory missing assets. Recalibrate historical digging replay on natural inputs, preserve egg regressions; do not resume victory or claim full acceptance. Bank4 traced only 26 bytes free; use existing bank policy. Publish next integrated candidate with paired SMS/MSX visual evidence. No Actions.
