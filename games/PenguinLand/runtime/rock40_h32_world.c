@@ -1,5 +1,5 @@
 #ifdef PL_MUTABLE_BANKED
-#pragma bank 4
+#pragma bank 5 /* H32 isolated from bank4's trace-critical 343-byte margin */
 #endif
 #include "rock40_h32_world.h"
 uint8_t pl_h32_clear_world(uint8_t x,uint8_t y,void *context)
