@@ -77,6 +77,10 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       python3 "$ROOT/tools/mapper/extract_level01_postmap.py" \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/postmap" > "$OUT/postmap.log"
+      python3 tools/mapper/generate_level01_play_palette.py \
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_v9938_play_palette.h"
+      python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" \
+        --out "$OUT/bank3.c" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
       if [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"

@@ -20,7 +20,7 @@ def array(name,data):
     s.append('};')
     return s
 
-def build(asset_dir:Path,output:Path):
+def build(asset_dir:Path,output:Path,sms_rom=None):
     report=json.loads((asset_dir/'level01_c0_graphics_map.json').read_text())
     if report['verified_initial_macrocells']!=880 or report['extended_patterns']!=110:
         raise ValueError('required source-verified C0 atlas missing')
@@ -28,6 +28,19 @@ def build(asset_dir:Path,output:Path):
     c=read(asset_dir/'screen4_g3_colors_extended.bin',3*110*8)
     if len(set(p[i*880:(i+1)*880] for i in range(3)))!=1:raise ValueError('G3 pattern sections differ')
     if len(set(c[i*880:(i+1)*880] for i in range(3)))!=1:raise ValueError('G3 color sections differ')
+    if sms_rom is not None:
+        # Round_Setup loads Mode 4 patterns 100h–158h from bank 5.
+        # The appended atlas IDs 90..109 store 120h..12Fh, then 11Ch..11Fh.
+        from augment_level01_c0_assets import ROM_SHA, convert_g3, require
+        from extract_level01_postmap import convert_tiles
+        rom = sms_rom.read_bytes()
+        require(rom, 131072, ROM_SHA, "original SMS ROM")
+        base = 0x14000
+        raw = rom[base + 0x20 * 32:base + 0x30 * 32]
+        raw += rom[base + 0x1C * 32:base + 0x20 * 32]
+        patterns, colors, _ = convert_g3(convert_tiles(raw)[0])
+        p = (p[:720] + patterns[:160]) * 3
+        c = (c[:720] + colors[:160]) * 3
     map16=read(asset_dir/'level01_tilemap_v9938_compact.bin',7040)
     world=bytes(v&0xff for v in struct.unpack('<3520H',map16))
     if any((v&0x0fff)>=90 for v in struct.unpack('<3520H',map16)):
@@ -87,4 +100,5 @@ def build(asset_dir:Path,output:Path):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--assets',type=Path,required=True);ap.add_argument('--out',type=Path,required=True)
-    a=ap.parse_args();build(a.assets,a.out)
+    ap.add_argument("--sms-rom", type=Path)
+    a=ap.parse_args();build(a.assets,a.out,a.sms_rom)

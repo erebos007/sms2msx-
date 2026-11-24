@@ -26,7 +26,13 @@ void pl_gameplay_step(void) {
 #endif
     if(stick==7 || stick==6 || stick==8) {penguin.vx=-2;idle_clock=0;}
     else if(stick==3 || stick==2 || stick==4) {penguin.vx=2;idle_clock=0;}
+#ifdef PL_EGG_PLAYABLE
+    /* A one-block opening is exactly as wide as this provisional box.
+     * Stop on release so the actor can line up with the opening. */
+    else penguin.vx=0;
+#else
     else if (++idle_clock>=2) {penguin.vx=0;idle_clock=2;}
+#endif
     if(trig && !previous_trigger && penguin.grounded) {
         penguin.vy=-6;penguin.grounded=0;
     }

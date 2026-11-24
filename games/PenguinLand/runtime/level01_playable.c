@@ -28,7 +28,11 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #else
 #define PL_G3_BANK_SECTION_BYTES 720U
 #endif
+#ifdef PL_EGG_PLAYABLE
+#include "level01_v9938_play_palette.h"
+#else
 #include "level01_v9938_palette.h"
+#endif
 #include "../../../src/backend/msx2/sprite_sat_writer.h"
 #include "../../../src/backend/msx2/vdp_burst.h"
 /* Preserve the existing framework transfer selection (OUTI x8 or OTIR). */
@@ -335,7 +339,12 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #endif
     pl_b2_live_step_bios(&b2_live,input_trig,
         (uint8_t)(penguin.grounded && penguin.vy==0),
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_B2_LIVE_TEST_POSITION)
+        /* SMS digs at the foot anchor, not the top-left of the MSX box. */
+        (uint8_t)(penguin.x_fp/256L+8L),(uint16_t)(penguin.y_fp/256L+16L),
+#else
         (uint8_t)(penguin.x_fp/256L),(uint16_t)(penguin.y_fp/256L),
+#endif
         player_facing_right,(uint16_t)scheduler.scroll_row*8U);
 #endif
 #ifdef PL_EGG_PLAYABLE
@@ -502,7 +511,12 @@ reset_round:
 #endif
     bios_screen4();
     sms2msx_vdp_blank();
+#ifdef PL_EGG_PLAYABLE
+    sms2msx_vdp_set_palette(level01_v9938_play_palette,16);
+    sms2msx_vdp_write_register(7,0U);
+#else
     sms2msx_vdp_set_palette(level01_v9938_palette,16);
+#endif
     sms2msx_vdp_write_register(2,0x20);
     sms2msx_vdp_write_register(3,0xff);
     sms2msx_vdp_write_register(4,0x07);
