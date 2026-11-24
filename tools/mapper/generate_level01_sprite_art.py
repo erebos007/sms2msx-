@@ -52,16 +52,22 @@ def build(rom, out):
         return sum((((a >> shift) & 3) - ((b >> shift) & 3))**2 for shift in (0, 2, 4))
     colors_map = [0] + [min(range(1,16), key=lambda b: distance(color,palette[b]))
                         for color in rom[0x20AB:0x20BA]]
-    # Gfx_FrameUpdates streams these idle patterns from bank 3.
-    # Penguin table 093Ah writes tiles 4..11; egg table 0926h writes 12..15.
-    left, right = [pixels(rom, 0x1452, -12, -24, 32,
-                          0xC000 + struct.unpack_from("<H", rom, entry)[0] - 0x8000,
-                          4, 8) for entry in (0x093A, 0x093C)]
+    # Gfx_FrameUpdates reads the pointer at 0938h, then indexes the
+    # normal-mode upload table by Penguin.frame. Frame 0 is not an
+    # idle pose: Penguin_Init selects 1, and Walk adds the facing bit
+    # to the idle frame (1 for left, 2 for right).
+    upload_table = struct.unpack_from("<H", rom, 0x0938)[0]
+    poses = []
+    for frame in (1, 2):
+        address = struct.unpack_from("<H", rom, upload_table + frame * 2)[0]
+        if not 0x8000 <= address <= 0xBF00:
+            raise ValueError("penguin pattern upload outside SMS bank 3")
+        poses.append(pixels(rom, 0x1452, -12, -24, 32, 0xC000 + address - 0x8000, 4, 8))
     egg_frame = ((0x50 + 2) & 0x1C) // 4 + 1
     egg_upload = struct.unpack_from("<H", rom, 0x0926 + egg_frame * 2)[0]
     egg = pixels(rom, 0x1843, -8, -17, 16, 0xC000 + egg_upload - 0x8000, 12, 4)
     atlas, colors = bytearray(), bytearray()
-    for image in (left, right):
+    for image in poses:
         for x,y in ((0,0),(16,0),(0,16),(16,16)):
             pattern, lines = encode(image,x,y,colors_map)
             atlas.extend(pattern)
