@@ -20,7 +20,9 @@ extern void sms_banked_copy_b2_graphics(uint8_t *dst) __banked;
 extern void sms_banked_copy_b2_class40_graphics(uint8_t *dst) __banked;
 static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #endif
-#if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
+#ifdef PL_H32_TEST
+#define PL_G3_BANK_SECTION_BYTES 912U
+#elif defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
 #define PL_G3_BANK_SECTION_BYTES 880U
 #else
 #define PL_G3_BANK_SECTION_BYTES 848U
@@ -52,6 +54,10 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #endif
 #ifdef PL_B2_LIVE
 #include "button2_live.h"
+#endif
+#ifdef PL_H32_TEST
+#include "rock40_h32_world.h"
+extern void sms_banked_copy_h32_rock_clear(uint8_t *dst) __banked;
 #endif
 #ifdef PL_B2_DIAGNOSTIC
 #include "button2_terrain_diagnostic.h"
@@ -113,7 +119,9 @@ static uint8_t current_scroll_row=0, first_bad_scroll_row=0;
 
 /* Temporary 16x16 two-frame penguin silhouettes. Not the original SMS art. */
 static const uint8_t playable_patterns[
-#ifdef PL_EGG_PLAYABLE
+#if defined(PL_EGG_PLAYABLE) && defined(PL_H32_TEST)
+128
+#elif defined(PL_EGG_PLAYABLE) || defined(PL_H32_TEST)
 96
 #else
 64
@@ -133,8 +141,21 @@ static const uint8_t playable_patterns[
   0x00,0x00,0x80,0xc0,0xe0,0xf0,0xf0,0xf8,
   0xf8,0xf0,0xf0,0xe0,0xc0,0x80,0x00,0x00
 #endif
+#ifdef PL_H32_TEST
+  /* DIAGNOSTIC ONLY: provisional 16x16 rock silhouette, not original art. */
+  ,0x00,0x01,0x03,0x07,0x0f,0x1f,0x3f,0x7f,
+  0xff,0xff,0x7f,0x3f,0x1f,0x0f,0x07,0x00,
+  0x00,0x80,0xc0,0xe0,0xf0,0xf8,0xfc,0xfe,
+  0xff,0xff,0xfe,0xfc,0xf8,0xf0,0xe0,0x00
+#endif
 };
 PL_SHARED pl_actor penguin;
+#ifdef PL_H32_TEST
+PL_SHARED pl_h32_rock pl_h32_rock_actor;
+static pl_terrain_world h32_terrain;
+static pl_h32_world_bridge h32_bridge;
+static uint8_t h32_clear_art[4],h32_demo_started,h32_demo_cleared;
+#endif
 static uint8_t solid_ids[256];
 PL_SHARED uint8_t previous_trigger=0;
 PL_SHARED uint8_t gravity_clock=0;
@@ -318,6 +339,29 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         (uint8_t)(penguin.x_fp/256L),(uint16_t)(penguin.y_fp/256L),
         player_facing_right,(uint16_t)scheduler.scroll_row*8U);
 #endif
+#ifdef PL_H32_TEST
+    /* Explicit synthetic H32 integration scenario, NEVER production gating.
+     * The source push-eligibility predicate is not yet reconstructed.
+     * Service the edit only when no in-flight PNT transaction exists. */
+    if(frame_count==50U && pl_h32_rock_actor.state==PL_H32_ROCK_INACTIVE) {
+        h32_demo_started=pl_h32_begin(&pl_h32_rock_actor,level_classes,
+                       18U,18U,
+#ifdef PL_H32_NEGATIVE
+                       0U
+#else
+                       1U
+#endif
+                       );
+    }
+    if(frame_count>50U && pl_h32_rock_actor.state==PL_H32_ROCK_PUSH) {
+        if(!pl_h32_rock_actor.removed_terrain) {
+            if(!scheduler.pending)
+                h32_demo_cleared=pl_h32_remove_terrain(&pl_h32_rock_actor,
+                                         pl_h32_clear_world,&h32_bridge);
+        } else if(pl_h32_rock_actor.x>136U)
+            (void)pl_h32_push_left(&pl_h32_rock_actor,136U);
+    }
+#endif
 #ifdef PL_EGG_PLAYABLE
     pl_preview_egg_tick(level_classes,(uint16_t)scheduler.scroll_row*8U);
 #ifdef PL_GAMEPLAY_TRACE
@@ -426,6 +470,9 @@ int main(void)
 #if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
     sms_banked_copy_b2_graphics(b2_phase_graphics);
     sms_banked_copy_b2_class40_graphics(b2_class40_graphics);
+#ifdef PL_H32_TEST
+    sms_banked_copy_h32_rock_clear(h32_clear_art);
+#endif
 #endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC
@@ -444,6 +491,15 @@ int main(void)
 #ifdef PL_B2_LIVE
     pl_b2_live_init(&b2_live,level_classes,&world,&dirty,&scheduler,
                     b2_phase_graphics);
+#endif
+#ifdef PL_H32_TEST
+    h32_terrain.classes=level_classes;
+    h32_terrain.world=&world;
+    h32_terrain.dirty=&dirty;
+    h32_bridge.terrain=&h32_terrain;
+    h32_bridge.scheduler=&scheduler;
+    h32_bridge.empty_art=h32_clear_art;
+    h32_bridge.result=0U;
 #endif
     gameplay_init();
 #ifdef PL_EGG_PLAYABLE
@@ -506,6 +562,15 @@ int main(void)
         RESULT[13]=(uint8_t)pending_failures;
         RESULT[14]=(uint8_t)row_count;
         RESULT[15]=packed.written;
+#ifdef PL_H32_TEST
+        RESULT[16]=pl_h32_rock_actor.state;
+        RESULT[17]=pl_h32_rock_actor.x;
+        RESULT[18]=(uint8_t)(pl_h32_rock_actor.y_fp>>8);
+        RESULT[19]=pl_h32_rock_actor.removed_terrain;
+        RESULT[31]=h32_demo_started;
+        RESULT[32]=h32_demo_cleared;
+        RESULT[33]=h32_bridge.result;
+#endif
 #ifdef PL_B2_LIVE
         pl_b2_live_report(&b2_live);
 #ifdef PL_EGG_PLAYABLE
