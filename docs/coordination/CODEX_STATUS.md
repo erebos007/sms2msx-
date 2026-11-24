@@ -192,3 +192,10 @@
 - 4 replays chronométrés avant et 4 après sur C-BIOS/Sony × ASCII8/16. À la plateforme de départ, cadence 9–10 → 24–26 mises à jour/s au repos, trajet gauche de 8–10 → 20 px pour le même appui. Saut court environ 0,8–1,1 s après, saut maintenu environ 1,8–2,1 s. La physique 8.8 d’origine et la cadence pleine restent ouvertes.
 - 4 replays de poses vérifient motifs et couleurs identiques au jalon précédent, aucune surcharge VBlank observée. Le petit défaut signalé de la pose droite reste à isoler. Les 4 replays CTRL ouvrent le bloc et se réceptionnent (112,80). 79 tests hôtes, six builds sous limites, défaut bit-identique.
 - ZIP `artifacts/validation/SMS2MSX-C002-responsive-movement-8510f7d.zip`, commit `e45dc6d554482e9d92ebbeb78058199736027c8e`, SHA-256 `ae56cf5cc7bcca660af5ac26c56a9d5479a7c08641e080146fbe22f00e46fca9`, revérifié après récupération. Aucune Action.
+
+## P0 · Recul de caméra pendant la descente
+
+- Source `64890585cc0230169c93515d29f079071fd7e04e`, branche `codex/c002-smooth-camera`. Les deux acteurs alimentent une cible de caméra qui progresse de deux pixels maximum par mise à jour. Les rangées PNT hors écran sont envoyées par blocs de 32 octets dans le même VBlank, avant la publication de R#23.
+- 4 diagnostics de chute avant et 4 après sur C-BIOS/Sony × ASCII8/16. Après placement du joueur en haut d’une chute, la simulation normale affiche avec l’ancienne ROM des bonds jusqu’à +15 px et des reculs de 7 px. La nouvelle ROM affiche exactement 24 pas de +2 px jusqu’à 48 px, sans dépassement VBlank. Quatre diagnostics de caméra jusqu’à 160 px passent aussi sans dépassement, contre un dépassement relevé par scénario sur l’ancienne ROM. Le parcours complet au clavier n’a pas été reproduit.
+- 4 replays CTRL au clavier passent jusqu’à la première réception. 79 tests locaux, six builds sous les limites et ROM sans options bit-identiques. Aucune Action.
+- Archive `artifacts/validation/SMS2MSX-C002-smooth-camera-6489058.zip` au commit `39447901152fbdc35c433e5bd398bb4facda973e`, SHA-256 `80ac43c006439bd251438b5d2f3c65e5c644f7dfe044c92b3d6148aeacc30e72` revérifié après récupération.
