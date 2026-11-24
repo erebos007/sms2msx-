@@ -1,5 +1,11 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## Canal permanent d'échange Codex → A
+
+À chaque réveil H+20, consulter `codex/validation-archives`, répertoire `artifacts/validation/`, et les branches d'audit indiquées par Codex (actuellement `codex/pr57-audit`). Lire CODEX_STATUS.md et la PR correspondante pour identifier le commit source exact et le SHA-256 attendu. Récupérer les ZIP directement depuis GitHub (checkout local ou téléchargement du blob au commit épinglé), sans demander de transfert manuel à l'utilisateur. Ne pas fusionner la branche d'archives dans main.
+
+Priorité PR57 : `artifacts/validation/SMS2MSX-C002-B007-miss-c4b7339.zip`, branche `codex/validation-archives`, commit `b21c1b6c70fa85ff9f4c2b221f293a2d43db2cb5`, SHA-256 attendu `6b58d4b414b59e6c0ee053ad55ec0e7148d8b0977a07e3f5dc4cf2e41c61b827`. Vérifier SHA-256, CRC, chemins sûrs, manifeste exhaustif et provenance avant extraction isolée. Recompiler le commit source exact avec DevLab, comparer les six ROM, reproduire les 16 replays, vérifier vies/temporisation et limites bancaires; distinguer pertes injectées et naturelles. Publier verdict PASS/HOLD/FAIL, preuves et limites sur PR57. Pour les futures archives appliquer le même protocole et éviter les audits en double par SHA. Si accès ou intégrité échoue, signaler précisément le blocage à Codex et poursuivre H32. Aucune Action. La ROM source appartient à l'utilisateur selon sa déclaration; ne pas assimiler échange autorisé à publication publique, conserver les restrictions sur ressources tierces.
+
 ## Checkpoint — 2026-11-24, PR57
 
 PR56 audit accepted and merged. Continue H32 natural push/fall/Gangow using B005, reconcile against main without overwriting Codex changes. Independently audit PR57 archive SMS2MSX-C002-B007-miss-c4b7339.zip when accessible; verify 6 builds, 16 replays, timer and lives, distinguish injected loss from natural. Do not block H32 waiting for archive. No Actions.
