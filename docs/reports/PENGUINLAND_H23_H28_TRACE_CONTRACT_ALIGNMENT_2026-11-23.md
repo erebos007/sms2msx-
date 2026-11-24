@@ -55,3 +55,34 @@ python3 -m unittest discover -s tests -p 'test_trace_contract_h23_h28.py' -v
 ### Cross-check all eight archived PR48 RAM captures
 
 The updated decoder and event comparator have now been applied **offline to all eight genuine PR48 trace buffers** (no new openMSX executions). For the four **action** traces (HB-F1/C-BIOS × ASCII8/ASCII16), all eight comparable milestones align by event order; six historical H23 classes in each trace remain unverified because V1 encoded expected, not committed. Four **control** traces have no Button2 acceptance anchor and therefore are **not applicable to B's action-only SMS oracle**, not four gameplay divergence cases. See `H23_H24_H28_PR48_8_RUN_COMPARISON.json`.
+
+## Addendum de validation V2 réelle — 24 novembre 2026
+
+**Le présent addendum remplace les mentions « compilation/replay V2 NON RUN » ci-dessus.** Le HEAD de sources exécuté est `2fffa3bc7f8749c45f76880f18a55ed05c178127` avant le seul commit documentaire de cet addendum.
+
+**Provenance :** les 65 fichiers utilisés (sources de compilation, assets textuels et scripts) ont été vérifiés un par un par SHA de blob Git au HEAD PR49. Environnement reconstitué, pas un checkout Git complet. Debian 13, z88dk 2.5 `v26997-37960a1a59-20261111`, openMSX 22.0. ROM SMS d'origine privée SHA256 `4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310`, non publiée.
+
+| Variante | Mapper | SHA-256 des 131072 octets | Fixed CODE end | Banque4 utilisée | Banque4 libre |
+|---|---|---|---|---|---|
+| B2+EGG+TRACE V2 | ASCII8 | `4d4220a126df4fa0ee42ce778872125db6ca5e516b45ed20291a326dd3a63b89` | `5BF3h` | `3DC3h` | **573 B** |
+| B2+EGG+TRACE V2 | ASCII16 | `658380c7e45cdad1f9c371ba448df17a393d2e028f086a0487b561d49d05197f` | `5BD4h` | `3DC3h` | **573 B** |
+| B2+EGG, sans trace | ASCII8 | `ce1531ac293143f33ddd41196aa748901104de0e7d5e190a8bec0579021c07ad` | `5BCAh` | `3783h` | 2173 B |
+| B2+EGG, sans trace | ASCII16 | `8c30993df617164ed872cee470ebfa90ffe342b12a0c3a4b3902b4815e23438c` | `5BABh` | `3783h` | 2173 B |
+| Sans options | ASCII8 | `cffd773d361035fc1b3e88f6814d6e2b911d4a1e495b4c96cdcfe2279c3afe57` | `5D45h` | `0D79h` | 12935 B |
+| Sans options | ASCII16 | `df92664402ee15bdb5d72639b88cc365d7b443205e8e5a5d9cd65c50ace39b38` | `5D26h` | `0D79h` | 12935 B |
+
+**Les deux builds sans trace et les deux builds sans options sont bit-identiques aux références PR48.** Le code fixe reste sous `5F00h`, la banque4 sous `4000h` ; l'augmentation réelle de banque4 V1→V2 est de **234 octets après linkage** (807→573 B libres), distincte des +202 B mesurés précédemment sur un objet isolé.
+
+**Exécutions openMSX réelles :**
+- Tracé V2 : **8/8 PASS**, Sony HB-F1 et profil **C-BIOS_MSX2 standard fourni par openMSX** × ASCII8/ASCII16 × action/contrôle.
+- Sans trace : **4/4 PASS** sous C-BIOS_MSX2 standard, en reproduisant les assertions du validateur PR46.
+- Quatre captures V2 « action » : H24 accepté, H23 six phases avec **`committed_class = [60h,60h,60h,60h,00h,00h]` réellement relue dans les quatre macrocelles WORLD**, H28 état12→13 et les deux sondes événementielles **`(98,80)=00h`, `(108,80)=00h`**. État œuf final 13h/Y103, PNT `25,26,27,28`.
+- Quatre captures « contrôle » : aucune action Button2 ni H23 ; œuf 12h/Y80, PNT `1,2,3,4`. Toutes les captures PNG et les deux tampons RAM V2 sont présents.
+- Comparateur B : **8 jalons SMS alignés en ordre** sur chacune des quatre actions ; jalon SMS final `13h→12h` frame 2876 sans correspondant MSX2, qualifié `incomplete_capture_or_unimplemented`, **non** une équivalence de frames/ticks.
+- Tests hôtes `unittest` incluant GCC UBSan : **12/12 PASS**.
+
+**Limitation importante :** le profil du dépôt `C-BIOS_MSX2_64K.xml` n'a pas été exécuté car les ROM Main/Logo correspondant aux SHA1 déclarés sont absentes. Le **C-BIOS_MSX2 standard** d'openMSX 22.0 a été utilisé comme second environnement et ne doit pas être présenté comme strictement identique. Aucune validation V9938 physique ; la physique état13 reste provisoire. Un avertissement ALSA MIDI non bloquant figure dans certains journaux openMSX.
+
+**Preuves :** archive privée `SMS2MSX_PR49_ExactHEAD_Acceptance_20261124.zip` (88 fichiers, 1 376 966 octets, SHA-256 `30098b4a9bb4240688a9b2db121103b70125eac9522510241b92c1c3fbdaa5cc`). Sous `/SMS2MSX/PenguinLand/Runtime/` dans la Bibliothèque. Elle contient six ROMs MSX2 générées, maps, 12 captures, 8 snapshots et rings V2, huit JSON, quatre rapports comparatifs, logs, rapport complet et manifeste 65 SHA Git. **Pas de ROM SMS ni de BIOS dans l'archive.**
+
+**Conclusion :** validation V2 satisfaisante pour revue de la PR #49 ; aucun workflow Actions et aucune fusion réalisés lors de ce jalon. Reste pour la fidélité gameplay : règle SMS `13h→12h` de l'œuf, à intégrer dans un jalon fonctionnel séparé.
