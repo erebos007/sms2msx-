@@ -1,5 +1,5 @@
 #ifdef PL_MUTABLE_BANKED
-#pragma bank 4
+#pragma bank 5 /* H32 isolated from bank4's trace-critical 343-byte margin */
 #endif
 #include "rock40_h32.h"
 #define PL_H32_WORLD_WIDTH 32U
