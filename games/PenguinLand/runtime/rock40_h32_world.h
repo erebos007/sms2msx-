@@ -16,4 +16,5 @@ typedef struct {
  * Success updates logical WORLD/PNT and submits the scheduler's pending
  * VRAM work; success does not mean physical VRAM is already updated. */
 uint8_t pl_h32_clear_world(uint8_t x,uint8_t y,void *context) PL_RUNTIME_ABI;
+uint8_t pl_h32_clear_rock_world(pl_h32_rock *r,pl_h32_world_bridge *b) PL_RUNTIME_ABI;
 #endif
