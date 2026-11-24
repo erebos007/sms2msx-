@@ -1,5 +1,9 @@
 # Relève opérationnelle — 2026-11-24
 
+## Checkpoint — 2026-11-24, PR57
+
+Current checkpoint: PR53 merged 0b20073; PR56 merged 3973bc1 after A independently reproduced six ROMs, twelve replays and 23 B003 decisions. PR57 draft at 5f31f75, loss/lives/timer pending review and A audit; postmap branch ce392125 ongoing. PR54 head 440f18d H32 synthetic demo validated, natural gameplay pending. Five workflows manual only checked before PR57 creation. No C-local emulator tests. Next: PR57 audit/review, victory and H32.
+
 Lire impérativement [COORDINATOR_TASKS.md](COORDINATOR_TASKS.md) après le bootstrap. Ce bloc actualise le rapport historique ci-dessous.
 
 - HEAD observé avant ce checkpoint : `bb46c291c1e38ecc3027dee82c1d28fb5a7dbc1f` (protocole de succession).
