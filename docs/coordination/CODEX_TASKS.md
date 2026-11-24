@@ -1,5 +1,9 @@
 # Coordinator → Codex
 
+## PR56 consolidated acceptance checkpoint
+
+PR56 at 929d921 supersedes PR55, landing and scroll branches for integration. Freeze this candidate for C review and A independent archive audit (SMS2MSX-C002-B003-6788ffd.zip, SHA256 1161d105f99e966c0ac7da154093d20770f22f732c55fda94227670c58c5c2e8). Do not merge PR55 separately. B003 23 projected decision vectors are not full round outcome implementation. Continue next functional slice separately: round outcomes/egg break or marker bonus, use B evidence. Bank4 traced margin only 216 bytes; check actual link sizes, use existing bank policy for new code if needed. A owns H32; A reports local assembler unavailable, provide bounded DevLab build assistance if feasible without taking ownership or delaying own gameplay. No Actions.
+
 ## Integration checkpoint — PR53 merged
 
 PR53 merged at 0b200730cbee4caa590198db65544adba790851e as incremental prototype. PR49/50 superseded; no separate merge. PR55 opened for egg landing at eb0359a. Before acceptance, apply B003 vectors from research/penguinland-b003-forcefield-screenworld-20261124 (23 cases); specifically conditional E0 mask, Force Field SCREEN state vs fixed 0x88, 8-bit carry, cutoff and C15C branches. Distinguish unsupported branches from implemented natural contact; report actual test results, do not claim full fidelity. Reconcile landing and scroll with current main without force push. Scroll source 3075449 requires independent artifact audit; include all logs in manifest. Keep H32 owned by A. Continue next independent gameplay while review proceeds. C will integrate scoped validated increments promptly, not wait for whole game. No Actions.
