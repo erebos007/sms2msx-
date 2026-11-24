@@ -430,7 +430,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 }
 
 #ifdef PL_EGG_PLAYABLE
-volatile uint8_t pl_round_lives;
+volatile uint8_t pl_round_lives, pl_miss_ticks;
 #endif
 
 int main(void)
@@ -558,12 +558,17 @@ reset_round:
 #asm
             ei
 #endasm
-            /* A fresh jump press retries. Consume its release before the
-             * initial frame so the retry cannot cause a jump at spawn. */
+            /* B007: the SMS miss handler waits for 240 subsequent services.
+             * This port services the frozen scene once per VBlank. */
+            for(pl_miss_ticks=240U;pl_miss_ticks;--pl_miss_ticks)
+                wait_vblank();
+            if(pl_round_lives) goto reset_round;
+
+            /* Game over waits for a fresh press and consumes its release. */
             while(read_jump()) wait_vblank();
             while(!read_jump()) wait_vblank();
             while(read_jump()) wait_vblank();
-            if(!pl_round_lives) pl_round_lives=3U;
+            pl_round_lives=3U;
             goto reset_round;
         }
 #endif
