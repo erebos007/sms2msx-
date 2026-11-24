@@ -13,6 +13,16 @@ static uint8_t trace_head, trace_sequence;
 static uint8_t previous_accept,previous_phase,previous_egg_state;
 static uint8_t previous_grounded;
 
+void pl_trace_reset(void)
+{
+    uint8_t i;
+    trace_tick=0;
+    trace_head=trace_sequence=0;
+    previous_accept=previous_phase=previous_egg_state=previous_grounded=0;
+    for(i=0;i<64U;++i) pl_trace_snapshot[i]=0;
+    for(i=0;i<192U;++i) pl_trace_events[i]=0;
+}
+
 /* V2: H23 event class is verified against all four committed WORLD cells.
  * V1 used a phase-derived expected class, which is NOT a readback. Wire
  * buffer sizes and 12-byte event layout remain unchanged. */

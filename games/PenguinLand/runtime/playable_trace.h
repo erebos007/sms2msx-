@@ -11,6 +11,7 @@
  */
 extern volatile uint8_t pl_trace_snapshot[64];
 extern volatile uint8_t pl_trace_events[192];
+void pl_trace_reset(void) PL_RUNTIME_ABI;
 void pl_trace_capture(const pl_actor *player, uint8_t stick,
     uint8_t button1, const pl_b2_live *b2, uint16_t scroll_px) PL_RUNTIME_ABI;
 #endif

@@ -433,6 +433,18 @@ int main(void)
 {
     uint16_t pixel=0, ring_errors, sat_errors=0, color_errors=0;
     uint8_t i;
+#ifdef PL_EGG_PLAYABLE
+reset_round:
+    pixel=0U;
+    frame_count=row_count=dirty_count=recovery_count=0U;
+    pending_failures=first_vblank_miss=0U;
+    dropped_d8=good_frames=line_overrun=color_updates=0U;
+    previous_trigger=gravity_clock=idle_clock=0U;
+    input_last=input_trig=penguin_frame=player_facing_right=0U;
+#ifdef PL_GAMEPLAY_TRACE
+    pl_trace_reset();
+#endif
+#endif
     for(i=0;i<48;++i) RESULT[i]=0;
     sms_banked_copy_world(level_world);
     world.world_pnt=level_world; world.solid_ids=0;
@@ -540,11 +552,12 @@ int main(void)
 #asm
             ei
 #endasm
-            for(;;) {
-#asm
-                halt
-#endasm
-            }
+            /* A fresh jump press retries. Consume its release before the
+             * initial frame so the retry cannot cause a jump at spawn. */
+            while(read_jump()) wait_vblank();
+            while(!read_jump()) wait_vblank();
+            while(read_jump()) wait_vblank();
+            goto reset_round;
         }
 #endif
 #endif
