@@ -1,0 +1,178 @@
+{
+  "schema": "sms2msx-gameplay-v1",
+  "sync": "PR46 natural LEFT/SPACE/CTRL, X=126 contact",
+  "tick_units": "MSX gameplay_step calls; not equivalent to SMS frame",
+  "snapshot": {
+    "tick": 211,
+    "input": {
+      "stick": 0,
+      "button1": 0,
+      "button2": 0
+    },
+    "scroll_px": 0,
+    "event_bits": 0,
+    "actor_player": {
+      "actor_id": 1,
+      "actor_type": "provisional_penguin",
+      "actor_state": null,
+      "x_fp": 31232,
+      "y_fp": 20480,
+      "vx_fp": 0,
+      "vy_fp": 0,
+      "world_x": 122,
+      "world_y": 80
+    },
+    "actor_egg": {
+      "actor_id": 2,
+      "actor_type": "egg",
+      "actor_state": 19,
+      "x_fp": 26432,
+      "y_fp": null,
+      "vx_fp": null,
+      "vy_fp": null,
+      "world_x": 103,
+      "world_y": 103,
+      "grounded_preview": true,
+      "terrain_probes": [
+        {
+          "probe": "H28_left_or_state13_foot",
+          "x": 98,
+          "world_y": 112,
+          "terrain_class": 32
+        },
+        {
+          "probe": "H28_right_or_state13_foot",
+          "x": 108,
+          "world_y": 112,
+          "terrain_class": 32
+        }
+      ]
+    },
+    "h24_accepted": 1,
+    "h23_phases": 6,
+    "h24_last_action": 2,
+    "h23_last_status": 3
+  },
+  "events": [
+    {
+      "tick": 1,
+      "event": "H28_EGG_STATE",
+      "actor_id": 2,
+      "from": 0,
+      "actor_state": 18,
+      "to": 18,
+      "terrain_class": 32,
+      "world_x": 103,
+      "world_y": 80,
+      "aux": 32
+    },
+    {
+      "tick": 83,
+      "event": "H24_BUTTON2_ACCEPT",
+      "actor_id": 1,
+      "from": 0,
+      "actor_state": null,
+      "to": 1,
+      "terrain_class": 32,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 2
+    },
+    {
+      "tick": 85,
+      "event": "H23_WORLD_MUTATION",
+      "actor_id": 0,
+      "from": 0,
+      "actor_state": null,
+      "to": 1,
+      "terrain_class": 96,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 3
+    },
+    {
+      "tick": 97,
+      "event": "H23_WORLD_MUTATION",
+      "actor_id": 0,
+      "from": 1,
+      "actor_state": null,
+      "to": 2,
+      "terrain_class": 96,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 3
+    },
+    {
+      "tick": 109,
+      "event": "H23_WORLD_MUTATION",
+      "actor_id": 0,
+      "from": 2,
+      "actor_state": null,
+      "to": 3,
+      "terrain_class": 96,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 3
+    },
+    {
+      "tick": 121,
+      "event": "H23_WORLD_MUTATION",
+      "actor_id": 0,
+      "from": 3,
+      "actor_state": null,
+      "to": 4,
+      "terrain_class": 96,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 3
+    },
+    {
+      "tick": 133,
+      "event": "H23_WORLD_MUTATION",
+      "actor_id": 0,
+      "from": 4,
+      "actor_state": null,
+      "to": 5,
+      "terrain_class": 0,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 3
+    },
+    {
+      "tick": 133,
+      "event": "H28_EGG_STATE",
+      "actor_id": 2,
+      "from": 18,
+      "actor_state": 19,
+      "to": 19,
+      "terrain_class": 0,
+      "world_x": 103,
+      "world_y": 80,
+      "aux": 0
+    },
+    {
+      "tick": 145,
+      "event": "H23_WORLD_MUTATION",
+      "actor_id": 0,
+      "from": 5,
+      "actor_state": null,
+      "to": 6,
+      "terrain_class": 0,
+      "world_x": 12,
+      "world_y": 10,
+      "aux": 3
+    },
+    {
+      "tick": 205,
+      "event": "EGG_WORLD_CONTACT_PREVIEW",
+      "actor_id": 2,
+      "from": 0,
+      "actor_state": null,
+      "to": 1,
+      "terrain_class": 32,
+      "world_x": 103,
+      "world_y": 103,
+      "aux": 32
+    }
+  ]
+}

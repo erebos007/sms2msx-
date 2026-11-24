@@ -18,18 +18,30 @@ int main(void){
  pl_preview_egg_init();assert(pl_preview_egg_world_y==80);
  activate=1;pl_preview_egg_tick(classes,0);assert(pl_preview_egg_state==0x13);
  pl_trace_capture(&p,7,0,&b,0);
- assert(pl_trace_snapshot[0]==0xa7&&pl_trace_snapshot[2]%2==0);
+ assert(pl_trace_snapshot[0]==0xa7&&pl_trace_snapshot[1]==2&&pl_trace_snapshot[2]%2==0);
  assert(u16(pl_trace_snapshot+3)==1);
  assert(pl_trace_snapshot[37]==0x13);
  assert(u16(pl_trace_snapshot+38)==0x6740);
  assert(pl_trace_events[2]==3); /* state 12 -> 13 */
- b.accepted=1;b.last_action=0x20;b.b_last=1;b.phases=1;b.b2.natural20.x=12;b.b2.natural20.y=9;
+ /* Simulate a fully committed logical 2x2 mutation, NOT merely phase. */
+ b.terrain.classes=classes;
+ b.last_status=PL_TERRAIN_APPLY_OK;
+ classes[10*32+12]=classes[10*32+13]=0x60;
+ classes[11*32+12]=classes[11*32+13]=0x60;
+ b.accepted=1;b.last_action=0x20;b.b_last=1;b.phases=1;b.b2.natural20.x=12;b.b2.natural20.y=10;
  pl_trace_capture(&p,7,0,&b,0);
  assert(pl_trace_snapshot[10]==3); /* H24 accept, terrain mutation */
  assert(pl_trace_events[12+2]==1&&pl_trace_events[24+2]==2);
  assert(pl_trace_events[24+6]==0x60);
+ classes[10*32+12]=classes[10*32+13]=0;
+ classes[11*32+12]=classes[11*32+13]=0;
  b.phases=5;pl_trace_capture(&p,0,0,&b,0);
- assert(pl_trace_events[36+6]==0); /* phase5 writes class00 */
+ assert(pl_trace_events[36+6]==0); /* phase5 verified class00 */
+ /* A phase with a partial class block is not an observed commit. */
+ classes[10*32+12]=0x60;
+ b.phases=6;pl_trace_capture(&p,0,0,&b,0);
+ assert(pl_trace_events[48+6]==0xff);
+ classes[10*32+12]=0;
  for(n=0;n<2400;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_world_y>255);assert(pl_preview_egg_world_y<=871);
  assert(pl_preview_egg_grounded);assert(pl_preview_egg_world_y==871);

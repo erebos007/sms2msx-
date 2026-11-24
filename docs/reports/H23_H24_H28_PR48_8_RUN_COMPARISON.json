@@ -1,0 +1,126 @@
+[
+  {
+    "bios": "hbf1",
+    "mapper": "ascii8",
+    "scenario": "action",
+    "status": "incomplete_capture_or_unimplemented",
+    "matched": 8,
+    "unverified": 6,
+    "last_common": {
+      "key": "H23:6",
+      "sms_frame": 2871,
+      "msx_tick": 145
+    },
+    "first_unmatched_sms": {
+      "key": "EGG:13->12",
+      "frame": 2876
+    },
+    "first_divergent": null
+  },
+  {
+    "bios": "hbf1",
+    "mapper": "ascii8",
+    "scenario": "control",
+    "status": "missing_anchor",
+    "matched": 0,
+    "unverified": 0,
+    "last_common": null,
+    "first_unmatched_sms": null,
+    "first_divergent": {
+      "key": "H24"
+    }
+  },
+  {
+    "bios": "hbf1",
+    "mapper": "ascii16",
+    "scenario": "action",
+    "status": "incomplete_capture_or_unimplemented",
+    "matched": 8,
+    "unverified": 6,
+    "last_common": {
+      "key": "H23:6",
+      "sms_frame": 2871,
+      "msx_tick": 145
+    },
+    "first_unmatched_sms": {
+      "key": "EGG:13->12",
+      "frame": 2876
+    },
+    "first_divergent": null
+  },
+  {
+    "bios": "hbf1",
+    "mapper": "ascii16",
+    "scenario": "control",
+    "status": "missing_anchor",
+    "matched": 0,
+    "unverified": 0,
+    "last_common": null,
+    "first_unmatched_sms": null,
+    "first_divergent": {
+      "key": "H24"
+    }
+  },
+  {
+    "bios": "cbios",
+    "mapper": "ascii8",
+    "scenario": "action",
+    "status": "incomplete_capture_or_unimplemented",
+    "matched": 8,
+    "unverified": 6,
+    "last_common": {
+      "key": "H23:6",
+      "sms_frame": 2871,
+      "msx_tick": 162
+    },
+    "first_unmatched_sms": {
+      "key": "EGG:13->12",
+      "frame": 2876
+    },
+    "first_divergent": null
+  },
+  {
+    "bios": "cbios",
+    "mapper": "ascii8",
+    "scenario": "control",
+    "status": "missing_anchor",
+    "matched": 0,
+    "unverified": 0,
+    "last_common": null,
+    "first_unmatched_sms": null,
+    "first_divergent": {
+      "key": "H24"
+    }
+  },
+  {
+    "bios": "cbios",
+    "mapper": "ascii16",
+    "scenario": "action",
+    "status": "incomplete_capture_or_unimplemented",
+    "matched": 8,
+    "unverified": 6,
+    "last_common": {
+      "key": "H23:6",
+      "sms_frame": 2871,
+      "msx_tick": 163
+    },
+    "first_unmatched_sms": {
+      "key": "EGG:13->12",
+      "frame": 2876
+    },
+    "first_divergent": null
+  },
+  {
+    "bios": "cbios",
+    "mapper": "ascii16",
+    "scenario": "control",
+    "status": "missing_anchor",
+    "matched": 0,
+    "unverified": 0,
+    "last_common": null,
+    "first_unmatched_sms": null,
+    "first_divergent": {
+      "key": "H24"
+    }
+  }
+]
