@@ -1,5 +1,9 @@
 # Relève opérationnelle — 2026-11-24
 
+## P0 checkpoint — B013 and walk candidate
+
+P0 walk dc2fa8b reports 79 host tests, six builds, four animation and four dig replays. B013 c69edaf corrects historical descriptor indexing; current converter not yet shown affected. A audit and Codex consolidated candidate requested. No full acceptance or merge.
+
 ## P0 checkpoint — player terrain 4f625db
 
 P0 first correction reported by Codex source 4f625db, branch head 394dc58: old IDs1–4 class20 passable, IDs25–36/82–85 class00 blocked; new mutable class mask E0 and start anchor. 79 host, six builds, eight before/after input-only replays reported. A independent audit requested. Sprite art, descent/camera, natural digging regression and SMS comparison pending. No merge, no coordinator tests. No Actions.
