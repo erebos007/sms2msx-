@@ -69,3 +69,19 @@
 ### Assistance bornée à A002
 
 - PR54 HEAD exact `938e4ddeafdbc10df172434680a7836a9f9a02e5` : `rock40_h32.c` compilé en objet par z88dk 2.5 avec `+msx -subtype=rom -pragma-define:MAPPER_<mapper> -DPL_MUTABLE_BANKED -c` pour ASCII8 et ASCII16. `CODE_5` = **715 octets** dans les deux objets. Ce contrôle mesure le module sur Z80. Aucun lien MegaROM, replay H32 ou changement du code d’A.
+
+## Rejouer le niveau 1 après une casse · 2026-11-24
+
+- Branche `codex/c002-round-retry`, source compilée `c1b22ef13bf4a1e05fc5e0b7939c05de8e24a6ce`, sur le jalon casse `76b366d`. `origin/main` relu à `fb03b29`. PR56 reste au checkpoint `929d921`.
+- Sur le bord rouge, une nouvelle pression Espace ou bouton A suivie d’un relâchement recharge le niveau 1. Le chargement rétablit terrain, acteurs, caméra, bord et état du scheduler. Les traces repartent du premier événement.
+- `PYTHONDONTWRITEBYTECODE=1 sh devlab/validate-local.sh` a réussi les 79 tests. Le validateur openMSX standard a réussi les 4 replays C-BIOS sans trace. Le script V2 a réussi les 8 replays habituels (C-BIOS et Sony HB-F1, deux mappers, action et contrôle). Les deux ROM sans options reproduisent les SHA de référence.
+- Quatre replays supplémentaires sous openMSX 22.0 valident la relance sans trace, sur les deux machines et mappers. Le débogueur force le marqueur à 68h pour déclencher la casse à Y114 après CTRL. Pendant le maintien d’Espace, les compteurs d’images sont figés. Après relâchement, la caméra, le terrain, l’œuf à Y80, le bord d’origine et le joueur au X initial sont rétablis. Le joueur se stabilise à Y96 sans entrée. Le replay couvre Espace, le bouton A utilise le même chemin d’entrée. Les vies, l’animation de casse et la victoire restent à intégrer.
+
+| Variante | Mapper | Code fixe | Banque 4 | SHA-256 |
+|---|---|---:|---:|---|
+| Jouable | ASCII8 | 5CE5h | 3904h | `480f505ee287d6a708feb49ae7059dd413df7e41c9911d671644cf4f808470fe` |
+| Jouable | ASCII16 | 5CC6h | 3904h | `8a1e8123d4976916ca4d2741c38a5355e98e82a52e6e8b8db1b8be622ddd73a0` |
+| Avec trace | ASCII8 | 5D19h | 3FABh | `6e1e225cf991af24311a4745d76a240b0e27470f6a6fbea37515d0f6dcdab771` |
+| Avec trace | ASCII16 | 5CFAh | 3FABh | `2af6aa2cb42edaefb6c3d0239de183bc0393ceae758a08d8eeefba6231120138` |
+
+- La banque 4 avec trace dispose de 85 octets. Archive locale `SMS2MSX-C002-round-retry-c1b22ef.zip`, SHA-256 `e6cbc64d9f4d1520d9fe6290153ea787b5640dbae3e333c79b6601f2461c6208`, 94 entrées vérifiées avec CRC et manifeste. Elle contient les ROM MSX2, maps, replays, journaux et captures. Aucun binaire privé dans Git ou dans le ZIP. Aucune GitHub Action.
