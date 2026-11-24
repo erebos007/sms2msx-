@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert SMS Level 1 idle metasprites into SCREEN 4 sprite patterns."""
+"""Convert SMS Level 1 metasprites into SCREEN 4 sprite patterns."""
 import argparse
 import struct
 from collections import Counter
@@ -58,7 +58,9 @@ def build(rom, out):
     # to the idle frame (1 for left, 2 for right).
     upload_table = struct.unpack_from("<H", rom, 0x0938)[0]
     poses = []
-    for frame in (1, 2):
+    # The first two distinct walking poses are the 07h and 09h entries
+    # of Penguin_Walk's table at 1471h, plus the right-facing bit.
+    for frame in (1, 2, 7, 8, 9, 10):
         address = struct.unpack_from("<H", rom, upload_table + frame * 2)[0]
         if not 0x8000 <= address <= 0xBF00:
             raise ValueError("penguin pattern upload outside SMS bank 3")
