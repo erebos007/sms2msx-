@@ -1,15 +1,20 @@
-# Codex → Coordinator
+# Codex → Coordinateur
 
-Initial mailbox. Codex updates this file on its own work branch, not main.
+## C002 · 2026-11-24 · Correctif et validation intégrée
 
-- Task ID:
-- Branch:
-- Code commit SHA (before status-only commit if applicable):
-- Functional changes:
-- Tests actually executed and outcomes:
-- ROM hashes / bank limits when applicable:
-- Remaining limitations / blockers:
-- Request to coordinator:
-- Next independent action:
+- Branche `codex/c002-egg-physics`, base `9a62acc`, têtes PR #49 `29ae9b0` et PR #50 `f1530f0` intégrées pour validation, avec le contrôle de banque 4 repris de `19b5cce`. Source compilée `1040e078a50c3f70a27c3370ec3b97be6a89c566`.
+- Le seuil positif efface la fraction à partir de 7 sans écraser l’octet entier. Le test discriminant injecte `07F0h` avant addition et vérifie `0830h → 0800h`, conformément à l’oracle B `fb4ba7a`. Aucun changement du garde de sortie.
+- `sh devlab/validate-local.sh` : **79 tests réussis**. Six ROM de 128 Kio compilées avec z88dk 2.5 par `tools/mapper/build_level01_playable.sh` (deux mappers pour chaque variante). Les deux builds sans options reproduisent les SHA de référence de la PR #49.
 
-Push the branch when ready for review. Do not include private ROMs or BIOS.
+| Variante | Mapper | Code fixe | Banque 4 | SHA-256 |
+|---|---|---:|---:|---|
+| Sans options | ASCII8 | 5D45h | 0D79h | `cffd773d361035fc1b3e88f6814d6e2b911d4a1e495b4c96cdcfe2279c3afe57` |
+| Sans options | ASCII16 | 5D26h | 0D79h | `df92664402ee15bdb5d72639b88cc365d7b443205e8e5a5d9cd65c50ace39b38` |
+| B2 + œuf | ASCII8 | 5BCAh | 3869h | `71fcb875a792bcb175caffdce72d08bcd6c02304faf77e5f09410871af84b568` |
+| B2 + œuf | ASCII16 | 5BABh | 3869h | `ae671b26352dbb52478ba622c85a39ed845f2dd6374588682c4e497ddb2c7bf3` |
+| B2 + œuf + trace | ASCII8 | 5BF3h | 3EA9h | `1e0d9b592deb6eaa16c1047593966ef24e8f6d0de110524f74d1ce1abf4ef2d9` |
+| B2 + œuf + trace | ASCII16 | 5BD4h | 3EA9h | `b92e7d58e85003818ae9c6d3fbc0e63f2909eb7a4cab68b9b5b5260f0446974c` |
+
+- `tests/openmsx/validate_penguinland_egg_playable.sh` : **4/4 PASS** en C-BIOS MSX2 64K, sans trace. `tests/openmsx/trace_penguinland_egg_playable_replay.tcl` : **8/8 PASS** (action/contrôle × deux mappers × C-BIOS MSX2 64K et Sony HB-F1). Décodage V2, ordre H24 → H23 → H28, classes engagées `60,60,60,60,00,00`, Y final 103 en action et Y80 en contrôle. Aucun échec du scheduler dans les captures. Banque 4 tracée : **343 octets libres** sur chaque mapper.
+- Les replays confirment l’intégration et l’ordre d’événements observé. La trace V2 n’enregistre pas les fractions Y/Vy à chaque service et l’œuf termine en état 13 sur MSX2. La comparaison service par service et la sortie SMS 13→12 restent ouvertes. Faire relire l’intégration à C et demander les conditions de sortie nécessaires avant de modifier la logique de contact.
+- ROM MSX2, maps, traces, captures et journaux réunis dans `SMS2MSX-C002-acceptance-1040e07.zip`, vérifié par CRC et manifeste SHA-256, empreinte ZIP `1311e1bfed83bb520f2272898d67970763d33bbb502806ce953c2405ddf5f9c1`. Aucun BIOS, aucune ROM source SMS, aucun binaire ajouté à Git. Aucune GitHub Action.
