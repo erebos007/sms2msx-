@@ -70,8 +70,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #define WORLD_ROWS 110U
 #define RING_ROWS 32U
 #define RING_ROW_BYTES 32U
-#define MAX_SCROLL_ROW 86U
-#define TOTAL_SCROLL_PIXELS (MAX_SCROLL_ROW * 8U)
+#define TOTAL_SCROLL_PIXELS (PL_WORLD_MAX_SCROLL_ROW * 8U)
 
 
 #ifdef PL_B2_LIVE
@@ -250,6 +249,9 @@ static void upload_banked_gfx(uint32_t base, uint8_t kind)
         sms2msx_vdp_upload_ram_atomic(base+(uint32_t)off,row_buffer,16);
     }
 }
+#ifdef PL_EGG_PLAYABLE
+extern void pl_postmap_upload_gfx(void) __banked;
+#endif
 static void upload_g3_section(uint32_t pattern_base, uint32_t color_base)
 {
     upload_banked_gfx(pattern_base,0);
@@ -505,6 +507,9 @@ reset_round:
     upload_g3_section(0x2800UL,0x6800UL);
     upload_g3_section(0x3000UL,0x7000UL);
     upload_g3_section(0x3800UL,0x7800UL);
+#ifdef PL_EGG_PLAYABLE
+    pl_postmap_upload_gfx();
+#endif
     upload(PNT_BASE,level_world,1024);
     pl_pnt_dirty_reset(&dirty);
     pl_pnt_frame_scheduler_init(&scheduler,0);

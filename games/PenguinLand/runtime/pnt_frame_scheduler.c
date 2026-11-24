@@ -42,7 +42,7 @@ uint8_t pl_pnt_frame_prepare(pl_pnt_frame_scheduler *s,
     uint8_t i;
     uint16_t world_row;
     if (!s || !q || !world || !world->world_pnt || s->pending ||
-        s->scroll_row>86 || requested_scroll_row>86) return PL_PNT_TX_NONE;
+        s->scroll_row>PL_WORLD_MAX_SCROLL_ROW || requested_scroll_row>PL_WORLD_MAX_SCROLL_ROW) return PL_PNT_TX_NONE;
     t=&s->transfer;
     t->kind=PL_PNT_TX_NONE;
     t->scroll_row=s->scroll_row;
@@ -64,6 +64,10 @@ uint8_t pl_pnt_frame_prepare(pl_pnt_frame_scheduler *s,
         t->vram_address=(uint16_t)(PL_WORLD_PNT_BASE+
             (world_row&31U)*32U);
         t->size=32;
+#ifdef PL_EGG_PLAYABLE
+        if(world_row>=PL_WORLD_HEIGHT) pl_postmap_stage_row(world_row,t->bytes);
+        else
+#endif
         for (i=0;i<32;++i) t->bytes[i]=(world_row<PL_WORLD_HEIGHT)
             ? world->world_pnt[world_row*32U+i] : 0;
     } else if (requested_scroll_row==s->scroll_row) {

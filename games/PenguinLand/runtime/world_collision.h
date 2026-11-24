@@ -3,6 +3,12 @@
 #include <stdint.h>
 #define PL_WORLD_WIDTH 32U
 #define PL_WORLD_HEIGHT 110U
+#ifdef PL_EGG_PLAYABLE
+#define PL_WORLD_MAX_SCROLL_ROW 98U
+void pl_postmap_stage_row(uint16_t row, uint8_t *dst) __banked;
+#else
+#define PL_WORLD_MAX_SCROLL_ROW 86U
+#endif
 #define PL_WORLD_CELLS (PL_WORLD_WIDTH * PL_WORLD_HEIGHT)
 #define PL_WORLD_PNT_RING_ROWS 32U
 #define PL_WORLD_PNT_BASE 0x8000U

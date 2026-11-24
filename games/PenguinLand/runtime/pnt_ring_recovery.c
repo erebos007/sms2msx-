@@ -18,7 +18,7 @@ uint8_t pl_pnt_ring_recovery_prepare(pl_pnt_ring_recovery *r,
     uint16_t world_row;
     uint8_t i;
     if (!r || !q || !world || !world->world_pnt || !transfer ||
-        !q->needs_resync || scroll_row>86) return 0;
+        !q->needs_resync || scroll_row>PL_WORLD_MAX_SCROLL_ROW) return 0;
     if (!r->active || r->scroll_row!=scroll_row ||
         r->revision!=q->revision) {
         r->active=1;
@@ -41,6 +41,10 @@ uint8_t pl_pnt_ring_recovery_prepare(pl_pnt_ring_recovery *r,
     world_row=(uint16_t)scroll_row+r->next_row;
     transfer->vram_address=(uint16_t)(PL_WORLD_PNT_BASE+
         (uint16_t)(world_row&31U)*PL_WORLD_WIDTH);
+#ifdef PL_EGG_PLAYABLE
+    if(world_row>=PL_WORLD_HEIGHT) pl_postmap_stage_row(world_row,transfer->row);
+    else
+#endif
     for (i=0;i<32;++i) {
         transfer->row[i]=(world_row<PL_WORLD_HEIGHT)
             ? world->world_pnt[world_row*PL_WORLD_WIDTH+i] : 0;

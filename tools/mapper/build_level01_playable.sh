@@ -114,12 +114,16 @@ for bank in 1 2 4 5 6 7; do
   printf '#pragma bank %s\nunsigned char bank%s(void){return %s;}\n' \
      "$bank" "$bank" "$bank" > "$OUT/bank$bank.c"
 done
+if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+  python3 tools/mapper/generate_level01_postmap_bank6.py --assets "$ASSETS/postmap" \
+    --bank "$OUT/bank6.c"
+fi
 for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
  rom="$OUT/penguinland_level01_${short}"
  "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
   -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -create-app -m \
-  -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -o "$rom" \
+  -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
   games/PenguinLand/runtime/level01_playable.c \
   src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
