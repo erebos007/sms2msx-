@@ -294,6 +294,9 @@ static void prepare_actors(uint16_t scroll)
 #endif
 /* Synthetic modifications intentionally scheduled when no ROW transfer is
  * partially uploaded. Recovery must be tested before uncontrolled edits. */
+#ifdef PL_EGG_PLAYABLE
+static uint16_t egg_camera_target;
+#endif
 static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t wanted=*pixel;
     uint8_t kind=PL_PNT_TX_NONE, done=0, n, vstatus;
@@ -319,10 +322,17 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         player_facing_right,(uint16_t)scheduler.scroll_row*8U);
 #endif
 #ifdef PL_EGG_PLAYABLE
-    pl_preview_egg_tick(level_classes,(uint16_t)scheduler.scroll_row*8U);
+    {
+        uint8_t previous_state=pl_preview_egg_state;
+        pl_preview_egg_tick(level_classes,*pixel);
+        /* The SMS landing handler requests a two-pixel scroll while the
+         * egg is below screen Y80. Retry through the existing PNT budget. */
+        if(previous_state==0x13U && pl_preview_egg_state==0x12U &&
+           pl_preview_egg_world_y>*pixel+80U)
+            egg_camera_target=pl_preview_egg_world_y-80U;
+    }
 #ifdef PL_GAMEPLAY_TRACE
-    pl_trace_capture(&penguin,input_last,input_trig,&b2_live,
-                     (uint16_t)scheduler.scroll_row*8U);
+    pl_trace_capture(&penguin,input_last,input_trig,&b2_live,*pixel);
 #endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC
@@ -333,6 +343,12 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #endif
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
+#ifdef PL_EGG_PLAYABLE
+      if(egg_camera_target>wanted) {
+          uint16_t next=(uint16_t)(*pixel+2U);
+          wanted=next<egg_camera_target ? next : egg_camera_target;
+      }
+#endif
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
 #ifdef PL_C0_DIAGNOSTIC
       /* Deterministic camera sweep for the opt-in emulator acceptance test:
@@ -448,6 +464,7 @@ int main(void)
     gameplay_init();
 #ifdef PL_EGG_PLAYABLE
     pl_preview_egg_init();
+    egg_camera_target=0U;
 #endif
     bios_screen4();
     sms2msx_vdp_blank();
