@@ -199,3 +199,9 @@
 - 4 diagnostics de chute avant et 4 après sur C-BIOS/Sony × ASCII8/16. Après placement du joueur en haut d’une chute, la simulation normale affiche avec l’ancienne ROM des bonds jusqu’à +15 px et des reculs de 7 px. La nouvelle ROM affiche exactement 24 pas de +2 px jusqu’à 48 px, sans dépassement VBlank. Quatre diagnostics de caméra jusqu’à 160 px passent aussi sans dépassement, contre un dépassement relevé par scénario sur l’ancienne ROM. Le parcours complet au clavier n’a pas été reproduit.
 - 4 replays CTRL au clavier passent jusqu’à la première réception. 79 tests locaux, six builds sous les limites et ROM sans options bit-identiques. Aucune Action.
 - Archive `artifacts/validation/SMS2MSX-C002-smooth-camera-6489058.zip` au commit `39447901152fbdc35c433e5bd398bb4facda973e`, SHA-256 `80ac43c006439bd251438b5d2f3c65e5c644f7dfe044c92b3d6148aeacc30e72` revérifié après récupération.
+
+## P0 · Animation de marche du pingouin
+
+- Source `dc2fa8b` sur `codex/c002-walk-poses`, base défilement corrigé. Les deux premières poses distinctes de marche SMS (7/9 à gauche, 8/10 à droite) alternent pendant un déplacement au sol. La pose de repos revient à l’arrêt. Le rythme utilise le compteur MSX2 actuel, la séquence complète, le saut et la fidélité de la cadence SMS restent ouverts.
+- 79 tests locaux, six builds sous limites, sans options identiques. Quatre replays clavier vérifient les deux poses par sens, les indices de l’œuf et l’absence de dépassement VBlank. Quatre replays CTRL réussissent jusqu’à la première réception. Aucun parcours complet effectué.
+- `artifacts/validation/SMS2MSX-C002-walk-dc2fa8b.zip` au commit `448bc6f4e94745120f3057cc9bfac6536c7ee6a4`, SHA-256 vérifié `0683fe06675b105079429a8c62d4437bb8263399a666572538774080fd0f53ad`. Aucune Action.
