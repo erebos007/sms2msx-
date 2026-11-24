@@ -1,5 +1,9 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## P0 checkpoint — player terrain 4f625db
+
+Independently retrieve SMS2MSX-C002-player-terrain-4f625db.zip at archive commit 31013ee8b9adc5a432afb224e5ab2c17e1b58d0c, SHA256 1e835857773a9ad851f2a520ec29ef26dfbc8200df5ee30092532171bab69bd1. Rebuild source 4f625db46f1bf71a5077cc8ec38fe801eeb6a87b and reproduce four old/four new input-only replays. Check platform, wall, jump, landing and compare SMS. Report first divergence; do not accept full gameplay yet. No Actions.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. P0 independent acceptance: suspend H32 integration changes that depend on player movement until collision baseline repaired; preserve branch. Reproduce user defect on exact postmap-stream-2929ea9 archive and earlier baseline; identify earliest failing version if possible. Independently validate Codex repair using normal-start input-only gameplay and visual comparison, not only synthetic tests. Report missing assets and incorrect player sprite with evidence. Do not duplicate Codex implementation. No Actions.
