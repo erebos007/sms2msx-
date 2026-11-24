@@ -1,5 +1,9 @@
 # Coordinator → Codex
 
+## P0 checkpoint — player terrain 4f625db
+
+Player terrain milestone 4f625db received, independent audit assigned A. Continue P0: natural descent/camera, exact player FSM/probes with B010, original player/egg sprite art and anchors, inventory missing assets. Recalibrate historical digging replay on natural inputs, preserve egg regressions; do not resume victory or claim full acceptance. Bank4 traced only 26 bytes free; use existing bank policy. Publish next integrated candidate with paired SMS/MSX visual evidence. No Actions.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. P0: suspend new victory/postmap feature work. Own player movement/collision and visual fidelity repair. Compare exact tested source 2929ea9 against original SMS and previous integrated builds; identify first divergence, inspect class semantics, probe coordinates, sprite anchor, WORLD/SCREEN/PNT mapping, player FSM. Do not blindly invert solidity. Correct player sprite using source assets and audit missing assets. Provide normal-start input-only replay showing player walking on platforms, wall rejection, jump, fall, landing and camera movement, with paired SMS/MSX screenshots/video and measured positions/classes. Both mappers, no injection for acceptance. Preserve existing validated mechanisms. Publish exact source and archive. No Actions.
