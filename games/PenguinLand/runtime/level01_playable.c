@@ -154,7 +154,7 @@ PL_SHARED pl_actor penguin;
 PL_SHARED pl_h32_rock pl_h32_rock_actor;
 static pl_terrain_world h32_terrain;
 static pl_h32_world_bridge h32_bridge;
-static uint8_t h32_clear_art[4],h32_demo_started,h32_demo_cleared;
+static uint8_t h32_clear_art[4],h32_demo_started,h32_demo_cleared,h32_demo_culled;
 #endif
 static uint8_t solid_ids[256];
 PL_SHARED uint8_t previous_trigger=0;
@@ -353,6 +353,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #endif
                        );
     }
+    if(pl_h32_rock_actor.state==PL_H32_ROCK_FALL)
+        h32_demo_culled=pl_h32_step_demo_fall(&pl_h32_rock_actor,
+            (uint16_t)scheduler.scroll_row*8U);
     if(frame_count>50U && pl_h32_rock_actor.state==PL_H32_ROCK_PUSH) {
         if(!pl_h32_rock_actor.removed_terrain) {
             if(!scheduler.pending)
@@ -569,6 +572,7 @@ int main(void)
         RESULT[31]=h32_demo_started;
         RESULT[32]=h32_demo_cleared;
         RESULT[33]=h32_bridge.result;
+        RESULT[34]=h32_demo_culled;
 #endif
 #ifdef PL_B2_LIVE
         pl_b2_live_report(&b2_live);

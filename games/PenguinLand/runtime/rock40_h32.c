@@ -21,6 +21,7 @@ uint8_t pl_h32_begin(pl_h32_rock *r,const uint8_t *classes,
  r->macro_x=macro_x;r->macro_y=macro_y;
  r->x=(uint8_t)(macro_x*8U+7U);
  r->y_fp=((uint32_t)macro_y*8UL+16UL)<<8;
+ r->fall_vy=0U;
  r->removed_terrain=0U;r->gangow_hit=0U;
  return PL_H32_OK;
 }
@@ -45,6 +46,16 @@ uint8_t pl_h32_set_fall_y(pl_h32_rock *r,uint32_t new_y_fp)
  if(!r || r->state!=PL_H32_ROCK_FALL || new_y_fp<r->y_fp)
    return PL_H32_REJECT;
  r->y_fp=new_y_fp;return PL_H32_OK;
+}
+uint8_t pl_h32_step_demo_fall(pl_h32_rock *r,uint16_t screen_top_px)
+{
+ if(r->state!=PL_H32_ROCK_FALL)return PL_H32_REJECT;
+ r->y_fp+=r->fall_vy;
+ r->fall_vy+=0x0040U;
+ if(r->fall_vy>=0x0700U)r->fall_vy&=0xFF00U;
+ if((r->y_fp>>8)<(uint32_t)screen_top_px+208UL)return PL_H32_REJECT;
+ r->state=PL_H32_ROCK_INACTIVE;
+ return PL_H32_OK;
 }
 uint8_t pl_h32_mark_gangow_hit(pl_h32_rock *r,uint8_t contact_verified)
 {

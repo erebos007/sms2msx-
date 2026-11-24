@@ -15,6 +15,7 @@ typedef struct {
  uint8_t macro_x,macro_y;  /* WORLD cell origin; 2x2, aligned */
  uint8_t x;                /* original actor's integer anchor */
  uint32_t y_fp;            /* WORLD 8.8 actor anchor; MSX extension */
+ uint16_t fall_vy;         /* positive 8.8 velocity for the H32 replay */
  uint8_t removed_terrain;
  uint8_t gangow_hit;
 } pl_h32_rock;
@@ -35,5 +36,8 @@ uint8_t pl_h32_push_left(pl_h32_rock *r,uint8_t target_x) PL_RUNTIME_ABI;
 /* 25h fall trajectory MUST be supplied by source-verified integrator.
  * Caller owns actor/Gangow contact and score; do not guess them here. */
 uint8_t pl_h32_set_fall_y(pl_h32_rock *r,uint32_t new_y_fp) PL_RUNTIME_ABI;
+/* Positive, empty-terrain H32 replay only. Caller provides SCREEN origin.
+ * Returns OK when the post-integration SCREEN cull clears the actor. */
+uint8_t pl_h32_step_demo_fall(pl_h32_rock *r,uint16_t screen_top_px) PL_RUNTIME_ABI;
 uint8_t pl_h32_mark_gangow_hit(pl_h32_rock *r,uint8_t contact_verified) PL_RUNTIME_ABI;
 #endif

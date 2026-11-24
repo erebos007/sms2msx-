@@ -62,11 +62,11 @@ for variant in ('positive','negative'):
   assert data['variant']==variant
   pnt=list(map(int,data['pnt_rock'].split()))
   if variant=='positive':
-   assert [v(i) for i in (16,17,18,19,31,32)]==[0x25,136,160,1,1,1],(tag,data)
+   assert [v(i) for i in (16,17,18,19,31,32,34)]==[0,136,212,1,1,1,1],(tag,data)
    assert pnt==[110,111,112,113],(tag,pnt)
-   assert v(15)==2,(tag,'SAT count')
+   assert v(15)==1,(tag,'SAT count')
   else:
-   assert [v(i) for i in (16,17,19,31,32)]==[0,0,0,0,0],(tag,data)
+   assert [v(i) for i in (16,17,19,31,32,34)]==[0,0,0,0,0,0],(tag,data)
    assert pnt==[5,6,7,8],(tag,pnt)
    assert v(15)==1,(tag,'SAT count')
   print(tag,'PASS',hashlib.sha256(rom).hexdigest())

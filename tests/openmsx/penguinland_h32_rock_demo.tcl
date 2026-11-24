@@ -10,7 +10,7 @@ proc h32_sample {} {
     set boot [debug read memory 0xD800]
     set frame [expr {[debug read memory 0xD807]+256*[debug read memory 0xD808]}]
     if {$boot == 199 && $frame >= 110} {
-        foreach i {0 7 8 13 15 16 17 18 19 31 32 33} {
+        foreach i {0 7 8 13 15 16 17 18 19 31 32 33 34} {
             puts $::f "ram_$i=[debug read memory [expr {0xD800+$i}]]"
         }
         set vals {}
