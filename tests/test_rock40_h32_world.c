@@ -49,3 +49,15 @@ int main(void)
     puts("PASS H32 WORLD/PNT bridge: pending guard, four edits, idempotence");
     return 0;
 }
+
+/* The playable H32 path does NOT pass a banked callback as a plain function
+ * pointer across ROM banks; this direct bank5 entry handles the transition. */
+uint8_t pl_h32_clear_rock_world(pl_h32_rock *r,pl_h32_world_bridge *b)
+{
+    if(!r || r->state!=PL_H32_ROCK_PUSH || r->removed_terrain)
+        return PL_H32_REJECT;
+    if(!pl_h32_clear_world(r->macro_x,r->macro_y,b))
+        return PL_H32_REJECT;
+    r->removed_terrain=1U;
+    return PL_H32_OK;
+}
