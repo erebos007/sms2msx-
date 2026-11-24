@@ -149,3 +149,9 @@
 - La palette statique reprend `Round_Setup` (CRAM 209Ah et substitutions 0/10 de `Round_SetColors`), avec bordure fixée à l’indice 0. Les vingt motifs d’animation 11Ch–12Fh sont décodés en Mode 4 depuis la banque 5 de gameplay, puis convertis en SCREEN 4. Les motifs de base préexistants ont été conservés. Le pingouin et l’œuf gardent leurs silhouettes provisoires. Le parcours complet, les variantes de creusement et la fidélité dynamique des couleurs restent ouverts.
 - 79 tests locaux. Six builds z88dk, sans options bit-identiques. Code fixe tracé 5DA7h/5D88h et banque 4 3FCFh. ROM jouables ASCII8/ASCII16 `12ed6568a1f9013fc72a7ee47ddd3cc24d2342c02cc5d5082b17d90f128f1ee6` et `a617ed8ed387cc78bd52a1ecfb11705de4a0126b76f6ef4675357f451faf886b`.
 - Archive `SMS2MSX-C002-dig-palette-cc136aa.zip` sous `artifacts/validation/`, commit `52bfa1f25e3ad7f5a2511d82288938e07a333a8a` sur `codex/validation-archives`, SHA-256 `88d78abcf56b27e5b597807907a93ae8e5b375cb8dccbce78a55f4ba14475ed1` vérifié après récupération. Aucune Action.
+
+## P0 · Retour utilisateur sur les touches du build cc136aa
+
+- Rejoué dans openMSX 22.0, 12 combinaisons (sans options, jouable et tracée × ASCII8/16 × C-BIOS/Sony). Les 12 reçoivent gauche/droite et Espace via la matrice. Sur les builds jouables, le mouvement va de X128 à X16 puis repart à droite. Espace fait passer Y64 à Y7 ou Y13 selon le profil. Le build sans options reste l’ancien prototype.
+- L’injection de frappes hôte XTest dans la fenêtre sous Xvfb n’a déclenché aucun mouvement ni événement hôte observé, malgré la demande de focus. Le trajet clavier réel du poste utilisateur reste à isoler. Aucune régression ROM établie par la matrice, aucune retouche du contrôleur dans cette passe.
+- ZIP simplifié remis dans le chat, avec uniquement les deux ROM jouables `cc136aa` sous des noms explicites. Fichiers comparés octet par octet avec le ZIP de validation publié à `52bfa1f`. Le cas utilisateur reste ouvert.
