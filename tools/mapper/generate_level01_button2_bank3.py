@@ -20,14 +20,18 @@ def array(name,data):
     s.append('};')
     return s
 
-def build(asset_dir:Path,output:Path):
+def build(asset_dir:Path,output:Path,h32=False):
     report=json.loads((asset_dir/'level01_c0_graphics_map.json').read_text())
-    if report['verified_initial_macrocells']!=880 or report['extended_patterns']!=110:
+    pattern_count=114 if h32 else 110
+    section_bytes=pattern_count*8
+    if report['verified_initial_macrocells']!=880 or report['extended_patterns']!=pattern_count:
         raise ValueError('required source-verified C0 atlas missing')
-    p=read(asset_dir/'screen4_g3_patterns_extended.bin',3*110*8)
-    c=read(asset_dir/'screen4_g3_colors_extended.bin',3*110*8)
-    if len(set(p[i*880:(i+1)*880] for i in range(3)))!=1:raise ValueError('G3 pattern sections differ')
-    if len(set(c[i*880:(i+1)*880] for i in range(3)))!=1:raise ValueError('G3 color sections differ')
+    p=read(asset_dir/'screen4_g3_patterns_extended.bin',3*section_bytes)
+    c=read(asset_dir/'screen4_g3_colors_extended.bin',3*section_bytes)
+    if len(set(p[i*section_bytes:(i+1)*section_bytes] for i in range(3)))!=1:raise ValueError('G3 pattern sections differ')
+    if len(set(c[i*section_bytes:(i+1)*section_bytes] for i in range(3)))!=1:raise ValueError('G3 color sections differ')
+    if h32 and report.get('h32_rock_removed_msx_tiles')!=[110,111,112,113]:
+        raise ValueError('H32 source-derived rock-clear visual IDs missing')
     map16=read(asset_dir/'level01_tilemap_v9938_compact.bin',7040)
     world=bytes(v&0xff for v in struct.unpack('<3520H',map16))
     if any((v&0x0fff)>=90 for v in struct.unpack('<3520H',map16)):
@@ -40,13 +44,15 @@ def build(asset_dir:Path,output:Path):
     phases=bytes(x for a in phase_list for x in a)
     assert len(phases)==32
     lines=['#include <stdint.h>', '#pragma bank 3',
-           '#define LEVEL01_G3_PATTERN_SECTION_BYTES 880U',
+           f'#define LEVEL01_G3_PATTERN_SECTION_BYTES {section_bytes}U',
            'extern uint8_t row_buffer[32];',
            'extern uint8_t banked_gfx_kind;',
            'extern uint16_t banked_gfx_offset;']
-    for name,b in [('level01_world',world),('level01_patterns',p[:880]),
-                   ('level01_colors',c[:880]),('level01_codes',record),
+    for name,b in [('level01_world',world),('level01_patterns',p[:section_bytes]),
+                   ('level01_colors',c[:section_bytes]),('level01_codes',record),
                    ('level01_c0_phase_graphics',phases),('level01_b2_phase_graphics',bytes(x for arr in report['button2_h23_phase_graphics'] for x in arr)),('level01_b2_class40_graphics',bytes(x for arr in report['button2_h19_phase_graphics'] for x in arr))]:lines+=array(name,b)
+    if h32:
+        lines+=array('level01_h32_rock_clear_graphics',bytes([110,111,112,113]))
     lines.extend([
       'void sms_banked_stage_gfx(void) {',
       ' uint8_t i; const uint8_t *src=banked_gfx_kind?level01_colors:level01_patterns;',
@@ -79,12 +85,19 @@ def build(asset_dir:Path,output:Path):
       ' uint8_t i; for(i=0;i<32U;++i)dst[i]=level01_c0_phase_graphics[i];',
       '}',
     ])
+    if h32:
+        lines.extend([
+          'void sms_banked_copy_h32_rock_clear(uint8_t *dst) {',
+          ' uint8_t i; for(i=0;i<4U;++i)dst[i]=level01_h32_rock_clear_graphics[i];',
+          '}',
+        ])
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text('\n'.join(lines)+'\n')
-    print(json.dumps({'bank3_static_bytes':3520+880+880+440+32+24+12,
-        'full_pattern_bytes':len(p), 'bank3_staged_g3_bytes':880,
+    print(json.dumps({'bank3_static_bytes':3520+section_bytes*2+440+32+24+12+(4 if h32 else 0),
+        'full_pattern_bytes':len(p), 'bank3_staged_g3_bytes':section_bytes,
         'generated_c_sha256':hashlib.sha256(output.read_bytes()).hexdigest()},indent=2))
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser();ap.add_argument('--assets',type=Path,required=True);ap.add_argument('--out',type=Path,required=True)
-    a=ap.parse_args();build(a.assets,a.out)
+    ap.add_argument('--h32',action='store_true',help='opt-in 114-tile H32 source graphics')
+    a=ap.parse_args();build(a.assets,a.out,a.h32)
