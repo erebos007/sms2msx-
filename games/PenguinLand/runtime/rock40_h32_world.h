@@ -15,5 +15,5 @@ typedef struct {
 /* pl_h32_remove_terrain callback. No VDP I/O here.
  * Success updates logical WORLD/PNT and submits the scheduler's pending
  * VRAM work; success does not mean physical VRAM is already updated. */
-uint8_t pl_h32_clear_world(uint8_t x,uint8_t y,void *context);
+uint8_t pl_h32_clear_world(uint8_t x,uint8_t y,void *context) PL_RUNTIME_ABI;
 #endif
