@@ -1,0 +1,21 @@
+# Normal power-on and keyboard inputs. Sample positions and update counter.
+set throttle off
+set speed 500
+set f [open $::env(PROBE_OUT) w]
+proc movement_sample {} {
+    global f
+    set data {}
+    foreach offset {0 1 2 6 7 8 9 10 12 13} {
+        lappend data [debug read memory [expr {0xD800+$offset}]]
+    }
+    puts $f [join $data ,]
+    after time 0.02 {movement_sample}
+}
+after time 11 {movement_sample}
+after time 12 {keymatrixdown 8 16}
+after time 12.5 {keymatrixup 8 16}
+after time 13 {keymatrixdown 8 1}
+after time 13.13 {keymatrixup 8 1}
+after time 17 {keymatrixdown 8 1}
+after time 18.25 {keymatrixup 8 1}
+after time 22 {close $f; exit}

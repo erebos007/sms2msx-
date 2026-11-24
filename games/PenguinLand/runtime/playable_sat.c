@@ -13,6 +13,7 @@
 #include "egg_preview.h"
 #include "level01_source_sprites.h"
 #include "vdp_burst.h"
+#include "../../../src/backend/msx2/sprite_sat.h"
 #include <string.h>
 #endif
 extern uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
@@ -56,8 +57,27 @@ void pl_prepare_actors(uint16_t scroll)
         actors[i].attribute=0;
         actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
     }
-    sms2msx_sat_pack_fullscreen(actors,PL_PLAYABLE_SPRITES,scroll,sat_shadow,packed_indices,&packed);
-    dropped_d8+=packed.forbidden_y;
+    /* The penguin has four layers per line, the egg adds two.
+     * Their total is below the V9938 eight-per-line limit by construction. */
+    packed.written=0;
+    for(i=0;i<PL_PLAYABLE_SPRITES;++i) {
+        uint8_t raw_y;
+        uint8_t *slot;
+        uint16_t world_y=actors[i].world_y;
+        if(!actors[i].enabled || world_y<scroll ||
+           world_y-scroll>=SMS2MSX_SAT_VISIBLE_LINES) continue;
+        if(!sms2msx_sat_fullscreen_world_y(world_y,&raw_y)) {
+            ++dropped_d8;
+            continue;
+        }
+        slot=sat_shadow+packed.written*4U;
+        slot[0]=raw_y;
+        slot[1]=actors[i].screen_x;
+        slot[2]=actors[i].pattern;
+        slot[3]=0;
+        ++packed.written;
+    }
+    sat_shadow[packed.written*4U]=SMS2MSX_SAT_Y_TERMINATOR;
     color_first=255;
     color_length=0;
     for(i=0;i<packed.written;++i) {

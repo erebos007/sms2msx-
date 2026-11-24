@@ -36,6 +36,11 @@ void pl_gameplay_step(void) {
     if(trig && !previous_trigger && penguin.grounded) {
         penguin.vy=-6;penguin.grounded=0;
     }
+#ifdef PL_EGG_PLAYABLE
+    /* SMS Object_Gravity halves upward speed when jump is released. */
+    if(!trig && previous_trigger && penguin.vy<0)
+        penguin.vy/=2;
+#endif
     previous_trigger=trig;
     if(++gravity_clock>=3) {
         gravity_clock=0;
