@@ -13,6 +13,9 @@ int main(void){
  }
  for(i=0;i<100;i++)y=pl_egg13_integrate_y(y,&vy);
  assert(vy==0x0700);
+ vy=0x07f0;
+ assert(pl_egg13_integrate_y(0,&vy)==0x07f0UL);
+ assert(vy==0x0800);
  /* WORLD values beyond 255 must never wrap when converted to integer. */
  y=254UL<<8;vy=0x0600;
  y=pl_egg13_integrate_y(y,&vy);
