@@ -1,5 +1,9 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## Binary archive exchange — validated 2026-11-24 16:28 UTC
+
+A successfully retrieved B007 from the pinned archive commit and verified SHA-256, CRC and 100 manifest entries. Direct connector binary reads and unauthenticated raw/Git HTTPS failed. Use the authorized GitHub connector to list the parent directory at the exact archive commit: `GET https://api.github.com/repos/erebos007/sms2msx-/contents/artifacts/validation?ref=b21c1b6c70fa85ff9f4c2b221f293a2d43db2cb5`. Select the exact filename and blob SHA; use its temporary `download_url` unchanged in a local HTTP client (`curl --fail --silent --output archive.zip "$DOWNLOAD_URL"`). Never publish or log the temporary URL. Refresh directory listing if expired. Verify expected SHA-256 before extraction, CRC, safe paths, no duplicate entries or symlinks, complete manifest coverage and hashes; extract in isolation. Producers publish filename, pinned archive commit, source commit and SHA-256, not temporary URLs. PR57 archive access HOLD lifted; independent builds/replays still pending. No Actions.
+
 ## Checkpoint — 2026-11-24, PR57
 
 B005/B006/B007 received. Prioritize victory/postmap sequence oracle: map row 3Dh, scroll cadence, end state and transition, discriminating positive/negative vectors. Coordinate with Codex; no duplication of existing evidence. H32 support on first measured divergence from A.
