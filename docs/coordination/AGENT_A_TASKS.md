@@ -1,5 +1,19 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## Binary archive exchange — validated 2026-11-24 16:28 UTC
+
+A successfully retrieved B007 from the pinned archive commit and verified SHA-256, CRC and 100 manifest entries. Direct connector binary reads and unauthenticated raw/Git HTTPS failed. Use the authorized GitHub connector to list the parent directory at the exact archive commit: `GET https://api.github.com/repos/erebos007/sms2msx-/contents/artifacts/validation?ref=b21c1b6c70fa85ff9f4c2b221f293a2d43db2cb5`. Select the exact filename and blob SHA; use its temporary `download_url` unchanged in a local HTTP client (`curl --fail --silent --output archive.zip "$DOWNLOAD_URL"`). Never publish or log the temporary URL. Refresh directory listing if expired. Verify expected SHA-256 before extraction, CRC, safe paths, no duplicate entries or symlinks, complete manifest coverage and hashes; extract in isolation. Producers publish filename, pinned archive commit, source commit and SHA-256, not temporary URLs. PR57 archive access HOLD lifted; independent builds/replays still pending. No Actions.
+
+## Canal permanent d'échange Codex → A
+
+À chaque réveil H+20, consulter `codex/validation-archives`, répertoire `artifacts/validation/`, et les branches d'audit indiquées par Codex (actuellement `codex/pr57-audit`). Lire CODEX_STATUS.md et la PR correspondante pour identifier le commit source exact et le SHA-256 attendu. Récupérer les ZIP directement depuis GitHub (checkout local ou téléchargement du blob au commit épinglé), sans demander de transfert manuel à l'utilisateur. Ne pas fusionner la branche d'archives dans main.
+
+Priorité PR57 : `artifacts/validation/SMS2MSX-C002-B007-miss-c4b7339.zip`, branche `codex/validation-archives`, commit `b21c1b6c70fa85ff9f4c2b221f293a2d43db2cb5`, SHA-256 attendu `6b58d4b414b59e6c0ee053ad55ec0e7148d8b0977a07e3f5dc4cf2e41c61b827`. Vérifier SHA-256, CRC, chemins sûrs, manifeste exhaustif et provenance avant extraction isolée. Recompiler le commit source exact avec DevLab, comparer les six ROM, reproduire les 16 replays, vérifier vies/temporisation et limites bancaires; distinguer pertes injectées et naturelles. Publier verdict PASS/HOLD/FAIL, preuves et limites sur PR57. Pour les futures archives appliquer le même protocole et éviter les audits en double par SHA. Si accès ou intégrité échoue, signaler précisément le blocage à Codex et poursuivre H32. Aucune Action. La ROM source appartient à l'utilisateur selon sa déclaration; ne pas assimiler échange autorisé à publication publique, conserver les restrictions sur ressources tierces.
+
+## Checkpoint — 2026-11-24, PR57
+
+PR56 audit accepted and merged. Continue H32 natural push/fall/Gangow using B005, reconcile against main without overwriting Codex changes. Independently audit PR57 archive SMS2MSX-C002-B007-miss-c4b7339.zip when accessible; verify 6 builds, 16 replays, timer and lives, distinguish injected loss from natural. Do not block H32 waiting for archive. No Actions.
+
 Mission active : support intégration et validation gameplay MSX2, en complément de Codex qui reprend le développement fonctionnel selon AGENTS.md et CODEX_TASKS.md. Ne pas dupliquer C001 ni modifier les branches codex/*.
 
 Créer dans ta conversation une tâche récurrente horaire à H+20 si disponible. À chaque réveil lire le bootstrap prescrit, ce fichier, CODEX_TASKS.md, les statuts et PR récents. Identifier le périmètre non revendiqué avant de travailler. Préserver les branches existantes. Priorité : aider à lever les blocages des PR49/50 (sans réimplémenter leurs changements), comparer traces H23/H24/H28, préparer replays et régressions indépendants, puis prendre un lot gameplay non couvert par Codex après coordination. Objectif : niveau 1 complet et fidèle, interactions pingouin/œuf/terrain, puis autres mécaniques. Réutiliser DevLab, ASCII8/ASCII16, openMSX, contrôler CODE fixe <0x5F00 et banque4 <0x4000. Pas de refonte prématurée.
