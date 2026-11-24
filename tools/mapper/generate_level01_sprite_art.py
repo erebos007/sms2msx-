@@ -60,7 +60,7 @@ def build(rom, out):
     poses = []
     # The first two distinct walking poses are the 07h and 09h entries
     # of Penguin_Walk's table at 1471h, plus the right-facing bit.
-    for frame in (1, 2, 7, 8, 9, 10):
+    for frame in (1, 2, 7, 8, 9, 10, 0x11, 0x12):
         address = struct.unpack_from("<H", rom, upload_table + frame * 2)[0]
         if not 0x8000 <= address <= 0xBF00:
             raise ValueError("penguin pattern upload outside SMS bank 3")
@@ -68,17 +68,27 @@ def build(rom, out):
     egg_frame = ((0x50 + 2) & 0x1C) // 4 + 1
     egg_upload = struct.unpack_from("<H", rom, 0x0926 + egg_frame * 2)[0]
     egg = pixels(rom, 0x1843, -8, -17, 16, 0xC000 + egg_upload - 0x8000, 12, 4)
-    atlas, colors = bytearray(), bytearray()
+    atlas, colors, indices = bytearray(), bytearray(), bytearray()
+    layers = {}
+
+    def append_layers(pattern, lines):
+        for i in range(2):
+            key = (pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16])
+            if key not in layers:
+                layers[key] = len(layers) * 4
+                atlas.extend(key[0])
+                colors.extend(key[1])
+            indices.append(layers[key])
+
     for image in poses:
-        for x,y in ((0,0),(16,0),(0,16),(16,16)):
-            pattern, lines = encode(image,x,y,colors_map)
-            atlas.extend(pattern)
-            colors.extend(lines)
-    pattern, lines = encode(egg,0,0,colors_map)
-    atlas.extend(pattern)
-    colors.extend(lines)
+        for x, y in ((0,0),(16,0),(0,16),(16,16)):
+            append_layers(*encode(image,x,y,colors_map))
+    append_layers(*encode(egg,0,0,colors_map))
+    if len(atlas)>2048:
+        raise ValueError("actor patterns exceed SCREEN 4 sprite table")
     out.write_text("\n".join(array("pl_source_sprite_patterns",atlas)+
-                              array("pl_source_sprite_colors",colors)) + "\n")
+                              array("pl_source_sprite_colors",colors)+
+                              array("pl_source_sprite_indices",indices)) + "\n")
 
 
 if __name__ == "__main__":

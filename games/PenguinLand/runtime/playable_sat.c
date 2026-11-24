@@ -39,9 +39,10 @@ void pl_upload_source_sprites(void)
 
 void pl_prepare_actors(uint16_t scroll)
 {
-    uint8_t i,pattern=(uint8_t)(player_facing_right ? 32U : 0U);
-    if(penguin.vx && penguin.grounded)
-        pattern += (uint8_t)(64U + penguin_frame*64U);
+    uint8_t i,pattern;
+    uint8_t pose=player_facing_right;
+    if(!penguin.grounded) pose+=6U;
+    else if(penguin.vx) pose+=(uint8_t)(2U + penguin_frame*2U);
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
     /* SMS offsets use a foot anchor, 8 px right and 16 px down
@@ -50,13 +51,13 @@ void pl_prepare_actors(uint16_t scroll)
         actors[i].screen_x=(uint8_t)(x+(i&2U ? 12U : -4));
         actors[i].world_y=(uint16_t)(y+(i&4U ? 8U : -8));
         actors[i].enabled=(uint8_t)((i&4U) || y>=8U);
-        actors[i].pattern=(uint8_t)(pattern+i*4U);
+        actors[i].pattern=pl_source_sprite_indices[pose*8U+i];
         actors[i].attribute=0;
     }
     for(i=8;i<10;++i) {
         actors[i].screen_x=(uint8_t)(pl_preview_egg_x-8U);
         actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
-        actors[i].pattern=(uint8_t)(160U+i*4U);
+        actors[i].pattern=pl_source_sprite_indices[56U+i];
         actors[i].attribute=0;
         actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
     }
