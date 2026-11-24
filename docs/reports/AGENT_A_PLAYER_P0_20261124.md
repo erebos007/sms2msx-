@@ -1,0 +1,10 @@
+# Agent A — Acceptation P0 du déplacement · 2026-11-24
+
+- TASK_ID `A-P0-PLAYER` · OWNER Agent A · STATUS progrès mesuré, acceptation ouverte.
+- BASE_SHA main `d1b6a9643c47e435272d28f6d753271fcb4cd571` · HEAD_SHA testés `2929ea9bc2a99f819ecb1a85e4cbfb96f31a4192` et `4f625db46f1bf71a5077cc8ec38fe801eeb6a87b`.
+- DEPENDENCIES DevLab précompilé et source SMS privée utilisée localement. Sources reconstruites depuis le snapshot B007 avec les deltas GitHub. Téléchargement du ZIP postmap expiré côté client, comparaison binaire avec le ZIP en attente.
+- TESTS_EXECUTED quatre builds ASCII8/ASCII16 (`SMS2MSX_B2_LIVE=1 SMS2MSX_EGG_PLAYABLE=1 sh tools/mapper/build_level01_playable.sh`) et quatre démarrages C-BIOS MSX2 64K sous openMSX. Script `penguinland_player_terrain_replay.tcl` de 4f625db, complété par lecture des octets RESULT 3–6. Entrées clavier seules, 650 échantillons par cas.
+- EVIDENCE mêmes positions sur les deux mappers. 2929ea9 : X176/Y96 au départ, gauche bloquée à X160/Y96. 4f625db : X128/Y64 au départ, phase gauche jusqu’à X16/Y64, puis saut jusqu’à Y7 (Y bas lu à D802h), retour au sol Y64 et déplacement à droite jusqu’à X48. Caméra à 0 dans les quatre cas. Fin CODE fixe 5D55h / 5D36h puis 5D59h / 5D3Ah. Le changement du point de départ distingue les trajectoires et limite l’attribution causale à la seule table de collision. Les deux sources référencent les silhouettes provisoires.
+- SHA-256 ROM ASCII8 / ASCII16, 2929ea9 : `240a7ce03e5adef4491e6d9113589e2fd2ecf0d832c0aa86a6495ba97766e3da` / `e274b0cdd82b63bc84ffb03ca0c268afd5baa06c1b693e7007dfaa281c26640b`. 4f625db : `5cdecb69491101dcf992dfee36d06e90b310c4c4de9e03db41db335ebac0faa8` / `bed937d1a7c92b17f9a5d8dd965869999be42ae1514bcab94678a16796c5fa78`.
+- NEXT_ACTION confirmer la parité des archives, tester un mur intérieur avec sondes terrain, exercer la caméra et comparer visuellement à la SMS. H32 reste en attente du socle joueur.
+- LAST_UPDATE_UTC 2026-11-24. Les cinq workflows de main et de la tête Agent A sont manuels. Aucun binaire joint.
