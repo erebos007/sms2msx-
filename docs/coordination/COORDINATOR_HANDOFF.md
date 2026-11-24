@@ -1,5 +1,9 @@
 # Relève opérationnelle — 2026-11-24
 
+## P0 checkpoint — player terrain 4f625db
+
+P0 first correction reported by Codex source 4f625db, branch head 394dc58: old IDs1–4 class20 passable, IDs25–36/82–85 class00 blocked; new mutable class mask E0 and start anchor. 79 host, six builds, eight before/after input-only replays reported. A independent audit requested. Sprite art, descent/camera, natural digging regression and SMS comparison pending. No merge, no coordinator tests. No Actions.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. User tested SMS2MSX-C002-postmap-stream-2929ea9.zip and reports player moves only inside walls, wrong penguin sprite and missing assets. P0 functional acceptance failure, cause unknown. Freeze new feature integration until player movement and visual baseline repaired and independently validated. Existing synthetic tests do not certify playability. Require natural input-only replay and paired visual evidence; no destructive rollback. No Actions.
