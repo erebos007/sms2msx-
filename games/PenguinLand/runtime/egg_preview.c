@@ -5,6 +5,7 @@
 #include "egg_state12_step.h"
 #include "egg13_vertical.h"
 #include "egg13_contact.h"
+#include "world_collision.h"
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
@@ -85,25 +86,19 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             uint16_t next_y=(uint16_t)(candidate_fp>>8);
             uint16_t fallen=next_y-pl_preview_egg_world_y;
 
-            /* MSX safety bound, independent of the SMS landing branch. */
-            if(next_y>=871U) {
-                next_y=871U;
-                fallen=next_y-pl_preview_egg_world_y;
-                candidate_fp=(uint32_t)next_y<<8;
-                pl_preview_egg_grounded=1U;
-            }
-            pl_preview_egg_falls=(uint8_t)(fallen>=255U-pl_preview_egg_falls ?
-                                  255U : pl_preview_egg_falls+fallen);
-            pl_preview_egg_probe_world_y=next_y;
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
+
+            pl_preview_egg_probe_world_y=next_y;
 
             /* The playable map streams its 110 terrain rows only. The SMS
              * post-map rows that select the ending instead of loss are absent. */
-            if(!pl_preview_egg_grounded && next_y>=scroll_px) {
+            if(next_y>=scroll_px) {
                 uint16_t screen_y=next_y-scroll_px;
                 uint8_t route=PL_EGG13_ROUND_OUTCOME;
                 if(screen_y<PL_EGG13_CONTACT_CUTOFF) {
-                    uint8_t klass=classes[(next_y>>3)*32U+(pl_preview_egg_x>>3)];
+                    uint8_t klass=0U;
+                    if((next_y>>3)<PL_WORLD_HEIGHT)
+                        klass=classes[(next_y>>3)*PL_WORLD_WIDTH+(pl_preview_egg_x>>3)];
                     route=pl_egg13_contact((uint8_t)screen_y,
                                            pl_preview_egg_marker_screen_y,klass,w.c19c);
                 }
@@ -117,6 +112,15 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
                     pl_preview_round_lost=1U;
                 }
             }
+            /* Resolve the SCREEN cutoff before clamping the rendered
+             * position at the bottom of the MSX terrain. */
+            if(next_y>871U) {
+                next_y=871U;
+                candidate_fp=(uint32_t)next_y<<8;
+                pl_preview_egg_grounded=(uint8_t)!pl_preview_round_lost;
+            }
+            pl_preview_egg_falls=(uint8_t)(fallen>=255U-pl_preview_egg_falls ?
+                                  255U : pl_preview_egg_falls+fallen);
             pl_preview_egg_world_y=next_y;
             pl_preview_egg_world_y_fp=candidate_fp;
             pl_preview_egg_y=(uint8_t)next_y;

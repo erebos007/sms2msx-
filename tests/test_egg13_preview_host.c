@@ -70,5 +70,18 @@ int main(void){
  pl_preview_egg_tick(classes,0);
  for(n=0;n<50 && !pl_preview_round_lost;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_round_lost && pl_preview_egg_world_y>=0xb8);
+ /* At max camera 688, WORLD 872 is SCREEN B8. The display clamp
+  * must not swallow that cutoff. */
+ pl_preview_egg_init();
+ pl_preview_egg_tick(classes,0);
+ pl_preview_egg_world_y=870U;
+ pl_preview_egg_world_y_fp=870UL<<8;
+ pl_preview_egg_vy_fp=0x100U;
+ pl_preview_egg_tick(classes,688U);
+ assert(!pl_preview_round_lost && !pl_preview_egg_grounded);
+ assert(pl_preview_egg_world_y==871U);
+ pl_preview_egg_tick(classes,688U);
+ assert(pl_preview_round_lost && !pl_preview_egg_grounded);
+ assert(pl_preview_egg_probe_world_y==872U && pl_preview_egg_world_y==871U);
  puts("PASS center probe, marker guard, round loss, SCREEN alignment and WORLD bound");return 0;
 }
