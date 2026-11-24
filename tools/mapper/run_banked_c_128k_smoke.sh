@@ -53,8 +53,10 @@ for kind in ('ascii8','ascii16'):
     mapping=(out/f'c_128k_{kind}.map').read_text(errors='replace')
     for n in range(1,8):
         assert f'_sms_bank{n}' in mapping,(kind,n,'missing mapped function')
+    assert any(line.startswith('_sms_bank1_return_data ') and ', RODATA_1,' in line
+               for line in mapping.splitlines()), (kind, 'return data must reside in ROM bank 1')
     print(f'PASS {kind}: genuine 128KiB linked C MegaROM, 8/8 function results, '
-          f'bank1->bank2 nested and return; '
+          f'bank1->bank2 nested call and bank 1 ROM read after return; '
           f'ROM SHA-256={hashlib.sha256(rom).hexdigest()}, '
           f'result SHA-256={hashlib.sha256(result).hexdigest()}')
 PYVERIFY
