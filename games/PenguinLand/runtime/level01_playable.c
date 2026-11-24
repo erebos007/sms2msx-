@@ -510,7 +510,13 @@ reset_round:
     sms2msx_vdp_write_register(2,0x20);
     sms2msx_vdp_write_register(3,0xff);
     sms2msx_vdp_write_register(4,0x07);
+#ifdef PL_EGG_PLAYABLE
+    /* Sprite Mode 2: low R#5 bits enable all color-table address bits.
+     * SAT still starts at AA00h, with its color table at A800h. */
+    sms2msx_vdp_write_register(5,0x57);
+#else
     sms2msx_vdp_write_register(5,0x54);
+#endif
     sms2msx_vdp_write_register(6,0x14);
     sms2msx_vdp_write_register(10,1);
     sms2msx_vdp_write_register(11,1);

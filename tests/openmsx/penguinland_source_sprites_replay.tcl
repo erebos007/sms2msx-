@@ -8,6 +8,7 @@ proc capture_sprites {pose} {
         binary scan [debug read_block VRAM $address $length] H* data
         puts $f "${pose}_$name=$data"
     }
+    puts $f "${pose}_reg5=[debug read {VDP regs} 5]"
     puts $f "${pose}_overrun=[debug read memory 0xD80A]"
     flush $f
     if {[info exists ::env(PROBE_PNG)]} {
@@ -18,4 +19,7 @@ after time 11 {set throttle on; set speed 100}
 after time 12 {capture_sprites left}
 after time 12.3 {keymatrixdown 8 128}
 after time 12.7 {keymatrixup 8 128}
-after time 14 {capture_sprites right; close $f; exit}
+after time 14 {capture_sprites right}
+after time 14.3 {keymatrixdown 8 16}
+after time 14.7 {keymatrixup 8 16}
+after time 16 {capture_sprites left_again; close $f; exit}
