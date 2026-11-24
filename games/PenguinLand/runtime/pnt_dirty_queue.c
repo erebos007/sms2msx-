@@ -29,7 +29,7 @@ static void mark_pending(pl_pnt_dirty_queue *q, uint8_t scroll_row)
 void pl_pnt_dirty_force_resync(pl_pnt_dirty_queue *q,
         uint8_t scroll_row, uint8_t physical_slot)
 {
-    if(!q || scroll_row>86 || physical_slot>=32) return;
+    if(!q || scroll_row>PL_WORLD_MAX_SCROLL_ROW || physical_slot>=32) return;
     mark_pending(q,scroll_row);
     mark_slot(q,physical_slot);
     q->needs_resync=1;
