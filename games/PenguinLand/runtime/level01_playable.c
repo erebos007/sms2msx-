@@ -134,7 +134,9 @@ static const uint8_t playable_patterns[
 #endif
 };
 PL_SHARED pl_actor penguin;
+#ifndef PL_EGG_PLAYABLE
 static uint8_t solid_ids[256];
+#endif
 PL_SHARED uint8_t previous_trigger=0;
 PL_SHARED uint8_t gravity_clock=0;
 PL_SHARED uint8_t idle_clock=0;
@@ -167,7 +169,19 @@ read_jump_ready:
     ld l,a
 #endasm
 }
+#ifdef PL_EGG_PLAYABLE
+uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx)
+{
+    (void)ctx;
+    if(x>=PL_WORLD_WIDTH || y>=PL_WORLD_HEIGHT) return 1U;
+    return (level_classes[y*PL_WORLD_WIDTH+x]&0xe0U)!=0U;
+}
+#endif
 static void gameplay_init(void) {
+#ifdef PL_EGG_PLAYABLE
+    /* Convert source foot anchor (136,80) to the current 16x16 box. */
+    pl_actor_init(&penguin,128,64);
+#else
     uint16_t i;
     /* Only the base blank tiles (0..4) are confirmed here as walkable.
      * Everything else is conservatively solid until SMS collision lookup
@@ -175,6 +189,7 @@ static void gameplay_init(void) {
     for(i=0;i<256U;++i) solid_ids[i]=(i>4U);
     world.solid_ids=solid_ids;
     pl_actor_init(&penguin,176,80);
+#endif
     /* Force floor-contact query on first stationary frame. */
     /* Ground contact established during first simulation step. */
 }

@@ -13,6 +13,9 @@ extern uint8_t read_direction(void),read_jump(void);
 #ifdef PL_B2_LIVE
 extern uint8_t player_facing_right;
 #endif
+#ifdef PL_EGG_PLAYABLE
+extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
+#endif
 void pl_gameplay_step(void) {
     uint8_t stick=read_direction();
     uint8_t trig=read_jump();
@@ -32,6 +35,10 @@ void pl_gameplay_step(void) {
         gravity_clock=0;
         if(penguin.vy<4) ++penguin.vy;
     }
+#ifdef PL_EGG_PLAYABLE
+    pl_actor_step(&penguin,pl_player_terrain_solid,&world);
+#else
     pl_actor_step(&penguin,pl_world_is_solid,&world);
+#endif
     penguin_frame=(uint8_t)((frame_count>>3)&1U);
 }
