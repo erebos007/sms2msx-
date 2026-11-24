@@ -48,11 +48,12 @@ int main(void){
  assert(pl_preview_egg_y==(uint8_t)871); /* legacy byte is diagnostic only */
  pl_trace_capture(&p,0,0,&b,0);
  assert(pl_trace_snapshot[10]&8); /* contact event */
- /* Solid contact probe actually uses mutable WORLD class, not graphic PNT. */
+ /* Center contact uses the mutable WORLD class and returns to state 12. */
  pl_preview_egg_init();activate=1;pl_preview_egg_tick(classes,0);
- memset(classes,0,sizeof classes);classes[12*32+12]=0x60;
- for(n=0;n<50;n++)pl_preview_egg_tick(classes,0);
- assert(pl_preview_egg_grounded&&pl_preview_egg_world_y==87);
- puts("PASS: trace event layout, H24/H23, egg Y>255 bounded, contact WORLD");
+ memset(classes,0,sizeof classes);classes[14*32+12]=0x20;
+ for(n=0;n<17;n++)pl_preview_egg_tick(classes,0);
+ assert(pl_preview_egg_grounded&&pl_preview_egg_world_y==112);
+ assert(pl_preview_egg_state==0x12);
+ puts("PASS: trace event layout, H24/H23, egg Y>255 bounded, center contact");
  return 0;
 }

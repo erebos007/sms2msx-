@@ -10,7 +10,7 @@ class Egg13VerticalTest(unittest.TestCase):
     def test_source_integrator(self):
         self._run(['-I'+str(GAME),str(TEST/'test_egg13_vertical.c')])
     @unittest.skipUnless(shutil.which('gcc'), 'gcc unavailable')
-    def test_preview_swept_contact(self):
+    def test_preview_center_contact(self):
         self._run(['-I'+str(TEST/'host_stubs'),'-I'+str(GAME),
                    str(GAME/'egg_preview.c'),str(TEST/'test_egg13_preview_host.c')])
     def _run(self,files):

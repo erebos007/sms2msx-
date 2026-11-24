@@ -4,10 +4,12 @@
 #include "egg_preview.h"
 #include "egg_state12_step.h"
 #include "egg13_vertical.h"
+#include "egg13_contact.h"
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
 uint8_t pl_preview_egg_grounded;
+uint8_t pl_preview_egg_marker_screen_y;
 uint8_t pl_preview_egg_left_class,pl_preview_egg_right_class;
 uint16_t pl_preview_egg_probe_world_y;
 static pl_egg12_actor_state egg;
@@ -36,6 +38,7 @@ void pl_preview_egg_init(void)
     pl_preview_egg_x=103;pl_preview_egg_y=80;
     pl_preview_egg_world_y=80U;pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_grounded=0U;
+    pl_preview_egg_marker_screen_y=0x80U;
     pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
     pl_preview_egg_probe_world_y=80U;
     pl_preview_egg_state=0x12;pl_preview_egg_outcome=0;pl_preview_egg_falls=0;
@@ -59,6 +62,7 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
         if(egg.state==0x13U && pl_preview_egg_state!=0x13U) {
             /* ROM 1613h sets Vy to zero without clearing the Y fraction. */
             pl_preview_egg_vy_fp=0U;
+            pl_preview_egg_grounded=0U;
         }
         pl_preview_egg_state=egg.state;
         /* A prefilter SKIP/UNKNOWN did not query the WORLD at all.
@@ -73,44 +77,42 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
         }
     } else if(egg.state==0x13U){
-        /* Source-backed positive vertical integrator (0A82h). The contact
-         * mask and ground latch remain provisional, NOT SMS state13 exits.
-         * Sweep every intermediate pixel to prevent tunnelling as Vy grows. */
         if(!pl_preview_egg_grounded) {
             uint32_t candidate_fp=pl_egg13_integrate_y(
                          pl_preview_egg_world_y_fp,&pl_preview_egg_vy_fp);
             uint16_t next_y=(uint16_t)(candidate_fp>>8);
-            uint16_t y=pl_preview_egg_world_y;
-            uint8_t lcol=(uint8_t)((pl_preview_egg_x>=5U ?
-                        pl_preview_egg_x-5U : 0U)>>3);
-            uint8_t rcol=(uint8_t)((pl_preview_egg_x<=250U ?
-                        pl_preview_egg_x+5U : 255U)>>3);
-            uint8_t stopped=0U;
-            while(y<next_y && !stopped) {
-                uint16_t foot=(uint16_t)(y+9U);
-                ++y;
-                pl_preview_egg_probe_world_y=foot;
-                if(foot>=880U) {
-                    pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
-                    stopped=1U;
-                } else {
-                    uint8_t left=classes[(foot>>3)*32U+lcol];
-                    uint8_t right=classes[(foot>>3)*32U+rcol];
-                    pl_preview_egg_left_class=left;
-                    pl_preview_egg_right_class=right;
-                    if((left|right)&0xe0U) stopped=1U;
-                }
-                if(stopped) pl_preview_egg_grounded=1U;
-                else {
-                    ++pl_preview_egg_world_y;
-                    if(pl_preview_egg_falls!=255U) ++pl_preview_egg_falls;
+            uint16_t fallen=next_y-pl_preview_egg_world_y;
+
+            /* MSX safety bound, independent of the SMS landing branch. */
+            if(next_y>=871U) {
+                next_y=871U;
+                fallen=next_y-pl_preview_egg_world_y;
+                candidate_fp=(uint32_t)next_y<<8;
+                pl_preview_egg_grounded=1U;
+            }
+            pl_preview_egg_falls=(uint8_t)(fallen>=255U-pl_preview_egg_falls ?
+                                  255U : pl_preview_egg_falls+fallen);
+            pl_preview_egg_probe_world_y=next_y;
+            pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
+
+            /* 16CDh/16E3h: one center probe after this actor service.
+             * Round outcomes and marker bonus updates are separate paths. */
+            if(!pl_preview_egg_grounded && next_y>=scroll_px &&
+               (uint16_t)(next_y-scroll_px)<PL_EGG13_CONTACT_CUTOFF) {
+                uint8_t screen_y=(uint8_t)(next_y-scroll_px);
+                uint8_t klass=classes[(next_y>>3)*32U+(pl_preview_egg_x>>3)];
+                if(pl_egg13_contact(screen_y,pl_preview_egg_marker_screen_y,
+                                    klass,w.c19c)==PL_EGG13_LAND) {
+                    egg.state=pl_preview_egg_state=0x12U;
+                    egg.screen_y=(uint8_t)(screen_y&0xf0U);
+                    next_y=scroll_px+egg.screen_y;
+                    candidate_fp=(uint32_t)next_y<<8;
+                    pl_preview_egg_grounded=1U;
                 }
             }
-            if(stopped) {
-                /* No original SMS landing branch proven. Freeze preview. */
-                pl_preview_egg_world_y_fp=(uint32_t)pl_preview_egg_world_y<<8;
-            } else pl_preview_egg_world_y_fp=candidate_fp;
-            pl_preview_egg_y=(uint8_t)pl_preview_egg_world_y;
+            pl_preview_egg_world_y=next_y;
+            pl_preview_egg_world_y_fp=candidate_fp;
+            pl_preview_egg_y=(uint8_t)next_y;
         }
     }
     pl_preview_egg_x_fp=egg.x_fp;
