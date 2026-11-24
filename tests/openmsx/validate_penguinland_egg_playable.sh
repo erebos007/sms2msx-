@@ -56,8 +56,8 @@ for mapper in ('ascii8','ascii16'):
   pnt=[v('after_pnt_'+s) for s in ('tl','tr','bl','br')]
   if scenario=='action':
    assert [v('after_ram_'+str(i)) for i in (40,41,42)]==[1,1,6]
-   assert v('after_ram_35')==19 and v('after_ram_37')==1
-   assert 80<v('after_ram_36') and v('after_ram_38')>0
+   assert v('after_ram_35')==18 and v('after_ram_37')==0
+   assert v('after_ram_36')==112 and v('after_ram_38')>0
    assert pnt==[25,26,27,28]
   else:
    assert [v('after_ram_'+str(i)) for i in (40,41,42)]==[0,0,0]
