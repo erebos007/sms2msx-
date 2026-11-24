@@ -18,6 +18,23 @@ class DecodeTraceTests(unittest.TestCase):
   self.assertEqual(result['snapshot']['actor_egg']['y_fp'],None)
   self.assertEqual(result['snapshot']['actor_egg']['x_fp'],0x6740)
   self.assertEqual(result['snapshot']['actor_player']['world_x'],126)
+ def test_v2_h23_committed_class_measured(self):
+  s=bytearray(64);r=bytearray(192)
+  s[0:3]=bytes([0xa7,2,2]);s[51]=1
+  r[0:12]=bytes([25,0,2,0,4,5,0,12,10,0,3,0xa7])
+  d=mod.decode(s,r);e=d['events'][0]
+  self.assertEqual(d['schema'],'sms2msx-gameplay-v2')
+  self.assertEqual((e['expected_class'],e['committed_class']),(0,0))
+  self.assertEqual((e['tile_x'],e['tile_y'],e['world_x'],e['world_y']),(12,10,96,80))
+  self.assertEqual(e['service_index'],None)
+ def test_v1_phase_is_not_proof_of_world_commit(self):
+  s=bytearray(64);r=bytearray(192)
+  s[0:3]=bytes([0xa7,1,2]);s[51]=1
+  r[0:12]=bytes([25,0,2,0,0,1,0x60,12,10,0,3,0xa7])
+  e=mod.decode(s,r)['events'][0]
+  self.assertEqual(e['expected_class'],0x60)
+  self.assertIsNone(e['committed_class'])
+  self.assertIsNone(e['terrain_class'])
  def test_torn_read(self):
   s=bytearray(64);s[0:3]=bytes([0xa7,1,1])
   with self.assertRaises(ValueError):mod.decode(s,bytearray(192))

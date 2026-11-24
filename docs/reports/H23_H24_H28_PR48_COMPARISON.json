@@ -1,0 +1,81 @@
+{
+  "status": "incomplete_capture_or_unimplemented",
+  "last_common": {
+    "key": "H23:6",
+    "sms_frame": 2871,
+    "msx_tick": 145
+  },
+  "first_unmatched_sms": {
+    "key": "EGG:13->12",
+    "frame": 2876
+  },
+  "matched": [
+    {
+      "key": "H24",
+      "sms_frame": 2809,
+      "msx_tick": 83
+    },
+    {
+      "key": "H23:1",
+      "sms_frame": 2811,
+      "msx_tick": 85
+    },
+    {
+      "key": "H23:2",
+      "sms_frame": 2823,
+      "msx_tick": 97
+    },
+    {
+      "key": "H23:3",
+      "sms_frame": 2835,
+      "msx_tick": 109
+    },
+    {
+      "key": "H23:4",
+      "sms_frame": 2847,
+      "msx_tick": 121
+    },
+    {
+      "key": "H23:5",
+      "sms_frame": 2859,
+      "msx_tick": 133
+    },
+    {
+      "key": "H28:12->13",
+      "sms_frame": 2859,
+      "msx_tick": 133
+    },
+    {
+      "key": "H23:6",
+      "sms_frame": 2871,
+      "msx_tick": 145
+    }
+  ],
+  "unverified": [
+    {
+      "key": "H23:1",
+      "reason": "no measured post-commit WORLD class (v1)"
+    },
+    {
+      "key": "H23:2",
+      "reason": "no measured post-commit WORLD class (v1)"
+    },
+    {
+      "key": "H23:3",
+      "reason": "no measured post-commit WORLD class (v1)"
+    },
+    {
+      "key": "H23:4",
+      "reason": "no measured post-commit WORLD class (v1)"
+    },
+    {
+      "key": "H23:5",
+      "reason": "no measured post-commit WORLD class (v1)"
+    },
+    {
+      "key": "H23:6",
+      "reason": "no measured post-commit WORLD class (v1)"
+    }
+  ],
+  "first_divergent": null
+}

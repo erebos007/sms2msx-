@@ -3,6 +3,7 @@
 #endif
 #include "egg_preview.h"
 #include "egg_state12_step.h"
+#include "egg13_vertical.h"
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
@@ -14,7 +15,10 @@ static pl_egg12_world w;
 static pl_egg12_c580 external;
 static pl_egg12_actor_slot actors[3];
 static pl_egg12_step_evidence proof;
-static uint8_t fall_clock;
+/* Original entry Vy is zero at 1613h; WORLD Y uses 24-bit-range 8.8.
+ * Y fraction at natural SMS entry and C297 pause have NOT been measured. */
+uint32_t pl_preview_egg_world_y_fp;
+uint16_t pl_preview_egg_vy_fp;
 void pl_preview_egg_init(void)
 {
     uint8_t i;
@@ -35,7 +39,8 @@ void pl_preview_egg_init(void)
     pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
     pl_preview_egg_probe_world_y=80U;
     pl_preview_egg_state=0x12;pl_preview_egg_outcome=0;pl_preview_egg_falls=0;
-    fall_clock=0;
+    pl_preview_egg_world_y_fp=(uint32_t)80U<<8;
+    pl_preview_egg_vy_fp=0U;
 }
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 {
@@ -51,6 +56,10 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
         }
         egg.screen_y=(uint8_t)(pl_preview_egg_world_y-scroll_px);
         pl_preview_egg_outcome=pl_egg12_step_h28(&egg,&external,&w,actors,1U,&proof);
+        if(egg.state==0x13U && pl_preview_egg_state!=0x13U) {
+            /* ROM 1613h sets Vy to zero without clearing the Y fraction. */
+            pl_preview_egg_vy_fp=0U;
+        }
         pl_preview_egg_state=egg.state;
         /* A prefilter SKIP/UNKNOWN did not query the WORLD at all.
          * Never expose its zero-initialized evidence as a real class read. */
@@ -64,37 +73,43 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
         }
     } else if(egg.state==0x13U){
-        /* Provisional visible gravity for an early vertical slice; NOT
-         * claimed to reproduce original state13 movement/physics. */
-        if(!pl_preview_egg_grounded && ++fall_clock>=3U){
-            uint16_t foot=(uint16_t)(pl_preview_egg_world_y+9U);
-            uint8_t left,right;
-            uint8_t lcol,rcol;
-            fall_clock=0U;
-            pl_preview_egg_probe_world_y=foot;
-            /* WORLD is 32x110 8x8 tiles. Never index beyond it, nor
-             * wrap the egg at Y=255. This is only preview contact physics. */
-            if(foot>=880U) {
-                pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
-                pl_preview_egg_grounded=1U;
-            }
-            else {
-                lcol=(uint8_t)((pl_preview_egg_x>=5U ?
-                           pl_preview_egg_x-5U : 0U)>>3);
-                rcol=(uint8_t)(((pl_preview_egg_x<=250U ?
-                           pl_preview_egg_x+5U : 255U)>>3));
-                left=classes[(foot>>3)*32U+lcol];
-                right=classes[(foot>>3)*32U+rcol];
-                pl_preview_egg_left_class=left;
-                pl_preview_egg_right_class=right;
-                /* Provisional contact mask, NOT a universal SMS solidity
-                 * rule. The two probes use the WORLD class plane. */
-                if((left|right)&0xe0U) pl_preview_egg_grounded=1U;
+        /* Source-backed positive vertical integrator (0A82h). The contact
+         * mask and ground latch remain provisional, NOT SMS state13 exits.
+         * Sweep every intermediate pixel to prevent tunnelling as Vy grows. */
+        if(!pl_preview_egg_grounded) {
+            uint32_t candidate_fp=pl_egg13_integrate_y(
+                         pl_preview_egg_world_y_fp,&pl_preview_egg_vy_fp);
+            uint16_t next_y=(uint16_t)(candidate_fp>>8);
+            uint16_t y=pl_preview_egg_world_y;
+            uint8_t lcol=(uint8_t)((pl_preview_egg_x>=5U ?
+                        pl_preview_egg_x-5U : 0U)>>3);
+            uint8_t rcol=(uint8_t)((pl_preview_egg_x<=250U ?
+                        pl_preview_egg_x+5U : 255U)>>3);
+            uint8_t stopped=0U;
+            while(y<next_y && !stopped) {
+                uint16_t foot=(uint16_t)(y+9U);
+                ++y;
+                pl_preview_egg_probe_world_y=foot;
+                if(foot>=880U) {
+                    pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
+                    stopped=1U;
+                } else {
+                    uint8_t left=classes[(foot>>3)*32U+lcol];
+                    uint8_t right=classes[(foot>>3)*32U+rcol];
+                    pl_preview_egg_left_class=left;
+                    pl_preview_egg_right_class=right;
+                    if((left|right)&0xe0U) stopped=1U;
+                }
+                if(stopped) pl_preview_egg_grounded=1U;
                 else {
                     ++pl_preview_egg_world_y;
-                    ++pl_preview_egg_falls;
+                    if(pl_preview_egg_falls!=255U) ++pl_preview_egg_falls;
                 }
             }
+            if(stopped) {
+                /* No original SMS landing branch proven. Freeze preview. */
+                pl_preview_egg_world_y_fp=(uint32_t)pl_preview_egg_world_y<<8;
+            } else pl_preview_egg_world_y_fp=candidate_fp;
             pl_preview_egg_y=(uint8_t)pl_preview_egg_world_y;
         }
     }

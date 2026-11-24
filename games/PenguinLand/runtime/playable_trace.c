@@ -13,6 +13,9 @@ static uint8_t trace_head, trace_sequence;
 static uint8_t previous_accept,previous_phase,previous_egg_state;
 static uint8_t previous_grounded;
 
+/* V2: H23 event class is verified against all four committed WORLD cells.
+ * V1 used a phase-derived expected class, which is NOT a readback. Wire
+ * buffer sizes and 12-byte event layout remain unchanged. */
 #define EVENT_BUTTON2 1U
 #define EVENT_TERRAIN 2U
 #define EVENT_EGG_STATE 3U
@@ -50,6 +53,8 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
     uint8_t events=0U;
     int16_t player_world_x,player_world_y;
     uint8_t probe_x;
+    uint8_t committed_class;
+    uint16_t pos;
     if(!player || !b2)return;
     ++trace_tick;  /* Actual gameplay updates, NOT VBlank/host time. */
     ++trace_sequence;
@@ -63,9 +68,21 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
         previous_accept=b2->accepted;events|=1U;
     }
     if(b2->phases!=previous_phase){
-        uint8_t klass=(uint8_t)(b2->phases>=5U ? 0U : 0x60U);
+        /* Read the actual committed 2x2 logical WORLD block, rather than
+         * inferring its class from the H23 phase counter. */
+        committed_class=0xffU;
+        if((b2->last_status&PL_TERRAIN_APPLY_OK) && b2->terrain.classes &&
+           b2->b2.natural20.x<=30U && b2->b2.natural20.y<=108U) {
+            pos=(uint16_t)b2->b2.natural20.y*32U+b2->b2.natural20.x;
+            committed_class=b2->terrain.classes[pos];
+            if(b2->terrain.classes[pos+1U]!=committed_class ||
+               b2->terrain.classes[pos+32U]!=committed_class ||
+               b2->terrain.classes[pos+33U]!=committed_class)
+                committed_class=0xffU;
+        }
         append_event(EVENT_TERRAIN,0U,previous_phase,b2->phases,
-            klass,b2->b2.natural20.x,b2->b2.natural20.y,b2->last_status);
+            committed_class,b2->b2.natural20.x,
+            b2->b2.natural20.y,b2->last_status);
         previous_phase=b2->phases;events|=2U;
     }
     if(pl_preview_egg_state!=previous_egg_state){
@@ -83,7 +100,7 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
     }
     previous_grounded=pl_preview_egg_grounded;
     /* Start/end sequence is written last/first so readers reject tearing. */
-    pl_trace_snapshot[0]=0xA7U;pl_trace_snapshot[1]=1U;
+    pl_trace_snapshot[0]=0xA7U;pl_trace_snapshot[1]=2U;
     put16(pl_trace_snapshot+3,trace_tick);
     pl_trace_snapshot[5]=stick;
     pl_trace_snapshot[6]=button1;

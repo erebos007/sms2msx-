@@ -19,10 +19,11 @@ def s32(data,offset):
     return v-4294967296 if v&2147483648 else v
 
 def decode(snap,ring):
-    if len(snap)!=64 or len(ring)!=192 or snap[0:2]!=b'\xa7\x01' or snap[2]&1:
+    if len(snap)!=64 or len(ring)!=192 or snap[0]!=0xa7 or snap[1] not in (1,2) or snap[2]&1:
         raise ValueError('snapshot incomplete or version mismatch')
     head=snap[51];
     if head>=16:raise ValueError('corrupt trace event head')
+    version=snap[1]
     events=[]
     for i in list(range(head,16))+list(range(0,head)):
         o=i*12;e=ring[o:o+12]
@@ -31,8 +32,46 @@ def decode(snap,ring):
                'actor_id':e[3],'from':e[4],'actor_state':e[5] if e[2]==3 else None,
                'to':e[5],'terrain_class':e[6] if e[6]!=0xff else None,
                'world_x':e[7],'world_y':u16(e,8),'aux':e[10]}
+        event['sample_phase']='after_gameplay'
+        event['frame']=None    # no proven SMS/openMSX common frame origin
+        event['service_index']=None # H23 timer phase is not a service count
+        if e[2] in (1,2):
+            # The C event stores tile coordinates, NOT pixel coordinates.
+            event['tile_x'],event['tile_y']=e[7],u16(e,8)
+            event['world_x'],event['world_y']=e[7]*8,u16(e,8)*8
+        if e[2]==2:
+            expected=0x00 if e[5]>=5 else 0x60
+            event['phase']=e[5]
+            event['expected_class']=expected
+            event['committed_class']=event['terrain_class'] if version>=2 else None
+            event['observed_probe_class']=None
+            event['terrain_class']=event['committed_class']
+            event['class_provenance']='observed_msx2' if event['committed_class'] is not None else 'unavailable'
+            event['mutation_status']=e[10]
+        elif e[2]==3:
+            # An H28 state transition is emitted in the same gameplay tick
+            # that consumed two WORLD queries. The left class lives in e[6],
+            # the right class in e[10]. The event x is egg X integer and y
+            # is WORLD Y at transition; do not use the terminal foot probes.
+            x,y=e[7],u16(e,8)
+            event['terrain_probes']=[
+              {'terrain_probe_id':'egg-left','world_x':max(0,x-5),
+               'world_y':y,'terrain_class':None if e[6]==255 else e[6],
+               'class_mask':0xf0,'provenance':'observed_msx2' if e[6]!=255 else 'unavailable'},
+              {'terrain_probe_id':'egg-right','world_x':min(255,x+5),
+               'world_y':y,'terrain_class':None if e[10]==255 else e[10],
+               'class_mask':0xf0,'provenance':'observed_msx2' if e[10]!=255 else 'unavailable'}]
+            event['causal_status']='pending'
+            event['provenance']='observed_msx2'
+        elif e[2]==4:
+            event['causal_status']='pending'
+            event['implementation_status']='provisional_msx'
+            event['provenance']='observed_msx2'
         events.append(event)
-    return {'schema':'sms2msx-gameplay-v1','sync':'PR46 natural LEFT/SPACE/CTRL, X=126 contact',
+    return {'schema':'sms2msx-gameplay-v2' if version==2 else 'sms2msx-gameplay-v1',
+            'sample_phase':'after_gameplay',
+            'frame':None, 'service_index':None,
+            'sync':'PR46 natural LEFT/SPACE/CTRL, X=126 contact',
             'tick_units':'MSX gameplay_step calls; not equivalent to SMS frame',
             'snapshot':{
                 'tick':u16(snap,3),

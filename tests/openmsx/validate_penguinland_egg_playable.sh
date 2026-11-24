@@ -37,8 +37,14 @@ for mapper in ('ascii8','ascii16'):
  assert len(rom)==131072
  print(mapper,'ROM_SHA256',hashlib.sha256(rom).hexdigest())
  m=(out/f'{mapper}.map').read_text()
- head=int(re.search(r'^__CODE_END_head\s*= \$([0-9A-Fa-f]+)',m,re.M).group(1),16)
+ sizes={symbol:int(value,16) for symbol,value in re.findall(
+     r'^(__CODE_END_head|__CODE_4_size|__RODATA_4_size)\s*= \$([0-9A-Fa-f]+)',m,re.M)}
+ assert len(sizes)==3, (mapper,'missing fixed CODE or bank 4 symbols',sizes)
+ head=sizes['__CODE_END_head']
+ bank4=sizes['__CODE_4_size']+sizes['__RODATA_4_size']
  assert head<0x5f00, f'{mapper}: fixed bank overflow {head:x}'
+ assert 0<bank4<0x4000, f'{mapper}: bank 4 CODE+RODATA {bank4:#06x} outside allowed range'
+ print(mapper,'fixed_CODE_end',f'{head:04x}','bank4_CODE+RODATA',f'{bank4:04x}')
  for scenario in ('action','control'):
   data=dict(line.split('=',1) for line in (out/f'{mapper}-{scenario}.trace').read_text().splitlines())
   v=lambda k:int(data[k]); records[mapper,scenario]=data
