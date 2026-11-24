@@ -23,15 +23,41 @@ int main(void){
  for(n=0;n<200;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_world_y==871&&pl_preview_egg_grounded);
  assert(pl_preview_egg_falls==255); /* saturating byte telemetry */
+ /* Side-only contact must not stop the egg before the central probe. */
  pl_preview_egg_init();memset(classes,0,sizeof classes);
- classes[12*32+12]=0x60; /* row 12 starts Y96 */
+ classes[12*32+13]=0x60;
+ classes[14*32+12]=0x20;
  pl_preview_egg_tick(classes,0);
- for(n=0;n<50;n++)pl_preview_egg_tick(classes,0);
- assert(pl_preview_egg_grounded&&pl_preview_egg_world_y==87);
- /* The fast 7px update must not tunnel through a one-row obstacle. */
+ for(n=0;n<17;n++){
+  assert(pl_preview_egg_state==0x13);
+  pl_preview_egg_tick(classes,0);
+ }
+ assert(pl_preview_egg_state==0x12 && pl_preview_egg_grounded);
+ assert(pl_preview_egg_probe_world_y==114 && pl_preview_egg_world_y==112);
+ assert(pl_preview_egg_world_y_fp==(112UL<<8) && pl_preview_egg_vy_fp==0x440);
+
+ /* The output alignment happens in SCREEN, then converts back to WORLD. */
+ pl_preview_egg_init();
+ pl_preview_egg_tick(classes,2);
+ for(n=0;n<17;n++)pl_preview_egg_tick(classes,2);
+ assert(pl_preview_egg_state==0x12 && pl_preview_egg_world_y==114);
+
+ /* A lower marker threshold must affect the actual actor update. */
+ pl_preview_egg_init();
+ pl_preview_egg_marker_screen_y=0x68;
+ pl_preview_egg_tick(classes,0);
+ for(n=0;n<17;n++)pl_preview_egg_tick(classes,0);
+ assert(pl_preview_egg_probe_world_y==114);
+ assert(pl_preview_egg_state==0x13 && !pl_preview_egg_grounded);
+
+ /* Class 90 is excluded, and a nonempty cell below the marker is insufficient. */
  pl_preview_egg_init();memset(classes,0,sizeof classes);
- classes[14*32+12]=0x20;pl_preview_egg_tick(classes,0);
- for(n=0;n<60;n++)pl_preview_egg_tick(classes,0);
- assert(pl_preview_egg_grounded && pl_preview_egg_world_y==103);
- puts("PASS source-backed Y8.8, collision sweep, no WORLD wrap");return 0;
+ classes[14*32+12]=0x90;classes[18*32+12]=0x20;
+ pl_preview_egg_tick(classes,0);
+ for(n=0;n<36;n++){
+  pl_preview_egg_tick(classes,0);
+  assert(pl_preview_egg_state==0x13 && !pl_preview_egg_grounded);
+ }
+ assert(pl_preview_egg_world_y>152);
+ puts("PASS center probe, marker guard, SCREEN alignment and WORLD bound");return 0;
 }

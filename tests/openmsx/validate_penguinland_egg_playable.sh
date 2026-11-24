@@ -51,15 +51,18 @@ for mapper in ('ascii8','ascii16'):
   assert v('before_ram_0')==v('after_ram_0')==199, (mapper,scenario,'boot')
   assert v('before_ram_15')==v('after_ram_15')==2, (mapper,scenario,'two actors visible')
   assert v('before_ram_35')==18 and v('before_ram_36')==80
+  assert v('before_ram_12')==0
   assert 118<=v('before_ram_1')<=130 and v('before_ram_2')==80
   assert v('after_ram_10')==v('after_ram_13')==0
   pnt=[v('after_pnt_'+s) for s in ('tl','tr','bl','br')]
   if scenario=='action':
+   assert v('after_ram_12')==4, (mapper,'egg landing should scroll 32 pixels')
    assert [v('after_ram_'+str(i)) for i in (40,41,42)]==[1,1,6]
-   assert v('after_ram_35')==19 and v('after_ram_37')==1
-   assert 80<v('after_ram_36') and v('after_ram_38')>0
+   assert v('after_ram_35')==18 and v('after_ram_37')==0
+   assert v('after_ram_36')==112 and v('after_ram_38')>0
    assert pnt==[25,26,27,28]
   else:
+   assert v('after_ram_12')==0, (mapper,'control must not request egg scroll')
    assert [v('after_ram_'+str(i)) for i in (40,41,42)]==[0,0,0]
    assert [v('after_ram_'+str(i)) for i in (35,36,37,38)]==[18,80,0,0]
    assert pnt==[1,2,3,4]
