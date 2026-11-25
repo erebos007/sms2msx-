@@ -13,10 +13,52 @@ extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
 
 int16_t pl_egg_vx_fp;
 
+static uint8_t source_range_overlap(uint8_t h,uint8_t l,
+                                    uint8_t d,uint8_t e)
+{
+    /* Range_Overlap 0C88h: preserve the Z80 byte comparisons and carry. */
+    return h>=d ? (uint8_t)(h<e) : (uint8_t)(l>=d);
+}
+
 static uint8_t egg_side_blocked(uint8_t x, uint16_t foot_y)
 {
     return pl_player_terrain_solid(x>>3,(foot_y-1U)>>3,&world) ||
            pl_player_terrain_solid(x>>3,(foot_y-13U)>>3,&world);
+}
+
+static void egg_push_player(uint16_t egg_x_fp,uint16_t egg_foot_y)
+{
+    uint8_t egg_x=(uint8_t)(egg_x_fp>>8);
+    uint8_t player_x=(uint8_t)(((uint32_t)penguin.x_fp>>8)+8U);
+    uint8_t player_foot_y=(uint8_t)(((uint32_t)penguin.y_fp>>8)+16U);
+    uint8_t point_x,probe_x,egg_top,player_top;
+
+    /* Egg_Roll 1590h excludes Penguin_Air (state 3). State 5 (OnEgg) is
+     * not implemented yet and cannot be entered by this runtime. */
+    if(!penguin.grounded)
+        return;
+    /* Collide_PenguinPush first requires overlap of the source -14/+0
+     * vertical boxes, then tests the egg's leading point X +/-8 against
+     * the player's source -7/+7 horizontal box. */
+    egg_top=(uint8_t)egg_foot_y-14U;
+    player_top=player_foot_y-14U;
+    if(!source_range_overlap(egg_top,(uint8_t)(egg_top+14U),
+                             player_top,(uint8_t)(player_top+14U)))
+        return;
+    point_x=(uint8_t)(egg_x+(pl_egg_vx_fp<0 ? -8 : 8));
+    if(!source_range_overlap(point_x,point_x,(uint8_t)(player_x-7U),
+                             (uint8_t)(player_x+7U)))
+        return;
+
+    /* 15ABh probes from the player anchor, in the egg's direction, eight
+     * pixels above the foot. A hit stops both actors before the transfer. */
+    probe_x=(uint8_t)(player_x+(pl_egg_vx_fp<0 ? -7 : 7));
+    if(pl_player_terrain_solid(probe_x>>3,(uint8_t)(player_foot_y-8U)>>3,&world)) {
+        pl_egg_vx_fp=0;
+        pl_player_vx_fp=0;
+        penguin.vx=0;
+    }
+    penguin.x_fp+=pl_egg_vx_fp;
 }
 
 void pl_grounded_egg_push(void)
@@ -63,10 +105,14 @@ void pl_egg_roll_x(uint16_t *x_fp, uint16_t *roll_fp, uint16_t foot_y)
             pl_egg_vx_fp=-vx;
             return;
         }
-        /* Egg_RollAnim accumulates old Vx before Egg_MoveX applies braking. */
-        *roll_fp+=(uint16_t)vx;
-        *x_fp+=(uint16_t)vx;
-        vx+=vx<0 ? 0x10 : -0x10;
+        egg_push_player(*x_fp,foot_y);
+        vx=pl_egg_vx_fp;
+        if(vx) {
+            /* Egg_RollAnim accumulates old Vx before Egg_MoveX applies braking. */
+            *roll_fp+=(uint16_t)vx;
+            *x_fp+=(uint16_t)vx;
+            vx+=vx<0 ? 0x10 : -0x10;
+        }
     }
     /* Egg_SetHitbox 1820h selects the signed Vx increment at 1852h. */
     angle=(uint8_t)(((*roll_fp>>8)+2U)&0x0fU);
