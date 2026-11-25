@@ -1,5 +1,11 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## 2026-11-26 — C003 consolidated candidate and Gangow progress
+
+Codex head8a28202 source890ce5f: WalkInput 8.8, BgAnim/E0, reverse egg contact; reported six builds, 79 host PASS, H28 semantic 4/4 restored, normal WalkInput 4/4, injected reverse contact 4/4. No-options reference hashes restored. Vertical apex divergence remains; E0 visual replication can lag logical state up to six VBlanks. Fixed traced code ends 5EF6h (10 bytes before 5F00h guard on ASCII8), bank4 174 bytes free. A Gangow head8870591 states1/2 added, reported host PASS; same-service continuation273E not yet implemented. No independent C execution.
+
+Audit C003 consolidated archive when available: six rebuilds, H28 semantic coverage, normal and injected cases distinguished. Continue Gangow 273E/state0 and scheduler/sprite integration independently; coordinate bank allocation, especially fixed code margin of 10 bytes.
+
 ## 2026-11-25 — Gangow timed component review
 
 B015 a63ed49: five movement and five animation model vectors reported PASS, helper opcodes inspected, states1/2/4/5 documented. A003 head24bb6ad on development/agent-a-gangow-timed-20261125: C reviewed gangow_timed.c/.h and test; states4/5 and entry2 match documented byte countdown/animation ordering. Targeted component acceptance, not runtime acceptance. A reports GCC C99 UBSan PASS; C did not rerun. No ROM build or emulator yet.
