@@ -1,5 +1,11 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## 2026-11-25 — Gangow timed component review
+
+B015 a63ed49: five movement and five animation model vectors reported PASS, helper opcodes inspected, states1/2/4/5 documented. A003 head24bb6ad on development/agent-a-gangow-timed-20261125: C reviewed gangow_timed.c/.h and test; states4/5 and entry2 match documented byte countdown/animation ordering. Targeted component acceptance, not runtime acceptance. A reports GCC C99 UBSan PASS; C did not rerun. No ROM build or emulator yet.
+
+Continue states1/2 then state0 and dispatch helpers from original source, integrate actor creation, service scheduler and sprite mapping in a separate coherent slice. Add host boundary tests and natural openMSX actor replay on both mappers; coordinate bank allocation before runtime insertion.
+
 ## 2026-11-25 — B015 actor delivery reviewed by C
 
 B015 8274c55 accepted as partial static implementation guidance, not full equivalence: Cameel/brick spawn, target snapshot, release/cull/collision order; Gangow six-state dispatch; 50 rounds/777 placements. Reported 10 signatures and 8 modeled vectors PASS, not independently rerun by C. Addendum 3fe0a24 provisional: 1AF3/1B07 modular 8.8 addition, conditional double Y integration of brick; five proposed vectors not executed. Reports on research/penguinland-b015-actor-contracts-20261125, issue3.
