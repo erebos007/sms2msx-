@@ -1,5 +1,9 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## P0 checkpoint — wall jump and descent
+
+P0 targeted oracle: determine original SMS wall-adjacent jump behavior and exact vertical/head probes and state guards, especially class20 and side probe X±6. A established MSX2 regression d142c22 X14/Y64 occupied(14,63) cell(1,7), parent X16 jumps. Provide discriminating natural SMS replay or source-backed vectors; distinguish observed from inferred. Avoid duplicating runtime changes.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. P0 RE support: establish original player movement/collision contract for walking on platforms, wall blocking, jump/fall/landing, exact probe positions, class masks and sprite anchor; reuse existing RE first. Provide discriminating natural replay checkpoints and sprite descriptor/pattern mapping for player. Prioritize this over victory/postmap research. No Actions.
