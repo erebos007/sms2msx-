@@ -12,19 +12,18 @@ proc sample_descent {} {
     puts $f [join $row ,]
     after time 0.02 {sample_descent}
 }
-proc stop_at_gap {} {
-    if {[debug read memory 0xD801] >= 144} {
+proc stop_at_x {target} {
+    if {[debug read memory 0xD801] >= $target} {
         keymatrixup 8 128
     } else {
-        after time 0.002 {stop_at_gap}
+        after time 0.002 [list stop_at_x $target]
     }
 }
 after time 11 {sample_descent}
-after time 11.6 {keymatrixdown 8 128}
-after time 11.75 {keymatrixup 8 128}
+after time 11.6 {keymatrixdown 8 128; stop_at_x 130}
 after time 12.5 {keymatrixdown 6 2}
 after time 12.7 {keymatrixup 6 2}
-after time 14.5 {keymatrixdown 8 128; stop_at_gap}
+after time 14.5 {keymatrixdown 8 128; stop_at_x 144}
 after time 19 {keymatrixdown 8 128}
 after time 20.3 {keymatrixup 8 128}
 after time 24 {set throttle on; set speed 100}

@@ -327,6 +327,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t address;
     const uint8_t *bytes;
     uint8_t size;
+#ifdef PL_EGG_PLAYABLE
+    uint16_t color_offset;
+#endif
     ++frame_count;
 #ifdef PL_EGG_PLAYABLE
     pl_player_scroll_px=*pixel;
@@ -433,25 +436,40 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
     pl_prepare_actors(wanted);
     n=packed.written;
+#ifdef PL_EGG_PLAYABLE
+    color_offset=(uint16_t)color_first<<4;
+    size=0;
+    if(slice.active && !pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) {
+        ++pending_failures;
+        return 0;
+    }
+#endif
     wait_vblank();
 #asm
     di
 #endasm
-#ifndef PL_EGG_PLAYABLE
+#ifdef PL_EGG_PLAYABLE
+    /* PNT, SAT and sprite colors all share VRAM page 2. */
+    sms2msx_vdp_write_register(14,2U);
+    if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
+    if(wanted!=*pixel) sms2msx_vdp_write_register(23,(uint8_t)wanted);
+    sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
+                                   (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
+    if(color_length)
+        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
+                                       color_shadow+color_offset,color_length);
+#else
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
-#endif
     if(slice.active) {
         if(!pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) { ++pending_failures; }
         else if(size==8) sms2msx_vdp_upload_fixed8_prepared(address,bytes);
         else sms2msx_vdp_upload_ram_prepared(address,bytes,size);
     }
-#ifdef PL_EGG_PLAYABLE
-    if(wanted!=*pixel) sms2msx_vdp_write_register(23,(uint8_t)wanted);
-#endif
     sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
     if(color_length)
         sms2msx_vdp_upload_ram_prepared(0xA800UL+(uint32_t)color_first*16U,
                            color_shadow+(uint16_t)color_first*16U,color_length);
+#endif
     vstatus=sms2msx_vdp_read_status(2);
     sms2msx_vdp_write_register(15,0);
 #asm

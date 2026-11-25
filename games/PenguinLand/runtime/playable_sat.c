@@ -89,14 +89,12 @@ void pl_prepare_actors(uint16_t scroll)
         if(pattern!=previous_patterns[i]) {
             memcpy(color_shadow+i*16U,pl_source_sprite_colors+pattern*4U,16U);
             if(color_first==255U) color_first=i;
+            color_length=(uint8_t)((i-color_first+1U)*16U);
         }
         previous_patterns[i]=pattern;
     }
     for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_patterns[i]=255U;
-    if(color_first!=255U) {
-        color_length=(uint8_t)((packed.written-color_first)*16U);
-        ++color_updates;
-    }
+    if(color_length) ++color_updates;
 }
 #else
 static uint8_t prev_count=255, prev_indices[3]={255,255,255};

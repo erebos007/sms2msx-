@@ -4,6 +4,7 @@
 uint8_t pl_player_side_blocked(uint16_t x,uint16_t y) PL_RUNTIME_ABI;
 extern uint8_t pl_player_floor_support(uint16_t x, uint16_t y);
 #endif
+#if !defined(PL_EGG_PLAYABLE) || !defined(PL_NO_EGG_PUSH)
 /* 16x16 conservative boxes over 8x8 terrain. VDP-independent. */
 static uint8_t occupied(int32_t x, int32_t y, pl_solid_fn solid, void *ctx)
 {
@@ -16,6 +17,7 @@ static uint8_t occupied(int32_t x, int32_t y, pl_solid_fn solid, void *ctx)
             if (solid(tx,ty,ctx)) return 1;
     return 0;
 }
+#endif
 void pl_actor_init(pl_actor *a, uint16_t x, uint16_t y)
 {
     a->x_fp=(int32_t)x*256L; a->y_fp=(int32_t)y*256L;
@@ -46,7 +48,9 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
         int32_t ny=py+(dy>0 ? 1 : -1);
 #ifdef PL_EGG_PLAYABLE
         if (dy>0 ? pl_player_floor_support((uint16_t)px,(uint16_t)(py+PL_ACTOR_SIZE))
-                 : occupied(px,ny,solid,ctx)) {
+                 : (ny<0 ||
+                    solid(((uint16_t)px+3U)>>3,(uint16_t)ny>>3,ctx) ||
+                    solid(((uint16_t)px+13U)>>3,(uint16_t)ny>>3,ctx))) {
 #else
         if (occupied(px,ny,solid,ctx)) {
 #endif
