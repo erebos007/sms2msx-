@@ -17,7 +17,11 @@ p.add_argument('--break-on-class',action='store_true',help='stop on first of fou
 p.add_argument('--wall-jump',choices=('left','right'),
                help='after normal boot, approach in this direction and jump')
 p.add_argument('--screenshot',type=Path,help='capture the position before the wall jump')
+p.add_argument('--dig-after-push',action='store_true',
+               help='dig to the right after approaching and pushing the egg')
 a=p.parse_args()
+if a.dig_after_push and a.wall_jump!='right':
+ p.error('--dig-after-push requires --wall-jump right')
 if a.wall_jump and a.break_on_class:
  p.error('--wall-jump and --break-on-class are mutually exclusive')
 if a.screenshot and not a.wall_jump:
@@ -91,12 +95,17 @@ try:
             if item['type']=='image')
    assert png.startswith(b'\x89PNG\r\n\x1a\n')
    a.screenshot.write_bytes(png)
-  button('1','press')
-  for frame in range(1634,1657,2):
-   step(2);observations.append(snap('jump-held',frame))
-  button('1','release')
-  for frame in range(1660,1721,4):
-   step(4);observations.append(snap('jump-released',frame))
+  if a.dig_after_push:
+   button('2','press');step(8);button('2','release')
+   for frame in range(1648,1793,8):
+    step(8);observations.append(snap('after-dig',frame))
+  else:
+   button('1','press')
+   for frame in range(1634,1657,2):
+    step(2);observations.append(snap('jump-held',frame))
+   button('1','release')
+   for frame in range(1660,1721,4):
+    step(4);observations.append(snap('jump-released',frame))
  else:
   observations=[snap('before-button2',1497)]
   if a.break_on_class:
@@ -112,7 +121,7 @@ try:
    button('2','release');step(40)
    observations.append(snap('after-40-frames',1538))
  data={'schema':1,'rom_sha256':SHA,'emulator_sha256':hashlib.sha256(a.emulator.read_bytes()).hexdigest(),
-  'breakpoint_mode':a.break_on_class,'wall_jump':a.wall_jump,'observations':observations}
+  'breakpoint_mode':a.break_on_class,'wall_jump':a.wall_jump,'dig_after_push':a.dig_after_push,'observations':observations}
  a.output.parent.mkdir(parents=True,exist_ok=True)
  a.output.write_text(json.dumps(data,indent=2)+'\n')
  print(json.dumps({'result':'PASS','observations':observations},indent=2))
