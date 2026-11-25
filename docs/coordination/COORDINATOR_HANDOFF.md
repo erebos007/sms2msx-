@@ -1,5 +1,9 @@
 # Relève opérationnelle — 2026-11-24
 
+## P0 checkpoint — wall jump and descent
+
+P0 d142c22 natural input descent Y128 camera16 reported 4/4, one VBlank overrun each. A independent wall-jump regression root cause cd4ba5c: side probes permit X14, legacy vertical AABB cancels jump. SMS behavior not yet established. Codex owns repair, B oracle, A independent acceptance. HOLD.
+
 ## P0 checkpoint — B013 and walk candidate
 
 P0 walk dc2fa8b reports 79 host tests, six builds, four animation and four dig replays. B013 c69edaf corrects historical descriptor indexing; current converter not yet shown affected. A audit and Codex consolidated candidate requested. No full acceptance or merge.
