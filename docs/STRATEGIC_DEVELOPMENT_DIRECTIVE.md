@@ -1,4 +1,9 @@
 # SMS2MSX — Directive stratégique de développement
+
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+
 ## Priorité au portage jouable de Penguin Land et à la livraison du projet
 
 **Date : 21 novembre 2026**  

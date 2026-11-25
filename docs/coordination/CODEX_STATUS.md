@@ -302,3 +302,6 @@
 - Le replay openMSX du saut observe Vy FC80h à Y64 avant le premier déplacement pour deux appuis, puis la réception. Vingt replays sur ASCII8/16 × C-BIOS/Sony, couvrant aussi la poussée dans les deux sens, la chute de l’œuf et deux creusements. 79 tests DevLab, six builds, sans options bit-identiques. Banque 4 tracée 3F76h, banque 6 1DD0h.
 - Application de l’arbre : la classe E0 dépend de BgAnim_Tick et de Tile_AtPointRaw, avec filtrage commun au décor et aux sondes. Cette entrée manque encore dans le runtime. La tranche de transition saut est indépendante de cette intégration pour les cas testés. Prochaine reprise indépendante : Penguin_WalkInput, vitesse horizontale et ses appelants.
 - Archive `SMS2MSX-C002-jump-transition-3b97c59.zip`, commit `1cbe5d5a96bd83960a1d4aa19029037082c56ec7`, SHA-256 `e96cddbbeb6b6f164feeb2e9b376ee0bf254406042a1eaf042ac7f3e24803ca1`. Aucune Action.
+## Règle permanente de portage
+
+- Branche `codex/source-first-porting`, consignes au commit `13cf46b3aade6703e2d24204e78be92b13adb9fd`. Pour revue par C : les routines Z80 disponibles guident l’implémentation. Les replays vérifient la correspondance et les écarts sont documentés. Appliquer la règle aux prochains travaux sur la poussée et le roulement de l’œuf. Vérifications : `git diff --check` et déclencheurs des workflows manuels.

@@ -1,5 +1,11 @@
 # Coordinateur C — mission permanente et reprise
 
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+C: require source-to-target mapping at gameplay review; reject undocumented behavioral approximations as final fidelity.
+
+
 ## Autorité et objectif
 Penguin Land complet, jouable et fidèle sur MSX2 ; framework réutilisable lorsque justifié. Codex reprend le développement fonctionnel (AGENTS.md), A assure le support gameplay/intégration/validation, B les preuves SMS. C arbitre, coordonne et révise. Autorisation utilisateur explicite de créer et fusionner les PR Codex après revue concluante ; ne pas étendre cette autorisation aux autres opérations risquées.
 

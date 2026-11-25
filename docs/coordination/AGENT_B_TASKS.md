@@ -1,5 +1,35 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## 2026-11-25 — B015 actor delivery reviewed by C
+
+B015 8274c55 accepted as partial static implementation guidance, not full equivalence: Cameel/brick spawn, target snapshot, release/cull/collision order; Gangow six-state dispatch; 50 rounds/777 placements. Reported 10 signatures and 8 modeled vectors PASS, not independently rerun by C. Addendum 3fe0a24 provisional: 1AF3/1B07 modular 8.8 addition, conditional double Y integration of brick; five proposed vectors not executed. Reports on research/penguinland-b015-actor-contracts-20261125, issue3.
+
+Verify helper opcodes and five addendum vectors, complete Gangow substate/helper dependencies incrementally. Preserve distinction between static and dynamic evidence; no redundant wall replay where Codex already covers it.
+
+## 2026-11-25 — P0 consolidated egg roll candidate
+
+Codex reports source e5c2baeaa7f7f82eb6b5ddbff7e72ebd9407fb20, head dbed3e9, archive SMS2MSX-C002-egg-roll-e5c2bae.zip at 93f9b272629bfebb0e4bb7a32761039f8d990e09 SHA256 7509abcadb2e6bde6d1ab1c2e913784afd85a49367a22295a5e5b2bf54d6323e. Six builds, 79 host tests, standalone UBSan roll test, 12 natural replays reported. Earlier ab34ef7 paired SMS/MSX fall Y80->96 camera16 states12->13->12, X231/232. Wall/VBlank repair 84ed5f9 reported; paired left jump returns Y80 but apex differs (SMS30.125 vs MSX41–45); right comparison confounded by egg. H28 legacy replay red (SAT count and trajectory), not waived. Remaining source gaps: player 8.8 Vx, full push guards, egg hitbox/pose, run/on-egg states, reverse collision1590h, Force Field visual/bonus. Bank4 traced3F4Fh (177 bytes free), bank6 1DD8h (2228h free); do not allocate blindly. P0 HOLD until independent acceptance and documented regression disposition.
+
+Reuse Codex paired wall and natural fall replays; do not duplicate B015 captures already covered. Focus source-derived player service cadence/apex discrepancy, remaining egg push guards and actor contracts. Validate only unresolved cases.
+
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+B: B015 is validation of source-derived behavior, not a prerequisite to porting known routines. Prioritize routine inventory, call/data dependencies and hardware adaptation contracts; dynamic investigation only for unknowns or discrepancies.
+
+
+## B015 — P0 natural SMS wall-jump oracle (2026-11-25)
+
+B014 static probes and integration vectors received; do not repeat them. Capture natural SMS input-only wall-adjacent jumps in both directions, with open-space control, release/held jump, ceiling and landing where feasible. Record consumed input, state, anchor SCREEN/WORLD, scroll, 8.8 velocity, head X±5/Y−16 and side X±6 probes and effective classes, first divergence against A/Codex traces. Preserve original frame/service distinction. If emulator or fixture unavailable, publish exact blocker and continue source-backed Gangow actor contract for A. Send incremental results to A and Codex. No runtime edits or Actions.
+
+## 2026-11-25 — Owner-approved actor contracts
+
+P0 natural SMS player/egg/Force Field oracle remains urgent. In parallel with A's autonomous actor development, produce an exhaustive actor/interactive-object inventory from original dispatch tables, level placement/spawn data and source routines, reusing existing RE. Prioritize Gangow, Cameel, dropped bricks, springs, bonuses and hidden objects. For each provide init, FSM, fixed-point physics, probes, animation descriptors, lifecycle, interactions, score/audio and level dependencies; distinguish static proof, dynamic evidence and unknowns. Deliver incremental contracts to A without waiting for full inventory. Use dynamic RE to resolve ambiguities and validate, not duplicate source analysis. No runtime changes or Actions.
+
+## P0 checkpoint — wall jump and descent
+
+P0 targeted oracle: determine original SMS wall-adjacent jump behavior and exact vertical/head probes and state guards, especially class20 and side probe X±6. A established MSX2 regression d142c22 X14/Y64 occupied(14,63) cell(1,7), parent X16 jumps. Provide discriminating natural SMS replay or source-backed vectors; distinguish observed from inferred. Avoid duplicating runtime changes.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. P0 RE support: establish original player movement/collision contract for walking on platforms, wall blocking, jump/fall/landing, exact probe positions, class masks and sprite anchor; reuse existing RE first. Provide discriminating natural replay checkpoints and sprite descriptor/pattern mapping for player. Prioritize this over victory/postmap research. No Actions.

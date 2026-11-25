@@ -1,5 +1,47 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-25 — B015 actor delivery reviewed by C
+
+B015 8274c55 accepted as partial static implementation guidance, not full equivalence: Cameel/brick spawn, target snapshot, release/cull/collision order; Gangow six-state dispatch; 50 rounds/777 placements. Reported 10 signatures and 8 modeled vectors PASS, not independently rerun by C. Addendum 3fe0a24 provisional: 1AF3/1B07 modular 8.8 addition, conditional double Y integration of brick; five proposed vectors not executed. Reports on research/penguinland-b015-actor-contracts-20261125, issue3.
+
+B015 reviewed and routed to A/B; no runtime acceptance or merge. PR54/57 remain held under P0.
+
+## 2026-11-25 — P0 source-first transition checkpoint
+
+A independent targeted PASS e5c2bae, report at a7d8ef9: archive integrity, 12/12 archived-ROM natural replays, no rebuild in this pass. Service trace 71b778d confirms signed 8.8 deceleration, not paired SMS or proven bounce. Codex successors af5e351 contact geometry, 077c755 central floor B0 exclusion, 3b97c59 walk-to-jump service separation (head03186ca). Latest archive SMS2MSX-C002-jump-transition-3b97c59.zip at 1cbe5d5a96bd83960a1d4aa19029037082c56ec7 SHA256 e96cddbbeb6b6f164feeb2e9b376ee0bf254406042a1eaf042ac7f3e24803ca1; 20 replays, six builds,79 host tests reported. Bank4 3F76h (138 bytes free), bank6 1DD0h. P0 HOLD, H28 unresolved. No C runtime tests.
+
+A latest head71b778d, PR54 remains draft; no autonomous actor implementation newly verified. C prioritizes consolidated acceptance over repeated intermediate audits, preserves parallel actor lane.
+
+## 2026-11-25 — P0 consolidated egg roll candidate
+
+Codex reports source e5c2baeaa7f7f82eb6b5ddbff7e72ebd9407fb20, head dbed3e9, archive SMS2MSX-C002-egg-roll-e5c2bae.zip at 93f9b272629bfebb0e4bb7a32761039f8d990e09 SHA256 7509abcadb2e6bde6d1ab1c2e913784afd85a49367a22295a5e5b2bf54d6323e. Six builds, 79 host tests, standalone UBSan roll test, 12 natural replays reported. Earlier ab34ef7 paired SMS/MSX fall Y80->96 camera16 states12->13->12, X231/232. Wall/VBlank repair 84ed5f9 reported; paired left jump returns Y80 but apex differs (SMS30.125 vs MSX41–45); right comparison confounded by egg. H28 legacy replay red (SAT count and trajectory), not waived. Remaining source gaps: player 8.8 Vx, full push guards, egg hitbox/pose, run/on-egg states, reverse collision1590h, Force Field visual/bonus. Bank4 traced3F4Fh (177 bytes free), bank6 1DD8h (2228h free); do not allocate blindly. P0 HOLD until independent acceptance and documented regression disposition.
+
+C read reported evidence only; no independent runtime test or merge. Candidate diverged from main; require consolidated reviewed PR after reconciliation.
+
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+## 2026-11-25 — Current checkpoint (supersedes historical entries below)
+
+PR53 and PR56 merged (0b20073, 3973bc1); egg fall/contact and scroll prototype integrated, not full gameplay acceptance. PR57 loss/lives/timer independently audited by A (6 identical ROM builds, 16 replays; forced/injected loss coverage), held pending P0. PR54 H32 component scaffold held for player-dependent integration. User reported wrong sprites, missing assets and inverted movement on 2929ea9. A established wall-jump regression on d142c22 and reproduced one VBlank overrun on both mappers; B014 source probes documented, B015 natural validation pending. No complete faithful playable level certified. Codex owns core gameplay repairs, A independent acceptance plus autonomous actors, B source contracts and validation, C integration/matrix. PR58 merged 05fc73e: source-first mandatory. See current coordination task files and COORDINATOR_HANDOFF.md; historical statuses below are not current. No Actions.
+
+
+## 2026-11-25 — Owner-approved parallel development and acceptance plan
+
+Owner approved core gameplay focus plus independent actor lane. Codex owns player/egg/Force Field/terrain/scroll; A owns independent acceptance and autonomous actor slices (Gangow then Cameel/projectiles, order adjustable to evidence); B owns source-backed actor inventory and incremental contracts plus P0 oracle; C owns dependency/implementation/validation matrix and integration. H32 player-dependent integration remains held, autonomous actor work is not held. Maintain per-actor evidence, implementation, test and dependency status; unknown is not absent. Build reusable level loader/data conversion after core rules, inventory level-specific actors before estimating remaining levels. Require natural paired SMS/MSX playability before accepting P0; synthetic tests alone insufficient. PR57 independent audit PASS does not waive P0 freeze. No Actions.
+
+## P0 checkpoint — wall jump and descent
+
+P0 d142c22 natural input descent Y128 camera16 reported 4/4, one VBlank overrun each. A independent wall-jump regression root cause cd4ba5c: side probes permit X14, legacy vertical AABB cancels jump. SMS behavior not yet established. Codex owns repair, B oracle, A independent acceptance. HOLD.
+
+## P0 checkpoint — B013 and walk candidate
+
+P0 walk dc2fa8b reports 79 host tests, six builds, four animation and four dig replays. B013 c69edaf corrects historical descriptor indexing; current converter not yet shown affected. A audit and Codex consolidated candidate requested. No full acceptance or merge.
+
+## P0 checkpoint — player terrain 4f625db
+
+P0 first correction reported by Codex source 4f625db, branch head 394dc58: old IDs1–4 class20 passable, IDs25–36/82–85 class00 blocked; new mutable class mask E0 and start anchor. 79 host, six builds, eight before/after input-only replays reported. A independent audit requested. Sprite art, descent/camera, natural digging regression and SMS comparison pending. No merge, no coordinator tests. No Actions.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. User tested SMS2MSX-C002-postmap-stream-2929ea9.zip and reports player moves only inside walls, wrong penguin sprite and missing assets. P0 functional acceptance failure, cause unknown. Freeze new feature integration until player movement and visual baseline repaired and independently validated. Existing synthetic tests do not certify playability. Require natural input-only replay and paired visual evidence; no destructive rollback. No Actions.

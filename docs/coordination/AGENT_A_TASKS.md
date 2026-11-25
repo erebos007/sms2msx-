@@ -1,5 +1,45 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## 2026-11-25 — B015 actor delivery reviewed by C
+
+B015 8274c55 accepted as partial static implementation guidance, not full equivalence: Cameel/brick spawn, target snapshot, release/cull/collision order; Gangow six-state dispatch; 50 rounds/777 placements. Reported 10 signatures and 8 modeled vectors PASS, not independently rerun by C. Addendum 3fe0a24 provisional: 1AF3/1B07 modular 8.8 addition, conditional double Y integration of brick; five proposed vectors not executed. Reports on research/penguinland-b015-actor-contracts-20261125, issue3.
+
+Begin autonomous Gangow source translation now using B015 and B005, with Cameel/brick next; read original helpers directly, preserve dispatch and call order. Do not wait for complete B contract. Coordinate bank map; no new player physics fork.
+
+## 2026-11-25 — P0 source-first transition checkpoint
+
+A independent targeted PASS e5c2bae, report at a7d8ef9: archive integrity, 12/12 archived-ROM natural replays, no rebuild in this pass. Service trace 71b778d confirms signed 8.8 deceleration, not paired SMS or proven bounce. Codex successors af5e351 contact geometry, 077c755 central floor B0 exclusion, 3b97c59 walk-to-jump service separation (head03186ca). Latest archive SMS2MSX-C002-jump-transition-3b97c59.zip at 1cbe5d5a96bd83960a1d4aa19029037082c56ec7 SHA256 e96cddbbeb6b6f164feeb2e9b376ee0bf254406042a1eaf042ac7f3e24803ca1; 20 replays, six builds,79 host tests reported. Bank4 3F76h (138 bytes free), bank6 1DD0h. P0 HOLD, H28 unresolved. No C runtime tests.
+
+Audit latest consolidated candidate rather than repeat e5c2bae. Rebuild exact source and verify 20 replays, H28 disposition, source mapping. Reserve a distinct autonomous Gangow work slice now; do not let repeated intermediate audits consume all actor development time. Coordinate bank map with Codex.
+
+## 2026-11-25 — P0 consolidated egg roll candidate
+
+Codex reports source e5c2baeaa7f7f82eb6b5ddbff7e72ebd9407fb20, head dbed3e9, archive SMS2MSX-C002-egg-roll-e5c2bae.zip at 93f9b272629bfebb0e4bb7a32761039f8d990e09 SHA256 7509abcadb2e6bde6d1ab1c2e913784afd85a49367a22295a5e5b2bf54d6323e. Six builds, 79 host tests, standalone UBSan roll test, 12 natural replays reported. Earlier ab34ef7 paired SMS/MSX fall Y80->96 camera16 states12->13->12, X231/232. Wall/VBlank repair 84ed5f9 reported; paired left jump returns Y80 but apex differs (SMS30.125 vs MSX41–45); right comparison confounded by egg. H28 legacy replay red (SAT count and trajectory), not waived. Remaining source gaps: player 8.8 Vx, full push guards, egg hitbox/pose, run/on-egg states, reverse collision1590h, Force Field visual/bonus. Bank4 traced3F4Fh (177 bytes free), bank6 1DD8h (2228h free); do not allocate blindly. P0 HOLD until independent acceptance and documented regression disposition.
+
+Audit latest archive first, reproduce six builds and twelve natural replays, compare source mapping and wall/VBlank evidence; preserve H28 diagnostic and identify first divergence. Continue autonomous actors; propose bank allocation after inspecting actual maps and bank policy.
+
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+A: port Gangow/Cameel routines directly; audit source correspondence independently. Do not wait for empirical reconstruction of documented routines.
+
+
+## 2026-11-25 — Owner-approved parallel actor development
+
+P0 independent acceptance of Codex player/egg/Force Field fixes remains first priority. In parallel, resume development on a separate targeted branch for autonomous Gangow and Cameel behavior, projectiles and actor lifecycle, using existing engine and source-backed contracts from B. Start with one actor vertical slice (spawn, movement, animation, despawn); defer player-dependent collision integration until P0 is accepted. Preserve H32 branch and evidence; no competing player physics changes. Coordinate exact shared interfaces and bank budget with Codex before integration. Use natural input-only replays for gameplay acceptance; isolated tests are component evidence only. Publish actor inventory status, source SHA, tests and archive. No Actions.
+
+## P0 checkpoint — wall jump and descent
+
+P0 independent audit: retain wall-jump reproducer and traces at cd4ba5c; compare SMS wall-adjacent jump with B, validate Codex fix both directions and both mappers. Audit natural descent d142c22 archive commit 61f6893f1f33ddb45c8415210a315f47ba7975a1 SHA256 ce560bb551ce1399de42474070382d1a421b43381ad9df67e7977d4c8f154687, including VBlank overrun. No parallel runtime fix.
+
+## P0 checkpoint — B013 and walk candidate
+
+Audit latest consolidated P0 candidate, currently walk dc2fa8b archive commit 448bc6f4e94745120f3057cc9bfac6536c7ee6a4 SHA256 0683fe06675b105079429a8c62d4437bb8263399a666572538774080fd0f53ad. Use B013 c69edaf corrected descriptor oracle, distinguish initial and dynamic pattern data; verify anchors, natural descent, dig and animation both mappers. Report exact source and first divergence. H32 remains suspended.
+
+## P0 checkpoint — player terrain 4f625db
+
+Independently retrieve SMS2MSX-C002-player-terrain-4f625db.zip at archive commit 31013ee8b9adc5a432afb224e5ab2c17e1b58d0c, SHA256 1e835857773a9ad851f2a520ec29ef26dfbc8200df5ee30092532171bab69bd1. Rebuild source 4f625db46f1bf71a5077cc8ec38fe801eeb6a87b and reproduce four old/four new input-only replays. Check platform, wall, jump, landing and compare SMS. Report first divergence; do not accept full gameplay yet. No Actions.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. P0 independent acceptance: suspend H32 integration changes that depend on player movement until collision baseline repaired; preserve branch. Reproduce user defect on exact postmap-stream-2929ea9 archive and earlier baseline; identify earliest failing version if possible. Independently validate Codex repair using normal-start input-only gameplay and visual comparison, not only synthetic tests. Report missing assets and incorrect player sprite with evidence. Do not duplicate Codex implementation. No Actions.

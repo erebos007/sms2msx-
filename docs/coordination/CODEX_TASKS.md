@@ -1,5 +1,39 @@
 # Coordinator → Codex
 
+## 2026-11-25 — P0 source-first transition checkpoint
+
+A independent targeted PASS e5c2bae, report at a7d8ef9: archive integrity, 12/12 archived-ROM natural replays, no rebuild in this pass. Service trace 71b778d confirms signed 8.8 deceleration, not paired SMS or proven bounce. Codex successors af5e351 contact geometry, 077c755 central floor B0 exclusion, 3b97c59 walk-to-jump service separation (head03186ca). Latest archive SMS2MSX-C002-jump-transition-3b97c59.zip at 1cbe5d5a96bd83960a1d4aa19029037082c56ec7 SHA256 e96cddbbeb6b6f164feeb2e9b376ee0bf254406042a1eaf042ac7f3e24803ca1; 20 replays, six builds,79 host tests reported. Bank4 3F76h (138 bytes free), bank6 1DD0h. P0 HOLD, H28 unresolved. No C runtime tests.
+
+Continue Penguin_WalkInput and full source FSM; identify BgAnim_Tick/E0 dependency. Prepare a consolidated review branch reconciled with main, including H28 semantic regression and paired natural evidence. Coordinate autonomous actor bank allocation with A. No merge until review.
+
+## 2026-11-25 — P0 consolidated egg roll candidate
+
+Codex reports source e5c2baeaa7f7f82eb6b5ddbff7e72ebd9407fb20, head dbed3e9, archive SMS2MSX-C002-egg-roll-e5c2bae.zip at 93f9b272629bfebb0e4bb7a32761039f8d990e09 SHA256 7509abcadb2e6bde6d1ab1c2e913784afd85a49367a22295a5e5b2bf54d6323e. Six builds, 79 host tests, standalone UBSan roll test, 12 natural replays reported. Earlier ab34ef7 paired SMS/MSX fall Y80->96 camera16 states12->13->12, X231/232. Wall/VBlank repair 84ed5f9 reported; paired left jump returns Y80 but apex differs (SMS30.125 vs MSX41–45); right comparison confounded by egg. H28 legacy replay red (SAT count and trajectory), not waived. Remaining source gaps: player 8.8 Vx, full push guards, egg hitbox/pose, run/on-egg states, reverse collision1590h, Force Field visual/bonus. Bank4 traced3F4Fh (177 bytes free), bank6 1DD8h (2228h free); do not allocate blindly. P0 HOLD until independent acceptance and documented regression disposition.
+
+Reconcile latest main, consolidate candidate and source mapping; restore or explicitly replace H28 diagnostic with equivalent semantic coverage, no silent waiver. Continue original player/egg routines and Force Field. Coordinate bank allocation with A before new actor code. Publish reproducible package for A.
+
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+Codex: apply immediately to egg push/roll and P0 player FSM; do not wait for B015 to translate known source. Keep natural acceptance tests.
+
+
+## 2026-11-25 — Owner-approved gameplay focus and parallel actor lane
+
+Own faithful core loop: player movement/jump/dig -> egg interaction/push/fall -> visible Force Field tracking and bonus effects -> scrolling -> natural level completion. P0 wall-jump, sprite/asset fidelity and VBlank defects remain first. Use original Z80 routines and B contracts rather than speculative physics; require normal-start input-only paired SMS/MSX evidence, both mappers, no-options regression. A may develop autonomous Gangow/Cameel/projectile lifecycle independently on targeted branches; coordinate interfaces, bank allocation and integration with A, no duplicate implementation. Do not resume victory expansion until core movement/egg/Force Field acceptance; preserve existing work. No Actions.
+
+## P0 checkpoint — wall jump and descent
+
+P0 regression d142c22: A report cd4ba5c8ca48f8ee026bcc300b38d2bab7d68f50 establishes consumed jump at X14/Y64 cancelled by occupied(14,63) hitting class20 cell (1,7). Parent d4910d7 stops X16 and jumps. Resolve mismatch of side probes and legacy vertical AABB using original SMS contract, not arbitrary X clamp. Coordinate B/A; test wall jump both directions, ceiling, landing, natural descent and dig on both mappers/machines. Natural descent Y128 camera16 passes but one VBlank overrun per replay; isolate and fix. Fixed traced ASCII8 5EACh leaves 84 bytes to 5F00h guard; bank4 3F25h leaves 219 bytes. Preserve limits and no-options baseline.
+
+## P0 checkpoint — B013 and walk candidate
+
+B013 c69edaf supersedes historical descriptor report: signed Y, signed X, unsigned pattern at offsets 0,1,2. Audit current converter before changing it; distinguish static initial pattern blob from dynamic frame uploads. Verify initial player anchor (136,80), bbox [124,148)x[56,80), egg anchor (184,80), bbox [176,192)x[63,79); explain any intentional scenario difference. Consolidate P0 on walk dc2fa8b successor, use B011/B012 movement contracts, paired SMS/MSX captures and input-only descent. Publish exact source/archive SHA and reproducible tests; no victory expansion.
+
+## P0 checkpoint — player terrain 4f625db
+
+Player terrain milestone 4f625db received, independent audit assigned A. Continue P0: natural descent/camera, exact player FSM/probes with B010, original player/egg sprite art and anchors, inventory missing assets. Recalibrate historical digging replay on natural inputs, preserve egg regressions; do not resume victory or claim full acceptance. Bank4 traced only 26 bytes free; use existing bank policy. Publish next integrated candidate with paired SMS/MSX visual evidence. No Actions.
+
 ## URGENT P0 — user ROM test 2026-11-24
 
 User reports on SMS2MSX-C002-postmap-stream-2929ea9.zip: missing assets, incorrect penguin sprite, controlled sprite can move ONLY inside walls instead of outside walls on platforms. Observed by user, not yet reproduced by coordinator. Supersedes conflicting feature priorities below. P0: suspend new victory/postmap feature work. Own player movement/collision and visual fidelity repair. Compare exact tested source 2929ea9 against original SMS and previous integrated builds; identify first divergence, inspect class semantics, probe coordinates, sprite anchor, WORLD/SCREEN/PNT mapping, player FSM. Do not blindly invert solidity. Correct player sprite using source assets and audit missing assets. Provide normal-start input-only replay showing player walking on platforms, wall rejection, jump, fall, landing and camera movement, with paired SMS/MSX screenshots/video and measured positions/classes. Both mappers, no injection for acceptance. Preserve existing validated mechanisms. Publish exact source and archive. No Actions.

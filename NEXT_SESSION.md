@@ -1,5 +1,10 @@
 # 2026-11-21 — Coordination multi-agents intégrée (PR #5 et #2)
 
+## 2026-11-25 — Current checkpoint (supersedes historical entries below)
+
+PR53 and PR56 merged (0b20073, 3973bc1); egg fall/contact and scroll prototype integrated, not full gameplay acceptance. PR57 loss/lives/timer independently audited by A (6 identical ROM builds, 16 replays; forced/injected loss coverage), held pending P0. PR54 H32 component scaffold held for player-dependent integration. User reported wrong sprites, missing assets and inverted movement on 2929ea9. A established wall-jump regression on d142c22 and reproduced one VBlank overrun on both mappers; B014 source probes documented, B015 natural validation pending. No complete faithful playable level certified. Codex owns core gameplay repairs, A independent acceptance plus autonomous actors, B source contracts and validation, C integration/matrix. PR58 merged 05fc73e: source-first mandatory. See current coordination task files and COORDINATOR_HANDOFF.md; historical statuses below are not current. No Actions.
+
+
 **Constat vérifié sur GitHub main :** PR [#5](https://github.com/erebos007/sms2msx-/pull/5) (gouvernance) et [#2](https://github.com/erebos007/sms2msx-/pull/2) (handoff RE H01/H02) fusionnées. Les neuf documents du protocole de reprise existent désormais dans main, dont `docs/coordination/PROJECT_INSTRUCTIONS.md`, `AGENT_GOVERNANCE.md`, `RE_DEVELOPMENT_INTERFACE.md` et `COORDINATOR_HANDOFF.md`. Les notes historiques ci-dessous décrivent l'état **avant** ces fusions et ne doivent pas être lues comme statut actuel.
 
 **Coordinateur :** consulter `docs/coordination/COORDINATOR_HANDOFF.md`, vérifier les branches et Issues #3/#4, puis poursuivre la coordination. **A :** utiliser les preuves H01/H02 intégrées sans interpréter les classes SMS comme des booléens de solidité ; préserver la préversion interactive. **B :** fournir les prédicats de collision et les traces de mutation de briques demandés dans #3/#4. Ne pas déclencher de GitHub Actions.
