@@ -6,6 +6,7 @@
 #include "egg13_vertical.h"
 #include "egg13_contact.h"
 #include "world_collision.h"
+#include "bg_anim.h"
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
@@ -62,7 +63,7 @@ void pl_preview_egg_init(void)
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 {
     if(!classes || pl_preview_round_lost)return;
-    w.classes=classes;w.scroll_px=scroll_px;w.c19c=0;
+    w.classes=classes;w.scroll_px=scroll_px;w.c19c=pl_bg_anim_frame;
     if(egg.state==0x12U){
         /* Run original H08/H25/H28 terrain gate once per actor update.
          * There is no Button2->egg shortcut. Actor pool certification is

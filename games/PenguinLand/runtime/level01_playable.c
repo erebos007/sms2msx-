@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include "../../../src/backend/msx2/vdp.h"
+#include "bg_anim.h"
 /* First playable Level 1: real G3 assets, existing PNT/VRAM/SAT engine. */
 /* The actor silhouette and solid-ID table remain provisional. */
 uint8_t row_buffer[32];
@@ -177,6 +178,10 @@ uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
     /* Convert the box corner to its foot anchor, then probe at X ± 5. */
     left=level_classes[row*PL_WORLD_WIDTH+((x+3U)>>3)];
     right=level_classes[row*PL_WORLD_WIDTH+((x+13U)>>3)];
+    if(pl_bg_anim_frame) {
+        if((left&0xf0U)==0xe0U) left=0U;
+        if((right&0xf0U)==0xe0U) right=0U;
+    }
     if (((left|right)&0xe0U)==0U) return 0U;
     /* Penguin_Walk (0D3E) and Penguin_Air (11D2) check B0 at the center. */
     center=level_classes[row*PL_WORLD_WIDTH+((x+8U)>>3)];
@@ -186,7 +191,11 @@ uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx)
 {
     (void)ctx;
     if(x>=PL_WORLD_WIDTH || y>=PL_WORLD_HEIGHT) return 1U;
-    return (level_classes[y*PL_WORLD_WIDTH+x]&0xe0U)!=0U;
+    {
+        uint8_t klass=level_classes[y*PL_WORLD_WIDTH+x];
+        if(pl_bg_anim_frame && (klass&0xf0U)==0xe0U) return 0U;
+        return (klass&0xe0U)!=0U;
+    }
 }
 #endif
 static void gameplay_init(void) {
@@ -282,6 +291,10 @@ static void upload_banked_gfx(uint32_t base, uint8_t kind)
 }
 #ifdef PL_EGG_PLAYABLE
 extern void pl_postmap_upload_gfx(void) __banked;
+extern void sms_banked_copy_bg_anim(uint8_t frame,uint8_t *patterns,
+                                    uint8_t *colors) __banked;
+static uint8_t bg_anim_patterns[64],bg_anim_colors[64];
+static uint8_t bg_anim_upload_sections;
 #endif
 static void upload_g3_section(uint32_t pattern_base, uint32_t color_base)
 {
@@ -378,6 +391,10 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #ifdef PL_GAMEPLAY_TRACE
     pl_trace_capture(&penguin,input_last,input_trig,&b2_live,*pixel);
 #endif
+    if(pl_bg_anim_tick()) {
+        sms_banked_copy_bg_anim(pl_bg_anim_frame,bg_anim_patterns,bg_anim_colors);
+        bg_anim_upload_sections=6U;
+    }
 #endif
 #ifdef PL_C0_DIAGNOSTIC
     pl_c0_diag_step(&c0_diag,frame_count);
@@ -458,6 +475,10 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     di
 #endasm
 #ifdef PL_EGG_PLAYABLE
+    if(bg_anim_upload_sections && !size && !color_length) {
+        pl_bg_anim_upload_vram(bg_anim_patterns,bg_anim_colors);
+        --bg_anim_upload_sections;
+    }
     /* PNT, SAT and sprite colors all share VRAM page 2. */
     sms2msx_vdp_write_register(14,2U);
     if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
@@ -518,6 +539,8 @@ reset_round:
     dropped_d8=good_frames=line_overrun=color_updates=0U;
     previous_trigger=gravity_clock=idle_clock=0U;
     input_last=input_trig=penguin_frame=player_facing_right=0U;
+    pl_bg_anim_init();
+    bg_anim_upload_sections=0U;
 #ifdef PL_GAMEPLAY_TRACE
     pl_trace_reset();
 #endif

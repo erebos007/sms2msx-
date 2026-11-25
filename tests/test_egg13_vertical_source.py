@@ -12,7 +12,8 @@ class Egg13VerticalTest(unittest.TestCase):
     @unittest.skipUnless(shutil.which('gcc'), 'gcc unavailable')
     def test_preview_center_contact(self):
         self._run(['-I'+str(TEST/'host_stubs'),'-I'+str(GAME),
-                   str(GAME/'egg_preview.c'),str(TEST/'test_egg13_preview_host.c')])
+                   str(GAME/'bg_anim.c'),str(GAME/'egg_preview.c'),
+                   str(TEST/'test_egg13_preview_host.c')])
     def _run(self,files):
         with tempfile.TemporaryDirectory() as d:
             exe=str(Path(d)/'test')

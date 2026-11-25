@@ -21,7 +21,8 @@ class PlayableTraceEggTest(unittest.TestCase):
             exe=Path(tmp)/'test'
             cmd=['gcc','-std=c99','-Wall','-Wextra','-Werror',
                  '-fsanitize=undefined','-fno-omit-frame-pointer',
-                 '-I'+str(ROOT/'tests/stubs'),'-I'+str(GAME),str(GAME/'egg_preview.c'),
+                 '-I'+str(ROOT/'tests/stubs'),'-I'+str(GAME),str(GAME/'bg_anim.c'),
+                 str(GAME/'egg_preview.c'),
                  str(GAME/'playable_trace.c'),str(TEST),'-o',str(exe)]
             subprocess.run(cmd,check=True,capture_output=True,text=True)
             r=subprocess.run([str(exe)],check=True,capture_output=True,text=True)
