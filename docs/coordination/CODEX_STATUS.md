@@ -57,3 +57,7 @@
 - Six builds ASCII8/ASCII16 validés par map, `tests/openmsx/validate_penguinland_egg_playable.sh` **4/4** sans trace C-BIOS, replays V2 **8/8** sur C-BIOS et Sony. Sur action : retour 12h à Y112, caméra à 32 px, mutations H23 et PNT attendus. Contrôle : état 12h à Y80, caméra fixe. Aucun échec scheduler ou dépassement VBlank observé. Les SHA sans options sont identiques aux références.
 - Banque 4 : `3F28h` avec trace (**216 octets libres**), `38E8h` sans trace. Code fixe avec trace : `5C7Bh` ASCII8, `5C5Ch` ASCII16. SHA-256 ROM tracées : `20f7532817d563e7c4205832efa68136791cdc5ce69573871cfff71d482fc2be` et `ecf1bb768a4d29a6eacbe8e1c2068807373e0ee0e5d748faa160729be1c7d1ca`. Sans trace : `eb42330df6ed7c9d9d03e0e1cb3f5090d3752aedcfbb9ee880a775cee53ff632` et `12867ca80cb13c531e8d680f88d40ad7a76ef97bb359363f7b20397ea7b48332`.
 - Archive `SMS2MSX-C002-B003-6788ffd.zip`, SHA-256 `1161d105f99e966c0ac7da154093d20770f22f732c55fda94227670c58c5c2e8`. Tous les journaux et fichiers archivés sont dans le manifeste vérifié. Aucune ROM SMS ni BIOS dans l’archive ou dans Git. Aucune Action.
+
+## Règle permanente de portage
+
+- Branche `codex/source-first-porting`, consignes au commit `13cf46b3aade6703e2d24204e78be92b13adb9fd`. Pour revue par C : les routines Z80 disponibles guident l’implémentation. Les replays vérifient la correspondance et les écarts sont documentés. Appliquer la règle aux prochains travaux sur la poussée et le roulement de l’œuf. Vérifications : `git diff --check` et déclencheurs des workflows manuels.

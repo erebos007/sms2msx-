@@ -5,6 +5,14 @@
 
 Ce document complète le bootstrap des instructions du projet ChatGPT. Il ne remplace ni les règles de sécurité et d'autorisation de priorité supérieure, ni la directive stratégique, ni la gouvernance multi-agents.
 
+## Portage des routines de gameplay
+
+Les sources Z80 originales font référence pour le comportement. Pour chaque mécanisme, identifier les routines, leurs appels, leurs données et l’ordre d’exécution, puis les reprendre ou les traduire en conservant les états, les transitions, les conditions, les constantes et l’arithmétique d’origine. Préserver notamment les signes et les fractions du format 8.8 lorsque la routine les utilise. Adapter les interfaces matérielles au MSX2, notamment les entrées, le VDP, le son et l’organisation mémoire. Documenter tout écart de comportement imposé par une contrainte de portage.
+
+Utiliser les observations SMS et les replays SMS/MSX2 pour vérifier le port aux mêmes étapes de simulation. Quand une source manque ou qu’un passage reste ambigu, documenter la partie concernée et les résultats observés. Marquer toute solution provisoire comme telle et poursuivre les parties dont les sources sont établies.
+
+Pour chaque changement de gameplay, joindre à la revue les références des routines d’origine, leur correspondance avec le code MSX2, les adaptations effectuées et les validations réellement exécutées. C vérifie cette correspondance avant d’accepter le changement. Appliquer aussi cette règle lorsqu’une approximation existante est reprise.
+
 ## 1. Planification avant exécution
 
 Pour chaque tâche technique significative :
