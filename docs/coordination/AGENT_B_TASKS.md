@@ -1,5 +1,9 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## 2026-11-25 — Owner-approved actor contracts
+
+P0 natural SMS player/egg/Force Field oracle remains urgent. In parallel with A's autonomous actor development, produce an exhaustive actor/interactive-object inventory from original dispatch tables, level placement/spawn data and source routines, reusing existing RE. Prioritize Gangow, Cameel, dropped bricks, springs, bonuses and hidden objects. For each provide init, FSM, fixed-point physics, probes, animation descriptors, lifecycle, interactions, score/audio and level dependencies; distinguish static proof, dynamic evidence and unknowns. Deliver incremental contracts to A without waiting for full inventory. Use dynamic RE to resolve ambiguities and validate, not duplicate source analysis. No runtime changes or Actions.
+
 ## P0 checkpoint — wall jump and descent
 
 P0 targeted oracle: determine original SMS wall-adjacent jump behavior and exact vertical/head probes and state guards, especially class20 and side probe X±6. A established MSX2 regression d142c22 X14/Y64 occupied(14,63) cell(1,7), parent X16 jumps. Provide discriminating natural SMS replay or source-backed vectors; distinguish observed from inferred. Avoid duplicating runtime changes.
