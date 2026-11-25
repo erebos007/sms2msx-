@@ -1,5 +1,11 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+A: port Gangow/Cameel routines directly; audit source correspondence independently. Do not wait for empirical reconstruction of documented routines.
+
+
 ## 2026-11-25 — Owner-approved parallel actor development
 
 P0 independent acceptance of Codex player/egg/Force Field fixes remains first priority. In parallel, resume development on a separate targeted branch for autonomous Gangow and Cameel behavior, projectiles and actor lifecycle, using existing engine and source-backed contracts from B. Start with one actor vertical slice (spawn, movement, animation, despawn); defer player-dependent collision integration until P0 is accepted. Preserve H32 branch and evidence; no competing player physics changes. Coordinate exact shared interfaces and bank budget with Codex before integration. Use natural input-only replays for gameplay acceptance; isolated tests are component evidence only. Publish actor inventory status, source SHA, tests and archive. No Actions.
