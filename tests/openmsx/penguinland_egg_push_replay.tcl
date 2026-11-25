@@ -46,12 +46,19 @@ if {[info exists ::env(PUSH_LEFT)]} {
     after time 13.5 {keymatrixdown 8 1; keymatrixdown 8 128; release_right_at_x 218}
     after time 15.2 {keymatrixup 8 1; keymatrixup 8 128}
     after time 16 {
-        check_push 218 220 184 186
+        check_push 218 220 184 200
         keymatrixdown 8 16
     }
-    after time 17 {keymatrixup 8 16}
+    after time 17 {
+        keymatrixup 8 16
+        set release_x [debug read memory $::env(EGG_X_ADDR)]
+    }
     after time 18 {
-        check_push 170 180 150 160
+        check_push 170 180 120 150
+        if {[debug read memory $::env(EGG_X_ADDR)] >= $release_x} {
+            puts stderr "Egg did not continue rolling after key release"
+            exit 1
+        }
         finish
     }
 } else {

@@ -33,7 +33,11 @@ void pl_preview_egg_init(void)
     egg.x_fp=0x6740U; /* H28 contact fixture, X=103.25. */
 #endif
     egg.screen_y=80U; /* Level01 H28 source Y=80, scroll epoch 0 */
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+    egg.c28c=0x5000U; /* Egg_Init sets C28C/C28D to 00h/50h. */
+#else
     egg.c28c=0;
+#endif
     /* The current MSX playable runtime HAS NO external C580 or three
      * temporary SMS actor slots. This is a verified fact about this engine,
      * not a claim about actors present in the original game. */
@@ -51,13 +55,10 @@ void pl_preview_egg_init(void)
     pl_preview_egg_state=0x12;pl_preview_egg_outcome=0;pl_preview_egg_falls=0;
     pl_preview_egg_world_y_fp=(uint32_t)80U<<8;
     pl_preview_egg_vy_fp=0U;
-}
 #if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
-void pl_preview_egg_translate(int8_t dx)
-{
-    egg.x_fp+=(int16_t)dx*256;
-}
+    pl_egg_vx_fp=0;
 #endif
+}
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 {
     if(!classes || pl_preview_round_lost)return;
@@ -77,6 +78,12 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             pl_preview_egg_vy_fp=0U;
             pl_preview_egg_grounded=0U;
         }
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+        if (egg.state==0x12U && pl_preview_egg_outcome!=PL_EGG12_STEP_EXTERNAL_X)
+            pl_egg_roll_x(&egg.x_fp,&egg.c28c,pl_preview_egg_world_y);
+        else if (egg.state==0x13U)
+            pl_egg_vx_fp=0; /* Egg_StartFall, normal non-running branch. */
+#endif
         pl_preview_egg_state=egg.state;
         /* A prefilter SKIP/UNKNOWN did not query the WORLD at all.
          * Never expose its zero-initialized evidence as a real class read. */
