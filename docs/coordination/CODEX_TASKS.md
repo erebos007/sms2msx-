@@ -1,5 +1,11 @@
 # Coordinator → Codex
 
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+Codex: apply immediately to egg push/roll and P0 player FSM; do not wait for B015 to translate known source. Keep natural acceptance tests.
+
+
 ## 2026-11-25 — Owner-approved gameplay focus and parallel actor lane
 
 Own faithful core loop: player movement/jump/dig -> egg interaction/push/fall -> visible Force Field tracking and bonus effects -> scrolling -> natural level completion. P0 wall-jump, sprite/asset fidelity and VBlank defects remain first. Use original Z80 routines and B contracts rather than speculative physics; require normal-start input-only paired SMS/MSX evidence, both mappers, no-options regression. A may develop autonomous Gangow/Cameel/projectile lifecycle independently on targeted branches; coordinate interfaces, bank allocation and integration with A, no duplicate implementation. Do not resume victory expansion until core movement/egg/Force Field acceptance; preserve existing work. No Actions.
