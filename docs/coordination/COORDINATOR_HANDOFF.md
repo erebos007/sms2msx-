@@ -1,5 +1,11 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-25 — B015 actor delivery reviewed by C
+
+B015 8274c55 accepted as partial static implementation guidance, not full equivalence: Cameel/brick spawn, target snapshot, release/cull/collision order; Gangow six-state dispatch; 50 rounds/777 placements. Reported 10 signatures and 8 modeled vectors PASS, not independently rerun by C. Addendum 3fe0a24 provisional: 1AF3/1B07 modular 8.8 addition, conditional double Y integration of brick; five proposed vectors not executed. Reports on research/penguinland-b015-actor-contracts-20261125, issue3.
+
+B015 reviewed and routed to A/B; no runtime acceptance or merge. PR54/57 remain held under P0.
+
 ## 2026-11-25 — P0 source-first transition checkpoint
 
 A independent targeted PASS e5c2bae, report at a7d8ef9: archive integrity, 12/12 archived-ROM natural replays, no rebuild in this pass. Service trace 71b778d confirms signed 8.8 deceleration, not paired SMS or proven bounce. Codex successors af5e351 contact geometry, 077c755 central floor B0 exclusion, 3b97c59 walk-to-jump service separation (head03186ca). Latest archive SMS2MSX-C002-jump-transition-3b97c59.zip at 1cbe5d5a96bd83960a1d4aa19029037082c56ec7 SHA256 e96cddbbeb6b6f164feeb2e9b376ee0bf254406042a1eaf042ac7f3e24803ca1; 20 replays, six builds,79 host tests reported. Bank4 3F76h (138 bytes free), bank6 1DD0h. P0 HOLD, H28 unresolved. No C runtime tests.
