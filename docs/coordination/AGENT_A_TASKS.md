@@ -1,5 +1,9 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## P0 checkpoint — wall jump and descent
+
+P0 independent audit: retain wall-jump reproducer and traces at cd4ba5c; compare SMS wall-adjacent jump with B, validate Codex fix both directions and both mappers. Audit natural descent d142c22 archive commit 61f6893f1f33ddb45c8415210a315f47ba7975a1 SHA256 ce560bb551ce1399de42474070382d1a421b43381ad9df67e7977d4c8f154687, including VBlank overrun. No parallel runtime fix.
+
 ## P0 checkpoint — B013 and walk candidate
 
 Audit latest consolidated P0 candidate, currently walk dc2fa8b archive commit 448bc6f4e94745120f3057cc9bfac6536c7ee6a4 SHA256 0683fe06675b105079429a8c62d4437bb8263399a666572538774080fd0f53ad. Use B013 c69edaf corrected descriptor oracle, distinguish initial and dynamic pattern data; verify anchors, natural descent, dig and animation both mappers. Report exact source and first divergence. H32 remains suspended.
