@@ -1,4 +1,7 @@
 #include "actor_sim.h"
+#ifdef PL_EGG_PLAYABLE
+extern uint8_t pl_player_floor_support(uint16_t x, uint16_t y);
+#endif
 /* 16x16 conservative boxes over 8x8 terrain. VDP-independent. */
 static uint8_t occupied(int32_t x, int32_t y, pl_solid_fn solid, void *ctx)
 {
@@ -31,14 +34,24 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
     n=dy<0 ? -(int16_t)dy : dy;
     while (n--) {
         int32_t ny=py+(dy>0 ? 1 : -1);
+#ifdef PL_EGG_PLAYABLE
+        if (dy>0 ? pl_player_floor_support((uint16_t)px,(uint16_t)(py+PL_ACTOR_SIZE))
+                 : occupied(px,ny,solid,ctx)) {
+#else
         if (occupied(px,ny,solid,ctx)) {
+#endif
             if (dy>0) a->grounded=1;
             a->vy=0; break;
         }
         py=ny;
     }
     /* An actor with zero vertical velocity remains grounded on contact. */
+#ifdef PL_EGG_PLAYABLE
+    if (dy>=0 && pl_player_floor_support((uint16_t)px,(uint16_t)(py+PL_ACTOR_SIZE)))
+        a->grounded=1;
+#else
     if (dy>=0 && occupied(px,py+1,solid,ctx)) a->grounded=1;
+#endif
     a->x_fp=px*256L+(a->x_fp%256L);
     a->y_fp=py*256L+(a->y_fp%256L);
 }

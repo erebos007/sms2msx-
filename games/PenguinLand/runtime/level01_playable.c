@@ -166,6 +166,16 @@ read_jump_ready:
 #ifdef PL_EGG_PLAYABLE
 extern int16_t pl_player_vy_fp;
 uint16_t pl_player_scroll_px;
+uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
+{
+    uint16_t row=y>>3;
+    uint8_t left,right;
+    if(row>=PL_WORLD_HEIGHT) return 1U;
+    /* Convert the box corner to its foot anchor, then probe at X ± 5. */
+    left=level_classes[row*PL_WORLD_WIDTH+((x+3U)>>3)];
+    right=level_classes[row*PL_WORLD_WIDTH+((x+13U)>>3)];
+    return ((left|right)&0xe0U)!=0U && (right&0xf0U)!=0xb0U;
+}
 uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx)
 {
     (void)ctx;
