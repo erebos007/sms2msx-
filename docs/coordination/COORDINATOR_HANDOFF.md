@@ -1,5 +1,9 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-25 — Owner-approved parallel development and acceptance plan
+
+Owner approved core gameplay focus plus independent actor lane. Codex owns player/egg/Force Field/terrain/scroll; A owns independent acceptance and autonomous actor slices (Gangow then Cameel/projectiles, order adjustable to evidence); B owns source-backed actor inventory and incremental contracts plus P0 oracle; C owns dependency/implementation/validation matrix and integration. H32 player-dependent integration remains held, autonomous actor work is not held. Maintain per-actor evidence, implementation, test and dependency status; unknown is not absent. Build reusable level loader/data conversion after core rules, inventory level-specific actors before estimating remaining levels. Require natural paired SMS/MSX playability before accepting P0; synthetic tests alone insufficient. PR57 independent audit PASS does not waive P0 freeze. No Actions.
+
 ## P0 checkpoint — wall jump and descent
 
 P0 d142c22 natural input descent Y128 camera16 reported 4/4, one VBlank overrun each. A independent wall-jump regression root cause cd4ba5c: side probes permit X14, legacy vertical AABB cancels jump. SMS behavior not yet established. Codex owns repair, B oracle, A independent acceptance. HOLD.
