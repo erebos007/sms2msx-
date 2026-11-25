@@ -1,5 +1,9 @@
 # Coordinator → Codex
 
+## P0 checkpoint — wall jump and descent
+
+P0 regression d142c22: A report cd4ba5c8ca48f8ee026bcc300b38d2bab7d68f50 establishes consumed jump at X14/Y64 cancelled by occupied(14,63) hitting class20 cell (1,7). Parent d4910d7 stops X16 and jumps. Resolve mismatch of side probes and legacy vertical AABB using original SMS contract, not arbitrary X clamp. Coordinate B/A; test wall jump both directions, ceiling, landing, natural descent and dig on both mappers/machines. Natural descent Y128 camera16 passes but one VBlank overrun per replay; isolate and fix. Fixed traced ASCII8 5EACh leaves 84 bytes to 5F00h guard; bank4 3F25h leaves 219 bytes. Preserve limits and no-options baseline.
+
 ## P0 checkpoint — B013 and walk candidate
 
 B013 c69edaf supersedes historical descriptor report: signed Y, signed X, unsigned pattern at offsets 0,1,2. Audit current converter before changing it; distinguish static initial pattern blob from dynamic frame uploads. Verify initial player anchor (136,80), bbox [124,148)x[56,80), egg anchor (184,80), bbox [176,192)x[63,79); explain any intentional scenario difference. Consolidate P0 on walk dc2fa8b successor, use B011/B012 movement contracts, paired SMS/MSX captures and input-only descent. Publish exact source/archive SHA and reproducible tests; no victory expansion.
