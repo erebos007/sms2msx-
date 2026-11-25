@@ -237,3 +237,12 @@
 - Six builds z88dk via `tools/mapper/build_level01_playable.sh`, code fixe tracé 5DB4h/5D95h et builds sans options bit-identiques au candidat précédent. 79 tests locaux. Aucune Action.
 - ROM ASCII8 SHA-256 `bd02c6b7f46ae9c1a840160eca8886e84a6c46ded639ecbc3ecf61ad6a3386c8`, ASCII16 `e08efe1d1ba02af452b4df4da3be9c8706b2b0a1765e686463f2a9536d48267a`.
 - Archive `artifacts/validation/SMS2MSX-C002-wall-vblank-84ed5f9.zip`, commit `eb26aba48831823ff23a267bfb3206631f0aaaf5`, SHA-256 distant vérifié `19de191dd984b09fab8a048023b699ed2d9d0d8b74de07793261ade2c9045fb1`.
+
+## P0 · Creusement pendant une mise à jour du défilement
+
+- Source `8c85717f64899c848c836d13c7af6b5dbdd5d85b`, branche `codex/c002-dig-during-scroll`, basée sur le candidat mur/VBlank. Une pression CTRL mise en attente par un transfert PNT conserve ses coordonnées et son orientation au moment de la pression. Le moteur vérifie la classe WORLD courante avec cette origine, puis rafraîchit les tuiles avec la ligne du planificateur courant.
+- Le test C `tests/test_button2_live.c` passe avec GCC et UBSan/bounds. Il simule un changement de ligne PNT, de position et d’orientation entre la pression et son traitement. Seul le bloc visé à la pression est détruit. Le franchissement exact de cette fenêtre de transfert a été testé côté hôte.
+- Rejouer `tests/openmsx/penguinland_natural_descent_replay.tcl` avec `SECOND_DIG=1` et `PROBE_OUT` sur la ROM intégrée. Les quatre combinaisons ASCII8/16 × C-BIOS/Sony atteignent Y144, caméra 32, deux creusements et douze phases observées, zéro dépassement VBlank. Aucune écriture mémoire dans ce replay. Le parcours intégral et la comparaison appariée SMS/MSX restent ouverts.
+- 79 tests de `sh devlab/validate-local.sh`. Six builds via `tools/mapper/build_level01_playable.sh` et ROM sans options bit-identiques. Banque 4 tracée 3F0Ah, banque 6 1B5Ch, code fixe tracé 5DB4h/5D95h. Aucune Action.
+- ROM ASCII8 SHA-256 `6cd42baa97c4fd1c55692a8b57996f9c8a5b24ab640be740cb7792aaf48a0676`, ASCII16 `b72b292c2c6000fa22d373c4a0431843e0c021b2714923c0518d06737669c1db`.
+- Archive `artifacts/validation/SMS2MSX-C002-dig-scroll-8c85717.zip`, commit `cb96944631dc5cdfd7b17ca3862f7589a0c11cde`, SHA-256 distant vérifié `b0155fb6f07698c33ebca389c1d23f95c3683437c10dd8e3afd70698822d9794`.
