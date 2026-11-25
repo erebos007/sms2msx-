@@ -1,5 +1,11 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+B: B015 is validation of source-derived behavior, not a prerequisite to porting known routines. Prioritize routine inventory, call/data dependencies and hardware adaptation contracts; dynamic investigation only for unknowns or discrepancies.
+
+
 ## B015 — P0 natural SMS wall-jump oracle (2026-11-25)
 
 B014 static probes and integration vectors received; do not repeat them. Capture natural SMS input-only wall-adjacent jumps in both directions, with open-space control, release/held jump, ceiling and landing where feasible. Record consumed input, state, anchor SCREEN/WORLD, scroll, 8.8 velocity, head X±5/Y−16 and side X±6 probes and effective classes, first divergence against A/Codex traces. Preserve original frame/service distinction. If emulator or fixture unavailable, publish exact blocker and continue source-backed Gangow actor contract for A. Send incremental results to A and Codex. No runtime edits or Actions.
