@@ -63,7 +63,7 @@ if {[info exists ::env(PUSH_LEFT)]} {
     }
 } else {
     after time 12 {keymatrixdown 8 128}
-    after time 15 {check_push 212 212 230 232}
+    after time 15 {check_push 218 218 230 232}
     after time 16 {keymatrixup 8 128}
     if {[info exists ::env(DIG_AFTER_PUSH)]} {
         after time 16.5 {sample_fall}
@@ -82,6 +82,6 @@ if {[info exists ::env(PUSH_LEFT)]} {
             finish
         }
     } else {
-        after time 17 {check_push 212 212 230 232; finish}
+        after time 17 {check_push 218 218 230 232; finish}
     }
 }

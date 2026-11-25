@@ -23,18 +23,24 @@ void pl_grounded_egg_push(void)
     uint16_t foot_y=(uint16_t)((uint32_t)penguin.y_fp>>8)+16U;
     int16_t player_x=(int16_t)((uint32_t)penguin.x_fp>>8)+8;
     int16_t egg_x=pl_preview_egg_x;
+    uint16_t egg_y=pl_preview_egg_world_y;
     int16_t front_x,probe_x;
 
     if (!penguin.vx || !penguin.grounded || pl_player_vy_fp<0 ||
-        pl_preview_egg_state!=0x12U || foot_y!=pl_preview_egg_world_y)
+        pl_preview_egg_state!=0x12U)
         return;
-    /* 0BB2/13E9: leading player point, followed by the egg's two side probes. */
-    front_x=player_x+(penguin.vx>0 ? 13 : -13);
-    if (front_x<egg_x-8 || front_x>=egg_x+8 ||
-        (penguin.vx>0 ? player_x>=egg_x : player_x<=egg_x))
+
+    /* Penguin_Init and Egg_Init: Y offsets -14/0, X offsets -7/+7.
+     * Range_Overlap treats the lower bound as inclusive for a point. */
+    if (foot_y+14U<=egg_y || egg_y+14U<=foot_y)
         return;
+    /* Collide_PenguinPush: one pixel past the leading edge. */
+    front_x=player_x+(penguin.vx>0 ? 8 : -8);
+    if (front_x<egg_x-7 || front_x>=egg_x+7)
+        return;
+    /* Penguin_PushEgg probes relative to the egg, not the player. */
     probe_x=egg_x+(penguin.vx>0 ? 9 : -9);
-    if (egg_side_blocked((uint8_t)probe_x,foot_y)) {
+    if (egg_side_blocked((uint8_t)probe_x,egg_y)) {
         pl_egg_vx_fp=0;
         penguin.vx=0;
     } else {
