@@ -1,5 +1,10 @@
 # 2026-11-21 — First Level 1 interactive preview ROM produced
 
+## 2026-11-25 — Current checkpoint (supersedes historical entries below)
+
+PR53 and PR56 merged (0b20073, 3973bc1); egg fall/contact and scroll prototype integrated, not full gameplay acceptance. PR57 loss/lives/timer independently audited by A (6 identical ROM builds, 16 replays; forced/injected loss coverage), held pending P0. PR54 H32 component scaffold held for player-dependent integration. User reported wrong sprites, missing assets and inverted movement on 2929ea9. A established wall-jump regression on d142c22 and reproduced one VBlank overrun on both mappers; B014 source probes documented, B015 natural validation pending. No complete faithful playable level certified. Codex owns core gameplay repairs, A independent acceptance plus autonomous actors, B source contracts and validation, C integration/matrix. PR58 merged 05fc73e: source-first mandatory. See current coordination task files and COORDINATOR_HANDOFF.md; historical statuses below are not current. No Actions.
+
+
 **Functional progress:** a 128-KiB MegaROM starts directly in real Level 1 SCREEN4/G3 and accepts MSX keyboard/joystick input. Temporary penguin moves left/right, jumps, lands on tiles, and causes vertical camera/PNT scrolling. The program uses existing engine modules rather than a standalone mock renderer. Two emulated mappers (ASCII8, ASCII16) passed input/jump/scroll capture-based tests with zero recorded VBlank overruns or scheduler errors. No HUD.
 
 **Available ROMs (local validated reconstructed baseline):** ASCII8 SHA-256 `f17d692caa1a5cf6a30b6fcfaf16d03dd8fc539b6f6b9379f23a359549c3d02e`; ASCII16 `d1d8e4f370bc5334ed71c25a68f62f1e7f6b8ab8e716ff7ee036e0e38711a78e`. Bundle `SMS2MSX_PenguinLand_Level01_InteractivePreview_2026-11-21.zip` in Library `/SMS2MSX/PenguinLand/Runtime`, SHA-256 `89cfdfe3fc8a42efa5a6fde8ad13c617185532ba1e71c390082d5dd89d2db2fd`.
