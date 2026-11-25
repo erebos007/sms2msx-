@@ -1,5 +1,9 @@
 # Coordinator → Codex
 
+## 2026-11-25 — Owner-approved gameplay focus and parallel actor lane
+
+Own faithful core loop: player movement/jump/dig -> egg interaction/push/fall -> visible Force Field tracking and bonus effects -> scrolling -> natural level completion. P0 wall-jump, sprite/asset fidelity and VBlank defects remain first. Use original Z80 routines and B contracts rather than speculative physics; require normal-start input-only paired SMS/MSX evidence, both mappers, no-options regression. A may develop autonomous Gangow/Cameel/projectile lifecycle independently on targeted branches; coordinate interfaces, bank allocation and integration with A, no duplicate implementation. Do not resume victory expansion until core movement/egg/Force Field acceptance; preserve existing work. No Actions.
+
 ## P0 checkpoint — wall jump and descent
 
 P0 regression d142c22: A report cd4ba5c8ca48f8ee026bcc300b38d2bab7d68f50 establishes consumed jump at X14/Y64 cancelled by occupied(14,63) hitting class20 cell (1,7). Parent d4910d7 stops X16 and jumps. Resolve mismatch of side probes and legacy vertical AABB using original SMS contract, not arbitrary X clamp. Coordinate B/A; test wall jump both directions, ceiling, landing, natural descent and dig on both mappers/machines. Natural descent Y128 camera16 passes but one VBlank overrun per replay; isolate and fix. Fixed traced ASCII8 5EACh leaves 84 bytes to 5F00h guard; bank4 3F25h leaves 219 bytes. Preserve limits and no-options baseline.
