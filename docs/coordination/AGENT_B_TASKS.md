@@ -1,5 +1,9 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## B015 — P0 natural SMS wall-jump oracle (2026-11-25)
+
+B014 static probes and integration vectors received; do not repeat them. Capture natural SMS input-only wall-adjacent jumps in both directions, with open-space control, release/held jump, ceiling and landing where feasible. Record consumed input, state, anchor SCREEN/WORLD, scroll, 8.8 velocity, head X±5/Y−16 and side X±6 probes and effective classes, first divergence against A/Codex traces. Preserve original frame/service distinction. If emulator or fixture unavailable, publish exact blocker and continue source-backed Gangow actor contract for A. Send incremental results to A and Codex. No runtime edits or Actions.
+
 ## 2026-11-25 — Owner-approved actor contracts
 
 P0 natural SMS player/egg/Force Field oracle remains urgent. In parallel with A's autonomous actor development, produce an exhaustive actor/interactive-object inventory from original dispatch tables, level placement/spawn data and source routines, reusing existing RE. Prioritize Gangow, Cameel, dropped bricks, springs, bonuses and hidden objects. For each provide init, FSM, fixed-point physics, probes, animation descriptors, lifecycle, interactions, score/audio and level dependencies; distinguish static proof, dynamic evidence and unknowns. Deliver incremental contracts to A without waiting for full inventory. Use dynamic RE to resolve ambiguities and validate, not duplicate source analysis. No runtime changes or Actions.
