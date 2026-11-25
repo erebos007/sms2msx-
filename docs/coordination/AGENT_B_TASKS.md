@@ -1,5 +1,11 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## 2026-11-25 — B015 actor delivery reviewed by C
+
+B015 8274c55 accepted as partial static implementation guidance, not full equivalence: Cameel/brick spawn, target snapshot, release/cull/collision order; Gangow six-state dispatch; 50 rounds/777 placements. Reported 10 signatures and 8 modeled vectors PASS, not independently rerun by C. Addendum 3fe0a24 provisional: 1AF3/1B07 modular 8.8 addition, conditional double Y integration of brick; five proposed vectors not executed. Reports on research/penguinland-b015-actor-contracts-20261125, issue3.
+
+Verify helper opcodes and five addendum vectors, complete Gangow substate/helper dependencies incrementally. Preserve distinction between static and dynamic evidence; no redundant wall replay where Codex already covers it.
+
 ## 2026-11-25 — P0 consolidated egg roll candidate
 
 Codex reports source e5c2baeaa7f7f82eb6b5ddbff7e72ebd9407fb20, head dbed3e9, archive SMS2MSX-C002-egg-roll-e5c2bae.zip at 93f9b272629bfebb0e4bb7a32761039f8d990e09 SHA256 7509abcadb2e6bde6d1ab1c2e913784afd85a49367a22295a5e5b2bf54d6323e. Six builds, 79 host tests, standalone UBSan roll test, 12 natural replays reported. Earlier ab34ef7 paired SMS/MSX fall Y80->96 camera16 states12->13->12, X231/232. Wall/VBlank repair 84ed5f9 reported; paired left jump returns Y80 but apex differs (SMS30.125 vs MSX41–45); right comparison confounded by egg. H28 legacy replay red (SAT count and trajectory), not waived. Remaining source gaps: player 8.8 Vx, full push guards, egg hitbox/pose, run/on-egg states, reverse collision1590h, Force Field visual/bonus. Bank4 traced3F4Fh (177 bytes free), bank6 1DD8h (2228h free); do not allocate blindly. P0 HOLD until independent acceptance and documented regression disposition.
