@@ -1,5 +1,9 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## 2026-11-25 — Owner-approved parallel actor development
+
+P0 independent acceptance of Codex player/egg/Force Field fixes remains first priority. In parallel, resume development on a separate targeted branch for autonomous Gangow and Cameel behavior, projectiles and actor lifecycle, using existing engine and source-backed contracts from B. Start with one actor vertical slice (spawn, movement, animation, despawn); defer player-dependent collision integration until P0 is accepted. Preserve H32 branch and evidence; no competing player physics changes. Coordinate exact shared interfaces and bank budget with Codex before integration. Use natural input-only replays for gameplay acceptance; isolated tests are component evidence only. Publish actor inventory status, source SHA, tests and archive. No Actions.
+
 ## P0 checkpoint — wall jump and descent
 
 P0 independent audit: retain wall-jump reproducer and traces at cd4ba5c; compare SMS wall-adjacent jump with B, validate Codex fix both directions and both mappers. Audit natural descent d142c22 archive commit 61f6893f1f33ddb45c8415210a315f47ba7975a1 SHA256 ce560bb551ce1399de42474070382d1a421b43381ad9df67e7977d4c8f154687, including VBlank overrun. No parallel runtime fix.
