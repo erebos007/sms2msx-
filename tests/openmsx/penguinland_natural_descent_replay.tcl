@@ -24,8 +24,7 @@ after time 11.6 {keymatrixdown 8 128; stop_at_x 130}
 after time 12.5 {keymatrixdown 6 2}
 after time 12.7 {keymatrixup 6 2}
 after time 14.5 {keymatrixdown 8 128; stop_at_x 144}
-after time 19 {keymatrixdown 8 128}
-after time 20.3 {keymatrixup 8 128}
+after time 19 {keymatrixdown 8 128; stop_at_x 212}
 set end_time 25
 if {[info exists ::env(SECOND_DIG)]} {
     # From the settled second ledge, dig the next block to the right.

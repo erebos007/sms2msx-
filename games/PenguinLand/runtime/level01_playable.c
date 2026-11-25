@@ -169,12 +169,15 @@ uint16_t pl_player_scroll_px;
 uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
 {
     uint16_t row=y>>3;
-    uint8_t left,right;
+    uint8_t left,right,center;
     if(row>=PL_WORLD_HEIGHT) return 1U;
     /* Convert the box corner to its foot anchor, then probe at X ± 5. */
     left=level_classes[row*PL_WORLD_WIDTH+((x+3U)>>3)];
     right=level_classes[row*PL_WORLD_WIDTH+((x+13U)>>3)];
-    return ((left|right)&0xe0U)!=0U && (right&0xf0U)!=0xb0U;
+    if (((left|right)&0xe0U)==0U) return 0U;
+    /* Penguin_Walk (0D3E) and Penguin_Air (11D2) check B0 at the center. */
+    center=level_classes[row*PL_WORLD_WIDTH+((x+8U)>>3)];
+    return (center&0xf0U)!=0xb0U;
 }
 uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx)
 {
