@@ -282,3 +282,9 @@
 - Douze replays clavier ASCII8/16 × C-BIOS/Sony. À droite joueur X218/œuf X232, auparavant X212/X232, original SMS X216,5/X231. La poussée à gauche conserve le roulement après relâchement. Après creusement l’œuf se pose à Y96 et la caméra atteint 16. 79 tests locaux et test C avec UBSan pour les limites de contact. Six builds, ROM sans options identiques, banques 4/6 tracées 3F4Fh/1DD0h.
 - Le Vx du pingouin, la branche de contact à Vx nul et l’alignement réciproque joueur/œuf restent à reprendre. L’écart final à droite reste mesurable.
 - Archive `SMS2MSX-C002-egg-contact-af5e351.zip` au commit `028e71cfb3c32dbd58381175c280b8c5d436fad8`, SHA-256 distant `08cb56ad3ff2b905e5bfe3efb6bb83458a92d11a8f2b812e4b081157eaea6a8e`. Aucune Action.
+
+## P0 · Sonde centrale d’appui du pingouin
+
+- Source `077c755`, branche `codex/c002-player-center-floor`. Penguin_Walk (0D3E) et Penguin_Air (11D2) sondent X±5 pour le masque E0h puis excluent B0h à l’ancre centrale. Le port appliquait l’exclusion à la sonde droite. La condition supplémentaire E0h liée à l’animation du décor dans Penguin_Air reste ouverte, ainsi que l’ordre d’exécution complet des états.
+- Test C local avec UBSan de la fonction extraite : B0h au centre rejette, B0h à droite avec appui à gauche accepte, sondes latérales vides rejettent. 79 tests DevLab. 16 replays openMSX (poussée droite/gauche, chute de l’œuf, deux creusements) sur ASCII8/16 × C-BIOS/Sony. Le trajet du second creusement relâche désormais la direction à la position cible plutôt qu’à une échéance fixe. Six builds, ROM sans options bit-identiques, banques 4/6 tracées 3F4Fh/1DD0h.
+- Archive `SMS2MSX-C002-center-floor-077c755.zip`, commit `3b27e59885b2a005e639b15522284ecedaaefb0b`, SHA-256 distant `6f3246ca33221dffc0d6e908dff1e41a7cd2b35bb5fcd471a9badb0dce909549`. Aucune Action.
