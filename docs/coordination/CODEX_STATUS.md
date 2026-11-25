@@ -288,3 +288,17 @@
 - Source `077c755`, branche `codex/c002-player-center-floor`. Penguin_Walk (0D3E) et Penguin_Air (11D2) sondent X±5 pour le masque E0h puis excluent B0h à l’ancre centrale. Le port appliquait l’exclusion à la sonde droite. La condition supplémentaire E0h liée à l’animation du décor dans Penguin_Air reste ouverte, ainsi que l’ordre d’exécution complet des états.
 - Test C local avec UBSan de la fonction extraite : B0h au centre rejette, B0h à droite avec appui à gauche accepte, sondes latérales vides rejettent. 79 tests DevLab. 16 replays openMSX (poussée droite/gauche, chute de l’œuf, deux creusements) sur ASCII8/16 × C-BIOS/Sony. Le trajet du second creusement relâche désormais la direction à la position cible plutôt qu’à une échéance fixe. Six builds, ROM sans options bit-identiques, banques 4/6 tracées 3F4Fh/1DD0h.
 - Archive `SMS2MSX-C002-center-floor-077c755.zip`, commit `3b27e59885b2a005e639b15522284ecedaaefb0b`, SHA-256 distant `6f3246ca33221dffc0d6e908dff1e41a7cd2b35bb5fcd471a9badb0dce909549`. Aucune Action.
+
+## Arbre de reprise Z80
+
+1. Partir du checkpoint de C et du premier écart du parcours normal. Lire la routine Z80, ses appelants, tables et état avant de qualifier l’écart.
+2. Si le code MSX2 reproduit la routine, conserver le port et passer à la première divergence suivante. Si l’écart vient d’une interface matérielle, isoler l’adaptation et conserver l’ordre des effets du jeu.
+3. Si une garde, un calcul ou une transition diffère, traduire la tranche dont les entrées sont disponibles et écrire un test qui distingue le port précédent de la règle Z80. Si une entrée manque, identifier son producteur dans le Z80 et traiter cette dépendance ou poursuivre une tranche indépendante.
+4. Compiler les deux mappers, contrôler les banques et les builds sans options, puis rejouer le parcours normal. En cas d’échec, isoler le premier service divergent avant d’étendre le chantier. Publier la tranche testée et repartir du prochain écart.
+
+## P0 · Service de transition marche → saut
+
+- Source `3b97c59` sur `codex/c002-jump-state-transition`. Penguin_Walk (0D3E–0D5C) contrôle le support avant de dispatcher Penguin_StartJump. Celui-ci arme Vy et revient au dispatcher. Penguin_Air intègre au service suivant. Le port contrôle désormais le support au moment du saut et sépare les deux services. L’état de bonus et la FSM horizontale restent à porter.
+- Le replay openMSX du saut observe Vy FC80h à Y64 avant le premier déplacement pour deux appuis, puis la réception. Vingt replays sur ASCII8/16 × C-BIOS/Sony, couvrant aussi la poussée dans les deux sens, la chute de l’œuf et deux creusements. 79 tests DevLab, six builds, sans options bit-identiques. Banque 4 tracée 3F76h, banque 6 1DD0h.
+- Application de l’arbre : la classe E0 dépend de BgAnim_Tick et de Tile_AtPointRaw, avec filtrage commun au décor et aux sondes. Cette entrée manque encore dans le runtime. La tranche de transition saut est indépendante de cette intégration pour les cas testés. Prochaine reprise indépendante : Penguin_WalkInput, vitesse horizontale et ses appelants.
+- Archive `SMS2MSX-C002-jump-transition-3b97c59.zip`, commit `1cbe5d5a96bd83960a1d4aa19029037082c56ec7`, SHA-256 `e96cddbbeb6b6f164feeb2e9b376ee0bf254406042a1eaf042ac7f3e24803ca1`. Aucune Action.
