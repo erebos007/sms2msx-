@@ -36,7 +36,8 @@ if {[info exists ::env(SECOND_DIG)]} {
         set y [debug read memory 0xD802]
         set scroll [debug read memory 0xD803]
         set digs [debug read memory 0xD829]
-        set overruns [debug read memory 0xD80D]
+        set overruns [expr {[debug read memory 0xD80A] |
+                            ([debug read memory 0xD80B] << 8)}]
         if {$y != 144 || $scroll != 32 || $digs != 2 || $overruns != 0} {
             puts stderr "Second dig failed: y=$y scroll=$scroll digs=$digs overruns=$overruns"
             exit 1

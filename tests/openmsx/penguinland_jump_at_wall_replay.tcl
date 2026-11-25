@@ -28,5 +28,10 @@ if {$direction eq "ceiling"} {
     after time 18 {keymatrixup 8 $direction}
 }
 after time 19 {keymatrixdown 8 1}
-after time 19.15 {keymatrixup 8 1}
+if {[info exists ::env(PAIRED_SMS)]} {
+    after time 18.9 {screenshot $::env(PROBE_PNG)}
+    after time 19.4 {keymatrixup 8 1}
+} else {
+    after time 19.15 {keymatrixup 8 1}
+}
 after time 23 {close $f; exit}
