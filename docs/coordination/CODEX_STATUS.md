@@ -275,3 +275,10 @@
 - Adaptations ou branches encore absentes : conversion du Vx entier actuel du pingouin, contact limité aux pieds à même hauteur et au sol, pose et boîte de l’œuf fixes, états de course/sur l’œuf, interaction inverse de l’œuf avec le joueur (1590h), collisions avec les autres objets. Le réglage du joueur et la parité SMS service par service restent ouverts.
 - 79 tests hôtes et test C autonome avec UBSan pour le rebond, le freinage et l’ajustement angulaire. Douze replays openMSX ASCII8/16 × C-BIOS/Sony valident poussée à droite, poussée à gauche avec mouvement après relâchement et chute Y80→96 avec caméra 16. Six builds, ROM sans options identiques. Code fixe tracé 5DE8h/5DC9h et banques 4/6 à 3F4Fh/1DD8h.
 - SHA-256 ASCII8 `c5ea7dd6685a54e902e27e20da295465330e617f04541298f5dba9edfe580160`, ASCII16 `092470bc87a9f2fd162b6dcd43c6183dbb39b1e386ff3cc615aeaf3d0dfee6bf`. Archive `SMS2MSX-C002-egg-roll-e5c2bae.zip`, commit `93f9b272629bfebb0e4bb7a32761039f8d990e09`, SHA-256 distant `7509abcadb2e6bde6d1ab1c2e913784afd85a49367a22295a5e5b2bf54d6323e`. Aucune Action.
+
+## P0 · Géométrie de contact joueur–œuf
+
+- Source  sur . Penguin_Init et Egg_Init règlent leurs boîtes à X−7/+7 et Y−14/0, indépendamment des sprites. Collide_PenguinPush et Range_Overlap testent le recouvrement vertical et le point X±8 dans l’intervalle horizontal de l’œuf. Penguin_PushEgg lit les sondes à partir du pied de l’œuf. Le port exigeait auparavant la même hauteur de pied et utilisait les limites des sprites. Ce jalon couvre le chemin de marche avec Vx non nul.
+- Douze replays clavier ASCII8/16 × C-BIOS/Sony. À droite joueur X218/œuf X232, auparavant X212/X232, original SMS X216,5/X231. La poussée à gauche conserve le roulement après relâchement. Après creusement l’œuf se pose à Y96 et la caméra atteint 16. 79 tests locaux et test C avec UBSan pour les limites de contact. Six builds, ROM sans options identiques, banques 4/6 tracées 3F4Fh/1DD0h.
+- Le Vx du pingouin, la branche de contact à Vx nul et l’alignement réciproque joueur/œuf restent à reprendre. L’écart final à droite reste mesurable.
+- Archive  au commit , SHA-256 distant . Aucune Action.
