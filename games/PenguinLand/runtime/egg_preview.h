@@ -21,5 +21,8 @@ extern uint8_t pl_preview_egg_left_class,pl_preview_egg_right_class;
 extern uint16_t pl_preview_egg_probe_world_y;
 
 void pl_preview_egg_init(void) PL_RUNTIME_ABI;
+/* Returns zero for no contact, player Vx for a push, or its negation for a block. */
+int8_t pl_grounded_egg_push(void) PL_RUNTIME_ABI;
+void pl_preview_egg_translate(int8_t dx) PL_RUNTIME_ABI;
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px) PL_RUNTIME_ABI;
 #endif

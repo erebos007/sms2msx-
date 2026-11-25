@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "playable_gameplay.h"
 #include "actor_sim.h"
+#include "egg_preview.h"
 #include "world_collision.h"
 extern pl_world_collision world;
 extern pl_actor penguin;
@@ -55,6 +56,15 @@ void pl_gameplay_step(void) {
                pl_player_terrain_solid(x>>3,(y-24U)>>3,&world))
                 pl_player_vy_fp=-(int16_t)0x0280;
         }
+#ifndef PL_EGG_H28_START
+        {
+            int8_t push=pl_grounded_egg_push();
+            if (push) {
+                if (push==penguin.vx) pl_preview_egg_translate(push);
+                else penguin.vx=0;
+            }
+        }
+#endif
         next_y=(uint8_t)penguin.y_fp+pl_player_vy_fp;
         dy=(int8_t)((uint16_t)next_y>>8);
         penguin.vy=dy;

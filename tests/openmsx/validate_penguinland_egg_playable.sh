@@ -9,7 +9,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 OPENMSX_BIN=${OPENMSX_BIN:-openmsx}
 OUT=${PL_EGG_ACCEPTANCE_OUT:-"$ROOT/build/egg-playable-acceptance"}
 mkdir -p "$OUT"
-SMS2MSX_PLAYABLE_MAPPERS='ASCII8 ASCII16' SMS2MSX_B2_LIVE=1 SMS2MSX_EGG_PLAYABLE=1 \
+SMS2MSX_PLAYABLE_MAPPERS='ASCII8 ASCII16' SMS2MSX_B2_LIVE=1 SMS2MSX_EGG_PLAYABLE=1 SMS2MSX_EGG_H28_START=1 \
   sh "$ROOT/tools/mapper/build_level01_playable.sh" > "$OUT/build.log" 2>&1
 export SDL_AUDIODRIVER=${SDL_AUDIODRIVER:-dummy}
 for mapper in ascii8 ascii16; do

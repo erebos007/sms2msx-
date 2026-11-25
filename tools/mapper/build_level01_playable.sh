@@ -84,6 +84,11 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
       python3 tools/mapper/generate_level01_sprite_art.py \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
+      if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
+        C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
+      else
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_push.c"
+      fi
       if [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"

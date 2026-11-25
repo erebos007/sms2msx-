@@ -27,7 +27,11 @@ void pl_preview_egg_init(void)
 {
     uint8_t i;
     egg.state=0x12U;
-    egg.x_fp=0x6740U; /* H28: source egg X=103.25 (8.8) */
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+    egg.x_fp=0xb800U; /* Level 1 entry, anchor X=184. */
+#else
+    egg.x_fp=0x6740U; /* H28 contact fixture, X=103.25. */
+#endif
     egg.screen_y=80U; /* Level01 H28 source Y=80, scroll epoch 0 */
     egg.c28c=0;
     /* The current MSX playable runtime HAS NO external C580 or three
@@ -37,7 +41,7 @@ void pl_preview_egg_init(void)
     external.field33=0;external.point_inside=0;external.vx_fp=0;
     for(i=0;i<3;++i){actors[i].active=0;actors[i].overlap_known=1;actors[i].overlaps=0;}
     w.classes=0;w.scroll_px=0;w.c19c=0;w.saw_e0=0;w.invalid_read=0;
-    pl_preview_egg_x=103;pl_preview_egg_y=80;
+    pl_preview_egg_x=(uint8_t)(egg.x_fp>>8);pl_preview_egg_y=80;
     pl_preview_egg_world_y=80U;pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_grounded=0U;
     pl_preview_egg_marker_screen_y=0x80U;
@@ -48,6 +52,12 @@ void pl_preview_egg_init(void)
     pl_preview_egg_world_y_fp=(uint32_t)80U<<8;
     pl_preview_egg_vy_fp=0U;
 }
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+void pl_preview_egg_translate(int8_t dx)
+{
+    egg.x_fp+=(int16_t)dx*256;
+}
+#endif
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 {
     if(!classes || pl_preview_round_lost)return;
