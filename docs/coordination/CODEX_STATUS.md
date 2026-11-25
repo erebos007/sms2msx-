@@ -278,7 +278,7 @@
 
 ## P0 · Géométrie de contact joueur–œuf
 
-- Source  sur . Penguin_Init et Egg_Init règlent leurs boîtes à X−7/+7 et Y−14/0, indépendamment des sprites. Collide_PenguinPush et Range_Overlap testent le recouvrement vertical et le point X±8 dans l’intervalle horizontal de l’œuf. Penguin_PushEgg lit les sondes à partir du pied de l’œuf. Le port exigeait auparavant la même hauteur de pied et utilisait les limites des sprites. Ce jalon couvre le chemin de marche avec Vx non nul.
+- Source `af5e3510dd3523ab48d14656f222ab816d2b12e5` sur `codex/c002-egg-contact-z80`. Penguin_Init et Egg_Init règlent leurs boîtes à X−7/+7 et Y−14/0, indépendamment des sprites. Collide_PenguinPush et Range_Overlap testent le recouvrement vertical et le point X±8 dans l’intervalle horizontal de l’œuf. Penguin_PushEgg lit les sondes à partir du pied de l’œuf. Le port exigeait auparavant la même hauteur de pied et utilisait les limites des sprites. Ce jalon couvre le chemin de marche avec Vx non nul.
 - Douze replays clavier ASCII8/16 × C-BIOS/Sony. À droite joueur X218/œuf X232, auparavant X212/X232, original SMS X216,5/X231. La poussée à gauche conserve le roulement après relâchement. Après creusement l’œuf se pose à Y96 et la caméra atteint 16. 79 tests locaux et test C avec UBSan pour les limites de contact. Six builds, ROM sans options identiques, banques 4/6 tracées 3F4Fh/1DD0h.
 - Le Vx du pingouin, la branche de contact à Vx nul et l’alignement réciproque joueur/œuf restent à reprendre. L’écart final à droite reste mesurable.
-- Archive  au commit , SHA-256 distant . Aucune Action.
+- Archive `SMS2MSX-C002-egg-contact-af5e351.zip` au commit `028e71cfb3c32dbd58381175c280b8c5d436fad8`, SHA-256 distant `08cb56ad3ff2b905e5bfe3efb6bb83458a92d11a8f2b812e4b081157eaea6a8e`. Aucune Action.
