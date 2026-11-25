@@ -26,8 +26,27 @@ after time 12.7 {keymatrixup 6 2}
 after time 14.5 {keymatrixdown 8 128; stop_at_x 144}
 after time 19 {keymatrixdown 8 128}
 after time 20.3 {keymatrixup 8 128}
-after time 24 {set throttle on; set speed 100}
-after time 25 {
+set end_time 25
+if {[info exists ::env(SECOND_DIG)]} {
+    # From the settled second ledge, dig the next block to the right.
+    after time 22 {keymatrixdown 6 2}
+    after time 22.2 {keymatrixup 6 2}
+    after time 24 {keymatrixdown 8 128; stop_at_x 224}
+    after time 29 {
+        set y [debug read memory 0xD802]
+        set scroll [debug read memory 0xD803]
+        set digs [debug read memory 0xD829]
+        set overruns [debug read memory 0xD80D]
+        if {$y != 144 || $scroll != 32 || $digs != 2 || $overruns != 0} {
+            puts stderr "Second dig failed: y=$y scroll=$scroll digs=$digs overruns=$overruns"
+            exit 1
+        }
+    }
+    set end_time 30
+} else {
+    after time 24 {set throttle on; set speed 100}
+}
+after time $end_time {
     if {[info exists ::env(PROBE_PNG)]} {screenshot $::env(PROBE_PNG)}
     close $f
     exit
