@@ -1,5 +1,7 @@
 #include "actor_sim.h"
 #ifdef PL_EGG_PLAYABLE
+#include "runtime_bank_policy.h"
+uint8_t pl_player_side_blocked(uint16_t x,uint16_t y) PL_RUNTIME_ABI;
 extern uint8_t pl_player_floor_support(uint16_t x, uint16_t y);
 #endif
 /* 16x16 conservative boxes over 8x8 terrain. VDP-independent. */
@@ -28,7 +30,15 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
     n=dx<0 ? -(int16_t)dx : dx;
     while (n--) {
         int32_t nx=px+(dx>0 ? 1 : -1);
-        if (occupied(nx,py,solid,ctx)) { a->vx=0; break; }
+#ifdef PL_EGG_PLAYABLE
+        /* SMS Object_ProbeSide uses X ± 6, then foot Y−1 and Y−13. */
+        if(pl_player_side_blocked((uint16_t)nx+(dx>0 ? 14U : 2U),(uint16_t)py)) {
+#else
+        if(occupied(nx,py,solid,ctx)) {
+#endif
+            a->vx=0;
+            break;
+        }
         px=nx;
     }
     n=dy<0 ? -(int16_t)dy : dy;

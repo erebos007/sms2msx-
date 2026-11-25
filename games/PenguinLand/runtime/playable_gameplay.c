@@ -17,6 +17,13 @@ extern uint8_t player_facing_right;
 int16_t pl_player_vy_fp;
 extern uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
+
+uint8_t pl_player_side_blocked(uint16_t x,uint16_t y)
+{
+    x>>=3;
+    return pl_player_terrain_solid(x,(y+15U)>>3,&world) ||
+           pl_player_terrain_solid(x,(y+3U)>>3,&world);
+}
 #endif
 void pl_gameplay_step(void) {
     uint8_t stick=read_direction();
