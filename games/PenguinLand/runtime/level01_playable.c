@@ -165,6 +165,9 @@ read_jump_ready:
 }
 #ifdef PL_EGG_PLAYABLE
 extern int16_t pl_player_vy_fp;
+extern int16_t pl_player_vx_fp;
+extern uint8_t pl_player_run_counter,pl_player_run_flag;
+extern uint8_t pl_player_horizontal_previous;
 uint16_t pl_player_scroll_px;
 uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
 {
@@ -191,6 +194,9 @@ static void gameplay_init(void) {
     /* Convert source foot anchor (136,80) to the current 16x16 box. */
     pl_actor_init(&penguin,128,64);
     pl_player_vy_fp=0;
+    pl_player_vx_fp=0;
+    pl_player_run_counter=pl_player_run_flag=0U;
+    pl_player_horizontal_previous=0U;
 #else
     uint16_t i;
     /* Only the base blank tiles (0..4) are confirmed here as walkable.

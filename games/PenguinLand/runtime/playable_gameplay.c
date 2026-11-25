@@ -5,6 +5,7 @@
 #include "playable_gameplay.h"
 #include "actor_sim.h"
 #include "egg_preview.h"
+#include "player_walk_input.h"
 #include "world_collision.h"
 extern pl_world_collision world;
 extern pl_actor penguin;
@@ -30,6 +31,8 @@ uint8_t pl_player_side_blocked(uint16_t x,uint16_t y)
 void pl_gameplay_step(void) {
     uint8_t stick=read_direction();
     uint8_t trig=read_jump();
+    uint8_t left=(uint8_t)(stick==7 || stick==6 || stick==8);
+    uint8_t right=(uint8_t)(stick==3 || stick==2 || stick==4);
     input_last=stick;input_trig=trig;
 #ifdef PL_EGG_PLAYABLE
     if(trig && !previous_trigger && penguin.grounded) {
@@ -48,17 +51,15 @@ void pl_gameplay_step(void) {
         }
     }
 #endif
-#ifdef PL_B2_LIVE
-    if(stick==7 || stick==6 || stick==8) player_facing_right=0U;
-    else if(stick==3 || stick==2 || stick==4) player_facing_right=1U;
-#endif
-    if(stick==7 || stick==6 || stick==8) {penguin.vx=-2;idle_clock=0;}
-    else if(stick==3 || stick==2 || stick==4) {penguin.vx=2;idle_clock=0;}
 #ifdef PL_EGG_PLAYABLE
-    /* A one-block opening is exactly as wide as this provisional box.
-     * Stop on release so the actor can line up with the opening. */
-    else penguin.vx=0;
+    pl_player_walk_service(left,right);
 #else
+#ifdef PL_B2_LIVE
+    if(left) player_facing_right=0U;
+    else if(right) player_facing_right=1U;
+#endif
+    if(left) {penguin.vx=-2;idle_clock=0;}
+    else if(right) {penguin.vx=2;idle_clock=0;}
     else if (++idle_clock>=2) {penguin.vx=0;idle_clock=2;}
 #endif
 #ifdef PL_EGG_PLAYABLE

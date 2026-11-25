@@ -73,7 +73,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     python3 tools/mapper/augment_level01_button2_assets.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/button2-live-assets.log"
     python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE"
-    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c games/PenguinLand/runtime/player_walk_input.c"
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       python3 "$ROOT/tools/mapper/extract_level01_postmap.py" \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/postmap" > "$OUT/postmap.log"

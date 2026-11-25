@@ -8,6 +8,7 @@
 extern pl_actor penguin;
 extern pl_world_collision world;
 extern int16_t pl_player_vy_fp;
+extern int16_t pl_player_vx_fp;
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
 
 int16_t pl_egg_vx_fp;
@@ -26,7 +27,7 @@ void pl_grounded_egg_push(void)
     uint16_t egg_y=pl_preview_egg_world_y;
     int16_t front_x,probe_x;
 
-    if (!penguin.vx || !penguin.grounded || pl_player_vy_fp<0 ||
+    if (!pl_player_vx_fp || !penguin.grounded || pl_player_vy_fp<0 ||
         pl_preview_egg_state!=0x12U)
         return;
 
@@ -35,17 +36,18 @@ void pl_grounded_egg_push(void)
     if (foot_y+14U<=egg_y || egg_y+14U<=foot_y)
         return;
     /* Collide_PenguinPush: one pixel past the leading edge. */
-    front_x=player_x+(penguin.vx>0 ? 8 : -8);
+    front_x=player_x+(pl_player_vx_fp>0 ? 8 : -8);
     if (front_x<egg_x-7 || front_x>=egg_x+7)
         return;
     /* Penguin_PushEgg probes relative to the egg, not the player. */
-    probe_x=egg_x+(penguin.vx>0 ? 9 : -9);
+    probe_x=egg_x+(pl_player_vx_fp>0 ? 9 : -9);
     if (egg_side_blocked((uint8_t)probe_x,egg_y)) {
         pl_egg_vx_fp=0;
+        pl_player_vx_fp=0;
         penguin.vx=0;
     } else {
-        /* SMS copies 8.8 Vx. Convert the current MSX2 player velocity here. */
-        pl_egg_vx_fp=(int16_t)penguin.vx*256;
+        /* Penguin_PushEgg copies the signed 8.8 player velocity verbatim. */
+        pl_egg_vx_fp=pl_player_vx_fp;
     }
 }
 
