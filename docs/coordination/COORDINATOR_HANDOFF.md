@@ -1,5 +1,13 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-25 — Source-first porting (owner directive, PR58)
+
+Original Z80 source is the behavioral authority. Read routines, callers, data and execution order before implementation; port or translate states, guards, constants, signed/fixed-point arithmetic and side effects. Adapt hardware interfaces only as needed for MSX2. Replays validate equivalence, not infer behavior already specified by source. Record source-to-target routine mapping and justified deviations; unknown or unavailable source must be explicitly marked. Apply PROJECT_INSTRUCTIONS.md.
+## 2026-11-25 — Current checkpoint (supersedes historical entries below)
+
+PR53 and PR56 merged (0b20073, 3973bc1); egg fall/contact and scroll prototype integrated, not full gameplay acceptance. PR57 loss/lives/timer independently audited by A (6 identical ROM builds, 16 replays; forced/injected loss coverage), held pending P0. PR54 H32 component scaffold held for player-dependent integration. User reported wrong sprites, missing assets and inverted movement on 2929ea9. A established wall-jump regression on d142c22 and reproduced one VBlank overrun on both mappers; B014 source probes documented, B015 natural validation pending. No complete faithful playable level certified. Codex owns core gameplay repairs, A independent acceptance plus autonomous actors, B source contracts and validation, C integration/matrix. PR58 merged 05fc73e: source-first mandatory. See current coordination task files and COORDINATOR_HANDOFF.md; historical statuses below are not current. No Actions.
+
+
 ## 2026-11-25 — Owner-approved parallel development and acceptance plan
 
 Owner approved core gameplay focus plus independent actor lane. Codex owns player/egg/Force Field/terrain/scroll; A owns independent acceptance and autonomous actor slices (Gangow then Cameel/projectiles, order adjustable to evidence); B owns source-backed actor inventory and incremental contracts plus P0 oracle; C owns dependency/implementation/validation matrix and integration. H32 player-dependent integration remains held, autonomous actor work is not held. Maintain per-actor evidence, implementation, test and dependency status; unknown is not absent. Build reusable level loader/data conversion after core rules, inventory level-specific actors before estimating remaining levels. Require natural paired SMS/MSX playability before accepting P0; synthetic tests alone insufficient. PR57 independent audit PASS does not waive P0 freeze. No Actions.
