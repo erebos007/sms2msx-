@@ -17,6 +17,7 @@ extern uint8_t player_facing_right;
 #ifdef PL_EGG_PLAYABLE
 int16_t pl_player_vy_fp;
 extern uint16_t pl_player_scroll_px;
+extern uint8_t pl_player_floor_support(uint16_t x,uint16_t y);
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
 
 uint8_t pl_player_side_blocked(uint16_t x,uint16_t y)
@@ -30,6 +31,23 @@ void pl_gameplay_step(void) {
     uint8_t stick=read_direction();
     uint8_t trig=read_jump();
     input_last=stick;input_trig=trig;
+#ifdef PL_EGG_PLAYABLE
+    if(trig && !previous_trigger && penguin.grounded) {
+        uint16_t y=(uint16_t)((uint32_t)penguin.y_fp>>8);
+        uint16_t x=(uint16_t)((uint32_t)penguin.x_fp>>8);
+        /* Penguin_Walk checks current support before dispatching StartJump. */
+        if(pl_player_floor_support(x,y+16U)) {
+            pl_player_vy_fp=-(int16_t)0x0380;
+            if(y>=pl_player_scroll_px+24U &&
+               pl_player_terrain_solid((x+8U)>>3,(y-24U)>>3,&world))
+                pl_player_vy_fp=-(int16_t)0x0280;
+            penguin.grounded=0;
+            previous_trigger=trig;
+            /* StartJump returns to the dispatcher. Air integrates next tick. */
+            return;
+        }
+    }
+#endif
 #ifdef PL_B2_LIVE
     if(stick==7 || stick==6 || stick==8) player_facing_right=0U;
     else if(stick==3 || stick==2 || stick==4) player_facing_right=1U;
@@ -47,15 +65,6 @@ void pl_gameplay_step(void) {
     {
         int16_t next_y;
         int8_t dy;
-        if(trig && !previous_trigger && penguin.grounded) {
-            /* B012 checks the class 40 pixels above the foot anchor. */
-            uint16_t y=(uint16_t)((uint32_t)penguin.y_fp>>8);
-            uint16_t x=(uint16_t)((uint32_t)penguin.x_fp>>8)+8U;
-            pl_player_vy_fp=-(int16_t)0x0380;
-            if(y>=pl_player_scroll_px+24U &&
-               pl_player_terrain_solid(x>>3,(y-24U)>>3,&world))
-                pl_player_vy_fp=-(int16_t)0x0280;
-        }
 #ifndef PL_EGG_H28_START
         pl_grounded_egg_push();
 #endif
