@@ -1,5 +1,17 @@
 # SMS2MSX — Règles opérationnelles générales
 
+## Reprise de session — récupération obligatoire des ressources privées
+
+À chaque nouvelle session ou perte de l'environnement local, avant de déclarer une ressource manquante :
+1. Inventorier les fichiers locaux, les pièces jointes du projet et les références documentées dans GitHub.
+2. Rechercher explicitement dans la bibliothèque personnelle ChatGPT les ressources nécessaires (DevLab et toutes ses parties, assets, src1.zip, ROM SMS, BIOS de référence, archives d'acceptation). Utiliser l'outil de recherche de fichiers avec la portée library, et conversation si pertinente ; une absence dans /mnt/data ou dans le dépôt ne prouve pas une absence dans la bibliothèque.
+3. Pour chaque fichier retrouvé, utiliser son identifiant réel et le mécanisme de matérialisation disponible pour le copier dans l'environnement de travail si nécessaire. Ne pas inventer de chemin local. Vérifier taille, SHA-256 attendu, intégrité des archives et extraction sûre ; réutiliser le DevLab existant après doctor.
+4. Si la bibliothèque n'est pas accessible à l'instance (notamment Codex externe), utiliser les ressources privées déjà provisionnées et les canaux d'échange autorisés documentés. Ne jamais publier les ROM/BIOS/sources privées ni les URL temporaires.
+5. Documenter les recherches effectuées, les ressources effectivement récupérées et les échecs précis. Ne demander à l'utilisateur un nouvel envoi qu'après épuisement des voies accessibles. Poursuivre les travaux indépendants des ressources encore manquantes.
+
+Cette procédure s'applique à A, B, C et Codex selon les capacités effectivement disponibles. Un fichier trouvé mais non matérialisé ou non vérifié n'est pas une ressource locale validée.
+
+
 **Statut :** protocole stable, versionné. **Champ :** tous les agents et toutes les sessions.  
 **Objectif stratégique :** constituer un framework réutilisable pour porter des jeux Sega Master System vers MSX2. Penguin Land est le premier portage de référence et le banc de validation opérationnel.
 
