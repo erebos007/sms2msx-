@@ -1,5 +1,16 @@
 # SMS2MSX — Règles opérationnelles générales
 
+## Conservation reproductible des jalons — directive propriétaire 2026-11-26
+
+À chaque jalon majeur compilé ou soumis à acceptation, le producteur conserve une archive complète de l'arbre source exact utilisé (pas uniquement un diff), incluant scripts, tests, configurations et fichiers versionnés nécessaires. Épingler le commit et le tree Git ; vérifier les blobs et l'intégrité ZIP ; ne pas inclure .git, caches, secrets, ROM/BIOS/ASM privés ni autres ressources non autorisées. Les dépendances privées et outils externes sont référencés par nom, version, taille et SHA-256 dans un manifeste séparé, avec procédure de restauration. Si des fichiers générés sont indispensables, les inclure uniquement si leur partage est autorisé, sinon fournir leur recette et empreintes.
+
+Nom standard SMS2MSX-<jalon>-source-<SHA7>.zip ; manifeste avec commit/tree, SHA-256 et taille de l'archive, versions DevLab/outils, commandes/options exactes, SHA-256 des ROM, chemins des rapports et résultats. Archive source distincte du package d'acceptation binaire. Vérifier l'extraction et la couverture des entrées de build avant de déclarer le jalon transférable.
+
+Conserver l'archive dans la bibliothèque ChatGPT sous /SMS2MSX/Archives/ si l'outil et les permissions le permettent ; publier sa référence réelle et ses empreintes dans le rapport GitHub. Pour Codex externe sans accès bibliothèque, déposer une archive autorisée sur le canal d'échange dédié codex/validation-archives ou transmettre via le coordinateur ; C/A vérifie la récupération et conserve une copie bibliothèque. Ne jamais prétendre avoir sauvegardé une archive non vérifiée. Si aucun canal ne fonctionne, signaler précisément le défaut de transfert et poursuivre les travaux indépendants ; ne pas confondre validation technique et disponibilité du package. Aucune Action.
+
+À la reprise, rechercher d'abord l'archive épinglée dans la bibliothèque, vérifier taille/SHA-256/CRC et chemins sûrs, comparer les blobs au tree, restaurer le DevLab et les dépendances privées, puis compiler. Ne pas recommencer une récupération fichier par fichier si un checkpoint complet vérifié existe. C contrôle la présence et la récupérabilité du package avant de déclarer un jalon transmissible. Conserver les versions précédentes, sans écrasement destructif.
+
+
 ## Protocole impératif d'exécution autonome — 2026-11-26
 
 Applicable à A, B, C et Codex à chaque réveil ou demande de reprise. Les sections 1 et 2 ci-dessous sont des obligations, pas des suggestions.
