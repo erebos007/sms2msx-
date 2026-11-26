@@ -1,5 +1,12 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-26 — Relève temporaire Codex par A #5 (directive utilisateur)
+
+Quota hebdomadaire Codex épuisé ; archive C003 non publiée. Ne pas attendre cette archive. Source compilée exacte : 890ce5f97efc36b354dbd42daa3e5eac603da7d8 ; rapport de référence : 8a28202085204535b8b375154d1b4d6fc8077cd8 sur codex/c003-walkinput-reprise. Récupérer l'arbre complet au SHA source via GitHub, y compris les scripts/tests, vérifier les fichiers et récupérer DevLab/ROM/assets dans la bibliothèque. Reconstruire les six variantes avec les paramètres documentés et comparer les SHA-256 au CODEX_STATUS.md de référence. Exécuter les tests locaux et replays H28, WalkInput, E0, interaction inverse et scénarios naturels pertinents ; distinguer les injections. Générer une nouvelle archive d'acceptation avec manifeste, logs, maps et traces ; ne pas prétendre avoir récupéré l'archive originale. Si les SHA divergent, diagnostiquer les entrées/outils avant toute conclusion ; ne pas modifier le candidat pour obtenir artificiellement un PASS. Si un test reste impossible, documenter précisément et poursuivre les travaux indépendants.
+
+A assure temporairement le développement principal Codex en plus de son rôle. Après capture du baseline intact, travailler sur une branche development/agent-a-c003-continuation issue du candidat, sans modifier les branches Codex ni main. Priorité : marge code fixe, puis FSM joueur/OnEgg et Force Field, avec Gangow/Cameel en parallèle si possible. B conserve son rôle source-first et peut fournir des vecteurs indépendants. C conserve la revue et l'intégration ; distinguer reproduction indépendante du candidat Codex et auto-validation des nouveaux changements A. P0 HOLD jusqu'à acceptation du périmètre, pas jusqu'à disponibilité de l'archive originale. Aucune Action. La reprise ne nécessite pas de nouveau réveil ni de nouveau forfait Codex.
+
+
 ## 2026-11-26 — Relève A #5
 
 A #5 opérationnel selon confirmation utilisateur. Nouvelle règle permanente : recherche obligatoire dans la bibliothèque ChatGPT et récupération vérifiée des ressources avant tout blocage de disponibilité ; voir PROJECT_INSTRUCTIONS.md et NEXT_SESSION.md. La disponibilité effective des fichiers reste à vérifier par chaque instance. Aucun changement des tâches planifiées par C.
