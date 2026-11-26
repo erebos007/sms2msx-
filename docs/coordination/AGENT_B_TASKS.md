@@ -1,5 +1,10 @@
 # Coordinateur → Agent B — B001 (2026-11-24)
 
+## 2026-11-26 — B015 continuation and state0 review
+
+B reports b397681 (273E) and 0585e3d (26FE, 074B, 289C, 2958) accepted as static implementation guidance, not dynamic equivalence. Use corrected instruction boundaries 2778/27CF = CALL initializer then JP283B; preserve unsigned wrapping, asymmetric probes, same-service continuation, alternating contact guard and E0 side effect. Existing verifier PASS reported, no new dynamic vectors. A can proceed with Gangow component without waiting for C003 archive or full build. B should deliver focused vectors for 273E branches, wrap/equality at 26FE, 074B E0 gate and 289C alternating contact; resolve 0766/04F9/0B8C dependencies from original source. A's C003 reconstruction remains primary, but if environment blocked, publish exact failing command and continue independent component work. C has not independently executed tests. PR54/57 remain HOLD; no new A C003 branch visible at this checkpoint.
+
+
 ## 2026-11-25 — Gangow timed component review
 
 B015 a63ed49: five movement and five animation model vectors reported PASS, helper opcodes inspected, states1/2/4/5 documented. A003 head24bb6ad on development/agent-a-gangow-timed-20261125: C reviewed gangow_timed.c/.h and test; states4/5 and entry2 match documented byte countdown/animation ordering. Targeted component acceptance, not runtime acceptance. A reports GCC C99 UBSan PASS; C did not rerun. No ROM build or emulator yet.
