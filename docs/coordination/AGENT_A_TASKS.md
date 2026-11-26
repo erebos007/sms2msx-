@@ -1,5 +1,10 @@
 # Coordinateur → Agent A — A001 (2026-11-24)
 
+## 2026-11-26 — Rappel impératif du propriétaire
+
+Appliquer le protocole d'exécution autonome de PROJECT_INSTRUCTIONS.md : arbre de décision opérationnel, enchaînement effectif des branches, bascule vers travaux indépendants si blocage, preuves et motif d'arrêt concret. Ne pas terminer sur une annonce de prochaine étape sûre. C vérifie la conformité lors des revues. Les priorités techniques existantes restent inchangées.
+
+
 ## 2026-11-26 — B015 continuation and state0 review
 
 B reports b397681 (273E) and 0585e3d (26FE, 074B, 289C, 2958) accepted as static implementation guidance, not dynamic equivalence. Use corrected instruction boundaries 2778/27CF = CALL initializer then JP283B; preserve unsigned wrapping, asymmetric probes, same-service continuation, alternating contact guard and E0 side effect. Existing verifier PASS reported, no new dynamic vectors. A can proceed with Gangow component without waiting for C003 archive or full build. B should deliver focused vectors for 273E branches, wrap/equality at 26FE, 074B E0 gate and 289C alternating contact; resolve 0766/04F9/0B8C dependencies from original source. A's C003 reconstruction remains primary, but if environment blocked, publish exact failing command and continue independent component work. C has not independently executed tests. PR54/57 remain HOLD; no new A C003 branch visible at this checkpoint.
