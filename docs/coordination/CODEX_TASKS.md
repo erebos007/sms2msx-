@@ -1,5 +1,10 @@
 # Coordinator → Codex
 
+## 2026-11-26 — Rappel impératif du propriétaire
+
+Appliquer le protocole d'exécution autonome de PROJECT_INSTRUCTIONS.md : arbre de décision opérationnel, enchaînement effectif des branches, bascule vers travaux indépendants si blocage, preuves et motif d'arrêt concret. Ne pas terminer sur une annonce de prochaine étape sûre. C vérifie la conformité lors des revues. Les priorités techniques existantes restent inchangées.
+
+
 ## 2026-11-26 — Relève temporaire Codex par A #5 (directive utilisateur)
 
 Quota hebdomadaire Codex épuisé ; archive C003 non publiée. Ne pas attendre cette archive. Source compilée exacte : 890ce5f97efc36b354dbd42daa3e5eac603da7d8 ; rapport de référence : 8a28202085204535b8b375154d1b4d6fc8077cd8 sur codex/c003-walkinput-reprise. Récupérer l'arbre complet au SHA source via GitHub, y compris les scripts/tests, vérifier les fichiers et récupérer DevLab/ROM/assets dans la bibliothèque. Reconstruire les six variantes avec les paramètres documentés et comparer les SHA-256 au CODEX_STATUS.md de référence. Exécuter les tests locaux et replays H28, WalkInput, E0, interaction inverse et scénarios naturels pertinents ; distinguer les injections. Générer une nouvelle archive d'acceptation avec manifeste, logs, maps et traces ; ne pas prétendre avoir récupéré l'archive originale. Si les SHA divergent, diagnostiquer les entrées/outils avant toute conclusion ; ne pas modifier le candidat pour obtenir artificiellement un PASS. Si un test reste impossible, documenter précisément et poursuivre les travaux indépendants.
