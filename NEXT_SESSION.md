@@ -1,5 +1,10 @@
 # 2026-11-21 — Coordination multi-agents intégrée (PR #5 et #2)
 
+## Exécution autonome obligatoire
+
+Appliquer le protocole impératif d'arbre de décision de PROJECT_INSTRUCTIONS.md dès chaque reprise : exécuter les branches successives, documenter les résultats et justifier tout arrêt. Ne pas attendre un nouveau « go » pour une opération sûre autorisée.
+
+
 ## Bootstrap obligatoire — bibliothèque ChatGPT
 
 Avant tout signalement de ressource manquante, rechercher explicitement dans la bibliothèque ChatGPT et récupérer les fichiers nécessaires (DevLab, assets, sources, ROM/BIOS, archives). Appliquer la procédure détaillée dans `docs/coordination/PROJECT_INSTRUCTIONS.md`. Ne pas demander de nouvel envoi avant cette vérification.
