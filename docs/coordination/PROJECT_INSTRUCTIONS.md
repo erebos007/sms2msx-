@@ -1,5 +1,22 @@
 # SMS2MSX — Règles opérationnelles générales
 
+## Protocole impératif d'exécution autonome — 2026-11-26
+
+Applicable à A, B, C et Codex à chaque réveil ou demande de reprise. Les sections 1 et 2 ci-dessous sont des obligations, pas des suggestions.
+
+Avant une tranche technique, établir un arbre de décision opérationnel (objectif, opérations, résultats discriminants, branche suivante, critères d'arrêt). Le conserver dans le checkpoint de travail, sous forme compacte. Exécuter les branches successives dans la même session tant que les outils, le temps disponible et les autorisations le permettent. Actualiser l'arbre après chaque résultat ; ne pas demander « go », ne pas attendre un réveil, ne pas terminer sur une simple annonce de la prochaine opération sûre.
+
+- PASS : enregistrer la preuve, passer immédiatement à la prochaine opération ou au prochain lot.
+- FAIL : isoler la première divergence, diagnostiquer, corriger si autorisé, retester.
+- INDETERMINE : choisir un test discriminant ou consulter les sources originales.
+- BLOCKED : consigner commande/erreur/dépendance exacte, essayer les voies autorisées de récupération, basculer sur un lot indépendant si possible.
+- Jalon atteint : publier les preuves et le checkpoint, puis reprendre la prochaine branche sûre ; un jalon n'est pas en soi un motif d'arrêt.
+
+Arrêt justifié uniquement par objectif/périmètre réellement épuisé, autorisation indispensable, blocage de toutes les branches utiles, limite effective de session/outils/quota ou risque non autorisé. Ne jamais prétendre poursuivre en arrière-plan après la fin d'une exécution.
+
+Chaque compte rendu de fin de tranche doit indiquer : objectif, branches réellement exécutées et résultats, preuves/commits, branche suivante, motif d'arrêt concret. Une liste de travaux futurs ne constitue pas une exécution. C contrôle ces éléments lors des revues et renvoie toute reprise incomplète vers la prochaine opération sûre ; pas de quota artificiel de tests ou commits.
+
+
 ## Reprise de session — récupération obligatoire des ressources privées
 
 À chaque nouvelle session ou perte de l'environnement local, avant de déclarer une ressource manquante :
