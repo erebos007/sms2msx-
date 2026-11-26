@@ -1,5 +1,10 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-26 — B016 terrain/collision handoff
+
+B016 f627c740a0b9aa358377b225e5acb33ec34ddf8f accepted as static guidance, not dynamic acceptance. A reuse 0766/074B/04F9 and 0B8C/0C88/0C92/0CA9 contracts for Gangow/Cameel; preserve unsigned modulo and asymmetric interval endpoints, E0 side effects. INC DE in 074B does not change HL read by 04F9; verify source and distinguish raw SMS nameword semantics from MSX2 class lookup. B add focused boundary vectors (scroll carry/E0, interval equality/wrap, E0 gate) and proceed OnEgg/Force Field source contracts without duplicating A. Existing verifier PASS reported; new paths not dynamically tested. C003 ZIP supplied by owner; A verify and rebuild, no new commit yet. No merge; PR54/57 HOLD.
+
+
 ## Conservation des jalons reproductibles — 2026-11-26
 
 Appliquer la procédure obligatoire de conservation des archives source complètes et manifestes de PROJECT_INSTRUCTIONS.md à chaque jalon majeur. Vérifier la récupération avant de déclarer le jalon transmissible. C003 : l'utilisateur confirme avoir transmis le ZIP source à A ; la vérification et la reconstruction restent à effectuer par A. Ne pas redemander ce ZIP sans diagnostic précis.
