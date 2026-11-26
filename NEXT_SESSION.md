@@ -1,5 +1,10 @@
 # 2026-11-21 — Coordination multi-agents intégrée (PR #5 et #2)
 
+## Conservation des jalons reproductibles — 2026-11-26
+
+Appliquer la procédure obligatoire de conservation des archives source complètes et manifestes de PROJECT_INSTRUCTIONS.md à chaque jalon majeur. Vérifier la récupération avant de déclarer le jalon transmissible. C003 : l'utilisateur confirme avoir transmis le ZIP source à A ; la vérification et la reconstruction restent à effectuer par A. Ne pas redemander ce ZIP sans diagnostic précis.
+
+
 ## Exécution autonome obligatoire
 
 Appliquer le protocole impératif d'arbre de décision de PROJECT_INSTRUCTIONS.md dès chaque reprise : exécuter les branches successives, documenter les résultats et justifier tout arrêt. Ne pas attendre un nouveau « go » pour une opération sûre autorisée.
