@@ -1,5 +1,10 @@
 # Relève opérationnelle — 2026-11-24
 
+## 2026-11-26 — Relève A #5
+
+A #5 opérationnel selon confirmation utilisateur. Nouvelle règle permanente : recherche obligatoire dans la bibliothèque ChatGPT et récupération vérifiée des ressources avant tout blocage de disponibilité ; voir PROJECT_INSTRUCTIONS.md et NEXT_SESSION.md. La disponibilité effective des fichiers reste à vérifier par chaque instance. Aucun changement des tâches planifiées par C.
+
+
 ## 2026-11-26 — C003 consolidated candidate and Gangow progress
 
 Codex head8a28202 source890ce5f: WalkInput 8.8, BgAnim/E0, reverse egg contact; reported six builds, 79 host PASS, H28 semantic 4/4 restored, normal WalkInput 4/4, injected reverse contact 4/4. No-options reference hashes restored. Vertical apex divergence remains; E0 visual replication can lag logical state up to six VBlanks. Fixed traced code ends 5EF6h (10 bytes before 5F00h guard on ASCII8), bank4 174 bytes free. A Gangow head8870591 states1/2 added, reported host PASS; same-service continuation273E not yet implemented. No independent C execution.
