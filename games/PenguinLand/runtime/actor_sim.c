@@ -1,3 +1,6 @@
+#if defined(PL_MUTABLE_BANKED) && defined(PL_EGG_PLAYABLE)
+#pragma bank 6
+#endif
 #include "actor_sim.h"
 #ifdef PL_EGG_PLAYABLE
 #include "runtime_bank_policy.h"
