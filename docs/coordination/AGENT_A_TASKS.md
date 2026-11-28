@@ -1,3 +1,6 @@
+## 2026-11-28 — PR59 merged; resume functional work
+C003 integrated at 609eafd. Stop redundant reconciliation; branch from current main, OnEgg B017 then Force Field B018/B019, score/time B020 62f0fb9. Preserve bank margins and natural/injected distinction. Adapt H32 PR54 to current baseline; PR57 has no unique diff. No Actions.
+
 ## 2026-11-28 — PR59 integration gate (C)
 PR59 draft pins abd127d; GitHub reports nonmergeable, 78 ahead/27 behind main c3f5bfd. First reconcile on dedicated integration branch (preserve tested source and all main governance), document conflicts, compare runtime tree, rebuild six configurations and replay scoped acceptance. Do not overwrite main or merge PR54/57. Then OnEgg B017, Force Field B018 and B019 static addendum 6d66cca; keep natural/injected evidence separate. Independent Gangow work may continue if integration blocked. No Actions.
 
