@@ -1,3 +1,6 @@
+## 2026-11-28 — PR59 opened, integration HOLD
+PR59 draft created from abd127d785269f27eb48a305fe248901e598200e against c3f5bfd. 78 ahead/27 behind, GitHub mergeable=false at creation. Five workflows manual-only verified on both heads. A bank6 report scoped PASS, 897 bytes gained, 11442 restored returns, persistent archives reported verified. C has not independently rerun tests. Reconcile on separate integration branch preserving main and tested runtime, review overlap PR54/57, rebuild/replay combined tree before merge. B019 6d66cca static guidance accepted; B continues readers/trajectory/springs. P0 full gameplay HOLD; no Actions.
+
 # Relève opérationnelle — 2026-11-24
 
 ## 2026-11-26 — B016 terrain/collision handoff
