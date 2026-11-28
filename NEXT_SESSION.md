@@ -1,3 +1,6 @@
+## 2026-11-28 — C003 integrated
+PR59 merged 609eafd968e20904186262cf9f900374256a1f9b. Runtime identical to accepted candidate; only six coordination documents differ. Scoped technical baseline, full gameplay not certified. A resume from main: OnEgg then Force Field, score/time, actors. B020 static guidance accepted. PR57 already ancestor (no unique diff), PR54 requires adaptation. No Actions.
+
 # 2026-11-21 — Coordination multi-agents intégrée (PR #5 et #2)
 
 ## Conservation des jalons reproductibles — 2026-11-26
