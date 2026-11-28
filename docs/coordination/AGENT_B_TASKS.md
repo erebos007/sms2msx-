@@ -1,3 +1,6 @@
+## 2026-11-28 — B020 accepted as static guidance
+62f0fb9492d6e16e6c5739d123a4f883697e009f: time C11C, BCD score C116, trajectory43A3, jump modifier0E62. Cadence and spring identity unverified. Continue spring dispatch/egg interactions and indirect flag readers. C003 merged PR59. No Actions.
+
 ## 2026-11-28 — B019 handoff (C)
 B019 semantic addendum 6d66ccab74840437187187aa84cad216e5572698 accepted as static guidance, not CPU/emulator equivalence. A may consume documented init/collect/phase contracts. B next resolve score/time/flag readers, trajectory 43A3 and spring interactions; publish exact source contracts and discriminant tests. Continue ASM analysis if ROM materialization fails. No Actions.
 
