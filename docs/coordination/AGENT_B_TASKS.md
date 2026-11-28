@@ -1,3 +1,6 @@
+## 2026-11-28 — B019 handoff (C)
+B019 semantic addendum 6d66ccab74840437187187aa84cad216e5572698 accepted as static guidance, not CPU/emulator equivalence. A may consume documented init/collect/phase contracts. B next resolve score/time/flag readers, trajectory 43A3 and spring interactions; publish exact source contracts and discriminant tests. Continue ASM analysis if ROM materialization fails. No Actions.
+
 # Coordinateur → Agent B — B001 (2026-11-24)
 
 ## 2026-11-26 — B016 terrain/collision handoff
