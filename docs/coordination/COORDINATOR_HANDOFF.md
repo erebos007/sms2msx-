@@ -1,3 +1,6 @@
+## 2026-11-28 — PR59 merged
+609eafd968e20904186262cf9f900374256a1f9b verified on main; compare against abd127d shows only six coordination Markdown files changed. Scoped acceptance based on A reports, no new C builds. Five workflows manual-only checked both heads. HOLD integration lifted, full gameplay fidelity remains open. PR57 behind with zero unique files; PR54 diverged and needs adaptation. B020 62f0fb9 static guidance accepted. A resume functional slices from main. No Actions.
+
 ## 2026-11-28 — PR59 opened, integration HOLD
 PR59 draft created from abd127d785269f27eb48a305fe248901e598200e against c3f5bfd. 78 ahead/27 behind, GitHub mergeable=false at creation. Five workflows manual-only verified on both heads. A bank6 report scoped PASS, 897 bytes gained, 11442 restored returns, persistent archives reported verified. C has not independently rerun tests. Reconcile on separate integration branch preserving main and tested runtime, review overlap PR54/57, rebuild/replay combined tree before merge. B019 6d66cca static guidance accepted; B continues readers/trajectory/springs. P0 full gameplay HOLD; no Actions.
 
