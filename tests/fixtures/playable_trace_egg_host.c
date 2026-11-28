@@ -42,7 +42,7 @@ int main(void){
  b.phases=6;pl_trace_capture(&p,0,0,&b,0);
  assert(pl_trace_events[48+6]==0xff);
  classes[10*32+12]=0;
- for(n=0;n<2400;n++)pl_preview_egg_tick(classes,0);
+ for(n=0;n<2400;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
  assert(pl_preview_egg_world_y>255);assert(pl_preview_egg_world_y<=871);
  assert(pl_preview_egg_grounded);assert(pl_preview_egg_world_y==871);
  assert(pl_preview_egg_y==(uint8_t)871); /* legacy byte is diagnostic only */
@@ -54,6 +54,13 @@ int main(void){
  for(n=0;n<17;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_grounded&&pl_preview_egg_world_y==112);
  assert(pl_preview_egg_state==0x12);
+ pl_trace_reset();
+ for(n=0;n<64;n++) assert(pl_trace_snapshot[n]==0);
+ for(n=0;n<192;n++) assert(pl_trace_events[n]==0);
+ pl_preview_egg_init();memset(&b,0,sizeof b);
+ pl_trace_capture(&p,0,0,&b,0);
+ assert(u16(pl_trace_snapshot+3)==1 && pl_trace_events[5]==0x12);
+ assert(pl_trace_events[12+11]==0);
  puts("PASS: trace event layout, H24/H23, egg Y>255 bounded, center contact");
  return 0;
 }

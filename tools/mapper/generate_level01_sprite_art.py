@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Convert SMS Level 1 metasprites into SCREEN 4 sprite patterns."""
+import argparse
+import struct
+from collections import Counter
+from pathlib import Path
+
+from augment_level01_c0_assets import ROM_SHA, require
+from generate_level01_button2_bank3 import array
+
+
+def pixels(rom, table, left, top, size, upload, first_tile, count):
+    ptr = struct.unpack_from("<H", rom, table)[0]
+    canvas = [bytearray(size) for _ in range(size)]
+    for oy, ox, tile in struct.iter_unpack("bbB", rom[ptr+1:ptr+1+3*rom[ptr]]):
+        if not (left <= ox <= left + size - 8 and top <= oy <= top + size - 8 and first_tile <= tile < first_tile + count):
+            raise ValueError("unexpected idle sprite layout")
+        offset = upload + (tile-first_tile)*32
+        data = rom[offset:offset+32]
+        for row in range(8):
+            planes = data[row*4:row*4+4]
+            for x in range(8):
+                color = sum(((plane >> (7-x)) & 1) << i for i, plane in enumerate(planes))
+                if color:
+                    canvas[oy-top+row][ox-left+x] = color
+    return canvas
+
+
+def encode(canvas, x, y, color_map):
+    masks = [bytearray(32), bytearray(32)]
+    colors = [bytearray(16), bytearray(16)]
+    for i, row in enumerate(canvas[y:y+16]):
+        line = [color_map[color] for color in row[x:x+16]]
+        counts = Counter(color for color in line if color)
+        best = sorted(counts, key=lambda color: (-counts[color], color))[:2]
+        if not best:
+            continue
+        for layer, color in enumerate(best):
+            colors[layer][i] = color
+        for j, color in enumerate(line):
+            if color:
+                layer = 1 if len(best) > 1 and color == best[1] else 0
+                masks[layer][i + (16 if j >= 8 else 0)] |= 128 >> (j % 8)
+    return b"".join(masks), b"".join(colors)
+
+
+def build(rom, out):
+    require(rom, 131072, ROM_SHA, "original SMS ROM")
+    palette = list(rom[0x209A:0x20AA])
+    palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
+    def distance(a, b):
+        return sum((((a >> shift) & 3) - ((b >> shift) & 3))**2 for shift in (0, 2, 4))
+    colors_map = [0] + [min(range(1,16), key=lambda b: distance(color,palette[b]))
+                        for color in rom[0x20AB:0x20BA]]
+    # Gfx_FrameUpdates reads the pointer at 0938h, then indexes the
+    # normal-mode upload table by Penguin.frame. Frame 0 is not an
+    # idle pose: Penguin_Init selects 1, and Walk adds the facing bit
+    # to the idle frame (1 for left, 2 for right).
+    upload_table = struct.unpack_from("<H", rom, 0x0938)[0]
+    poses = []
+    # The first two distinct walking poses are the 07h and 09h entries
+    # of Penguin_Walk's table at 1471h, plus the right-facing bit.
+    for frame in (1, 2, 7, 8, 9, 10, 0x11, 0x12):
+        address = struct.unpack_from("<H", rom, upload_table + frame * 2)[0]
+        if not 0x8000 <= address <= 0xBF00:
+            raise ValueError("penguin pattern upload outside SMS bank 3")
+        poses.append(pixels(rom, 0x1452, -12, -24, 32, 0xC000 + address - 0x8000, 4, 8))
+    egg_frame = ((0x50 + 2) & 0x1C) // 4 + 1
+    egg_upload = struct.unpack_from("<H", rom, 0x0926 + egg_frame * 2)[0]
+    egg = pixels(rom, 0x1843, -8, -17, 16, 0xC000 + egg_upload - 0x8000, 12, 4)
+    atlas, colors, indices = bytearray(), bytearray(), bytearray()
+    layers = {}
+
+    def append_layers(pattern, lines):
+        for i in range(2):
+            key = (pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16])
+            if key not in layers:
+                layers[key] = len(layers) * 4
+                atlas.extend(key[0])
+                colors.extend(key[1])
+            indices.append(layers[key])
+
+    for image in poses:
+        for x, y in ((0,0),(16,0),(0,16),(16,16)):
+            append_layers(*encode(image,x,y,colors_map))
+    append_layers(*encode(egg,0,0,colors_map))
+    if len(atlas)>2048:
+        raise ValueError("actor patterns exceed SCREEN 4 sprite table")
+    out.write_text("\n".join(array("pl_source_sprite_patterns",atlas)+
+                              array("pl_source_sprite_colors",colors)+
+                              array("pl_source_sprite_indices",indices)) + "\n")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sms-rom", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    build(args.sms_rom.read_bytes(), args.out)

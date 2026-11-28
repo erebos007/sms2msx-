@@ -1,5 +1,6 @@
 #include <stdint.h>
 #include "../../../src/backend/msx2/vdp.h"
+#include "bg_anim.h"
 /* First playable Level 1: real G3 assets, existing PNT/VRAM/SAT engine. */
 /* The actor silhouette and solid-ID table remain provisional. */
 uint8_t row_buffer[32];
@@ -28,7 +29,11 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #else
 #define PL_G3_BANK_SECTION_BYTES 720U
 #endif
+#ifdef PL_EGG_PLAYABLE
+#include "level01_v9938_play_palette.h"
+#else
 #include "level01_v9938_palette.h"
+#endif
 #include "../../../src/backend/msx2/sprite_sat_writer.h"
 #include "../../../src/backend/msx2/vdp_burst.h"
 /* Preserve the existing framework transfer selection (OUTI x8 or OTIR). */
@@ -40,8 +45,8 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "pnt_frame_scheduler.h"
 #include "pnt_chunk_upload.h"
 #include "actor_sim.h"
-#ifdef PL_B2_LIVE
 #include "playable_sat.h"
+#ifdef PL_B2_LIVE
 #include "playable_gameplay.h"
 #endif
 #ifdef PL_EGG_PLAYABLE
@@ -70,8 +75,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #define WORLD_ROWS 110U
 #define RING_ROWS 32U
 #define RING_ROW_BYTES 32U
-#define MAX_SCROLL_ROW 86U
-#define TOTAL_SCROLL_PIXELS (MAX_SCROLL_ROW * 8U)
+#define TOTAL_SCROLL_PIXELS (PL_WORLD_MAX_SCROLL_ROW * 8U)
 
 
 #ifdef PL_B2_LIVE
@@ -82,9 +86,9 @@ static uint8_t prev_count=255,prev_indices[3]={255,255,255};
 static const uint8_t actor_palettes[3]={0x0e,0x0f,0x06};
 #endif
 PL_SHARED uint8_t sat_shadow[SMS2MSX_SAT_BYTES];
-PL_SHARED uint8_t color_shadow[48];
+PL_SHARED uint8_t color_shadow[PL_PLAYABLE_SPRITES*16U];
 PL_SHARED uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
-PL_SHARED sms2msx_sat_actor actors[3];
+PL_SHARED sms2msx_sat_actor actors[PL_PLAYABLE_SPRITES];
 PL_SHARED sms2msx_sat_pack_result packed;
 PL_SHARED uint16_t dropped_d8, good_frames, line_overrun, color_updates;
 PL_SHARED uint8_t color_first, color_length;
@@ -111,14 +115,8 @@ static uint32_t first_bad_address=0xffffffffUL;
 static uint8_t first_bad_expected=0, first_bad_actual=0;
 static uint8_t current_scroll_row=0, first_bad_scroll_row=0;
 
-/* Temporary 16x16 two-frame penguin silhouettes. Not the original SMS art. */
-static const uint8_t playable_patterns[
-#ifdef PL_EGG_PLAYABLE
-96
-#else
-64
-#endif
-] = {
+#ifndef PL_EGG_PLAYABLE
+static const uint8_t playable_patterns[64] = {
   0x00,0x00,0x03,0x0f,0x1f,0x3f,0x3f,0x7f,
   0x7f,0x7f,0x3f,0x3f,0x1f,0x1b,0x13,0x31,
   0x00,0x00,0xc0,0xf0,0xf8,0xfc,0xfc,0xfe,
@@ -127,15 +125,13 @@ static const uint8_t playable_patterns[
   0x7f,0x7f,0x3f,0x3f,0x1f,0x1b,0x31,0x23,
   0x00,0x00,0xc0,0xf0,0xf8,0xfc,0xfc,0xfe,
   0xfe,0xfe,0xfc,0xfc,0xf8,0xd8,0x8c,0xc4
-#ifdef PL_EGG_PLAYABLE
-  ,0x00,0x00,0x01,0x03,0x07,0x0f,0x0f,0x1f,
-  0x1f,0x0f,0x0f,0x07,0x03,0x01,0x00,0x00,
-  0x00,0x00,0x80,0xc0,0xe0,0xf0,0xf0,0xf8,
-  0xf8,0xf0,0xf0,0xe0,0xc0,0x80,0x00,0x00
-#endif
+
 };
+#endif
 PL_SHARED pl_actor penguin;
+#ifndef PL_EGG_PLAYABLE
 static uint8_t solid_ids[256];
+#endif
 PL_SHARED uint8_t previous_trigger=0;
 PL_SHARED uint8_t gravity_clock=0;
 PL_SHARED uint8_t idle_clock=0;
@@ -168,7 +164,49 @@ read_jump_ready:
     ld l,a
 #endasm
 }
+#ifdef PL_EGG_PLAYABLE
+extern int16_t pl_player_vy_fp;
+extern int16_t pl_player_vx_fp;
+extern uint8_t pl_player_run_counter,pl_player_run_flag;
+extern uint8_t pl_player_horizontal_previous;
+uint16_t pl_player_scroll_px;
+uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
+{
+    uint16_t row=y>>3;
+    uint8_t left,right,center;
+    if(row>=PL_WORLD_HEIGHT) return 1U;
+    /* Convert the box corner to its foot anchor, then probe at X ± 5. */
+    left=level_classes[row*PL_WORLD_WIDTH+((x+3U)>>3)];
+    right=level_classes[row*PL_WORLD_WIDTH+((x+13U)>>3)];
+    if(pl_bg_anim_frame) {
+        if((left&0xf0U)==0xe0U) left=0U;
+        if((right&0xf0U)==0xe0U) right=0U;
+    }
+    if (((left|right)&0xe0U)==0U) return 0U;
+    /* Penguin_Walk (0D3E) and Penguin_Air (11D2) check B0 at the center. */
+    center=level_classes[row*PL_WORLD_WIDTH+((x+8U)>>3)];
+    return (center&0xf0U)!=0xb0U;
+}
+uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx)
+{
+    (void)ctx;
+    if(x>=PL_WORLD_WIDTH || y>=PL_WORLD_HEIGHT) return 1U;
+    {
+        uint8_t klass=level_classes[y*PL_WORLD_WIDTH+x];
+        if(pl_bg_anim_frame && (klass&0xf0U)==0xe0U) return 0U;
+        return (klass&0xe0U)!=0U;
+    }
+}
+#endif
 static void gameplay_init(void) {
+#ifdef PL_EGG_PLAYABLE
+    /* Convert source foot anchor (136,80) to the current 16x16 box. */
+    pl_actor_init(&penguin,128,64);
+    pl_player_vy_fp=0;
+    pl_player_vx_fp=0;
+    pl_player_run_counter=pl_player_run_flag=0U;
+    pl_player_horizontal_previous=0U;
+#else
     uint16_t i;
     /* Only the base blank tiles (0..4) are confirmed here as walkable.
      * Everything else is conservatively solid until SMS collision lookup
@@ -176,6 +214,7 @@ static void gameplay_init(void) {
     for(i=0;i<256U;++i) solid_ids[i]=(i>4U);
     world.solid_ids=solid_ids;
     pl_actor_init(&penguin,176,80);
+#endif
     /* Force floor-contact query on first stationary frame. */
     /* Ground contact established during first simulation step. */
 }
@@ -250,6 +289,13 @@ static void upload_banked_gfx(uint32_t base, uint8_t kind)
         sms2msx_vdp_upload_ram_atomic(base+(uint32_t)off,row_buffer,16);
     }
 }
+#ifdef PL_EGG_PLAYABLE
+extern void pl_postmap_upload_gfx(void) __banked;
+extern void sms_banked_copy_bg_anim(uint8_t frame,uint8_t *patterns,
+                                    uint8_t *colors) __banked;
+static uint8_t bg_anim_patterns[64],bg_anim_colors[64];
+static uint8_t bg_anim_upload_sections;
+#endif
 static void upload_g3_section(uint32_t pattern_base, uint32_t color_base)
 {
     upload_banked_gfx(pattern_base,0);
@@ -303,7 +349,13 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t address;
     const uint8_t *bytes;
     uint8_t size;
+#ifdef PL_EGG_PLAYABLE
+    uint16_t color_offset;
+#endif
     ++frame_count;
+#ifdef PL_EGG_PLAYABLE
+    pl_player_scroll_px=*pixel;
+#endif
     pl_gameplay_step();
 #ifdef PL_B2_LIVE
 #ifdef PL_B2_LIVE_TEST_POSITION
@@ -318,7 +370,12 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #endif
     pl_b2_live_step_bios(&b2_live,input_trig,
         (uint8_t)(penguin.grounded && penguin.vy==0),
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_B2_LIVE_TEST_POSITION)
+        /* SMS digs at the foot anchor, not the top-left of the MSX box. */
+        (uint8_t)(penguin.x_fp/256L+8L),(uint16_t)(penguin.y_fp/256L+16L),
+#else
         (uint8_t)(penguin.x_fp/256L),(uint16_t)(penguin.y_fp/256L),
+#endif
         player_facing_right,(uint16_t)scheduler.scroll_row*8U);
 #endif
 #ifdef PL_EGG_PLAYABLE
@@ -334,6 +391,10 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #ifdef PL_GAMEPLAY_TRACE
     pl_trace_capture(&penguin,input_last,input_trig,&b2_live,*pixel);
 #endif
+    if(pl_bg_anim_tick()) {
+        sms_banked_copy_bg_anim(pl_bg_anim_frame,bg_anim_patterns,bg_anim_colors);
+        bg_anim_upload_sections=6U;
+    }
 #endif
 #ifdef PL_C0_DIAGNOSTIC
     pl_c0_diag_step(&c0_diag,frame_count);
@@ -344,10 +405,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     { uint16_t py=(uint16_t)(penguin.y_fp/256L);
       if (py>112U && py-112U>wanted) wanted=py-112U;
 #ifdef PL_EGG_PLAYABLE
-      if(egg_camera_target>wanted) {
-          uint16_t next=(uint16_t)(*pixel+2U);
-          wanted=next<egg_camera_target ? next : egg_camera_target;
-      }
+      if(egg_camera_target>wanted) wanted=egg_camera_target;
+      /* Follow both actors at the SMS two-pixel scroll step. */
+      if(wanted>*pixel+2U) wanted=*pixel+2U;
 #endif
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
 #ifdef PL_C0_DIAGNOSTIC
@@ -381,8 +441,17 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         kind=pl_pnt_frame_prepare(&scheduler,&dirty,&world,(uint8_t)(wanted>>3));
         if(!scheduler.pending) { ++pending_failures;return 0; }
         if(kind!=PL_PNT_TX_NONE) {
+#ifdef PL_EGG_PLAYABLE
+            /* A streamed row is outside the viewport. Upload it as a
+             * single transaction so the camera never waits across frames
+             * for the tail of a row while following the falling actor. */
+            if(!pl_pnt_chunk_begin_limited(&slice,scheduler.transfer.vram_address,
+                       scheduler.transfer.bytes,scheduler.transfer.size,
+                       kind==PL_PNT_TX_ROW ? 32U : PL_PNT_CHUNK_BYTES)) {
+#else
             if(!pl_pnt_chunk_begin(&slice,scheduler.transfer.vram_address,
                        scheduler.transfer.bytes,scheduler.transfer.size)) {
+#endif
                 ++pending_failures; return 0;
             }
         }
@@ -393,20 +462,44 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
     pl_prepare_actors(wanted);
     n=packed.written;
+#ifdef PL_EGG_PLAYABLE
+    color_offset=(uint16_t)color_first<<4;
+    size=0;
+    if(slice.active && !pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) {
+        ++pending_failures;
+        return 0;
+    }
+#endif
     wait_vblank();
 #asm
     di
 #endasm
+#ifdef PL_EGG_PLAYABLE
+    if(bg_anim_upload_sections && !size && !color_length) {
+        pl_bg_anim_upload_vram(bg_anim_patterns,bg_anim_colors);
+        --bg_anim_upload_sections;
+    }
+    /* PNT, SAT and sprite colors all share VRAM page 2. */
+    sms2msx_vdp_write_register(14,2U);
+    if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
+    if(wanted!=*pixel) sms2msx_vdp_write_register(23,(uint8_t)wanted);
+    sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
+                                   (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
+    if(color_length)
+        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
+                                       color_shadow+color_offset,color_length);
+#else
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
     if(slice.active) {
         if(!pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) { ++pending_failures; }
         else if(size==8) sms2msx_vdp_upload_fixed8_prepared(address,bytes);
         else sms2msx_vdp_upload_ram_prepared(address,bytes,size);
     }
-    sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<3 ? n+1 : n)*4));
+    sms2msx_vdp_upload_ram_prepared(0xAA00UL,sat_shadow,(uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
     if(color_length)
         sms2msx_vdp_upload_ram_prepared(0xA800UL+(uint32_t)color_first*16U,
                            color_shadow+(uint16_t)color_first*16U,color_length);
+#endif
     vstatus=sms2msx_vdp_read_status(2);
     sms2msx_vdp_write_register(15,0);
 #asm
@@ -429,10 +522,29 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     return 1;
 }
 
+#ifdef PL_EGG_PLAYABLE
+volatile uint8_t pl_round_lives, pl_miss_ticks;
+#endif
+
 int main(void)
 {
     uint16_t pixel=0, ring_errors, sat_errors=0, color_errors=0;
     uint8_t i;
+#ifdef PL_EGG_PLAYABLE
+    pl_round_lives=3U;
+reset_round:
+    pixel=0U;
+    frame_count=row_count=dirty_count=recovery_count=0U;
+    pending_failures=first_vblank_miss=0U;
+    dropped_d8=good_frames=line_overrun=color_updates=0U;
+    previous_trigger=gravity_clock=idle_clock=0U;
+    input_last=input_trig=penguin_frame=player_facing_right=0U;
+    pl_bg_anim_init();
+    bg_anim_upload_sections=0U;
+#ifdef PL_GAMEPLAY_TRACE
+    pl_trace_reset();
+#endif
+#endif
     for(i=0;i<48;++i) RESULT[i]=0;
     sms_banked_copy_world(level_world);
     world.world_pnt=level_world; world.solid_ids=0;
@@ -468,11 +580,22 @@ int main(void)
 #endif
     bios_screen4();
     sms2msx_vdp_blank();
+#ifdef PL_EGG_PLAYABLE
+    sms2msx_vdp_set_palette(level01_v9938_play_palette,16);
+    sms2msx_vdp_write_register(7,0U);
+#else
     sms2msx_vdp_set_palette(level01_v9938_palette,16);
+#endif
     sms2msx_vdp_write_register(2,0x20);
     sms2msx_vdp_write_register(3,0xff);
     sms2msx_vdp_write_register(4,0x07);
+#ifdef PL_EGG_PLAYABLE
+    /* Sprite Mode 2: low R#5 bits enable all color-table address bits.
+     * SAT still starts at AA00h, with its color table at A800h. */
+    sms2msx_vdp_write_register(5,0x57);
+#else
     sms2msx_vdp_write_register(5,0x54);
+#endif
     sms2msx_vdp_write_register(6,0x14);
     sms2msx_vdp_write_register(10,1);
     sms2msx_vdp_write_register(11,1);
@@ -488,14 +611,21 @@ int main(void)
     upload_g3_section(0x2800UL,0x6800UL);
     upload_g3_section(0x3000UL,0x7000UL);
     upload_g3_section(0x3800UL,0x7800UL);
+#ifdef PL_EGG_PLAYABLE
+    pl_postmap_upload_gfx();
+#endif
     upload(PNT_BASE,level_world,1024);
     pl_pnt_dirty_reset(&dirty);
     pl_pnt_frame_scheduler_init(&scheduler,0);
     pl_pnt_chunk_reset(&slice);
+#ifdef PL_EGG_PLAYABLE
+    pl_upload_source_sprites();
+#else
     upload(0xA000UL,playable_patterns,sizeof(playable_patterns));
+#endif
     pl_prepare_actors(0);
     sms2msx_vdp_upload_ram_atomic(0xA800UL,color_shadow,(uint8_t)(packed.written*16U));
-    sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,16);
+    sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,(PL_PLAYABLE_SPRITES+1U)*4U);
     sms2msx_vdp_write_register(23,0);
     sms2msx_vdp_unblank();
     sms2msx_vdp_write_register(1,0xe2);
@@ -530,6 +660,30 @@ int main(void)
         RESULT[36]=pl_preview_egg_y;
         RESULT[37]=pl_preview_egg_outcome;
         RESULT[38]=pl_preview_egg_falls;
+        if(pl_preview_round_lost) {
+            --pl_round_lives;
+            RESULT[39]=1U;
+            wait_vblank();
+#asm
+            di
+#endasm
+            sms2msx_vdp_write_register(7,pl_round_lives ? 0x08U : 0x06U);
+#asm
+            ei
+#endasm
+            /* B007: the SMS miss handler waits for 240 subsequent services.
+             * This port services the frozen scene once per VBlank. */
+            for(pl_miss_ticks=240U;pl_miss_ticks;--pl_miss_ticks)
+                wait_vblank();
+            if(pl_round_lives) goto reset_round;
+
+            /* Game over waits for a fresh press and consumes its release. */
+            while(read_jump()) wait_vblank();
+            while(!read_jump()) wait_vblank();
+            while(read_jump()) wait_vblank();
+            pl_round_lives=3U;
+            goto reset_round;
+        }
 #endif
 #endif
 #ifdef PL_C0_DIAGNOSTIC

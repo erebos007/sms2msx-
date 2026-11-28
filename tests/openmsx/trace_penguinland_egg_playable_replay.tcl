@@ -13,7 +13,14 @@ proc pl_trace_dump_hex {filename addr len} {
     puts $out ""
     close $out
 }
-after time 20.05 {
+proc pl_trace_capture_stable {} {
+    set addr $::env(TRACE_SNAPSHOT_ADDR)
+    if {[debug read memory $addr] != 0xa7 ||
+        ([debug read memory [expr {$addr+2}]] & 1)} {
+        after time 0.001 {pl_trace_capture_stable}
+        return
+    }
     pl_trace_dump_hex $::env(TRACE_SNAPSHOT_OUT) $::env(TRACE_SNAPSHOT_ADDR) 64
     pl_trace_dump_hex $::env(TRACE_EVENTS_OUT) $::env(TRACE_EVENTS_ADDR) 192
 }
+after time 20.05 {pl_trace_capture_stable}

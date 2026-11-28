@@ -9,7 +9,7 @@ uint8_t pl_terrain_world_set2x2(pl_terrain_world *a, uint8_t x, uint8_t y,
     uint8_t i, result=PL_TERRAIN_APPLY_OK;
     if(!a || !a->classes || !a->world || !a->world->world_pnt ||
        !a->dirty || !visual_ids || x>30U || y>108U ||
-       (x&1U) || (y&1U) || scroll_row>86U ||
+       (x&1U) || (y&1U) || scroll_row>PL_WORLD_MAX_SCROLL_ROW ||
        (new_class&0x0fU)) return PL_TERRAIN_APPLY_INVALID;
     for(i=0U;i<4U;++i) {
         uint8_t tx=(uint8_t)(x+(i&1U)), ty=(uint8_t)(y+(i>>1));

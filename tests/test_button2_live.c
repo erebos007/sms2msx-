@@ -44,10 +44,14 @@ int main(void) {
  tick(0,1,1);
  assert(live.accepted==0 && live.phases==0 &&
         live.b2.actors[0].state==PL_B2_ACTOR_FREE);
- /* Eye on scroll-epoch: reject a delayed request if the camera moved. */
+ /* Retain the original position/facing while the row upload commits. */
  reset();scheduler.pending=1;tick(0,1,1);scheduler.pending=0;
- pl_b2_live_step(&live,0,0,1,122,88,0,8);
- assert(live.dropped==1 && live.accepted==0);
- puts("PASS actual ButtonB edges, A priority, queued PNT, H24/H23 6 phases, scroll mismatch reject");
+ scheduler.scroll_row=1;
+ pl_b2_live_step(&live,0,0,1,160,88,1,8);
+ assert(live.pending==0 && live.dropped==0 && live.accepted==1);
+ for(i=0;i<63;i++)pl_b2_live_step(&live,0,0,1,160,88,1,8);
+ assert(live.phases==6 && classes[10*32+12]==0);
+ assert(classes[10*32+14]==0x20 && tiles[10*32+12]==25);
+ puts("PASS ButtonB edges, A priority, queued PNT, H24/H23 phases and scrolling press");
  return 0;
 }

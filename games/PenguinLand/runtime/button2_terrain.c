@@ -2,6 +2,14 @@
 #pragma bank 4
 #endif
 #include "button2_terrain.h"
+
+#ifdef PL_EGG_PLAYABLE
+/* The current MSX2 loop services gameplay about 19 times per second.
+ * Four services keep the six phases close to the SMS elapsed time. */
+#define PL_B2_NATURAL20_PHASE_TICKS 4U
+#else
+#define PL_B2_NATURAL20_PHASE_TICKS 12U
+#endif
 static uint8_t valid_cell(uint8_t x,uint8_t y)
 { return (uint8_t)(x<=30U && y<=108U && !(x&1U) && !(y&1U)); }
 void pl_b2_init(pl_b2_terrain_state *s)
@@ -112,7 +120,7 @@ uint8_t pl_b2_service(pl_b2_terrain_state *s,uint8_t paths,
             writes[count].phase=n->phase;
             ++count;
             if(n->phase==6U) n->active=0U;
-            else n->timer=12U;
+            else n->timer=PL_B2_NATURAL20_PHASE_TICKS;
         }
     }
     return count;

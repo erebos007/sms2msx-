@@ -32,7 +32,7 @@ void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
  if(edged) {
    ++ctx->edges;
    if(!a_edge && contact_ready && !ctx->pending &&
-      scroll_px<=688U && (scroll_px&7U)==0U &&
+      scroll_px<=PL_WORLD_MAX_SCROLL_ROW*8U && (scroll_px&7U)==0U &&
       player_y>=scroll_px && (uint16_t)(player_y-scroll_px)<192U) {
      ctx->queued_scroll_px=scroll_px;
      ctx->queued.actor_state=2U; /* provisional state adapter */
@@ -56,13 +56,11 @@ void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
     ctx->pending=0;
     reader.classes=ctx->terrain.classes;
     reader.invalid_read=0;
-    if(ctx->queued_scroll_px!=scroll_px ||
-       !pl_sms_make_anchor(ctx->queued_scroll_px,ctx->queued.scroll_c15b,&reader.anchor)) {
+    if(!pl_sms_make_anchor(ctx->queued_scroll_px,ctx->queued.scroll_c15b,&reader.anchor)) {
        ++ctx->dropped;
     } else {
-       /* Preserve the press-epoch position and first/neighbor geometry.
-        * A new scroll epoch requires rechecking the same physical anchor;
-        * we drop rather than mutate the wrong WORLD row. */
+       /* Resolve the press against its original SCREEN-to-WORLD mapping.
+        * Terrain writes below use the current scheduler row for display. */
        action=pl_h24_begin_world_natural20(&ctx->queued,&reader,
                                                &ctx->b2,&result);
        ctx->last_action=action;

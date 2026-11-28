@@ -73,14 +73,27 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     python3 tools/mapper/augment_level01_button2_assets.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/button2-live-assets.log"
     python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE"
-    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c games/PenguinLand/runtime/player_walk_input.c"
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+      python3 "$ROOT/tools/mapper/extract_level01_postmap.py" \
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/postmap" > "$OUT/postmap.log"
+      python3 tools/mapper/generate_level01_play_palette.py \
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_v9938_play_palette.h"
+      python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" \
+        --out "$OUT/bank3.c" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
+      python3 tools/mapper/generate_level01_sprite_art.py \
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
+      if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
+        C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
+      else
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_push.c"
+      fi
       if [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
@@ -112,12 +125,16 @@ for bank in 1 2 4 5 6 7; do
   printf '#pragma bank %s\nunsigned char bank%s(void){return %s;}\n' \
      "$bank" "$bank" "$bank" > "$OUT/bank$bank.c"
 done
+if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+  python3 tools/mapper/generate_level01_postmap_bank6.py --assets "$ASSETS/postmap" \
+    --bank "$OUT/bank6.c"
+fi
 for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
  rom="$OUT/penguinland_level01_${short}"
  "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
   -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -create-app -m \
-  -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -o "$rom" \
+  -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
   games/PenguinLand/runtime/level01_playable.c \
   src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \

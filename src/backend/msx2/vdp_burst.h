@@ -11,6 +11,11 @@
  */
 void sms2msx_vdp_upload_ram_prepared(uint32_t address,
                                      const uint8_t *buffer, uint8_t length);
+#ifdef PL_EGG_PLAYABLE
+/* Caller sets R#14 once and holds DI. Length must be nonzero. The transfer
+ * must fit in the selected page; the upper address bits are ignored. */
+void sms2msx_vdp_upload_page_prepared(uint16_t address,const uint8_t *buffer,uint8_t length);
+#endif
 /* Convenience for an isolated call while IFF1 is known enabled.
  * Performs unconditional DI/EI: NEVER call within an existing DI region,
  * an interrupt handler or a critical section expecting IFF1 to remain 0.
