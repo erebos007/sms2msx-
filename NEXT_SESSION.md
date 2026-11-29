@@ -1,3 +1,7 @@
+## 2026-11-29 — Reprise fonctionnelle obligatoire
+
+T01–T08 uniquement en diagnostic conditionnel; appliquer la nouvelle directive de PROJECT_INSTRUCTIONS.md, en reprise manuelle et programmée. Réutiliser les checkpoints validés et poursuivre immédiatement les missions A/B/C. C003 intégré, pas de nouvelle réconciliation.
+
 ## 2026-11-28 — C003 integrated
 PR59 merged 609eafd968e20904186262cf9f900374256a1f9b. Runtime identical to accepted candidate; only six coordination documents differ. Scoped technical baseline, full gameplay not certified. A resume from main: OnEgg then Force Field, score/time, actors. B020 static guidance accepted. PR57 already ancestor (no unique diff), PR54 requires adaptation. No Actions.
 
