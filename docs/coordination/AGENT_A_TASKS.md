@@ -1,3 +1,7 @@
+## 2026-11-30 — Functional recovery checkpoint
+
+PR60 merged e7eecc2915b910e0ce49bdcd381175a231bea5a0: B015–B020, 15 identical blobs from 62f0fb9, static guidance only. Gangow recovery branch development/gangow-c003-reprise at b5fbebd172da47e0472045f26b9fb4269d79bff6: seven identical blobs from dccb3f1, based on post-PR60 main; not runtime-wired or newly tested. A: use current main for OnEgg/Force Field/score-time, use recovery branch for Gangow component tests, outer handler, bank/scheduler/sprite integration and both mapper replays; do not merge old branch wholesale. B: continue B021 springs/dispatch/readers from current main, retain existing evidence. C: review incremental PRs; H32 PR54 still requires adaptation. T01–T08 conditional only. No new dynamic validation claimed.
+
 ## 2026-11-28 — PR59 merged; resume functional work
 C003 integrated at 609eafd. Stop redundant reconciliation; branch from current main, OnEgg B017 then Force Field B018/B019, score/time B020 62f0fb9. Preserve bank margins and natural/injected distinction. Adapt H32 PR54 to current baseline; PR57 has no unique diff. No Actions.
 
