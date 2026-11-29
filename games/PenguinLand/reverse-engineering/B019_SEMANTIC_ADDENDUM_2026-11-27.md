@@ -1,0 +1,9 @@
+# B019 semantic addendum
+OWNER B; STATUS STATIC_REVIEWED; BASE_SHA c1d8a908fb61bdda73c4378fae3171ad6b81c2fc
+ROM SHA256 4e18938c4274266da1cdf352ef5b9b80b3050af662f283ec7c12bbd9bab65310
+Actual local execution: verify_b019.py PASS 12 range hashes and 65536 movement model cases; additional 65536 orientation model cases and 128 trajectory index bounds PASS. No CPU/emulator execution.
+Init entries 40E7,411F,4151,4183,41B5,41E7 set states 3D,3C,3C,3C,3E,3E; descriptors 433A,4370,437F,4388,4391,439A; limits 2/5 then 1/1 for others; clear offsets 0B,0C,11..14,24,2D; type1 additionally clears 2E,21. Set +20=1..6; leave +02 unchanged.
+4219 active guard, IX=C400, CALL0B8C RET NC, sound8E DD03, type2 C11C+=1400 word; type3 C486+=10 byte and C2A8=1; type4 C2A9=1; all clear +01/+02 via425E.
+4266 active guard, CALL1B1B, dispatch +2E. Phase0 sets C2AA=1 each service, Y-=0080 word, increment +2D byte, return if <30h; save integer Y to +2B; compare playerX minus actorX unsigned; carry => offset F8 and unchanged +21, else offset08 and increment +21. Save actorX+offset to +29, increment phase, reset timer. Phase1 index 4*timer modulo256 then add selector as separate 16-bit addition to table43A3; X integer=origin29+table[index], Y integer=origin2B+table[index+2]; increment timer, return if <40h, else increment phase/reset timer. Other phase sets C2A7=1, C2AA=0, sound8E, removes actor. Fractional positions unchanged in phase1.
+42FE active guard; if active<2 sound8E and increment active; Y-=0080, increment timer, return if <80h; C=3 if type5 else9, CALL1E94, JP425E.
+All counters wrap; thresholds unsigned. No claim of semantic equivalence from arithmetic models. Table extraction/reuse subject to project asset policy. NEXT: verify score/time readers and spring dispatch. LAST_UPDATE_UTC 2026-11-27.
