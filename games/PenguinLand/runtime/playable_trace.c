@@ -123,7 +123,12 @@ void pl_trace_capture(const pl_actor *player,uint8_t stick,
     pl_trace_snapshot[14]=pl_preview_egg_outcome;
     pl_trace_snapshot[15]=pl_preview_egg_grounded;
     pl_trace_snapshot[16]=1U;pl_trace_snapshot[17]=1U;
+#ifdef PL_ONEGG_EXPERIMENT
+    {extern uint8_t pl_player_on_egg;
+    pl_trace_snapshot[18]=pl_player_on_egg?5U:(player->grounded?2U:3U);}
+#else
     pl_trace_snapshot[18]=0xffU; /* player state FSM not implemented */
+#endif
     put32(pl_trace_snapshot+19,(uint32_t)player->x_fp);
     put32(pl_trace_snapshot+23,(uint32_t)player->y_fp);
     /* actor_sim vx/vy are signed integer pixels per gameplay step. */

@@ -170,6 +170,19 @@ extern int16_t pl_player_vx_fp;
 extern uint8_t pl_player_run_counter,pl_player_run_flag;
 extern uint8_t pl_player_horizontal_previous;
 uint16_t pl_player_scroll_px;
+#ifdef PL_ONEGG_EXPERIMENT
+extern uint8_t pl_player_on_egg;
+/* Tile_AtPoint: SCREEN cutoff, then WORLD class plane and E0 gate.
+   C2A6 side effect is not consumed by this experimental slice. */
+uint8_t pl_onegg_tile_class(uint8_t x,uint8_t screen_y) {
+    uint16_t row; uint8_t klass;
+    if(screen_y>=0xc0U) return 0;
+    row=(pl_player_scroll_px+screen_y)>>3;
+    if(row>=PL_WORLD_HEIGHT) return 0;
+    klass=level_classes[row*PL_WORLD_WIDTH+(x>>3)]&0xf0U;
+    return (klass==0xe0U && pl_bg_anim_frame)?0:klass;
+}
+#endif
 uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
 {
     uint16_t row=y>>3;
@@ -202,6 +215,9 @@ static void gameplay_init(void) {
 #ifdef PL_EGG_PLAYABLE
     /* Convert source foot anchor (136,80) to the current 16x16 box. */
     pl_actor_init(&penguin,128,64);
+#ifdef PL_ONEGG_EXPERIMENT
+    pl_player_on_egg=0;
+#endif
     pl_player_vy_fp=0;
     pl_player_vx_fp=0;
     pl_player_run_counter=pl_player_run_flag=0U;

@@ -4,6 +4,9 @@
 #include "actor_sim.h"
 #include "egg_preview.h"
 #include "world_collision.h"
+#ifdef PL_ONEGG_EXPERIMENT
+#include "onegg_runtime.h"
+#endif
 
 extern pl_actor penguin;
 extern pl_world_collision world;
@@ -35,6 +38,9 @@ static void egg_push_player(uint16_t egg_x_fp,uint16_t egg_foot_y)
 
     /* Egg_Roll 1590h excludes Penguin_Air (state 3). State 5 (OnEgg) is
      * not implemented yet and cannot be entered by this runtime. */
+#ifdef PL_ONEGG_EXPERIMENT
+    if(pl_player_on_egg) return;
+#endif
     if(!penguin.grounded)
         return;
     /* Collide_PenguinPush first requires overlap of the source -14/+0
@@ -103,6 +109,9 @@ void pl_egg_roll_x(uint16_t *x_fp, uint16_t *roll_fp, uint16_t foot_y)
         uint8_t probe_x=(uint8_t)((*x_fp>>8)+(vx<0 ? -9 : 9));
         if (egg_side_blocked(probe_x,foot_y)) {
             pl_egg_vx_fp=-vx;
+#ifdef PL_ONEGG_EXPERIMENT
+            if(pl_player_on_egg) pl_player_vx_fp=-pl_player_vx_fp;
+#endif
             return;
         }
         egg_push_player(*x_fp,foot_y);
@@ -111,10 +120,16 @@ void pl_egg_roll_x(uint16_t *x_fp, uint16_t *roll_fp, uint16_t foot_y)
             /* Egg_RollAnim accumulates old Vx before Egg_MoveX applies braking. */
             *roll_fp+=(uint16_t)vx;
             *x_fp+=(uint16_t)vx;
+#ifdef PL_ONEGG_EXPERIMENT
+            if(!pl_player_on_egg)
+#endif
             vx+=vx<0 ? 0x10 : -0x10;
         }
     }
     /* Egg_SetHitbox 1820h selects the signed Vx increment at 1852h. */
+#ifdef PL_ONEGG_EXPERIMENT
+    if(pl_player_on_egg && vx) {pl_egg_vx_fp=vx;return;}
+#endif
     angle=(uint8_t)(((*roll_fp>>8)+2U)&0x0fU);
     if (angle>=4U) vx+=angle<10U ? -0x20 : 0x20;
     pl_egg_vx_fp=vx;

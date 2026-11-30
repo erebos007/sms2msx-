@@ -1,5 +1,9 @@
 #ifdef PL_MUTABLE_BANKED
+#ifdef PL_ONEGG_EXPERIMENT
+#pragma bank 6
+#else
 #pragma bank 4
+#endif
 #endif
 #include <stdint.h>
 #include "playable_gameplay.h"
@@ -7,6 +11,9 @@
 #include "egg_preview.h"
 #include "player_walk_input.h"
 #include "world_collision.h"
+#ifdef PL_ONEGG_EXPERIMENT
+#include "onegg_runtime.h"
+#endif
 extern pl_world_collision world;
 extern pl_actor penguin;
 extern uint8_t previous_trigger,gravity_clock,idle_clock,input_last,input_trig,penguin_frame;
@@ -33,7 +40,13 @@ void pl_gameplay_step(void) {
     uint8_t trig=read_jump();
     uint8_t left=(uint8_t)(stick==7 || stick==6 || stick==8);
     uint8_t right=(uint8_t)(stick==3 || stick==2 || stick==4);
+#ifdef PL_ONEGG_EXPERIMENT
+    int32_t old_x=penguin.x_fp;
+#endif
     input_last=stick;input_trig=trig;
+#ifdef PL_ONEGG_EXPERIMENT
+    if(pl_onegg_runtime_service(trig,previous_trigger)) {previous_trigger=trig;return;}
+#endif
 #ifdef PL_EGG_PLAYABLE
     if(trig && !previous_trigger && penguin.grounded) {
         uint16_t y=(uint16_t)((uint32_t)penguin.y_fp>>8);
@@ -53,6 +66,9 @@ void pl_gameplay_step(void) {
 #endif
 #ifdef PL_EGG_PLAYABLE
     pl_player_walk_service(left,right);
+#ifdef PL_ONEGG_EXPERIMENT
+    if(pl_onegg_runtime_enter(old_x)) {previous_trigger=trig;return;}
+#endif
 #else
 #ifdef PL_B2_LIVE
     if(left) player_facing_right=0U;

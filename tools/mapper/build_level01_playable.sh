@@ -88,6 +88,10 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
       else
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_push.c"
+        if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ]; then
+          C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_ONEGG_EXPERIMENT"
+          C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/onegg.c games/PenguinLand/runtime/onegg_runtime.c"
+        fi
       fi
       if [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
