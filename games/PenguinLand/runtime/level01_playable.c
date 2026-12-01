@@ -172,6 +172,8 @@ extern uint8_t pl_player_horizontal_previous;
 uint16_t pl_player_scroll_px;
 #ifdef PL_ONEGG_EXPERIMENT
 extern uint8_t pl_player_on_egg;
+extern uint8_t pl_onegg_stun,pl_onegg_jump_modifier;
+extern uint8_t pl_onegg_contact,pl_onegg_contact_id;
 /* Tile_AtPoint: SCREEN cutoff, then WORLD class plane and E0 gate.
    C2A6 side effect is not consumed by this experimental slice. */
 uint8_t pl_onegg_tile_class(uint8_t x,uint8_t screen_y) {
@@ -217,6 +219,8 @@ static void gameplay_init(void) {
     pl_actor_init(&penguin,128,64);
 #ifdef PL_ONEGG_EXPERIMENT
     pl_player_on_egg=0;
+    pl_onegg_stun=pl_onegg_jump_modifier=0;
+    pl_onegg_contact=pl_onegg_contact_id=0;
 #endif
     pl_player_vy_fp=0;
     pl_player_vx_fp=0;
