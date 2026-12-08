@@ -54,6 +54,10 @@ void pl_gameplay_step(void) {
     if(pl_onegg_runtime_service(trig,previous_trigger)) {previous_trigger=trig;return;}
 #endif
 #ifdef PL_EGG_PLAYABLE
+    if(penguin.grounded && pl_level_rock.active && !pl_level_rock.wait &&
+       pl_level_rock_at_point((uint8_t)((penguin.x_fp>>8)+8),
+                            (uint8_t)((penguin.y_fp>>8)+16-pl_player_scroll_px)))
+        penguin.x_fp+=pl_level_rock.phase?0x80:-0x80;
     if(trig && !previous_trigger && penguin.grounded) {
         uint16_t y=(uint16_t)((uint32_t)penguin.y_fp>>8);
         uint16_t x=(uint16_t)((uint32_t)penguin.x_fp>>8);

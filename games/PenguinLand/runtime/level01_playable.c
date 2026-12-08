@@ -55,6 +55,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "cameel_actors.h"
 #include "gangow_level.h"
 #include "ending.h"
+#include "terrain_c0_live.h"
 #ifdef PL_GAMEPLAY_TRACE
 #include "playable_trace.h"
 #endif
@@ -198,6 +199,10 @@ uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
 {
     uint16_t row=y>>3;
     uint8_t left,right,center;
+    if(pl_level_rock.active && y>=pl_player_scroll_px &&
+       y-pl_player_scroll_px<192U &&
+       pl_level_rock_at_point((uint8_t)(x+8U),(uint8_t)(y-pl_player_scroll_px)))
+        return 1U;
     if(row>=PL_WORLD_HEIGHT) return 1U;
     /* Convert the box corner to its foot anchor, then probe at X ± 5. */
     left=level_classes[row*PL_WORLD_WIDTH+((x+3U)>>3)];
@@ -442,6 +447,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #ifdef PL_EGG_PLAYABLE
     pl_round_time_tick();
     pl_player_scroll_px=*pixel;
+    if(!scheduler.pending) pl_c0_live_service(&b2_live.terrain,scheduler.scroll_row);
 #endif
     pl_gameplay_step();
 #ifdef PL_B2_LIVE
@@ -471,7 +477,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         pl_preview_egg_tick(level_classes,*pixel);
         /* The SMS landing handler requests a two-pixel scroll while the
          * egg is below screen Y80. Retry through the existing PNT budget. */
-        if(previous_state==0x13U && pl_preview_egg_state==0x12U &&
+        if(previous_state==0x13U && pl_preview_egg_state!=0x13U &&
            pl_preview_egg_world_y>*pixel+80U)
             egg_camera_target=pl_preview_egg_world_y-80U;
     }
@@ -660,6 +666,7 @@ reset_round:
 #endif
     gameplay_init();
 #ifdef PL_EGG_PLAYABLE
+    pl_c0_live_reset(c0_phase_graphics);
     pl_preview_egg_init();
     pl_round_time_reset();
     pl_level_cameel_reset();

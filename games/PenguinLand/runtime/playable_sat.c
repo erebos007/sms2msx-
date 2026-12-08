@@ -63,10 +63,11 @@ void pl_prepare_actors(uint16_t scroll)
     indices=pl_sprite_indices_0;
     color_ids=pl_sprite_color_ids_0;
     for(i=8;i<10;++i) {
+        uint8_t index=(uint8_t)(232U+pl_preview_egg_frame*2U+i);
         actors[i].screen_x=(uint8_t)(pl_preview_egg_x-8U);
         actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
-        actors[i].pattern=indices[8U+i];
-        actors[i].attribute=color_ids[8U+i];
+        actors[i].pattern=indices[index];
+        actors[i].attribute=color_ids[index];
         actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U &&
             (!pl_ending_active || pl_ending_egg_visible));
     }

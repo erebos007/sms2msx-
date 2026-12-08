@@ -17,7 +17,7 @@ uint8_t pl_egg12_probe(uint8_t egg_state,uint8_t x,uint8_t y,
     second=(uint8_t)(query((uint8_t)(x+5U),y,context)&0xF0U);
     decision->left_class=first;
     decision->right_class=second;
-    if(((first|second)&0xE0U)!=0U) {
+    if(((first|second)&0xE0U)!=0U && !(first==0x90U && second==0x90U)) {
         decision->route=PL_EGG12_NONZERO;
         return decision->route;
     }

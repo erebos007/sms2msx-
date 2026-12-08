@@ -5,6 +5,7 @@
 /* Opt-in playable first slice. Class-gate H28 is source-backed; 13h physics
  * and egg art are deliberately provisional. No egg-state mutation from B2. */
 extern uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
+extern uint8_t pl_preview_egg_frame;
 extern uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 /* WORLD Y is 16-bit. The legacy preview_egg_y is its low byte solely
  * for existing D800 diagnostics; SAT and physics MUST use world_y. */

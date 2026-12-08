@@ -10,8 +10,12 @@
 #ifdef PL_EGG_PLAYABLE
 #include "gangow_level.h"
 #include "moving_blocks.h"
+#include "terrain_c0_live.h"
+#include "actor_sim.h"
+#include "player_walk_input.h"
 #endif
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
+uint8_t pl_preview_egg_frame;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
 uint8_t pl_preview_egg_grounded;
@@ -28,6 +32,46 @@ static pl_egg12_step_evidence proof;
  * Y fraction at natural SMS entry and C297 pause have NOT been measured. */
 uint32_t pl_preview_egg_world_y_fp;
 uint16_t pl_preview_egg_vy_fp;
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+extern pl_actor penguin;
+
+static uint8_t egg_touches_player(uint8_t egg_y)
+{
+    uint8_t x=(uint8_t)((penguin.x_fp>>8)+8);
+    uint8_t y=(uint8_t)((penguin.y_fp>>8)+16-w.scroll_px);
+    uint8_t left=(uint8_t)((egg.x_fp>>8)-7U);
+    uint8_t right=(uint8_t)(left+14U);
+    uint8_t player_left=(uint8_t)(x-7U);
+    return egg_y>=(uint8_t)(y-14U) && egg_y<y &&
+        (left<player_left ? right>=player_left : left<(uint8_t)(x+7U));
+}
+
+static void egg_move_while_falling(void)
+{
+    if(pl_egg_vx_fp) {
+        uint8_t x=(uint8_t)((egg.x_fp>>8)+(pl_egg_vx_fp<0 ? -9 : 9));
+        if((pl_egg12_world_class(x,(uint8_t)(egg.screen_y-1U),&w) |
+            pl_egg12_world_class(x,(uint8_t)(egg.screen_y-13U),&w))&0xe0U)
+            pl_egg_vx_fp=0;
+        egg.x_fp+=(uint16_t)pl_egg_vx_fp;
+        egg.c28c+=(uint16_t)pl_egg_vx_fp;
+    }
+}
+
+static void egg_begin_carried(void)
+{
+    uint8_t x=(uint8_t)((penguin.x_fp>>8)+8);
+    uint8_t y=(uint8_t)((penguin.y_fp>>8)+8-w.scroll_px);
+    pl_preview_egg_vy_fp=0U;
+    pl_egg_vx_fp=x<(uint8_t)(egg.x_fp>>8)?0x0180:-0x0180;
+    egg.state=0x14U;
+    if(y>=0xf8U) y-=0x20U;
+    if((pl_egg12_world_class((uint8_t)(x+16U),y,&w)&0xe0U) &&
+       (pl_egg12_world_class((uint8_t)(x-16U),y,&w)&0xe0U))
+        pl_level_player_begin_hit();
+}
+#endif
+
 #ifdef PL_EGG_PLAYABLE
 uint8_t pl_preview_egg_roll_high(void)
 {
@@ -57,6 +101,7 @@ void pl_preview_egg_init(void)
     pl_preview_egg_world_y=80U;pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_grounded=0U;
     pl_preview_egg_marker_screen_y=0x80U;
+    pl_preview_egg_frame=(uint8_t)((((egg.c28c>>8)+2U)&0x1cU)>>2);
     pl_preview_round_lost=pl_preview_round_won=0U;
     pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
     pl_preview_egg_probe_world_y=80U;
@@ -79,17 +124,28 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
         egg.screen_y=(uint8_t)(pl_preview_egg_world_y-scroll_px);
 #ifdef PL_EGG_PLAYABLE
         pl_blocks_egg_support(actors,pl_preview_egg_x,pl_preview_egg_world_y,scroll_px);
+        external.state=pl_level_rock.active?0x32U:0U;
+        external.field33=pl_level_rock.wait;
+        external.rectangle_known=1U;
+        external.point_inside=pl_level_rock_at_point(pl_preview_egg_x,egg.screen_y);
+        external.vx_fp=pl_level_rock.phase?0x0080U:0xff80U;
 #endif
         pl_preview_egg_outcome=pl_egg12_step_h28(&egg,&external,&w,actors,1U,&proof);
+#ifdef PL_EGG_PLAYABLE
+        if(proof.prefilter==PL_EGG12_PREFILTER_TERRAIN &&
+           proof.terrain.route==PL_EGG12_NONZERO &&
+           pl_egg12_world_class(pl_preview_egg_x,egg.screen_y,&w)==0xc0U)
+            pl_c0_live_contact(pl_preview_egg_x,pl_preview_egg_world_y,scroll_px);
+#endif
         if(egg.state==0x13U && pl_preview_egg_state!=0x13U) {
             /* ROM 1613h sets Vy to zero without clearing the Y fraction. */
             pl_preview_egg_vy_fp=0U;
             pl_preview_egg_grounded=0U;
         }
 #if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
-        if (egg.state==0x12U && pl_preview_egg_outcome!=PL_EGG12_STEP_EXTERNAL_X)
+        if (egg.state==0x12U)
             pl_egg_roll_x(&egg.x_fp,&egg.c28c,pl_preview_egg_world_y);
-        else if (egg.state==0x13U)
+        else if (egg.state==0x13U && !pl_player_run_flag)
             pl_egg_vx_fp=0; /* Egg_StartFall, normal non-running branch. */
 #endif
         pl_preview_egg_state=egg.state;
@@ -104,12 +160,26 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
         } else {
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
         }
-    } else if(egg.state==0x13U){
+    } else if(egg.state==0x13U || egg.state==0x14U){
         if(!pl_preview_egg_grounded) {
-            uint32_t candidate_fp=pl_egg13_integrate_y(
-                         pl_preview_egg_world_y_fp,&pl_preview_egg_vy_fp);
-            uint16_t next_y=(uint16_t)(candidate_fp>>8);
-            uint16_t fallen=next_y-pl_preview_egg_world_y;
+            uint32_t candidate_fp=pl_preview_egg_world_y_fp;
+            uint16_t next_y,fallen;
+            uint8_t allow_catch=0U;
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+            egg.screen_y=(uint8_t)(pl_preview_egg_world_y-scroll_px);
+            if(egg.state==0x14U) {
+                if(!egg_touches_player(egg.screen_y)) egg.state=0x13U;
+                pl_egg_roll_x(&egg.x_fp,&egg.c28c,pl_preview_egg_world_y);
+            } else {
+                egg_move_while_falling();
+                allow_catch=1U;
+            }
+#endif
+            if(allow_catch || pl_preview_egg_state==0x13U)
+                candidate_fp=pl_egg13_integrate_y(candidate_fp,&pl_preview_egg_vy_fp);
+            next_y=(uint16_t)(candidate_fp>>8);
+            fallen=next_y-pl_preview_egg_world_y;
+            pl_preview_egg_x=(uint8_t)(egg.x_fp>>8);
 
             pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
 
@@ -132,6 +202,17 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
                     route=pl_egg13_contact((uint8_t)screen_y,
                                            pl_preview_egg_marker_screen_y,klass,w.c19c);
                 }
+#if defined(PL_EGG_PLAYABLE) && !defined(PL_EGG_H28_START)
+                if(allow_catch && screen_y<256U && egg_touches_player((uint8_t)screen_y)) {
+                    if(screen_y<=(uint8_t)(pl_preview_egg_marker_screen_y+8U)) {
+                        egg_begin_carried();
+                        egg.screen_y=(uint8_t)(screen_y&0xf0U);
+                        next_y=scroll_px+egg.screen_y;
+                        candidate_fp=(uint32_t)next_y<<8;
+                    } else pl_preview_round_lost=1U;
+                    route=PL_EGG13_NO_CONTACT;
+                }
+#endif
                 if(route==PL_EGG13_ROUND_OUTCOME) {
                     /* Egg_Broken at 16EDh selects loss before MapRow 3Dh,
                      * else 171Eh sets EndingFlag and aligns the resting egg. */
@@ -155,8 +236,10 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             pl_preview_egg_world_y=next_y;
             pl_preview_egg_world_y_fp=candidate_fp;
             pl_preview_egg_y=(uint8_t)next_y;
+            pl_preview_egg_state=egg.state;
         }
     }
     pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_x=(uint8_t)(egg.x_fp>>8);
+    pl_preview_egg_frame=(uint8_t)((((egg.c28c>>8)+2U)&0x1cU)>>2);
 }

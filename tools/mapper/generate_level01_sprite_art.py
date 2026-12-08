@@ -85,6 +85,11 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     egg_frame = ((0x50 + 2) & 0x1C) // 4 + 1
     egg_upload = struct.unpack_from("<H", rom, 0x0926 + egg_frame * 2)[0]
     egg = pixels(rom, 0x1843, -8, -17, 16, 0xC000 + egg_upload - 0x8000, 12, 4)
+    rolling_egg = [
+        pixels(rom, 0x1843, -8, -17, 16,
+               0x4000+struct.unpack_from("<H",rom,0x0926+frame*2)[0],12,4)
+        for frame in range(1,9)
+    ]
     field_images = [
         pixels(rom, descriptor, -8, -8, 16, 0x14E20, 0x10, 2)
         for descriptor in (0x1858, 0x185A)
@@ -165,6 +170,8 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
                 append_layers(*encode(time_label,x,0,colors_map,1),count=1)
             for digit in time_digits:
                 append_layers(*encode(digit,0,0,colors_map,1),count=1)
+            for egg_image in rolling_egg:
+                append_layers(*encode(egg_image,0,0,colors_map))
         return (array(f"pl_sprite_color_ids_{number}", color_ids) +
                 array(f"pl_sprite_indices_{number}", indices))
 

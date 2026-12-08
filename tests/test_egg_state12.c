@@ -38,6 +38,10 @@ int main(void) {
     assert(egg==0x13 && !pl_egg12_commit_state13(&egg,&result,1));
     egg=0x12;m.a=0;m.b=0x60;
     assert(pl_egg12_probe(egg,103,80,sample,&m,slots,&result)==PL_EGG12_NONZERO);
+    m.a=m.b=0x90;
+    assert(pl_egg12_probe(egg,103,80,sample,&m,slots,&result)==PL_EGG12_ELIGIBLE);
+    m.b=0x80;
+    assert(pl_egg12_probe(egg,103,80,sample,&m,slots,&result)==PL_EGG12_NONZERO);
     m.a=0x10;m.b=0x10;
     assert(pl_egg12_probe(egg,103,80,sample,&m,slots,&result)==PL_EGG12_ELIGIBLE);
     assert(pl_egg12_probe(0x13,103,80,sample,&m,slots,&result)==PL_EGG12_INVALID);
