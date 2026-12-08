@@ -82,8 +82,9 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
       python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" \
         --out "$OUT/bank3.c" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
       python3 tools/mapper/generate_level01_sprite_art.py \
-        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h"
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h" --patterns-c "$OUT/sprite_patterns.c"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.c"
       if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
       fi
@@ -158,7 +159,11 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  python3 - "$rom.map" <<'PYMAP'
 from pathlib import Path
 import re,sys
-s=Path(sys.argv[1]).read_text()
+map_path=Path(sys.argv[1])
+s=map_path.read_text()
+for bank in range(1,8):
+    payload=map_path.with_name(f"{map_path.stem}_BANK_{bank:02X}.bin")
+    assert payload.stat().st_size<=0x4000, f"{payload.name} exceeds 16 KiB"
 m=re.search(r'^__CODE_END_head\s*= \$([0-9A-Fa-f]+)',s,re.M)
 assert m, 'fixed ROM code head not found'
 end=int(m.group(1),16)

@@ -32,23 +32,6 @@ extern uint16_t frame_count,pl_player_scroll_px;
 uint8_t pl_sprite_r6;
 static uint8_t previous_patterns[PL_PLAYABLE_SPRITES]={255,255,255,255,255,255,255,255,255,255,255};
 
-static void upload_patterns(uint32_t address,const uint8_t *patterns,uint16_t size)
-{
-    while(size) {
-        uint8_t chunk=(uint8_t)(size>128U ? 128U : size);
-        sms2msx_vdp_upload_ram_atomic(address,patterns,chunk);
-        address+=chunk;
-        patterns+=chunk;
-        size-=chunk;
-    }
-}
-
-void pl_upload_source_sprites(void)
-{
-    upload_patterns(0xA000UL,pl_left_sprite_patterns,sizeof(pl_left_sprite_patterns));
-    upload_patterns(0xB000UL,pl_right_sprite_patterns,sizeof(pl_right_sprite_patterns));
-}
-
 void pl_prepare_actors(uint16_t scroll)
 {
     uint8_t i,pattern,pose=0U;

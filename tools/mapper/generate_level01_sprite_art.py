@@ -44,7 +44,7 @@ def encode(canvas, x, y, color_map):
     return b"".join(masks), b"".join(colors)
 
 
-def build(rom, out):
+def build(rom, out, patterns_c):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
     palette = list(rom[0x209A:0x20AA])
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
@@ -111,17 +111,41 @@ def build(rom, out):
         append_layers(*encode(brick,0,0,colors_map))
         if len(atlas)>2048:
             raise ValueError(f"{side} actor patterns exceed the SCREEN 4 sprite table")
-        return (array(f"pl_{side}_sprite_patterns", atlas) +
+        return (array(f"pl_{side}_sprite_patterns", atlas),
                 array(f"pl_{side}_sprite_colors", colors) +
                 array(f"pl_{side}_sprite_indices", indices))
 
-    out.write_text("\n".join(sprite_table("left", poses[::2]) +
-                             sprite_table("right", poses[1::2])) + "\n")
+    left_patterns, left_tables = sprite_table("left", poses[::2])
+    right_patterns, right_tables = sprite_table("right", poses[1::2])
+    out.write_text("\n".join(left_tables + right_tables) + "\n")
+    uploader = """
+static void upload_patterns(uint32_t address,const uint8_t *patterns,uint16_t size)
+{
+    while(size) {
+        uint8_t chunk=(uint8_t)(size>128U ? 128U : size);
+        sms2msx_vdp_upload_ram_atomic(address,patterns,chunk);
+        address+=chunk;
+        patterns+=chunk;
+        size-=chunk;
+    }
+}
+
+void pl_upload_source_sprites(void)
+{
+    upload_patterns(0xA000UL,pl_left_sprite_patterns,sizeof(pl_left_sprite_patterns));
+    upload_patterns(0xB000UL,pl_right_sprite_patterns,sizeof(pl_right_sprite_patterns));
+}
+"""
+    patterns_c.write_text("\n".join([
+        "#pragma bank 5", '#include "playable_sat.h"', '#include "vdp_burst.h"',
+        *left_patterns, *right_patterns, uploader,
+    ]))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sms-rom", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--patterns-c", type=Path, required=True)
     args = parser.parse_args()
-    build(args.sms_rom.read_bytes(), args.out)
+    build(args.sms_rom.read_bytes(), args.out, args.patterns_c)
