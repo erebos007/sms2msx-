@@ -294,16 +294,26 @@ static void upload(uint32_t address, const uint8_t *data, uint16_t length)
 
 static void wait_vblank(void)
 {
+#ifndef PL_EGG_PLAYABLE
     uint8_t status;
+#endif
 #asm
     di
 #endasm
 #ifdef PL_EGG_PLAYABLE
-    /* Actor computation can run past a video boundary. Discard its latched
-     * interrupt so the following transfer starts at a fresh VBlank. */
-    sms2msx_vdp_read_status(0);
-#endif
+    /* Select status 0 once, clear the old latch and catch the new edge
+     * directly on the control port while interrupts are held. */
+    sms2msx_vdp_write_register(15U,0U);
+#asm
+    in a,(099h)
+pl_wait_vblank_edge:
+    in a,(099h)
+    add a,a
+    jr nc,pl_wait_vblank_edge
+#endasm
+#else
     do { status=sms2msx_vdp_read_status(0); } while (!(status & 0x80));
+#endif
 #asm
     ei
 #endasm

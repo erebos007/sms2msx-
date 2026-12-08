@@ -30,15 +30,28 @@ void sms2msx_vdp_upload_ram_prepared(uint32_t address,
 }
 
 #ifdef PL_EGG_PLAYABLE
-#include <arch/z80.h>
+static uint16_t burst_address;
+
 void sms2msx_vdp_upload_page_prepared(uint16_t address,
                                       const uint8_t *buffer, uint8_t length)
 {
     burst_src=buffer;
     burst_count=length;
-    z80_outp(SMS2MSX_VDP_PORT_CONTROL,(uint8_t)address);
-    z80_outp(SMS2MSX_VDP_PORT_CONTROL,(uint8_t)((address>>8)&0x3fU)|0x40U);
-    burst_data_port();
+    burst_address=address;
+#asm
+    ld hl,(_burst_address)
+    ld a,l
+    out (099h),a
+    ld a,h
+    and 03fh
+    or 040h
+    out (099h),a
+    ld hl,(_burst_src)
+    ld a,(_burst_count)
+    ld b,a
+    ld c,098h
+    otir
+#endasm
 }
 #endif
 
