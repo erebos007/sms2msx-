@@ -25,5 +25,6 @@ void pl_level_gangow_reset(const uint8_t *classes) PL_RUNTIME_ABI;
 void pl_level_gangow_service(uint16_t scroll,uint8_t gameplay_active) PL_RUNTIME_ABI;
 /* Returns 1 while the enemy contact states own the player service. */
 uint8_t pl_level_gangow_player_tick(uint16_t scroll) PL_RUNTIME_ABI;
+void pl_level_player_begin_hit(void) PL_RUNTIME_ABI;
 
 #endif

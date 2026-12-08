@@ -22,6 +22,10 @@ static const uint8_t *terrain_classes;
 static uint16_t gangow_scroll,actor_scroll;
 static uint8_t last_map_row;
 static uint8_t push_state,push_timer,invincible;
+void pl_level_player_begin_hit(void)
+{
+    push_state=10U;
+}
 
 static uint8_t terrain(uint8_t x,uint8_t y,void *ctx)
 {

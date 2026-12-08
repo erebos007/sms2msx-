@@ -26,4 +26,8 @@ uint8_t pl_h24_begin_world(const pl_h24_input *in,
 uint8_t pl_h24_begin_world_natural20(const pl_h24_input *in,
     pl_h24_world_reader *world,pl_b2_terrain_state *b2,
     pl_h24_result *decision) PL_RUNTIME_ABI;
+#ifdef PL_EGG_PLAYABLE
+uint8_t pl_h24_live_target(const pl_h24_input *in,pl_h24_world_reader *reader,
+                          pl_c0_world_coord *target) PL_RUNTIME_ABI;
+#endif
 #endif

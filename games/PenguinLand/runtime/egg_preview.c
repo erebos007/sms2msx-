@@ -27,6 +27,12 @@ static pl_egg12_step_evidence proof;
  * Y fraction at natural SMS entry and C297 pause have NOT been measured. */
 uint32_t pl_preview_egg_world_y_fp;
 uint16_t pl_preview_egg_vy_fp;
+#ifdef PL_EGG_PLAYABLE
+uint8_t pl_preview_egg_roll_high(void)
+{
+    return (uint8_t)(egg.c28c>>8);
+}
+#endif
 void pl_preview_egg_init(void)
 {
     uint8_t i;

@@ -3,12 +3,7 @@
 #include "button2_h24_world.h"
 #include "terrain_mutation_world.h"
 #include "pnt_frame_scheduler.h"
-/* Minimal playable integration for real MSX joystick-B rising edges.
- * Player state02 is a PROVISIONAL contact-ready adapter from MSX actor;
- * it is NOT a port of SMS C400 state transitions. No egg state changes.
- * Supported visible H24 action: natural H23 class20 only. 40/80/A0
- * require further authentic response guards and are not started here.
- */
+/* Real MSX joystick-B rising edges and scheduled terrain actions. */
 typedef struct {
  pl_b2_terrain_state b2;
  pl_terrain_world terrain;
@@ -16,6 +11,10 @@ typedef struct {
  const uint8_t *art20;
  pl_h24_input queued;
  uint16_t queued_scroll_px;
+#ifdef PL_EGG_PLAYABLE
+ uint16_t queued_egg_y;
+ uint8_t queued_egg_x,queued_egg_roll;
+#endif
  uint8_t a_last,b_last,pending;
  uint8_t edges,accepted,phases,dropped,unsupported;
  uint8_t last_action,last_status;
@@ -32,7 +31,7 @@ void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
     uint8_t button2_down,uint8_t contact_ready,
     uint8_t player_x,uint16_t player_y,uint8_t facing_right,
     uint16_t scroll_px) PL_RUNTIME_ABI;
-/* BIOS joystick1 B read and D800+40 telemetry happen in bank4. */
+/* BIOS joystick1 B read and D800+40 telemetry. */
 void pl_b2_live_step_bios(pl_b2_live *ctx,uint8_t button1_down,
     uint8_t contact_ready,uint8_t player_x,uint16_t player_y,
     uint8_t facing_right,uint16_t scroll_px) PL_RUNTIME_ABI;
