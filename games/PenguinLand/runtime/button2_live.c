@@ -7,6 +7,7 @@
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
 #include "gangow_level.h"
+#include "moving_blocks.h"
 
 /* Original Collide_BlockIX compares unsigned byte endpoints. */
 static uint8_t overlaps(uint8_t start,uint8_t end,uint8_t low,uint8_t high)
@@ -45,6 +46,9 @@ static uint8_t begin_action(pl_b2_live *ctx,pl_h24_world_reader *reader)
     if(action==PL_H24_CLASS20)
         return pl_b2_request_natural20(&ctx->b2,class_value,cell.x,cell.y,1U)?
             action:PL_H24_NONE;
+    if(action==PL_H24_CLASS40 && class_value==0x40U)
+        return pl_blocks_begin(cell.x,cell.y,PL_BLOCK_FALL_START,0)?
+            action:PL_H24_NONE;
     if(action==PL_H24_CLASS80 && class_value==0x80U) {
         /* $0F8E checks the macrocell shifted up by one tile row. */
         uint8_t y=(uint8_t)((uint16_t)cell.y*8U-ctx->queued_scroll_px-8U);
@@ -71,6 +75,9 @@ void pl_b2_live_init(pl_b2_live *ctx,uint8_t *classes,
  ctx->a_last=ctx->b_last=ctx->pending=ctx->edges=ctx->accepted=0;
  ctx->phases=ctx->dropped=ctx->unsupported=0;
  ctx->last_action=ctx->last_status=0;
+#ifdef PL_EGG_PLAYABLE
+ pl_blocks_reset();
+#endif
 }
 void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
     uint8_t button2_down,uint8_t contact_ready,

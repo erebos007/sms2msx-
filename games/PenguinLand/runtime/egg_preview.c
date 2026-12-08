@@ -9,6 +9,7 @@
 #include "bg_anim.h"
 #ifdef PL_EGG_PLAYABLE
 #include "gangow_level.h"
+#include "moving_blocks.h"
 #endif
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
@@ -48,9 +49,6 @@ void pl_preview_egg_init(void)
 #else
     egg.c28c=0;
 #endif
-    /* The current MSX playable runtime HAS NO external C580 or three
-     * temporary SMS actor slots. This is a verified fact about this engine,
-     * not a claim about actors present in the original game. */
     external.state=0;external.rectangle_known=0;
     external.field33=0;external.point_inside=0;external.vx_fp=0;
     for(i=0;i<3;++i){actors[i].active=0;actors[i].overlap_known=1;actors[i].overlaps=0;}
@@ -74,14 +72,14 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
     if(!classes || pl_preview_round_lost || pl_preview_round_won)return;
     w.classes=classes;w.scroll_px=scroll_px;w.c19c=pl_bg_anim_frame;
     if(egg.state==0x12U){
-        /* Run original H08/H25/H28 terrain gate once per actor update.
-         * There is no Button2->egg shortcut. Actor pool certification is
-         * scoped solely to this preview's empty temporary-actor pool. */
         if(scroll_px>pl_preview_egg_world_y ||
            (uint16_t)(pl_preview_egg_world_y-scroll_px)>=192U) {
             pl_preview_egg_outcome=PL_EGG12_STEP_UNRESOLVED;return;
         }
         egg.screen_y=(uint8_t)(pl_preview_egg_world_y-scroll_px);
+#ifdef PL_EGG_PLAYABLE
+        pl_blocks_egg_support(actors,pl_preview_egg_x,pl_preview_egg_world_y,scroll_px);
+#endif
         pl_preview_egg_outcome=pl_egg12_step_h28(&egg,&external,&w,actors,1U,&proof);
         if(egg.state==0x13U && pl_preview_egg_state!=0x13U) {
             /* ROM 1613h sets Vy to zero without clearing the Y fraction. */

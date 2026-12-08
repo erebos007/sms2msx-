@@ -60,6 +60,9 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #endif
 #ifdef PL_B2_LIVE
 #include "button2_live.h"
+#ifdef PL_EGG_PLAYABLE
+#include "moving_blocks.h"
+#endif
 #endif
 #ifdef PL_B2_DIAGNOSTIC
 #include "button2_terrain_diagnostic.h"
@@ -427,6 +430,8 @@ static uint8_t run_one_frame(uint16_t *pixel) {
            pl_preview_egg_world_y>*pixel+80U)
             egg_camera_target=pl_preview_egg_world_y-80U;
     }
+    pl_blocks_service(&b2_live,penguin.grounded,
+        (uint8_t)((penguin.x_fp>>8)+8),(uint16_t)((penguin.y_fp>>8)+16),*pixel);
 #ifdef PL_GAMEPLAY_TRACE
     pl_trace_capture(&penguin,input_last,input_trig,&b2_live,*pixel);
 #endif

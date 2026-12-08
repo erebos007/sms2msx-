@@ -13,6 +13,7 @@
 #include "egg_preview.h"
 #include "cameel_actors.h"
 #include "gangow_level.h"
+#include "moving_blocks.h"
 #include "level01_source_sprites.h"
 #include "vdp_burst.h"
 #include "../../../src/backend/msx2/sprite_sat.h"
@@ -32,6 +33,7 @@ extern uint16_t frame_count,pl_player_scroll_px;
 uint8_t pl_sprite_r6;
 uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
+static uint8_t packed_colors[PL_PLAYABLE_SPRITES];
 
 void pl_prepare_actors(uint16_t scroll)
 {
@@ -55,13 +57,13 @@ void pl_prepare_actors(uint16_t scroll)
         actors[i].world_y=(uint16_t)(y+(i&4U ? 8U : -8));
         actors[i].enabled=(uint8_t)(!pl_gangow_player_hidden && ((i&4U) || y>=8U));
         actors[i].pattern=indices[pose*8U+i];
-        actors[i].attribute=0;
+        actors[i].attribute=color_ids[pose*8U+i];
     }
     for(i=8;i<10;++i) {
         actors[i].screen_x=(uint8_t)(pl_preview_egg_x-8U);
         actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
         actors[i].pattern=indices[8U+i];
-        actors[i].attribute=0;
+        actors[i].attribute=color_ids[8U+i];
         actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
     }
     /* Object 2 copies the egg X. Its marker Y is a SCREEN anchor,
@@ -69,7 +71,7 @@ void pl_prepare_actors(uint16_t scroll)
     actors[10].screen_x=(uint8_t)(pl_preview_egg_x-8U);
     actors[10].world_y=scroll+pl_preview_egg_marker_screen_y-8U;
     actors[10].pattern=indices[18U+(((frame_count-1U)>>3)&1U)];
-    actors[10].attribute=0;
+    actors[10].attribute=color_ids[18U+(((frame_count-1U)>>3)&1U)];
     actors[10].enabled=(uint8_t)(pl_preview_egg_marker_screen_y>=8U);
     if(pl_level_rock.active) {
         uint8_t part;
@@ -81,12 +83,13 @@ void pl_prepare_actors(uint16_t scroll)
             sprite->world_y=pl_player_scroll_px+pl_level_rock.y-17U;
             sprite->enabled=1U;
             sprite->pattern=indices[70U+part];
-            sprite->attribute=0;
+            sprite->attribute=color_ids[70U+part];
         }
     }
     if(pl_level_bomb.active) {
         uint8_t part;
         const uint8_t *frame=indices+72U+pl_level_bomb.animation_frame*4U;
+        const uint8_t *colors=color_ids+72U+pl_level_bomb.animation_frame*4U;
         for(part=0U;part<4U;++part) {
             sms2msx_sat_actor *sprite;
             if(frame[part]==255U) continue;
@@ -95,7 +98,7 @@ void pl_prepare_actors(uint16_t scroll)
             sprite->world_y=pl_player_scroll_px+pl_level_bomb.y-(part&2U?16U:32U);
             sprite->enabled=1U;
             sprite->pattern=frame[part];
-            sprite->attribute=0;
+            sprite->attribute=colors[part];
         }
     }
     if(pl_level_cameel.bird.active) {
@@ -103,13 +106,14 @@ void pl_prepare_actors(uint16_t scroll)
         uint8_t bird_x=(uint8_t)(pl_level_cameel.bird.x_fp>>8);
         uint16_t bird_y=pl_player_scroll_px+(pl_level_cameel.bird.y_fp>>8);
         const uint8_t *frame=indices+20U+pl_level_cameel.animation_frame*8U;
+        const uint8_t *colors=color_ids+20U+pl_level_cameel.animation_frame*8U;
         for(part=0U;part<8U;++part) {
             sms2msx_sat_actor *sprite=&actors[count++];
             sprite->screen_x=(uint8_t)(bird_x+(part&2U?4:-12));
             sprite->world_y=bird_y-(part&4U?8U:24U);
             sprite->enabled=1U;
             sprite->pattern=frame[part];
-            sprite->attribute=0;
+            sprite->attribute=colors[part];
         }
     }
     if(pl_level_cameel.brick.active) {
@@ -121,8 +125,20 @@ void pl_prepare_actors(uint16_t scroll)
             sprite->world_y=brick_y-8U;
             sprite->enabled=1U;
             sprite->pattern=indices[52U+part];
-            sprite->attribute=0;
+            sprite->attribute=color_ids[52U+part];
         }
+    }
+    for(i=0U;i<PL_BLOCK_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
+        const pl_moving_block *block=&pl_moving_blocks[i];
+        sms2msx_sat_actor *sprite;
+        if(block->state!=PL_BLOCK_SLIDE && block->state!=PL_BLOCK_SHAKE &&
+           block->state!=PL_BLOCK_FALL) continue;
+        sprite=&actors[count++];
+        sprite->screen_x=(uint8_t)(block->x-8U);
+        sprite->world_y=block->y-17U;
+        sprite->enabled=1U;
+        sprite->pattern=indices[80U];
+        sprite->attribute=color_ids[80U];
     }
     for(i=0U;i<PL_GANGOW_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
         const pl_gangow_actor *bear=&pl_level_gangow[i];
@@ -130,6 +146,7 @@ void pl_prepare_actors(uint16_t scroll)
         uint8_t bear_x=(uint8_t)(bear->ground.x_fp>>8),part;
         int16_t screen_y=(int16_t)(bear_y-scroll);
         const uint8_t *frame=indices+54U+(bear->ground.timed.animation_frame&1U)*8U;
+        const uint8_t *colors=color_ids+54U+(bear->ground.timed.animation_frame&1U)*8U;
         if(!bear->active || screen_y<1 || screen_y>=216) continue;
         for(part=0U;part<8U && count<PL_PLAYABLE_SPRITES;++part) {
             sms2msx_sat_actor *sprite;
@@ -139,7 +156,7 @@ void pl_prepare_actors(uint16_t scroll)
             sprite->world_y=bear_y-(part&4U?8U:24U);
             sprite->enabled=1U;
             sprite->pattern=frame[part];
-            sprite->attribute=0;
+            sprite->attribute=colors[part];
         }
     }
     packed.written=0;
@@ -150,7 +167,7 @@ void pl_prepare_actors(uint16_t scroll)
         /* V9938 wraps negative top edges so a partially visible sprite
          * can still cover the first lines (the Cameel starts at Y16). */
         int16_t screen_y=(int16_t)(world_y-scroll);
-        if(!actors[i].enabled || screen_y<=-16 ||
+        if(!actors[i].enabled || actors[i].pattern==255U || screen_y<=-16 ||
            screen_y>=(int16_t)SMS2MSX_SAT_VISIBLE_LINES) continue;
         if(!sms2msx_sat_fullscreen_world_y(world_y,&raw_y)) {
             ++dropped_d8;
@@ -161,13 +178,14 @@ void pl_prepare_actors(uint16_t scroll)
         slot[1]=actors[i].screen_x;
         slot[2]=actors[i].pattern;
         slot[3]=0;
+        packed_colors[packed.written]=actors[i].attribute;
         ++packed.written;
     }
     if(packed.written<PL_PLAYABLE_SPRITES)
         sat_shadow[packed.written*4U]=SMS2MSX_SAT_Y_TERMINATOR;
     pl_color_run_count=0U;
     for(i=0;i<packed.written;++i) {
-        pattern=color_ids[sat_shadow[i*4U+2U]>>2];
+        pattern=packed_colors[i];
         if(pattern!=previous_colors[i]) {
             uint8_t run=pl_color_run_count;
             memcpy(color_shadow+i*16U,pl_sprite_palettes+(uint16_t)pattern*16U,16U);

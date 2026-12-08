@@ -7,6 +7,7 @@
 #include "bg_anim.h"
 #include "egg_preview.h"
 #include "round_status.h"
+#include "moving_blocks.h"
 #include "world_collision.h"
 #include <string.h>
 
@@ -293,11 +294,14 @@ void pl_level_gangow_service(uint16_t scroll,uint8_t gameplay_active)
     update_rock();
     update_bomb(x,y,egg_y);
     for(i=0;i<PL_GANGOW_SLOTS;++i) {
-        pl_gangow_effect effect=pl_gangow_tick(&pl_level_gangow[i],x,y,
+        pl_gangow_actor *bear=&pl_level_gangow[i];
+        pl_gangow_effect effect;
+        if(bear->active && !bear->dormant && bear->ground.timed.state!=3U &&
+            pl_blocks_touch_gangow(bear,scroll)) pl_gangow_splash(bear);
+        effect=pl_gangow_tick(bear,x,y,
             penguin.grounded,(uint8_t)(push_state||invincible),
             pl_preview_egg_x,egg_y,terrain,0);
         {
-            pl_gangow_actor *bear=&pl_level_gangow[i];
             uint8_t bx=(uint8_t)(bear->ground.x_fp>>8),by=bear->ground.screen_y;
             if(bear->active && !bear->dormant && bear->ground.timed.state!=3U &&
                (touches_hazard(&pl_level_rock,1U,bx,by,1U) ||

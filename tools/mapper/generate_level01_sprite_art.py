@@ -26,13 +26,13 @@ def pixels(rom, table, left, top, size, upload, first_tile, count):
     return canvas
 
 
-def encode(canvas, x, y, color_map):
+def encode(canvas, x, y, color_map, layer_count=2):
     masks = [bytearray(32), bytearray(32)]
     colors = [bytearray(16), bytearray(16)]
     for i, row in enumerate(canvas[y:y+16]):
         line = [color_map[color] for color in row[x:x+16]]
         counts = Counter(color for color in line if color)
-        best = sorted(counts, key=lambda color: (-counts[color], color))[:2]
+        best = sorted(counts, key=lambda color: (-counts[color], color))[:layer_count]
         if not best:
             continue
         for layer, color in enumerate(best):
@@ -98,26 +98,27 @@ def build(rom, out, patterns_c, gangow_spawns):
         pixels(rom, descriptor, -8, -32, 32, 0x14E20, 0x10, 0xCC)
         for descriptor in (0x2FEC, 0x2FEE)
     ]
+    moving_block = pixels(rom, 0x1AE4, -8, -17, 16, 0x14E20, 0x10, 0xCC)
     palettes = {}
 
     def sprite_table(number, images):
         atlas, color_ids, indices = bytearray(), bytearray(), bytearray()
         layers = {}
 
-        def append_layers(pattern, lines, count=2, skip_blank=False):
+        def append_layers(pattern, lines, count=2, skip_blank=True):
             for i in range(count):
                 mask, color = pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16]
                 if skip_blank and not any(mask):
                     indices.append(255)
+                    color_ids.append(255)
                     continue
-                key = (mask, color)
-                if key not in layers:
-                    layers[key] = len(layers) * 4
+                if mask not in layers:
+                    layers[mask] = len(layers) * 4
                     atlas.extend(mask)
-                    color_ids.append(palettes.setdefault(color, len(palettes)))
-                indices.append(layers[key])
+                indices.append(layers[mask])
+                color_ids.append(palettes.setdefault(color, len(palettes)))
 
-        def append_large(images, skip_blank=False):
+        def append_large(images, skip_blank=True):
             for image in images:
                 for x, y in ((0,0),(16,0),(0,16),(16,16)):
                     append_layers(*encode(image,x,y,colors_map), skip_blank=skip_blank)
@@ -136,6 +137,7 @@ def build(rom, out, patterns_c, gangow_spawns):
         for bomb in bombs:
             for y in (0,16):
                 append_layers(*encode(bomb,0,y,colors_map), skip_blank=True)
+        append_layers(*encode(moving_block,0,0,colors_map,1), count=1)
         if len(atlas)>2048:
             raise ValueError(f"sprite table {number} exceeds 2048 bytes")
         return (array(f"pl_sprite_patterns_{number}", atlas),
