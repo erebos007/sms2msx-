@@ -3,9 +3,8 @@
 #endif
 #include "actor_sim.h"
 #ifdef PL_EGG_PLAYABLE
-#include "runtime_bank_policy.h"
-uint8_t pl_player_side_blocked(uint16_t x,uint16_t y) PL_RUNTIME_ABI;
 extern uint8_t pl_player_floor_support(uint16_t x, uint16_t y);
+extern uint16_t pl_player_scroll_px;
 #endif
 #if !defined(PL_EGG_PLAYABLE) || !defined(PL_NO_EGG_PUSH)
 /* 16x16 conservative boxes over 8x8 terrain. VDP-independent. */
@@ -30,22 +29,24 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
 {
     int16_t n;
     int8_t dx=a->vx, dy=a->vy;
+#ifdef PL_EGG_PLAYABLE
+    uint8_t was_grounded=a->grounded;
+    int32_t px=(a->x_fp>>8)+dx,py=a->y_fp>>8;
+    /* WalkInput already probed both side points at the current anchor. */
+    a->grounded=0;
+#else
     int32_t px=a->x_fp/256L, py=a->y_fp/256L;
     a->grounded=0;
     n=dx<0 ? -(int16_t)dx : dx;
     while (n--) {
         int32_t nx=px+(dx>0 ? 1 : -1);
-#ifdef PL_EGG_PLAYABLE
-        /* SMS Object_ProbeSide uses X ± 6, then foot Y−1 and Y−13. */
-        if(pl_player_side_blocked((uint16_t)nx+(dx>0 ? 14U : 2U),(uint16_t)py)) {
-#else
         if(occupied(nx,py,solid,ctx)) {
-#endif
             a->vx=0;
             break;
         }
         px=nx;
     }
+#endif
     n=dy<0 ? -(int16_t)dy : dy;
     while (n--) {
         int32_t ny=py+(dy>0 ? 1 : -1);
@@ -66,11 +67,19 @@ void pl_actor_step(pl_actor *a, pl_solid_fn solid, void *ctx)
 #ifdef PL_EGG_PLAYABLE
     if (dy>=0 && pl_player_floor_support((uint16_t)px,(uint16_t)(py+PL_ACTOR_SIZE)))
         a->grounded=1;
+    /* Penguin_Air 11E9h rounds the screen-space foot Y on landing. */
+    if(a->grounded && !was_grounded) {
+        int32_t screen_foot=py+PL_ACTOR_SIZE-pl_player_scroll_px;
+        if(screen_foot>=0)
+            py=(screen_foot&~15L)+pl_player_scroll_px-PL_ACTOR_SIZE;
+    }
+    a->x_fp=px*256L+(uint8_t)a->x_fp;
+    a->y_fp=py*256L+(uint8_t)a->y_fp;
 #else
     if (dy>=0 && occupied(px,py+1,solid,ctx)) a->grounded=1;
-#endif
     a->x_fp=px*256L+(a->x_fp%256L);
     a->y_fp=py*256L+(a->y_fp%256L);
+#endif
 }
 #ifndef PL_NO_EGG_PUSH
 static uint8_t intersect(int32_t x1,int32_t y1,int32_t x2,int32_t y2)
