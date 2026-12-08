@@ -42,11 +42,14 @@ int main(void){
  b.phases=6;pl_trace_capture(&p,0,0,&b,0);
  assert(pl_trace_events[48+6]==0xff);
  classes[10*32+12]=0;
- for(n=0;n<2400;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
- assert(pl_preview_egg_world_y>255);assert(pl_preview_egg_world_y<=871);
- assert(pl_preview_egg_grounded);assert(pl_preview_egg_world_y==871);
- assert(pl_preview_egg_y==(uint8_t)871); /* legacy byte is diagnostic only */
- pl_trace_capture(&p,0,0,&b,0);
+ for(n=0;n<240&&!pl_preview_round_won;n++){
+  uint16_t y=pl_preview_egg_world_y;
+  pl_preview_egg_tick(classes,y<784U?y:784U);
+ }
+ assert(pl_preview_round_won && !pl_preview_round_lost);
+ assert(pl_preview_egg_grounded && pl_preview_egg_world_y==960U);
+ assert(pl_preview_egg_y==(uint8_t)960U); /* legacy byte is diagnostic only */
+ pl_trace_capture(&p,0,0,&b,784U);
  assert(pl_trace_snapshot[10]&8); /* contact event */
  /* Center contact uses the mutable WORLD class and returns to state 12. */
  pl_preview_egg_init();activate=1;pl_preview_egg_tick(classes,0);

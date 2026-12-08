@@ -20,7 +20,7 @@ int main(void){
  for(n=0;n<10;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_world_y_fp==((91UL<<8)+0x40));
  assert(pl_preview_egg_vy_fp==0x280);
- for(n=0;n<100;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
+ for(n=0;n<200;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
  assert(pl_preview_egg_world_y>871 && !pl_preview_egg_grounded);
  assert(pl_preview_egg_falls==255); /* saturating byte telemetry */
  /* Side-only contact must not stop the egg before the central probe. */
