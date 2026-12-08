@@ -363,6 +363,7 @@ static void prepare_actors(uint16_t scroll)
  * partially uploaded. Recovery must be tested before uncontrolled edits. */
 #ifdef PL_EGG_PLAYABLE
 static uint16_t egg_camera_target;
+static uint8_t sprite_r6_last;
 #endif
 static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t wanted=*pixel;
@@ -505,6 +506,10 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     sms2msx_vdp_write_register(14,2U);
     if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
     if(wanted!=*pixel) sms2msx_vdp_write_register(23,(uint8_t)wanted);
+    if(sprite_r6_last!=pl_sprite_r6) {
+        sprite_r6_last=pl_sprite_r6;
+        sms2msx_vdp_write_register(6,sprite_r6_last);
+    }
     sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
                                    (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
     if(color_length)
@@ -647,6 +652,10 @@ reset_round:
     upload(0xA000UL,playable_patterns,sizeof(playable_patterns));
 #endif
     pl_prepare_actors(0);
+#ifdef PL_EGG_PLAYABLE
+    sprite_r6_last=pl_sprite_r6;
+    sms2msx_vdp_write_register(6,sprite_r6_last);
+#endif
     sms2msx_vdp_upload_ram_atomic(0xA800UL,color_shadow,(uint8_t)(packed.written*16U));
     sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,(PL_PLAYABLE_SPRITES+1U)*4U);
     sms2msx_vdp_write_register(23,0);

@@ -13,7 +13,7 @@ proc sample_marker {} {
         set y [debug read VRAM $marker]
         set scroll [expr {[debug read memory 0xD803] | ([debug read memory 0xD804]<<8)}]
         set pattern [debug read VRAM [expr {$marker+2}]]
-        set base [expr {0xA000+$pattern*8}]
+        set base [expr {([debug read "VDP regs" 6] << 11)+$pattern*8}]
         set color_base [expr {0xA800+10*16}]
         set color [debug read VRAM [expr {$color_base+6}]]
         # The sampler can fall between a VBlank upload and the RESULT write.

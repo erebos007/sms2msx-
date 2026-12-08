@@ -27,38 +27,54 @@ extern pl_actor penguin;
 #ifdef PL_EGG_PLAYABLE
 extern uint8_t player_facing_right;
 extern uint16_t frame_count;
+uint8_t pl_sprite_r6;
 static uint8_t previous_patterns[PL_PLAYABLE_SPRITES]={255,255,255,255,255,255,255,255,255,255,255};
+
+static void upload_patterns(uint32_t address,const uint8_t *patterns,uint16_t size)
+{
+    while(size) {
+        uint8_t chunk=(uint8_t)(size>128U ? 128U : size);
+        sms2msx_vdp_upload_ram_atomic(address,patterns,chunk);
+        address+=chunk;
+        patterns+=chunk;
+        size-=chunk;
+    }
+}
 
 void pl_upload_source_sprites(void)
 {
-    uint16_t offset;
-    for(offset=0;offset+128U<=sizeof(pl_source_sprite_patterns);offset+=128U)
-        sms2msx_vdp_upload_ram_atomic(0xA000UL+offset,pl_source_sprite_patterns+offset,128U);
-    sms2msx_vdp_upload_ram_atomic(0xA000UL+offset,pl_source_sprite_patterns+offset,
-                                (uint8_t)(sizeof(pl_source_sprite_patterns)-offset));
+    upload_patterns(0xA000UL,pl_left_sprite_patterns,sizeof(pl_left_sprite_patterns));
+    upload_patterns(0xB000UL,pl_right_sprite_patterns,sizeof(pl_right_sprite_patterns));
 }
 
 void pl_prepare_actors(uint16_t scroll)
 {
-    uint8_t i,pattern;
-    uint8_t pose=player_facing_right;
-    if(!penguin.grounded) pose+=6U;
-    else if(penguin.vx) pose+=(uint8_t)(2U + penguin_frame*2U);
+    uint8_t i,pattern,pose=0U;
+    uint8_t r6=player_facing_right ? PL_SPRITE_R6_RIGHT : PL_SPRITE_R6_LEFT;
+    const uint8_t *indices=player_facing_right ? pl_right_sprite_indices : pl_left_sprite_indices;
+    const uint8_t *colors=player_facing_right ? pl_right_sprite_colors : pl_left_sprite_colors;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
+
+    if(pl_sprite_r6!=r6) {
+        pl_sprite_r6=r6;
+        memset(previous_patterns,255U,sizeof(previous_patterns));
+    }
+    if(!penguin.grounded) pose=3U;
+    else if(penguin.vx) pose=(uint8_t)(1U+penguin_frame);
     /* SMS offsets use a foot anchor, 8 px right and 16 px down
      * from the provisional collision box. */
     for(i=0;i<8;++i) {
         actors[i].screen_x=(uint8_t)(x+(i&2U ? 12U : -4));
         actors[i].world_y=(uint16_t)(y+(i&4U ? 8U : -8));
         actors[i].enabled=(uint8_t)((i&4U) || y>=8U);
-        actors[i].pattern=pl_source_sprite_indices[pose*8U+i];
+        actors[i].pattern=indices[pose*8U+i];
         actors[i].attribute=0;
     }
     for(i=8;i<10;++i) {
         actors[i].screen_x=(uint8_t)(pl_preview_egg_x-8U);
         actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
-        actors[i].pattern=pl_source_sprite_indices[56U+i];
+        actors[i].pattern=indices[24U+i];
         actors[i].attribute=0;
         actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
     }
@@ -66,7 +82,7 @@ void pl_prepare_actors(uint16_t scroll)
      * and ForceField_Follow advances one image every eight services. */
     actors[10].screen_x=(uint8_t)(pl_preview_egg_x-8U);
     actors[10].world_y=scroll+pl_preview_egg_marker_screen_y-8U;
-    actors[10].pattern=pl_source_sprite_indices[66U+(((frame_count-1U)>>3)&1U)];
+    actors[10].pattern=indices[34U+(((frame_count-1U)>>3)&1U)];
     actors[10].attribute=0;
     actors[10].enabled=(uint8_t)(pl_preview_egg_marker_screen_y>=8U);
     /* At most four player layers, two egg layers and one marker per line. */
@@ -94,7 +110,7 @@ void pl_prepare_actors(uint16_t scroll)
     for(i=0;i<packed.written;++i) {
         pattern=sat_shadow[i*4U+2U];
         if(pattern!=previous_patterns[i]) {
-            memcpy(color_shadow+i*16U,pl_source_sprite_colors+pattern*4U,16U);
+            memcpy(color_shadow+i*16U,colors+pattern*4U,16U);
             if(color_first==255U) color_first=i;
             color_length=(uint8_t)((i-color_first+1U)*16U);
         }

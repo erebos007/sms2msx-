@@ -68,35 +68,43 @@ def build(rom, out):
     egg_frame = ((0x50 + 2) & 0x1C) // 4 + 1
     egg_upload = struct.unpack_from("<H", rom, 0x0926 + egg_frame * 2)[0]
     egg = pixels(rom, 0x1843, -8, -17, 16, 0xC000 + egg_upload - 0x8000, 12, 4)
-    atlas, colors, indices = bytearray(), bytearray(), bytearray()
-    layers = {}
+    # Each V9938 sprite pattern table holds four poses of one facing.
+    # Shared objects live at the corresponding indices in both tables.
+    field_images = [
+        pixels(rom, descriptor, -8, -8, 16, 0x14E20, 0x10, 2)
+        for descriptor in (0x1858, 0x185A)
+    ]
 
-    def append_layers(pattern, lines, count=2):
-        for i in range(count):
-            key = (pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16])
-            if key not in layers:
-                layers[key] = len(layers) * 4
-                atlas.extend(key[0])
-                colors.extend(key[1])
-            indices.append(layers[key])
+    def sprite_table(side, images):
+        atlas, colors, indices = bytearray(), bytearray(), bytearray()
+        layers = {}
 
-    for image in poses:
-        for x, y in ((0,0),(16,0),(0,16),(16,16)):
-            append_layers(*encode(image,x,y,colors_map))
-    append_layers(*encode(egg,0,0,colors_map))
-    # ForceField_Follow uses the two descriptors at 1858h. Round_Setup
-    # maps bank 5 8E20h to VRAM 4200h, the first byte of sprite tile 10h.
-    for descriptor in (0x1858, 0x185A):
-        field = pixels(rom, descriptor, -8, -8, 16, 0x14E20, 0x10, 2)
-        masks, lines = encode(field, 0, 0, colors_map)
-        if not any(masks[:32]) or any(masks[32:]):
-            raise ValueError("unexpected Force Field palette layers")
-        append_layers(masks, lines, count=1)
-    if len(atlas)>2048:
-        raise ValueError("actor patterns exceed SCREEN 4 sprite table")
-    out.write_text("\n".join(array("pl_source_sprite_patterns",atlas)+
-                              array("pl_source_sprite_colors",colors)+
-                              array("pl_source_sprite_indices",indices)) + "\n")
+        def append_layers(pattern, lines, count=2):
+            for i in range(count):
+                key = (pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16])
+                if key not in layers:
+                    layers[key] = len(layers) * 4
+                    atlas.extend(key[0])
+                    colors.extend(key[1])
+                indices.append(layers[key])
+
+        for image in images:
+            for x, y in ((0,0),(16,0),(0,16),(16,16)):
+                append_layers(*encode(image,x,y,colors_map))
+        append_layers(*encode(egg,0,0,colors_map))
+        for field in field_images:
+            masks, lines = encode(field, 0, 0, colors_map)
+            if not any(masks[:32]) or any(masks[32:]):
+                raise ValueError("unexpected Force Field palette layers")
+            append_layers(masks, lines, count=1)
+        if len(atlas)>2048:
+            raise ValueError(f"{side} actor patterns exceed the SCREEN 4 sprite table")
+        return (array(f"pl_{side}_sprite_patterns", atlas) +
+                array(f"pl_{side}_sprite_colors", colors) +
+                array(f"pl_{side}_sprite_indices", indices))
+
+    out.write_text("\n".join(sprite_table("left", poses[::2]) +
+                             sprite_table("right", poses[1::2])) + "\n")
 
 
 if __name__ == "__main__":
