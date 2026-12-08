@@ -52,7 +52,7 @@ Le port jouable est silencieux. L’animation du creusement et la cadence resten
 | État | Séquence SMS en orientation gauche | Port MSX2 au jalon de jouabilité |
 |---|---|---|
 | Repos | `1479h` sélectionne `01,03,05,03` tous les huit services. Le modificateur d’inversion porte le délai à douze. | Pose `01` fixe et équivalent orienté à droite. |
-| Marche | `1471h` sélectionne `07,09,0B,09` à partir des bits de la distance cumulée en 8.8. L’inversion sélectionne une autre série. | Deux poses `07,09` alternent avec l’horloge globale, indépendamment de la distance parcourue. |
+| Marche | `1471h` sélectionne `07,09,0B,09,07,0D,0F,0D` à partir des bits de la distance cumulée en 8.8. L’inversion sélectionne une autre pose. | Deux poses `07,09` alternent avec l’horloge globale, indépendamment de la distance parcourue. |
 | Saut et chute | `Penguin_StartJump` et `Penguin_StartFall` amorcent un délai de quatre services. `Penguin_Air` utilise ensuite `11,13,15,13` par pas de six services. | Pose `11` fixe dans les airs, y compris pendant le contact sur l’œuf. |
 | Creusement | L’état 4 aligne le joueur et utilise `1B,1D,1F,1D` deux fois, avec cinq services par étape, avant de rendre les commandes normales. | Le terrain réalise ses phases. L’état d’animation du joueur et son verrou de commandes restent à porter. |
 | Contact et étourdissement | `Penguin_TurnLeft`, `Penguin_TurnRight` et les états suivants pilotent des poses dédiées. | Les réactions et le clignotement sont présents. Les poses du pingouin restent celles de la marche ou des airs. |
@@ -71,3 +71,11 @@ Le lot local `validation-locale/level01-cadence` contient les ROM, leurs maps, l
 | Parcours depuis le service 16 jusqu’à la victoire, C-BIOS ASCII8 | 418,34 s, soit 9,13 services/s | 367,59 s, soit 10,39 services/s |
 
 Les quatre parcours complets passent avec trois vies, 6 700 points et zéro dépassement VBlank. Les quatre captures de fin ont les mêmes pixels que le jalon de jouabilité. La chronologie interne de certains ennemis varie avec le temps CPU. Le parcours et les assertions de victoire restent reproductibles. Les deux ROM sans options conservent leurs empreintes historiques.
+
+## Préparation directe et animation de marche
+
+L’écriture directe des bandes du pingouin évite de traverser la liste intermédiaire des couches du joueur. Sur 32 services au repos, la préparation des sprites passe de 32,37 à 29,65 ms. La sonde de terrain Z80 de Gangow conserve les bornes du WORLD et le masquage de la classe E0h. Le temps de son service passe de 11,38 à 10,90 ms. Avec les deux optimisations, le parcours de référence sous C-BIOS ASCII8 prend 307,45 s émulées contre 317,18 s.
+
+La ROM d’animation reprend les huit phases de la marche normale dans les deux orientations. Leur sélection utilise la distance horizontale signée en 8.8, comme `C28Eh` dans le Z80 SMS. Le test `walk` vérifie les huit phases dans les deux sens et lit dans le SAT un motif dont l’identifiant ROM dépasse 255. Le cache conserve 64 emplacements physiques et efface le bit supplémentaire de l’identifiant avant l’envoi au matériel.
+
+Le catalogue jouable de cette ROM contient 283 motifs et 223 palettes. Le coût médian de préparation des sprites, cache et couleurs compris, remonte à 31,39 ms au repos avec les identifiants élargis. Le service entier reste à 83,45 ms dans cette mesure. Le repos animé, les poses d’air et de contact et l’état complet de creusement restent ouverts.

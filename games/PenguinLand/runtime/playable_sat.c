@@ -10,6 +10,8 @@
 #include "actor_sim.h"
 #include "../../../src/backend/msx2/sprite_sat_writer.h"
 #ifdef PL_EGG_PLAYABLE
+#include "playable_gameplay.h"
+#include "player_walk_input.h"
 #include "egg_preview.h"
 #include "cameel_actors.h"
 #include "gangow_level.h"
@@ -37,8 +39,34 @@ uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
 static uint8_t packed_colors[PL_PLAYABLE_SPRITES];
 static uint8_t previous_color_count;
+static const uint8_t zero_mask_high[8]={0};
 static uint16_t sat_scroll;
 static uint8_t sat_count;
+
+/* Player art always has four layers per band, including empty masks.
+ * Clip their shared Y once and write the SAT without an actor copy. */
+static void pack_player_band(uint16_t world_y,uint8_t x,
+    const uint8_t *masks,const uint8_t *high,const uint8_t *palettes)
+{
+    int16_t screen_y=(int16_t)(world_y-sat_scroll);
+    uint8_t raw_y=(uint8_t)(world_y-1U);
+    uint8_t *entry,*colors,i;
+    if(screen_y<=-16 || screen_y>=192) return;
+    if(raw_y==SMS2MSX_SAT_Y_TERMINATOR) {
+        dropped_d8+=4U;
+        return;
+    }
+    entry=sat_shadow+4U*packed.written;
+    colors=packed_colors+packed.written;
+    for(i=0U;i<4U;++i) {
+        *entry++=raw_y;
+        *entry++=(uint8_t)(x+(i&2U ? 16U : 0U));
+        *entry++=*masks++;
+        *entry++=*high++;
+        *colors++=*palettes++;
+    }
+    packed.written+=4U;
+}
 
 /* The sccz80 actor layout is six bytes: world Y, X, mask, palette, enabled.
  * Pack in priority order. A signed screen Y of -15..191 is visible.
@@ -48,12 +76,21 @@ static void pack_visible_sprites(void)
 #asm
     push ix
     push iy
-    ld ix,_actors
+    ld ix,_actors+48
     ld iy,_packed_colors
+    ld a,(_packed)
+    ld c,a
+    ld b,0
+    add iy,bc
+    add a,a
+    add a,a
+    ld l,a
+    ld h,0
     ld de,_sat_shadow
+    add hl,de
+    ex de,hl
     ld a,(_sat_count)
     ld b,a
-    ld c,0
 pl_sat_pack_next:
     ld a,(ix+5)
     or a
@@ -126,8 +163,8 @@ pl_sat_pack_done:
 
 void pl_prepare_actors(uint16_t scroll)
 {
-    uint8_t i,pattern,pose=0U,count=11U,table;
-    const uint8_t *indices,*color_ids;
+    uint8_t i,pattern,pose=0U,count=11U,table,walk_phase=0U;
+    const uint8_t *indices,*color_ids,*high=zero_mask_high;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
@@ -136,19 +173,27 @@ void pl_prepare_actors(uint16_t scroll)
         previous_color_count=255U;
     }
     if(!penguin.grounded) pose=3U;
-    else if(penguin.vx) pose=(uint8_t)(1U+penguin_frame);
+    else if(pl_player_vx_fp) {
+        walk_phase=(uint8_t)((pl_player_stride>>10)&7U);
+        pose=walk_phase&1U ? 2U : 1U;
+    }
     table=(uint8_t)((pose&2U)+player_facing_right);
-    indices=pl_sprite_indices[table];
-    color_ids=pl_sprite_color_ids[table];
-    pose&=1U;
+    indices=pl_sprite_indices[table]+(pose&1U)*8U;
+    color_ids=pl_sprite_color_ids[table]+(pose&1U)*8U;
+    if(walk_phase==2U || walk_phase>=5U) {
+        uint8_t offset=(uint8_t)(player_facing_right*8U);
+        if(walk_phase>=5U) offset+=(walk_phase==6U ? 32U : 16U);
+        indices=pl_sprite_indices_4+offset;
+        color_ids=pl_sprite_color_ids_4+offset;
+        high=pl_sprite_walk_mask_high+offset;
+    }
     /* SMS offsets use a foot anchor, 8 px right and 16 px down
      * from the provisional collision box. */
-    for(i=0;i<8;++i) {
-        actors[i].screen_x=(uint8_t)(x+(i&2U ? 12U : -4));
-        actors[i].world_y=(uint16_t)(y+(i&4U ? 8U : -8));
-        actors[i].enabled=(uint8_t)(!pl_gangow_player_hidden && ((i&4U) || y>=8U));
-        actors[i].pattern=indices[pose*8U+i];
-        actors[i].attribute=color_ids[pose*8U+i];
+    packed.written=0;
+    sat_scroll=scroll;
+    if(!pl_gangow_player_hidden) {
+        if(y>=8U) pack_player_band(y-8U,(uint8_t)(x-4U),indices,high,color_ids);
+        pack_player_band(y+8U,(uint8_t)(x-4U),indices+4U,high+4U,color_ids+4U);
     }
     indices=pl_sprite_indices_0;
     color_ids=pl_sprite_color_ids_0;
@@ -308,8 +353,7 @@ void pl_prepare_actors(uint16_t scroll)
             }
         }
     }
-    sat_scroll=scroll;
-    sat_count=count;
+    sat_count=count-8U;
     pack_visible_sprites();
     pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;

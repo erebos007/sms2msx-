@@ -27,6 +27,7 @@ extern uint8_t player_facing_right;
 #endif
 #ifdef PL_EGG_PLAYABLE
 int16_t pl_player_vy_fp;
+uint16_t pl_player_stride;
 extern uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_floor_support(uint16_t x,uint16_t y);
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
@@ -99,6 +100,8 @@ void pl_gameplay_step(void) {
 #ifndef PL_EGG_H28_START
         pl_grounded_egg_push();
 #endif
+        /* Penguin_Walk adds signed 8.8 Vx to C28Eh before Object_MoveX. */
+        if(penguin.grounded) pl_player_stride+=(uint16_t)pl_player_vx_fp;
         next_y=(uint8_t)penguin.y_fp+pl_player_vy_fp;
         dy=(int8_t)((uint16_t)next_y>>8);
         penguin.vy=dy;

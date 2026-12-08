@@ -31,12 +31,63 @@ void pl_level_player_begin_hit(void)
 
 static uint8_t terrain(uint8_t x,uint8_t y,void *ctx)
 {
+#ifdef PL_MUTABLE_BANKED
+    /* sccz80 widens both coordinates to stack words. Read their low
+     * bytes and form floor(world_y/8)*32 without a shift helper. */
+#asm
+    ld hl,4
+    add hl,sp
+    ld l,(hl)
+    ld h,0
+    ld de,(_gangow_scroll)
+    add hl,de
+    ld a,h
+    cp 3
+    jr c,pl_gangow_terrain_in_bounds
+    jr nz,pl_gangow_terrain_empty
+    ld a,l
+    cp 70h
+    jr nc,pl_gangow_terrain_empty
+pl_gangow_terrain_in_bounds:
+    ld a,l
+    and 0f8h
+    ld l,a
+    add hl,hl
+    add hl,hl
+    ex de,hl
+    ld hl,6
+    add hl,sp
+    ld a,(hl)
+    rrca
+    rrca
+    rrca
+    and 31
+    ld l,a
+    ld h,0
+    add hl,de
+    ld de,(_terrain_classes)
+    add hl,de
+    ld a,(hl)
+    and 0f0h
+    ld l,a
+    ld h,0
+    cp 0e0h
+    jr nz,pl_gangow_terrain_done
+    ld a,(_pl_bg_anim_frame)
+    or a
+    jr z,pl_gangow_terrain_done
+pl_gangow_terrain_empty:
+    ld hl,0
+pl_gangow_terrain_done:
+#endasm
+#else
     uint16_t row=(gangow_scroll+y)>>3;
     uint8_t klass;
     (void)ctx;
     if(row>=PL_WORLD_HEIGHT) return 0U;
     klass=terrain_classes[row*PL_WORLD_WIDTH+(x>>3)]&0xf0U;
     return (klass==0xe0U && pl_bg_anim_frame)?0U:klass;
+#endif
 }
 
 static uint8_t refresh_direction(void)

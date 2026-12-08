@@ -242,6 +242,7 @@ static void gameplay_init(void) {
 #endif
     pl_player_vy_fp=0;
     pl_player_vx_fp=0;
+    pl_player_stride=0;
     pl_player_run_counter=pl_player_run_flag=0U;
     pl_player_horizontal_previous=0U;
 #else

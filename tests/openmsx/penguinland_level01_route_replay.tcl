@@ -304,11 +304,14 @@ proc route {} {
                     }
                 }
                 upper28_turn {
-                    if {$elapsed>=2} {keymatrixup 8 16; keymatrixdown 6 2; enter upper28_cut}
+                    if {$elapsed>=2} {
+                        set ::cut_start $dig_phase
+                        keymatrixup 8 16; keymatrixdown 6 2; enter upper28_cut
+                    }
                 }
                 upper28_cut {
                     if {$elapsed==4} {keymatrixup 6 2}
-                    if {$dig_phase>=84} {keymatrixdown 8 16; enter descend28}
+                    if {(($dig_phase-$::cut_start)&255)>=6} {keymatrixdown 8 16; enter descend28}
                 }
                 descend28 {
                     if {$x<=165} {keymatrixup 8 16; enter settle28}
@@ -359,7 +362,7 @@ proc route {} {
                     if {$x>=190} {keymatrixup 8 128; enter drop36}
                 }
                 drop36 {
-                    if {$y>=522} {keymatrixdown 8 16; enter left36}
+                    if {$y>=514} {keymatrixdown 8 16; enter left36}
                 }
                 left36 {
                     if {$x<=180} {keymatrixup 8 16; enter settle36}
@@ -609,11 +612,14 @@ proc route {} {
                     }
                 }
                 turn53_side {
-                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 6 2; enter cut53_side}
+                    if {$elapsed>=2} {
+                        set ::cut_start $dig_phase
+                        keymatrixup 8 128; keymatrixdown 6 2; enter cut53_side
+                    }
                 }
                 cut53_side {
                     if {$elapsed==4} {keymatrixup 6 2}
-                    if {$dig_phase>=138} {keymatrixdown 8 128; enter access54}
+                    if {(($dig_phase-$::cut_start)&255)>=6} {keymatrixdown 8 128; enter access54}
                 }
                 access54 {
                     if {$x>=93} {keymatrixup 8 128; enter align54}

@@ -6,11 +6,14 @@
 #include <string.h>
 
 #define CACHE_SLOTS 64U
+#define MASK_IDS 512U
 #define ABSENT 255U
+#define NO_MASK 65535U
 #define STAGED 2U
 
 extern const uint8_t pl_sprite_masks[];
-static uint8_t cache_slot[255],cache_mask[CACHE_SLOTS],slot_usage[CACHE_SLOTS];
+static uint8_t cache_slot[MASK_IDS],slot_usage[CACHE_SLOTS];
+static uint16_t cache_mask[CACHE_SLOTS];
 
 void pl_sprite_cache_reset(void)
 {
@@ -24,13 +27,16 @@ void pl_sprite_cache_resolve(uint8_t *sat,uint8_t count)
     uint8_t i;
     sat+=2U; /* SAT pattern numbers occupy the third byte of each sprite. */
     for(i=0U;i<count;++i,sat+=4U) {
-        uint8_t mask=*sat,slot=cache_slot[mask];
+        /* During preparation byte 3 carries the ninth bit of the ROM ID.
+         * The hardware receives byte 3 cleared. */
+        uint16_t mask=(uint16_t)*sat|((uint16_t)sat[1]<<8);
+        uint8_t slot=cache_slot[mask];
         if(slot==ABSENT) {
             /* Mode 2 displays up to 32 slots. During preparation we protect
              * the displayed set and earlier assignments to the staged SAT.
              * Their union has at most 63 entries when allocating this slot. */
             for(slot=0U;slot_usage[slot];++slot) {}
-            if(cache_mask[slot]!=ABSENT) cache_slot[cache_mask[slot]]=ABSENT;
+            if(cache_mask[slot]!=NO_MASK) cache_slot[cache_mask[slot]]=ABSENT;
             cache_mask[slot]=mask;
             cache_slot[mask]=slot;
             /* Uploading a pattern referenced by neither SAT is safe before
@@ -40,6 +46,7 @@ void pl_sprite_cache_resolve(uint8_t *sat,uint8_t count)
         }
         slot_usage[slot]|=STAGED;
         *sat=(uint8_t)(slot*4U);
+        sat[1]=0;
     }
 #ifdef PL_MUTABLE_BANKED
     /* Flags encode the two SATs. Shifting retires the displayed SAT and

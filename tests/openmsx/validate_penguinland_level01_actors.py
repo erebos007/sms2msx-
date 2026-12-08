@@ -12,6 +12,12 @@ import subprocess
 
 
 CASES = {
+    "walk": {
+        "CACHE_MASK_ADDR": "_cache_mask",
+        "FACING_ADDR": "_player_facing_right",
+        "STRIDE_ADDR": "_pl_player_stride",
+        "VX_ADDR": "_pl_player_vx_fp",
+    },
     "blocks": {
         "PLAYER_ADDR": "_penguin",
         "BEAR_ADDR": "_pl_level_gangow",
@@ -50,6 +56,30 @@ CASES = {
 }
 
 
+def walk_masks(rom, layout):
+    """Expected logical masks for the source's eight walk phases."""
+    def table(name, size):
+        symbol = re.search(rf"^{name}\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        if not symbol:
+            raise ValueError(f"Missing walking table {name}")
+        address = int(symbol[1], 16)
+        offset = (address >> 16) * 0x4000 + (address & 0x3fff)
+        return rom[offset:offset + size]
+
+    extended = table("_pl_sprite_indices_4", 48)
+    high = table("_pl_sprite_walk_mask_high", 48)
+    extended = [lo | hi << 8 for lo, hi in zip(extended, high)]
+    expected = []
+    for facing in range(2):
+        pose07 = table(f"_pl_sprite_indices_{facing}", 16)[8:]
+        pose09 = table(f"_pl_sprite_indices_{facing + 2}", 8)
+        start = 8 * facing
+        pose0b, pose0d, pose0f = (extended[start + i:start + i + 8] for i in (0, 16, 32))
+        for pose in (pose07, pose09, pose0b, pose09, pose07, pose0d, pose0f, pose0d):
+            expected.extend(pose)
+    return " ".join(map(str, expected))
+
+
 def run_case(rom_dir, output, machine, mapper, case):
     base = rom_dir / f"penguinland_level01_{mapper.lower()}"
     rom = base.with_suffix(".rom")
@@ -69,6 +99,8 @@ def run_case(rom_dir, output, machine, mapper, case):
         env[key] = "0x" + match[1]
     if case == "blocks":
         env["CRUSH_WITNESS"] = "1"
+    if case == "walk":
+        env["WALK_MASKS"] = walk_masks(rom.read_bytes(), layout)
     script = Path(__file__).with_name(f"penguinland_level01_{case}_replay.tcl")
     command = [os.environ.get("OPENMSX_BIN", "openmsx"), "-machine", machine,
                "-cart", str(rom), "-romtype", mapper, "-script", str(script)]
