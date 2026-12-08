@@ -1,3 +1,11 @@
+## 2026-12-08 — Niveau 1 jouable du démarrage à la victoire
+
+Le lot local `540f8a1` contient les ROM ASCII8 et ASCII16 et le replay du niveau entier depuis le démarrage. La matrice de référence couvre C-BIOS MSX2 64K et Sony HB-F1. Le replay au clavier atteint le panneau de fin en 3 837 services, avec trois vies et 6 700 points. Les preuves, commandes de reproduction et limites sont dans [le rapport du niveau 1](docs/reports/LOCAL_LEVEL01_ACTORS_ENDING_20261208.md).
+
+La télémétrie occupe désormais une plage réservée par le linker. Le build vérifie ses limites et le replay relit les cellules de collision que l’ancienne adresse fixe écrasait. La configuration SCREEN 4 est protégée contre l’interruption BIOS et les tests relisent les registres de table au démarrage et à la victoire. [Contrats réutilisables du framework](docs/FRAMEWORK_ARCHITECTURE.md#reusable-contracts-recovered-from-the-level-1-port)
+
+Les travaux de fidélité encore ouverts portent sur la cadence, l’animation de creusement, l’audio et la validation physique. Le panneau clôt la manche 1. La progression vers le niveau 2 reste un chantier distinct.
+
 ## 2026-12-08 — Acteurs natifs, blocs mobiles et fin de la manche 1
 
 Le candidat local `553d685` exécute Cameel, Gangow, les rochers roulants, les bombes et les bonus de la table de manche 1. Le pool partagé de trois blocs mobiles traite la poussée H32 et les blocs déstabilisés par Button2. Le code de jeu déclenche maintenant le pool de cinq animations C0, les overlays 80/A0 et la présentation de fin avec l’attribution des points. Voir [le rapport](docs/reports/LOCAL_LEVEL01_ACTORS_ENDING_20261208.md).

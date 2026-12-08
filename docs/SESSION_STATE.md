@@ -1,3 +1,7 @@
+## 2026-12-08 — Niveau 1 validé du démarrage à la victoire
+
+Le candidat local `540f8a1` atteint la victoire aux commandes seules sous openMSX 22.0 sur ASCII8 et ASCII16 et sur les profils C-BIOS MSX2 64K et Sony HB-F1. Le [rapport du niveau 1](reports/LOCAL_LEVEL01_ACTORS_ENDING_20261208.md) donne les empreintes des ROM, les preuves, la couverture ciblée des ennemis et les limites de fidélité.
+
 ## 2026-12-08 — Socle C003 et candidat OnEgg vérifiés localement
 
 Les ROM C003 et B017 ont été reconstruites sur leurs commits exacts. B017 a passé les replays naturels d’entrée, de sortie et de saut sous C-BIOS et Sony pour les deux mappers. Voir [le rapport](reports/LOCAL_C003_B017_20261208.md) pour les résultats, les ressources et la limite de la couverture H28.
