@@ -44,7 +44,7 @@ def encode(canvas, x, y, color_map, layer_count=2):
     return b"".join(masks), b"".join(colors)
 
 
-def build(rom, out, patterns_c, gangow_spawns):
+def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
     record = rom[0x10000:0x101B8]
     spawns = bytearray()
@@ -55,6 +55,14 @@ def build(rom, out, patterns_c, gangow_spawns):
             if code>=8:
                 spawns.extend((row, 16*col+8, code))
     gangow_spawns.write_text("\n".join(array("level01_gangow_spawns",spawns)) + "\n")
+    bonus_count=rom[0xA864]
+    bonus_start=struct.unpack_from("<H",rom,0xA800)[0]
+    bonuses=bytearray()
+    for row,x,state in struct.iter_unpack("BBB",rom[bonus_start:bonus_start+3*bonus_count]):
+        if state!=0x3a:
+            raise ValueError(f"unexpected level-one bonus state {state:02x}")
+        bonuses.extend((row,x))
+    bonus_spawns.write_text("\n".join(array("level01_bonus_spawns",bonuses)) + "\n")
     palette = list(rom[0x209A:0x20AA])
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
     def distance(a, b):
@@ -88,10 +96,9 @@ def build(rom, out, patterns_c, gangow_spawns):
         for descriptor in range(0x2C97, 0x2C9F, 2)
     ]
     brick = pixels(rom, 0x2C9F, -8, -8, 16, 0x14E20, 0x10, 0xCC)
-    # The waiting descriptor is used as the current display for Gangow.
     gangows = [
         pixels(rom, descriptor, -16, -24, 32, 0x14E20, 0x10, 0xCC)
-        for descriptor in (0x2C83, 0x2C85)
+        for descriptor in range(0x2C73, 0x2C97, 2)
     ]
     rock = pixels(rom, 0x2EF9, -8, -17, 16, 0x14E20, 0x10, 0xCC)
     bombs = [
@@ -99,6 +106,7 @@ def build(rom, out, patterns_c, gangow_spawns):
         for descriptor in (0x2FEC, 0x2FEE)
     ]
     moving_block = pixels(rom, 0x1AE4, -8, -17, 16, 0x14E20, 0x10, 0xCC)
+    bonus = pixels(rom, 0x4391, -8, -4, 16, 0x14E20, 0x10, 0xCC)
     palettes, layers = {}, {}
     atlas = bytearray()
 
@@ -126,20 +134,22 @@ def build(rom, out, patterns_c, gangow_spawns):
                     append_layers(*encode(image,x,y,colors_map), skip_blank=skip_blank)
 
         append_large(images)
-        append_layers(*encode(egg,0,0,colors_map))
-        for field in field_images:
-            masks, lines = encode(field, 0, 0, colors_map)
-            if not any(masks[:32]) or any(masks[32:]):
-                raise ValueError("unexpected Force Field palette layers")
-            append_layers(masks, lines, count=1)
-        append_large(birds)
-        append_layers(*encode(brick,0,0,colors_map))
-        append_large(gangows, skip_blank=True)
-        append_layers(*encode(rock,0,0,colors_map), skip_blank=True)
-        for bomb in bombs:
-            for y in (0,16):
-                append_layers(*encode(bomb,0,y,colors_map), skip_blank=True)
-        append_layers(*encode(moving_block,0,0,colors_map))
+        if number==0:
+            append_layers(*encode(egg,0,0,colors_map))
+            for field in field_images:
+                masks, lines = encode(field, 0, 0, colors_map)
+                if not any(masks[:32]) or any(masks[32:]):
+                    raise ValueError("unexpected Force Field palette layers")
+                append_layers(masks, lines, count=1)
+            append_large(birds)
+            append_layers(*encode(brick,0,0,colors_map))
+            append_layers(*encode(rock,0,0,colors_map))
+            for bomb in bombs:
+                for y in (0,16):
+                    append_layers(*encode(bomb,0,y,colors_map))
+            append_layers(*encode(moving_block,0,0,colors_map))
+            append_large(gangows)
+            append_layers(*encode(bonus,0,0,colors_map))
         return (array(f"pl_sprite_color_ids_{number}", color_ids) +
                 array(f"pl_sprite_indices_{number}", indices))
 
@@ -170,5 +180,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--patterns-c", type=Path, required=True)
     parser.add_argument("--gangow-spawns", type=Path, required=True)
+    parser.add_argument("--bonus-spawns", type=Path, required=True)
     args = parser.parse_args()
-    build(args.sms_rom.read_bytes(), args.out, args.patterns_c, args.gangow_spawns)
+    build(args.sms_rom.read_bytes(), args.out, args.patterns_c, args.gangow_spawns,
+          args.bonus_spawns)

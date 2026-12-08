@@ -14,6 +14,7 @@
 #include "cameel_actors.h"
 #include "gangow_level.h"
 #include "moving_blocks.h"
+#include "round_bonus.h"
 #include "level01_source_sprites.h"
 #include "vdp_burst.h"
 #include "../../../src/backend/msx2/sprite_sat.h"
@@ -57,6 +58,8 @@ void pl_prepare_actors(uint16_t scroll)
         actors[i].pattern=indices[pose*8U+i];
         actors[i].attribute=color_ids[pose*8U+i];
     }
+    indices=pl_sprite_indices_0;
+    color_ids=pl_sprite_color_ids_0;
     for(i=8;i<10;++i) {
         actors[i].screen_x=(uint8_t)(pl_preview_egg_x-8U);
         actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
@@ -75,19 +78,19 @@ void pl_prepare_actors(uint16_t scroll)
         uint8_t part;
         for(part=0U;part<2U;++part) {
             sms2msx_sat_actor *sprite;
-            if(indices[70U+part]==255U) continue;
+            if(indices[54U+part]==255U) continue;
             sprite=&actors[count++];
             sprite->screen_x=(uint8_t)((pl_level_rock.x_fp>>8)-8U);
             sprite->world_y=pl_player_scroll_px+pl_level_rock.y-17U;
             sprite->enabled=1U;
-            sprite->pattern=indices[70U+part];
-            sprite->attribute=color_ids[70U+part];
+            sprite->pattern=indices[54U+part];
+            sprite->attribute=color_ids[54U+part];
         }
     }
     if(pl_level_bomb.active) {
         uint8_t part;
-        const uint8_t *frame=indices+72U+pl_level_bomb.animation_frame*4U;
-        const uint8_t *colors=color_ids+72U+pl_level_bomb.animation_frame*4U;
+        const uint8_t *frame=indices+56U+pl_level_bomb.animation_frame*4U;
+        const uint8_t *colors=color_ids+56U+pl_level_bomb.animation_frame*4U;
         for(part=0U;part<4U;++part) {
             sms2msx_sat_actor *sprite;
             if(frame[part]==255U) continue;
@@ -131,7 +134,7 @@ void pl_prepare_actors(uint16_t scroll)
         uint8_t part;
         if(block->state!=PL_BLOCK_SLIDE && block->state!=PL_BLOCK_SHAKE &&
            block->state!=PL_BLOCK_FALL) continue;
-        for(part=80U;part<82U && count<PL_PLAYABLE_SPRITES;++part) {
+        for(part=64U;part<66U && count<PL_PLAYABLE_SPRITES;++part) {
             sms2msx_sat_actor *sprite=&actors[count++];
             sprite->screen_x=(uint8_t)(block->x-8U);
             sprite->world_y=block->y-17U;
@@ -145,9 +148,13 @@ void pl_prepare_actors(uint16_t scroll)
         uint16_t bear_y=pl_player_scroll_px+bear->ground.screen_y;
         uint8_t bear_x=(uint8_t)(bear->ground.x_fp>>8),part;
         int16_t screen_y=(int16_t)(bear_y-scroll);
-        const uint8_t *frame=indices+54U+(bear->ground.timed.animation_frame&1U)*8U;
-        const uint8_t *colors=color_ids+54U+(bear->ground.timed.animation_frame&1U)*8U;
+        const pl_gangow_timed *timed=&bear->ground.timed;
+        uint8_t offset;
+        const uint8_t *frame,*colors;
         if(!bear->active || screen_y<1 || screen_y>=216) continue;
+        offset=(uint8_t)(66U+4U*(timed->descriptor-0x2c73U)+8U*timed->animation_frame);
+        frame=indices+offset;
+        colors=color_ids+offset;
         for(part=0U;part<8U && count<PL_PLAYABLE_SPRITES;++part) {
             sms2msx_sat_actor *sprite;
             if(frame[part]==255U) continue;
@@ -157,6 +164,21 @@ void pl_prepare_actors(uint16_t scroll)
             sprite->enabled=1U;
             sprite->pattern=frame[part];
             sprite->attribute=colors[part];
+        }
+    }
+    for(i=0U;i<PL_ROUND_BONUS_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
+        const pl_round_bonus *bonus=&pl_round_bonuses[i];
+        uint8_t part;
+        if(bonus->state!=2U) continue;
+        for(part=210U;part<212U && count<PL_PLAYABLE_SPRITES;++part) {
+            sms2msx_sat_actor *sprite;
+            if(indices[part]==255U) continue;
+            sprite=&actors[count++];
+            sprite->screen_x=(uint8_t)(bonus->x-8U);
+            sprite->world_y=bonus->y-4U;
+            sprite->enabled=1U;
+            sprite->pattern=indices[part];
+            sprite->attribute=color_ids[part];
         }
     }
     packed.written=0;

@@ -8,6 +8,7 @@
 #include "egg_preview.h"
 #include "gangow_level.h"
 #include "moving_blocks.h"
+#include "round_bonus.h"
 
 /* Original Collide_BlockIX compares unsigned byte endpoints. */
 static uint8_t overlaps(uint8_t start,uint8_t end,uint8_t low,uint8_t high)
@@ -173,7 +174,12 @@ void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
     ctx->last_status=pl_terrain_world_set2x2(&ctx->terrain,
         writes[i].x,writes[i].y,ctx->scheduler->scroll_row,
         writes[i].class_value,ctx->art20+(uint8_t)(4U*(writes[i].phase-1U)));
-    if(ctx->last_status&PL_TERRAIN_APPLY_OK) ++ctx->phases;
+    if(ctx->last_status&PL_TERRAIN_APPLY_OK) {
+        ++ctx->phases;
+#ifdef PL_EGG_PLAYABLE
+        if(writes[i].phase==6U) pl_round_bonus_reveal(writes[i].x,writes[i].y);
+#endif
+    }
  }
 }
 

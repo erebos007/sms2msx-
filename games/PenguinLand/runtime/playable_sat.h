@@ -4,7 +4,7 @@
 #include "runtime_bank_policy.h"
 #ifdef PL_EGG_PLAYABLE
 #define PL_PLAYABLE_SPRITES 32U
-/* Four pattern tables at A000h, B000h, C000h and D000h. */
+/* One 64-mask sprite pattern table at A000h. */
 /* Color runs contain at most 15 sprite entries per VDP burst. */
 extern uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 void pl_sprite_cache_reset(void) PL_RUNTIME_ABI;

@@ -8,6 +8,7 @@
 #include "egg_preview.h"
 #include "round_status.h"
 #include "moving_blocks.h"
+#include "round_bonus.h"
 #include "world_collision.h"
 #include <string.h>
 
@@ -97,6 +98,7 @@ void pl_level_gangow_reset(const uint8_t *classes)
     memset(&pl_level_rock,0,sizeof(pl_level_rock));
     memset(&pl_level_bomb,0,sizeof(pl_level_bomb));
     bomb_edit_pending=0U;
+    pl_round_bonus_reset();
     for(row=6U;row<=12U;++row) spawn_row(row,(uint8_t)((row+1U)*16U),row==12U);
 }
 
@@ -293,6 +295,7 @@ void pl_level_gangow_service(uint16_t scroll,uint8_t gameplay_active)
     if(!gameplay_active || pl_preview_round_lost || pl_preview_round_won) return;
     update_rock();
     update_bomb(x,y,egg_y);
+    pl_round_bonus_service(scroll,1U);
     for(i=0;i<PL_GANGOW_SLOTS;++i) {
         pl_gangow_actor *bear=&pl_level_gangow[i];
         pl_gangow_effect effect;
