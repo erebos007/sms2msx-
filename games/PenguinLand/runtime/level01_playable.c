@@ -678,6 +678,14 @@ reset_round:
     egg_camera_target=0U;
 #endif
     bios_screen4();
+#ifdef PL_EGG_PLAYABLE
+    /* A BIOS IRQ can consume half of a control-port command. Reset the
+     * latch and keep palette and table initialization in one transaction. */
+#asm
+    di
+    in a,(099h)
+#endasm
+#endif
     sms2msx_vdp_blank();
 #ifdef PL_EGG_PLAYABLE
     sms2msx_vdp_set_palette(level01_v9938_play_palette,16);
@@ -698,9 +706,11 @@ reset_round:
     sms2msx_vdp_write_register(6,0x14);
     sms2msx_vdp_write_register(10,1);
     sms2msx_vdp_write_register(11,1);
+#ifndef PL_EGG_PLAYABLE
 #asm
     di
 #endasm
+#endif
     (void)sms2msx_vdp_read_status(0);
     sms2msx_vdp_write_register(15,0);
 #asm
@@ -741,9 +751,20 @@ reset_round:
 #else
     sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,(PL_PLAYABLE_SPRITES+1U)*4U);
 #endif
+#ifdef PL_EGG_PLAYABLE
+#asm
+    di
+    in a,(099h)
+#endasm
+#endif
     sms2msx_vdp_write_register(23,0);
     sms2msx_vdp_unblank();
     sms2msx_vdp_write_register(1,0xe2);
+#ifdef PL_EGG_PLAYABLE
+#asm
+    ei
+#endasm
+#endif
     for (;;) {
         if(!run_one_frame(&pixel)) { /* explicit failure marker */
             RESULT[0]=0xE1;RESULT[1]=(uint8_t)pending_failures;

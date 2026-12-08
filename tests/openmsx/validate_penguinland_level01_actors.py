@@ -94,7 +94,8 @@ if __name__ == "__main__":
     parser.add_argument("--cases", nargs="+", choices=CASES,
                         default=["blocks", "cameel", "ending"])
     parser.add_argument("--machines", nargs="+", default=["C-BIOS_MSX2_64K", "Sony_HB-F1"])
+    parser.add_argument("--mappers", nargs="+", choices=("ASCII8", "ASCII16"),
+                        default=("ASCII8", "ASCII16"))
     args = parser.parse_args()
-    for machine, mapper, case in itertools.product(args.machines, ("ASCII8", "ASCII16"),
-                                                   args.cases):
+    for machine, mapper, case in itertools.product(args.machines, args.mappers, args.cases):
         run_case(args.rom_dir.resolve(), args.output.resolve(), machine, mapper, case)

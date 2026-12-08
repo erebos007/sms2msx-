@@ -16,6 +16,16 @@ set remaining_time -1
 source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 proc byte addr {debug read memory $addr}
 proc word addr {expr {[byte $addr]+256*[byte [expr {$addr+1}]]}}
+proc check_video_layout {} {
+    foreach {register expected} {0 4 1 98 2 32 3 255 4 7 5 87 6 20 7 0 10 1 11 1} {
+        set value [debug read {VDP regs} $register]
+        if {$value!=$expected} {
+            puts $::evidence "FAIL VDP register=$register actual=$value expected=$expected"
+            flush $::evidence
+            exit 1
+        }
+    }
+}
 proc enter next {
     global phase first last
     set phase $next
@@ -53,6 +63,7 @@ proc route {} {
             switch -- $phase {
                 boot {
                     if {$frame>=16} {
+                        check_video_layout
                         # The former fixed RAM telemetry clobbered these deep world cells.
                         foreach {row col expected} {77 22 0 77 24 32 78 22 32 78 24 0} {
                             set address [expr {$::env(WORLD_ADDR)+32*$row+$col}]
@@ -656,6 +667,7 @@ proc round_outcome {} {
         flush $evidence
     }
     if {$state==3} {
+        check_video_layout
         set panel 0
         for {set y 14} {$y<19} {incr y} {
             for {set x 5} {$x<27} {incr x} {
