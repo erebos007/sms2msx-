@@ -19,10 +19,10 @@ proc walk_word {addr} {
 proc check_ground_masks {masks offset frame} {
     global evidence high_seen
     for {set sprite 0} {$sprite<8} {incr sprite} {
-        set pattern [debug read VRAM [expr {0xaa02+4*$sprite}]]
+        set pattern [debug read VRAM [expr {[pl_sat_base]+2+4*$sprite}]]
         set id [walk_word [expr {$::env(CACHE_MASK_ADDR)+2*($pattern>>2)}]]
         set wanted [lindex $masks [expr {$offset+$sprite}]]
-        if {$id!=$wanted || ($pattern&3) || [debug read VRAM [expr {0xaa03+4*$sprite}]]} {
+        if {$id!=$wanted || ($pattern&3) || [debug read VRAM [expr {[pl_sat_base]+3+4*$sprite}]]} {
             puts $evidence "FAIL ground pose frame=$frame offset=$offset layer=$sprite got=$id expected=$wanted"
             flush $evidence
             exit 1

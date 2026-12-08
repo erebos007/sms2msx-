@@ -34,10 +34,11 @@ extern pl_actor penguin;
 #ifdef PL_EGG_PLAYABLE
 extern uint8_t player_facing_right;
 extern uint16_t frame_count,pl_player_scroll_px;
+uint8_t pl_sprite_stage_page,pl_sprite_active_page;
 uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
-static uint16_t previous_colors[PL_PLAYABLE_SPRITES];
+static uint16_t cached_colors[2][PL_PLAYABLE_SPRITES];
 static uint16_t packed_colors[PL_PLAYABLE_SPRITES];
-static uint8_t previous_color_count;
+static uint8_t cached_count[2];
 static const uint8_t zero_mask_high[8]={0};
 static uint16_t sat_scroll;
 static uint8_t sat_count;
@@ -167,15 +168,16 @@ pl_sat_pack_done:
 void pl_prepare_actors(uint16_t scroll)
 {
     uint8_t i,pose=0U,count=11U,table;
-    uint16_t palette;
+    uint16_t palette,*previous_colors=cached_colors[pl_sprite_active_page];
+    uint8_t budget=0U,last_change=255U;
     uint8_t ground_frame=pl_player_ground_frame;
     const uint8_t *indices,*color_ids,*high=zero_mask_high,*color_high=zero_mask_high;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
     if(!frame_count) {
-        memset(previous_colors,255U,sizeof(previous_colors));
-        previous_color_count=255U;
+        memset(cached_colors,255U,sizeof(cached_colors));
+        memset(cached_count,255U,sizeof(cached_count));
     }
     if(!penguin.grounded) pose=3U;
     else if(ground_frame==7U) pose=1U;
@@ -371,9 +373,23 @@ void pl_prepare_actors(uint16_t scroll)
     pack_visible_sprites();
     pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;
-    if(packed.written==previous_color_count &&
+    pl_sprite_stage_page=pl_sprite_active_page;
+    if(packed.written==cached_count[pl_sprite_active_page] &&
        !memcmp(packed_colors,previous_colors,2U*packed.written)) return;
-    previous_color_count=packed.written;
+
+    /* Count a restart as two sprite-color entries. Limit updates to the
+     * active page so they fit alongside the largest SAT and a PNT row. */
+    for(i=0U;i<packed.written;++i) {
+        if(packed_colors[i]==previous_colors[i]) continue;
+        budget+=(uint8_t)(last_change!=255U && i==last_change+1U?1U:3U);
+        last_change=i;
+        if(budget>18U) {
+            pl_sprite_stage_page^=1U;
+            previous_colors=cached_colors[pl_sprite_stage_page];
+            break;
+        }
+    }
+    cached_count[pl_sprite_stage_page]=packed.written;
     for(i=0;i<packed.written;++i) {
         palette=packed_colors[i];
         if(palette!=previous_colors[i]) {
@@ -392,6 +408,21 @@ void pl_prepare_actors(uint16_t scroll)
     }
     for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_colors[i]=65535U;
     if(pl_color_run_count) ++color_updates;
+}
+
+void pl_upload_staged_sprites(void)
+{
+    uint16_t base=pl_sprite_stage_page?0xAC00U:0xA800U;
+    uint8_t n=packed.written,i;
+    /* This page is inactive during gameplay. Use paced atomic uploads
+     * while the VDP may be drawing from the other page. */
+    sms2msx_vdp_upload_ram_atomic(base+0x200U,sat_shadow,
+        (uint8_t)((n<PL_PLAYABLE_SPRITES?n+1U:n)*4U));
+    for(i=0U;i<pl_color_run_count;++i) {
+        uint16_t offset=(uint16_t)pl_color_run_first[i]<<4;
+        sms2msx_vdp_upload_ram_atomic(base+offset,color_shadow+offset,
+            (uint8_t)(pl_color_run_size[i]<<4));
+    }
 }
 #else
 extern uint8_t color_first,color_length;

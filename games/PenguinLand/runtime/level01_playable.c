@@ -415,24 +415,32 @@ static void present_playable_frame(uint16_t wanted,uint8_t scroll_changed,
                                     uint16_t address,const uint8_t *bytes,uint8_t size)
 {
     uint8_t n=packed.written,status;
+    uint8_t switch_page=(uint8_t)(pl_sprite_stage_page!=pl_sprite_active_page);
+    if(switch_page) pl_upload_staged_sprites();
     wait_vblank();
 #asm
     di
 #endasm
-    if(bg_anim_upload_sections && !size && !pl_color_run_count) {
+    if(bg_anim_upload_sections && !size && (switch_page || !pl_color_run_count)) {
         pl_bg_anim_upload_vram(bg_anim_patterns,bg_anim_colors);
         --bg_anim_upload_sections;
     }
-    /* PNT, SAT and sprite colors all share VRAM page 2. */
+    /* Publish the inactive Mode 2 SAT and its color page together. */
     sms2msx_vdp_write_register(14,2U);
     if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
     if(scroll_changed) sms2msx_vdp_write_register(23,(uint8_t)wanted);
-    sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
-                                   (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
-    for(n=0U;n<pl_color_run_count;++n) {
-        uint16_t offset=(uint16_t)pl_color_run_first[n]<<4;
-        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+offset),
-            color_shadow+offset,(uint8_t)(pl_color_run_size[n]<<4));
+    if(switch_page) {
+        sms2msx_vdp_write_register(5,pl_sprite_stage_page?0x5FU:0x57U);
+        pl_sprite_active_page=pl_sprite_stage_page;
+    } else {
+        uint16_t base=pl_sprite_active_page?0xAC00U:0xA800U;
+        sms2msx_vdp_upload_page_prepared(base+0x200U,sat_shadow,
+            (uint8_t)((n<PL_PLAYABLE_SPRITES?n+1U:n)*4U));
+        for(n=0U;n<pl_color_run_count;++n) {
+            uint16_t offset=(uint16_t)pl_color_run_first[n]<<4;
+            sms2msx_vdp_upload_page_prepared(base+offset,color_shadow+offset,
+                (uint8_t)(pl_color_run_size[n]<<4));
+        }
     }
     status=sms2msx_vdp_read_status(2);
     sms2msx_vdp_write_register(15,0);
@@ -737,23 +745,15 @@ reset_round:
 #else
     upload(0xA000UL,playable_patterns,sizeof(playable_patterns));
 #endif
+#ifdef PL_EGG_PLAYABLE
+    pl_sprite_active_page=0U;
     pl_prepare_actors(0);
-#ifdef PL_EGG_PLAYABLE
-    {
-        uint16_t offset=0U,remaining=(uint16_t)packed.written*16U;
-        while(remaining) {
-            uint8_t chunk=(uint8_t)(remaining>240U?240U:remaining);
-            sms2msx_vdp_upload_ram_atomic(0xA800UL+offset,color_shadow+offset,chunk);
-            offset+=chunk;
-            remaining-=chunk;
-        }
-    }
+    pl_upload_staged_sprites();
+    pl_sprite_active_page=pl_sprite_stage_page;
+    sms2msx_vdp_write_register(5,pl_sprite_active_page?0x5FU:0x57U);
 #else
+    pl_prepare_actors(0);
     sms2msx_vdp_upload_ram_atomic(0xA800UL,color_shadow,(uint8_t)(packed.written*16U));
-#endif
-#ifdef PL_EGG_PLAYABLE
-    sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,SMS2MSX_SAT_BYTES);
-#else
     sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,(PL_PLAYABLE_SPRITES+1U)*4U);
 #endif
 #ifdef PL_EGG_PLAYABLE

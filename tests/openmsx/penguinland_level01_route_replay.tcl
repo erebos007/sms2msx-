@@ -17,7 +17,12 @@ source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 proc byte addr {debug read memory $addr}
 proc word addr {expr {[byte $addr]+256*[byte [expr {$addr+1}]]}}
 proc check_video_layout {} {
-    foreach {register expected} {0 4 1 98 2 32 3 255 4 7 5 87 6 20 7 0 10 1 11 1} {
+    if {[debug read {VDP regs} 5] ni {87 95}} {
+        puts $::evidence "FAIL SAT page selection"
+        close $::evidence
+        exit 1
+    }
+    foreach {register expected} {0 4 1 98 2 32 3 255 4 7 6 20 7 0 10 1 11 1} {
         set value [debug read {VDP regs} $register]
         if {$value!=$expected} {
             puts $::evidence "FAIL VDP register=$register actual=$value expected=$expected"

@@ -35,11 +35,11 @@ proc sample_air {} {
         set changed_at $frame
     }
     for {set sprite 0} {$sprite<8} {incr sprite} {
-        set pattern [debug read VRAM [expr {0xaa02+4*$sprite}]]
+        set pattern [debug read VRAM [expr {[pl_sat_base]+2+4*$sprite}]]
         set addr [expr {$::env(CACHE_MASK_ADDR)+2*($pattern>>2)}]
         set id [expr {[debug read memory $addr]+256*[debug read memory [expr {$addr+1}]]}]
         set index [expr {8*$phase+$sprite}]
-        binary scan [debug read_block VRAM [expr {0xa800+16*$sprite}] 16] H* actual
+        binary scan [debug read_block VRAM [expr {[pl_sat_base]-0x200+16*$sprite}] 16] H* actual
         set first [expr {32*$index}]
         set colors [string range $::env(AIR_COLORS) $first [expr {$first+31}]]
         if {$id!=[lindex $::env(AIR_MASKS) $index] || $actual ne $colors} {

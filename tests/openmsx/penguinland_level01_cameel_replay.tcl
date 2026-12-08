@@ -31,7 +31,7 @@ proc sample_cameel {} {
         set bird_x [expr {[read_word [expr {$base+3}]]>>8}]
         set count [debug read memory [pl_result_addr 0x0F]]
         for {set sprite 0} {$sprite<$count} {incr sprite} {
-            set x [debug read VRAM [expr {0xaa01+4*$sprite}]]
+            set x [debug read VRAM [expr {[pl_sat_base]+1+4*$sprite}]]
             if {$x==(255&($bird_x-12)) || $x==(255&($bird_x+4))} {set flight_seen 1}
         }
     }
