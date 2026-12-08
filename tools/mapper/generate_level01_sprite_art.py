@@ -44,8 +44,17 @@ def encode(canvas, x, y, color_map):
     return b"".join(masks), b"".join(colors)
 
 
-def build(rom, out, patterns_c):
+def build(rom, out, patterns_c, gangow_spawns):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
+    record = rom[0x10000:0x101B8]
+    spawns = bytearray()
+    for row in range(55):
+        for col in range(16):
+            pair = record[row*8+col//2]
+            code = (pair if col&1 else pair>>4)&15
+            if code>=10:
+                spawns.extend((row, 16*col+8))
+    gangow_spawns.write_text("\n".join(array("level01_gangow_spawns",spawns)) + "\n")
     palette = list(rom[0x209A:0x20AA])
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
     def distance(a, b):
@@ -68,13 +77,10 @@ def build(rom, out, patterns_c):
     egg_frame = ((0x50 + 2) & 0x1C) // 4 + 1
     egg_upload = struct.unpack_from("<H", rom, 0x0926 + egg_frame * 2)[0]
     egg = pixels(rom, 0x1843, -8, -17, 16, 0xC000 + egg_upload - 0x8000, 12, 4)
-    # Each V9938 sprite pattern table holds four poses of one facing.
-    # Shared objects live at the corresponding indices in both tables.
     field_images = [
         pixels(rom, descriptor, -8, -8, 16, 0x14E20, 0x10, 2)
         for descriptor in (0x1858, 0x185A)
     ]
-
     # Round_TimedSpawn descriptors 2C97h and 2C9Fh use the same
     # bank-5 upload as the Force Field, at tile A8h and above.
     birds = [
@@ -82,42 +88,67 @@ def build(rom, out, patterns_c):
         for descriptor in range(0x2C97, 0x2C9F, 2)
     ]
     brick = pixels(rom, 0x2C9F, -8, -8, 16, 0x14E20, 0x10, 0xCC)
+    # The waiting descriptor is used as the current display for Gangow.
+    gangows = [
+        pixels(rom, descriptor, -16, -24, 32, 0x14E20, 0x10, 0xCC)
+        for descriptor in (0x2C83, 0x2C85)
+    ]
+    palettes = {}
 
-    def sprite_table(side, images):
-        atlas, colors, indices = bytearray(), bytearray(), bytearray()
+    def sprite_table(number, images):
+        atlas, color_ids, indices = bytearray(), bytearray(), bytearray()
         layers = {}
 
-        def append_layers(pattern, lines, count=2):
+        def append_layers(pattern, lines, count=2, skip_blank=False):
             for i in range(count):
-                key = (pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16])
+                mask, color = pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16]
+                if skip_blank and not any(mask):
+                    indices.append(255)
+                    continue
+                key = (mask, color)
                 if key not in layers:
                     layers[key] = len(layers) * 4
-                    atlas.extend(key[0])
-                    colors.extend(key[1])
+                    atlas.extend(mask)
+                    color_ids.append(palettes.setdefault(color, len(palettes)))
                 indices.append(layers[key])
 
-        for image in images:
-            for x, y in ((0,0),(16,0),(0,16),(16,16)):
-                append_layers(*encode(image,x,y,colors_map))
+        def append_large(images, skip_blank=False):
+            for image in images:
+                for x, y in ((0,0),(16,0),(0,16),(16,16)):
+                    append_layers(*encode(image,x,y,colors_map), skip_blank=skip_blank)
+
+        append_large(images)
         append_layers(*encode(egg,0,0,colors_map))
         for field in field_images:
             masks, lines = encode(field, 0, 0, colors_map)
             if not any(masks[:32]) or any(masks[32:]):
                 raise ValueError("unexpected Force Field palette layers")
             append_layers(masks, lines, count=1)
-        for bird in birds:
-            for x, y in ((0,0),(16,0),(0,16),(16,16)):
-                append_layers(*encode(bird,x,y,colors_map))
+        append_large(birds)
         append_layers(*encode(brick,0,0,colors_map))
+        append_large(gangows, skip_blank=True)
         if len(atlas)>2048:
-            raise ValueError(f"{side} actor patterns exceed the SCREEN 4 sprite table")
-        return (array(f"pl_{side}_sprite_patterns", atlas),
-                array(f"pl_{side}_sprite_colors", colors) +
-                array(f"pl_{side}_sprite_indices", indices))
+            raise ValueError(f"sprite table {number} exceeds 2048 bytes")
+        return (array(f"pl_sprite_patterns_{number}", atlas),
+                array(f"pl_sprite_color_ids_{number}", color_ids) +
+                array(f"pl_sprite_indices_{number}", indices))
 
-    left_patterns, left_tables = sprite_table("left", poses[::2])
-    right_patterns, right_tables = sprite_table("right", poses[1::2])
-    out.write_text("\n".join(left_tables + right_tables) + "\n")
+    # Two player poses per VRAM table. Shared actors fit in every table.
+    pattern_data, metadata = [], []
+    for number, group in enumerate(((0,2),(1,3),(4,6),(5,7))):
+        patterns, table = sprite_table(number, [poses[i] for i in group])
+        pattern_data.extend(patterns)
+        metadata.extend(table)
+    metadata.extend(array("pl_sprite_palettes", b"".join(palettes)))
+    metadata.extend([
+        "static const uint8_t * const pl_sprite_color_ids[] = {",
+        "    pl_sprite_color_ids_0,pl_sprite_color_ids_1,pl_sprite_color_ids_2,pl_sprite_color_ids_3,",
+        "};",
+        "static const uint8_t * const pl_sprite_indices[] = {",
+        "    pl_sprite_indices_0,pl_sprite_indices_1,pl_sprite_indices_2,pl_sprite_indices_3,",
+        "};",
+    ])
+    out.write_text("\n".join(metadata) + "\n")
     uploader = """
 static void upload_patterns(uint32_t address,const uint8_t *patterns,uint16_t size)
 {
@@ -132,13 +163,15 @@ static void upload_patterns(uint32_t address,const uint8_t *patterns,uint16_t si
 
 void pl_upload_source_sprites(void)
 {
-    upload_patterns(0xA000UL,pl_left_sprite_patterns,sizeof(pl_left_sprite_patterns));
-    upload_patterns(0xB000UL,pl_right_sprite_patterns,sizeof(pl_right_sprite_patterns));
+    upload_patterns(0xA000UL,pl_sprite_patterns_0,sizeof(pl_sprite_patterns_0));
+    upload_patterns(0xB000UL,pl_sprite_patterns_1,sizeof(pl_sprite_patterns_1));
+    upload_patterns(0xC000UL,pl_sprite_patterns_2,sizeof(pl_sprite_patterns_2));
+    upload_patterns(0xD000UL,pl_sprite_patterns_3,sizeof(pl_sprite_patterns_3));
 }
 """
     patterns_c.write_text("\n".join([
         "#pragma bank 5", '#include "playable_sat.h"', '#include "vdp_burst.h"',
-        *left_patterns, *right_patterns, uploader,
+        *pattern_data, uploader,
     ]))
 
 
@@ -147,5 +180,6 @@ if __name__ == "__main__":
     parser.add_argument("--sms-rom", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--patterns-c", type=Path, required=True)
+    parser.add_argument("--gangow-spawns", type=Path, required=True)
     args = parser.parse_args()
-    build(args.sms_rom.read_bytes(), args.out, args.patterns_c)
+    build(args.sms_rom.read_bytes(), args.out, args.patterns_c, args.gangow_spawns)

@@ -7,7 +7,7 @@ set positions {}
 set marker [expr {0xAA00 + 10*4}]
 proc sample_marker {} {
     global evidence colors positions marker
-    if {[debug read memory 0xD800] == 0xC7 && [debug read memory 0xD80F] == 11} {
+    if {[debug read memory 0xD800] == 0xC7 && [debug read memory 0xD80F] >= 11} {
         set egg_x [debug read memory $::env(EGG_X_ADDR)]
         set x [debug read VRAM [expr {$marker+1}]]
         set y [debug read VRAM $marker]

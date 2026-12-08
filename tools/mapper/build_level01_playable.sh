@@ -82,7 +82,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
       python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" \
         --out "$OUT/bank3.c" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
       python3 tools/mapper/generate_level01_sprite_art.py \
-        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h" --patterns-c "$OUT/sprite_patterns.c"
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h" --patterns-c "$OUT/sprite_patterns.c" --gangow-spawns "$ASSETS/level01_gangow_spawns.h"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.c"
       if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
@@ -101,7 +101,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.c games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.c games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/gangow_actor.c games/PenguinLand/runtime/gangow_timed.c games/PenguinLand/runtime/gangow_level.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then

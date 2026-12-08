@@ -11,6 +11,9 @@
 #include "egg_preview.h"
 #include "player_walk_input.h"
 #include "world_collision.h"
+#ifdef PL_EGG_PLAYABLE
+#include "gangow_level.h"
+#endif
 #ifdef PL_ONEGG_EXPERIMENT
 #include "onegg_runtime.h"
 #endif
@@ -44,6 +47,9 @@ void pl_gameplay_step(void) {
     int32_t old_x=penguin.x_fp;
 #endif
     input_last=stick;input_trig=trig;
+#ifdef PL_EGG_PLAYABLE
+    if(pl_level_gangow_player_tick(pl_player_scroll_px)) {previous_trigger=trig;return;}
+#endif
 #ifdef PL_ONEGG_EXPERIMENT
     if(pl_onegg_runtime_service(trig,previous_trigger)) {previous_trigger=trig;return;}
 #endif

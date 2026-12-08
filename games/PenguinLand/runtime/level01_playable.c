@@ -53,6 +53,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "egg_preview.h"
 #include "round_status.h"
 #include "cameel_actors.h"
+#include "gangow_level.h"
 #ifdef PL_GAMEPLAY_TRACE
 #include "playable_trace.h"
 #endif
@@ -486,6 +487,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         ++pending_failures; return 0;
     }
 #ifdef PL_EGG_PLAYABLE
+    pl_level_gangow_service(*pixel,(uint8_t)(wanted==*pixel));
     pl_level_cameel_service(*pixel,(uint8_t)(wanted==*pixel));
 #endif
     pl_prepare_actors(wanted);
@@ -517,7 +519,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
     sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
                                    (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
-    if(color_length>240U) {
+    while(color_length>240U) {
         sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
                                        color_shadow+color_offset,240U);
         color_offset+=240U;
@@ -616,6 +618,7 @@ reset_round:
     pl_preview_egg_init();
     pl_round_time_reset();
     pl_level_cameel_reset();
+    pl_level_gangow_reset(level_classes);
     egg_camera_target=0U;
 #endif
     bios_screen4();
@@ -663,13 +666,32 @@ reset_round:
 #else
     upload(0xA000UL,playable_patterns,sizeof(playable_patterns));
 #endif
+#ifdef PL_EGG_PLAYABLE
+    pl_sprite_r6=0U;
+#endif
     pl_prepare_actors(0);
 #ifdef PL_EGG_PLAYABLE
     sprite_r6_last=pl_sprite_r6;
     sms2msx_vdp_write_register(6,sprite_r6_last);
 #endif
+#ifdef PL_EGG_PLAYABLE
+    {
+        uint16_t offset=0U,remaining=(uint16_t)packed.written*16U;
+        while(remaining) {
+            uint8_t chunk=(uint8_t)(remaining>240U?240U:remaining);
+            sms2msx_vdp_upload_ram_atomic(0xA800UL+offset,color_shadow+offset,chunk);
+            offset+=chunk;
+            remaining-=chunk;
+        }
+    }
+#else
     sms2msx_vdp_upload_ram_atomic(0xA800UL,color_shadow,(uint8_t)(packed.written*16U));
+#endif
+#ifdef PL_EGG_PLAYABLE
+    sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,SMS2MSX_SAT_BYTES);
+#else
     sms2msx_vdp_upload_ram_atomic(0xAA00UL,sat_shadow,(PL_PLAYABLE_SPRITES+1U)*4U);
+#endif
     sms2msx_vdp_write_register(23,0);
     sms2msx_vdp_unblank();
     sms2msx_vdp_write_register(1,0xe2);

@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 7
+#endif
 #include "gangow_timed.h"
 
 static void advance_animation(pl_gangow_timed *actor)

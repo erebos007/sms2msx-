@@ -70,8 +70,8 @@ for mapper in ('ascii8','ascii16'):
   data=dict(line.split('=',1) for line in (out/f'{mapper}-{scenario}.trace').read_text().splitlines())
   v=lambda k:int(data[k]); records[mapper,scenario]=data
   assert v('before_ram_0')==v('after_ram_0')==199, (mapper,scenario,'boot')
-  # Eight player layers, two egg layers and one Force Field layer.
-  assert v('before_ram_15')==v('after_ram_15')==11, (mapper,scenario,'source SAT entries')
+  # Eleven base layers, plus visible enemy layers within the V9938 SAT.
+  assert all(11<=v(k)<=32 for k in ('before_ram_15','after_ram_15')), (mapper,scenario,'source SAT entries')
   assert v('before_ram_35')==18 and v('before_ram_36')==80
   assert v('before_ram_12')==0
   # H28 is an egg transition contract. The source 8.8 player controller
