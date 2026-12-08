@@ -298,6 +298,11 @@ static void wait_vblank(void)
 #asm
     di
 #endasm
+#ifdef PL_EGG_PLAYABLE
+    /* Actor computation can run past a video boundary. Discard its latched
+     * interrupt so the following transfer starts at a fresh VBlank. */
+    sms2msx_vdp_read_status(0);
+#endif
     do { status=sms2msx_vdp_read_status(0); } while (!(status & 0x80));
 #asm
     ei
