@@ -94,8 +94,9 @@ PL_SHARED uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
 PL_SHARED sms2msx_sat_actor actors[PL_PLAYABLE_SPRITES];
 PL_SHARED sms2msx_sat_pack_result packed;
 PL_SHARED uint16_t dropped_d8, good_frames, line_overrun, color_updates;
-PL_SHARED uint8_t color_first;
-PL_SHARED pl_sprite_color_length color_length;
+#ifndef PL_EGG_PLAYABLE
+PL_SHARED uint8_t color_first,color_length;
+#endif
 
 PL_SHARED pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
@@ -374,9 +375,6 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t address;
     const uint8_t *bytes;
     uint8_t size;
-#ifdef PL_EGG_PLAYABLE
-    uint16_t color_offset;
-#endif
     ++frame_count;
 #ifdef PL_EGG_PLAYABLE
     pl_round_time_tick();
@@ -494,7 +492,6 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     pl_prepare_actors(wanted);
     n=packed.written;
 #ifdef PL_EGG_PLAYABLE
-    color_offset=(uint16_t)color_first<<4;
     size=0;
     if(slice.active && !pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) {
         ++pending_failures;
@@ -506,7 +503,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     di
 #endasm
 #ifdef PL_EGG_PLAYABLE
-    if(bg_anim_upload_sections && !size && !color_length) {
+    if(bg_anim_upload_sections && !size && !pl_color_run_count) {
         pl_bg_anim_upload_vram(bg_anim_patterns,bg_anim_colors);
         --bg_anim_upload_sections;
     }
@@ -520,15 +517,11 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
     sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
                                    (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
-    while(color_length>240U) {
-        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
-                                       color_shadow+color_offset,240U);
-        color_offset+=240U;
-        color_length-=240U;
+    for(n=0U;n<pl_color_run_count;++n) {
+        uint16_t offset=(uint16_t)pl_color_run_first[n]<<4;
+        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+offset),
+            color_shadow+offset,(uint8_t)(pl_color_run_size[n]<<4));
     }
-    if(color_length)
-        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
-                                       color_shadow+color_offset,(uint8_t)color_length);
 #else
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
     if(slice.active) {

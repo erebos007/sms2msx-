@@ -24,13 +24,13 @@ extern uint16_t packed_indices[];
 extern sms2msx_sat_actor actors[PL_PLAYABLE_SPRITES];
 extern sms2msx_sat_pack_result packed;
 extern uint16_t dropped_d8,color_updates;
-extern uint8_t color_first,penguin_frame;
-extern pl_sprite_color_length color_length;
+extern uint8_t penguin_frame;
 extern pl_actor penguin;
 #ifdef PL_EGG_PLAYABLE
 extern uint8_t player_facing_right;
 extern uint16_t frame_count,pl_player_scroll_px;
 uint8_t pl_sprite_r6;
+uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
 
 void pl_prepare_actors(uint16_t scroll)
@@ -165,21 +165,28 @@ void pl_prepare_actors(uint16_t scroll)
     }
     if(packed.written<PL_PLAYABLE_SPRITES)
         sat_shadow[packed.written*4U]=SMS2MSX_SAT_Y_TERMINATOR;
-    color_first=255;
-    color_length=0;
+    pl_color_run_count=0U;
     for(i=0;i<packed.written;++i) {
         pattern=color_ids[sat_shadow[i*4U+2U]>>2];
         if(pattern!=previous_colors[i]) {
+            uint8_t run=pl_color_run_count;
             memcpy(color_shadow+i*16U,pl_sprite_palettes+(uint16_t)pattern*16U,16U);
-            if(color_first==255U) color_first=i;
-            color_length=(uint16_t)((i-color_first+1U)*16U);
+            if(run && pl_color_run_size[run-1U]<15U &&
+               i==pl_color_run_first[run-1U]+pl_color_run_size[run-1U]) {
+                ++pl_color_run_size[run-1U];
+            } else {
+                pl_color_run_first[run]=i;
+                pl_color_run_size[run]=1U;
+                ++pl_color_run_count;
+            }
         }
         previous_colors[i]=pattern;
     }
     for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_colors[i]=255U;
-    if(color_length) ++color_updates;
+    if(pl_color_run_count) ++color_updates;
 }
 #else
+extern uint8_t color_first,color_length;
 static uint8_t prev_count=255, prev_indices[3]={255,255,255};
 static const uint8_t actor_palettes[3]={0x0e,0x0f,0x06};
 void pl_prepare_actors(uint16_t scroll)
