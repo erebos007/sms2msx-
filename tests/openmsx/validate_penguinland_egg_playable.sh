@@ -18,14 +18,25 @@ for mapper in ascii8 ascii16; do
  rom="$ROOT/build/penguinland-playable/penguinland_level01_$mapper.rom"
  cp "$rom" "$OUT/$mapper.rom"
  cp "$ROOT/build/penguinland-playable/penguinland_level01_$mapper.map" "$OUT/$mapper.map"
- for scenario in action control; do
+ scenarios='action control'
+ if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ]; then
+  scenarios="$scenarios onegg"
+  export ONEGG_H28_FIXTURE=1
+  ONEGG_ADDR=$(awk '$1 == "_pl_player_on_egg" { print "0x" substr($3, 2); exit }' "$OUT/$mapper.map")
+  EGG_X_ADDR=$(awk '$1 == "_pl_preview_egg_x" { print "0x" substr($3, 2); exit }' "$OUT/$mapper.map")
+  test -n "$ONEGG_ADDR" && test -n "$EGG_X_ADDR"
+  export ONEGG_ADDR EGG_X_ADDR
+ fi
+ for scenario in $scenarios; do
   export PROBE_SCENARIO="$scenario" PROBE_OUT="$OUT/$mapper-$scenario.trace" PROBE_PNG="$OUT/$mapper-$scenario.png"
+  replay=penguinland_egg_playable_replay.tcl
+  if [ "$scenario" = onegg ]; then replay=penguinland_b017_natural_replay.tcl; fi
   if command -v xvfb-run >/dev/null 2>&1; then
    xvfb-run -a "$OPENMSX_BIN" -machine "$OPENMSX_MACHINE" -cart "$rom" -romtype "$romtype" \
-      -script "$ROOT/tests/openmsx/penguinland_egg_playable_replay.tcl" > "$OUT/$mapper-$scenario.log" 2>&1
+      -script "$ROOT/tests/openmsx/$replay" > "$OUT/$mapper-$scenario.log" 2>&1
   else
    "$OPENMSX_BIN" -machine "$OPENMSX_MACHINE" -cart "$rom" -romtype "$romtype" \
-      -script "$ROOT/tests/openmsx/penguinland_egg_playable_replay.tcl" > "$OUT/$mapper-$scenario.log" 2>&1
+      -script "$ROOT/tests/openmsx/$replay" > "$OUT/$mapper-$scenario.log" 2>&1
   fi
  done
 done
@@ -42,6 +53,11 @@ for mapper in ('ascii8','ascii16'):
  for symbol in ('_pl_onegg_runtime_enter', '_pl_onegg_runtime_service'):
   present = re.search(rf'^{symbol}\s*= \$[0-9A-Fa-f]+', m, re.M) is not None
   assert present == expect_onegg, (mapper, symbol, 'unexpected OnEgg linkage')
+ if expect_onegg:
+  evidence=(out/f'{mapper}-onegg.trace').read_text().splitlines()
+  assert any(line.startswith('PASS entered=1 exited=1 vblank_overruns=0 pending_failures=0 ') for line in evidence), (mapper, evidence)
+  assert (out/f'{mapper}-onegg.png').stat().st_size>3000, (mapper, 'OnEgg capture missing')
+  print('PASS',mapper,'natural OnEgg in H28 ROM')
  sizes={symbol:int(value,16) for symbol,value in re.findall(
      r'^(__CODE_END_head|__CODE_4_size|__RODATA_4_size)\s*= \$([0-9A-Fa-f]+)',m,re.M)}
  assert len(sizes)==3, (mapper,'missing fixed CODE or bank 4 symbols',sizes)

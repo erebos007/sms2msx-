@@ -21,10 +21,18 @@ proc sample {} {
     after time 0.002 sample
 }
 after time 11 sample
-after time 12 {keymatrixdown 8 128}
-after time 12.7 {keymatrixdown 8 1}
-after time 13.1 {keymatrixup 8 1}
-after time 14.5 {keymatrixup 8 128}
+if {[info exists ::env(ONEGG_H28_FIXTURE)] && $::env(ONEGG_H28_FIXTURE) eq "1"} {
+    # The H28 egg starts left of the player at X103.25.
+    after time 12 {keymatrixdown 8 16}
+    after time 12.25 {keymatrixdown 8 1}
+    after time 12.65 {keymatrixup 8 1}
+    after time 14.5 {keymatrixup 8 16}
+} else {
+    after time 12 {keymatrixdown 8 128}
+    after time 12.7 {keymatrixdown 8 1}
+    after time 13.1 {keymatrixup 8 1}
+    after time 14.5 {keymatrixup 8 128}
+}
 after time 16 {
     set overruns [expr {[debug read memory 0xD80A] | ([debug read memory 0xD80B] << 8)}]
     set pending [debug read memory 0xD80D]
