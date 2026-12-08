@@ -7,6 +7,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 : "${OPENMSX_SYSTEM_DATA:?Set openMSX 22.0 share directory}"
 : "${OPENMSX_USER_DATA:?Set openMSX machine configuration directory}"
 OPENMSX_BIN=${OPENMSX_BIN:-openmsx}
+OPENMSX_MACHINE=${OPENMSX_MACHINE:-C-BIOS_MSX2_64K}
 OUT=${PL_EGG_ACCEPTANCE_OUT:-"$ROOT/build/egg-playable-acceptance"}
 mkdir -p "$OUT"
 SMS2MSX_PLAYABLE_MAPPERS='ASCII8 ASCII16' SMS2MSX_B2_LIVE=1 SMS2MSX_EGG_PLAYABLE=1 SMS2MSX_EGG_H28_START=1 \
@@ -20,23 +21,27 @@ for mapper in ascii8 ascii16; do
  for scenario in action control; do
   export PROBE_SCENARIO="$scenario" PROBE_OUT="$OUT/$mapper-$scenario.trace" PROBE_PNG="$OUT/$mapper-$scenario.png"
   if command -v xvfb-run >/dev/null 2>&1; then
-   xvfb-run -a "$OPENMSX_BIN" -machine C-BIOS_MSX2_64K -cart "$rom" -romtype "$romtype" \
+   xvfb-run -a "$OPENMSX_BIN" -machine "$OPENMSX_MACHINE" -cart "$rom" -romtype "$romtype" \
       -script "$ROOT/tests/openmsx/penguinland_egg_playable_replay.tcl" > "$OUT/$mapper-$scenario.log" 2>&1
   else
-   "$OPENMSX_BIN" -machine C-BIOS_MSX2_64K -cart "$rom" -romtype "$romtype" \
+   "$OPENMSX_BIN" -machine "$OPENMSX_MACHINE" -cart "$rom" -romtype "$romtype" \
       -script "$ROOT/tests/openmsx/penguinland_egg_playable_replay.tcl" > "$OUT/$mapper-$scenario.log" 2>&1
   fi
  done
 done
-python3 - "$OUT" <<'PY'
+python3 - "$OUT" "${SMS2MSX_ONEGG_EXPERIMENT:-0}" <<'PY'
 from pathlib import Path
 import sys,hashlib,re
 out=Path(sys.argv[1]); records={}
+expect_onegg=sys.argv[2]=='1'
 for mapper in ('ascii8','ascii16'):
  rom=(out/f'{mapper}.rom').read_bytes()
  assert len(rom)==131072
  print(mapper,'ROM_SHA256',hashlib.sha256(rom).hexdigest())
  m=(out/f'{mapper}.map').read_text()
+ for symbol in ('_pl_onegg_runtime_enter', '_pl_onegg_runtime_service'):
+  present = re.search(rf'^{symbol}\s*= \$[0-9A-Fa-f]+', m, re.M) is not None
+  assert present == expect_onegg, (mapper, symbol, 'unexpected OnEgg linkage')
  sizes={symbol:int(value,16) for symbol,value in re.findall(
      r'^(__CODE_END_head|__CODE_4_size|__RODATA_4_size)\s*= \$([0-9A-Fa-f]+)',m,re.M)}
  assert len(sizes)==3, (mapper,'missing fixed CODE or bank 4 symbols',sizes)
