@@ -1,3 +1,7 @@
+## 2026-12-08 — Issue de manche, Force Field, temps et score
+
+Le candidat e14c231 distingue perte et victoire à la chute terminale, affiche le Force Field et tient le compteur de temps ainsi que le score BCD. Le scénario terminal est validé par injection sur les deux mappers et les deux profils openMSX. Le niveau complet reste ouvert. Reprendre par les objets de la table de manche 1, la présentation finale et le parcours au clavier. Voir [le rapport](docs/reports/LOCAL_LEVEL01_OUTCOME_FORCE_FIELD_20261208.md).
+
 ## 2026-12-08 — Sélection du saut C2A9h partagée entre sol et OnEgg
 
 Le candidat d3cc68b partage la sélection de l’impulsion Z80 0E66h dans les deux états. Le contrôle par injection C2A9h, les replays au clavier et H28 passent sur les deux machines et mappers. Les ROM par défaut reproduisent C003. Prochaine tranche source, raccorder le bonus qui produit C2A9h. Pour C297h, recenser l’ordre des appels à Object_Gravity par objet avant de partager le compteur. Voir [le rapport](docs/reports/LOCAL_B017_JUMP_MODIFIER_20261208.md).

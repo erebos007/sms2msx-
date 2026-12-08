@@ -36,7 +36,22 @@ proc poll_outcome {} {
         set world_y [read_word $::env(EGG_Y_ADDR)]
         set expected [expr {$target == 784 ? 2 : 1}]
         if {$expected == 2} {set expected_lives 3} else {set expected_lives 2}
-        if {$injected && $outcome == $expected && $lives == $expected_lives &&
+        set economy_ok 1
+        if {[info exists ::env(TIME_ADDR)] && [info exists ::env(SCORE_ADDR)]} {
+            set remaining [read_word $::env(TIME_ADDR)]
+            set frames [read_word 0xD807]
+            set score 0
+            for {set i 2} {$i >= 0} {incr i -1} {
+                set bcd [debug read memory [expr {$::env(SCORE_ADDR)+$i}]]
+                set score [expr {$score*100+10*($bcd>>4)+($bcd&15)}]
+            }
+            set expected_score [expr {$expected==2 ? 50*($remaining>>8) : 0}]
+            set expected_time [expr {0x6400-2*($frames-1)}]
+            if {$expected_time < 0} {set expected_time 0}
+            set economy_ok [expr {$score==$expected_score && $remaining==$expected_time}]
+            puts $evidence "frames=$frames time=$remaining expected_time=$expected_time score=$score expected_score=$expected_score"
+        }
+        if {$injected && $outcome == $expected && $lives == $expected_lives && $economy_ok &&
             ($outcome == 1 || $world_y == $target+176)} {
             puts $evidence "PASS outcome=$outcome lives=$lives world_y=$world_y scroll=$scroll"
             screenshot $::env(PROBE_PNG)
