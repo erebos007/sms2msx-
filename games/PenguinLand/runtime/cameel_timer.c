@@ -1,3 +1,6 @@
+#ifdef PL_MUTABLE_BANKED
+#pragma bank 6
+#endif
 #include "cameel_timer.h"
 void pl_cameel_timer_init(pl_cameel_timer *timer)
 {

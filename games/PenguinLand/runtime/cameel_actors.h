@@ -28,4 +28,10 @@ uint8_t pl_cameel_actors_tick(pl_cameel_actors *actors,
     const pl_cameel_hitbox *player,const pl_cameel_hitbox *egg,
     uint16_t egg_vx) PL_RUNTIME_ABI;
 
+#ifdef PL_EGG_PLAYABLE
+extern pl_cameel_actors pl_level_cameel;
+void pl_level_cameel_reset(void) PL_RUNTIME_ABI;
+void pl_level_cameel_service(uint16_t scroll,uint8_t gameplay_active) PL_RUNTIME_ABI;
+#endif
+
 #endif

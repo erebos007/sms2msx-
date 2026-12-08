@@ -52,6 +52,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
 #include "round_status.h"
+#include "cameel_actors.h"
 #ifdef PL_GAMEPLAY_TRACE
 #include "playable_trace.h"
 #endif
@@ -92,7 +93,8 @@ PL_SHARED uint16_t packed_indices[SMS2MSX_SAT_MAX_SPRITES];
 PL_SHARED sms2msx_sat_actor actors[PL_PLAYABLE_SPRITES];
 PL_SHARED sms2msx_sat_pack_result packed;
 PL_SHARED uint16_t dropped_d8, good_frames, line_overrun, color_updates;
-PL_SHARED uint8_t color_first, color_length;
+PL_SHARED uint8_t color_first;
+PL_SHARED pl_sprite_color_length color_length;
 
 PL_SHARED pl_world_collision world;
 static pl_pnt_dirty_queue dirty;
@@ -483,6 +485,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         /* Test purposely avoids this case; never silently ack a stale row. */
         ++pending_failures; return 0;
     }
+#ifdef PL_EGG_PLAYABLE
+    pl_level_cameel_service(*pixel,(uint8_t)(wanted==*pixel));
+#endif
     pl_prepare_actors(wanted);
     n=packed.written;
 #ifdef PL_EGG_PLAYABLE
@@ -512,9 +517,15 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
     sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
                                    (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
+    if(color_length>240U) {
+        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
+                                       color_shadow+color_offset,240U);
+        color_offset+=240U;
+        color_length-=240U;
+    }
     if(color_length)
         sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+color_offset),
-                                       color_shadow+color_offset,color_length);
+                                       color_shadow+color_offset,(uint8_t)color_length);
 #else
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
     if(slice.active) {
@@ -604,6 +615,7 @@ reset_round:
 #ifdef PL_EGG_PLAYABLE
     pl_preview_egg_init();
     pl_round_time_reset();
+    pl_level_cameel_reset();
     egg_camera_target=0U;
 #endif
     bios_screen4();

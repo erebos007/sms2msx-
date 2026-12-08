@@ -104,3 +104,38 @@ uint8_t pl_cameel_actors_tick(pl_cameel_actors *actors,
     }
     return egg_hit;
 }
+
+#ifdef PL_EGG_PLAYABLE
+#include "actor_sim.h"
+#include "egg_preview.h"
+
+extern pl_actor penguin;
+pl_cameel_actors pl_level_cameel;
+static uint16_t previous_scroll;
+
+void pl_level_cameel_reset(void)
+{
+    pl_cameel_actors_reset(&pl_level_cameel);
+    previous_scroll=0U;
+}
+
+void pl_level_cameel_service(uint16_t scroll,uint8_t gameplay_active)
+{
+    uint8_t scroll_step=(uint8_t)(scroll-previous_scroll);
+    pl_cameel_hitbox player,egg;
+    uint16_t egg_vx=0U;
+
+    previous_scroll=scroll;
+    if(scroll_step) pl_cameel_actors_scroll(&pl_level_cameel,scroll_step);
+    if(!gameplay_active || pl_preview_round_lost || pl_preview_round_won) return;
+    player=(pl_cameel_hitbox){(uint8_t)((penguin.x_fp>>8)+8),
+        (uint8_t)((penguin.y_fp>>8)+16-scroll),249U,242U,14U,14U};
+    egg=(pl_cameel_hitbox){pl_preview_egg_x,
+        (uint8_t)(pl_preview_egg_world_y-scroll),249U,242U,14U,14U};
+#ifndef PL_EGG_H28_START
+    egg_vx=(uint16_t)pl_egg_vx_fp;
+#endif
+    if(pl_cameel_actors_tick(&pl_level_cameel,&player,&egg,egg_vx))
+        pl_preview_round_lost=1U;
+}
+#endif

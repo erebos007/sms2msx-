@@ -75,6 +75,14 @@ def build(rom, out):
         for descriptor in (0x1858, 0x185A)
     ]
 
+    # Round_TimedSpawn descriptors 2C97h and 2C9Fh use the same
+    # bank-5 upload as the Force Field, at tile A8h and above.
+    birds = [
+        pixels(rom, descriptor, -12, -24, 32, 0x14E20, 0x10, 0xCC)
+        for descriptor in range(0x2C97, 0x2C9F, 2)
+    ]
+    brick = pixels(rom, 0x2C9F, -8, -8, 16, 0x14E20, 0x10, 0xCC)
+
     def sprite_table(side, images):
         atlas, colors, indices = bytearray(), bytearray(), bytearray()
         layers = {}
@@ -97,6 +105,10 @@ def build(rom, out):
             if not any(masks[:32]) or any(masks[32:]):
                 raise ValueError("unexpected Force Field palette layers")
             append_layers(masks, lines, count=1)
+        for bird in birds:
+            for x, y in ((0,0),(16,0),(0,16),(16,16)):
+                append_layers(*encode(bird,x,y,colors_map))
+        append_layers(*encode(brick,0,0,colors_map))
         if len(atlas)>2048:
             raise ValueError(f"{side} actor patterns exceed the SCREEN 4 sprite table")
         return (array(f"pl_{side}_sprite_patterns", atlas) +
