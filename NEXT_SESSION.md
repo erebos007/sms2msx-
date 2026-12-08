@@ -1,3 +1,9 @@
+## 2026-12-08 — Acteurs natifs, blocs mobiles et fin de la manche 1
+
+Le candidat local `553d685` exécute Cameel, Gangow, les rochers roulants, les bombes et les bonus de la table de manche 1. Le pool partagé de trois blocs mobiles traite la poussée H32 et les blocs déstabilisés par Button2. Le code de jeu déclenche maintenant le pool de cinq animations C0, les overlays 80/A0 et la présentation de fin avec l’attribution des points. Voir [le rapport](docs/reports/LOCAL_LEVEL01_ACTORS_ENDING_20261208.md).
+
+H28 action·contrôle et OnEgg passent sur C-BIOS MSX2 64K et Sony HB-F1 en ASCII8 et ASCII16. L’arrivée terminale injectée affiche le panneau et inscrit 7 800 points sans dépassement VBlank sur les quatre configurations. Un placement de test suivi d’un vrai saut et d’une poussée a exercé H32 et l’attribution différée des 200 points de Gangow. Le parcours depuis le départ atteint la première partie sous la patrouille Gangow. La victoire aux seules commandes reste à démontrer. Reprendre le replay local et le plan de descente avant de déclarer le niveau terminé.
+
 ## 2026-12-08 — Issue de manche, Force Field, temps et score
 
 Le candidat e14c231 distingue perte et victoire à la chute terminale, affiche le Force Field et tient le compteur de temps ainsi que le score BCD. Le scénario terminal est validé par injection sur les deux mappers et les deux profils openMSX. Le niveau complet reste ouvert. Reprendre par les objets de la table de manche 1, la présentation finale et le parcours au clavier. Voir [le rapport](docs/reports/LOCAL_LEVEL01_OUTCOME_FORCE_FIELD_20261208.md).
