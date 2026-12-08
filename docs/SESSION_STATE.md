@@ -1,3 +1,7 @@
+## 2026-12-08 — Socle C003 et candidat OnEgg vérifiés localement
+
+Les ROM C003 et B017 ont été reconstruites sur leurs commits exacts. B017 a passé les replays naturels d’entrée, de sortie et de saut sous C-BIOS et Sony pour les deux mappers. Voir [le rapport](reports/LOCAL_C003_B017_20261208.md) pour les résultats, les ressources et la limite de la couverture H28.
+
 # 2026-11-21 — Level01 interactive ROM: player input, jump, collision and scrolling validated locally
 
 ## 2026-11-25 — Current checkpoint (supersedes historical entries below)
