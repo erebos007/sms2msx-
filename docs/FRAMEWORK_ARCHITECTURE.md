@@ -133,6 +133,8 @@ The Level 1 sprite optimizer advances the source actor and SAT pointers during p
 
 The logical mask catalogue and the 64 physical VRAM slots have different limits. Applying the existing conversion to the additional idle, walk, air and dig poses would expand the Level 1 catalogue from 245 to 371 unique masks, beyond the current byte IDs. The SAT can keep its physical slot format. Work on larger catalogues should budget the cost of resolving wider logical IDs separately from VBlank transfers.
 
+A local openMSX profile of 32 stationary services on the optimized ASCII8 ROM measured 100.14 ms per service at the median. CPU preparation accounted for 83.07 ms, including 48.05 ms for sprite construction, the mask cache and color preparation. The VDP upload itself took 3.58 ms and waiting for the next VBlank took 12.03 ms. At 60 Hz the full service has 16.67 ms available. Retain the grouped OUTI transfer and profile sprite preparation, simulation and presentation independently. A zero VBlank overrun counter verifies the upload window after preparation, so it cannot detect the video frames elapsed during preparation. The trace and map-derived probe are retained in the local `validation-locale/vdp-framerate` evidence folder.
+
 ## Framework quality gates
 
 A component is not considered part of the shared framework solely because it was useful for Penguin Land. Before promoting it:
