@@ -1,3 +1,7 @@
+## 2026-12-08 — Sélection du saut C2A9h partagée entre sol et OnEgg
+
+Le candidat d3cc68b partage la sélection de l’impulsion Z80 0E66h dans les deux états. Le contrôle par injection C2A9h, les replays au clavier et H28 passent sur les deux machines et mappers. Les ROM par défaut reproduisent C003. Prochaine tranche source, raccorder le bonus qui produit C2A9h. Pour C297h, recenser l’ordre des appels à Object_Gravity par objet avant de partager le compteur. Voir [le rapport](docs/reports/LOCAL_B017_JUMP_MODIFIER_20261208.md).
+
 ## 2026-12-08 — H28 et OnEgg validés dans les mêmes ROM de test
 
 Les 12 replays passent sur C-BIOS MSX2 64K et Sony HB-F1 avec les deux mappers. La suite OnEgg a atteint puis quitté l’état au clavier dans la configuration H28. Les deux ROM B017 jouables habituelles restent identiques au lot précédent. Le prochain chantier source concerne les producteurs et consommateurs C297h/C2A9h. Voir [le rapport](docs/reports/LOCAL_C003_B017_20261208.md).
