@@ -36,13 +36,97 @@ extern uint16_t frame_count,pl_player_scroll_px;
 uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
 static uint8_t packed_colors[PL_PLAYABLE_SPRITES];
+static uint16_t sat_scroll;
+static uint8_t sat_count;
+
+/* The sccz80 actor layout is six bytes: world Y, X, mask, palette, enabled.
+ * Pack in priority order. A signed screen Y of -15..191 is visible.
+ * The SAT stores world Y minus one because R#23 also scrolls sprites. */
+static void pack_visible_sprites(void)
+{
+#asm
+    push ix
+    push iy
+    ld ix,_actors
+    ld iy,_packed_colors
+    ld de,_sat_shadow
+    ld a,(_sat_count)
+    ld b,a
+    ld c,0
+pl_sat_pack_next:
+    ld a,(ix+5)
+    or a
+    jr z,pl_sat_pack_skip
+    ld a,(ix+3)
+    cp 255
+    jr z,pl_sat_pack_skip
+    ld l,(ix+0)
+    ld h,(ix+1)
+    push de
+    ld de,(_sat_scroll)
+    or a
+    sbc hl,de
+    pop de
+    ld a,h
+    or a
+    jr z,pl_sat_pack_positive
+    inc a
+    jr nz,pl_sat_pack_skip
+    ld a,l
+    cp 241
+    jr c,pl_sat_pack_skip
+    jr pl_sat_pack_visible
+pl_sat_pack_positive:
+    ld a,l
+    cp 192
+    jr nc,pl_sat_pack_skip
+pl_sat_pack_visible:
+    ld a,(ix+0)
+    dec a
+    cp 0d8h
+    jr z,pl_sat_pack_forbidden
+    ld (de),a
+    inc de
+    ld a,(ix+2)
+    ld (de),a
+    inc de
+    ld a,(ix+3)
+    ld (de),a
+    inc de
+    xor a
+    ld (de),a
+    inc de
+    ld a,(ix+4)
+    ld (iy+0),a
+    inc iy
+    inc c
+    jr pl_sat_pack_skip
+pl_sat_pack_forbidden:
+    ld hl,(_dropped_d8)
+    inc hl
+    ld (_dropped_d8),hl
+pl_sat_pack_skip:
+    push bc
+    ld bc,6
+    add ix,bc
+    pop bc
+    djnz pl_sat_pack_next
+    ld a,c
+    ld (_packed),a
+    cp 32
+    jr z,pl_sat_pack_done
+    ld a,0d8h
+    ld (de),a
+pl_sat_pack_done:
+    pop iy
+    pop ix
+#endasm
+}
 
 void pl_prepare_actors(uint16_t scroll)
 {
     uint8_t i,pattern,pose=0U,count=11U,table;
     const uint8_t *indices,*color_ids;
-    const sms2msx_sat_actor *actor;
-    uint8_t *entry,*colors;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
@@ -220,31 +304,9 @@ void pl_prepare_actors(uint16_t scroll)
             }
         }
     }
-    packed.written=0;
-    actor=actors;
-    entry=sat_shadow;
-    colors=packed_colors;
-    for(i=0;i<count;++i,++actor) {
-        uint16_t world_y=actor->world_y;
-        uint8_t raw_y=(uint8_t)(world_y-1U);
-        /* V9938 wraps negative top edges so a partially visible sprite
-         * can still cover the first lines (the Cameel starts at Y16). */
-        int16_t screen_y=(int16_t)(world_y-scroll);
-        if(!actor->enabled || actor->pattern==255U || screen_y<=-16 ||
-           screen_y>=(int16_t)SMS2MSX_SAT_VISIBLE_LINES) continue;
-        if(raw_y==SMS2MSX_SAT_Y_TERMINATOR) {
-            ++dropped_d8;
-            continue;
-        }
-        *entry++=raw_y;
-        *entry++=actor->screen_x;
-        *entry++=actor->pattern;
-        *entry++=0;
-        *colors++=actor->attribute;
-        ++packed.written;
-    }
-    if(packed.written<PL_PLAYABLE_SPRITES)
-        *entry=SMS2MSX_SAT_Y_TERMINATOR;
+    sat_scroll=scroll;
+    sat_count=count;
+    pack_visible_sprites();
     pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;
     for(i=0;i<packed.written;++i) {

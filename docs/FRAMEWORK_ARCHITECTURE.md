@@ -135,6 +135,8 @@ The logical mask catalogue and the 64 physical VRAM slots have different limits.
 
 A local openMSX profile of 32 stationary services on the optimized ASCII8 ROM measured 100.14 ms per service at the median. CPU preparation accounted for 83.07 ms, including 48.05 ms for sprite construction, the mask cache and color preparation. The VDP upload itself took 3.58 ms and waiting for the next VBlank took 12.03 ms. At 60 Hz the full service has 16.67 ms available. Retain the grouped OUTI transfer and profile sprite preparation, simulation and presentation independently. A zero VBlank overrun counter verifies the upload window after preparation, so it cannot detect the video frames elapsed during preparation. The trace and map-derived probe are retained in the local `validation-locale/vdp-framerate` evidence folder.
 
+The Z80 SAT packer reduced the preparation time for sprites, cache and colors from 48.05 to 36.79 ms at the median. The full stationary service fell from 100.14 to 83.45 ms, with 3.58 ms still spent uploading to the VDP. This packer preserves the game adapter's sprite priority, the visible interval of -15 to 191, and the D8h terminator rule. An adapter with a different viewport or linear sprite coordinates needs its own packing policy. The remaining work is to reduce the cost of expanding game actors into sprite layers and of simulating them. The stationary profile gives 11.38 ms for Gangow, 8.67 ms for the egg and 6.31 ms for player logic.
+
 ## Framework quality gates
 
 A component is not considered part of the shared framework solely because it was useful for Penguin Land. Before promoting it:

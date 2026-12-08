@@ -1,3 +1,7 @@
+## Préparation des sprites en Z80
+
+Sur le candidat local `validation-locale/vdp-framerate/z80-sat`, la préparation des sprites passe de 48,05 à 36,79 ms et le service entier de 100,14 à 83,45 ms au repos. Les quatre replays froids atteignent la victoire avec trois vies et 6 700 points. Les traces distinguent la préparation CPU, l’attente du VBlank et les transferts VDP. Le prochain profil doit isoler la construction des couches de sprites, puis mesurer Gangow et l’œuf séparément. [Contrats du framework](docs/FRAMEWORK_ARCHITECTURE.md#reusable-contracts-recovered-from-the-level-1-port)
+
 ## 2026-12-08 — Niveau 1 jouable du démarrage à la victoire
 
 Le lot local `540f8a1` contient les ROM ASCII8 et ASCII16 et le replay du niveau entier depuis le démarrage. La matrice de référence couvre C-BIOS MSX2 64K et Sony HB-F1. Le replay au clavier atteint le panneau de fin en 3 837 services, avec trois vies et 6 700 points. Les preuves, commandes de reproduction et limites sont dans [le rapport du niveau 1](docs/reports/LOCAL_LEVEL01_ACTORS_ENDING_20261208.md).
