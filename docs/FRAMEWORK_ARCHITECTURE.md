@@ -137,6 +137,8 @@ A local openMSX profile of 32 stationary services on the optimized ASCII8 ROM me
 
 The Z80 SAT packer reduced the preparation time for sprites, cache and colors from 48.05 to 36.79 ms at the median. The full stationary service fell from 100.14 to 83.45 ms, with 3.58 ms still spent uploading to the VDP. This packer preserves the game adapter's sprite priority, the visible interval of -15 to 191, and the D8h terminator rule. An adapter with a different viewport or linear sprite coordinates needs its own packing policy. The remaining work is to reduce the cost of expanding game actors into sprite layers and of simulating them. The stationary profile gives 11.38 ms for Gangow, 8.67 ms for the egg and 6.31 ms for player logic.
 
+A separate experiment skipped calls to Gangow's update for inactive slots. It freed 1.87 ms of CPU preparation and still took 83.45 ms per service at the median. The spare time went into waiting for the same VBlank. Keep this distinction when judging micro-optimizations.
+
 ## Framework quality gates
 
 A component is not considered part of the shared framework solely because it was useful for Penguin Land. Before promoting it:
