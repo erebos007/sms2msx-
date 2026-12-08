@@ -54,6 +54,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "round_status.h"
 #include "cameel_actors.h"
 #include "gangow_level.h"
+#include "ending.h"
 #ifdef PL_GAMEPLAY_TRACE
 #include "playable_trace.h"
 #endif
@@ -386,9 +387,54 @@ static void prepare_actors(uint16_t scroll)
 #ifdef PL_EGG_PLAYABLE
 static uint16_t egg_camera_target;
 #endif
+#ifdef PL_EGG_PLAYABLE
+static void record_vblank(uint8_t status)
+{
+    if(status&0x40U) ++good_frames;
+    else {
+        ++line_overrun;
+        if(!first_vblank_miss) first_vblank_miss=frame_count;
+    }
+}
+
+static void present_playable_frame(uint16_t wanted,uint8_t scroll_changed,
+                                    uint16_t address,const uint8_t *bytes,uint8_t size)
+{
+    uint8_t n=packed.written,status;
+    wait_vblank();
+#asm
+    di
+#endasm
+    if(bg_anim_upload_sections && !size && !pl_color_run_count) {
+        pl_bg_anim_upload_vram(bg_anim_patterns,bg_anim_colors);
+        --bg_anim_upload_sections;
+    }
+    /* PNT, SAT and sprite colors all share VRAM page 2. */
+    sms2msx_vdp_write_register(14,2U);
+    if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
+    if(scroll_changed) sms2msx_vdp_write_register(23,(uint8_t)wanted);
+    sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
+                                   (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
+    for(n=0U;n<pl_color_run_count;++n) {
+        uint16_t offset=(uint16_t)pl_color_run_first[n]<<4;
+        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+offset),
+            color_shadow+offset,(uint8_t)(pl_color_run_size[n]<<4));
+    }
+    status=sms2msx_vdp_read_status(2);
+    sms2msx_vdp_write_register(15,0);
+#asm
+    ei
+#endasm
+    record_vblank(status);
+}
+#endif
+
 static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t wanted=*pixel;
-    uint8_t kind=PL_PNT_TX_NONE, done=0, n, vstatus;
+    uint8_t kind=PL_PNT_TX_NONE, done=0;
+#ifndef PL_EGG_PLAYABLE
+    uint8_t n,vstatus;
+#endif
     uint16_t address;
     const uint8_t *bytes;
     uint8_t size;
@@ -480,6 +526,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
     if(scheduler.pending && wanted/8U>(uint16_t)scheduler.scroll_row+1U)
         wanted=*pixel; /* backpressure, never skip a tile row */
+#ifdef PL_EGG_PLAYABLE
+    if(!scheduler.pending) pl_level_apply_hazard_terrain(&b2_live.terrain,scheduler.scroll_row);
+#endif
     if(!scheduler.pending) {
         kind=pl_pnt_frame_prepare(&scheduler,&dirty,&world,(uint8_t)(wanted>>3));
         if(!scheduler.pending) { ++pending_failures;return 0; }
@@ -505,39 +554,24 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
 #ifdef PL_EGG_PLAYABLE
     pl_level_gangow_service(*pixel,(uint8_t)(wanted==*pixel));
-    if(!scheduler.pending) pl_level_apply_hazard_terrain(&b2_live.terrain,scheduler.scroll_row);
     pl_level_cameel_service(*pixel,(uint8_t)(wanted==*pixel));
 #endif
     pl_prepare_actors(wanted);
-    n=packed.written;
 #ifdef PL_EGG_PLAYABLE
+    address=0U;
+    bytes=0;
     size=0;
     if(slice.active && !pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) {
         ++pending_failures;
         return 0;
     }
-#endif
+    present_playable_frame(wanted,(uint8_t)(wanted!=*pixel),address,bytes,size);
+#else
+    n=packed.written;
     wait_vblank();
 #asm
     di
 #endasm
-#ifdef PL_EGG_PLAYABLE
-    if(bg_anim_upload_sections && !size && !pl_color_run_count) {
-        pl_bg_anim_upload_vram(bg_anim_patterns,bg_anim_colors);
-        --bg_anim_upload_sections;
-    }
-    /* PNT, SAT and sprite colors all share VRAM page 2. */
-    sms2msx_vdp_write_register(14,2U);
-    if(size) sms2msx_vdp_upload_page_prepared(address,bytes,size);
-    if(wanted!=*pixel) sms2msx_vdp_write_register(23,(uint8_t)wanted);
-    sms2msx_vdp_upload_page_prepared(0xAA00U,sat_shadow,
-                                   (uint8_t)((n<PL_PLAYABLE_SPRITES ? n+1 : n)*4));
-    for(n=0U;n<pl_color_run_count;++n) {
-        uint16_t offset=(uint16_t)pl_color_run_first[n]<<4;
-        sms2msx_vdp_upload_page_prepared((uint16_t)(0xA800U+offset),
-            color_shadow+offset,(uint8_t)(pl_color_run_size[n]<<4));
-    }
-#else
     sms2msx_vdp_write_register(23,(uint8_t)wanted);
     if(slice.active) {
         if(!pl_pnt_chunk_peek(&slice,&address,&bytes,&size)) { ++pending_failures; }
@@ -548,13 +582,13 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     if(color_length)
         sms2msx_vdp_upload_ram_prepared(0xA800UL+(uint32_t)color_first*16U,
                            color_shadow+(uint16_t)color_first*16U,color_length);
-#endif
     vstatus=sms2msx_vdp_read_status(2);
     sms2msx_vdp_write_register(15,0);
 #asm
     ei
 #endasm
     if(vstatus&0x40U) ++good_frames; else { ++line_overrun; if(!first_vblank_miss) first_vblank_miss=frame_count; }
+#endif
     if(slice.active) {
         done=pl_pnt_chunk_ack(&slice);
     } else done=1;
@@ -729,9 +763,18 @@ reset_round:
         RESULT[37]=pl_preview_egg_outcome;
         RESULT[38]=pl_preview_egg_falls;
         if(pl_preview_round_won) {
-            /* Hold the final scene until the Ending_Run presentation is ported. */
-            pl_round_score_finish();
             RESULT[39]=2U;
+            bg_anim_upload_sections=0U;
+            pl_ending_begin(pixel);
+            while(!pl_ending_done) {
+                ++frame_count;
+                pl_ending_step();
+                pl_prepare_actors(pixel);
+                present_playable_frame(pixel,0U,pl_ending_address,pl_ending_bytes,pl_ending_size);
+            }
+            RESULT[10]=(uint8_t)line_overrun;
+            RESULT[11]=(uint8_t)(line_overrun>>8);
+            RESULT[39]=3U;
             for(;;) wait_vblank();
         }
         if(pl_preview_round_lost) {

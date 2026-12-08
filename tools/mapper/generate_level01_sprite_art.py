@@ -107,6 +107,10 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     ]
     moving_block = pixels(rom, 0x1AE4, -8, -17, 16, 0x14E20, 0x10, 0xCC)
     bonus = pixels(rom, 0x4391, -8, -4, 16, 0x14E20, 0x10, 0xCC)
+    ending_bears = [
+        pixels(rom, descriptor, -8, -16, 16, 0x17440, 0x40, 24)
+        for descriptor in (*range(0x3792,0x379a,2),*range(0x37c1,0x37c9,2))
+    ]
     palettes, layers = {}, {}
     atlas = bytearray()
 
@@ -150,6 +154,8 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             append_layers(*encode(moving_block,0,0,colors_map))
             append_large(gangows)
             append_layers(*encode(bonus,0,0,colors_map))
+            for bear in ending_bears:
+                append_layers(*encode(bear,0,0,colors_map))
         return (array(f"pl_sprite_color_ids_{number}", color_ids) +
                 array(f"pl_sprite_indices_{number}", indices))
 

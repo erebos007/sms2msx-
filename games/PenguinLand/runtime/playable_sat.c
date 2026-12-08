@@ -15,6 +15,7 @@
 #include "gangow_level.h"
 #include "moving_blocks.h"
 #include "round_bonus.h"
+#include "ending.h"
 #include "level01_source_sprites.h"
 #include "vdp_burst.h"
 #include "../../../src/backend/msx2/sprite_sat.h"
@@ -65,7 +66,8 @@ void pl_prepare_actors(uint16_t scroll)
         actors[i].world_y=(uint16_t)(pl_preview_egg_world_y-17U);
         actors[i].pattern=indices[8U+i];
         actors[i].attribute=color_ids[8U+i];
-        actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
+        actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U &&
+            (!pl_ending_active || pl_ending_egg_visible));
     }
     /* Object 2 copies the egg X. Its marker Y is a SCREEN anchor,
      * and ForceField_Follow advances one image every eight services. */
@@ -73,7 +75,23 @@ void pl_prepare_actors(uint16_t scroll)
     actors[10].world_y=scroll+pl_preview_egg_marker_screen_y-8U;
     actors[10].pattern=indices[18U+(((frame_count-1U)>>3)&1U)];
     actors[10].attribute=color_ids[18U+(((frame_count-1U)>>3)&1U)];
-    actors[10].enabled=(uint8_t)(pl_preview_egg_marker_screen_y>=8U);
+    actors[10].enabled=(uint8_t)(!pl_ending_active && pl_preview_egg_marker_screen_y>=8U);
+    if(pl_ending_active) {
+        for(i=0U;i<3U;++i) {
+            const pl_ending_actor *bear=&pl_ending_bears[i];
+            uint8_t part,index;
+            if(!bear->active) continue;
+            index=(uint8_t)(212U+bear->animation*2U+pl_ending_bears_react*8U);
+            for(part=0U;part<2U;++part) {
+                sms2msx_sat_actor *sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)((bear->x_fp>>8)-8U);
+                sprite->world_y=scroll+168U;
+                sprite->enabled=1U;
+                sprite->pattern=indices[index+part];
+                sprite->attribute=color_ids[index+part];
+            }
+        }
+    } else {
     if(pl_level_rock.active) {
         uint8_t part;
         for(part=0U;part<2U;++part) {
@@ -180,6 +198,7 @@ void pl_prepare_actors(uint16_t scroll)
             sprite->pattern=indices[part];
             sprite->attribute=color_ids[part];
         }
+    }
     }
     packed.written=0;
     for(i=0;i<count;++i) {
