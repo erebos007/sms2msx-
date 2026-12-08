@@ -30,7 +30,6 @@ extern pl_actor penguin;
 #ifdef PL_EGG_PLAYABLE
 extern uint8_t player_facing_right;
 extern uint16_t frame_count,pl_player_scroll_px;
-uint8_t pl_sprite_r6;
 uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
 static uint8_t packed_colors[PL_PLAYABLE_SPRITES];
@@ -42,11 +41,10 @@ void pl_prepare_actors(uint16_t scroll)
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
-    if(!pl_sprite_r6) memset(previous_colors,255U,sizeof(previous_colors));
+    if(!frame_count) memset(previous_colors,255U,sizeof(previous_colors));
     if(!penguin.grounded) pose=3U;
     else if(penguin.vx) pose=(uint8_t)(1U+penguin_frame);
     table=(uint8_t)((pose&2U)+player_facing_right);
-    pl_sprite_r6=(uint8_t)(PL_SPRITE_R6_LEFT+2U*table);
     indices=pl_sprite_indices[table];
     color_ids=pl_sprite_color_ids[table];
     pose&=1U;
@@ -130,15 +128,17 @@ void pl_prepare_actors(uint16_t scroll)
     }
     for(i=0U;i<PL_BLOCK_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
         const pl_moving_block *block=&pl_moving_blocks[i];
-        sms2msx_sat_actor *sprite;
+        uint8_t part;
         if(block->state!=PL_BLOCK_SLIDE && block->state!=PL_BLOCK_SHAKE &&
            block->state!=PL_BLOCK_FALL) continue;
-        sprite=&actors[count++];
-        sprite->screen_x=(uint8_t)(block->x-8U);
-        sprite->world_y=block->y-17U;
-        sprite->enabled=1U;
-        sprite->pattern=indices[80U];
-        sprite->attribute=color_ids[80U];
+        for(part=80U;part<82U && count<PL_PLAYABLE_SPRITES;++part) {
+            sms2msx_sat_actor *sprite=&actors[count++];
+            sprite->screen_x=(uint8_t)(block->x-8U);
+            sprite->world_y=block->y-17U;
+            sprite->enabled=1U;
+            sprite->pattern=indices[part];
+            sprite->attribute=color_ids[part];
+        }
     }
     for(i=0U;i<PL_GANGOW_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
         const pl_gangow_actor *bear=&pl_level_gangow[i];
@@ -183,6 +183,7 @@ void pl_prepare_actors(uint16_t scroll)
     }
     if(packed.written<PL_PLAYABLE_SPRITES)
         sat_shadow[packed.written*4U]=SMS2MSX_SAT_Y_TERMINATOR;
+    pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;
     for(i=0;i<packed.written;++i) {
         pattern=packed_colors[i];

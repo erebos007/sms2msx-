@@ -99,11 +99,11 @@ def build(rom, out, patterns_c, gangow_spawns):
         for descriptor in (0x2FEC, 0x2FEE)
     ]
     moving_block = pixels(rom, 0x1AE4, -8, -17, 16, 0x14E20, 0x10, 0xCC)
-    palettes = {}
+    palettes, layers = {}, {}
+    atlas = bytearray()
 
     def sprite_table(number, images):
-        atlas, color_ids, indices = bytearray(), bytearray(), bytearray()
-        layers = {}
+        color_ids, indices = bytearray(), bytearray()
 
         def append_layers(pattern, lines, count=2, skip_blank=True):
             for i in range(count):
@@ -113,7 +113,9 @@ def build(rom, out, patterns_c, gangow_spawns):
                     color_ids.append(255)
                     continue
                 if mask not in layers:
-                    layers[mask] = len(layers) * 4
+                    if len(layers)==255:
+                        raise ValueError("sprite pattern catalogue exceeds 255 entries")
+                    layers[mask] = len(layers)
                     atlas.extend(mask)
                 indices.append(layers[mask])
                 color_ids.append(palettes.setdefault(color, len(palettes)))
@@ -137,19 +139,14 @@ def build(rom, out, patterns_c, gangow_spawns):
         for bomb in bombs:
             for y in (0,16):
                 append_layers(*encode(bomb,0,y,colors_map), skip_blank=True)
-        append_layers(*encode(moving_block,0,0,colors_map,1), count=1)
-        if len(atlas)>2048:
-            raise ValueError(f"sprite table {number} exceeds 2048 bytes")
-        return (array(f"pl_sprite_patterns_{number}", atlas),
-                array(f"pl_sprite_color_ids_{number}", color_ids) +
+        append_layers(*encode(moving_block,0,0,colors_map))
+        return (array(f"pl_sprite_color_ids_{number}", color_ids) +
                 array(f"pl_sprite_indices_{number}", indices))
 
-    # Two player poses per VRAM table. Shared actors fit in every table.
-    pattern_data, metadata = [], []
+    # Two player poses per logical index table. All tables share a ROM catalogue.
+    metadata = []
     for number, group in enumerate(((0,2),(1,3),(4,6),(5,7))):
-        patterns, table = sprite_table(number, [poses[i] for i in group])
-        pattern_data.extend(patterns)
-        metadata.extend(table)
+        metadata.extend(sprite_table(number, [poses[i] for i in group]))
     metadata.extend(array("pl_sprite_palettes", b"".join(palettes)))
     metadata.extend([
         "static const uint8_t * const pl_sprite_color_ids[] = {",
@@ -160,29 +157,10 @@ def build(rom, out, patterns_c, gangow_spawns):
         "};",
     ])
     out.write_text("\n".join(metadata) + "\n")
-    uploader = """
-static void upload_patterns(uint32_t address,const uint8_t *patterns,uint16_t size)
-{
-    while(size) {
-        uint8_t chunk=(uint8_t)(size>128U ? 128U : size);
-        sms2msx_vdp_upload_ram_atomic(address,patterns,chunk);
-        address+=chunk;
-        patterns+=chunk;
-        size-=chunk;
-    }
-}
-
-void pl_upload_source_sprites(void)
-{
-    upload_patterns(0xA000UL,pl_sprite_patterns_0,sizeof(pl_sprite_patterns_0));
-    upload_patterns(0xB000UL,pl_sprite_patterns_1,sizeof(pl_sprite_patterns_1));
-    upload_patterns(0xC000UL,pl_sprite_patterns_2,sizeof(pl_sprite_patterns_2));
-    upload_patterns(0xD000UL,pl_sprite_patterns_3,sizeof(pl_sprite_patterns_3));
-}
-"""
+    definition = array("pl_sprite_masks", atlas)
+    definition[0] = definition[0].removeprefix("static ")
     patterns_c.write_text("\n".join([
-        "#pragma bank 5", '#include "playable_sat.h"', '#include "vdp_burst.h"',
-        *pattern_data, uploader,
+        "#pragma bank 5", "#include <stdint.h>", *definition
     ]))
 
 
