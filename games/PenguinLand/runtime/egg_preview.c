@@ -12,7 +12,7 @@ uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
 uint8_t pl_preview_egg_grounded;
 uint8_t pl_preview_egg_marker_screen_y;
-uint8_t pl_preview_round_lost;
+uint8_t pl_preview_round_lost,pl_preview_round_won;
 uint8_t pl_preview_egg_left_class,pl_preview_egg_right_class;
 uint16_t pl_preview_egg_probe_world_y;
 static pl_egg12_actor_state egg;
@@ -50,7 +50,7 @@ void pl_preview_egg_init(void)
     pl_preview_egg_world_y=80U;pl_preview_egg_x_fp=egg.x_fp;
     pl_preview_egg_grounded=0U;
     pl_preview_egg_marker_screen_y=0x80U;
-    pl_preview_round_lost=0U;
+    pl_preview_round_lost=pl_preview_round_won=0U;
     pl_preview_egg_left_class=pl_preview_egg_right_class=0xffU;
     pl_preview_egg_probe_world_y=80U;
     pl_preview_egg_state=0x12;pl_preview_egg_outcome=0;pl_preview_egg_falls=0;
@@ -62,7 +62,7 @@ void pl_preview_egg_init(void)
 }
 void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 {
-    if(!classes || pl_preview_round_lost)return;
+    if(!classes || pl_preview_round_lost || pl_preview_round_won)return;
     w.classes=classes;w.scroll_px=scroll_px;w.c19c=pl_bg_anim_frame;
     if(egg.state==0x12U){
         /* Run original H08/H25/H28 terrain gate once per actor update.
@@ -108,8 +108,7 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
 
             pl_preview_egg_probe_world_y=next_y;
 
-            /* The playable map streams its 110 terrain rows only. The SMS
-             * post-map rows that select the ending instead of loss are absent. */
+            /* Visible post-map tiles below the B8h cutoff have class zero. */
             if(next_y>=scroll_px) {
                 uint16_t screen_y=next_y-scroll_px;
                 uint8_t route=PL_EGG13_ROUND_OUTCOME;
@@ -120,22 +119,23 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
                     route=pl_egg13_contact((uint8_t)screen_y,
                                            pl_preview_egg_marker_screen_y,klass,w.c19c);
                 }
+                if(route==PL_EGG13_ROUND_OUTCOME) {
+                    /* Egg_Broken at 16EDh selects loss before MapRow 3Dh,
+                     * else 171Eh sets EndingFlag and aligns the resting egg. */
+                    if(scroll_px>=PL_EGG13_END_SCROLL_PX) {
+                        pl_preview_round_won=1U;
+                        route=PL_EGG13_LAND;
+                    } else {
+                        pl_preview_round_lost=1U;
+                    }
+                }
                 if(route==PL_EGG13_LAND) {
                     egg.state=pl_preview_egg_state=0x12U;
                     egg.screen_y=(uint8_t)(screen_y&0xf0U);
                     next_y=scroll_px+egg.screen_y;
                     candidate_fp=(uint32_t)next_y<<8;
                     pl_preview_egg_grounded=1U;
-                } else if(route==PL_EGG13_ROUND_OUTCOME) {
-                    pl_preview_round_lost=1U;
                 }
-            }
-            /* Resolve the SCREEN cutoff before clamping the rendered
-             * position at the bottom of the MSX terrain. */
-            if(next_y>871U) {
-                next_y=871U;
-                candidate_fp=(uint32_t)next_y<<8;
-                pl_preview_egg_grounded=(uint8_t)!pl_preview_round_lost;
             }
             pl_preview_egg_falls=(uint8_t)(fallen>=255U-pl_preview_egg_falls ?
                                   255U : pl_preview_egg_falls+fallen);

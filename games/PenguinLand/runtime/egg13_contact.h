@@ -2,6 +2,8 @@
 #define PL_EGG13_CONTACT_H
 #include <stdint.h>
 
+/* Round_Setup starts MapRow at 0Ch. Scroll_Update advances it every 16 pixels. */
+#define PL_EGG13_END_SCROLL_PX ((0x3dU - 0x0cU) * 16U)
 #define PL_EGG13_CONTACT_CUTOFF 0xb8U
 #define PL_EGG13_NO_CONTACT 0U
 #define PL_EGG13_LAND 1U

@@ -680,6 +680,11 @@ reset_round:
         RESULT[36]=pl_preview_egg_y;
         RESULT[37]=pl_preview_egg_outcome;
         RESULT[38]=pl_preview_egg_falls;
+        if(pl_preview_round_won) {
+            /* Hold the final scene until the Ending_Run presentation is ported. */
+            RESULT[39]=2U;
+            for(;;) wait_vblank();
+        }
         if(pl_preview_round_lost) {
             --pl_round_lives;
             RESULT[39]=1U;

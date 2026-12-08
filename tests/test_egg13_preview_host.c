@@ -20,8 +20,8 @@ int main(void){
  for(n=0;n<10;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_egg_world_y_fp==((91UL<<8)+0x40));
  assert(pl_preview_egg_vy_fp==0x280);
- for(n=0;n<200;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
- assert(pl_preview_egg_world_y==871&&pl_preview_egg_grounded);
+ for(n=0;n<100;n++)pl_preview_egg_tick(classes,pl_preview_egg_world_y);
+ assert(pl_preview_egg_world_y>871 && !pl_preview_egg_grounded);
  assert(pl_preview_egg_falls==255); /* saturating byte telemetry */
  /* Side-only contact must not stop the egg before the central probe. */
  pl_preview_egg_init();memset(classes,0,sizeof classes);
@@ -70,8 +70,7 @@ int main(void){
  pl_preview_egg_tick(classes,0);
  for(n=0;n<50 && !pl_preview_round_lost;n++)pl_preview_egg_tick(classes,0);
  assert(pl_preview_round_lost && pl_preview_egg_world_y>=0xb8);
- /* At max camera 688, WORLD 872 is SCREEN B8. The display clamp
-  * must not swallow that cutoff. */
+ /* The original cutoff still loses before the last map row. */
  pl_preview_egg_init();
  pl_preview_egg_tick(classes,0);
  pl_preview_egg_world_y=870U;
@@ -82,6 +81,28 @@ int main(void){
  assert(pl_preview_egg_world_y==871U);
  pl_preview_egg_tick(classes,688U);
  assert(pl_preview_round_lost && !pl_preview_egg_grounded);
- assert(pl_preview_egg_probe_world_y==872U && pl_preview_egg_world_y==871U);
- puts("PASS center probe, marker guard, round loss, SCREEN alignment and WORLD bound");return 0;
+ assert(pl_preview_egg_probe_world_y==872U && pl_preview_egg_world_y==872U);
+ /* The same cutoff loses one pixel before MapRow 3Dh, and wins at 3Dh. */
+ for(n=0;n<2;++n){
+  uint16_t scroll=(uint16_t)(783+n);
+  pl_preview_egg_init();
+  assert(!pl_preview_round_lost && !pl_preview_round_won);
+  pl_preview_egg_tick(classes,0);
+  pl_preview_egg_world_y=scroll+183U;
+  pl_preview_egg_world_y_fp=(uint32_t)pl_preview_egg_world_y<<8;
+  pl_preview_egg_vy_fp=0x100U;
+  pl_preview_egg_tick(classes,scroll);
+  assert(pl_preview_egg_probe_world_y==scroll+184U);
+  if(n){
+   assert(pl_preview_round_won && !pl_preview_round_lost);
+   assert(pl_preview_egg_state==0x12 && pl_preview_egg_grounded);
+   assert(pl_preview_egg_world_y==scroll+176U);
+   assert(pl_preview_egg_world_y_fp==((uint32_t)(scroll+176U)<<8));
+   pl_preview_egg_tick(classes,scroll);
+   assert(pl_preview_round_won && pl_preview_egg_world_y==scroll+176U);
+  } else {
+   assert(pl_preview_round_lost && !pl_preview_round_won);
+  }
+ }
+ puts("PASS center probe, marker guard, SCREEN alignment and terminal round outcome");return 0;
 }
