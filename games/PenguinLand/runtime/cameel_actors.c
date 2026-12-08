@@ -96,8 +96,10 @@ uint8_t pl_cameel_actors_tick(pl_cameel_actors *actors,
     update_bird(actors);
     egg_hit=update_brick(actors,player,egg);
     if(pl_cameel_timer_tick(&actors->timer,1U,egg_vx,actors->bird.active)) {
-        actors->bird=(pl_cameel_actor){0xf800U,0x1000U,1U};
-        actors->brick=(pl_cameel_actor){0xf800U,0x1800U,1U};
+        actors->bird.x_fp=actors->brick.x_fp=0xf800U;
+        actors->bird.y_fp=0x1000U;
+        actors->brick.y_fp=0x1800U;
+        actors->bird.active=actors->brick.active=1U;
         actors->animation_clock=actors->animation_frame=0U;
         actors->released=actors->egg_probe_phase=0U;
         actors->target_x=egg->x;
@@ -128,10 +130,14 @@ void pl_level_cameel_service(uint16_t scroll,uint8_t gameplay_active)
     previous_scroll=scroll;
     if(scroll_step) pl_cameel_actors_scroll(&pl_level_cameel,scroll_step);
     if(!gameplay_active || pl_preview_round_lost || pl_preview_round_won) return;
-    player=(pl_cameel_hitbox){(uint8_t)((penguin.x_fp>>8)+8),
-        (uint8_t)((penguin.y_fp>>8)+16-scroll),249U,242U,14U,14U};
-    egg=(pl_cameel_hitbox){pl_preview_egg_x,
-        (uint8_t)(pl_preview_egg_world_y-scroll),249U,242U,14U,14U};
+    player.x=(uint8_t)((penguin.x_fp>>8)+8);
+    player.y=(uint8_t)((penguin.y_fp>>8)+16-scroll);
+    player.x_offset=249U;
+    player.y_offset=242U;
+    player.width=player.height=14U;
+    egg=player;
+    egg.x=pl_preview_egg_x;
+    egg.y=(uint8_t)(pl_preview_egg_world_y-scroll);
 #ifndef PL_EGG_H28_START
     egg_vx=(uint16_t)pl_egg_vx_fp;
 #endif
