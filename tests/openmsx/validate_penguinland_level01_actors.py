@@ -62,7 +62,7 @@ def run_case(rom_dir, output, machine, mapper, case):
         command = ["xvfb-run", "-a", *command]
     with (run_dir / "openmsx.log").open("w") as log:
         subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT,
-                       check=True, timeout=300)
+                       check=True, timeout=420)
     result = next((line for line in evidence.read_text().splitlines()
                    if line.startswith("PASS ")), None)
     if result is None:

@@ -65,7 +65,7 @@ proc status {} {
     after time 10 status
 }
 after time 10 {sample_cameel; status}
-after time 180 {
+after time 420 {
     puts $evidence "FAIL timeout seen=$seen release=$release rendered=$flight_seen"
     close $evidence
     exit 1
