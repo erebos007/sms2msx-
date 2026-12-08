@@ -129,6 +129,10 @@ Keep the SMS terrain meanings, mobile actor pools, egg physics, sprite descripto
 
 On C-BIOS MSX2 64K with ASCII8, 50 stationary gameplay services took 5.84 emulated seconds at that checkpoint. A separate experimental build with the compiler speed options took 5.11 seconds. The experiment establishes the size of that compiler-only gain. Its gameplay timing and mapper parity need their own replay matrix before changing the build profile.
 
+The Level 1 sprite optimizer advances the source actor and SAT pointers during packing. The cache uses two bits per slot for displayed and staged references, so a Z80 shift promotes the staged set after the final allocation. This preserves first-free allocation, protects masks in the current SAT and avoids a C array lookup and branch for each promotion. The stationary benchmark measured in emulated time improved from 8.46–8.61 to 9.79–9.82 gameplay services per second across both mappers and BIOS profiles. The 64-slot host test verifies the equivalent C shift and four cold-start victory replays exercise the Z80 implementation.
+
+The logical mask catalogue and the 64 physical VRAM slots have different limits. Applying the existing conversion to the additional idle, walk, air and dig poses would expand the Level 1 catalogue from 245 to 371 unique masks, beyond the current byte IDs. The SAT can keep its physical slot format. Work on larger catalogues should budget the cost of resolving wider logical IDs separately from VBlank transfers.
+
 ## Framework quality gates
 
 A component is not considered part of the shared framework solely because it was useful for Penguin Land. Before promoting it:

@@ -46,3 +46,28 @@ La reconstruction depuis l’archive du commit exact reproduit les deux empreint
 ## Limites de fidélité
 
 Le port jouable est silencieux. L’animation du creusement et la cadence restent à rapprocher du SMS. À 3,58 MHz, la ROM ASCII8 sur C-BIOS MSX2 64K exécute 50 services sans déplacement en 5,88 secondes émulées, soit environ 8,5 services par seconde. La manche reste sur l’écran de victoire. La validation physique reste à faire.
+
+## Comparaison des animations du pingouin avec le Z80 SMS
+
+| État | Séquence SMS en orientation gauche | Port MSX2 au jalon de jouabilité |
+|---|---|---|
+| Repos | `1479h` sélectionne `01,03,05,03` tous les huit services. Le modificateur d’inversion porte le délai à douze. | Pose `01` fixe et équivalent orienté à droite. |
+| Marche | `1471h` sélectionne `07,09,0B,09` à partir des bits de la distance cumulée en 8.8. L’inversion sélectionne une autre série. | Deux poses `07,09` alternent avec l’horloge globale, indépendamment de la distance parcourue. |
+| Saut et chute | `Penguin_StartJump` et `Penguin_StartFall` amorcent un délai de quatre services. `Penguin_Air` utilise ensuite `11,13,15,13` par pas de six services. | Pose `11` fixe dans les airs, y compris pendant le contact sur l’œuf. |
+| Creusement | L’état 4 aligne le joueur et utilise `1B,1D,1F,1D` deux fois, avec cinq services par étape, avant de rendre les commandes normales. | Le terrain réalise ses phases. L’état d’animation du joueur et son verrou de commandes restent à porter. |
+| Contact et étourdissement | `Penguin_TurnLeft`, `Penguin_TurnRight` et les états suivants pilotent des poses dédiées. | Les réactions et le clignotement sont présents. Les poses du pingouin restent celles de la marche ou des airs. |
+
+Les descripteurs de Gangow, Cameel, l’œuf roulant, les bombes et les acteurs de fin viennent des données SMS. Les tests de la manche attestent leur intégration et les collisions ciblées. Une comparaison image par image sur les transitions et les délais reste ouverte.
+
+Avec la conversion actuelle en deux couches, les poses de repos, de marche, d’air et de creusement manquantes porteraient le catalogue ROM de 245 à 371 motifs distincts. Il faut donner plus de capacité aux identifiants de motifs en ROM. Le cache VRAM continue de gérer les 64 emplacements nécessaires aux deux SAT.
+
+## Candidat de cadence `0535a3d`
+
+Le lot local `validation-locale/level01-cadence` contient les ROM, leurs maps, l’archive source et les preuves. Les paramètres de compilation restent ceux du jalon ci-dessus. La reconstruction des deux ROM depuis le commit exact `0535a3dc5b905efea55b815135d737160ff1e2f5` est identique octet pour octet.
+
+| Mesure en temps émulé | Jalon de jouabilité | Candidat de cadence |
+|---|---:|---:|
+| 50 services sans déplacement sur les quatre configurations | 8,46 à 8,61 services/s | 9,79 à 9,82 services/s |
+| Parcours depuis le service 16 jusqu’à la victoire, C-BIOS ASCII8 | 418,34 s, soit 9,13 services/s | 367,59 s, soit 10,39 services/s |
+
+Les quatre parcours complets passent avec trois vies, 6 700 points et zéro dépassement VBlank. Les quatre captures de fin ont les mêmes pixels que le jalon de jouabilité. La chronologie interne de certains ennemis varie avec le temps CPU. Le parcours et les assertions de victoire restent reproductibles. Les deux ROM sans options conservent leurs empreintes historiques.
