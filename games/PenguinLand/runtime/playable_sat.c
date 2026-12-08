@@ -34,7 +34,7 @@ static uint8_t previous_patterns[PL_PLAYABLE_SPRITES]={255,255,255,255,255,255,2
 
 void pl_prepare_actors(uint16_t scroll)
 {
-    uint8_t i,pattern,pose=0U;
+    uint8_t i,pattern,pose=0U,count=11U;
     uint8_t r6=player_facing_right ? PL_SPRITE_R6_RIGHT : PL_SPRITE_R6_LEFT;
     const uint8_t *indices=player_facing_right ? pl_right_sprite_indices : pl_left_sprite_indices;
     const uint8_t *colors=player_facing_right ? pl_right_sprite_colors : pl_left_sprite_colors;
@@ -70,25 +70,34 @@ void pl_prepare_actors(uint16_t scroll)
     actors[10].pattern=indices[34U+(((frame_count-1U)>>3)&1U)];
     actors[10].attribute=0;
     actors[10].enabled=(uint8_t)(pl_preview_egg_marker_screen_y>=8U);
-    for(i=11U;i<19U;++i) {
-        uint8_t part=(uint8_t)(i-11U);
+    if(pl_level_cameel.bird.active) {
+        uint8_t part;
+        uint8_t bird_x=(uint8_t)(pl_level_cameel.bird.x_fp>>8);
         uint16_t bird_y=pl_player_scroll_px+(pl_level_cameel.bird.y_fp>>8);
-        actors[i].screen_x=(uint8_t)((pl_level_cameel.bird.x_fp>>8)+(part&2U?4:-12));
-        actors[i].world_y=bird_y-(part&4U?8U:24U);
-        actors[i].enabled=pl_level_cameel.bird.active;
-        actors[i].pattern=indices[36U+pl_level_cameel.animation_frame*8U+part];
-        actors[i].attribute=0;
+        const uint8_t *frame=indices+36U+pl_level_cameel.animation_frame*8U;
+        for(part=0U;part<8U;++part) {
+            sms2msx_sat_actor *sprite=&actors[count++];
+            sprite->screen_x=(uint8_t)(bird_x+(part&2U?4:-12));
+            sprite->world_y=bird_y-(part&4U?8U:24U);
+            sprite->enabled=1U;
+            sprite->pattern=frame[part];
+            sprite->attribute=0;
+        }
     }
-    for(i=19U;i<21U;++i) {
+    if(pl_level_cameel.brick.active) {
+        uint8_t part;
         uint16_t brick_y=pl_player_scroll_px+(pl_level_cameel.brick.y_fp>>8);
-        actors[i].screen_x=(uint8_t)((pl_level_cameel.brick.x_fp>>8)-8U);
-        actors[i].world_y=brick_y-8U;
-        actors[i].enabled=(uint8_t)(pl_level_cameel.brick.active && brick_y>=8U);
-        actors[i].pattern=indices[68U+i-19U];
-        actors[i].attribute=0;
+        for(part=0U;part<2U;++part) {
+            sms2msx_sat_actor *sprite=&actors[count++];
+            sprite->screen_x=(uint8_t)((pl_level_cameel.brick.x_fp>>8)-8U);
+            sprite->world_y=brick_y-8U;
+            sprite->enabled=1U;
+            sprite->pattern=indices[68U+part];
+            sprite->attribute=0;
+        }
     }
     packed.written=0;
-    for(i=0;i<PL_PLAYABLE_SPRITES;++i) {
+    for(i=0;i<count;++i) {
         uint8_t raw_y;
         uint8_t *slot;
         uint16_t world_y=actors[i].world_y;
