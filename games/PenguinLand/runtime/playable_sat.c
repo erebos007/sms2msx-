@@ -1,6 +1,6 @@
 #ifdef PL_MUTABLE_BANKED
 #ifdef PL_EGG_PLAYABLE
-#pragma bank 6
+#pragma bank 2
 #else
 #pragma bank 4
 #endif
