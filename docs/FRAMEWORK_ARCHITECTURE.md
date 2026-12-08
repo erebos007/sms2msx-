@@ -125,6 +125,8 @@ Do not implement a generic "landing projection" feature merely because this one 
 
 Keep the SMS terrain meanings, mobile actor pools, egg physics, sprite descriptor tables and scoring rules in the Penguin Land adapter. The reusable parts are the representations, scheduling rules, VRAM transfers and test harness. CPU profiling at the `553d685` checkpoint shows that preparing the frame costs considerably more emulated time than the VBlank upload. Track gameplay services per second as a separate measurement alongside transfer overruns when assessing reuse.
 
+On C-BIOS MSX2 64K with ASCII8, 50 stationary gameplay services took 5.84 emulated seconds at that checkpoint. A separate experimental build with the compiler speed options took 5.11 seconds. The experiment establishes the size of that compiler-only gain. Its gameplay timing and mapper parity need their own replay matrix before changing the build profile.
+
 ## Framework quality gates
 
 A component is not considered part of the shared framework solely because it was useful for Penguin Land. Before promoting it:
