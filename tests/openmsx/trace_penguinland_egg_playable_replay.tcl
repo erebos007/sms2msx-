@@ -23,4 +23,3 @@ proc pl_trace_capture_stable {} {
     pl_trace_dump_hex $::env(TRACE_SNAPSHOT_OUT) $::env(TRACE_SNAPSHOT_ADDR) 64
     pl_trace_dump_hex $::env(TRACE_EVENTS_OUT) $::env(TRACE_EVENTS_ADDR) 192
 }
-after time 20.05 {pl_trace_capture_stable}

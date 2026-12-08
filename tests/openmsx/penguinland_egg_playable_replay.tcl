@@ -9,19 +9,77 @@ proc snap {prefix} {
  foreach {name address} {tl 0x814c tr 0x814d bl 0x816c br 0x816d} {puts $f "${prefix}_pnt_$name=[debug read VRAM $address]"}
  flush $f
 }
-after time 9.6 {keymatrixdown 8 16}
-after time 10.0 {keymatrixup 8 16}
-after time 10.1 {keymatrixdown 8 16; keymatrixdown 8 1}
-after time 10.2 {keymatrixup 8 1}
-after time 10.5 {keymatrixup 8 16}
-after time 11.35 {set speed 100}
-after time 11.4 {keymatrixdown 8 16}
-# The source 8.8 controller coasts after release. Hold LEFT for a fixed
-# input interval and let the original deceleration finish naturally.
-after time 11.54 {keymatrixup 8 16}
-after time 12.4 {snap before}
-after time 12.5 {if {$::env(PROBE_SCENARIO) eq "action"} {keymatrixdown 6 2}}
-after time 12.7 {keymatrixup 6 2}
-after time 19.8 {set speed 100; set throttle on}
-after time 20 {snap after}
-after time 20.4 {if {[info exists ::env(PROBE_PNG)]} {screenshot $::env(PROBE_PNG)}; close $f; exit}
+# Drive the fixture by completed game services. Its input timing does
+# not depend on BIOS boot duration or on how many VBlanks the ROM skips.
+set phase start
+set last_frame -1
+set jumped 0
+set left_frame 0
+set jump_frame 0
+set action_frame 0
+set last_x -1
+set stable 0
+proc replay_step {} {
+ global f phase last_frame jumped left_frame jump_frame action_frame last_x stable
+ if {[debug read memory 0xD800] != 199} {
+    after time 0.002 replay_step
+    return
+ }
+ set frame [expr {[debug read memory 0xD807]+256*[debug read memory 0xD808]}]
+ if {$frame == $last_frame} {
+    after time 0.002 replay_step
+    return
+ }
+ set last_frame $frame
+ set x [debug read memory 0xD801]
+ set y [debug read memory 0xD802]
+ set grounded [debug read memory 0xD809]
+ switch -- $phase {
+    start {
+        if {$frame >= 16 && $grounded} {
+            keymatrixdown 8 16
+            set left_frame $frame
+            set phase left
+        }
+    }
+    left {
+        if {$jumped && $frame == $jump_frame+5} {keymatrixup 8 1}
+        if {$x<=116} {
+            keymatrixup 8 16
+            keymatrixup 8 1
+            set phase settle
+        } elseif {!$jumped && $frame-$left_frame>=24} {
+            keymatrixdown 8 1
+            set jumped 1
+            set jump_frame $frame
+        }
+    }
+    settle {
+        if {$x==$last_x && $grounded && $y==64} {incr stable} else {set stable 0}
+        if {$stable>=4 && $x>=104 && $x<=119} {
+            snap before
+            if {$::env(PROBE_SCENARIO) eq "action"} {keymatrixdown 6 2}
+            set action_frame $frame
+            set phase action
+        }
+    }
+    action {
+        if {$frame-$action_frame>=4} {keymatrixup 6 2}
+        if {$frame-$action_frame>=144} {
+            snap after
+            if {[llength [info procs pl_trace_capture_stable]]} {pl_trace_capture_stable}
+            if {[info exists ::env(PROBE_PNG)]} {screenshot $::env(PROBE_PNG)}
+            close $f
+            exit
+        }
+    }
+ }
+ set last_x $x
+ after time 0.002 replay_step
+}
+after time 0.2 replay_step
+after time 60 {
+    puts stderr "H28 input replay timed out in phase $phase"
+    close $f
+    exit 1
+}
