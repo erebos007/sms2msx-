@@ -7,7 +7,6 @@
 
 #define CACHE_SLOTS 64U
 #define ABSENT 255U
-#define DISPLAYED 1U
 #define STAGED 2U
 
 extern const uint8_t pl_sprite_masks[];
@@ -42,6 +41,19 @@ void pl_sprite_cache_resolve(uint8_t *sat,uint8_t count)
         slot_usage[slot]|=STAGED;
         *sat=(uint8_t)(slot*4U);
     }
+#ifdef PL_MUTABLE_BANKED
+    /* Flags encode the two SATs. Shifting retires the displayed SAT and
+     * promotes the staged SAT in one instruction per slot. */
+#asm
+    ld hl,_slot_usage
+    ld b,64
+pl_sprite_cache_promote:
+    srl (hl)
+    inc hl
+    djnz pl_sprite_cache_promote
+#endasm
+#else
     for(i=0U;i<CACHE_SLOTS;++i)
-        slot_usage[i]=(slot_usage[i]&STAGED) ? DISPLAYED : 0U;
+        slot_usage[i]>>=1;
+#endif
 }

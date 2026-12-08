@@ -41,6 +41,8 @@ void pl_prepare_actors(uint16_t scroll)
 {
     uint8_t i,pattern,pose=0U,count=11U,table;
     const uint8_t *indices,*color_ids;
+    const sms2msx_sat_actor *actor;
+    uint8_t *entry,*colors;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
@@ -219,29 +221,30 @@ void pl_prepare_actors(uint16_t scroll)
         }
     }
     packed.written=0;
-    for(i=0;i<count;++i) {
-        uint8_t raw_y;
-        uint8_t *slot;
-        uint16_t world_y=actors[i].world_y;
+    actor=actors;
+    entry=sat_shadow;
+    colors=packed_colors;
+    for(i=0;i<count;++i,++actor) {
+        uint16_t world_y=actor->world_y;
+        uint8_t raw_y=(uint8_t)(world_y-1U);
         /* V9938 wraps negative top edges so a partially visible sprite
          * can still cover the first lines (the Cameel starts at Y16). */
         int16_t screen_y=(int16_t)(world_y-scroll);
-        if(!actors[i].enabled || actors[i].pattern==255U || screen_y<=-16 ||
+        if(!actor->enabled || actor->pattern==255U || screen_y<=-16 ||
            screen_y>=(int16_t)SMS2MSX_SAT_VISIBLE_LINES) continue;
-        if(!sms2msx_sat_fullscreen_world_y(world_y,&raw_y)) {
+        if(raw_y==SMS2MSX_SAT_Y_TERMINATOR) {
             ++dropped_d8;
             continue;
         }
-        slot=sat_shadow+packed.written*4U;
-        slot[0]=raw_y;
-        slot[1]=actors[i].screen_x;
-        slot[2]=actors[i].pattern;
-        slot[3]=0;
-        packed_colors[packed.written]=actors[i].attribute;
+        *entry++=raw_y;
+        *entry++=actor->screen_x;
+        *entry++=actor->pattern;
+        *entry++=0;
+        *colors++=actor->attribute;
         ++packed.written;
     }
     if(packed.written<PL_PLAYABLE_SPRITES)
-        sat_shadow[packed.written*4U]=SMS2MSX_SAT_Y_TERMINATOR;
+        *entry=SMS2MSX_SAT_Y_TERMINATOR;
     pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;
     for(i=0;i<packed.written;++i) {
