@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Replay actor and ending checks on locally built Level 1 ROMs."""
+
+import argparse
+import hashlib
+import itertools
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+
+
+CASES = {
+    "blocks": {
+        "PLAYER_ADDR": "_penguin",
+        "BEAR_ADDR": "_pl_level_gangow",
+        "BLOCK_ADDR": "_pl_moving_blocks",
+        "CLASS_ADDR": "_level_classes",
+        "SCORE_ADDR": "_pl_round_score_bcd",
+    },
+    "cameel": {
+        "CAMEEL_ADDR": "_pl_level_cameel",
+        "LIVES_ADDR": "_pl_round_lives",
+        "FRAME_ADDR": "_frame_count",
+    },
+    "ending": {
+        "CAMERA_ADDR": "_egg_camera_target",
+        "PLAYER_ADDR": "_penguin",
+        "EGG_STATE_ADDR": "_egg",
+        "EGG_PUBLIC_STATE_ADDR": "_pl_preview_egg_state",
+        "EGG_Y_ADDR": "_pl_preview_egg_world_y",
+        "EGG_Y_FP_ADDR": "_pl_preview_egg_world_y_fp",
+        "EGG_VY_ADDR": "_pl_preview_egg_vy_fp",
+        "EGG_GROUNDED_ADDR": "_pl_preview_egg_grounded",
+        "TIME_ADDR": "_pl_round_time_fp",
+        "SCORE_ADDR": "_pl_round_score_bcd",
+    },
+}
+
+
+def run_case(rom_dir, output, machine, mapper, case):
+    base = rom_dir / f"penguinland_level01_{mapper.lower()}"
+    rom = base.with_suffix(".rom")
+    layout = base.with_suffix(".map").read_text()
+    run_dir = output / f"{machine}-{mapper}" / case
+    run_dir.mkdir(parents=True, exist_ok=True)
+    evidence = run_dir / "result.txt"
+    env = dict(os.environ, SDL_AUDIODRIVER="dummy", PROBE_OUT=str(evidence),
+               PROBE_PNG=str(run_dir / "capture.png"))
+    for key, symbol in CASES[case].items():
+        match = re.search(rf"^{symbol}\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        if not match:
+            raise ValueError(f"{base}.map has no {symbol}")
+        env[key] = "0x" + match[1]
+    if case == "blocks":
+        env["CRUSH_WITNESS"] = "1"
+    script = Path(__file__).with_name(f"penguinland_level01_{case}_replay.tcl")
+    command = [os.environ.get("OPENMSX_BIN", "openmsx"), "-machine", machine,
+               "-cart", str(rom), "-romtype", mapper, "-script", str(script)]
+    if shutil.which("xvfb-run"):
+        command = ["xvfb-run", "-a", *command]
+    with (run_dir / "openmsx.log").open("w") as log:
+        subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT,
+                       check=True, timeout=300)
+    result = next((line for line in evidence.read_text().splitlines()
+                   if line.startswith("PASS ")), None)
+    if result is None:
+        raise ValueError(f"No passing result in {evidence}")
+    sha = hashlib.sha256(rom.read_bytes()).hexdigest()
+    print(machine, mapper, case, sha, result, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rom-dir", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--cases", nargs="+", choices=CASES, default=list(CASES))
+    parser.add_argument("--machines", nargs="+", default=["C-BIOS_MSX2_64K", "Sony_HB-F1"])
+    args = parser.parse_args()
+    for machine, mapper, case in itertools.product(args.machines, ("ASCII8", "ASCII16"),
+                                                   args.cases):
+        run_case(args.rom_dir.resolve(), args.output.resolve(), machine, mapper, case)
