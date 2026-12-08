@@ -35,8 +35,8 @@ extern pl_actor penguin;
 extern uint8_t player_facing_right;
 extern uint16_t frame_count,pl_player_scroll_px;
 uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
-static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
-static uint8_t packed_colors[PL_PLAYABLE_SPRITES];
+static uint16_t previous_colors[PL_PLAYABLE_SPRITES];
+static uint16_t packed_colors[PL_PLAYABLE_SPRITES];
 static uint8_t previous_color_count;
 static const uint8_t zero_mask_high[8]={0};
 static uint16_t sat_scroll;
@@ -45,11 +45,12 @@ static uint8_t sat_count;
 /* Player art always has four layers per band, including empty masks.
  * Clip their shared Y once and write the SAT without an actor copy. */
 static void pack_player_band(uint16_t world_y,uint8_t x,
-    const uint8_t *masks,const uint8_t *high,const uint8_t *palettes)
+    const uint8_t *masks,const uint8_t *high,const uint8_t *palettes,const uint8_t *palette_high)
 {
     int16_t screen_y=(int16_t)(world_y-sat_scroll);
     uint8_t raw_y=(uint8_t)(world_y-1U);
-    uint8_t *entry,*colors,i;
+    uint8_t *entry,i;
+    uint16_t *colors;
     if(screen_y<=-16 || screen_y>=192) return;
     if(raw_y==SMS2MSX_SAT_Y_TERMINATOR) {
         dropped_d8+=4U;
@@ -62,7 +63,7 @@ static void pack_player_band(uint16_t world_y,uint8_t x,
         *entry++=(uint8_t)(x+(i&2U ? 16U : 0U));
         *entry++=*masks++;
         *entry++=*high++;
-        *colors++=*palettes++;
+        *colors++=(uint16_t)*palettes++|((uint16_t)*palette_high++<<8);
     }
     packed.written+=4U;
 }
@@ -80,6 +81,7 @@ static void pack_visible_sprites(void)
     ld a,(_packed)
     ld c,a
     ld b,0
+    add iy,bc
     add iy,bc
     add a,a
     add a,a
@@ -135,6 +137,8 @@ pl_sat_pack_visible:
     inc de
     ld a,(ix+4)
     ld (iy+0),a
+    ld (iy+1),0
+    inc iy
     inc iy
     inc c
     jr pl_sat_pack_skip
@@ -162,9 +166,10 @@ pl_sat_pack_done:
 
 void pl_prepare_actors(uint16_t scroll)
 {
-    uint8_t i,pattern,pose=0U,count=11U,table;
+    uint8_t i,pose=0U,count=11U,table;
+    uint16_t palette;
     uint8_t ground_frame=pl_player_ground_frame;
-    const uint8_t *indices,*color_ids,*high=zero_mask_high;
+    const uint8_t *indices,*color_ids,*high=zero_mask_high,*color_high=zero_mask_high;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
@@ -178,8 +183,9 @@ void pl_prepare_actors(uint16_t scroll)
     table=(uint8_t)((pose&2U)+player_facing_right);
     indices=pl_sprite_indices[table]+(pose&1U)*8U;
     color_ids=pl_sprite_color_ids[table]+(pose&1U)*8U;
-    if(penguin.grounded && ground_frame!=1U && !pose) {
-        /* Table 4 holds left/right pairs for 0Bh,0Dh,0Fh,03h,05h. */
+    if((penguin.grounded && ground_frame!=1U && !pose) ||
+       (!penguin.grounded && pl_player_air_phase)) {
+        /* Table 4 holds left/right pairs for 0Bh,0Dh,0Fh,03h,05h,13h,15h. */
         uint8_t pair,offset;
         switch(ground_frame) {
         case 11U: pair=0U; break;
@@ -188,18 +194,20 @@ void pl_prepare_actors(uint16_t scroll)
         case 3U: pair=3U; break;
         default: pair=4U; break;
         }
+        if(!penguin.grounded) pair=(pl_player_air_phase==2U ? 6U : 5U);
         offset=(uint8_t)(player_facing_right*8U+pair*16U);
         indices=pl_sprite_indices_4+offset;
         color_ids=pl_sprite_color_ids_4+offset;
         high=pl_sprite_player_mask_high+offset;
+        color_high=pl_sprite_player_color_high+offset;
     }
     /* SMS offsets use a foot anchor, 8 px right and 16 px down
      * from the provisional collision box. */
     packed.written=0;
     sat_scroll=scroll;
     if(!pl_gangow_player_hidden) {
-        if(y>=8U) pack_player_band(y-8U,(uint8_t)(x-4U),indices,high,color_ids);
-        pack_player_band(y+8U,(uint8_t)(x-4U),indices+4U,high+4U,color_ids+4U);
+        if(y>=8U) pack_player_band(y-8U,(uint8_t)(x-4U),indices,high,color_ids,color_high);
+        pack_player_band(y+8U,(uint8_t)(x-4U),indices+4U,high+4U,color_ids+4U,color_high+4U);
     }
     indices=pl_sprite_indices_0;
     color_ids=pl_sprite_color_ids_0;
@@ -364,13 +372,13 @@ void pl_prepare_actors(uint16_t scroll)
     pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;
     if(packed.written==previous_color_count &&
-       !memcmp(packed_colors,previous_colors,packed.written)) return;
+       !memcmp(packed_colors,previous_colors,2U*packed.written)) return;
     previous_color_count=packed.written;
     for(i=0;i<packed.written;++i) {
-        pattern=packed_colors[i];
-        if(pattern!=previous_colors[i]) {
+        palette=packed_colors[i];
+        if(palette!=previous_colors[i]) {
             uint8_t run=pl_color_run_count;
-            memcpy(color_shadow+i*16U,pl_sprite_palettes+(uint16_t)pattern*16U,16U);
+            memcpy(color_shadow+i*16U,pl_sprite_palettes+palette*16U,16U);
             if(run && pl_color_run_size[run-1U]<15U &&
                i==pl_color_run_first[run-1U]+pl_color_run_size[run-1U]) {
                 ++pl_color_run_size[run-1U];
@@ -380,9 +388,9 @@ void pl_prepare_actors(uint16_t scroll)
                 ++pl_color_run_count;
             }
         }
-        previous_colors[i]=pattern;
+        previous_colors[i]=palette;
     }
-    for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_colors[i]=255U;
+    for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_colors[i]=65535U;
     if(pl_color_run_count) ++color_updates;
 }
 #else

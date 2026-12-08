@@ -245,6 +245,8 @@ static void gameplay_init(void) {
     pl_player_stride=0;
     pl_player_ground_frame=1U;
     pl_player_idle_phase=idle_clock=0U;
+    pl_player_air_phase=0U;
+    pl_player_air_clock=4U;
     pl_player_run_counter=pl_player_run_flag=0U;
     pl_player_horizontal_previous=0U;
 #else

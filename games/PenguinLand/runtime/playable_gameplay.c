@@ -29,6 +29,7 @@ extern uint8_t player_facing_right;
 int16_t pl_player_vy_fp;
 uint16_t pl_player_stride;
 uint8_t pl_player_ground_frame,pl_player_idle_phase;
+uint8_t pl_player_air_phase,pl_player_air_clock;
 extern uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_floor_support(uint16_t x,uint16_t y);
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
@@ -50,10 +51,34 @@ void pl_gameplay_step(void) {
 #endif
     input_last=stick;input_trig=trig;
 #ifdef PL_EGG_PLAYABLE
-    if(pl_level_gangow_player_tick(pl_player_scroll_px)) {previous_trigger=trig;return;}
+    if(pl_level_gangow_player_tick(pl_player_scroll_px)) {
+        previous_trigger=trig;
+        return;
+    }
+    /* StartJump/StartFall load four services. Penguin_Air then
+     * advances the 11h,13h,15h,13h sequence every six services. */
+    if(penguin.grounded) {
+        pl_player_air_phase=0U;
+        pl_player_air_clock=4U;
+    }
+#ifdef PL_ONEGG_EXPERIMENT
+    else if(!pl_player_on_egg && !--pl_player_air_clock) {
+#else
+    else if(!--pl_player_air_clock) {
+#endif
+        pl_player_air_phase=(uint8_t)((pl_player_air_phase+1U)&3U);
+        pl_player_air_clock=6U;
+    }
 #endif
 #ifdef PL_ONEGG_EXPERIMENT
-    if(pl_onegg_runtime_service(trig,previous_trigger)) {previous_trigger=trig;return;}
+    if(pl_onegg_runtime_service(trig,previous_trigger)) {
+        if(trig&&!previous_trigger) {
+            pl_player_air_phase=0U;
+            pl_player_air_clock=4U;
+        }
+        previous_trigger=trig;
+        return;
+    }
 #endif
 #ifdef PL_EGG_PLAYABLE
     if(penguin.grounded && pl_level_rock.active && !pl_level_rock.wait &&

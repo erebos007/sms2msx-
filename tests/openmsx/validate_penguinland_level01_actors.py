@@ -12,6 +12,10 @@ import subprocess
 
 
 CASES = {
+    "air": {
+        "AIR_PHASE_ADDR": "_pl_player_air_phase",
+        "CACHE_MASK_ADDR": "_cache_mask",
+    },
     "walk": {
         "CACHE_MASK_ADDR": "_cache_mask",
         "FACING_ADDR": "_player_facing_right",
@@ -57,16 +61,19 @@ CASES = {
 }
 
 
+def sprite_table(rom, layout, name, size):
+    symbol = re.search(rf"^{name}\s*= \$([a-fA-F0-9]+)", layout, re.M)
+    if not symbol:
+        raise ValueError(f"Missing sprite table {name}")
+    address = int(symbol[1], 16)
+    offset = (address >> 16) * 0x4000 + (address & 0x3fff)
+    return rom[offset:offset + size]
+
+
 def ground_masks(rom, layout):
     """Expected logical masks for the SMS walk and idle sequences."""
     def table(name, size):
-        symbol = re.search(rf"^{name}\s*= \$([a-fA-F0-9]+)", layout, re.M)
-        if not symbol:
-            raise ValueError(f"Missing walking table {name}")
-        address = int(symbol[1], 16)
-        offset = (address >> 16) * 0x4000 + (address & 0x3fff)
-        return rom[offset:offset + size]
-
+        return sprite_table(rom, layout, name, size)
     extended = table("_pl_sprite_indices_4", 80)
     high = table("_pl_sprite_player_mask_high", 80)
     extended = [lo | hi << 8 for lo, hi in zip(extended, high)]
@@ -82,6 +89,30 @@ def ground_masks(rom, layout):
     idle03, idle05 = extended[48:56], extended[64:72]
     return (" ".join(map(str, expected)),
             " ".join(map(str, idle01 + idle03 + idle05 + idle03)))
+
+
+def air_data(rom, layout):
+    expected_masks, expected_colors = [], bytearray()
+    def table(name, size):
+        return sprite_table(rom, layout, name, size)
+
+    atlas = table("_pl_sprite_palettes", 512 * 16)
+    for offset in (None, 80, 96, 80):
+        if offset is None:
+            masks = table("_pl_sprite_indices_2", 16)[8:]
+            colors = table("_pl_sprite_color_ids_2", 16)[8:]
+        else:
+            end = offset + 8
+            masks = [lo | hi << 8 for lo, hi in zip(
+                table("_pl_sprite_indices_4", end)[offset:],
+                table("_pl_sprite_player_mask_high", end)[offset:])]
+            colors = [lo | hi << 8 for lo, hi in zip(
+                table("_pl_sprite_color_ids_4", end)[offset:],
+                table("_pl_sprite_player_color_high", end)[offset:])]
+        expected_masks.extend(masks)
+        for color in colors:
+            expected_colors.extend(atlas[16 * color:16 * (color + 1)])
+    return " ".join(map(str, expected_masks)), expected_colors.hex()
 
 
 def run_case(rom_dir, output, machine, mapper, case):
@@ -105,6 +136,8 @@ def run_case(rom_dir, output, machine, mapper, case):
         env["CRUSH_WITNESS"] = "1"
     if case == "walk":
         env["WALK_MASKS"], env["IDLE_MASKS"] = ground_masks(rom.read_bytes(), layout)
+    if case == "air":
+        env["AIR_MASKS"], env["AIR_COLORS"] = air_data(rom.read_bytes(), layout)
     script = Path(__file__).with_name(f"penguinland_level01_{case}_replay.tcl")
     command = [os.environ.get("OPENMSX_BIN", "openmsx"), "-machine", machine,
                "-cart", str(rom), "-romtype", mapper, "-script", str(script)]
