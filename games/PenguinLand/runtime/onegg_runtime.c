@@ -15,9 +15,24 @@ uint8_t pl_onegg_contact,pl_onegg_contact_id;
 static uint8_t probe(uint8_t x,uint8_t y,void *ctx) {
     (void)ctx; return pl_onegg_tile_class(x,y);
 }
+static uint16_t player_screen_y_fp(void)
+{
+    return (uint16_t)(penguin.y_fp+0x1000L-(int32_t)pl_player_scroll_px*256L);
+}
+
+int16_t pl_player_start_jump_velocity(void)
+{
+    uint8_t x=(uint8_t)((uint16_t)(penguin.x_fp+0x800L)>>8);
+    uint8_t screen_y=(uint8_t)(player_screen_y_fp()>>8);
+    /* 0E66: foot anchor minus 40, using the original byte wrap. */
+    uint8_t terrain=pl_onegg_tile_class(x,(uint8_t)(screen_y-40U));
+
+    return (int16_t)pl_onegg_jump_velocity(terrain,pl_onegg_jump_modifier);
+}
+
 static void load_player(pl_onegg *p) {
     p->x=(uint16_t)(penguin.x_fp+0x800L);
-    p->y=(uint16_t)(penguin.y_fp+0x1000L-(int32_t)pl_player_scroll_px*256L);
+    p->y=player_screen_y_fp();
     p->vx=(uint16_t)pl_player_vx_fp; p->vy=(uint16_t)pl_player_vy_fp;
     p->state=pl_player_on_egg?5:3; p->stun=pl_onegg_stun; p->gravity=0x20;
     /* Penguin_Init: live SMS hitbox is constant in this rolling-egg slice. */
@@ -61,7 +76,7 @@ uint8_t pl_onegg_runtime_service(uint8_t trig,uint8_t previous) {
     if(pl_onegg_step(&p,&e,(uint8_t)(trig&&!previous),(uint8_t)(!trig&&previous),probe,0)) {
         /* 0E66: normal (non-run) StartJump subset, animation/audio not ported. */
         p.state=3;
-        p.vy=pl_onegg_jump_velocity(probe((uint8_t)(p.x>>8),(uint8_t)((p.y>>8)-40U),0),pl_onegg_jump_modifier);
+        p.vy=(uint16_t)pl_player_start_jump_velocity();
     }
     pl_onegg_contact=e.contact; pl_onegg_contact_id=e.contact_id;
     store_player(&p); return 1;

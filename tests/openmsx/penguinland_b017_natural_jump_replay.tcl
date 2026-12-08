@@ -2,11 +2,15 @@
 set throttle off
 set speed 500
 set evidence [open $::env(PROBE_OUT) w]
+set expectedVy 0xFC80
+if {[info exists ::env(JUMP_MODIFIER_ADDR)]} {
+    set expectedVy 0xFC00
+}
 set entered 0
 set impulse 0
 set rose 0
 proc sample {} {
-    global evidence entered impulse rose entryY
+    global evidence entered impulse rose entryY expectedVy
     set onEgg [debug read memory $::env(ONEGG_ADDR)]
     set y [debug read memory 0xD802]
     set vyAddr $::env(PLAYER_VY_ADDR)
@@ -15,12 +19,15 @@ proc sample {} {
         set entered 1
         set entryY $y
         puts $evidence "enter y=$entryY, press Button 1"
+        if {[info exists ::env(JUMP_MODIFIER_ADDR)]} {
+            debug write memory $::env(JUMP_MODIFIER_ADDR) 1
+        }
         keymatrixdown 8 1
         after time 0.30 {keymatrixup 8 1}
     }
-    if {$entered && $onEgg == 0 && $vy == 0xFC80 && !$impulse} {
+    if {$entered && $onEgg == 0 && $vy == $expectedVy && !$impulse} {
         set impulse 1
-        puts $evidence "exit with impulse FC80h"
+        puts $evidence "exit with impulse [format %04X $vy]h"
         screenshot $::env(PROBE_PNG)
     }
     if {$impulse && $y < $entryY} {

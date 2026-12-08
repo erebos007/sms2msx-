@@ -8,4 +8,5 @@ extern uint8_t pl_onegg_contact,pl_onegg_contact_id;
 /* Only the rolling egg is supported by this experimental adapter. */
 uint8_t pl_onegg_runtime_service(uint8_t trig, uint8_t previous) PL_RUNTIME_ABI;
 uint8_t pl_onegg_runtime_enter(int32_t old_x) PL_RUNTIME_ABI;
+int16_t pl_player_start_jump_velocity(void);
 #endif

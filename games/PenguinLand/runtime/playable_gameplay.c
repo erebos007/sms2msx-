@@ -53,10 +53,14 @@ void pl_gameplay_step(void) {
         uint16_t x=(uint16_t)((uint32_t)penguin.x_fp>>8);
         /* Penguin_Walk checks current support before dispatching StartJump. */
         if(pl_player_floor_support(x,y+16U)) {
+#ifdef PL_ONEGG_EXPERIMENT
+            pl_player_vy_fp=pl_player_start_jump_velocity();
+#else
             pl_player_vy_fp=-(int16_t)0x0380;
             if(y>=pl_player_scroll_px+24U &&
                pl_player_terrain_solid((x+8U)>>3,(y-24U)>>3,&world))
                 pl_player_vy_fp=-(int16_t)0x0280;
+#endif
             penguin.grounded=0;
             previous_trigger=trig;
             /* StartJump returns to the dispatcher. Air integrates next tick. */
