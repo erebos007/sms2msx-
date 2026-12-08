@@ -1,3 +1,13 @@
+## Plan de cadence et de fidélité
+
+1. Mesurer la construction des couches, la résolution des motifs et la préparation des couleurs séparément. Échantillonner le repos, le défilement, le creusement et une scène avec ennemis. Rapporter le temps CPU et le nombre d’images vidéo écoulées par service, en plus du compteur VBlank.
+2. Réduire les écritures temporaires de la liste de sprites. Mesurer la construction directe du tampon SAT et la comparaison de palettes. Préserver l’ordre des couches, la règle D8h et les motifs du SAT affiché. Comparer les captures et rejouer le niveau sur les deux mappers et les deux profils.
+3. Réduire le coût de la simulation selon le profil en mouvement. Traiter les sondes de terrain de Gangow et de l’œuf, puis les opérations 8.8 du joueur. Conserver l’ordre des objets et les effets observés dans la source SMS. À 60 Hz, une image offre 16,67 ms. Avec un envoi VDP de 3,58 ms, la préparation et les autres traitements disposent d’environ 13 ms dans la boucle actuelle.
+4. Élargir les identifiants ROM de motifs et de palettes. Les quatre séries manquantes demandent 371 motifs et 300 palettes distincts avec la conversion actuelle. Conserver les 64 emplacements physiques du cache et mesurer le coût de la résolution d’identifiants plus larges. Reprendre le repos, la marche et les airs selon les séquences SMS. Tester ensuite l’état complet de creusement, avec alignement et verrou de commandes, puis les poses de contact. Rejouer le parcours après ces changements de comportement.
+5. Valider le budget et la fidélité des animations sur un MSX2 physique avant de généraliser la configuration. Enchaîner avec l’audio et la progression vers le niveau 2.
+
+La réutilisation des palettes déjà en place est intégrée. Le replay chronométré sous C-BIOS ASCII8 dure 317,18 s émulées contre 328,74 s, soit un gain de 11,56 s. Le lot est dans `validation-locale/vdp-framerate/color-reuse`.
+
 ## Préparation des sprites en Z80
 
 Sur le candidat local `validation-locale/vdp-framerate/z80-sat`, la préparation des sprites passe de 48,05 à 36,79 ms et le service entier de 100,14 à 83,45 ms au repos. Les quatre replays froids atteignent la victoire avec trois vies et 6 700 points. Les traces distinguent la préparation CPU, l’attente du VBlank et les transferts VDP. Le prochain profil doit isoler la construction des couches de sprites, puis mesurer Gangow et l’œuf séparément. [Contrats du framework](docs/FRAMEWORK_ARCHITECTURE.md#reusable-contracts-recovered-from-the-level-1-port)

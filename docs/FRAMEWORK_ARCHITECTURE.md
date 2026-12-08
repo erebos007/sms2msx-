@@ -139,6 +139,8 @@ The Z80 SAT packer reduced the preparation time for sprites, cache and colors fr
 
 A separate experiment skipped calls to Gangow's update for inactive slots. It freed 1.87 ms of CPU preparation and still took 83.45 ms per service at the median. The spare time went into waiting for the same VBlank. Keep this distinction when judging micro-optimizations.
 
+The sprite color preparation can return immediately when the staged and displayed color lists have the same size and contents. Reset invalidates the comparison, and SAT packing and mask resolution still run. At rest, the combined sprite interval fell from 36.79 to 32.37 ms. The full route took 317.18 instead of 328.74 emulated seconds on C-BIOS ASCII8, a reduction of 11.56 seconds. A separate atlas audit found that the proposed poses also extend the palette catalogue from 195 to 300 entries, so both logical ID ranges need attention.
+
 ## Framework quality gates
 
 A component is not considered part of the shared framework solely because it was useful for Penguin Land. Before promoting it:

@@ -36,6 +36,7 @@ extern uint16_t frame_count,pl_player_scroll_px;
 uint8_t pl_color_run_count,pl_color_run_first[18],pl_color_run_size[18];
 static uint8_t previous_colors[PL_PLAYABLE_SPRITES];
 static uint8_t packed_colors[PL_PLAYABLE_SPRITES];
+static uint8_t previous_color_count;
 static uint16_t sat_scroll;
 static uint8_t sat_count;
 
@@ -130,7 +131,10 @@ void pl_prepare_actors(uint16_t scroll)
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
 
-    if(!frame_count) memset(previous_colors,255U,sizeof(previous_colors));
+    if(!frame_count) {
+        memset(previous_colors,255U,sizeof(previous_colors));
+        previous_color_count=255U;
+    }
     if(!penguin.grounded) pose=3U;
     else if(penguin.vx) pose=(uint8_t)(1U+penguin_frame);
     table=(uint8_t)((pose&2U)+player_facing_right);
@@ -309,6 +313,9 @@ void pl_prepare_actors(uint16_t scroll)
     pack_visible_sprites();
     pl_sprite_cache_resolve(sat_shadow,packed.written);
     pl_color_run_count=0U;
+    if(packed.written==previous_color_count &&
+       !memcmp(packed_colors,previous_colors,packed.written)) return;
+    previous_color_count=packed.written;
     for(i=0;i<packed.written;++i) {
         pattern=packed_colors[i];
         if(pattern!=previous_colors[i]) {
