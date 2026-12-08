@@ -491,12 +491,14 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #ifdef PL_B2_DIAGNOSTIC
     pl_b2_diag_step(&b2_diag);
 #endif
-    { uint16_t py=(uint16_t)(penguin.y_fp/256L);
-      if (py>112U && py-112U>wanted) wanted=py-112U;
+    {
 #ifdef PL_EGG_PLAYABLE
+      /* Scroll_Update follows Egg_Y once a landing requests a scroll. */
       if(egg_camera_target>wanted) wanted=egg_camera_target;
-      /* Follow both actors at the SMS two-pixel scroll step. */
       if(wanted>*pixel+2U) wanted=*pixel+2U;
+#else
+      uint16_t py=(uint16_t)(penguin.y_fp/256L);
+      if (py>112U && py-112U>wanted) wanted=py-112U;
 #endif
       if(wanted>TOTAL_SCROLL_PIXELS) wanted=TOTAL_SCROLL_PIXELS;
 #ifdef PL_C0_DIAGNOSTIC

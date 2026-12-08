@@ -16,6 +16,7 @@
 #include "moving_blocks.h"
 #include "round_bonus.h"
 #include "ending.h"
+#include "round_status.h"
 #include "level01_source_sprites.h"
 #include "vdp_burst.h"
 #include "../../../src/backend/msx2/sprite_sat.h"
@@ -92,113 +93,129 @@ void pl_prepare_actors(uint16_t scroll)
             }
         }
     } else {
-    if(pl_level_rock.active) {
-        uint8_t part;
-        for(part=0U;part<2U;++part) {
-            sms2msx_sat_actor *sprite;
-            if(indices[54U+part]==255U) continue;
-            sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)((pl_level_rock.x_fp>>8)-8U);
-            sprite->world_y=pl_player_scroll_px+pl_level_rock.y-17U;
-            sprite->enabled=1U;
-            sprite->pattern=indices[54U+part];
-            sprite->attribute=color_ids[54U+part];
+        if(pl_level_rock.active) {
+            uint8_t part;
+            for(part=0U;part<2U;++part) {
+                sms2msx_sat_actor *sprite;
+                if(indices[54U+part]==255U) continue;
+                sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)((pl_level_rock.x_fp>>8)-8U);
+                sprite->world_y=pl_player_scroll_px+pl_level_rock.y-17U;
+                sprite->enabled=1U;
+                sprite->pattern=indices[54U+part];
+                sprite->attribute=color_ids[54U+part];
+            }
         }
-    }
-    if(pl_level_bomb.active) {
-        uint8_t part;
-        const uint8_t *frame=indices+56U+pl_level_bomb.animation_frame*4U;
-        const uint8_t *colors=color_ids+56U+pl_level_bomb.animation_frame*4U;
-        for(part=0U;part<4U;++part) {
-            sms2msx_sat_actor *sprite;
-            if(frame[part]==255U) continue;
-            sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)((pl_level_bomb.x_fp>>8)-8U);
-            sprite->world_y=pl_player_scroll_px+pl_level_bomb.y-(part&2U?16U:32U);
-            sprite->enabled=1U;
-            sprite->pattern=frame[part];
-            sprite->attribute=colors[part];
+        if(pl_level_bomb.active) {
+            uint8_t part;
+            const uint8_t *frame=indices+56U+pl_level_bomb.animation_frame*4U;
+            const uint8_t *colors=color_ids+56U+pl_level_bomb.animation_frame*4U;
+            for(part=0U;part<4U;++part) {
+                sms2msx_sat_actor *sprite;
+                if(frame[part]==255U) continue;
+                sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)((pl_level_bomb.x_fp>>8)-8U);
+                sprite->world_y=pl_player_scroll_px+pl_level_bomb.y-(part&2U?16U:32U);
+                sprite->enabled=1U;
+                sprite->pattern=frame[part];
+                sprite->attribute=colors[part];
+            }
         }
-    }
-    if(pl_level_cameel.bird.active) {
-        uint8_t part;
-        uint8_t bird_x=(uint8_t)(pl_level_cameel.bird.x_fp>>8);
-        uint16_t bird_y=pl_player_scroll_px+(pl_level_cameel.bird.y_fp>>8);
-        const uint8_t *frame=indices+20U+pl_level_cameel.animation_frame*8U;
-        const uint8_t *colors=color_ids+20U+pl_level_cameel.animation_frame*8U;
-        for(part=0U;part<8U;++part) {
-            sms2msx_sat_actor *sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)(bird_x+(part&2U?4:-12));
-            sprite->world_y=bird_y-(part&4U?8U:24U);
-            sprite->enabled=1U;
-            sprite->pattern=frame[part];
-            sprite->attribute=colors[part];
+        if(pl_level_cameel.bird.active) {
+            uint8_t part;
+            uint8_t bird_x=(uint8_t)(pl_level_cameel.bird.x_fp>>8);
+            uint16_t bird_y=pl_player_scroll_px+(pl_level_cameel.bird.y_fp>>8);
+            const uint8_t *frame=indices+20U+pl_level_cameel.animation_frame*8U;
+            const uint8_t *colors=color_ids+20U+pl_level_cameel.animation_frame*8U;
+            for(part=0U;part<8U;++part) {
+                sms2msx_sat_actor *sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)(bird_x+(part&2U?4:-12));
+                sprite->world_y=bird_y-(part&4U?8U:24U);
+                sprite->enabled=1U;
+                sprite->pattern=frame[part];
+                sprite->attribute=colors[part];
+            }
         }
-    }
-    if(pl_level_cameel.brick.active) {
-        uint8_t part;
-        uint16_t brick_y=pl_player_scroll_px+(pl_level_cameel.brick.y_fp>>8);
-        for(part=0U;part<2U;++part) {
-            sms2msx_sat_actor *sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)((pl_level_cameel.brick.x_fp>>8)-8U);
-            sprite->world_y=brick_y-8U;
-            sprite->enabled=1U;
-            sprite->pattern=indices[52U+part];
-            sprite->attribute=color_ids[52U+part];
+        if(pl_level_cameel.brick.active) {
+            uint8_t part;
+            uint16_t brick_y=pl_player_scroll_px+(pl_level_cameel.brick.y_fp>>8);
+            for(part=0U;part<2U;++part) {
+                sms2msx_sat_actor *sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)((pl_level_cameel.brick.x_fp>>8)-8U);
+                sprite->world_y=brick_y-8U;
+                sprite->enabled=1U;
+                sprite->pattern=indices[52U+part];
+                sprite->attribute=color_ids[52U+part];
+            }
         }
-    }
-    for(i=0U;i<PL_BLOCK_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
-        const pl_moving_block *block=&pl_moving_blocks[i];
-        uint8_t part;
-        if(block->state!=PL_BLOCK_SLIDE && block->state!=PL_BLOCK_SHAKE &&
-           block->state!=PL_BLOCK_FALL) continue;
-        for(part=64U;part<66U && count<PL_PLAYABLE_SPRITES;++part) {
-            sms2msx_sat_actor *sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)(block->x-8U);
-            sprite->world_y=block->y-17U;
-            sprite->enabled=1U;
-            sprite->pattern=indices[part];
-            sprite->attribute=color_ids[part];
+        for(i=0U;i<PL_BLOCK_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
+            const pl_moving_block *block=&pl_moving_blocks[i];
+            uint8_t part;
+            if(block->state!=PL_BLOCK_SLIDE && block->state!=PL_BLOCK_SHAKE &&
+               block->state!=PL_BLOCK_FALL) continue;
+            for(part=64U;part<66U && count<PL_PLAYABLE_SPRITES;++part) {
+                sms2msx_sat_actor *sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)(block->x-8U);
+                sprite->world_y=block->y-17U;
+                sprite->enabled=1U;
+                sprite->pattern=indices[part];
+                sprite->attribute=color_ids[part];
+            }
         }
-    }
-    for(i=0U;i<PL_GANGOW_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
-        const pl_gangow_actor *bear=&pl_level_gangow[i];
-        uint16_t bear_y=pl_player_scroll_px+bear->ground.screen_y;
-        uint8_t bear_x=(uint8_t)(bear->ground.x_fp>>8),part;
-        int16_t screen_y=(int16_t)(bear_y-scroll);
-        const pl_gangow_timed *timed=&bear->ground.timed;
-        uint8_t offset;
-        const uint8_t *frame,*colors;
-        if(!bear->active || screen_y<1 || screen_y>=216) continue;
-        offset=(uint8_t)(66U+4U*(timed->descriptor-0x2c73U)+8U*timed->animation_frame);
-        frame=indices+offset;
-        colors=color_ids+offset;
-        for(part=0U;part<8U && count<PL_PLAYABLE_SPRITES;++part) {
-            sms2msx_sat_actor *sprite;
-            if(frame[part]==255U) continue;
-            sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)(bear_x+(part&2U?0:-16));
-            sprite->world_y=bear_y-(part&4U?8U:24U);
-            sprite->enabled=1U;
-            sprite->pattern=frame[part];
-            sprite->attribute=colors[part];
+        for(i=0U;i<PL_GANGOW_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
+            const pl_gangow_actor *bear=&pl_level_gangow[i];
+            uint16_t bear_y=pl_player_scroll_px+bear->ground.screen_y;
+            uint8_t bear_x=(uint8_t)(bear->ground.x_fp>>8),part;
+            int16_t screen_y=(int16_t)(bear_y-scroll);
+            const pl_gangow_timed *timed=&bear->ground.timed;
+            uint8_t offset;
+            const uint8_t *frame,*colors;
+            if(!bear->active || screen_y<1 || screen_y>=216) continue;
+            offset=(uint8_t)(66U+4U*(timed->descriptor-0x2c73U)+8U*timed->animation_frame);
+            frame=indices+offset;
+            colors=color_ids+offset;
+            for(part=0U;part<8U && count<PL_PLAYABLE_SPRITES;++part) {
+                sms2msx_sat_actor *sprite;
+                if(frame[part]==255U) continue;
+                sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)(bear_x+(part&2U?0:-16));
+                sprite->world_y=bear_y-(part&4U?8U:24U);
+                sprite->enabled=1U;
+                sprite->pattern=frame[part];
+                sprite->attribute=colors[part];
+            }
         }
-    }
-    for(i=0U;i<PL_ROUND_BONUS_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
-        const pl_round_bonus *bonus=&pl_round_bonuses[i];
-        uint8_t part;
-        if(bonus->state!=2U) continue;
-        for(part=210U;part<212U && count<PL_PLAYABLE_SPRITES;++part) {
-            sms2msx_sat_actor *sprite;
-            if(indices[part]==255U) continue;
-            sprite=&actors[count++];
-            sprite->screen_x=(uint8_t)(bonus->x-8U);
-            sprite->world_y=bonus->y-4U;
-            sprite->enabled=1U;
-            sprite->pattern=indices[part];
-            sprite->attribute=color_ids[part];
+        for(i=0U;i<PL_ROUND_BONUS_SLOTS && count<PL_PLAYABLE_SPRITES;++i) {
+            const pl_round_bonus *bonus=&pl_round_bonuses[i];
+            uint8_t part;
+            if(bonus->state!=2U) continue;
+            for(part=210U;part<212U && count<PL_PLAYABLE_SPRITES;++part) {
+                sms2msx_sat_actor *sprite;
+                if(indices[part]==255U) continue;
+                sprite=&actors[count++];
+                sprite->screen_x=(uint8_t)(bonus->x-8U);
+                sprite->world_y=bonus->y-4U;
+                sprite->enabled=1U;
+                sprite->pattern=indices[part];
+                sprite->attribute=color_ids[part];
+            }
         }
-    }
+        {
+            static const uint8_t time_x[4]={176U,192U,216U,224U};
+            uint8_t t=(uint8_t)(pl_round_time_fp>>8),digit;
+            if(t>99U) t=99U;
+            for(digit=0U;digit<4U && count<PL_PLAYABLE_SPRITES;++digit) {
+                uint8_t index;
+                sms2msx_sat_actor *sprite=&actors[count++];
+                if(digit<2U) index=(uint8_t)(228U+digit);
+                else index=(uint8_t)(230U+(digit==2U ? t/10U : t%10U));
+                sprite->screen_x=time_x[digit];
+                sprite->world_y=scroll+183U;
+                sprite->enabled=1U;
+                sprite->pattern=indices[index];
+                sprite->attribute=color_ids[index];
+            }
+        }
     }
     packed.written=0;
     for(i=0;i<count;++i) {

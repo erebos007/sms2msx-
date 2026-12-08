@@ -111,6 +111,11 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         pixels(rom, descriptor, -8, -16, 16, 0x17440, 0x40, 24)
         for descriptor in (*range(0x3792,0x379a,2),*range(0x37c1,0x37c9,2))
     ]
+    time_label = pixels(rom, 0x2C28, -16, -8, 32, 0x14E20, 0x10, 0xCC)
+    time_digits = [
+        pixels(rom, descriptor, -4, -8, 16, 0x14E20, 0x10, 0xCC)
+        for descriptor in range(0x2C37,0x2C4B,2)
+    ]
     palettes, layers = {}, {}
     atlas = bytearray()
 
@@ -156,6 +161,10 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             append_layers(*encode(bonus,0,0,colors_map))
             for bear in ending_bears:
                 append_layers(*encode(bear,0,0,colors_map))
+            for x in (0,16):
+                append_layers(*encode(time_label,x,0,colors_map,1),count=1)
+            for digit in time_digits:
+                append_layers(*encode(digit,0,0,colors_map,1),count=1)
         return (array(f"pl_sprite_color_ids_{number}", color_ids) +
                 array(f"pl_sprite_indices_{number}", indices))
 
