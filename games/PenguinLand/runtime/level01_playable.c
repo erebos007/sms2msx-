@@ -488,6 +488,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     }
 #ifdef PL_EGG_PLAYABLE
     pl_level_gangow_service(*pixel,(uint8_t)(wanted==*pixel));
+    if(!scheduler.pending) pl_level_apply_hazard_terrain(&b2_live.terrain,scheduler.scroll_row);
     pl_level_cameel_service(*pixel,(uint8_t)(wanted==*pixel));
 #endif
     pl_prepare_actors(wanted);

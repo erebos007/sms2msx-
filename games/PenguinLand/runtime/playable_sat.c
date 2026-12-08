@@ -71,6 +71,33 @@ void pl_prepare_actors(uint16_t scroll)
     actors[10].pattern=indices[18U+(((frame_count-1U)>>3)&1U)];
     actors[10].attribute=0;
     actors[10].enabled=(uint8_t)(pl_preview_egg_marker_screen_y>=8U);
+    if(pl_level_rock.active) {
+        uint8_t part;
+        for(part=0U;part<2U;++part) {
+            sms2msx_sat_actor *sprite;
+            if(indices[70U+part]==255U) continue;
+            sprite=&actors[count++];
+            sprite->screen_x=(uint8_t)((pl_level_rock.x_fp>>8)-8U);
+            sprite->world_y=pl_player_scroll_px+pl_level_rock.y-17U;
+            sprite->enabled=1U;
+            sprite->pattern=indices[70U+part];
+            sprite->attribute=0;
+        }
+    }
+    if(pl_level_bomb.active) {
+        uint8_t part;
+        const uint8_t *frame=indices+72U+pl_level_bomb.animation_frame*4U;
+        for(part=0U;part<4U;++part) {
+            sms2msx_sat_actor *sprite;
+            if(frame[part]==255U) continue;
+            sprite=&actors[count++];
+            sprite->screen_x=(uint8_t)((pl_level_bomb.x_fp>>8)-8U);
+            sprite->world_y=pl_player_scroll_px+pl_level_bomb.y-(part&2U?16U:32U);
+            sprite->enabled=1U;
+            sprite->pattern=frame[part];
+            sprite->attribute=0;
+        }
+    }
     if(pl_level_cameel.bird.active) {
         uint8_t part;
         uint8_t bird_x=(uint8_t)(pl_level_cameel.bird.x_fp>>8);

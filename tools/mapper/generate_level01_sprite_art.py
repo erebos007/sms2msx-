@@ -52,8 +52,8 @@ def build(rom, out, patterns_c, gangow_spawns):
         for col in range(16):
             pair = record[row*8+col//2]
             code = (pair if col&1 else pair>>4)&15
-            if code>=10:
-                spawns.extend((row, 16*col+8))
+            if code>=8:
+                spawns.extend((row, 16*col+8, code))
     gangow_spawns.write_text("\n".join(array("level01_gangow_spawns",spawns)) + "\n")
     palette = list(rom[0x209A:0x20AA])
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
@@ -93,6 +93,11 @@ def build(rom, out, patterns_c, gangow_spawns):
         pixels(rom, descriptor, -16, -24, 32, 0x14E20, 0x10, 0xCC)
         for descriptor in (0x2C83, 0x2C85)
     ]
+    rock = pixels(rom, 0x2EF9, -8, -17, 16, 0x14E20, 0x10, 0xCC)
+    bombs = [
+        pixels(rom, descriptor, -8, -32, 32, 0x14E20, 0x10, 0xCC)
+        for descriptor in (0x2FEC, 0x2FEE)
+    ]
     palettes = {}
 
     def sprite_table(number, images):
@@ -127,6 +132,10 @@ def build(rom, out, patterns_c, gangow_spawns):
         append_large(birds)
         append_layers(*encode(brick,0,0,colors_map))
         append_large(gangows, skip_blank=True)
+        append_layers(*encode(rock,0,0,colors_map), skip_blank=True)
+        for bomb in bombs:
+            for y in (0,16):
+                append_layers(*encode(bomb,0,y,colors_map), skip_blank=True)
         if len(atlas)>2048:
             raise ValueError(f"sprite table {number} exceeds 2048 bytes")
         return (array(f"pl_sprite_patterns_{number}", atlas),

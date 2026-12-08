@@ -7,6 +7,9 @@
 #include "egg13_contact.h"
 #include "world_collision.h"
 #include "bg_anim.h"
+#ifdef PL_EGG_PLAYABLE
+#include "gangow_level.h"
+#endif
 uint8_t pl_preview_egg_x,pl_preview_egg_y,pl_preview_egg_state;
 uint8_t pl_preview_egg_outcome,pl_preview_egg_falls;
 uint16_t pl_preview_egg_world_y,pl_preview_egg_x_fp;
@@ -112,6 +115,12 @@ void pl_preview_egg_tick(const uint8_t *classes,uint16_t scroll_px)
             if(next_y>=scroll_px) {
                 uint16_t screen_y=next_y-scroll_px;
                 uint8_t route=PL_EGG13_ROUND_OUTCOME;
+#ifdef PL_EGG_PLAYABLE
+                if(screen_y<256U && pl_level_rock_at_point(pl_preview_egg_x,(uint8_t)screen_y)) {
+                    route=(uint8_t)(pl_preview_egg_marker_screen_y+8U)>=screen_y ?
+                          PL_EGG13_LAND : PL_EGG13_ROUND_OUTCOME;
+                } else
+#endif
                 if(screen_y<PL_EGG13_CONTACT_CUTOFF) {
                     uint8_t klass=0U;
                     if((next_y>>3)<PL_WORLD_HEIGHT)
