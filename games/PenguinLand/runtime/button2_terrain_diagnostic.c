@@ -2,6 +2,7 @@
 #pragma bank 4
 #endif
 #include "button2_terrain_diagnostic.h"
+#include "level01_results.h"
 /* Strictly optional synthetic diagnostic; does not read Button2 input, nor
  * claim to duplicate original H23 triggering geometry. It exercises the
  * production state kernel + WORLD/PNT as source-derived graphics are staged. */
@@ -63,7 +64,7 @@ void pl_b2_diag_step(pl_b2_diagnostic *ctx)
 #ifdef PL_B2_H24_DIAGNOSTIC
  h24_probe_step(ctx);
  /* Publish source-gate diagnostics before the later WORLD50/66 test starts. */
- { volatile uint8_t *r=(volatile uint8_t *)0xD800;
+ { volatile uint8_t *r=pl_level01_results;
    r[35]=ctx->h24_gate_result;
    r[36]=ctx->h24_changes;
    r[37]=ctx->terrain.classes[10U*32U+12U];
@@ -109,7 +110,7 @@ void pl_b2_diag_step(pl_b2_diagnostic *ctx)
      ctx->final_restore=1U;
    }
  }
- { volatile uint8_t *r=(volatile uint8_t *)0xD800;
+ { volatile uint8_t *r=pl_level01_results;
    r[28]=ctx->class20_changes;
    r[29]=ctx->terrain.classes[50U*32U+4U];
    r[30]=ctx->terrain.world->world_pnt[50U*32U+4U];

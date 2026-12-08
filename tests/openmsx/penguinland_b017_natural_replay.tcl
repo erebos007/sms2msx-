@@ -1,3 +1,4 @@
+source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 # Natural keyboard replay for the existing B017 candidate.
 set throttle off
 set speed 500
@@ -11,12 +12,12 @@ proc sample {} {
     set onEgg [debug read memory $::env(ONEGG_ADDR)]
     if {$onEgg == 1 && !$entered} {
         set entered 1
-        puts $evidence "enter x=[debug read memory 0xD801] y=[debug read memory 0xD802] egg_x=[debug read memory $::env(EGG_X_ADDR)]"
+        puts $evidence "enter x=[debug read memory [pl_result_addr 0x01]] y=[debug read memory [pl_result_addr 0x02]] egg_x=[debug read memory $::env(EGG_X_ADDR)]"
         screenshot $::env(PROBE_PNG)
     }
     if {$onEgg == 0 && $entered && !$exited} {
         set exited 1
-        puts $evidence "exit x=[debug read memory 0xD801] y=[debug read memory 0xD802]"
+        puts $evidence "exit x=[debug read memory [pl_result_addr 0x01]] y=[debug read memory [pl_result_addr 0x02]]"
     }
     after time 0.002 sample
 }
@@ -34,8 +35,8 @@ if {[info exists ::env(ONEGG_H28_FIXTURE)] && $::env(ONEGG_H28_FIXTURE) eq "1"} 
     after time 14.5 {keymatrixup 8 128}
 }
 after time 16 {
-    set overruns [expr {[debug read memory 0xD80A] | ([debug read memory 0xD80B] << 8)}]
-    set pending [debug read memory 0xD80D]
+    set overruns [expr {[debug read memory [pl_result_addr 0x0A]] | ([debug read memory [pl_result_addr 0x0B]] << 8)}]
+    set pending [debug read memory [pl_result_addr 0x0D]]
     if {!$entered || !$exited || $overruns != 0 || $pending != 0} {
         puts $evidence "FAIL entered=$entered exited=$exited vblank_overruns=$overruns pending_failures=$pending polls=$polls"
         close $evidence

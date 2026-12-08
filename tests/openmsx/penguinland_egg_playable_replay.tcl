@@ -1,3 +1,4 @@
+source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 set throttle off
 set speed 500
 if {![info exists ::env(PROBE_OUT)]} {error "PROBE_OUT missing"}
@@ -5,7 +6,7 @@ set f [open $::env(PROBE_OUT) w]
 proc snap {prefix} {
  global f
  puts $f "${prefix}_PC=[reg PC]"
- foreach i {0 1 2 9 10 11 12 13 15 35 36 37 38 39 40 41 42 43 44 45 46 47} {puts $f "${prefix}_ram_$i=[debug read memory [expr {0xD800+$i}]]"}
+ foreach i {0 1 2 9 10 11 12 13 15 35 36 37 38 39 40 41 42 43 44 45 46 47} {puts $f "${prefix}_ram_$i=[debug read memory [pl_result_addr $i]]"}
  foreach {name address} {tl 0x814c tr 0x814d bl 0x816c br 0x816d} {puts $f "${prefix}_pnt_$name=[debug read VRAM $address]"}
  flush $f
 }
@@ -21,19 +22,19 @@ set last_x -1
 set stable 0
 proc replay_step {} {
  global f phase last_frame jumped left_frame jump_frame action_frame last_x stable
- if {[debug read memory 0xD800] != 199} {
+ if {[debug read memory [pl_result_addr 0x00]] != 199} {
     after time 0.002 replay_step
     return
  }
- set frame [expr {[debug read memory 0xD807]+256*[debug read memory 0xD808]}]
+ set frame [expr {[debug read memory [pl_result_addr 0x07]]+256*[debug read memory [pl_result_addr 0x08]]}]
  if {$frame == $last_frame} {
     after time 0.002 replay_step
     return
  }
  set last_frame $frame
- set x [debug read memory 0xD801]
- set y [debug read memory 0xD802]
- set grounded [debug read memory 0xD809]
+ set x [debug read memory [pl_result_addr 0x01]]
+ set y [debug read memory [pl_result_addr 0x02]]
+ set grounded [debug read memory [pl_result_addr 0x09]]
  switch -- $phase {
     start {
         if {$frame >= 16 && $grounded} {

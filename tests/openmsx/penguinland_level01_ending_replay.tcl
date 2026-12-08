@@ -1,3 +1,4 @@
+source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 # Instrumented terminal handler test; no claim about the full route.
 set throttle off
 set speed 500
@@ -16,10 +17,10 @@ proc store {addr value size} {
 }
 proc step {} {
     global evidence injected
-    if {[byte 0xD800]!=0xc7} return
-    set frame [word 0xD807]
+    if {[byte [pl_result_addr 0x00]]!=0xc7} return
+    set frame [word [pl_result_addr 0x07]]
     if {$frame<16} return
-    set scroll [word 0xD803]
+    set scroll [word [pl_result_addr 0x03]]
     if {$scroll<784} {
         store $::env(CAMERA_ADDR) 784 2
         store [expr {$::env(PLAYER_ADDR)+4}] [expr {(784+112)<<8}] 4
@@ -40,15 +41,15 @@ proc step {} {
 }
 proc observe {} {
     global evidence injected seen
-    set state [byte 0xD827]
+    set state [byte [pl_result_addr 0x27]]
     if {$state==1} {
-        puts $evidence "FAIL loss before the ending at scroll=[word 0xD803] injected=$injected"
+        puts $evidence "FAIL loss before the ending at scroll=[word [pl_result_addr 0x03]] injected=$injected"
         close $evidence
         exit 1
     }
     if {$state==2 && !$seen} {
         set seen 1
-        puts $evidence "victory started at scroll=[word 0xD803] time=[word $::env(TIME_ADDR)]"
+        puts $evidence "victory started at scroll=[word [pl_result_addr 0x03]] time=[word $::env(TIME_ADDR)]"
         flush $evidence
     }
     if {$state==3} {
@@ -62,7 +63,7 @@ proc observe {} {
             }
         }
         set expected [format "%06d" [expr {$time*50+3000}]]
-        set misses [word 0xD80A]
+        set misses [word [pl_result_addr 0x0A]]
         if {$panel==110 && $score eq $expected && $misses==0} {
             puts $evidence "PASS complete ending panel tiles=$panel score=$score time=$time vblank_overruns=$misses"
         } else {
@@ -74,10 +75,10 @@ proc observe {} {
     }
     after time 0.1 observe
 }
-debug watchpoint create -type write_mem -address 0xD82F -command step
+debug watchpoint create -type write_mem -address [pl_result_addr 0x2F] -command step
 after time 15 observe
 after time 260 {
-    puts $evidence "FAIL timeout ending phase=[byte 0xD827] scroll=[word 0xD803]"
+    puts $evidence "FAIL timeout ending phase=[byte [pl_result_addr 0x27]] scroll=[word [pl_result_addr 0x03]]"
     close $evidence
     exit 1
 }

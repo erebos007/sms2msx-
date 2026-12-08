@@ -1,3 +1,4 @@
+source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 set throttle off
 set speed 500
 # openMSX 22.0 C0 diagnostic probe for Agent C PR #25.
@@ -16,7 +17,7 @@ after time 30 {
     set f [open $::env(SMS2MSX_PROBE_REPORT) w]
     puts $f "pc=[reg PC]"
     for {set i 0} {$i < 28} {incr i} {
-        puts $f [format "ram_%02d=%d" $i [debug read memory [expr {0xD800+$i}]]]
+        puts $f [format "ram_%02d=%d" $i [debug read memory [pl_result_addr $i]]]
     }
     puts $f "vdp_r23=[debug read {VDP regs} 23]"
     # WORLD row 50 maps to physical MSX2 ring row 18, independently of

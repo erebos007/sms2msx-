@@ -18,6 +18,9 @@ for mapper in ascii8 ascii16; do
  rom="$ROOT/build/penguinland-playable/penguinland_level01_$mapper.rom"
  cp "$rom" "$OUT/$mapper.rom"
  cp "$ROOT/build/penguinland-playable/penguinland_level01_$mapper.map" "$OUT/$mapper.map"
+ RESULT_ADDR=$(awk '$1 == "_pl_level01_results" { print "0x" substr($3, 2); exit }' "$OUT/$mapper.map")
+ test -n "$RESULT_ADDR"
+ export RESULT_ADDR
  scenarios='action control'
  if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ]; then
   scenarios="$scenarios onegg"

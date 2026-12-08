@@ -23,6 +23,9 @@ for mapper in ascii8 ascii16; do
  test "$(wc -c < "$src" | tr -d ' ')" = 131072
  cp "$src" "$OUT/roms/$mapper.rom"
  cp "$ROOT/build/penguinland-playable/penguinland_level01_${mapper}.map" "$OUT/roms/$mapper.map"
+ RESULT_ADDR=$(awk '$1 == "_pl_level01_results" { print "0x" substr($3, 2); exit }' "$OUT/roms/$mapper.map")
+ test -n "$RESULT_ADDR"
+ export RESULT_ADDR
  sha256sum "$OUT/roms/$mapper.rom"
  for scenario in ctrl a_held hold none; do
   export B2_LIVE_SCENARIO="$scenario" B2_LIVE_RESULT="$OUT/$mapper-$scenario.txt"

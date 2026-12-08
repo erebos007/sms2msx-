@@ -28,6 +28,7 @@ build_mode() {
         src="$ROOT/build/penguinland-playable/penguinland_level01_${mapper}.rom"
         test "$(wc -c < "$src" | tr -d ' ')" = 131072
         cp "$src" "$OUT/$label/$mapper.rom"
+        cp "${src%.rom}.map" "$OUT/$label/$mapper.map"
         sha256sum "$OUT/$label/$mapper.rom"
     done
 }
@@ -37,6 +38,9 @@ for label in no-diagnostic diagnostic; do
     for mapper in ascii8 ascii16; do
         case "$mapper" in ascii8) romtype=ASCII8;; ascii16) romtype=ASCII16;; esac
         rom="$OUT/$label/$mapper.rom"
+        RESULT_ADDR=$(awk '$1 == "_pl_level01_results" { print "0x" substr($3, 2); exit }' "$OUT/$label/$mapper.map")
+        test -n "$RESULT_ADDR"
+        export RESULT_ADDR
         export SMS2MSX_PROBE_REPORT="$OUT/$label/$mapper.txt"
         export SMS2MSX_PROBE_PNG="$OUT/$label/$mapper.png"
         if command -v xvfb-run >/dev/null 2>&1; then

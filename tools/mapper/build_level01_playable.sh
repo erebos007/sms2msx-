@@ -172,6 +172,21 @@ assert m, 'fixed ROM code head not found'
 end=int(m.group(1),16)
 assert end<0x5F00, f'fixed ROM code head exceeds conservative limit: 0x{end:04x}'
 print('fixed CODE end',hex(end))
+def address(symbol):
+    match=re.search(rf'^{symbol}\s*= \$([0-9A-Fa-f]+)',s,re.M)
+    if not match:
+        raise ValueError(f"{map_path}: missing {symbol}")
+    return int(match[1],16)
+
+ram_end=address('__DATA_END_head')
+assert ram_end<=0xF000, f'linked data leave too little room for the MSX stack: {ram_end:#06x}'
+if re.search(r'^_level_classes\s*=',s,re.M):
+    ranges=sorted((address(symbol),size,symbol) for symbol,size in (
+        ('_level_world',32*110),('_level_classes',32*110),('_pl_level01_results',48)))
+    for (start,size,symbol),(next_start,_,next_symbol) in zip(ranges,ranges[1:]):
+        assert start+size<=next_start, f'{symbol} overlaps {next_symbol}'
+    assert 0xC000<=ranges[0][0] and ranges[-1][0]+ranges[-1][1]<=ram_end
+    print('linked telemetry',hex(address('_pl_level01_results')))
 PYMAP
  sha256sum "$rom.rom"
 done

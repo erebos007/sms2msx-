@@ -25,6 +25,9 @@ for mapper in ascii8 ascii16; do
   test "$(wc -c < "$src" | tr -d ' ')" = 131072
   cp "$src" "$OUT/roms/$mapper.rom"
   cp "$ROOT/build/penguinland-playable/penguinland_level01_${mapper}.map" "$OUT/roms/$mapper.map"
+  RESULT_ADDR=$(awk '$1 == "_pl_level01_results" { print "0x" substr($3, 2); exit }' "$OUT/roms/$mapper.map")
+  test -n "$RESULT_ADDR"
+  export RESULT_ADDR
   sha256sum "$OUT/roms/$mapper.rom"
   export B2_PROBE_OUT="$OUT/$mapper.txt" B2_PROBE_PNG="$OUT/$mapper.png"
   if command -v xvfb-run >/dev/null 2>&1; then

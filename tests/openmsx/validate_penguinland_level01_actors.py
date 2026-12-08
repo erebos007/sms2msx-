@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay actor and ending checks on locally built Level 1 ROMs."""
+"""Replay actor, ending and full-route checks on local Level 1 ROMs."""
 
 import argparse
 import hashlib
@@ -36,6 +36,17 @@ CASES = {
         "TIME_ADDR": "_pl_round_time_fp",
         "SCORE_ADDR": "_pl_round_score_bcd",
     },
+    "route": {
+        "BEAR_ADDR": "_pl_level_gangow",
+        "EGG_X_ADDR": "_pl_preview_egg_x",
+        "EGG_Y_ADDR": "_pl_preview_egg_world_y",
+        "FRAME_ADDR": "_frame_count",
+        "LIVES_ADDR": "_pl_round_lives",
+        "PLAYER_ADDR": "_penguin",
+        "SCORE_ADDR": "_pl_round_score_bcd",
+        "TIME_ADDR": "_pl_round_time_fp",
+        "WORLD_ADDR": "_level_classes",
+    },
 }
 
 
@@ -48,8 +59,11 @@ def run_case(rom_dir, output, machine, mapper, case):
     evidence = run_dir / "result.txt"
     env = dict(os.environ, SDL_AUDIODRIVER="dummy", PROBE_OUT=str(evidence),
                PROBE_PNG=str(run_dir / "capture.png"))
-    for key, symbol in CASES[case].items():
+    for key, symbol in {"RESULT_ADDR": "_pl_level01_results", **CASES[case]}.items():
         match = re.search(rf"^{symbol}\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        if not match and key == "RESULT_ADDR" and case != "route":
+            env[key] = "0xD800"
+            continue
         if not match:
             raise ValueError(f"{base}.map has no {symbol}")
         env[key] = "0x" + match[1]
@@ -67,6 +81,8 @@ def run_case(rom_dir, output, machine, mapper, case):
                    if line.startswith("PASS ")), None)
     if result is None:
         raise ValueError(f"No passing result in {evidence}")
+    if case == "route" and not (run_dir / "capture.png").is_file():
+        raise ValueError(f"No ending capture in {run_dir}")
     sha = hashlib.sha256(rom.read_bytes()).hexdigest()
     print(machine, mapper, case, sha, result, flush=True)
 
@@ -75,7 +91,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--cases", nargs="+", choices=CASES, default=list(CASES))
+    parser.add_argument("--cases", nargs="+", choices=CASES,
+                        default=["blocks", "cameel", "ending"])
     parser.add_argument("--machines", nargs="+", default=["C-BIOS_MSX2_64K", "Sony_HB-F1"])
     args = parser.parse_args()
     for machine, mapper, case in itertools.product(args.machines, ("ASCII8", "ASCII16"),

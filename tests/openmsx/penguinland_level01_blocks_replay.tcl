@@ -1,3 +1,4 @@
+source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 # Instrumented player placement; the jump and push then use MSX controls.
 set throttle off
 set speed 500
@@ -16,10 +17,10 @@ proc store {addr value size} {
 }
 proc step {} {
     global evidence phase first seen
-    if {[byte 0xD800]!=0xc7} return
-    set frame [word 0xD807]
+    if {[byte [pl_result_addr 0x00]]!=0xc7} return
+    set frame [word [pl_result_addr 0x07]]
     if {$frame<16} return
-    set scroll [word 0xD803]
+    set scroll [word [pl_result_addr 0x03]]
     set base $::env(BLOCK_ADDR)
     set bstate [byte [expr {$base+6}]]
     set rock_class [byte [expr {$::env(CLASS_ADDR)+18*32+18}]]
@@ -65,5 +66,5 @@ proc step {} {
         exit 1
     }
 }
-debug watchpoint create -type write_mem -address 0xD82F -command step
+debug watchpoint create -type write_mem -address [pl_result_addr 0x2F] -command step
 after time 70 {puts $evidence "FAIL timeout"; close $evidence; exit 1}

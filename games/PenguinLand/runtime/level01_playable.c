@@ -78,7 +78,11 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #include "terrain_c0_diagnostic.h"
 #endif
 
-#define RESULT ((volatile uint8_t *)0xD800)
+#include "level01_results.h"
+#ifdef PL_REAL_LEVEL01_C0_ASSETS
+volatile uint8_t pl_level01_results[PL_LEVEL01_RESULT_BYTES];
+#endif
+#define RESULT pl_level01_results
 #define PNT_BASE 0x8000UL
 #define WORLD_ROWS 110U
 #define RING_ROWS 32U
@@ -636,7 +640,7 @@ reset_round:
     pl_trace_reset();
 #endif
 #endif
-    for(i=0;i<48;++i) RESULT[i]=0;
+    for(i=0;i<PL_LEVEL01_RESULT_BYTES;++i) RESULT[i]=0;
     sms_banked_copy_world(level_world);
     world.world_pnt=level_world; world.solid_ids=0;
 #ifdef PL_REAL_LEVEL01_C0_ASSETS

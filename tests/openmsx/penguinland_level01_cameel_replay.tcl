@@ -1,3 +1,4 @@
+source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 # Wait with no controls for the original 0800h anti-idle timer.
 set throttle off
 set speed 500
@@ -28,7 +29,7 @@ proc sample_cameel {} {
     }
     if {$seen && !$flight_seen && [debug read memory [expr {$base+7}]]} {
         set bird_x [expr {[read_word [expr {$base+3}]]>>8}]
-        set count [debug read memory 0xD80F]
+        set count [debug read memory [pl_result_addr 0x0F]]
         for {set sprite 0} {$sprite<$count} {incr sprite} {
             set x [debug read VRAM [expr {0xaa01+4*$sprite}]]
             if {$x==(255&($bird_x-12)) || $x==(255&($bird_x+4))} {set flight_seen 1}
@@ -38,10 +39,10 @@ proc sample_cameel {} {
         set release 1
         puts $evidence "release frame=$frame x_fp=[read_word [expr {$base+3}]]"
     }
-    if {[debug read memory 0xD827] == 1} {
+    if {[debug read memory [pl_result_addr 0x27]] == 1} {
         set lives [debug read memory $::env(LIVES_ADDR)]
-        set overrun [read_word 0xD80A]
-        set pending [debug read memory 0xD80D]
+        set overrun [read_word [pl_result_addr 0x0A]]
+        set pending [debug read memory [pl_result_addr 0x0D]]
         if {$seen && $release && $flight_seen && $lives==2 && !$overrun && !$pending} {
             puts $evidence "PASS egg hit frame=$frame lives=$lives vblank_overrun=$overrun pending=$pending"
             close $evidence
@@ -60,7 +61,7 @@ proc status {} {
     for {set i 0} {$i < 18} {incr i} {
         lappend state [format %02X [debug read memory [expr {$base+$i}]]]
     }
-    puts $evidence "status frame=[read_word 0xD807] camera=[read_word 0xD803] outcome=[debug read memory 0xD827] model=$state"
+    puts $evidence "status frame=[read_word [pl_result_addr 0x07]] camera=[read_word [pl_result_addr 0x03]] outcome=[debug read memory [pl_result_addr 0x27]] model=$state"
     flush $evidence
     after time 10 status
 }

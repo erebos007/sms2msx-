@@ -4,6 +4,7 @@
 #pragma bank 4
 #endif
 #include "button2_live.h"
+#include "level01_results.h"
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
 #include "gangow_level.h"
@@ -218,7 +219,7 @@ void pl_b2_live_step_bios(pl_b2_live *ctx,uint8_t button1_down,
 }
 void pl_b2_live_report(const pl_b2_live *ctx)
 {
- volatile uint8_t *r=(volatile uint8_t*)0xD800;
+ volatile uint8_t *r=pl_level01_results;
  if(!ctx)return;
  r[40]=ctx->edges;r[41]=ctx->accepted;r[42]=ctx->phases;
  r[43]=ctx->last_action;r[44]=ctx->dropped;r[45]=ctx->unsupported;
