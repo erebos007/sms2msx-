@@ -50,7 +50,27 @@ void sms2msx_vdp_upload_page_prepared(uint16_t address,
     ld a,(_burst_count)
     ld b,a
     ld c,098h
-    otir
+    and 7
+    jr z,pl_page_burst_blocks
+    ld d,a
+pl_page_burst_tail:
+    outi
+    dec d
+    jr nz,pl_page_burst_tail
+    ld a,b
+    or a
+    jr z,pl_page_burst_end
+pl_page_burst_blocks:
+    outi
+    outi
+    outi
+    outi
+    outi
+    outi
+    outi
+    outi
+    jp nz,pl_page_burst_blocks
+pl_page_burst_end:
 #endasm
 }
 #endif
