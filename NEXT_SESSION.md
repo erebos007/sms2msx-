@@ -1,3 +1,7 @@
+## 2026-12-08 — H28 et OnEgg validés dans les mêmes ROM de test
+
+Les 12 replays passent sur C-BIOS MSX2 64K et Sony HB-F1 avec les deux mappers. La suite OnEgg a atteint puis quitté l’état au clavier dans la configuration H28. Les deux ROM B017 jouables habituelles restent identiques au lot précédent. Le prochain chantier source concerne les producteurs et consommateurs C297h/C2A9h. Voir [le rapport](docs/reports/LOCAL_C003_B017_20261208.md).
+
 ## 2026-12-08 — Reprise locale et validation C003/B017
 
 Le dépôt complet est disponible sur codex/local-continuation, issue de df53c04. Voir [le rapport de reprise locale](docs/reports/LOCAL_C003_B017_20261208.md) pour les ROM, empreintes et replays. C003 reproduit les SHA historiques. B017 a été reconstruit au commit historique 8ab884e et l’entrée/sortie naturelle OnEgg a été vérifiée sous C-BIOS et Sony, avec les deux mappers, avec et sans trace. Le scénario H28 historique compile une autre configuration qui écarte OnEgg. La coexistence des deux comportements reste à valider. Les branches historiques et la PR 54 restent en place.
