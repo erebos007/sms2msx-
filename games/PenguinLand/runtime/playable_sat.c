@@ -26,7 +26,8 @@ extern uint8_t color_first,color_length,penguin_frame;
 extern pl_actor penguin;
 #ifdef PL_EGG_PLAYABLE
 extern uint8_t player_facing_right;
-static uint8_t previous_patterns[PL_PLAYABLE_SPRITES]={255,255,255,255,255,255,255,255,255,255};
+extern uint16_t frame_count;
+static uint8_t previous_patterns[PL_PLAYABLE_SPRITES]={255,255,255,255,255,255,255,255,255,255,255};
 
 void pl_upload_source_sprites(void)
 {
@@ -61,8 +62,14 @@ void pl_prepare_actors(uint16_t scroll)
         actors[i].attribute=0;
         actors[i].enabled=(uint8_t)(pl_preview_egg_world_y>=17U);
     }
-    /* The penguin has four layers per line, the egg adds two.
-     * Their total is below the V9938 eight-per-line limit by construction. */
+    /* Object 2 copies the egg X. Its marker Y is a SCREEN anchor,
+     * and ForceField_Follow advances one image every eight services. */
+    actors[10].screen_x=(uint8_t)(pl_preview_egg_x-8U);
+    actors[10].world_y=scroll+pl_preview_egg_marker_screen_y-8U;
+    actors[10].pattern=pl_source_sprite_indices[66U+(((frame_count-1U)>>3)&1U)];
+    actors[10].attribute=0;
+    actors[10].enabled=(uint8_t)(pl_preview_egg_marker_screen_y>=8U);
+    /* At most four player layers, two egg layers and one marker per line. */
     packed.written=0;
     for(i=0;i<PL_PLAYABLE_SPRITES;++i) {
         uint8_t raw_y;

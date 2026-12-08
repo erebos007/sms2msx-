@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "runtime_bank_policy.h"
 #ifdef PL_EGG_PLAYABLE
-#define PL_PLAYABLE_SPRITES 10U
+#define PL_PLAYABLE_SPRITES 11U
 void pl_upload_source_sprites(void) PL_RUNTIME_ABI;
 #else
 #define PL_PLAYABLE_SPRITES 3U

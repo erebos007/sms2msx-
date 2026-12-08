@@ -71,8 +71,8 @@ def build(rom, out):
     atlas, colors, indices = bytearray(), bytearray(), bytearray()
     layers = {}
 
-    def append_layers(pattern, lines):
-        for i in range(2):
+    def append_layers(pattern, lines, count=2):
+        for i in range(count):
             key = (pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16])
             if key not in layers:
                 layers[key] = len(layers) * 4
@@ -84,6 +84,14 @@ def build(rom, out):
         for x, y in ((0,0),(16,0),(0,16),(16,16)):
             append_layers(*encode(image,x,y,colors_map))
     append_layers(*encode(egg,0,0,colors_map))
+    # ForceField_Follow uses the two descriptors at 1858h. Round_Setup
+    # maps bank 5 8E20h to VRAM 4200h, the first byte of sprite tile 10h.
+    for descriptor in (0x1858, 0x185A):
+        field = pixels(rom, descriptor, -8, -8, 16, 0x14E20, 0x10, 2)
+        masks, lines = encode(field, 0, 0, colors_map)
+        if not any(masks[:32]) or any(masks[32:]):
+            raise ValueError("unexpected Force Field palette layers")
+        append_layers(masks, lines, count=1)
     if len(atlas)>2048:
         raise ValueError("actor patterns exceed SCREEN 4 sprite table")
     out.write_text("\n".join(array("pl_source_sprite_patterns",atlas)+
