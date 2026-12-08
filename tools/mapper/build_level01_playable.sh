@@ -100,7 +100,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then

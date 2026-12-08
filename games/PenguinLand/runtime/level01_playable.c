@@ -51,6 +51,7 @@ static uint8_t b2_phase_graphics[24], b2_class40_graphics[12];
 #endif
 #ifdef PL_EGG_PLAYABLE
 #include "egg_preview.h"
+#include "round_status.h"
 #ifdef PL_GAMEPLAY_TRACE
 #include "playable_trace.h"
 #endif
@@ -374,6 +375,7 @@ static uint8_t run_one_frame(uint16_t *pixel) {
 #endif
     ++frame_count;
 #ifdef PL_EGG_PLAYABLE
+    pl_round_time_tick();
     pl_player_scroll_px=*pixel;
 #endif
     pl_gameplay_step();
@@ -596,6 +598,7 @@ reset_round:
     gameplay_init();
 #ifdef PL_EGG_PLAYABLE
     pl_preview_egg_init();
+    pl_round_time_reset();
     egg_camera_target=0U;
 #endif
     bios_screen4();
@@ -682,6 +685,7 @@ reset_round:
         RESULT[38]=pl_preview_egg_falls;
         if(pl_preview_round_won) {
             /* Hold the final scene until the Ending_Run presentation is ported. */
+            pl_round_score_finish();
             RESULT[39]=2U;
             for(;;) wait_vblank();
         }
@@ -707,6 +711,7 @@ reset_round:
             while(!read_jump()) wait_vblank();
             while(read_jump()) wait_vblank();
             pl_round_lives=3U;
+            pl_round_score_bcd[0]=pl_round_score_bcd[1]=pl_round_score_bcd[2]=0U;
             goto reset_round;
         }
 #endif
