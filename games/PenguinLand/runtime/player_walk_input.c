@@ -1,4 +1,6 @@
-#ifdef PL_MUTABLE_BANKED
+#if defined(PL_MUTABLE_BANKED) && defined(PL_EGG_PLAYABLE)
+#pragma bank 4
+#elif defined(PL_MUTABLE_BANKED)
 #pragma bank 6
 #endif
 
