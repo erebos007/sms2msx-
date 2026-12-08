@@ -15,6 +15,7 @@ CASES = {
     "walk": {
         "CACHE_MASK_ADDR": "_cache_mask",
         "FACING_ADDR": "_player_facing_right",
+        "IDLE_PHASE_ADDR": "_pl_player_idle_phase",
         "STRIDE_ADDR": "_pl_player_stride",
         "VX_ADDR": "_pl_player_vx_fp",
     },
@@ -56,8 +57,8 @@ CASES = {
 }
 
 
-def walk_masks(rom, layout):
-    """Expected logical masks for the source's eight walk phases."""
+def ground_masks(rom, layout):
+    """Expected logical masks for the SMS walk and idle sequences."""
     def table(name, size):
         symbol = re.search(rf"^{name}\s*= \$([a-fA-F0-9]+)", layout, re.M)
         if not symbol:
@@ -66,8 +67,8 @@ def walk_masks(rom, layout):
         offset = (address >> 16) * 0x4000 + (address & 0x3fff)
         return rom[offset:offset + size]
 
-    extended = table("_pl_sprite_indices_4", 48)
-    high = table("_pl_sprite_walk_mask_high", 48)
+    extended = table("_pl_sprite_indices_4", 80)
+    high = table("_pl_sprite_player_mask_high", 80)
     extended = [lo | hi << 8 for lo, hi in zip(extended, high)]
     expected = []
     for facing in range(2):
@@ -77,7 +78,10 @@ def walk_masks(rom, layout):
         pose0b, pose0d, pose0f = (extended[start + i:start + i + 8] for i in (0, 16, 32))
         for pose in (pose07, pose09, pose0b, pose09, pose07, pose0d, pose0f, pose0d):
             expected.extend(pose)
-    return " ".join(map(str, expected))
+    idle01 = list(table("_pl_sprite_indices_0", 8))
+    idle03, idle05 = extended[48:56], extended[64:72]
+    return (" ".join(map(str, expected)),
+            " ".join(map(str, idle01 + idle03 + idle05 + idle03)))
 
 
 def run_case(rom_dir, output, machine, mapper, case):
@@ -100,7 +104,7 @@ def run_case(rom_dir, output, machine, mapper, case):
     if case == "blocks":
         env["CRUSH_WITNESS"] = "1"
     if case == "walk":
-        env["WALK_MASKS"] = walk_masks(rom.read_bytes(), layout)
+        env["WALK_MASKS"], env["IDLE_MASKS"] = ground_masks(rom.read_bytes(), layout)
     script = Path(__file__).with_name(f"penguinland_level01_{case}_replay.tcl")
     command = [os.environ.get("OPENMSX_BIN", "openmsx"), "-machine", machine,
                "-cart", str(rom), "-romtype", mapper, "-script", str(script)]

@@ -11,7 +11,6 @@
 #include "../../../src/backend/msx2/sprite_sat_writer.h"
 #ifdef PL_EGG_PLAYABLE
 #include "playable_gameplay.h"
-#include "player_walk_input.h"
 #include "egg_preview.h"
 #include "cameel_actors.h"
 #include "gangow_level.h"
@@ -163,7 +162,8 @@ pl_sat_pack_done:
 
 void pl_prepare_actors(uint16_t scroll)
 {
-    uint8_t i,pattern,pose=0U,count=11U,table,walk_phase=0U;
+    uint8_t i,pattern,pose=0U,count=11U,table;
+    uint8_t ground_frame=pl_player_ground_frame;
     const uint8_t *indices,*color_ids,*high=zero_mask_high;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
     uint16_t y=(uint16_t)(penguin.y_fp/256L);
@@ -173,19 +173,25 @@ void pl_prepare_actors(uint16_t scroll)
         previous_color_count=255U;
     }
     if(!penguin.grounded) pose=3U;
-    else if(pl_player_vx_fp) {
-        walk_phase=(uint8_t)((pl_player_stride>>10)&7U);
-        pose=walk_phase&1U ? 2U : 1U;
-    }
+    else if(ground_frame==7U) pose=1U;
+    else if(ground_frame==9U) pose=2U;
     table=(uint8_t)((pose&2U)+player_facing_right);
     indices=pl_sprite_indices[table]+(pose&1U)*8U;
     color_ids=pl_sprite_color_ids[table]+(pose&1U)*8U;
-    if(walk_phase==2U || walk_phase>=5U) {
-        uint8_t offset=(uint8_t)(player_facing_right*8U);
-        if(walk_phase>=5U) offset+=(walk_phase==6U ? 32U : 16U);
+    if(penguin.grounded && ground_frame!=1U && !pose) {
+        /* Table 4 holds left/right pairs for 0Bh,0Dh,0Fh,03h,05h. */
+        uint8_t pair,offset;
+        switch(ground_frame) {
+        case 11U: pair=0U; break;
+        case 13U: pair=1U; break;
+        case 15U: pair=2U; break;
+        case 3U: pair=3U; break;
+        default: pair=4U; break;
+        }
+        offset=(uint8_t)(player_facing_right*8U+pair*16U);
         indices=pl_sprite_indices_4+offset;
         color_ids=pl_sprite_color_ids_4+offset;
-        high=pl_sprite_walk_mask_high+offset;
+        high=pl_sprite_player_mask_high+offset;
     }
     /* SMS offsets use a foot anchor, 8 px right and 16 px down
      * from the provisional collision box. */

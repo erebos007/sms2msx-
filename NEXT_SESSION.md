@@ -10,6 +10,8 @@ La réutilisation des palettes déjà en place est intégrée. Le replay chronom
 
 L’écriture directe des bandes du pingouin et la sonde de terrain Z80 de Gangow ramènent ce replay à 307,45 s. Le lot est dans `validation-locale/vdp-framerate/terrain-fast`. Le lot `walk-phase` ajoute la marche normale à huit phases et les identifiants de motifs sur neuf bits. Les palettes sont encore sur huit bits. Reprendre par l’animation de repos puis la capacité des identifiants de palette avant les séquences d’air et de creusement.
 
+Le lot `idle-phase` ajoute le repos normal du SMS et valide le parcours complet sur les quatre configurations. Il contient 315 motifs et 247 palettes. Porter les palettes étendues avant d’intégrer les poses d’air et le creusement.
+
 ## Préparation des sprites en Z80
 
 Sur le candidat local `validation-locale/vdp-framerate/z80-sat`, la préparation des sprites passe de 48,05 à 36,79 ms et le service entier de 100,14 à 83,45 ms au repos. Les quatre replays froids atteignent la victoire avec trois vies et 6 700 points. Les traces distinguent la préparation CPU, l’attente du VBlank et les transferts VDP. Le prochain profil doit isoler la construction des couches de sprites, puis mesurer Gangow et l’œuf séparément. [Contrats du framework](docs/FRAMEWORK_ARCHITECTURE.md#reusable-contracts-recovered-from-the-level-1-port)

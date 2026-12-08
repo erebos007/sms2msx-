@@ -28,6 +28,7 @@ extern uint8_t player_facing_right;
 #ifdef PL_EGG_PLAYABLE
 int16_t pl_player_vy_fp;
 uint16_t pl_player_stride;
+uint8_t pl_player_ground_frame,pl_player_idle_phase;
 extern uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_floor_support(uint16_t x,uint16_t y);
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
@@ -100,8 +101,19 @@ void pl_gameplay_step(void) {
 #ifndef PL_EGG_H28_START
         pl_grounded_egg_push();
 #endif
-        /* Penguin_Walk adds signed 8.8 Vx to C28Eh before Object_MoveX. */
-        if(penguin.grounded) pl_player_stride+=(uint16_t)pl_player_vx_fp;
+        if(penguin.grounded) {
+            static const uint8_t walk_frames[8]={7,9,11,9,7,13,15,13};
+            static const uint8_t idle_frames[4]={1,3,5,3};
+            /* Penguin_Walk adds signed 8.8 Vx to C28Eh before Object_MoveX. */
+            pl_player_stride+=(uint16_t)pl_player_vx_fp;
+            if(left || right || pl_player_vx_fp)
+                pl_player_ground_frame=walk_frames[(pl_player_stride>>10)&7U];
+            else if(++idle_clock==8U) {
+                idle_clock=0U;
+                pl_player_idle_phase=(uint8_t)((pl_player_idle_phase+1U)&3U);
+                pl_player_ground_frame=idle_frames[pl_player_idle_phase];
+            }
+        }
         next_y=(uint8_t)penguin.y_fp+pl_player_vy_fp;
         dy=(int8_t)((uint16_t)next_y>>8);
         penguin.vy=dy;
