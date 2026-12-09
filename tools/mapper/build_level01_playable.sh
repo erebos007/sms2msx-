@@ -62,6 +62,7 @@ C0_COMPILE_FLAGS=""
 C0_EXTRA_SOURCES=""
 C0_EXTRA_H24=""
 ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.c
+PNT_SOURCES="games/PenguinLand/runtime/pnt_ring_recovery.c games/PenguinLand/runtime/pnt_frame_scheduler.c"
 GAMEPLAY_SOURCE=games/PenguinLand/runtime/playable_gameplay.c
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 tools/mapper/augment_level01_c0_assets.py \
@@ -78,6 +79,11 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c"
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.asm
+      PNT_SOURCES=games/PenguinLand/runtime/pnt_frame_scheduler.asm
+      EGG_SOURCE=games/PenguinLand/runtime/egg_preview.asm
+      if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
+        EGG_SOURCE=games/PenguinLand/runtime/egg_preview.c
+      fi
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/player_terrain.asm"
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/player_walk_input.asm"
       python3 "$ROOT/tools/mapper/extract_level01_postmap.py" \
@@ -92,18 +98,22 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
       python3 tools/mapper/generate_level01_sprite_art.py \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h" --patterns-c "$OUT/sprite_patterns.c" --gangow-spawns "$ASSETS/level01_gangow_spawns.h" --bonus-spawns "$ASSETS/level01_bonus_spawns.h"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.c games/PenguinLand/runtime/moving_blocks.c games/PenguinLand/runtime/sprite_pattern_cache.c games/PenguinLand/runtime/round_bonus.c games/PenguinLand/runtime/ending.c games/PenguinLand/runtime/terrain_c0_event.c games/PenguinLand/runtime/terrain_c0_live.c"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.c games/PenguinLand/runtime/moving_blocks.c games/PenguinLand/runtime/sprite_pattern_cache.asm games/PenguinLand/runtime/round_bonus.c games/PenguinLand/runtime/ending.c games/PenguinLand/runtime/terrain_c0_event.c games/PenguinLand/runtime/terrain_c0_live.c"
       if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
       fi
       # OnEgg shares egg velocity storage with the normal rolling path,
       # including in the H28 fixture where rolling itself is disabled.
       if [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ] || [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ]; then
-        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_push.c"
+        if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] && [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
+          C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_push.asm"
+        else
+          C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/egg_push.c"
+        fi
       fi
       if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_ONEGG_EXPERIMENT"
-        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/onegg.c games/PenguinLand/runtime/onegg_runtime.c"
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/onegg.asm games/PenguinLand/runtime/onegg_runtime.asm"
         if [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
           GAMEPLAY_SOURCE=games/PenguinLand/runtime/playable_gameplay.asm
         fi
@@ -112,7 +122,12 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/gangow_actor.c games/PenguinLand/runtime/gangow_timed.c games/PenguinLand/runtime/gangow_level.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.asm games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
+      if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c"
+      else
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/cameel_actors.asm"
+      fi
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.asm games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/gangow_actor.asm games/PenguinLand/runtime/gangow_timed.asm games/PenguinLand/runtime/gangow_level.c $EGG_SOURCE games/PenguinLand/runtime/egg_state12.asm games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_step.asm"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $GAMEPLAY_SOURCE games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
@@ -157,13 +172,12 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   games/PenguinLand/runtime/level01_playable.c \
   src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
-  games/PenguinLand/runtime/world_collision.c \
+  games/PenguinLand/runtime/world_collision.asm \
   "$ACTOR_SOURCE" \
   $C0_EXTRA_SOURCES $C0_EXTRA_H24 \
-  games/PenguinLand/runtime/pnt_ring_recovery.c \
-  games/PenguinLand/runtime/pnt_dirty_queue.c \
-  games/PenguinLand/runtime/pnt_frame_scheduler.c \
-  games/PenguinLand/runtime/pnt_chunk_upload.c \
+  games/PenguinLand/runtime/pnt_dirty_queue.asm \
+  $PNT_SOURCES \
+  games/PenguinLand/runtime/pnt_chunk_upload.asm \
   "$OUT/bank1.c" "$OUT/bank2.c" "$OUT/bank3.c" "$OUT/bank4.c" \
   "$OUT/bank5.c" "$OUT/bank6.c" "$OUT/bank7.c" > "$rom.build.log" 2>&1
  test "$(wc -c < "$rom.rom" | tr -d ' ')" = 131072
