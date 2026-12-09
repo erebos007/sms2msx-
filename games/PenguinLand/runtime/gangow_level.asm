@@ -10,6 +10,7 @@ EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
 EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick
 EXTERN _pl_blocks_touch_gangow, _pl_round_bonus_reset, _pl_round_bonus_service
+EXTERN _pl_player_dig_frame
 EXTERN _pl_terrain_world_set2x2, _pl_round_score_add, banked_call
 EXTERN _pl_gangow_round1, _pl_gangow_round2
 
@@ -263,7 +264,7 @@ push_dispatch:
     cp 8
     jr z,push_walk
     cp 10
-    jr z,begin_hit
+    jp z,begin_hit
     cp 11
     jp z,hit_physics
     jp hit_timer
@@ -279,6 +280,9 @@ turn_right:
     ld a,1
 turn_player:
     ld (_player_facing_right),a
+    xor 1
+    add a,27h
+    ld (_pl_player_reaction_frame),a
     ld a,b
     ld (_penguin+8),a
     ld h,b
@@ -325,12 +329,20 @@ walk_probe:
     call add_velocity
     jp busy
 stop_push:
+    ld a,(_pl_player_vx_fp+1)
+    rlca
+    and 1
+    add a,21h
+    ld (_pl_player_reaction_frame),a
     ld a,9
     ld (push_state),a
     xor a
     ld (push_timer),a
     jp busy
 begin_hit:
+    ld a,(_player_facing_right)
+    add a,21h
+    ld (_pl_player_reaction_frame),a
     ld a,11
     ld (push_state),a
     xor a
@@ -361,7 +373,7 @@ store_hit_speed:
 hit_timer:
     ld hl,push_timer
     dec (hl)
-    jp nz,busy
+    jr nz,advance_reaction
     ld a,(push_state)
     cp 11
     jr nz,clear_push
@@ -377,6 +389,7 @@ hit_timer:
     ld (_penguin+4),a
 clear_push:
     xor a
+    ld (_pl_player_reaction_frame),a
     ld (push_state),a
     ld (_penguin+8),a
     ld (_penguin+9),a
@@ -385,6 +398,19 @@ clear_push:
     ld (_pl_player_vy_fp),hl
     ld a,40h
     ld (invincible),a
+    jp busy
+
+advance_reaction:
+    ld a,(hl)
+    and 7
+    jp nz,busy
+    ld a,(_pl_player_reaction_frame)
+    add a,2
+    cp 27h
+    jr c,record_reaction
+    sub 6
+record_reaction:
+    ld (_pl_player_reaction_frame),a
     jp busy
 
 add_velocity:
@@ -904,7 +930,12 @@ tick_bear:
     ld a,(player_y)
     ld l,a
     push hl
+    ld a,(_pl_player_dig_frame)
+    or a
+    ld a,0
+    jr nz,bear_player_state
     ld a,(_penguin+10)
+bear_player_state:
     ld l,a
     push hl
     ld a,(invincible)

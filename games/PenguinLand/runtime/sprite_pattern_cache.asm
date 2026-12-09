@@ -10,6 +10,8 @@ _pl_sprite_cache_reset:
     ld bc,639
     ld (hl),255
     ldir
+    xor a
+    ld (next_victim),a
     ld hl,_slot_usage
     ld de,_slot_usage+1
     ld bc,63
@@ -73,16 +75,26 @@ retire_next:
 ; HL = mask ID. Return the allocated physical slot in A.
 allocate_mask:
     push hl
-    ld hl,_slot_usage
-    ld c,0
+    ld a,(next_victim)
+    ld c,a
 find_slot:
+    ld l,c
+    ld h,0
+    ld de,_slot_usage
+    add hl,de
     ld a,(hl)
     or a
     jr z,have_slot
-    inc c
-    inc hl
+    ld a,c
+    inc a
+    and 63
+    ld c,a
     jr find_slot
 have_slot:
+    ld a,c
+    inc a
+    and 63
+    ld (next_victim),a
     ld l,c
     ld h,0
     add hl,hl
@@ -145,3 +157,4 @@ SECTION bss_compiler
 _cache_slot: defs 512
 _cache_mask: defs 128
 _slot_usage: defs 64
+next_victim: defs 1

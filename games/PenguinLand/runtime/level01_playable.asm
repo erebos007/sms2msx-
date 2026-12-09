@@ -7,7 +7,7 @@ PUBLIC _read_direction, _read_jump, _level_classes, _level_world, _world
 PUBLIC _row_buffer, _banked_gfx_offset, _banked_gfx_kind
 PUBLIC _sat_shadow, _color_shadow, _packed, _dropped_d8, _color_updates
 PUBLIC _frame_count, _row_count, _dirty_count, _recovery_count, _line_overrun
-PUBLIC _pl_level01_results, _pl_round_lives, _pl_miss_ticks
+PUBLIC _pl_level01_results, _pl_round_lives, _pl_miss_ticks, _pl_level01_dig_enabled
 EXTERN banked_call
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
@@ -18,7 +18,8 @@ EXTERN _pl_actor_init, _pl_gameplay_step
 EXTERN _pl_player_vx_fp, _pl_player_vy_fp, _pl_player_stride
 EXTERN _pl_player_ground_frame, _pl_player_idle_phase, _pl_player_air_phase
 EXTERN _pl_player_air_clock, _pl_player_run_counter, _pl_player_run_flag
-EXTERN _pl_player_horizontal_previous, _pl_player_reset_dig
+EXTERN _pl_player_horizontal_previous, _pl_player_reset_dig, _pl_player_start_dig
+EXTERN _pl_player_dig_frame
 EXTERN _pl_player_on_egg, _pl_onegg_stun, _pl_onegg_jump_modifier
 EXTERN _pl_onegg_contact, _pl_onegg_contact_id
 EXTERN _pl_preview_egg_init, _pl_preview_egg_tick
@@ -522,14 +523,18 @@ run_one_frame:
 service_player:
     call banked_call
     defw _pl_gameplay_step,6
+    ld a,(b2_live+56)
+    push af
     ld hl,b2_live
     push hl
     ld a,(_input_trig)
     ld l,a
     ld h,0
     push hl
+    ld a,(_pl_player_dig_frame)
+    ld b,a
     ld a,(_penguin+9)
-    or a
+    or b
     ld a,0
     jr nz,button_contact
     ld a,(_penguin+10)
@@ -563,6 +568,17 @@ button_contact:
     pop hl
     pop hl
     pop hl
+    pop af
+    ld hl,b2_live+56
+    cp (hl)
+    jr z,service_egg
+    ld a,(b2_live+60)
+    sub 2
+    cp 3
+    jr nc,service_egg
+    call banked_call
+    defw _pl_player_start_dig,6
+service_egg:
     ld a,(_pl_preview_egg_state)
     push af
     ld hl,_level_classes
@@ -1085,6 +1101,8 @@ write_telemetry:
     ld a,(_pl_preview_egg_falls)
     ld (_pl_level01_results+38),a
     ret
+
+_pl_level01_dig_enabled: defb 1
 
 SECTION bss_compiler
 _row_buffer: defs 32

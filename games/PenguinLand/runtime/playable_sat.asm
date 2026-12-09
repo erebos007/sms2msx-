@@ -8,12 +8,13 @@ EXTERN banked_call, _pl_sprite_cache_resolve, _sms2msx_vdp_upload_ram_atomic
 EXTERN _sat_shadow, _color_shadow, _packed, _dropped_d8, _color_updates
 EXTERN _penguin, _player_facing_right, _frame_count, _pl_player_scroll_px
 EXTERN _pl_player_ground_frame, _pl_player_air_phase, _pl_player_reaction_frame
+EXTERN _pl_player_dig_frame
 EXTERN _pl_gangow_player_hidden, _pl_level_gangow, _pl_level_rock, _pl_level_bomb
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_egg_frame
 EXTERN _pl_preview_egg_marker_screen_y, _pl_level_cameel, _pl_moving_blocks
 EXTERN _pl_ending_active, _pl_ending_egg_visible, _pl_ending_bears_react
 EXTERN _pl_ending_bears, _pl_round_bonuses, _pl_round_time_fp
-EXTERN _pl_sprite_indices_0, _pl_sprite_color_ids_0
+EXTERN _pl_actor_layers
 EXTERN _pl_player_pose_0, _pl_player_pose_1, _pl_player_pose_2, _pl_player_pose_3, _pl_player_pose_4
 
 EXTERN _pl_sprite_palettes
@@ -25,129 +26,6 @@ defc GROUP_SLOTS = 21
 defc GANGOW_BYTES = 19
 defc BLOCK_BYTES = 11
 defc BONUS_BYTES = 5
-
-pack_layers:
-    push ix
-    push iy
-    ld ix,6
-    add ix,sp
-    ld iy,(_sat_cursor)
-    ld c,(ix+0)
-    ld b,0
-pl_layers_next:
-    ld a,c
-    or a
-    jp z,pl_layers_done
-    ld a,(ix+2)
-    and 15
-    cp b
-    jp z,pl_layers_done
-    ld e,b
-    ld d,0
-    ld l,(ix+6)
-    ld h,(ix+7)
-    add hl,de
-    ld a,(hl)
-    cp 255
-    jr nz,pl_layers_mask
-    bit 4,(ix+2)
-    jp nz,pl_layers_advance
-    jp pl_layers_consume
-pl_layers_mask:
-    ld l,(ix+10)
-    ld h,(ix+11)
-    ld de,16
-    bit 6,(ix+2)
-    jr z,pl_layers_vertical
-    bit 2,b
-    jr z,pl_layers_clip
-    add hl,de
-    jr pl_layers_clip
-pl_layers_vertical:
-    bit 5,(ix+2)
-    jr z,pl_layers_clip
-    bit 1,b
-    jr z,pl_layers_clip
-    add hl,de
-pl_layers_clip:
-    ld e,l
-    ld d,h
-    push af
-    ld hl,(_sat_scroll)
-    ex de,hl
-    or a
-    sbc hl,de
-    ld a,h
-    or a
-    jr z,pl_layers_positive
-    inc a
-    jr nz,pl_layers_hidden
-    ld a,l
-    cp 241
-    jr c,pl_layers_hidden
-    jr pl_layers_visible
-pl_layers_positive:
-    ld a,l
-    cp 192
-    jr nc,pl_layers_hidden
-pl_layers_visible:
-    add hl,de
-    ld a,l
-    dec a
-    cp 0d8h
-    jr z,pl_layers_forbidden
-    ld (iy+0),a
-    ld a,(ix+8)
-    bit 6,(ix+2)
-    jr z,pl_layers_x
-    bit 1,b
-    jr z,pl_layers_x
-    add a,16
-pl_layers_x:
-    ld (iy+1),a
-    pop af
-    ld (iy+2),a
-    ld (iy+3),0
-    ld de,4
-    add iy,de
-    ld e,b
-    ld d,0
-    ld l,(ix+4)
-    ld h,(ix+5)
-    add hl,de
-    ld a,(hl)
-    push af
-    ld a,(_packed)
-    ld l,a
-    ld h,0
-    add hl,hl
-    ld de,_packed_colors
-    add hl,de
-    pop af
-    ld (hl),a
-    inc hl
-    ld (hl),0
-    ld hl,_packed
-    inc (hl)
-    jp pl_layers_consume
-pl_layers_forbidden:
-    ld hl,(_dropped_d8)
-    inc hl
-    ld (_dropped_d8),hl
-pl_layers_hidden:
-    pop af
-pl_layers_consume:
-    dec c
-pl_layers_advance:
-    inc b
-    jp pl_layers_next
-pl_layers_done:
-    ld (_sat_cursor),iy
-    ld l,c
-    ld h,0
-    pop iy
-    pop ix
-    ret
 
 stage_color_runs:
     push ix
@@ -719,32 +597,273 @@ emit_budgeted:
 
 ; Register entry for ROM table 0. HL=Y, D=X, E=art, B=layout, C=budget.
 emit_group:
-    push hl
-    ld l,d
-    ld h,0
+    ld a,b
+    cp 16
+    jp c,emit_flat_group
+    push ix
+    push bc
+    ld a,b
+    ld (group_layout),a
+    ld a,d
+    ld (group_x),a
     push hl
     ld l,e
-    ld de,_pl_sprite_indices_0
-    add hl,de
-    push hl
-    ld de,_pl_sprite_color_ids_0-_pl_sprite_indices_0
-    add hl,de
-    push hl
-    ld l,b
     ld h,0
+    add hl,hl
+    ld de,_pl_actor_layers
+    add hl,de
     push hl
+    pop ix
+    pop hl
+    push hl
+    call group_clip
+    ld (group_top_y),a
+    ld a,c
+    ld (group_top_visible),a
+    pop hl
+    ld de,16
+    add hl,de
+    call group_clip
+    ld (group_bottom_y),a
+    ld a,c
+    ld (group_bottom_visible),a
+    ld a,(_packed)
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,_packed_colors
+    add hl,de
+    ex de,hl
+    ld hl,(_sat_cursor)
+    pop bc
+    ld a,b
+    and 15
+    ld (group_count),a
+    ld b,0
+group_next:
+    ld a,c
+    or a
+    jr z,group_done
+    ld a,(group_count)
+    cp b
+    jr z,group_done
+    ld a,(ix+0)
+    inc a
+    jr nz,group_present
+    ld a,(group_layout)
+    bit 4,a
+    jr nz,group_advance
+    jr group_consume
+group_present:
+    ld a,(group_layout)
+    bit 6,a
+    jr z,group_is_vertical
+    bit 2,b
+    jr nz,group_bottom
+    jr group_top
+group_is_vertical:
+    bit 5,a
+    jr z,group_top
+    bit 1,b
+    jr nz,group_bottom
+group_top:
+    ld a,(group_top_visible)
+    or a
+    jr z,group_consume
+    ld a,(group_top_y)
+    jr group_check_y
+group_bottom:
+    ld a,(group_bottom_visible)
+    or a
+    jr z,group_consume
+    ld a,(group_bottom_y)
+group_check_y:
+    cp 0d8h
+    jr z,group_forbidden
+    ld (hl),a
+    inc hl
+    ld a,(group_x)
+    bit 1,b
+    jr z,group_store_x
+    ld a,(group_layout)
+    bit 6,a
+    ld a,(group_x)
+    jr z,group_store_x
+    add a,16
+group_store_x:
+    ld (hl),a
+    inc hl
+    ld a,(ix+0)
+    ld (hl),a
+    inc hl
+    ld (hl),0
+    inc hl
+    ld a,(ix+1)
+    ld (de),a
+    inc de
+    xor a
+    ld (de),a
+    inc de
+    jr group_consume
+group_forbidden:
+    push hl
+    ld hl,_dropped_d8
+    inc (hl)
+    jr nz,group_count_forbidden
+    inc hl
+    inc (hl)
+group_count_forbidden:
+    pop hl
+group_consume:
+    dec c
+group_advance:
+    inc ix
+    inc ix
+    inc b
+    jp group_next
+group_done:
+    ld (_sat_cursor),hl
+    ex de,hl
+    ld de,_packed_colors
+    or a
+    sbc hl,de
+    srl l
+    ld a,l
+    ld (_packed),a
     ld l,c
+    pop ix
+    ret
+
+; Flat groups share X and Y across their layers. Empty descriptors still
+; consume slots, so a hidden band can return without walking its art.
+emit_flat_group:
+    push bc
+    push de
+    call group_clip
+    ld (group_top_y),a
+    ld a,c
+    pop de
+    pop bc
+    or a
+    jr z,flat_hidden
+    ld a,(group_top_y)
+    cp 0d8h
+    jr z,flat_forbidden
+    push ix
+    ld a,d
+    ld (group_x),a
+    ld l,e
+    ld h,0
+    add hl,hl
+    ld de,_pl_actor_layers
+    add hl,de
     push hl
-    call pack_layers
-    pop de
-    pop de
-    pop de
-    pop de
-    pop de
-    pop de
+    pop ix
+    ld a,(_packed)
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,_packed_colors
+    add hl,de
+    ex de,hl
+    ld hl,(_sat_cursor)
+flat_layer:
+    ld a,c
+    or a
+    jp z,group_done
+    ld a,(ix+0)
+    inc a
+    jr z,flat_advance
+    ld a,(group_top_y)
+    ld (hl),a
+    inc hl
+    ld a,(group_x)
+    ld (hl),a
+    inc hl
+    ld a,(ix+0)
+    ld (hl),a
+    inc hl
+    ld (hl),0
+    inc hl
+    ld a,(ix+1)
+    ld (de),a
+    inc de
+    xor a
+    ld (de),a
+    inc de
+flat_advance:
+    inc ix
+    inc ix
+    dec c
+    djnz flat_layer
+    jp group_done
+flat_forbidden:
+    ; Check for omitted masks before counting reserved Y slots.
+    ex de,hl
+    ld h,0
+    add hl,hl
+    ld de,_pl_actor_layers
+    add hl,de
+    ld de,(_dropped_d8)
+flat_count:
+    ld a,c
+    or a
+    jr z,flat_count_done
+    ld a,(hl)
+    inc a
+    jr z,flat_count_advance
+    inc de
+flat_count_advance:
+    inc hl
+    inc hl
+    dec c
+    djnz flat_count
+flat_count_done:
+    ld (_dropped_d8),de
+    ld l,c
+    ret
+flat_hidden:
+    ld a,c
+    sub b
+    jr nc,flat_done
+    xor a
+flat_done:
+    ld l,a
+    ret
+
+; HL=world Y. A=raw SAT Y and C=visible flag.
+group_clip:
+    ld b,l
+    ld de,(_sat_scroll)
+    or a
+    sbc hl,de
+    ld c,0
+    ld a,h
+    or a
+    jr z,group_positive
+    inc a
+    ret nz
+    ld a,l
+    cp 241
+    ret c
+    jr group_visible
+group_positive:
+    ld a,l
+    cp 192
+    ret nc
+group_visible:
+    inc c
+    ld a,b
+    dec a
     ret
 
 pack_player:
+    ld a,(_pl_player_reaction_frame)
+    or a
+    jr nz,player_reaction_pose
+    ld a,(_pl_player_dig_frame)
+    or a
+    jr nz,player_dig_pose
     ld a,(_penguin+10)
     or a
     jr z,player_air
@@ -812,6 +931,20 @@ player_direction:
     ld d,(hl)
     ld a,b
 player_pose_offset:
+    jr player_pose_index
+player_reaction_pose:
+    sub 21h
+    add a,20
+    ld de,_pl_player_pose_4
+    jr player_pose_index
+player_dig_pose:
+    sub 1bh
+    add a,14
+    ld b,a
+    ld a,(_player_facing_right)
+    add a,b
+    ld de,_pl_player_pose_4
+player_pose_index:
     ld l,a
     ld h,0
     add hl,hl
@@ -862,8 +995,26 @@ band_visible:
     cp 0d8h
     jr nz,band_pack
     ld hl,(_dropped_d8)
-    ld de,4
-    add hl,de
+    ld a,(ix+1)
+    inc a
+    jr z,band_d8_second
+    inc hl
+band_d8_second:
+    ld a,(ix+5)
+    inc a
+    jr z,band_d8_third
+    inc hl
+band_d8_third:
+    ld a,(ix+9)
+    inc a
+    jr z,band_d8_fourth
+    inc hl
+band_d8_fourth:
+    ld a,(ix+13)
+    inc a
+    jr z,band_d8_done
+    inc hl
+band_d8_done:
     ld (_dropped_d8),hl
     ret
 band_pack:
@@ -877,6 +1028,9 @@ band_pack:
     ld hl,(_sat_cursor)
     ld a,(player_draw_x)
     ld b,a
+    ld a,(ix+1)
+    inc a
+    jr z,band_second
     ld (hl),c
     inc hl
     ld (hl),b
@@ -893,6 +1047,10 @@ band_pack:
     ld a,(ix+3)
     ld (de),a
     inc de
+band_second:
+    ld a,(ix+5)
+    inc a
+    jr z,band_right
     ld (hl),c
     inc hl
     ld (hl),b
@@ -909,9 +1067,13 @@ band_pack:
     ld a,(ix+7)
     ld (de),a
     inc de
+band_right:
     ld a,b
     add a,16
     ld b,a
+    ld a,(ix+9)
+    inc a
+    jr z,band_fourth
     ld (hl),c
     inc hl
     ld (hl),b
@@ -928,6 +1090,10 @@ band_pack:
     ld a,(ix+11)
     ld (de),a
     inc de
+band_fourth:
+    ld a,(ix+13)
+    inc a
+    jr z,band_done
     ld (hl),c
     inc hl
     ld (hl),b
@@ -943,9 +1109,15 @@ band_pack:
     inc de
     ld a,(ix+15)
     ld (de),a
+    inc de
+band_done:
     ld (_sat_cursor),hl
-    ld a,(_packed)
-    add a,4
+    ex de,hl
+    ld de,_packed_colors
+    or a
+    sbc hl,de
+    srl l
+    ld a,l
     ld (_packed),a
     ret
 
@@ -1041,3 +1213,10 @@ _sat_scroll: defs 2
 _sat_cursor: defs 2
 group_slots: defs 1
 player_draw_x: defs 1
+group_layout: defs 1
+group_x: defs 1
+group_top_y: defs 1
+group_top_visible: defs 1
+group_bottom_y: defs 1
+group_bottom_visible: defs 1
+group_count: defs 1

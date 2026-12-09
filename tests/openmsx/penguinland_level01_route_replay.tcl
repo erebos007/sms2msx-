@@ -13,6 +13,7 @@ set last -1
 set first 0
 set original_score 0
 set remaining_time -1
+set push18_target 155
 source [file join [file dirname [info script]] penguinland_telemetry.tcl]
 proc byte addr {debug read memory $addr}
 proc word addr {expr {[byte $addr]+256*[byte [expr {$addr+1}]]}}
@@ -37,7 +38,7 @@ proc enter next {
     set first $last
 }
 proc route {} {
-    global evidence phase last first
+    global evidence phase last first push18_target
     if {[byte [pl_result_addr 0x00]]==199} {
         set frame [word [pl_result_addr 0x07]]
         if {$phase eq "next_round"} {
@@ -221,12 +222,25 @@ proc route {} {
                     if {$x>=174} {keymatrixup 8 129; enter land10}
                 }
                 land10 {
-                    if {$grounded && $y==224} {
+                    if {[info exists ::env(DIG_TICKS_ADDR)] && $grounded &&
+                        $y==208 && $x>=182 && $egg_x>=198} {
+                        keymatrixdown 8 1
+                        # Keep the egg farther right after this alternate descent.
+                        set push18_target 162
+                        enter unmount10
+                        return
+                    }
+                    if {$grounded && $y==224 &&
+                        (![info exists ::env(DIG_TICKS_ADDR)] || $elapsed>=8)} {
                         set pcol [expr {($x+8)>>4}]
                         set ecol [expr {$egg_x>>4}]
                         if {$pcol==$ecol-1} {keymatrixdown 6 2; enter cut10}
                         if {$pcol==$ecol+1} {keymatrixdown 8 16; enter turn10}
                     }
+                }
+                unmount10 {
+                    if {$elapsed>=2} {keymatrixup 8 1}
+                    if {$grounded && $y==224} {enter land10}
                 }
                 turn10 {
                     if {$elapsed>=2} {keymatrixup 8 16; keymatrixdown 6 2; enter cut10}
@@ -235,12 +249,12 @@ proc route {} {
                     if {$elapsed==3} {keymatrixup 6 2; keymatrixdown 8 129}
                     if {$elapsed==10} {keymatrixup 8 1}
                     if {$x>=184} {keymatrixup 8 128}
-                    if {$egg_y>=288 && $scroll>=208} {
-                        if {[info exists ::env(DIG_TICKS_ADDR)] && $grounded && $y==224 && $x<190} {
-                            keymatrixup 6 2
-                            keymatrixdown 8 129
-                            enter cross18
-                        } elseif {$x>194 && $y==224} {
+                    if {[info exists ::env(DIG_TICKS_ADDR)] && $grounded && $y==224 && $x<190 && $egg_y>=270} {
+                        keymatrixup 6 2
+                        keymatrixdown 8 129
+                        enter cross18
+                    } elseif {$egg_y>=288 && $scroll>=208} {
+                        if {$x>194 && $y==224} {
                             keymatrixdown 8 16; enter descend18
                         } else {enter contact18}
                     }
@@ -258,7 +272,7 @@ proc route {} {
                     }
                 }
                 push18 {
-                    if {$egg_x<=155} {keymatrixup 8 16; enter settle18}
+                    if {$egg_x<=$push18_target} {keymatrixup 8 16; enter settle18}
                 }
                 settle18 {
                     if {$grounded && $y==272 && $elapsed>=16 && (($x+8)>>4)==(($egg_x>>4)+1)} {

@@ -110,7 +110,7 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     # The first two distinct walking poses are the 07h and 09h entries
     # of Penguin_Walk's table at 1471h, plus the right-facing bit.
     for frame in (1, 2, 7, 8, 9, 10, 0x11, 0x12, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
-                  3, 4, 5, 6, 0x13, 0x14, 0x15, 0x16):
+                  3, 4, 5, 6, 0x13, 0x14, 0x15, 0x16, *range(0x1b,0x29)):
         address = struct.unpack_from("<H", rom, upload_table + frame * 2)[0]
         if not 0x8000 <= address <= 0xBF00:
             raise ValueError("penguin pattern upload outside SMS bank 3")
@@ -172,10 +172,8 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         def append_layers(pattern, lines, count=2, skip_blank=True):
             for i in range(count):
                 mask, color = pattern[i*32:(i+1)*32], lines[i*16:(i+1)*16]
-                if number==4 and not any(mask):
-                    raise ValueError("extended player poses require four populated layers per band")
                 if skip_blank and not any(mask):
-                    indices.append(255)
+                    indices.append(65535 if number==4 else 255)
                     color_ids.append(255)
                     continue
                 if mask not in layers:
@@ -231,6 +229,9 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             tables.extend(metadata_array("pl_sprite_player_color_high", [index>>8 for index in color_ids]))
         if out.suffix == ".asm":
             tables.extend(metadata_array(f"pl_player_pose_{number}", player_descriptors))
+            if number == 0:
+                actor_layers = [value for pair in zip(indices, color_ids) for value in pair]
+                tables.extend(metadata_array("pl_actor_layers", actor_layers))
         return tables
 
     # Two player poses per logical index table. All tables share a ROM catalogue.

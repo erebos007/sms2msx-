@@ -12,6 +12,10 @@ import subprocess
 
 
 CASES = {
+    "dig": {
+        "DIG_TICKS_ADDR": "_pl_player_dig_ticks",
+        "DIG_FRAME_ADDR": "_pl_player_dig_frame",
+    },
     "air": {
         "AIR_PHASE_ADDR": "_pl_player_air_phase",
         "CACHE_MASK_ADDR": "_cache_mask",

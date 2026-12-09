@@ -86,7 +86,11 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
 SAT_FALLBACK_SOURCES="src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c"
 if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       B2_LIVE_SOURCE=games/PenguinLand/runtime/button2_live.asm
-      PLAYABLE_SAT="games/PenguinLand/runtime/playable_sat.asm $ASSETS/level01_source_sprites.asm"
+      SPRITE_METADATA="$ASSETS/level01_source_sprites.h"
+      if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] && [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
+        SPRITE_METADATA="$ASSETS/level01_source_sprites.asm"
+        PLAYABLE_SAT="games/PenguinLand/runtime/playable_sat.asm $SPRITE_METADATA"
+      fi
       SAT_FALLBACK_SOURCES=
       ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.asm
       PNT_SOURCES=games/PenguinLand/runtime/pnt_frame_scheduler.asm
@@ -122,12 +126,12 @@ if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
         --out "$BANK3" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
       GANGOW_TABLE="$ASSETS/level01_gangow_spawns.h"
       GANGOW_SOURCE=games/PenguinLand/runtime/gangow_level.c
-      if [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
+      if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] && [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
         GANGOW_TABLE="$ASSETS/level01_gangow_spawns.asm"
         GANGOW_SOURCE="games/PenguinLand/runtime/gangow_level.asm $GANGOW_TABLE"
       fi
       python3 tools/mapper/generate_level01_sprite_art.py \
-        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.asm" --patterns-c "$OUT/sprite_patterns.asm" --gangow-spawns "$GANGOW_TABLE" --bonus-spawns "$ASSETS/level01_bonus_spawns.asm"
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$SPRITE_METADATA" --patterns-c "$OUT/sprite_patterns.asm" --gangow-spawns "$GANGOW_TABLE" --bonus-spawns "$ASSETS/level01_bonus_spawns.asm"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
       MOVING_BLOCKS=games/PenguinLand/runtime/moving_blocks.c
       if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] && [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
@@ -223,11 +227,14 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   games/PenguinLand/runtime/pnt_chunk_upload.asm \
   $BANK_STUBS "$BANK3" $BANK6 $POSTMAP_RUNTIME > "$rom.build.log" 2>&1
  test "$(wc -c < "$rom.rom" | tr -d ' ')" = 131072
- python3 - "$rom.map" <<'PYMAP'
+ python3 - "$rom.map" "$PLAYABLE_MAIN" <<'PYMAP'
 from pathlib import Path
 import re,sys
 map_path=Path(sys.argv[1])
 s=map_path.read_text()
+if sys.argv[2].endswith(".asm"):
+    native_c_sources = re.findall(r"(?:games/PenguinLand|src/backend/msx2|build/penguinland-playable)/[^ ,]*\.c(?=::|:)", s)
+    assert not native_c_sources, f"C sources in native ROM: {sorted(set(native_c_sources))}"
 for bank in range(1,8):
     payload=map_path.with_name(f"{map_path.stem}_BANK_{bank:02X}.bin")
     assert payload.stat().st_size<=0x4000, f"{payload.name} exceeds 16 KiB"
