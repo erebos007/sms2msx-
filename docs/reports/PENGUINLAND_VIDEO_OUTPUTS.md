@@ -284,3 +284,36 @@ Les parcours courts sur les deux mappers et les deux profils MSX2
 passent. Le mode vise environ 60 ticks/s en NTSC et 50 ticks/s en PAL.
 Le réglage est validé sur le test de cadence NTSC, avec des relevés
 dans `validation-locale/video-outputs-fast-game-auto`.
+
+Contrôle NTSC sur Armada avec le cœur Gearsystem de Chimera et le
+projet START02 du propriétaire, relu dans une instance indépendante.
+Le cœur annonce 59,923 Hz. openMSX Windows 22.0 utilise C-BIOS MSX2+,
+le mode NTSC (R#9 bit 1 à zéro), la ROM adaptative et 100 % de vitesse.
+La durée murale de la fenêtre stable est 3,151 s pour 3,154 s émulées.
+La marche sur 64 pixels prend 1,068 s côté Chimera et 1,085 s côté
+openMSX, avec 15 changements de pose relevés de chaque côté.
+Time perd une unité en 2,136 s et 2,144 s respectivement.
+Au repos, Chimera présente 28 changements de pose sur 3,65 s,
+openMSX en présente 26 sur 3,57 s. Les mesures couvrent le début du
+niveau. Le débit réel de la fenêtre graphique Chimera, les autres
+acteurs et les transitions de fin de manche demandent un relevé
+distinct. Les traces se trouvent dans `validation-locale/video-outputs-fast-game-auto`.
+
+La méthode réutilisable est décrite dans
+[Timing and rendering for SMS2MSX ports](../architecture/MSX_TIMING_AND_RENDERING.md).
+Sur Armada, le relevé en lecture réelle confirme que Chimera passe
+d'environ 60 à 30 images/s en arrière-plan, à 100 % de vitesse
+configurée. Le compteur SMS met alors 4,28 s par unité, contre
+2,16 s quand Chimera retrouve le premier plan.
+
+Le profil retenu pour les nouveaux essais jouables est
+`SMS2MSX_VIDEO_OUTPUT=screen5-blit SMS2MSX_FAST_GAME=auto`, avec
+les options natives décrites en début de rapport.
+
+Le gel apparent à Time 81 est reproductible après trois pertes
+contre le Cameel sans entrée. La télémétrie indique zéro vie et
+aucune transaction de terrain en échec. La ROM entre alors dans
+l'attente volontaire d'un nouvel appui. Elle présente désormais
+un écran GAME OVER en texte BIOS. Le redémarrage réinitialise les
+vies et restaure le rendu adaptatif. Le scénario de dernière vie
+passe sur C-BIOS MSX2 et Sony HB-F1 en ASCII8 et ASCII16.

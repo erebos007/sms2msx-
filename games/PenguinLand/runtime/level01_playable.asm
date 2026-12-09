@@ -401,6 +401,7 @@ miss_pause:
     ld a,(_pl_round_lives)
     or a
     jp nz,reset_round
+    call show_game_over
 release_current_press:
     call _read_jump
     ld a,l
@@ -419,9 +420,54 @@ release_new_press:
     call _read_jump
     ld a,l
     or a
-    jr z,new_game
+    jp z,new_game
     call wait_vblank
     jr release_new_press
+; The last life leaves the game waiting for a fresh trigger. Give that
+; state its own screen and let reset_round restore the gameplay display.
+show_game_over:
+    xor a
+    call 005fh               ; CHGMOD, 40-column text
+    ; Reuse the text mode with a legible palette after the gameplay colors.
+    di
+    xor a
+    out (99h),a
+    ld a,90h
+    out (99h),a
+    xor a
+    out (9ah),a
+    out (9ah),a
+    ld a,15
+    out (99h),a
+    ld a,90h
+    out (99h),a
+    ld a,77h
+    out (9ah),a
+    ld a,7
+    out (9ah),a
+    ld a,0f0h
+    out (99h),a
+    ld a,87h
+    out (99h),a
+    ei
+    ld hl,game_over_text
+game_over_character:
+    ld a,(hl)
+    or a
+    ret z
+    inc hl
+    push hl
+    call 00a2h               ; CHPUT
+    pop hl
+    jr game_over_character
+
+game_over_text:
+    defb 12,13,10,13,10,13,10,13,10,13,10,13,10,13,10
+    defm "               GAME OVER"
+    defb 13,10,13,10
+    defm "         PRESS FIRE TO PLAY AGAIN"
+    defb 0
+
 new_game:
     xor a
     ld hl,_pl_round_score_bcd
