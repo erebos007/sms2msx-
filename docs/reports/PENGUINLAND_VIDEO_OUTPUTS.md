@@ -268,3 +268,19 @@ Le script de mesure et les résultats sont dans
 `validation-locale/video-outputs-vblank-recheck`. Les timings HR et VR
 ont été contrôlés dans openMSX. Une validation sur machine physique
 reste à faire.
+
+### Cadence de simulation et frameskip
+
+Avec `SMS2MSX_FAST_GAME=auto`, le profil SCREEN 5 blit vise un tick de
+jeu par VBlank BIOS. Quand un tick suivant est déjà dû, le moteur
+peut sauter le rendu du tick courant tout en appliquant les mutations
+de terrain. Il limite à trois les rendus consécutifs sautés et borne
+le retard à rattraper. Les publications attendent le VBlank sans
+consommer l'interruption utilisée par JIFFY.
+
+Sur le test NTSC, la marche sur 64 pixels prend 1,085 s contre 1,068 s
+sur SMS. Le compteur perd une unité en 2,144 s contre 2,136 s.
+Les parcours courts sur les deux mappers et les deux profils MSX2
+passent. Le mode vise environ 60 ticks/s en NTSC et 50 ticks/s en PAL.
+Le réglage est validé sur le test de cadence NTSC, avec des relevés
+dans `validation-locale/video-outputs-fast-game-auto`.

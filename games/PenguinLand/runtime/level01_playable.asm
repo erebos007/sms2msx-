@@ -12,7 +12,8 @@ PUBLIC wait_vblank, publish_sprite_page, present_address, present_bytes, present
 PUBLIC wanted, scroll_changed, bg_anim_upload_sections, bg_anim_patterns, bg_anim_colors
 PUBLIC good_frames, first_vblank_miss
 EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
-EXTERN pl_bitmap_begin_frame
+EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
+EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
@@ -66,6 +67,8 @@ _main:
     ld a,1
     ld (_pl_round_number),a
 reset_round:
+    xor a
+    ld (fast_fraction),a
     ld hl,reset_start
     ld de,reset_start+1
     ld bc,reset_end-reset_start-1
@@ -197,8 +200,23 @@ terrain_assets:
     ld a,81h
     out (99h),a
     ei
+    ld a,(0fc9eh)
+    ld (adaptive_deadline),a
+    xor a
+    ld (adaptive_skipped),a
 
 main_loop:
+    ld a,pl_adaptive_game
+    or a
+    jr nz,main_tick
+    ld a,pl_video_option
+    cp 6
+    call z,pl_bitmap_begin_frame
+    call load_fast_budget
+main_tick:
+    ld a,pl_adaptive_game
+    or a
+    call nz,adaptive_wait_tick
     call run_one_frame
     jr c,frame_failed
     call write_telemetry
@@ -208,7 +226,57 @@ main_loop:
     ld a,(_pl_preview_round_lost)
     or a
     jp nz,round_miss
-    jr main_loop
+    ld a,pl_adaptive_game
+    or a
+    jr nz,main_tick
+    ld a,(fast_extra_ticks)
+    or a
+    jr z,main_loop
+    dec a
+    ld (fast_extra_ticks),a
+    jr main_tick
+; The fractional profile adds a second extra tick at its configured interval.
+load_fast_budget:
+    ld a,pl_fast_game
+    ld b,a
+    ld a,pl_fast_period
+    or a
+    ld a,b
+    jr z,save_fast_budget
+    ld hl,fast_fraction
+    inc (hl)
+    ld a,(hl)
+    cp pl_fast_period
+    ld a,b
+    jr c,save_fast_budget
+    ld (hl),0
+    inc a
+save_fast_budget:
+    ld (fast_extra_ticks),a
+    ret
+
+; Tempo follows the BIOS VBlank count. Limit catch-up to four ticks.
+adaptive_wait_tick:
+    ld hl,adaptive_deadline
+adaptive_wait_next:
+    di
+    ld a,(0fc9eh)
+    sub (hl)
+    jp p,adaptive_tick_ready
+    ei
+    halt
+    jr adaptive_wait_next
+adaptive_tick_ready:
+    cp 4
+    jr c,adaptive_consume
+    ld a,(0fc9eh)
+    sub 3
+    ld (hl),a
+adaptive_consume:
+    inc (hl)
+    ei
+    ret
+
 frame_failed:
     ld a,0e1h
     ld (_pl_level01_results),a
@@ -243,11 +311,23 @@ ending_loop:
     ld a,pl_video_option
     cp 6
     call z,pl_bitmap_begin_frame
+    call load_fast_budget
+ending_tick:
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl
     call banked_call
     defw _pl_ending_step,1
+    ld a,(fast_extra_ticks)
+    or a
+    jr z,ending_present
+    dec a
+    ld (fast_extra_ticks),a
+    ld a,(_pl_ending_size)
+    ld hl,_pl_ending_done
+    or (hl)
+    jr z,ending_tick
+ending_present:
     ld hl,(pixel)
     ld (wanted),hl
     ld a,(_pl_ending_size)
@@ -275,6 +355,10 @@ ending_loop:
     cp 1
     jr nz,wait_after_ending
     ld b,8
+    ld a,pl_fast_game
+    or a
+    jr z,ending_pause
+    ld b,4
 ending_pause:
     call wait_vblank
     djnz ending_pause
@@ -302,7 +386,12 @@ miss_border:
     ld a,87h
     out (99h),a
     ei
+    ld a,pl_fast_game
+    or a
     ld a,240
+    jr z,miss_pause_store
+    srl a
+miss_pause_store:
     ld (_pl_miss_ticks),a
 miss_pause:
     call wait_vblank
@@ -519,9 +608,6 @@ gfx_block:
     ret
 
 run_one_frame:
-    ld a,pl_video_option
-    cp 6
-    call z,pl_bitmap_begin_frame
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl
@@ -851,6 +937,44 @@ check_transfer:
     defw _pl_level_cameel_service,6
     pop hl
     pop hl
+    ld a,pl_adaptive_game
+    or a
+    jr nz,adaptive_choose_video
+    ld a,(fast_extra_ticks)
+    or a
+    jr z,prepare_frame_video
+    ld a,(slice+5)
+    ld hl,_pl_preview_round_won
+    or (hl)
+    ld hl,_pl_preview_round_lost
+    or (hl)
+    jp z,commit_frame_state
+    xor a
+    ld (fast_extra_ticks),a
+    jr prepare_frame_video
+adaptive_choose_video:
+    ld a,(_pl_preview_round_won)
+    ld hl,_pl_preview_round_lost
+    or (hl)
+    jr nz,adaptive_render
+    ld a,(adaptive_skipped)
+    cp 3
+    jr nc,adaptive_render
+    ld a,(0fc9eh)
+    ld hl,adaptive_deadline
+    sub (hl)
+    jp m,adaptive_render
+    ld hl,adaptive_skipped
+    inc (hl)
+    ld a,1
+    ld (adaptive_skip_video),a
+    jr collect_frame_terrain
+adaptive_render:
+    xor a
+    ld (adaptive_skipped),a
+    ld (adaptive_skip_video),a
+    call pl_bitmap_begin_frame
+prepare_frame_video:
     ld a,(slice+5)
     call pl_video_before_sprites
     ld hl,(wanted)
@@ -858,6 +982,7 @@ check_transfer:
     call banked_call
     defw _pl_prepare_actors,2
     pop hl
+collect_frame_terrain:
     xor a
     ld (present_size),a
     ld a,(slice+5)
@@ -879,9 +1004,26 @@ check_transfer:
     pop de
     ld a,l
     or a
-    jr z,fail_transfer
+    jp z,fail_transfer
 present_frame:
+    ld a,pl_adaptive_game
+    or a
+    jr z,publish_frame_video
+    ld a,(adaptive_skip_video)
+    or a
+    jr z,publish_frame_video
+    ld a,(present_size)
+    or a
+    jp z,commit_frame_state
+    di
+    call pl_bitmap_wait_command
+    call pl_bitmap_transfer
+    call pl_bitmap_wait_command
+    ei
+    jr commit_frame_state
+publish_frame_video:
     call pl_video_present
+commit_frame_state:
     ld a,(scheduler+1)
     or a
     jr z,store_camera
@@ -914,7 +1056,7 @@ commit_transfer:
     or a
     ld hl,_row_count
     pop bc
-    jr z,fail_transfer
+    jp z,fail_transfer
     ld a,b
     cp 1
     jr z,count_transfer
@@ -1002,6 +1144,11 @@ write_telemetry:
 _pl_level01_dig_enabled: defb 1
 
 SECTION bss_compiler
+fast_extra_ticks: defs 1
+fast_fraction: defs 1
+adaptive_deadline: defs 1
+adaptive_skipped: defs 1
+adaptive_skip_video: defs 1
 _row_buffer: defs 32
 _banked_gfx_kind: defs 1
 _banked_gfx_offset: defs 2

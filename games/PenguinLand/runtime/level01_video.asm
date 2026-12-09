@@ -12,7 +12,7 @@ EXTERN _pl_color_run_count, _pl_color_run_first, _pl_color_run_size, _pl_bg_anim
 EXTERN _packed, _sat_shadow, _color_shadow, sms2msx_vdp_upload_page_regs
 EXTERN _penguin, _pl_player_sat_count, pl_video_option
 EXTERN pl_bitmap_init, pl_bitmap_transfer
-EXTERN pl_video_sound_reserve, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command
+EXTERN pl_video_sound_reserve, pl_adaptive_game, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command
 
 pl_video_init:
     xor a
@@ -376,7 +376,26 @@ bitmap_present:
     bit 6,a
     jr nz,pl_bitmap_flip
 bitmap_wait_edge:
+    ld a,pl_adaptive_game
+    or a
+    jr z,bitmap_normal_edge
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    ld a,(0fc9eh)
+    ld c,a
+adaptive_video_edge:
+    ei
+    halt
+    di
+    ld a,(0fc9eh)
+    cp c
+    jr z,adaptive_video_edge
+    jr bitmap_fresh_edge
+bitmap_normal_edge:
     call wait_vblank
+bitmap_fresh_edge:
     di
     ld a,2
     out (99h),a
@@ -425,6 +444,9 @@ bitmap_vblank_open:
     or a
     ret
 bitmap_pending_edge:
+    ld a,pl_adaptive_game
+    or a
+    ret nz
     in a,(99h)
     add a,a
     ret nc

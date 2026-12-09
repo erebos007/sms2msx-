@@ -222,7 +222,15 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
     0|1) reserve="${SMS2MSX_VIDEO_SOUND_RESERVE:-0}" ;;
     *) echo "Invalid sound reserve" >&2; exit 2 ;;
   esac
-  printf 'PUBLIC pl_video_option, pl_video_sound_reserve\ndefc pl_video_option = %s\ndefc pl_video_sound_reserve = %s\n' "$video_option" "$reserve" > "$OUT/video_option.asm"
+  case "${SMS2MSX_FAST_GAME:-0}:$video_option" in
+    0:*) fast_game=0; fast_period=0; adaptive=0 ;;
+    1:6) fast_game=1; fast_period=0; adaptive=0 ;;
+    2.2:6) fast_game=1; fast_period=5; adaptive=0 ;;
+    2.33:6) fast_game=1; fast_period=3; adaptive=0 ;;
+    auto:6) fast_game=1; fast_period=0; adaptive=1 ;;
+    *) echo "Fast game requires the SCREEN 5 blit profile" >&2; exit 2 ;;
+  esac
+  printf 'PUBLIC pl_video_option, pl_video_sound_reserve, pl_fast_game, pl_fast_period, pl_adaptive_game\ndefc pl_video_option = %s\ndefc pl_video_sound_reserve = %s\ndefc pl_fast_game = %s\ndefc pl_fast_period = %s\ndefc pl_adaptive_game = %s\n' "$video_option" "$reserve" "$fast_game" "$fast_period" "$adaptive" > "$OUT/video_option.asm"
   C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_video.asm games/PenguinLand/runtime/level01_bitmap.asm games/PenguinLand/runtime/level01_bitmap_player.asm $OUT/video_option.asm"
   if [ "$video_option" -ge 5 ]; then
     python3 tools/mapper/generate_level01_bitmap.py --terrain "$BANK3" \
