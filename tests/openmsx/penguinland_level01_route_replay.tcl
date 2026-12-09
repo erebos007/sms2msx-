@@ -23,7 +23,15 @@ proc check_video_layout {} {
         close $::evidence
         exit 1
     }
-    foreach {register expected} {0 4 1 98 2 32 3 255 4 7 6 20 7 0 10 1 11 1} {
+    set expected_layout {1 98 3 255 4 7 6 20 7 0 10 1 11 1}
+    set mode [debug read {VDP regs} 0]
+    set page [debug read {VDP regs} 2]
+    if {$mode==6 && [info exists ::env(BITMAP_ATLAS)]} {
+        if {$page ni {31 95}} {error "Unexpected bitmap page $page"}
+    } else {
+        lappend expected_layout 0 4 2 32
+    }
+    foreach {register expected} $expected_layout {
         set value [debug read {VDP regs} $register]
         if {$value!=$expected} {
             puts $::evidence "FAIL VDP register=$register actual=$value expected=$expected"
@@ -728,13 +736,7 @@ proc round_outcome {} {
     }
     if {$state==3} {
         check_video_layout
-        set panel 0
-        for {set y 14} {$y<19} {incr y} {
-            for {set x 5} {$x<27} {incr x} {
-                set addr [expr {0x8000+((98+$y)&31)*32+$x}]
-                if {[debug read VRAM $addr]>=229} {incr panel}
-            }
-        }
+        set panel [pl_ending_tiles]
         set lives [byte $::env(LIVES_ADDR)]
         set score [round_score]
         set expected [format "%06d" [expr {$original_score+3000+$remaining_time*50}]]

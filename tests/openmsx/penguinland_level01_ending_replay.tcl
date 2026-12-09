@@ -55,13 +55,7 @@ proc observe {} {
     if {$state==3} {
         set time [expr {[word $::env(TIME_ADDR)]>>8}]
         set score [format "%02x%02x%02x" [byte [expr {$::env(SCORE_ADDR)+2}]] [byte [expr {$::env(SCORE_ADDR)+1}]] [byte $::env(SCORE_ADDR)]]
-        set panel 0
-        for {set r 14} {$r<19} {incr r} {
-            for {set x 5} {$x<27} {incr x} {
-                set vaddr [expr {0x8000+((98+$r)&31)*32+$x}]
-                if {[debug read VRAM $vaddr]>=229} {incr panel}
-            }
-        }
+        set panel [pl_ending_tiles]
         set expected [format "%06d" [expr {$time*50+3000}]]
         set misses [word [pl_result_addr 0x0A]]
         if {$panel==110 && $score eq $expected && $misses==0} {

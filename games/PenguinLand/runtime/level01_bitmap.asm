@@ -2,7 +2,7 @@
 ; and sprite tables. A PNT tile becomes eight packed bitmap rows.
 SECTION code_compiler
 PUBLIC pl_bitmap_init, pl_bitmap_transfer
-EXTERN banked_call, bitmap_ring_init, bitmap_write_pending
+EXTERN banked_call, bitmap_ring_init, bitmap_write_pending, pl_video_option, pl_bitmap_actor_init
 
 pl_bitmap_init:
     di
@@ -21,6 +21,9 @@ pl_bitmap_init:
     out (99h),a
     call banked_call
     defw bitmap_ring_init,1
+    ld a,pl_video_option
+    cp 6
+    call z,pl_bitmap_actor_init
     ei
     ret
 
@@ -34,9 +37,11 @@ pl_bitmap_transfer:
 SECTION CODE_1
 PUBLIC bitmap_ring_init, bitmap_write_pending
 EXTERN _level_world, pl_bitmap_tiles, present_address, present_bytes, present_size
-EXTERN sms2msx_vdp_write_address_regs
+EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_clone_tiles
 
 bitmap_ring_init:
+    xor a
+    ld (mirror_updates),a
     ld hl,8000h
     ld (bitmap_name),hl
     ld hl,_level_world
@@ -56,6 +61,11 @@ next_init_row:
     ld (bitmap_source),hl
     pop bc
     djnz next_init_row
+    ld a,pl_video_option
+    cp 6
+    ret nz
+    ld a,1
+    ld (mirror_updates),a
     ret
 
 bitmap_write_pending:
@@ -86,6 +96,7 @@ bitmap_write:
     add hl,hl
     ld l,c
     ld (bitmap_vram),hl
+    ld (bitmap_origin),hl
     xor a
     ld (bitmap_scan),a
 next_scanline:
@@ -119,15 +130,12 @@ next_tile:
     inc hl
     djnz next_tile
     ld de,(bitmap_vram)
-    xor a
-    call sms2msx_vdp_write_address_regs
-    ld a,(bitmap_count)
-    add a,a
-    add a,a
-    ld b,a
-    ld hl,bitmap_line
-    ld c,98h
-    otir
+    ld a,(mirror_updates)
+    or a
+    jr z,write_scanline
+    set 7,d
+write_scanline:
+    call write_bitmap_line
     ld hl,(bitmap_vram)
     ld de,128
     add hl,de
@@ -137,12 +145,30 @@ next_tile:
     ld (bitmap_scan),a
     cp 32
     jr nz,next_scanline
+    ld a,(mirror_updates)
+    or a
+    ret z
+    ld a,(bitmap_count)
+    ld de,(bitmap_origin)
+    jp pl_bitmap_clone_tiles
+
+write_bitmap_line:
+    call sms2msx_vdp_write_address_regs
+    ld a,(bitmap_count)
+    add a,a
+    add a,a
+    ld b,a
+    ld hl,bitmap_line
+    ld c,98h
+    otir
     ret
 
 SECTION bss_compiler
 bitmap_name: defs 2
 bitmap_source: defs 2
 bitmap_vram: defs 2
+bitmap_origin: defs 2
 bitmap_count: defs 1
 bitmap_scan: defs 1
 bitmap_line: defs 128
+mirror_updates: defs 1

@@ -12,7 +12,7 @@ EXTERN _pl_color_run_count, _pl_color_run_first, _pl_color_run_size, _pl_bg_anim
 EXTERN _packed, _sat_shadow, _color_shadow, sms2msx_vdp_upload_page_regs
 EXTERN _penguin, _pl_player_sat_count, pl_video_option
 EXTERN pl_bitmap_init, pl_bitmap_transfer
-EXTERN pl_video_sound_reserve
+EXTERN pl_video_sound_reserve, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_flip, pl_bitmap_wait_command
 
 pl_video_init:
     xor a
@@ -22,7 +22,7 @@ pl_video_init:
     ld (_pl_video_intermediate_frames),hl
     ld a,pl_video_option
     cp 5
-    jp z,pl_bitmap_init
+    jp nc,pl_bitmap_init
     ret
 
 ; The old SAT still owns its patterns and colors at this point.
@@ -32,6 +32,8 @@ pl_video_before_sprites:
     or a
     call nz,reserve_sound_cycles
     ld a,pl_video_option
+    cp 6
+    jp z,pl_bitmap_before_frame
     cp 1
     ret nz
     ld a,(_pl_player_sat_count)
@@ -165,6 +167,19 @@ pl_video_present:
     ld a,1
     ld (previous_valid),a
     ld a,pl_video_option
+    cp 6
+    jr nz,stage_background
+    ld a,(present_size)
+    or a
+    jr z,draw_bitmap_player
+    di
+    call pl_bitmap_wait_command
+    call pl_bitmap_transfer
+    ei
+draw_bitmap_player:
+    call pl_bitmap_draw_player
+    jr stage_sprites
+stage_background:
     cp 5
     jr nz,stage_sprites
     ld a,(present_size)
@@ -180,9 +195,21 @@ stage_sprites:
     call banked_call
     defw _pl_upload_staged_sprites,2
 wait_present:
+    ld a,pl_video_option
+    cp 6
+    jr nz,sync_present
+    di
+    call pl_bitmap_wait_command
+    ei
+sync_present:
     call wait_vblank
     di
     ld a,pl_video_option
+    cp 6
+    jr nz,present_background
+    call pl_bitmap_flip
+    jr upload_pnt
+present_background:
     cp 5
     jr nz,screen4_background
     call pl_bitmap_transfer

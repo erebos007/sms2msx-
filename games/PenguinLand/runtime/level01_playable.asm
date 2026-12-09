@@ -230,7 +230,7 @@ round_complete:
     push hl
     ld a,pl_video_option
     cp 5
-    jr z,ending_bitmap
+    jr nc,ending_bitmap
     call banked_call
     defw _pl_ending_begin,1
     jr ending_ready
@@ -247,6 +247,8 @@ ending_loop:
     defw _pl_ending_step,1
     ld hl,(pixel)
     ld (wanted),hl
+    call pl_video_before_sprites
+    ld hl,(wanted)
     push hl
     call banked_call
     defw _pl_prepare_actors,2

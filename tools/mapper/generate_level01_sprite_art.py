@@ -11,6 +11,10 @@ from augment_level01_c0_assets import ROM_SHA, require
 from generate_level01_button2_bank3 import array
 
 
+PLAYER_FRAMES = (1, 2, 7, 8, 9, 10, 0x11, 0x12, 0x0b, 0x0c, 0x0d, 0x0e,
+                 0x0f, 0x10, 3, 4, 5, 6, 0x13, 0x14, 0x15, 0x16, *range(0x1b,0x29))
+
+
 def pixels(rom, table, left, top, size, upload, first_tile, count):
     ptr = struct.unpack_from("<H", rom, table)[0]
     canvas = [bytearray(size) for _ in range(size)]
@@ -138,8 +142,7 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     poses = []
     # The first two distinct walking poses are the 07h and 09h entries
     # of Penguin_Walk's table at 1471h, plus the right-facing bit.
-    for frame in (1, 2, 7, 8, 9, 10, 0x11, 0x12, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10,
-                  3, 4, 5, 6, 0x13, 0x14, 0x15, 0x16, *range(0x1b,0x29)):
+    for frame in PLAYER_FRAMES:
         address = struct.unpack_from("<H", rom, upload_table + frame * 2)[0]
         if not 0x8000 <= address <= 0xBF00:
             raise ValueError("penguin pattern upload outside SMS bank 3")

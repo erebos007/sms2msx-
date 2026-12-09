@@ -1,6 +1,7 @@
 ; SCREEN 4 sprite descriptor assembly. The frame uses the SMS actor
 ; order, builds the SAT in RAM and stages only changed color runs.
 SECTION CODE_2
+EXTERN pl_video_option, pl_bitmap_offer_player
 PUBLIC _pl_player_sat_count
 PUBLIC _pl_prepare_actors, _pl_upload_staged_sprites
 PUBLIC _pl_sprite_stage_page, _pl_sprite_active_page
@@ -933,10 +934,10 @@ group_visible:
 pack_player:
     ld a,(_pl_player_reaction_frame)
     or a
-    jr nz,player_reaction_pose
+    jp nz,player_reaction_pose
     ld a,(_pl_player_dig_frame)
     or a
-    jr nz,player_dig_pose
+    jp nz,player_dig_pose
     ld a,(_penguin+10)
     or a
     jr z,player_air
@@ -976,25 +977,35 @@ player_extended:
     add hl,hl
     add a,l
     ld de,_pl_player_pose_4
-    jr player_pose_offset
+    jr player_extended_bitmap
 player_first_air:
+    ld c,4
     ld de,player_walk_two_poses
     ld a,1
     jr player_direction
 player_walk_two:
+    ld c,4
     ld de,player_walk_two_poses
     xor a
     jr player_direction
 player_walk_one:
+    ld c,0
     ld de,player_idle_poses
     ld a,1
     jr player_direction
 player_idle:
+    ld c,0
     ld de,player_idle_poses
     xor a
 player_direction:
     ld b,a
     ld a,(_player_facing_right)
+    push af
+    add a,c
+    add a,b
+    add a,b
+    ld c,a
+    pop af
     add a,a
     ld l,a
     ld h,0
@@ -1003,13 +1014,12 @@ player_direction:
     inc hl
     ld d,(hl)
     ld a,b
-player_pose_offset:
-    jr player_pose_index
+    jr player_bitmap_pose
 player_reaction_pose:
     sub 21h
     add a,20
     ld de,_pl_player_pose_4
-    jr player_pose_index
+    jr player_extended_bitmap
 player_dig_pose:
     sub 1bh
     add a,14
@@ -1017,7 +1027,25 @@ player_dig_pose:
     ld a,(_player_facing_right)
     add a,b
     ld de,_pl_player_pose_4
-player_pose_index:
+player_extended_bitmap:
+    push af
+    add a,8
+    ld c,a
+    pop af
+player_bitmap_pose:
+    ld b,a
+    ld a,pl_video_option
+    cp 6
+    jr nz,player_hardware_pose
+    push bc
+    push de
+    ld a,c
+    call pl_bitmap_offer_player
+    pop de
+    pop bc
+    ret c
+player_hardware_pose:
+    ld a,b
     ld l,a
     ld h,0
     add hl,hl

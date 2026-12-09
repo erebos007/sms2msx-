@@ -214,6 +214,7 @@ case "${SMS2MSX_VIDEO_OUTPUT:-screen4}" in
   screen4) video_option=0 ;;
   screen4-interpolate) video_option=1 ;;
   screen5) video_option=5 ;;
+  screen5-blit) video_option=6 ;;
   *) echo "Unsupported video output" >&2; exit 2 ;;
 esac
 if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
@@ -222,16 +223,25 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
     *) echo "Invalid sound reserve" >&2; exit 2 ;;
   esac
   printf 'PUBLIC pl_video_option, pl_video_sound_reserve\ndefc pl_video_option = %s\ndefc pl_video_sound_reserve = %s\n' "$video_option" "$reserve" > "$OUT/video_option.asm"
-  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_video.asm games/PenguinLand/runtime/level01_bitmap.asm $OUT/video_option.asm"
-  if [ "$video_option" = 5 ]; then
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_video.asm games/PenguinLand/runtime/level01_bitmap.asm games/PenguinLand/runtime/level01_bitmap_player.asm $OUT/video_option.asm"
+  if [ "$video_option" -ge 5 ]; then
     python3 tools/mapper/generate_level01_bitmap.py --terrain "$BANK3" \
       --postmap "$ASSETS/postmap" --ending "$ASSETS/level01_ending.asm" --out "$OUT/bitmap_tiles.asm"
   else
     printf 'SECTION CODE_1\nPUBLIC pl_bitmap_tiles\npl_bitmap_tiles: defb 0\n' > "$OUT/bitmap_tiles.asm"
   fi
-  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm"
+  if [ "$video_option" = 6 ]; then
+    python3 tools/mapper/generate_level01_bitmap_player.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
+      --out "$OUT/bitmap_poses.asm"
+  else
+    printf 'SECTION code_compiler\nPUBLIC pl_bitmap_pose_rects\npl_bitmap_pose_rects: defb 0\nSECTION CODE_6\nPUBLIC pl_bitmap_pose_stream\npl_bitmap_pose_stream: defb 0\n' > "$OUT/bitmap_poses.asm"
+  fi
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm"
 elif [ "$video_option" != 0 ]; then
   echo "Alternate video output requires the native playable profile" >&2; exit 2
+elif [ "${PLAYABLE_SAT#*playable_sat.asm}" != "$PLAYABLE_SAT" ]; then
+  printf 'SECTION code_compiler\nPUBLIC pl_video_option, pl_bitmap_offer_player\ndefc pl_video_option = 0\npl_bitmap_offer_player: or a\n    ret\n' > "$OUT/video_option.asm"
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/video_option.asm"
 fi
 for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac

@@ -142,6 +142,11 @@ def run_case(rom_dir, output, machine, mapper, case):
         if not match:
             raise ValueError(f"{base}.map has no {symbol}")
         env[key] = "0x" + match[1]
+    video = re.search(r"^pl_video_option\s*= \$([a-fA-F0-9]+)", layout, re.M)
+    if case in {"route", "ending"} and video and int(video[1], 16) in {5, 6}:
+        env["BITMAP_ATLAS"] = sprite_table(rom.read_bytes(), layout, "pl_bitmap_tiles", 8192).hex()
+        if int(video[1], 16) == 6:
+            env["BITMAP_CLEAN_PAGE"] = "98304"
     if case == "route":
         dig = re.search(r"^_pl_player_dig_ticks\s*= \$([a-fA-F0-9]+)", layout, re.M)
         if dig and "_pl_level01_dig_enabled " in layout:

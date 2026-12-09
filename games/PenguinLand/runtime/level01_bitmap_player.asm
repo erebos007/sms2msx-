@@ -1,0 +1,284 @@
+; SCREEN 5 player on two display pages. Page 3 holds the clean ring.
+SECTION code_compiler
+PUBLIC pl_bitmap_actor_init, pl_bitmap_before_frame, pl_bitmap_offer_player
+PUBLIC pl_bitmap_draw_player, pl_bitmap_flip, pl_bitmap_wait_command, pl_bitmap_clone_tiles
+EXTERN banked_call, pl_bitmap_pose_rects, _penguin
+
+; The caller holds DI. Leave status register 0 selected for the BIOS.
+pl_bitmap_wait_command:
+    ld a,2
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+bitmap_busy:
+    in a,(99h)
+    rrca
+    jr c,bitmap_busy
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    ret
+
+bitmap_command:
+    call pl_bitmap_wait_command
+    ld a,32
+    out (99h),a
+    ld a,91h
+    out (99h),a
+    ld bc,0f9bh
+    otir
+    ret
+
+; A = tile count, DE = packed VRAM address on page 0.
+; The CPU has already written the updated pixels to the clean ring.
+pl_bitmap_clone_tiles:
+    ld l,a
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld (tiles_w),hl
+    ld a,e
+    and 7fh
+    add a,a
+    ld (tiles_x),a
+    ld (tiles_dx),a
+    sla e
+    rl d
+    ld a,d
+    ld (tiles_y),a
+    ld (tiles_dy),a
+    xor a
+    ld (tiles_dy+1),a
+    ld hl,tiles_x
+    call bitmap_command
+    ld a,2
+    ld (tiles_dy+1),a
+    ld hl,tiles_x
+    jp bitmap_command
+
+pl_bitmap_actor_init:
+    xor a
+    ld (bitmap_old),a
+    ld (bitmap_old+5),a
+    ld (bitmap_visible),a
+    ld (bitmap_valid),a
+    ld hl,copy_to_clean
+    call bitmap_command
+    ld hl,copy_to_page2
+    call bitmap_command
+    call pl_bitmap_wait_command
+    call banked_call
+    defw bitmap_poses_upload,6
+    ret
+
+copy_to_clean:
+    defw 0,0,0,768,256,256
+    defb 0,0,0d0h
+copy_to_page2:
+    defw 0,0,0,512,256,256
+    defb 0,0,0d0h
+
+bitmap_record:
+    ld hl,bitmap_old+5
+    ld a,(bitmap_visible)
+    or a
+    ret z
+    ld hl,bitmap_old
+    ret
+
+pl_bitmap_before_frame:
+    xor a
+    ld (bitmap_valid),a
+    call bitmap_record
+    ld a,(hl)
+    or a
+    ret z
+    inc hl
+    ld a,(hl)
+    ld (restore_x),a
+    ld (restore_dx),a
+    inc hl
+    ld a,(hl)
+    ld (restore_y),a
+    ld (restore_dy),a
+    inc hl
+    ld a,(hl)
+    ld (restore_w),a
+    inc hl
+    ld a,(hl)
+    ld (restore_h),a
+    ld a,(bitmap_visible)
+    xor 2
+    ld (restore_dy+1),a
+    ld hl,restore_x
+    di
+    call bitmap_command
+    ei
+    ret
+
+; A = pose index. Carry means the bitmap renderer owns this pose.
+pl_bitmap_offer_player:
+    ld l,a
+    ld h,0
+    add hl,hl
+    add hl,hl
+    ld bc,pl_bitmap_pose_rects
+    add hl,bc
+    ld b,a
+    and 7
+    rrca
+    rrca
+    rrca
+    add a,(hl)
+    ld (draw_x),a
+    ld a,(_penguin+1)
+    add a,(hl)
+    jr c,bitmap_fallback
+    sub 4
+    jr c,bitmap_fallback
+    ld (draw_dx),a
+    inc hl
+    ld a,b
+    and 38h
+    add a,a
+    add a,a
+    ld e,a
+    ld d,0
+    ld a,(hl)
+    add a,e
+    ld e,a
+    ex de,hl
+    ld bc,352
+    add hl,bc
+    ld (draw_y),hl
+    ex de,hl
+    ld a,(_penguin+5)
+    add a,(hl)
+    sub 8
+    ld (draw_dy),a
+    inc hl
+    ld a,(hl)
+    ld (draw_w),a
+    ld e,a
+    ld a,(draw_dx)
+    add a,e
+    jr c,bitmap_fallback
+    cp 255
+    jr nc,bitmap_fallback
+    inc hl
+    ld a,(hl)
+    ld (draw_h),a
+    ld e,a
+    ld a,(draw_dy)
+    add a,e
+    jr c,bitmap_fallback
+    ld a,1
+    ld (bitmap_valid),a
+    scf
+    ret
+bitmap_fallback:
+    or a
+    ret
+
+pl_bitmap_draw_player:
+    call bitmap_record
+    ld a,(bitmap_valid)
+    ld (hl),a
+    or a
+    ret z
+    inc hl
+    ld a,(draw_dx)
+    and 0feh
+    ld (hl),a
+    inc hl
+    ld a,(draw_dy)
+    ld (hl),a
+    inc hl
+    ld a,(draw_dx)
+    and 1
+    ld b,a
+    ld a,(draw_w)
+    add a,b
+    inc a
+    and 0feh
+    ld (hl),a
+    inc hl
+    ld a,(draw_h)
+    ld (hl),a
+    ld a,(bitmap_visible)
+    xor 2
+    ld (draw_dy+1),a
+    ld hl,draw_x
+    di
+    call bitmap_command
+    ei
+    ret
+
+pl_bitmap_flip:
+    ld a,(bitmap_visible)
+    xor 2
+    ld (bitmap_visible),a
+    rrca
+    rrca
+    rrca
+    or 1fh
+    out (99h),a
+    ld a,82h
+    out (99h),a
+    ret
+
+SECTION data_compiler
+tiles_x: defw 0
+tiles_y: defw 768
+tiles_dx: defw 0
+tiles_dy: defw 0
+tiles_w: defw 0
+    defw 8
+    defb 0,0,0d0h
+restore_x: defw 0
+restore_y: defw 768
+restore_dx: defw 0
+restore_dy: defw 0
+restore_w: defw 0
+restore_h: defw 0
+    defb 0,0,0d0h
+draw_x: defw 0
+draw_y: defw 0
+draw_dx: defw 0
+draw_dy: defw 0
+draw_w: defw 0
+draw_h: defw 0
+    defb 0,0,98h
+
+SECTION bss_compiler
+bitmap_old: defs 10
+bitmap_visible: defs 1
+bitmap_valid: defs 1
+
+SECTION CODE_6
+EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_pose_stream
+
+bitmap_poses_upload:
+    xor a
+    ld de,0b000h
+    call sms2msx_vdp_write_address_regs
+    ld hl,pl_bitmap_pose_stream
+    ld c,98h
+pose_run:
+    ld a,(hl)
+    inc hl
+    or a
+    ret z
+    ld b,a
+    jp m,pose_zero_run
+    otir
+    jr pose_run
+pose_zero_run:
+    res 7,b
+    xor a
+pose_zero:
+    out (98h),a
+    djnz pose_zero
+    jr pose_run
