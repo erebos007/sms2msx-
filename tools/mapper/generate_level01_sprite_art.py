@@ -146,6 +146,15 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     palettes, layers = {}, {}
     atlas = bytearray()
 
+    def metadata_array(name, values):
+        if out.suffix != ".asm":
+            return array(name, values)
+        lines = [f"PUBLIC _{name}", f"_{name}:"]
+        for offset in range(0, len(values), 24):
+            data = ",".join(str(value) for value in values[offset:offset+24])
+            lines.append(f"    defb {data}")
+        return lines
+
     def sprite_table(number, images):
         color_ids, indices = [], []
 
@@ -176,6 +185,10 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         append_large(images)
         if number!=4 and 255 in indices:
             raise ValueError("direct player SAT packing requires four populated layers per band")
+        player_descriptors = [
+            value for mask, color in zip(indices, color_ids)
+            for value in (mask & 255, mask >> 8, color & 255, color >> 8)
+        ]
         if number==0:
             append_layers(*encode(egg,0,0,colors_map))
             for field in field_images:
@@ -200,27 +213,30 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
                 append_layers(*encode(digit,0,0,colors_map,1),count=1)
             for egg_image in rolling_egg:
                 append_layers(*encode(egg_image,0,0,colors_map))
-        tables = array(f"pl_sprite_color_ids_{number}", [index&255 for index in color_ids])
-        tables.extend(array(f"pl_sprite_indices_{number}", [index&255 for index in indices]))
+        tables = metadata_array(f"pl_sprite_color_ids_{number}", [index&255 for index in color_ids])
+        tables.extend(metadata_array(f"pl_sprite_indices_{number}", [index&255 for index in indices]))
         if number==4:
-            tables.extend(array("pl_sprite_player_mask_high", [index>>8 for index in indices]))
-            tables.extend(array("pl_sprite_player_color_high", [index>>8 for index in color_ids]))
+            tables.extend(metadata_array("pl_sprite_player_mask_high", [index>>8 for index in indices]))
+            tables.extend(metadata_array("pl_sprite_player_color_high", [index>>8 for index in color_ids]))
+        if out.suffix == ".asm":
+            tables.extend(metadata_array(f"pl_player_pose_{number}", player_descriptors))
         return tables
 
     # Two player poses per logical index table. All tables share a ROM catalogue.
-    metadata = []
+    metadata = ["SECTION CODE_2"] if out.suffix == ".asm" else []
     for number, group in enumerate(((0,2),(1,3),(4,6),(5,7))):
         metadata.extend(sprite_table(number, [poses[i] for i in group]))
     metadata.extend(sprite_table(4, poses[8:]))
-    metadata.extend(array("pl_sprite_palettes", b"".join(palettes)))
-    metadata.extend([
-        "static const uint8_t * const pl_sprite_color_ids[] = {",
-        "    pl_sprite_color_ids_0,pl_sprite_color_ids_1,pl_sprite_color_ids_2,pl_sprite_color_ids_3,",
-        "};",
-        "static const uint8_t * const pl_sprite_indices[] = {",
-        "    pl_sprite_indices_0,pl_sprite_indices_1,pl_sprite_indices_2,pl_sprite_indices_3,",
-        "};",
-    ])
+    metadata.extend(metadata_array("pl_sprite_palettes", b"".join(palettes)))
+    if out.suffix != ".asm":
+        metadata.extend([
+            "static const uint8_t * const pl_sprite_color_ids[] = {",
+            "    pl_sprite_color_ids_0,pl_sprite_color_ids_1,pl_sprite_color_ids_2,pl_sprite_color_ids_3,",
+            "};",
+            "static const uint8_t * const pl_sprite_indices[] = {",
+            "    pl_sprite_indices_0,pl_sprite_indices_1,pl_sprite_indices_2,pl_sprite_indices_3,",
+            "};",
+        ])
     out.write_text("\n".join(metadata) + "\n")
     if patterns_c.suffix == ".asm":
         data = ["SECTION CODE_5", "PUBLIC _pl_sprite_masks", "_pl_sprite_masks:"]

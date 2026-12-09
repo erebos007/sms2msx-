@@ -1,0 +1,1043 @@
+; SCREEN 4 sprite descriptor assembly. The frame uses the SMS actor
+; order, builds the SAT in RAM and stages only changed color runs.
+SECTION CODE_2
+PUBLIC _pl_prepare_actors, _pl_upload_staged_sprites
+PUBLIC _pl_sprite_stage_page, _pl_sprite_active_page
+PUBLIC _pl_color_run_count, _pl_color_run_first, _pl_color_run_size
+EXTERN banked_call, _pl_sprite_cache_resolve, _sms2msx_vdp_upload_ram_atomic
+EXTERN _sat_shadow, _color_shadow, _packed, _dropped_d8, _color_updates
+EXTERN _penguin, _player_facing_right, _frame_count, _pl_player_scroll_px
+EXTERN _pl_player_ground_frame, _pl_player_air_phase, _pl_player_reaction_frame
+EXTERN _pl_gangow_player_hidden, _pl_level_gangow, _pl_level_rock, _pl_level_bomb
+EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_egg_frame
+EXTERN _pl_preview_egg_marker_screen_y, _pl_level_cameel, _pl_moving_blocks
+EXTERN _pl_ending_active, _pl_ending_egg_visible, _pl_ending_bears_react
+EXTERN _pl_ending_bears, _pl_round_bonuses, _pl_round_time_fp
+EXTERN _pl_sprite_indices_0, _pl_sprite_color_ids_0
+EXTERN _pl_player_pose_0, _pl_player_pose_1, _pl_player_pose_2, _pl_player_pose_3, _pl_player_pose_4
+
+EXTERN _pl_sprite_palettes
+
+defc LAYER_SKIP_EMPTY = 16
+defc LAYER_VERTICAL = 32
+defc LAYER_GRID = 64
+defc GROUP_SLOTS = 21
+defc GANGOW_BYTES = 19
+defc BLOCK_BYTES = 11
+defc BONUS_BYTES = 5
+
+pack_layers:
+    push ix
+    push iy
+    ld ix,6
+    add ix,sp
+    ld iy,(_sat_cursor)
+    ld c,(ix+0)
+    ld b,0
+pl_layers_next:
+    ld a,c
+    or a
+    jp z,pl_layers_done
+    ld a,(ix+2)
+    and 15
+    cp b
+    jp z,pl_layers_done
+    ld e,b
+    ld d,0
+    ld l,(ix+6)
+    ld h,(ix+7)
+    add hl,de
+    ld a,(hl)
+    cp 255
+    jr nz,pl_layers_mask
+    bit 4,(ix+2)
+    jp nz,pl_layers_advance
+    jp pl_layers_consume
+pl_layers_mask:
+    ld l,(ix+10)
+    ld h,(ix+11)
+    ld de,16
+    bit 6,(ix+2)
+    jr z,pl_layers_vertical
+    bit 2,b
+    jr z,pl_layers_clip
+    add hl,de
+    jr pl_layers_clip
+pl_layers_vertical:
+    bit 5,(ix+2)
+    jr z,pl_layers_clip
+    bit 1,b
+    jr z,pl_layers_clip
+    add hl,de
+pl_layers_clip:
+    ld e,l
+    ld d,h
+    push af
+    ld hl,(_sat_scroll)
+    ex de,hl
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    jr z,pl_layers_positive
+    inc a
+    jr nz,pl_layers_hidden
+    ld a,l
+    cp 241
+    jr c,pl_layers_hidden
+    jr pl_layers_visible
+pl_layers_positive:
+    ld a,l
+    cp 192
+    jr nc,pl_layers_hidden
+pl_layers_visible:
+    add hl,de
+    ld a,l
+    dec a
+    cp 0d8h
+    jr z,pl_layers_forbidden
+    ld (iy+0),a
+    ld a,(ix+8)
+    bit 6,(ix+2)
+    jr z,pl_layers_x
+    bit 1,b
+    jr z,pl_layers_x
+    add a,16
+pl_layers_x:
+    ld (iy+1),a
+    pop af
+    ld (iy+2),a
+    ld (iy+3),0
+    ld de,4
+    add iy,de
+    ld e,b
+    ld d,0
+    ld l,(ix+4)
+    ld h,(ix+5)
+    add hl,de
+    ld a,(hl)
+    push af
+    ld a,(_packed)
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,_packed_colors
+    add hl,de
+    pop af
+    ld (hl),a
+    inc hl
+    ld (hl),0
+    ld hl,_packed
+    inc (hl)
+    jp pl_layers_consume
+pl_layers_forbidden:
+    ld hl,(_dropped_d8)
+    inc hl
+    ld (_dropped_d8),hl
+pl_layers_hidden:
+    pop af
+pl_layers_consume:
+    dec c
+pl_layers_advance:
+    inc b
+    jp pl_layers_next
+pl_layers_done:
+    ld (_sat_cursor),iy
+    ld l,c
+    ld h,0
+    pop iy
+    pop ix
+    ret
+
+stage_color_runs:
+    push ix
+    push iy
+    ld hl,6
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    push de
+    pop ix
+    ld iy,_packed_colors
+    ld bc,0
+pl_colors_stage_next:
+    ld a,(_packed)
+    cp b
+    jp z,pl_colors_stage_tail
+    ld a,(iy+0)
+    cp (ix+0)
+    jr nz,pl_colors_stage_diff
+    ld a,(iy+1)
+    cp (ix+1)
+    jr nz,pl_colors_stage_diff
+    ld c,0
+    jr pl_colors_stage_advance
+pl_colors_stage_diff:
+    ld l,(iy+0)
+    ld h,(iy+1)
+    ld (ix+0),l
+    ld (ix+1),h
+    push bc
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld de,_pl_sprite_palettes
+    add hl,de
+    push hl
+    ld l,b
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld de,_color_shadow
+    add hl,de
+    ex de,hl
+    pop hl
+    ld bc,16
+    ldir
+    pop bc
+    ld a,c
+    or a
+    jr z,pl_colors_stage_new_run
+    cp 15
+    jr z,pl_colors_stage_new_run
+    inc c
+    ld a,(_pl_color_run_count)
+    dec a
+    jr pl_colors_stage_size
+pl_colors_stage_new_run:
+    ld a,(_pl_color_run_count)
+    ld e,a
+    ld d,0
+    ld hl,_pl_color_run_first
+    add hl,de
+    ld (hl),b
+    inc a
+    ld (_pl_color_run_count),a
+    dec a
+    ld c,1
+pl_colors_stage_size:
+    ld e,a
+    ld d,0
+    ld hl,_pl_color_run_size
+    add hl,de
+    ld (hl),c
+pl_colors_stage_advance:
+    inc ix
+    inc ix
+    inc iy
+    inc iy
+    inc b
+    jp pl_colors_stage_next
+pl_colors_stage_tail:
+    ld a,b
+    cp 32
+    jr z,pl_colors_stage_done
+    ld (ix+0),255
+    ld (ix+1),255
+    inc ix
+    inc ix
+    inc b
+    jr pl_colors_stage_tail
+pl_colors_stage_done:
+    pop iy
+    pop ix
+    ret
+
+color_budget_exceeded:
+    push ix
+    push iy
+    ld hl,6
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    push de
+    pop ix
+    ld iy,_packed_colors
+    ld a,(_packed)
+    ld b,a
+    ld c,0
+    ld d,0
+    or a
+    jr z,pl_colors_budget_fit
+pl_colors_budget_next:
+    ld a,(iy+0)
+    cp (ix+0)
+    jr nz,pl_colors_budget_diff
+    ld a,(iy+1)
+    cp (ix+1)
+    jr nz,pl_colors_budget_diff
+    ld d,0
+    jr pl_colors_budget_step
+pl_colors_budget_diff:
+    ld a,c
+    inc a
+    bit 0,d
+    jr nz,pl_colors_budget_running
+    add a,2
+pl_colors_budget_running:
+    cp 19
+    jr nc,pl_colors_budget_full
+    ld c,a
+    ld d,1
+pl_colors_budget_step:
+    inc ix
+    inc ix
+    inc iy
+    inc iy
+    djnz pl_colors_budget_next
+pl_colors_budget_fit:
+    ld hl,0
+    jr pl_colors_budget_done
+pl_colors_budget_full:
+    ld hl,1
+pl_colors_budget_done:
+    pop iy
+    pop ix
+    ret
+
+_pl_prepare_actors:
+    push ix
+    push iy
+    ld hl,6
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ld (_sat_scroll),de
+    ld hl,(_frame_count)
+    ld a,h
+    or l
+    call z,reset_color_cache
+    xor a
+    ld (_packed),a
+    ld hl,_sat_shadow
+    ld (_sat_cursor),hl
+    ld a,(_pl_gangow_player_hidden)
+    or a
+    call z,pack_player
+    ld a,GROUP_SLOTS
+    ld (group_slots),a
+
+    ld hl,(_pl_preview_egg_world_y)
+    ld de,17
+    or a
+    sbc hl,de
+    jr c,egg_marker
+    ld a,(_pl_ending_active)
+    or a
+    jr z,egg_sprite
+    ld a,(_pl_ending_egg_visible)
+    or a
+    jr z,egg_marker
+egg_sprite:
+    ld a,(_pl_preview_egg_frame)
+    add a,a
+    add a,240
+    ld e,a
+    ld a,(_pl_preview_egg_x)
+    sub 8
+    ld d,a
+    ld bc,0202h
+    call emit_group
+
+egg_marker:
+    ld a,(_pl_ending_active)
+    or a
+    jp nz,pack_ending
+    ld a,(_pl_preview_egg_marker_screen_y)
+    sub 8
+    jr c,pack_hazards
+    ld l,a
+    ld h,0
+    ld de,(_sat_scroll)
+    add hl,de
+    ld a,(_frame_count)
+    dec a
+    rrca
+    rrca
+    rrca
+    and 1
+    add a,18
+    ld e,a
+    ld a,(_pl_preview_egg_x)
+    sub 8
+    ld d,a
+    ld bc,0101h
+    call emit_group
+
+pack_hazards:
+    ld a,(_pl_level_rock+3)
+    or a
+    jr z,pack_bomb
+    ld a,(_pl_level_rock+2)
+    ld hl,-17
+    call relative_actor_y
+    ld a,(_pl_level_rock+1)
+    sub 8
+    ld d,a
+    ld e,54
+    ld b,LAYER_SKIP_EMPTY+2
+    call emit_budgeted
+pack_bomb:
+    ld a,(_pl_level_bomb+3)
+    or a
+    jr z,pack_bird
+    ld a,(_pl_level_bomb+2)
+    ld hl,-32
+    call relative_actor_y
+    ld a,(_pl_level_bomb+8)
+    add a,a
+    add a,a
+    add a,56
+    ld e,a
+    ld a,(_pl_level_bomb+1)
+    sub 8
+    ld d,a
+    ld b,LAYER_SKIP_EMPTY+LAYER_VERTICAL+4
+    call emit_budgeted
+pack_bird:
+    ld a,(_pl_level_cameel+7)
+    or a
+    jr z,pack_brick
+    ld a,(_pl_level_cameel+6)
+    ld hl,-24
+    call relative_actor_y
+    ld a,(_pl_level_cameel+13)
+    add a,a
+    add a,a
+    add a,a
+    add a,20
+    ld e,a
+    ld a,(_pl_level_cameel+4)
+    sub 12
+    ld d,a
+    ld b,LAYER_GRID+8
+    call emit_budgeted
+pack_brick:
+    ld a,(_pl_level_cameel+12)
+    or a
+    jr z,pack_blocks
+    ld a,(_pl_level_cameel+11)
+    ld hl,-8
+    call relative_actor_y
+    ld a,(_pl_level_cameel+9)
+    sub 8
+    ld d,a
+    ld e,52
+    ld b,2
+    call emit_budgeted
+
+pack_blocks:
+    ld ix,_pl_moving_blocks
+    ld a,3
+next_block:
+    push af
+    ld a,(ix+6)
+    cp 22h
+    jr z,emit_block
+    cp 24h
+    jr z,emit_block
+    cp 25h
+    jr nz,skip_block
+emit_block:
+    ld l,(ix+0)
+    ld h,(ix+1)
+    ld de,-17
+    add hl,de
+    ld a,(ix+4)
+    sub 8
+    ld d,a
+    ld e,64
+    ld b,2
+    call emit_budgeted
+skip_block:
+    ld de,BLOCK_BYTES
+    add ix,de
+    pop af
+    dec a
+    jr nz,next_block
+
+    ld ix,_pl_level_gangow
+    ld a,5
+next_gangow:
+    push af
+    ld a,(ix+16)
+    or a
+    jr z,skip_gangow
+    ld hl,(_pl_player_scroll_px)
+    ld e,(ix+14)
+    ld d,0
+    add hl,de
+    push hl
+    ld de,(_sat_scroll)
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    jr nz,discard_gangow_y
+    ld a,l
+    or a
+    jr z,discard_gangow_y
+    cp 216
+    jr nc,discard_gangow_y
+    pop hl
+    ld de,-24
+    add hl,de
+    ld a,(ix+0)
+    sub 73h
+    add a,a
+    add a,a
+    add a,66
+    ld e,a
+    ld a,(ix+5)
+    add a,a
+    add a,a
+    add a,a
+    add a,e
+    ld e,a
+    ld a,(ix+13)
+    sub 16
+    ld d,a
+    ld b,LAYER_SKIP_EMPTY+LAYER_GRID+8
+    call emit_budgeted
+    jr skip_gangow
+discard_gangow_y:
+    pop hl
+skip_gangow:
+    ld de,GANGOW_BYTES
+    add ix,de
+    pop af
+    dec a
+    jr nz,next_gangow
+
+    ld ix,_pl_round_bonuses
+    ld a,4
+next_bonus:
+    push af
+    ld a,(ix+3)
+    cp 2
+    jr nz,skip_bonus
+    ld l,(ix+0)
+    ld h,(ix+1)
+    ld de,-4
+    add hl,de
+    ld a,(ix+2)
+    sub 8
+    ld d,a
+    ld e,210
+    ld b,LAYER_SKIP_EMPTY+2
+    call emit_budgeted
+skip_bonus:
+    ld de,BONUS_BYTES
+    add ix,de
+    pop af
+    dec a
+    jr nz,next_bonus
+
+    ld de,176*256+228
+    call emit_clock
+    ld de,192*256+229
+    call emit_clock
+    ld a,(_pl_round_time_fp+1)
+    cp 100
+    jr c,split_clock
+    ld a,99
+split_clock:
+    ld e,230
+clock_tens:
+    cp 10
+    jr c,clock_digits
+    sub 10
+    inc e
+    jr clock_tens
+clock_digits:
+    push af
+    ld d,216
+    call emit_clock
+    pop af
+    add a,230
+    ld e,a
+    ld d,224
+    call emit_clock
+    jr finish_sat
+
+pack_ending:
+    ld ix,_pl_ending_bears
+    ld a,3
+next_ending:
+    push af
+    ld a,(ix+5)
+    or a
+    jr z,skip_ending
+    ld a,(_pl_ending_bears_react)
+    add a,a
+    add a,a
+    add a,a
+    add a,212
+    ld e,a
+    ld a,(ix+3)
+    add a,a
+    add a,e
+    ld e,a
+    ld a,(ix+1)
+    sub 8
+    ld d,a
+    push de
+    ld hl,(_sat_scroll)
+    ld de,168
+    add hl,de
+    pop de
+    ld bc,0202h
+    call emit_group
+skip_ending:
+    ld de,6
+    add ix,de
+    pop af
+    dec a
+    jr nz,next_ending
+
+finish_sat:
+    ld a,(_packed)
+    cp 32
+    jr nc,resolve_masks
+    ld hl,(_sat_cursor)
+    ld (hl),0d8h
+resolve_masks:
+    ld hl,_sat_shadow
+    push hl
+    ld l,a
+    ld h,0
+    push hl
+    call banked_call
+    defw _pl_sprite_cache_resolve,5
+    pop hl
+    pop hl
+    xor a
+    ld (_pl_color_run_count),a
+    ld a,(_pl_sprite_active_page)
+    ld (_pl_sprite_stage_page),a
+    call color_cache_address
+    ld a,(_packed)
+    cp (hl)
+    jr nz,check_palette_budget
+    or a
+    jr z,prepare_done
+    add a,a
+    ld b,a
+    ld hl,_packed_colors
+compare_colors:
+    ld a,(de)
+    cp (hl)
+    jr nz,restore_color_address
+    inc de
+    inc hl
+    djnz compare_colors
+    jr prepare_done
+restore_color_address:
+    ld a,(_pl_sprite_active_page)
+    call color_cache_address
+check_palette_budget:
+    push de
+    call color_budget_exceeded
+    pop de
+    ld a,l
+    or a
+    jr z,stage_palette
+    ld a,(_pl_sprite_stage_page)
+    xor 1
+    ld (_pl_sprite_stage_page),a
+    call color_cache_address
+    jr record_palette_count
+stage_palette:
+    ld a,(_pl_sprite_stage_page)
+    call color_cache_address
+record_palette_count:
+    ld a,(_packed)
+    ld (hl),a
+    push de
+    call stage_color_runs
+    pop de
+    ld a,(_pl_color_run_count)
+    or a
+    jr z,prepare_done
+    ld hl,(_color_updates)
+    inc hl
+    ld (_color_updates),hl
+prepare_done:
+    pop iy
+    pop ix
+    ret
+
+color_cache_address:
+    ld l,a
+    ld h,0
+    ld de,cached_count
+    add hl,de
+    ld de,cached_colors
+    or a
+    ret z
+    ld de,cached_colors+64
+    ret
+
+reset_color_cache:
+    ld hl,cached_colors
+    ld de,cached_colors+1
+    ld bc,129
+    ld (hl),255
+    ldir
+    ret
+
+relative_actor_y:
+    ld e,a
+    ld d,0
+    add hl,de
+    ld de,(_pl_player_scroll_px)
+    add hl,de
+    ret
+
+emit_clock:
+    push de
+    ld hl,(_sat_scroll)
+    ld de,183
+    add hl,de
+    pop de
+    ld b,1
+emit_budgeted:
+    ld a,(group_slots)
+    or a
+    ret z
+    ld c,a
+    call emit_group
+    ld a,l
+    ld (group_slots),a
+    ret
+
+; Register entry for ROM table 0. HL=Y, D=X, E=art, B=layout, C=budget.
+emit_group:
+    push hl
+    ld l,d
+    ld h,0
+    push hl
+    ld l,e
+    ld de,_pl_sprite_indices_0
+    add hl,de
+    push hl
+    ld de,_pl_sprite_color_ids_0-_pl_sprite_indices_0
+    add hl,de
+    push hl
+    ld l,b
+    ld h,0
+    push hl
+    ld l,c
+    push hl
+    call pack_layers
+    pop de
+    pop de
+    pop de
+    pop de
+    pop de
+    pop de
+    ret
+
+pack_player:
+    ld a,(_penguin+10)
+    or a
+    jr z,player_air
+    ld a,(_pl_player_ground_frame)
+    cp 1
+    jr z,player_idle
+    cp 7
+    jr z,player_walk_one
+    cp 9
+    jr z,player_walk_two
+    ld e,0
+    cp 11
+    jr z,player_extended
+    ld e,1
+    cp 13
+    jr z,player_extended
+    ld e,2
+    cp 15
+    jr z,player_extended
+    ld e,3
+    cp 3
+    jr z,player_extended
+    ld e,4
+    jr player_extended
+player_air:
+    ld a,(_pl_player_air_phase)
+    or a
+    jr z,player_first_air
+    ld e,5
+    cp 2
+    jr nz,player_extended
+    inc e
+player_extended:
+    ld a,(_player_facing_right)
+    ld l,e
+    ld h,0
+    add hl,hl
+    add a,l
+    ld de,_pl_player_pose_4
+    jr player_pose_offset
+player_first_air:
+    ld de,player_walk_two_poses
+    ld a,1
+    jr player_direction
+player_walk_two:
+    ld de,player_walk_two_poses
+    xor a
+    jr player_direction
+player_walk_one:
+    ld de,player_idle_poses
+    ld a,1
+    jr player_direction
+player_idle:
+    ld de,player_idle_poses
+    xor a
+player_direction:
+    ld b,a
+    ld a,(_player_facing_right)
+    add a,a
+    ld l,a
+    ld h,0
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ld a,b
+player_pose_offset:
+    ld l,a
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,de
+    push hl
+    pop ix
+    ld a,(_penguin+1)
+    sub 4
+    ld (player_draw_x),a
+    ld hl,(_penguin+5)
+    ld de,8
+    or a
+    sbc hl,de
+    jr c,player_lower_band
+    call pack_player_band
+player_lower_band:
+    ld de,16
+    add ix,de
+    ld hl,(_penguin+5)
+    ld de,8
+    add hl,de
+    ; Fall through with HL=world Y and IX=four layer descriptors.
+pack_player_band:
+    ld c,l
+    ld de,(_sat_scroll)
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    jr z,band_positive
+    inc a
+    ret nz
+    ld a,l
+    cp 241
+    ret c
+    jr band_visible
+band_positive:
+    ld a,l
+    cp 192
+    ret nc
+band_visible:
+    dec c
+    ld a,c
+    cp 0d8h
+    jr nz,band_pack
+    ld hl,(_dropped_d8)
+    ld de,4
+    add hl,de
+    ld (_dropped_d8),hl
+    ret
+band_pack:
+    ld a,(_packed)
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,_packed_colors
+    add hl,de
+    ex de,hl
+    ld hl,(_sat_cursor)
+    ld a,(player_draw_x)
+    ld b,a
+    ld (hl),c
+    inc hl
+    ld (hl),b
+    inc hl
+    ld a,(ix+0)
+    ld (hl),a
+    inc hl
+    ld a,(ix+1)
+    ld (hl),a
+    inc hl
+    ld a,(ix+2)
+    ld (de),a
+    inc de
+    ld a,(ix+3)
+    ld (de),a
+    inc de
+    ld (hl),c
+    inc hl
+    ld (hl),b
+    inc hl
+    ld a,(ix+4)
+    ld (hl),a
+    inc hl
+    ld a,(ix+5)
+    ld (hl),a
+    inc hl
+    ld a,(ix+6)
+    ld (de),a
+    inc de
+    ld a,(ix+7)
+    ld (de),a
+    inc de
+    ld a,b
+    add a,16
+    ld b,a
+    ld (hl),c
+    inc hl
+    ld (hl),b
+    inc hl
+    ld a,(ix+8)
+    ld (hl),a
+    inc hl
+    ld a,(ix+9)
+    ld (hl),a
+    inc hl
+    ld a,(ix+10)
+    ld (de),a
+    inc de
+    ld a,(ix+11)
+    ld (de),a
+    inc de
+    ld (hl),c
+    inc hl
+    ld (hl),b
+    inc hl
+    ld a,(ix+12)
+    ld (hl),a
+    inc hl
+    ld a,(ix+13)
+    ld (hl),a
+    inc hl
+    ld a,(ix+14)
+    ld (de),a
+    inc de
+    ld a,(ix+15)
+    ld (de),a
+    ld (_sat_cursor),hl
+    ld a,(_packed)
+    add a,4
+    ld (_packed),a
+    ret
+
+_pl_upload_staged_sprites:
+    ld a,(_pl_sprite_stage_page)
+    ld d,0aah
+    or a
+    jr z,upload_sat
+    ld d,0aeh
+upload_sat:
+    ld e,0
+    ld a,(_packed)
+    cp 32
+    jr nc,sat_byte_count
+    inc a
+sat_byte_count:
+    add a,a
+    add a,a
+    ld hl,_sat_shadow
+    call upload_sprite_bytes
+    xor a
+upload_next_run:
+    ld hl,_pl_color_run_count
+    cp (hl)
+    ret z
+    push af
+    ld e,a
+    ld d,0
+    ld hl,_pl_color_run_first
+    add hl,de
+    ld l,(hl)
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    push hl
+    ld hl,_pl_color_run_size
+    add hl,de
+    ld a,(hl)
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld c,a
+    pop hl
+    push hl
+    ld a,(_pl_sprite_stage_page)
+    ld de,0a800h
+    or a
+    jr z,color_vram
+    ld de,0ac00h
+color_vram:
+    add hl,de
+    ex de,hl
+    pop hl
+    ld a,c
+    ld bc,_color_shadow
+    add hl,bc
+    call upload_sprite_bytes
+    pop af
+    inc a
+    jr upload_next_run
+
+; DE=VRAM, HL=RAM source, A=byte count.
+upload_sprite_bytes:
+    ld bc,0
+    push bc
+    push de
+    push hl
+    ld c,a
+    push bc
+    call _sms2msx_vdp_upload_ram_atomic
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    ret
+
+player_idle_poses: defw _pl_player_pose_0, _pl_player_pose_1
+player_walk_two_poses: defw _pl_player_pose_2, _pl_player_pose_3
+
+SECTION bss_compiler
+_pl_sprite_stage_page: defs 1
+_pl_sprite_active_page: defs 1
+_pl_color_run_count: defs 1
+_pl_color_run_first: defs 18
+_pl_color_run_size: defs 18
+cached_colors: defs 128
+cached_count: defs 2
+_packed_colors: defs 64
+_sat_scroll: defs 2
+_sat_cursor: defs 2
+group_slots: defs 1
+player_draw_x: defs 1
