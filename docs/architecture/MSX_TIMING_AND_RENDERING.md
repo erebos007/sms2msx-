@@ -49,3 +49,15 @@ lives before changing the timing loop.
 
 Penguin Land is the reference implementation and measurement fixture.
 See [the video report](../reports/PENGUINLAND_VIDEO_OUTPUTS.md).
+
+## Sound
+
+Capture PSG writes from the source driver with their update indices.
+For a tonal SN76489 channel, derive the AY period from the two input
+clocks and their divisors. With the NTSC SMS and MSX clocks used by
+Penguin Land, the SN tone period can be copied to the AY period.
+Convert attenuation to an AY volume and verify the resulting envelope.
+Reserve a channel and preserve the AY mixer bits for the other channels
+and the joystick I/O. Run sound updates on simulation ticks, including
+ticks whose image is skipped. Validate the PSG registers and a WAV
+recording, and measure CPU cost with the effect active.

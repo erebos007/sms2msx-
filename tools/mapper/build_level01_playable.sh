@@ -152,7 +152,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
       fi
       if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_ONEGG_EXPERIMENT"
-        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/onegg.asm games/PenguinLand/runtime/onegg_runtime.asm"
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/onegg.asm games/PenguinLand/runtime/onegg_runtime.asm games/PenguinLand/runtime/level01_psg.asm"
         if [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
           GAMEPLAY_SOURCE=games/PenguinLand/runtime/playable_gameplay.asm
         fi

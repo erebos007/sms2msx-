@@ -317,3 +317,18 @@ l'attente volontaire d'un nouvel appui. Elle présente désormais
 un écran GAME OVER en texte BIOS. Le redémarrage réinitialise les
 vies et restaure le rendu adaptatif. Le scénario de dernière vie
 passe sur C-BIOS MSX2 et Sony HB-F1 en ASCII8 et ASCII16.
+
+### Premier effet sonore natif
+
+L'appel à 0E98h dans la ROM SMS envoie la requête sonore 86h après
+avoir fixé la vitesse verticale du saut. La capture SN76489 donne
+dix périodes de ton et leurs atténuations, puis une extinction.
+Le port utilise le canal C de l'AY-3-8910 et avance l'effet à chaque
+tick de jeu, y compris si son affichage est sauté. L'échelle
+de volume est une transposition et le timbre reste celui de l'AY.
+
+Quatre essais openMSX avec un vrai appui sur Espace vérifient la
+séquence et en enregistrent le son. L'effet dure environ 158 à
+179 ms dans ces essais et coûte au plus 0,077 ms CPU par tick
+actif. Le parcours C-BIOS ASCII8 atteint le niveau 2 sans dépassement
+VBlank enregistré. Relevés dans `validation-locale/video-outputs-adaptive-psg`.

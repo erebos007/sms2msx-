@@ -5,6 +5,7 @@ PUBLIC _pl_onegg_runtime_enter, _pl_onegg_runtime_service
 EXTERN _penguin, _pl_player_scroll_px, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_state
 EXTERN _pl_preview_round_lost, _pl_egg_vx_fp, _pl_onegg_tile_class
+EXTERN pl_psg_jump
 EXTERN _pl_onegg_enter, _pl_onegg_step, _pl_onegg_jump_velocity
 
 defc PLAYER_X = 0
@@ -38,6 +39,9 @@ _pl_player_start_jump_velocity:
     call _pl_onegg_jump_velocity
     pop de
     pop de
+    push hl
+    call pl_psg_jump
+    pop hl
     ret
 
 _pl_onegg_runtime_enter:

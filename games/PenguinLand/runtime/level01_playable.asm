@@ -14,6 +14,7 @@ PUBLIC good_frames, first_vblank_miss
 EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
+EXTERN pl_psg_reset, pl_psg_tick
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
@@ -67,6 +68,7 @@ _main:
     ld a,1
     ld (_pl_round_number),a
 reset_round:
+    call pl_psg_reset
     xor a
     ld (fast_fraction),a
     ld hl,reset_start
@@ -370,6 +372,7 @@ wait_after_ending:
     jr wait_after_ending
 
 round_miss:
+    call pl_psg_reset
     ld hl,_pl_round_lives
     dec (hl)
     ld a,1
@@ -654,6 +657,7 @@ gfx_block:
     ret
 
 run_one_frame:
+    call pl_psg_tick
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl
