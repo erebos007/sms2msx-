@@ -1,6 +1,6 @@
 ; Ending actor walk, egg bounce, sliding panel and score reveal.
 SECTION CODE_1
-PUBLIC _pl_ending_begin, _pl_ending_step
+PUBLIC _pl_ending_begin, _pl_ending_begin_bitmap, _pl_ending_step
 PUBLIC _pl_ending_bears, _pl_ending_active, _pl_ending_done
 PUBLIC _pl_ending_egg_visible, _pl_ending_bears_react
 PUBLIC _pl_ending_size, _pl_ending_bytes, _pl_ending_address
@@ -14,7 +14,13 @@ EXTERN ending_panel, ending_score, ending_time, ending_digits
 defc BEAR_SIZE = 6
 
 _pl_ending_begin:
-    ld hl,2
+    xor a
+    jr ending_begin
+_pl_ending_begin_bitmap:
+    ld a,1
+ending_begin:
+    push af
+    ld hl,4
     add hl,sp
     ld e,(hl)
     inc hl
@@ -63,6 +69,9 @@ init_bears:
     add a,28
     djnz init_bears
     pop ix
+    pop af
+    or a
+    jr nz,finish_score
     ld de,ending_first_vram
     ld b,3
 upload_third:
@@ -83,6 +92,7 @@ upload_third:
     ex de,hl
     pop bc
     djnz upload_third
+finish_score:
     call banked_call
     defw _pl_round_score_finish,6
     ret

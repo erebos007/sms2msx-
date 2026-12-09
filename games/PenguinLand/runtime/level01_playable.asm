@@ -8,7 +8,10 @@ PUBLIC _row_buffer, _banked_gfx_offset, _banked_gfx_kind
 PUBLIC _sat_shadow, _color_shadow, _packed, _dropped_d8, _color_updates
 PUBLIC _frame_count, _row_count, _dirty_count, _recovery_count, _line_overrun
 PUBLIC _pl_level01_results, _pl_round_lives, _pl_miss_ticks, _pl_level01_dig_enabled
-EXTERN banked_call
+PUBLIC wait_vblank, publish_sprite_page, present_address, present_bytes, present_size
+PUBLIC wanted, scroll_changed, bg_anim_upload_sections, bg_anim_patterns, bg_anim_colors
+PUBLIC good_frames, first_vblank_miss
+EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
@@ -30,6 +33,7 @@ EXTERN _pl_round_time_reset, _pl_round_time_tick, _pl_round_number, _pl_round_sc
 EXTERN _pl_level_cameel_reset, _pl_level_cameel_service
 EXTERN _pl_level_gangow_reset, _pl_level_gangow_service, _pl_level_apply_hazard_terrain
 EXTERN _pl_bg_anim_init, _pl_bg_anim_tick, _pl_bg_anim_frame, _pl_bg_anim_upload_vram
+EXTERN _pl_ending_begin_bitmap, pl_video_option
 EXTERN _pl_ending_begin, _pl_ending_step, _pl_ending_done, _pl_ending_address
 EXTERN _pl_ending_bytes, _pl_ending_size
 EXTERN _pl_sprite_cache_reset, _pl_prepare_actors, _pl_upload_staged_sprites
@@ -149,6 +153,7 @@ terrain_assets:
     defw _pl_level_gangow_reset,7
     pop hl
     call configure_display
+    call pl_video_init
 
     ld hl,dirty
     push hl
@@ -223,8 +228,16 @@ round_complete:
     ld (scroll_changed),a
     ld hl,(pixel)
     push hl
+    ld a,pl_video_option
+    cp 5
+    jr z,ending_bitmap
     call banked_call
     defw _pl_ending_begin,1
+    jr ending_ready
+ending_bitmap:
+    call banked_call
+    defw _pl_ending_begin_bitmap,1
+ending_ready:
     pop hl
 ending_loop:
     ld hl,(_frame_count)
@@ -244,7 +257,7 @@ ending_loop:
     ld (present_bytes),hl
     ld a,(_pl_ending_size)
     ld (present_size),a
-    call present_playable_frame
+    call pl_video_present
     ld a,(_pl_ending_done)
     or a
     jr z,ending_loop
@@ -825,6 +838,7 @@ check_transfer:
     defw _pl_level_cameel_service,6
     pop hl
     pop hl
+    call pl_video_before_sprites
     ld hl,(wanted)
     push hl
     call banked_call
@@ -853,7 +867,7 @@ check_transfer:
     or a
     jr z,fail_transfer
 present_frame:
-    call present_playable_frame
+    call pl_video_present
     ld a,(scheduler+1)
     or a
     jr z,store_camera
@@ -914,153 +928,6 @@ fail_transfer:
     inc (hl)
 transfer_failed:
     scf
-    ret
-
-present_playable_frame:
-    ld a,(_pl_sprite_active_page)
-    ld b,a
-    ld a,(_pl_sprite_stage_page)
-    xor b
-    ld (switch_page),a
-    jr z,wait_present
-    call banked_call
-    defw _pl_upload_staged_sprites,2
-wait_present:
-    call wait_vblank
-    di
-    ld a,(bg_anim_upload_sections)
-    or a
-    jr z,upload_pnt
-    ld a,(present_size)
-    or a
-    jr nz,upload_pnt
-    ld a,(switch_page)
-    or a
-    jr nz,upload_background
-    ld a,(_pl_color_run_count)
-    or a
-    jr nz,upload_pnt
-upload_background:
-    ld hl,bg_anim_patterns
-    push hl
-    ld hl,bg_anim_colors
-    push hl
-    call banked_call
-    defw _pl_bg_anim_upload_vram,6
-    pop hl
-    pop hl
-    ld hl,bg_anim_upload_sections
-    dec (hl)
-upload_pnt:
-    ld a,2
-    out (99h),a
-    ld a,8eh
-    out (99h),a
-    ld a,(present_size)
-    or a
-    jr z,upload_scroll
-    ld de,(present_address)
-    ld hl,(present_bytes)
-    call sms2msx_vdp_upload_page_regs
-upload_scroll:
-    ld a,(scroll_changed)
-    or a
-    jr z,upload_sprites
-    ld a,(wanted)
-    out (99h),a
-    ld a,97h
-    out (99h),a
-upload_sprites:
-    ld a,(switch_page)
-    or a
-    jr z,upload_active_sat
-    call publish_sprite_page
-    jr status_vblank
-upload_active_sat:
-    ld a,(_pl_sprite_active_page)
-    ld de,0aa00h
-    or a
-    jr z,sat_size
-    ld d,0aeh
-sat_size:
-    ld a,(_packed)
-    cp 32
-    jr nc,sat_length
-    inc a
-sat_length:
-    add a,a
-    add a,a
-    ld hl,_sat_shadow
-    call sms2msx_vdp_upload_page_regs
-    xor a
-color_run:
-    ld hl,_pl_color_run_count
-    cp (hl)
-    jr z,status_vblank
-    push af
-    ld e,a
-    ld d,0
-    ld hl,_pl_color_run_size
-    add hl,de
-    ld a,(hl)
-    add a,a
-    add a,a
-    add a,a
-    add a,a
-    push af
-    ld hl,_pl_color_run_first
-    add hl,de
-    ld l,(hl)
-    ld h,0
-    add hl,hl
-    add hl,hl
-    add hl,hl
-    add hl,hl
-    push hl
-    ld de,0a800h
-    ld a,(_pl_sprite_active_page)
-    or a
-    jr z,color_address
-    ld d,0ach
-color_address:
-    add hl,de
-    ex de,hl
-    pop hl
-    ld bc,_color_shadow
-    add hl,bc
-    pop af
-    call sms2msx_vdp_upload_page_regs
-    pop af
-    inc a
-    jr color_run
-status_vblank:
-    ld a,2
-    out (99h),a
-    ld a,8fh
-    out (99h),a
-    in a,(99h)
-    ld c,a
-    xor a
-    out (99h),a
-    ld a,8fh
-    out (99h),a
-    ei
-    bit 6,c
-    jr z,vblank_overrun
-    ld hl,(good_frames)
-    inc hl
-    ld (good_frames),hl
-    ret
-vblank_overrun:
-    ld hl,(_line_overrun)
-    inc hl
-    ld (_line_overrun),hl
-    ld hl,(first_vblank_miss)
-    ld a,h
-    or l
-    ret nz
-    ld hl,(_frame_count)
-    ld (first_vblank_miss),hl
     ret
 
 publish_sprite_page:
@@ -1145,7 +1012,6 @@ _pl_miss_ticks: defs 1
 present_address: defs 2
 present_bytes: defs 2
 present_size: defs 1
-switch_page: defs 1
 scroll_changed: defs 1
 wanted: defs 2
 reset_start:

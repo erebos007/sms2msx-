@@ -1,6 +1,7 @@
 ; SCREEN 4 sprite descriptor assembly. The frame uses the SMS actor
 ; order, builds the SAT in RAM and stages only changed color runs.
 SECTION CODE_2
+PUBLIC _pl_player_sat_count
 PUBLIC _pl_prepare_actors, _pl_upload_staged_sprites
 PUBLIC _pl_sprite_stage_page, _pl_sprite_active_page
 PUBLIC _pl_color_run_count, _pl_color_run_first, _pl_color_run_size
@@ -188,6 +189,8 @@ _pl_prepare_actors:
     ld a,(_pl_gangow_player_hidden)
     or a
     call z,pack_player
+    ld a,(_packed)
+    ld (_pl_player_sat_count),a
     ld a,GROUP_SLOTS
     ld (group_slots),a
 
@@ -1290,3 +1293,5 @@ group_top_visible: defs 1
 group_bottom_y: defs 1
 group_bottom_visible: defs 1
 group_count: defs 1
+
+_pl_player_sat_count: defs 1

@@ -65,6 +65,8 @@ C0_EXTRA_H24=""
 ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.c
 PNT_SOURCES="games/PenguinLand/runtime/pnt_ring_recovery.c games/PenguinLand/runtime/pnt_frame_scheduler.c"
 GAMEPLAY_SOURCE=games/PenguinLand/runtime/playable_gameplay.c
+PLAYABLE_MAIN=games/PenguinLand/runtime/level01_playable.c
+SAT_FALLBACK_SOURCES="src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c"
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 tools/mapper/augment_level01_c0_assets.py \
     --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
@@ -82,9 +84,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     TERRAIN_WORLD="games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c"
     B2_LIVE_SOURCE=games/PenguinLand/runtime/button2_live.c
     PLAYABLE_SAT=games/PenguinLand/runtime/playable_sat.c
-    PLAYABLE_MAIN=games/PenguinLand/runtime/level01_playable.c
-SAT_FALLBACK_SOURCES="src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c"
-if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+    if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       B2_LIVE_SOURCE=games/PenguinLand/runtime/button2_live.asm
       SPRITE_METADATA="$ASSETS/level01_source_sprites.h"
       if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] && [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
@@ -209,6 +209,29 @@ if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
   POSTMAP_RUNTIME=games/PenguinLand/runtime/postmap.asm
   python3 tools/mapper/generate_level01_postmap_bank6.py --assets "$ASSETS/postmap" \
     --bank "$BANK6"
+fi
+case "${SMS2MSX_VIDEO_OUTPUT:-screen4}" in
+  screen4) video_option=0 ;;
+  screen4-interpolate) video_option=1 ;;
+  screen5) video_option=5 ;;
+  *) echo "Unsupported video output" >&2; exit 2 ;;
+esac
+if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
+  case "${SMS2MSX_VIDEO_SOUND_RESERVE:-0}" in
+    0|1) reserve="${SMS2MSX_VIDEO_SOUND_RESERVE:-0}" ;;
+    *) echo "Invalid sound reserve" >&2; exit 2 ;;
+  esac
+  printf 'PUBLIC pl_video_option, pl_video_sound_reserve\ndefc pl_video_option = %s\ndefc pl_video_sound_reserve = %s\n' "$video_option" "$reserve" > "$OUT/video_option.asm"
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_video.asm games/PenguinLand/runtime/level01_bitmap.asm $OUT/video_option.asm"
+  if [ "$video_option" = 5 ]; then
+    python3 tools/mapper/generate_level01_bitmap.py --terrain "$BANK3" \
+      --postmap "$ASSETS/postmap" --ending "$ASSETS/level01_ending.asm" --out "$OUT/bitmap_tiles.asm"
+  else
+    printf 'SECTION CODE_1\nPUBLIC pl_bitmap_tiles\npl_bitmap_tiles: defb 0\n' > "$OUT/bitmap_tiles.asm"
+  fi
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm"
+elif [ "$video_option" != 0 ]; then
+  echo "Alternate video output requires the native playable profile" >&2; exit 2
 fi
 for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
