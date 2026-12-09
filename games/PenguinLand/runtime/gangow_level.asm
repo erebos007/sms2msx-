@@ -10,7 +10,7 @@ EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
 EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick
 EXTERN _pl_blocks_touch_gangow, _pl_round_bonus_reset, _pl_round_bonus_service
-EXTERN _pl_player_dig_frame
+EXTERN _pl_player_dig_frame, _pl_player_on_egg, _pl_onegg_stun
 EXTERN _pl_terrain_world_set2x2, _pl_round_score_add, banked_call
 EXTERN _pl_gangow_round1, _pl_gangow_round2
 
@@ -31,6 +31,12 @@ defc H_PHASE = 7
 defc H_ANIMATION = 8
 
 _pl_level_player_begin_hit:
+    ld a,(push_state)
+    cp 10
+    ret nc
+    ld a,(invincible)
+    or a
+    ret nz
     ld a,10
     ld (push_state),a
     ret
@@ -340,6 +346,10 @@ stop_push:
     ld (push_timer),a
     jp busy
 begin_hit:
+    xor a
+    ld (_pl_player_on_egg),a
+    ld (_pl_onegg_stun),a
+    ld (_penguin+10),a
     ld a,(_player_facing_right)
     add a,21h
     ld (_pl_player_reaction_frame),a
@@ -349,6 +359,18 @@ begin_hit:
     ld (push_timer),a
     jp busy
 hit_physics:
+    ld hl,(_penguin+5)
+    ld de,(gangow_scroll)
+    or a
+    sbc hl,de
+    jr c,hit_probe_terrain
+    ld a,h
+    or a
+    jr nz,respawn_hit
+    ld a,l
+    cp 192
+    jr nc,respawn_hit
+hit_probe_terrain:
     call collision_coordinates
     ld a,(player_y)
     ld b,a
@@ -377,16 +399,15 @@ hit_timer:
     ld a,(push_state)
     cp 11
     jr nz,clear_push
+respawn_hit:
+    ; The SMS resets the screen-space foot to zero. On MSX use the
+    ; first visible box row, so the floor probe cannot latch above VRAM.
     ld hl,(gangow_scroll)
-    ld de,16
-    or a
-    sbc hl,de
     ld (_penguin+5),hl
-    ld a,0
-    sbc a,a
-    ld (_penguin+7),a
     xor a
+    ld (_penguin+7),a
     ld (_penguin+4),a
+    ld (_penguin+10),a
 clear_push:
     xor a
     ld (_pl_player_reaction_frame),a

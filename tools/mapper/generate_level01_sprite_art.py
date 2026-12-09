@@ -154,6 +154,9 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         pixels(rom, descriptor, -4, -8, 16, 0x14E20, 0x10, 0xCC)
         for descriptor in range(0x2C37,0x2C4B,2)
     ]
+    # SMS HUD uses color 1 for the strokes and color 2 for the outline.
+    # The MSX SAT adds an opaque backing under the white strokes.
+    clock_colors = [0, 1] + [0] * 14 if out.suffix == ".asm" else colors_map
     palettes, layers = {}, {}
     atlas = bytearray()
 
@@ -217,9 +220,9 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             for bear in ending_bears:
                 append_layers(*encode(bear,0,0,colors_map))
             for x in (0,16):
-                append_layers(*encode(time_label,x,0,colors_map,1),count=1)
+                append_layers(*encode(time_label,x,0,clock_colors,1),count=1)
             for digit in time_digits:
-                append_layers(*encode(digit,0,0,colors_map,1),count=1)
+                append_layers(*encode(digit,0,0,clock_colors,1),count=1)
             for egg_image in rolling_egg:
                 append_layers(*encode(egg_image,0,0,colors_map))
         tables = metadata_array(f"pl_sprite_color_ids_{number}", [index&255 for index in color_ids])
@@ -239,6 +242,18 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     for number, group in enumerate(((0,2),(1,3),(4,6),(5,7))):
         metadata.extend(sprite_table(number, [poses[i] for i in group]))
     metadata.extend(sprite_table(4, poses[8:]))
+    if out.suffix == ".asm":
+        backing = (bytes([255] * 9 + [0] * 7)) * 2
+        panel = layers.get(backing)
+        if panel is None:
+            panel = len(layers)
+            if panel >= 512:
+                raise ValueError("clock backing exceeds sprite mask catalogue")
+            layers[backing] = panel
+            atlas.extend(backing)
+        color = palettes.setdefault(bytes([2] * 9 + [0] * 7), len(palettes))
+        metadata.extend(metadata_array("pl_clock_backdrop",
+                                       [panel & 255, panel >> 8, color & 255, color >> 8]))
     metadata.extend(metadata_array("pl_sprite_palettes", b"".join(palettes)))
     if out.suffix != ".asm":
         metadata.extend([

@@ -14,7 +14,7 @@ EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_egg_frame
 EXTERN _pl_preview_egg_marker_screen_y, _pl_level_cameel, _pl_moving_blocks
 EXTERN _pl_ending_active, _pl_ending_egg_visible, _pl_ending_bears_react
 EXTERN _pl_ending_bears, _pl_round_bonuses, _pl_round_time_fp
-EXTERN _pl_actor_layers
+EXTERN _pl_actor_layers, _pl_clock_backdrop
 EXTERN _pl_player_pose_0, _pl_player_pose_1, _pl_player_pose_2, _pl_player_pose_3, _pl_player_pose_4
 
 EXTERN _pl_sprite_palettes
@@ -22,7 +22,7 @@ EXTERN _pl_sprite_palettes
 defc LAYER_SKIP_EMPTY = 16
 defc LAYER_VERTICAL = 32
 defc LAYER_GRID = 64
-defc GROUP_SLOTS = 21
+defc GROUP_SLOTS = 14
 defc GANGOW_BYTES = 19
 defc BLOCK_BYTES = 11
 defc BONUS_BYTES = 5
@@ -229,7 +229,7 @@ egg_marker:
     jp nz,pack_ending
     ld a,(_pl_preview_egg_marker_screen_y)
     sub 8
-    jr c,pack_hazards
+    jr c,pack_normal_clock
     ld l,a
     ld h,0
     ld de,(_sat_scroll)
@@ -248,6 +248,8 @@ egg_marker:
     ld bc,0101h
     call emit_group
 
+pack_normal_clock:
+    call pack_clock
 pack_hazards:
     ld a,(_pl_level_rock+3)
     or a
@@ -417,31 +419,6 @@ skip_bonus:
     dec a
     jr nz,next_bonus
 
-    ld de,176*256+228
-    call emit_clock
-    ld de,192*256+229
-    call emit_clock
-    ld a,(_pl_round_time_fp+1)
-    cp 100
-    jr c,split_clock
-    ld a,99
-split_clock:
-    ld e,230
-clock_tens:
-    cp 10
-    jr c,clock_digits
-    sub 10
-    inc e
-    jr clock_tens
-clock_digits:
-    push af
-    ld d,216
-    call emit_clock
-    pop af
-    add a,230
-    ld e,a
-    ld d,224
-    call emit_clock
     jr finish_sat
 
 pack_ending:
@@ -578,13 +555,112 @@ relative_actor_y:
     add hl,de
     ret
 
-emit_clock:
-    push de
-    ld hl,(_sat_scroll)
-    ld de,183
+; TIME shares one unclipped scanline band, with white above black in
+; SAT order. Emit the four glyphs and three backing tiles in one pass.
+pack_clock:
+    ld a,(_sat_scroll)
+    add a,175
+    cp 0d8h
+    ret z
+    ld c,a
+    ld a,(_packed)
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,_packed_colors
     add hl,de
-    pop de
-    ld b,1
+    ex de,hl
+    ld hl,(_sat_cursor)
+    ld ix,_pl_actor_layers+456
+    ld b,176
+    call clock_glyph
+    inc ix
+    inc ix
+    ld b,192
+    call clock_glyph
+
+    ld a,(_pl_round_time_fp+1)
+    cp 100
+    jr c,clock_split
+    ld a,99
+clock_split:
+    ld b,0
+clock_tens:
+    cp 10
+    jr c,clock_digits
+    sub 10
+    inc b
+    jr clock_tens
+clock_digits:
+    push af
+    ld a,b
+    call clock_select_digit
+    ld b,208
+    call clock_glyph
+    pop af
+    call clock_select_digit
+    ld b,216
+    call clock_glyph
+
+    ld ix,_pl_clock_backdrop
+    ld b,176
+clock_backing_tile:
+    call clock_glyph_coords
+    ld a,(ix+0)
+    ld (hl),a
+    inc hl
+    ld a,(ix+1)
+    ld (hl),a
+    inc hl
+    ld a,(ix+2)
+    ld (de),a
+    inc de
+    ld a,(ix+3)
+    ld (de),a
+    inc de
+    ld a,b
+    add a,16
+    ld b,a
+    cp 224
+    jr nz,clock_backing_tile
+    ld (_sat_cursor),hl
+    ld a,(_packed)
+    add a,7
+    ld (_packed),a
+    ret
+
+clock_select_digit:
+    add a,a
+    ld b,0
+    push bc
+    ld c,a
+    ld ix,_pl_actor_layers+460
+    add ix,bc
+    pop bc
+    ret
+
+clock_glyph:
+    call clock_glyph_coords
+    ld a,(ix+0)
+    ld (hl),a
+    inc hl
+    ld (hl),0
+    inc hl
+    ld a,(ix+1)
+    ld (de),a
+    inc de
+    xor a
+    ld (de),a
+    inc de
+    ret
+
+clock_glyph_coords:
+    ld (hl),c
+    inc hl
+    ld (hl),b
+    inc hl
+    ret
+
 emit_budgeted:
     ld a,(group_slots)
     or a
@@ -621,12 +697,16 @@ emit_group:
     ld a,c
     ld (group_top_visible),a
     pop hl
+    ld a,(group_layout)
+    and LAYER_VERTICAL+LAYER_GRID
+    jr z,group_output
     ld de,16
     add hl,de
     call group_clip
     ld (group_bottom_y),a
     ld a,c
     ld (group_bottom_visible),a
+group_output:
     ld a,(_packed)
     ld l,a
     ld h,0

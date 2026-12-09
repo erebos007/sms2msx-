@@ -1,60 +1,75 @@
 ; Logical collision plane for the gameplay cartridge.
 SECTION code_compiler
 PUBLIC _pl_player_floor_support, _pl_player_terrain_solid, _pl_onegg_tile_class
+PUBLIC pl_player_floor_support_regs
 EXTERN _level_classes, _pl_bg_anim_frame, _pl_player_scroll_px, _pl_level_rock
 
 _pl_player_floor_support:
-    push ix
-    ld ix,4
-    add ix,sp
+    ld hl,2
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld c,(hl)
+    inc hl
+    ld b,(hl)
+    ex de,hl
+    call pl_player_floor_support_regs
+    ld l,a
+    ld h,0
+    ret
+
+; HL = absolute foot Y, BC = player X. Returns A=0/1.
+pl_player_floor_support_regs:
     ld a,(_pl_level_rock+3)
     or a
     jr z,floor_plane
-    ld l,(ix+0)
-    ld h,(ix+1)
+    push hl
+    push bc
     ld de,(_pl_player_scroll_px)
     or a
     sbc hl,de
-    jr c,floor_plane
+    jr c,floor_restore
     ld a,h
     or a
-    jr nz,floor_plane
+    jr nz,floor_restore
     ld a,l
     cp 192
-    jr nc,floor_plane
+    jr nc,floor_restore
     ld b,a
     ld a,(_pl_level_rock+2)
     sub 16
     cp b
     jr z,floor_rock_x
-    jr nc,floor_plane
+    jr nc,floor_restore
 floor_rock_x:
     add a,8
     cp b
-    jr z,floor_plane
-    jr c,floor_plane
-    ld b,(ix+2) ; (X + 8) against [rock X - 8, rock X + 8)
-    ld a,b
+    jr z,floor_restore
+    jr c,floor_restore
+    ld a,c
     add a,8
     ld b,a
     ld a,(_pl_level_rock+1)
     sub 8
     cp b
     jr z,floor_rock_x_end
-    jr nc,floor_plane
+    jr nc,floor_restore
 floor_rock_x_end:
     add a,16
     cp b
-    jr z,floor_plane
-    jr nc,floor_supported
+    jr z,floor_restore
+    jr nc,floor_rock_supported
+floor_restore:
+    pop bc
+    pop hl
 floor_plane:
-    ld l,(ix+0)
-    ld h,(ix+1)
     call terrain_row
     jr nc,floor_supported
     ex de,hl
-    ld l,(ix+2)
-    ld h,(ix+3)
+    ld l,c
+    ld h,b
     inc hl
     inc hl
     inc hl
@@ -62,39 +77,55 @@ floor_plane:
     call apply_gate
     and 0e0h
     jr nz,floor_center
-    ld l,(ix+2)
-    ld h,(ix+3)
+    ld l,c
+    ld h,b
+    push bc
     ld bc,13
     add hl,bc
+    pop bc
     call floor_read
     call apply_gate
     and 0e0h
     jr z,floor_unsupported
 floor_center:
-    ld l,(ix+2)
-    ld h,(ix+3)
+    ld l,c
+    ld h,b
     ld bc,8
     add hl,bc
     call floor_read
     cp 0b0h
     jr z,floor_unsupported
 floor_supported:
-    ld hl,1
-    pop ix
+    ld a,1
     ret
+floor_rock_supported:
+    pop bc
+    pop hl
+    jr floor_supported
 floor_unsupported:
-    ld hl,0
-    pop ix
+    xor a
     ret
 
-; HL = pixel X, DE = row base. Preserve DE for the other foot probes.
+; HL = pixel X, DE = row base. Preserve BC and DE.
 floor_read:
+    ld a,h
+    or a
+    jr nz,floor_wide_x
+    ld a,l
+    rrca
+    rrca
+    rrca
+    and 31
+    ld l,a
+    jr floor_fetch
+floor_wide_x:
     srl h
     rr l
     srl h
     rr l
     srl h
     rr l
+floor_fetch:
     add hl,de
     ld a,(hl)
     and 0f0h

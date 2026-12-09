@@ -12,6 +12,12 @@ import subprocess
 
 
 CASES = {
+    "hit": {
+        "PLAYER_ADDR": "_penguin",
+        "BLOCK_ADDR": "_pl_moving_blocks",
+        "REACTION_ADDR": "_pl_player_reaction_frame",
+        "ONEGG_ADDR": "_pl_player_on_egg",
+    },
     "dig": {
         "DIG_TICKS_ADDR": "_pl_player_dig_ticks",
         "DIG_FRAME_ADDR": "_pl_player_dig_frame",

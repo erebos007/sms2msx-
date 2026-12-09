@@ -2,7 +2,7 @@
 ; probe. Y uses the two head probes and the MSX floor/rock support test.
 SECTION CODE_6
 PUBLIC _pl_actor_init, _pl_actor_step
-EXTERN _pl_player_floor_support, _pl_player_scroll_px
+EXTERN pl_player_floor_support_regs, _pl_player_scroll_px
 EXTERN _level_classes, _pl_bg_anim_frame
 
 _pl_actor_init:
@@ -174,23 +174,13 @@ actor_store:
     ret
 
 actor_floor_support:
-    push ix
-    push iy
-    ld l,(iy+0)
-    ld h,(iy+1)
-    push hl
+    ld c,(iy+0)
+    ld b,(iy+1)
     ld l,(iy+2)
     ld h,(iy+3)
     ld de,16
     add hl,de
-    push hl
-    call _pl_player_floor_support
-    pop de
-    pop de
-    pop iy
-    pop ix
-    ld a,l
-    ret
+    jp pl_player_floor_support_regs
 
 ; HL = nonnegative pixel Y. DE = foot sample X offset.
 actor_head_probe:
