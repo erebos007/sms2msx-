@@ -50,6 +50,9 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"re"/"penguinland"))
     from extract_level01_classes_from_rom import round_record
     gangow_tables, bonus_tables = [], []
+    native_bonus = bonus_spawns.suffix == ".asm"
+    if native_bonus:
+        bonus_tables.append("SECTION CODE_5")
     for level in (1, 2):
         _, _, _, record = round_record(rom, level)
         spawns = bytearray()
@@ -70,7 +73,15 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             if state!=0x3a:
                 raise ValueError(f"unexpected round {level} bonus state {state:02x}")
             bonuses.extend((row,x))
-        bonus_tables.extend(array(f"level{level:02d}_bonus_spawns", bonuses))
+        if native_bonus:
+            label = f"pl_bonus_round{level}"
+            bonuses.append(0xFF)
+            bonus_tables.extend((f"PUBLIC {label}", f"{label}:"))
+            for offset in range(0, len(bonuses), 24):
+                values = ",".join(str(value) for value in bonuses[offset:offset+24])
+                bonus_tables.append(f"    defb {values}")
+        else:
+            bonus_tables.extend(array(f"level{level:02d}_bonus_spawns", bonuses))
     gangow_spawns.write_text("\n".join(gangow_tables) + "\n")
     bonus_spawns.write_text("\n".join(bonus_tables) + "\n")
     palette = list(rom[0x209A:0x20AA])
@@ -211,11 +222,18 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         "};",
     ])
     out.write_text("\n".join(metadata) + "\n")
-    definition = array("pl_sprite_masks", atlas)
-    definition[0] = definition[0].removeprefix("static ")
-    patterns_c.write_text("\n".join([
-        "#pragma bank 5", "#include <stdint.h>", *definition
-    ]))
+    if patterns_c.suffix == ".asm":
+        data = ["SECTION CODE_5", "PUBLIC _pl_sprite_masks", "_pl_sprite_masks:"]
+        for offset in range(0, len(atlas), 24):
+            values = ",".join(str(value) for value in atlas[offset:offset+24])
+            data.append(f"    defb {values}")
+        patterns_c.write_text("\n".join(data) + "\n")
+    else:
+        definition = array("pl_sprite_masks", atlas)
+        definition[0] = definition[0].removeprefix("static ")
+        patterns_c.write_text("\n".join([
+            "#pragma bank 5", "#include <stdint.h>", *definition
+        ]))
 
 
 if __name__ == "__main__":

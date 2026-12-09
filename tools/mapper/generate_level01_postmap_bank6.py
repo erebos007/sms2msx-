@@ -17,6 +17,21 @@ def build(assets, bank):
     pnt = read(assets / "postmap_pnt.bin", 14 * 32)
     if max(pnt) >= count:
         raise ValueError("post-map PNT references missing pattern")
+    if bank.suffix == ".asm":
+        lines = ["SECTION CODE_6"]
+        tables = (
+            ("pl_postmap_patterns", read(assets / "postmap_patterns.bin", size)),
+            ("pl_postmap_colors", read(assets / "postmap_colors.bin", size)),
+            ("pl_postmap_pnt", bytes(tile + 110 for tile in pnt)),
+        )
+        for label, data in tables:
+            lines.extend((f"PUBLIC {label}", f"{label}:"))
+            for offset in range(0, len(data), 24):
+                values = ",".join(str(value) for value in data[offset:offset+24])
+                lines.append(f"    defb {values}")
+            lines.extend((f"PUBLIC {label}_end", f"{label}_end:"))
+        bank.write_text("\n".join(lines) + "\n")
+        return
     lines = [
         "#include <stdint.h>",
         "#pragma bank 6",

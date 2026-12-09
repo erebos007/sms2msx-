@@ -89,6 +89,45 @@ def build(asset_dir:Path,output:Path,sms_rom=None):
     phase_list.extend(v['msx2_tiles'] for v in report['phase1_variants'])
     phases=bytes(x for a in phase_list for x in a)
     assert len(phases)==32
+    if output.suffix == ".asm":
+        if bg_patterns is None:
+            raise ValueError("native terrain bank requires the SMS ROM")
+        attributes = bytes((0, 0x20, 0x40, 0x60, 0x80, 0xa0, 0xc0, 0xe0, 0, 0x70, 0))
+        classes = bytearray(3520)
+        round02_world = bytearray(3520)
+        round02_classes = bytearray()
+        for cell in range(880):
+            shift = 0 if cell & 1 else 4
+            code1 = (record[cell >> 1] >> shift) & 15
+            code2 = (round02[cell >> 1] >> shift) & 15
+            dest = cell // 16 * 64 + cell % 16 * 2
+            classes[dest:dest+2] = classes[dest+32:dest+34] = bytes((attributes[code1],)) * 2
+            tile = 4 * (code2 + 3 if code2 else (cell ^ (cell >> 3)) & 3)
+            round02_world[dest:dest+2] = round_tiles[tile:tile+2]
+            round02_world[dest+32:dest+34] = round_tiles[tile+2:tile+4]
+            round02_classes.append(attributes[code2])
+        tables = (
+            ("level01_world", world),
+            ("level01_patterns", p[:880]),
+            ("level01_colors", c[:880]),
+            ("level01_classes", classes),
+            ("level02_world", round02_world),
+            ("level02_classes_packed", round02_classes),
+            ("level01_c0_phase_graphics", phases),
+            ("level01_b2_phase_graphics", bytes(x for arr in report["button2_h23_phase_graphics"] for x in arr)),
+            ("level01_b2_class40_graphics", bytes(x for arr in report["button2_h19_phase_graphics"] for x in arr)),
+            ("level01_bg_anim_patterns", bg_patterns),
+            ("level01_bg_anim_colors", bg_colors),
+        )
+        lines = ["SECTION CODE_3"]
+        for label, data in tables:
+            lines.extend((f"PUBLIC {label}", f"{label}:"))
+            for offset in range(0, len(data), 24):
+                values = ",".join(str(value) for value in data[offset:offset+24])
+                lines.append(f"    defb {values}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text("\n".join(lines)+"\n")
+        return
     lines=['#include <stdint.h>', '#pragma bank 3',
            '#define LEVEL01_G3_PATTERN_SECTION_BYTES 880U',
            'extern uint8_t row_buffer[32];',

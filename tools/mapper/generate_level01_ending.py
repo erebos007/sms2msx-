@@ -40,12 +40,23 @@ def build(rom,postmap,output):
         raise ValueError("ending panel exceeds the SCREEN 4 tile atlas")
     patterns,colors,_=convert_g3(packed)
     size=len(ids)*8
-    header=[f"#define PL_ENDING_FIRST_TILE {first}U"]
-    for name,data in (("ending_panel",tiles[:110]),("ending_score",tiles[110:116]),
-                      ("ending_time",tiles[116:121]),("ending_digits",tiles[121:]),
-                      ("ending_patterns",patterns[:size]),("ending_colors",colors[:size])):
-        header.extend(array(name,data))
-    output.write_text("\n".join(header)+"\n")
+    tables = (("ending_panel", tiles[:110]), ("ending_score", tiles[110:116]),
+              ("ending_time", tiles[116:121]), ("ending_digits", tiles[121:]),
+              ("ending_patterns", patterns[:size]), ("ending_colors", colors[:size]))
+    if output.suffix == ".asm":
+        lines = ["SECTION CODE_1", "PUBLIC ending_first_vram",
+                 f"defc ending_first_vram = {first * 8}"]
+        for name, data in tables:
+            lines.extend((f"PUBLIC {name}", f"{name}:"))
+            for offset in range(0, len(data), 24):
+                values = ",".join(str(value) for value in data[offset:offset+24])
+                lines.append(f"    defb {values}")
+            lines.extend((f"PUBLIC {name}_end", f"{name}_end:"))
+    else:
+        lines = [f"#define PL_ENDING_FIRST_TILE {first}U"]
+        for name, data in tables:
+            lines.extend(array(name, data))
+    output.write_text("\n".join(lines)+"\n")
 
 
 if __name__=="__main__":

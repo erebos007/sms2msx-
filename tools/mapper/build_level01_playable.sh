@@ -58,6 +58,7 @@ if [ "${SMS2MSX_B2_DIAGNOSTIC:-0}" = "1" ] && [ -z "${SMS2MSX_ORIGINAL_SMS_ROM:-
   echo "Button 2 diagnostic requires the verified original SMS ROM" >&2
   exit 2
 fi
+BANK3="$OUT/bank3.c"
 C0_COMPILE_FLAGS=""
 C0_EXTRA_SOURCES=""
 C0_EXTRA_H24=""
@@ -76,14 +77,18 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     python3 tools/mapper/augment_level01_button2_assets.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --assets "$ASSETS" > "$OUT/button2-live-assets.log"
     python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" --out "$OUT/bank3.c" > "$OUT/bank3.log"
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE"
+    B2_TERRAIN=games/PenguinLand/runtime/button2_terrain.c
     B2_GATE="games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c"
     TERRAIN_WORLD="games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c"
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c"
-    if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+    SAT_FALLBACK_SOURCES="src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c"
+if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+      SAT_FALLBACK_SOURCES=
       ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.asm
       PNT_SOURCES=games/PenguinLand/runtime/pnt_frame_scheduler.asm
       EGG_SOURCE=games/PenguinLand/runtime/egg_preview.asm
       TERRAIN_WORLD=games/PenguinLand/runtime/terrain_world.asm
+      B2_TERRAIN=games/PenguinLand/runtime/button2_terrain.asm
       B2_GATE=games/PenguinLand/runtime/button2_h24_live.asm
       if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
         EGG_SOURCE=games/PenguinLand/runtime/egg_preview.c
@@ -94,15 +99,17 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/postmap" > "$OUT/postmap.log"
       python3 "$ROOT/tools/mapper/generate_level01_ending.py" \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --postmap "$ASSETS/postmap/postmap_manifest.json" \
-        --out "$ASSETS/level01_ending.h"
+        --out "$ASSETS/level01_ending.asm"
       python3 tools/mapper/generate_level01_play_palette.py \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_v9938_play_palette.h"
+      BANK3="$OUT/bank3.asm"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/terrain_bank3.asm"
       python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" \
-        --out "$OUT/bank3.c" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
+        --out "$BANK3" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
       python3 tools/mapper/generate_level01_sprite_art.py \
-        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h" --patterns-c "$OUT/sprite_patterns.c" --gangow-spawns "$ASSETS/level01_gangow_spawns.h" --bonus-spawns "$ASSETS/level01_bonus_spawns.h"
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.h" --patterns-c "$OUT/sprite_patterns.asm" --gangow-spawns "$ASSETS/level01_gangow_spawns.h" --bonus-spawns "$ASSETS/level01_bonus_spawns.asm"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.c games/PenguinLand/runtime/moving_blocks.c games/PenguinLand/runtime/sprite_pattern_cache.asm games/PenguinLand/runtime/round_bonus.c games/PenguinLand/runtime/ending.c games/PenguinLand/runtime/terrain_c0_live.asm"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.asm games/PenguinLand/runtime/moving_blocks.c games/PenguinLand/runtime/sprite_pattern_cache.asm games/PenguinLand/runtime/round_bonus.asm $ASSETS/level01_bonus_spawns.asm games/PenguinLand/runtime/ending.asm $ASSETS/level01_ending.asm games/PenguinLand/runtime/terrain_c0_live.asm"
       if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
       fi
@@ -133,7 +140,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
       fi
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.asm games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/gangow_actor.asm games/PenguinLand/runtime/gangow_timed.asm games/PenguinLand/runtime/gangow_level.c $EGG_SOURCE games/PenguinLand/runtime/egg_state12.asm games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_step.asm"
     fi
-    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $GAMEPLAY_SOURCE $TERRAIN_WORLD $B2_GATE games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/button2_live.c"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $GAMEPLAY_SOURCE $TERRAIN_WORLD $B2_GATE $B2_TERRAIN games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE_TEST_POSITION"
     fi
@@ -159,13 +166,21 @@ else
   python3 tools/mapper/generate_level01_sat_bank3.py --assets "$ASSETS" \
     --out "$OUT/bank3.c" > "$OUT/bank3.log"
 fi
+BANK_STUBS=
 for bank in 1 2 4 5 6 7; do
-  printf '#pragma bank %s\nunsigned char bank%s(void){return %s;}\n' \
-     "$bank" "$bank" "$bank" > "$OUT/bank$bank.c"
+  if [ "$bank" = 6 ] && [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+    continue
+  fi
+  printf 'SECTION CODE_%s\n    defb %s\n' "$bank" "$bank" > "$OUT/bank$bank.asm"
+  BANK_STUBS="$BANK_STUBS $OUT/bank$bank.asm"
 done
+BANK6=
+POSTMAP_RUNTIME=
 if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+  BANK6="$OUT/bank6.asm"
+  POSTMAP_RUNTIME=games/PenguinLand/runtime/postmap.asm
   python3 tools/mapper/generate_level01_postmap_bank6.py --assets "$ASSETS/postmap" \
-    --bank "$OUT/bank6.c"
+    --bank "$BANK6"
 fi
 for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
@@ -175,15 +190,14 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
   games/PenguinLand/runtime/level01_playable.c \
   src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
-  src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
+  $SAT_FALLBACK_SOURCES \
   games/PenguinLand/runtime/world_collision.asm \
   "$ACTOR_SOURCE" \
   $C0_EXTRA_SOURCES $C0_EXTRA_H24 \
   games/PenguinLand/runtime/pnt_dirty_queue.asm \
   $PNT_SOURCES \
   games/PenguinLand/runtime/pnt_chunk_upload.asm \
-  "$OUT/bank1.c" "$OUT/bank2.c" "$OUT/bank3.c" "$OUT/bank4.c" \
-  "$OUT/bank5.c" "$OUT/bank6.c" "$OUT/bank7.c" > "$rom.build.log" 2>&1
+  $BANK_STUBS "$BANK3" $BANK6 $POSTMAP_RUNTIME > "$rom.build.log" 2>&1
  test "$(wc -c < "$rom.rom" | tr -d ' ')" = 131072
  python3 - "$rom.map" <<'PYMAP'
 from pathlib import Path
