@@ -1,0 +1,242 @@
+; Playable player movement. X integration follows WalkInput's side
+; probe. Y uses the two head probes and the MSX floor/rock support test.
+SECTION CODE_6
+PUBLIC _pl_actor_init, _pl_actor_step
+EXTERN _pl_player_floor_support, _pl_player_scroll_px
+EXTERN _level_classes, _pl_bg_anim_frame
+
+_pl_actor_init:
+    push ix
+    ld ix,4
+    add ix,sp
+    ld e,(ix+4)
+    ld d,(ix+5)
+    ex de,hl
+    xor a
+    ld (hl),a
+    inc hl
+    ld a,(ix+2)
+    ld (hl),a
+    inc hl
+    ld a,(ix+3)
+    ld (hl),a
+    inc hl
+    xor a
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    inc hl
+    ld a,(ix+0)
+    ld (hl),a
+    inc hl
+    ld a,(ix+1)
+    ld (hl),a
+    inc hl
+    xor a
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    pop ix
+    ret
+
+; Stack locals indexed by IY: integer X/Y, remaining steps, original
+; vertical direction and prior grounded flag. Fractions stay in the actor.
+_pl_actor_step:
+    push ix
+    push iy
+    ld hl,10
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    push de
+    pop ix
+    ld iy,-8
+    add iy,sp
+    ld sp,iy
+    ld l,(ix+1)
+    ld h,(ix+2)
+    ld e,(ix+8)
+    ld d,0
+    bit 7,e
+    jr z,actor_move_x
+    dec d
+actor_move_x:
+    add hl,de
+    ld (iy+0),l
+    ld (iy+1),h
+    ld a,(ix+5)
+    ld (iy+2),a
+    ld a,(ix+6)
+    ld (iy+3),a
+    ld a,(ix+10)
+    ld (iy+6),a
+    ld (ix+10),0
+    ld a,(ix+9)
+    ld (iy+5),a
+    or a
+    jr z,actor_floor
+    jp p,actor_steps
+    neg
+actor_steps:
+    ld (iy+4),a
+actor_next:
+    bit 7,(iy+5)
+    jr nz,actor_up
+    call actor_floor_support
+    or a
+    jr nz,actor_land
+    inc (iy+2)
+    jr nz,actor_repeat
+    inc (iy+3)
+    jr actor_repeat
+actor_up:
+    ld l,(iy+2)
+    ld h,(iy+3)
+    dec hl
+    bit 7,h
+    jr nz,actor_stop_y
+    push hl
+    ld de,3
+    call actor_head_probe
+    pop hl
+    jr nz,actor_stop_y
+    push hl
+    ld de,13
+    call actor_head_probe
+    pop hl
+    jr nz,actor_stop_y
+    ld (iy+2),l
+    ld (iy+3),h
+actor_repeat:
+    dec (iy+4)
+    jr nz,actor_next
+    bit 7,(iy+5)
+    jr nz,actor_finish
+actor_floor:
+    call actor_floor_support
+    or a
+    jr z,actor_finish
+    ld (ix+10),1
+    jr actor_finish
+actor_land:
+    ld (ix+10),1
+actor_stop_y:
+    ld (ix+9),0
+actor_finish:
+    ld a,(ix+10)
+    or a
+    jr z,actor_store
+    ld a,(iy+6)
+    or a
+    jr nz,actor_store
+    ; 11E9h: align the foot in screen space on the landing edge.
+    ld l,(iy+2)
+    ld h,(iy+3)
+    ld de,16
+    add hl,de
+    ld de,(_pl_player_scroll_px)
+    or a
+    sbc hl,de
+    jr c,actor_store
+    ld a,l
+    and 0f0h
+    ld l,a
+    add hl,de
+    ld de,-16
+    add hl,de
+    ld (iy+2),l
+    ld (iy+3),h
+actor_store:
+    ld a,(iy+0)
+    ld (ix+1),a
+    ld a,(iy+1)
+    ld (ix+2),a
+    add a,a
+    sbc a,a
+    ld (ix+3),a
+    ld a,(iy+2)
+    ld (ix+5),a
+    ld a,(iy+3)
+    ld (ix+6),a
+    add a,a
+    sbc a,a
+    ld (ix+7),a
+    ld hl,8
+    add hl,sp
+    ld sp,hl
+    pop iy
+    pop ix
+    ret
+
+actor_floor_support:
+    push ix
+    push iy
+    ld l,(iy+0)
+    ld h,(iy+1)
+    push hl
+    ld l,(iy+2)
+    ld h,(iy+3)
+    ld de,16
+    add hl,de
+    push hl
+    call _pl_player_floor_support
+    pop de
+    pop de
+    pop iy
+    pop ix
+    ld a,l
+    ret
+
+; HL = nonnegative pixel Y. DE = foot sample X offset.
+actor_head_probe:
+    ld a,h
+    cp 3
+    jr c,actor_head_y
+    jr nz,actor_head_solid
+    ld a,l
+    cp 70h
+    jr nc,actor_head_solid
+actor_head_y:
+    ld a,l
+    and 0f8h
+    ld l,a
+    add hl,hl
+    add hl,hl
+    push hl
+    ld l,(iy+0)
+    ld h,(iy+1)
+    add hl,de
+    ld a,h
+    or a
+    pop de
+    jr nz,actor_head_solid
+    ld a,l
+    rrca
+    rrca
+    rrca
+    and 31
+    ld l,a
+    add hl,de
+    ld de,_level_classes
+    add hl,de
+    ld a,(hl)
+    and 0f0h
+    cp 0e0h
+    jr nz,actor_head_class
+    ld a,(_pl_bg_anim_frame)
+    or a
+    jr z,actor_head_solid
+    xor a
+    ret
+actor_head_class:
+    and 0e0h
+    ret
+actor_head_solid:
+    ld a,1
+    or a
+    ret

@@ -61,6 +61,7 @@ fi
 C0_COMPILE_FLAGS=""
 C0_EXTRA_SOURCES=""
 C0_EXTRA_H24=""
+ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.c
 if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
   python3 tools/mapper/augment_level01_c0_assets.py \
     --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
@@ -75,6 +76,8 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_B2_LIVE"
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_sat.c games/PenguinLand/runtime/playable_gameplay.c"
     if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
+      ACTOR_SOURCE=games/PenguinLand/runtime/actor_sim.asm
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/player_terrain.asm"
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/player_walk_input.asm"
       python3 "$ROOT/tools/mapper/extract_level01_postmap.py" \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/postmap" > "$OUT/postmap.log"
@@ -105,7 +108,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/gangow_actor.c games/PenguinLand/runtime/gangow_timed.c games/PenguinLand/runtime/gangow_level.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/gangow_actor.c games/PenguinLand/runtime/gangow_timed.c games/PenguinLand/runtime/gangow_level.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.asm games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
@@ -151,7 +154,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
   games/PenguinLand/runtime/world_collision.c \
-  games/PenguinLand/runtime/actor_sim.c \
+  "$ACTOR_SOURCE" \
   $C0_EXTRA_SOURCES $C0_EXTRA_H24 \
   games/PenguinLand/runtime/pnt_ring_recovery.c \
   games/PenguinLand/runtime/pnt_dirty_queue.c \

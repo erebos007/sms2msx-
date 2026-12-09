@@ -1,0 +1,204 @@
+; Logical collision plane for the gameplay cartridge.
+SECTION code_compiler
+PUBLIC _pl_player_floor_support, _pl_player_terrain_solid, _pl_onegg_tile_class
+EXTERN _level_classes, _pl_bg_anim_frame, _pl_player_scroll_px, _pl_level_rock
+
+_pl_player_floor_support:
+    push ix
+    ld ix,4
+    add ix,sp
+    ld a,(_pl_level_rock+3)
+    or a
+    jr z,floor_plane
+    ld l,(ix+0)
+    ld h,(ix+1)
+    ld de,(_pl_player_scroll_px)
+    or a
+    sbc hl,de
+    jr c,floor_plane
+    ld a,h
+    or a
+    jr nz,floor_plane
+    ld a,l
+    cp 192
+    jr nc,floor_plane
+    ld b,a
+    ld a,(_pl_level_rock+2)
+    sub 16
+    cp b
+    jr z,floor_rock_x
+    jr nc,floor_plane
+floor_rock_x:
+    add a,8
+    cp b
+    jr z,floor_plane
+    jr c,floor_plane
+    ld b,(ix+2) ; (X + 8) against [rock X - 8, rock X + 8)
+    ld a,b
+    add a,8
+    ld b,a
+    ld a,(_pl_level_rock+1)
+    sub 8
+    cp b
+    jr z,floor_rock_x_end
+    jr nc,floor_plane
+floor_rock_x_end:
+    add a,16
+    cp b
+    jr z,floor_plane
+    jr nc,floor_supported
+floor_plane:
+    ld l,(ix+0)
+    ld h,(ix+1)
+    call terrain_row
+    jr nc,floor_supported
+    ex de,hl
+    ld l,(ix+2)
+    ld h,(ix+3)
+    inc hl
+    inc hl
+    inc hl
+    call floor_read
+    call apply_gate
+    and 0e0h
+    jr nz,floor_center
+    ld l,(ix+2)
+    ld h,(ix+3)
+    ld bc,13
+    add hl,bc
+    call floor_read
+    call apply_gate
+    and 0e0h
+    jr z,floor_unsupported
+floor_center:
+    ld l,(ix+2)
+    ld h,(ix+3)
+    ld bc,8
+    add hl,bc
+    call floor_read
+    cp 0b0h
+    jr z,floor_unsupported
+floor_supported:
+    ld hl,1
+    pop ix
+    ret
+floor_unsupported:
+    ld hl,0
+    pop ix
+    ret
+
+; HL = pixel X, DE = row base. Preserve DE for the other foot probes.
+floor_read:
+    srl h
+    rr l
+    srl h
+    rr l
+    srl h
+    rr l
+    add hl,de
+    ld a,(hl)
+    and 0f0h
+    ret
+
+_pl_player_terrain_solid:
+    ld hl,4
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld c,(hl)
+    inc hl
+    ld b,(hl)
+    ld a,b
+    or a
+    jr nz,terrain_solid
+    ld a,c
+    cp 32
+    jr nc,terrain_solid
+    ex de,hl
+    ld a,h
+    or a
+    jr nz,terrain_solid
+    ld a,l
+    cp 110
+    jr nc,terrain_solid
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    call terrain_row
+    add hl,bc
+    ld a,(hl)
+    and 0f0h
+    call apply_gate
+    and 0e0h
+    ld hl,0
+    ret z
+terrain_solid:
+    ld hl,1
+    ret
+
+_pl_onegg_tile_class:
+    ld hl,2
+    add hl,sp
+    ld a,(hl)
+    cp 0c0h
+    jr nc,terrain_empty
+    ld e,a
+    ld d,0
+    inc hl
+    inc hl
+    ld a,(hl)
+    rrca
+    rrca
+    rrca
+    and 31
+    ld c,a
+    ld b,0
+    ld hl,(_pl_player_scroll_px)
+    add hl,de
+    call terrain_row
+    jr nc,terrain_empty
+    add hl,bc
+    ld a,(hl)
+    and 0f0h
+    call apply_gate
+    ld l,a
+    ld h,0
+    ret
+terrain_empty:
+    ld hl,0
+    ret
+
+; HL = world pixel Y. Return carry set and HL = row base when in range.
+terrain_row:
+    ld a,h
+    cp 3
+    jr c,terrain_row_valid
+    jr nz,terrain_row_invalid
+    ld a,l
+    cp 70h
+    jr nc,terrain_row_invalid
+terrain_row_valid:
+    ld a,l
+    and 0f8h
+    ld l,a
+    add hl,hl
+    add hl,hl
+    ld de,_level_classes
+    add hl,de
+    scf
+    ret
+terrain_row_invalid:
+    or a
+    ret
+
+apply_gate:
+    cp 0e0h
+    ret nz
+    ld a,(_pl_bg_anim_frame)
+    or a
+    ld a,0e0h
+    ret z
+    xor a
+    ret

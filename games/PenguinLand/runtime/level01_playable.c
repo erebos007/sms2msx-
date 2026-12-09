@@ -17,7 +17,7 @@ extern void sms_banked_copy_c0_graphics(uint8_t *dst) __banked;
 #ifdef PL_EGG_PLAYABLE
 uint8_t level_classes[3520];
 #else
-static uint8_t level_classes[3520];
+uint8_t level_classes[3520];
 #endif
 static uint8_t c0_phase_graphics[32];
 #if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
@@ -192,48 +192,9 @@ uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_on_egg;
 extern uint8_t pl_onegg_stun,pl_onegg_jump_modifier;
 extern uint8_t pl_onegg_contact,pl_onegg_contact_id;
-/* Tile_AtPoint: SCREEN cutoff, then WORLD class plane and E0 gate.
-   C2A6 side effect is not consumed by this experimental slice. */
-uint8_t pl_onegg_tile_class(uint8_t x,uint8_t screen_y) {
-    uint16_t row; uint8_t klass;
-    if(screen_y>=0xc0U) return 0;
-    row=(pl_player_scroll_px+screen_y)>>3;
-    if(row>=PL_WORLD_HEIGHT) return 0;
-    klass=level_classes[row*PL_WORLD_WIDTH+(x>>3)]&0xf0U;
-    return (klass==0xe0U && pl_bg_anim_frame)?0:klass;
-}
 #endif
-uint8_t pl_player_floor_support(uint16_t x,uint16_t y)
-{
-    uint16_t row=y>>3;
-    uint8_t left,right,center;
-    if(pl_level_rock.active && y>=pl_player_scroll_px &&
-       y-pl_player_scroll_px<192U &&
-       pl_level_rock_at_point((uint8_t)(x+8U),(uint8_t)(y-pl_player_scroll_px)))
-        return 1U;
-    if(row>=PL_WORLD_HEIGHT) return 1U;
-    /* Convert the box corner to its foot anchor, then probe at X ± 5. */
-    left=level_classes[row*PL_WORLD_WIDTH+((x+3U)>>3)];
-    right=level_classes[row*PL_WORLD_WIDTH+((x+13U)>>3)];
-    if(pl_bg_anim_frame) {
-        if((left&0xf0U)==0xe0U) left=0U;
-        if((right&0xf0U)==0xe0U) right=0U;
-    }
-    if (((left|right)&0xe0U)==0U) return 0U;
-    /* Penguin_Walk (0D3E) and Penguin_Air (11D2) check B0 at the center. */
-    center=level_classes[row*PL_WORLD_WIDTH+((x+8U)>>3)];
-    return (center&0xf0U)!=0xb0U;
-}
-uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx)
-{
-    (void)ctx;
-    if(x>=PL_WORLD_WIDTH || y>=PL_WORLD_HEIGHT) return 1U;
-    {
-        uint8_t klass=level_classes[y*PL_WORLD_WIDTH+x];
-        if(pl_bg_anim_frame && (klass&0xf0U)==0xe0U) return 0U;
-        return (klass&0xe0U)!=0U;
-    }
-}
+extern uint8_t pl_player_floor_support(uint16_t x,uint16_t y);
+extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
 #endif
 static void gameplay_init(void) {
 #ifdef PL_EGG_PLAYABLE
