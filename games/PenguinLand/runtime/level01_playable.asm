@@ -719,7 +719,7 @@ store_scroll_change:
     ld (scroll_changed),a
     ld a,(scheduler+1)
     or a
-    jr nz,check_transfer
+    jp nz,check_transfer
     ld hl,b2_live+CTX_TERRAIN
     push hl
     ld a,(scheduler)
@@ -730,12 +730,6 @@ store_scroll_change:
     defw _pl_level_apply_hazard_terrain,7
     pop hl
     pop hl
-    ld hl,scheduler
-    push hl
-    ld hl,dirty
-    push hl
-    ld hl,_world
-    push hl
     ld hl,(wanted)
     ld a,l
     and 0f8h
@@ -743,7 +737,26 @@ store_scroll_change:
     rrca
     rrca
     rrca
-    ld l,a
+    ld c,a
+    ld a,(scheduler)
+    cp c
+    jr nz,prepare_transfer
+    ld de,(dirty+32)
+    ld a,d
+    or e
+    jr nz,prepare_transfer
+    ; Same tile row, empty queue and no resync. Nothing to present or ack.
+    ld hl,(dirty+Q_REV)
+    ld (scheduler+TX_REV),hl
+    jp check_transfer
+prepare_transfer:
+    ld hl,scheduler
+    push hl
+    ld hl,dirty
+    push hl
+    ld hl,_world
+    push hl
+    ld l,c
     ld h,0
     push hl
     call banked_call
@@ -757,7 +770,7 @@ store_scroll_change:
     jp z,fail_transfer
     ld a,l
     or a
-    jr z,check_transfer
+    jp z,check_transfer
     ld b,8
     cp 1
     jr nz,transfer_chunk_size
@@ -841,6 +854,9 @@ check_transfer:
     jr z,fail_transfer
 present_frame:
     call present_playable_frame
+    ld a,(scheduler+1)
+    or a
+    jr z,store_camera
     ld a,(slice+5)
     or a
     jr z,commit_transfer

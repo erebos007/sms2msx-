@@ -36,6 +36,55 @@ entrées passent après le pingouin, l'œuf et son repère dans le SAT pour
 préserver leur priorité matérielle. Les mesures de ce lot sont dans
 `validation-locale/vdp-framerate/native-hit-clock-priority`.
 
+## Chemins courants et conversion des sprites
+
+La seconde mesure place les points d'arrêt autour des appels dans la partie
+fixe de la ROM. Des points d'arrêt posés directement dans la fenêtre du
+mapper avaient attribué des exécutions d'une autre banque à Gangow et
+Cameel. Les comparaisons ci-dessous couvrent les mêmes 32 services ASCII8.
+
+| Poste | Avant | Après |
+| --- | ---: | ---: |
+| Préparation CPU médiane | 22,67 ms | 20,17 ms |
+| Préparation CPU maximale | 35,67 ms | 33,09 ms |
+| Service Gangow | 3,47 ms | 2,35 ms |
+| Service de l'œuf | 2,92 ms | 2,52 ms |
+| Caméra et PNT | 0,82 ms | 0,41 ms |
+| Sprites, motifs et couleurs | 10,50 ms | 9,93 ms |
+| Validation PNT et télémétrie | 0,92 ms | 0,51 ms |
+| Transferts VDP en VBlank | 1,88 ms | 1,88 ms |
+
+Les appels aux Gangow dormants et aux emplacements inactifs ont été
+supprimés. L'œuf évite le changement de banque si aucun bloc mobile ne
+peut le porter. La boucle saute la transaction PNT quand la ligne demandée
+est déjà présente et que la file est vide. Le cache des motifs utilise un
+numéro de génération. Le rebouclage conserve les protections du SAT affiché
+et élimine la rotation des 64 marqueurs à chaque service. Les identifiants
+des palettes restent connus au-delà du terminateur du SAT, puisque les
+couleurs correspondantes restent en VRAM.
+
+`Object_AddSprites` dans le source SMS ajoute les décalages X/Y aux
+métasprites et copie les numéros de tuiles dans deux tampons.
+`Gfx_FrameUpdates` charge les motifs animés dans des emplacements VRAM fixes
+lorsque l'image change. Sur MSX, la conversion des pixels et des couleurs a
+lieu à l'assemblage. Le coût en cours de jeu vient de l'émission des couches
+du SAT, des couleurs par ligne et de la gestion des motifs résidents.
+
+L'ancien convertisseur fusionnait les couleurs restantes dans la couche
+dominante. Le convertisseur choisit maintenant les deux couleurs V9938 qui
+minimisent l'écart parmi les couleurs candidates de la ligne. Il assigne chaque pixel à
+la couleur la plus proche. Les pixels noirs sont pondérés deux fois pour
+préserver les yeux et les contours. Sur 18 387 pixels opaques comparés,
+l'écart colorimétrique pondéré passe de 45 179 à 22 728 dans ce modèle.
+Le fichier de preuve couvre 1 322 lignes où trois couleurs ou plus
+entraient en concurrence. Le nombre de couches du SAT reste identique.
+
+La ROM ASCII8 produit 119 services sur 240 trames, soit 29,71 services/s.
+La ROM ASCII16 en produit 118, soit 29,46 services/s. La médiane de la
+préparation occupe encore plus que les 16,69 ms d'une trame NTSC. Les
+mesures, les replays et le comparatif de pixels sont dans
+`validation-locale/vdp-framerate/native-sprite-outline`.
+
 ## Points réutilisables
 
 - Relever séparément la préparation CPU, les transferts VDP et l'attente de

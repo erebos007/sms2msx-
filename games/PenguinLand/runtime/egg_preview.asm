@@ -4,7 +4,7 @@ SECTION CODE_4
 PUBLIC _pl_preview_egg_init, _pl_preview_egg_tick, _pl_preview_egg_roll_high
 EXTERN banked_call, _penguin, _pl_bg_anim_frame, _pl_level_rock
 EXTERN _pl_level_rock_at_point, _pl_level_player_begin_hit
-EXTERN _pl_blocks_egg_support, _pl_c0_live_contact, _pl_egg12_step_h28
+EXTERN _pl_moving_blocks, _pl_blocks_egg_support, _pl_c0_live_contact, _pl_egg12_step_h28
 EXTERN _pl_egg12_world_class, _pl_egg_roll_x, _pl_egg_vx_fp, _pl_player_run_flag
 
 _pl_preview_egg_init:
@@ -88,6 +88,18 @@ egg_on_ground:
     cp 192
     jp nc,ground_outside
     ld (_egg+3),a
+    ld a,(_pl_moving_blocks+6)
+    ld hl,_pl_moving_blocks+17
+    or (hl)
+    ld hl,_pl_moving_blocks+28
+    or (hl)
+    jr nz,probe_mobile_support
+    ; The proof bits were initialized once. Inactive slots carry no overlap.
+    ld (support_actors),a
+    ld (support_actors+3),a
+    ld (support_actors+6),a
+    jr egg_external_support
+probe_mobile_support:
     ld hl,support_actors
     push hl
     ld a,(_pl_preview_egg_x)
@@ -104,12 +116,14 @@ egg_on_ground:
     pop de
     pop de
 
+egg_external_support:
     ld a,(_pl_level_rock+3)
     or a
-    ld a,0
-    jr z,set_external_state
+    jr nz,rock_external_state
+    ld (external_rock),a
+    jr egg_probe_terrain
+rock_external_state:
     ld a,32h
-set_external_state:
     ld (external_rock),a
     ld a,(_pl_level_rock+6)
     ld (external_rock+1),a
@@ -125,6 +139,7 @@ set_external_state:
     ld hl,-128
 set_external_speed:
     ld (external_rock+4),hl
+egg_probe_terrain:
     ld hl,_egg
     push hl
     ld hl,external_rock

@@ -12,6 +12,8 @@ _pl_sprite_cache_reset:
     ldir
     xor a
     ld (next_victim),a
+    inc a
+    ld (sprite_epoch),a
     ld hl,_slot_usage
     ld de,_slot_usage+1
     ld bc,63
@@ -20,13 +22,14 @@ _pl_sprite_cache_reset:
     ret
 
 _pl_sprite_cache_resolve:
+    call next_epoch
     push ix
     ld hl,4
     add hl,sp
     ld b,(hl)
     ld a,b
     or a
-    jr z,retire_slots
+    jr z,resolve_done
     inc hl
     inc hl
     ld e,(hl)
@@ -54,7 +57,9 @@ resolve_ready:
     ld d,0
     ld hl,_slot_usage
     add hl,de
-    set 1,(hl)
+    ld a,(sprite_epoch)
+    ld (hl),a
+    ld a,e
     add a,a
     add a,a
     ld (ix+0),a
@@ -62,14 +67,31 @@ resolve_ready:
     ld de,4
     add ix,de
     djnz resolve_next
-retire_slots:
+resolve_done:
     pop ix
+    ret
+
+; The displayed and staged SATs pin the previous and current epochs.
+; Rebase on wrap so an old slot cannot look current 256 frames later.
+next_epoch:
+    ld a,(sprite_epoch)
+    inc a
+    jr nz,save_epoch
     ld hl,_slot_usage
     ld b,64
-retire_next:
-    srl (hl)
+rebase_slot:
+    ld a,(hl)
+    inc a
+    ld a,0
+    jr nz,save_slot_epoch
+    inc a
+save_slot_epoch:
+    ld (hl),a
     inc hl
-    djnz retire_next
+    djnz rebase_slot
+    ld a,2
+save_epoch:
+    ld (sprite_epoch),a
     ret
 
 ; HL = mask ID. Return the allocated physical slot in A.
@@ -82,9 +104,14 @@ find_slot:
     ld h,0
     ld de,_slot_usage
     add hl,de
-    ld a,(hl)
-    or a
-    jr z,have_slot
+    ld e,(hl)
+    ld a,(sprite_epoch)
+    cp e
+    jr z,slot_pinned
+    dec a
+    cp e
+    jr nz,have_slot
+slot_pinned:
     ld a,c
     inc a
     and 63
@@ -158,3 +185,4 @@ _cache_slot: defs 512
 _cache_mask: defs 128
 _slot_usage: defs 64
 next_victim: defs 1
+sprite_epoch: defs 1

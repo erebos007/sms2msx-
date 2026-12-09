@@ -9,7 +9,7 @@ EXTERN _penguin, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
 EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick
-EXTERN _pl_blocks_touch_gangow, _pl_round_bonus_reset, _pl_round_bonus_service
+EXTERN _pl_moving_blocks, _pl_blocks_touch_gangow, _pl_round_bonus_reset, _pl_round_bonus_service
 EXTERN _pl_player_dig_frame, _pl_player_on_egg, _pl_onegg_stun
 EXTERN _pl_terrain_world_set2x2, _pl_round_score_add, banked_call
 EXTERN _pl_gangow_round1, _pl_gangow_round2
@@ -930,7 +930,20 @@ service_actors:
     ld a,BEAR_COUNT
 service_bear:
     push af
-    call vulnerable_bear
+    ld a,(ix+BEAR_ACTIVE)
+    or a
+    jp z,service_next
+    ld a,(ix+BEAR_DORMANT)
+    or a
+    jp nz,service_next
+    ld a,(ix+BEAR_STATE)
+    cp 3
+    jr z,tick_bear
+    ld a,(_pl_moving_blocks+6)
+    ld hl,_pl_moving_blocks+17
+    or (hl)
+    ld hl,_pl_moving_blocks+28
+    or (hl)
     jr z,tick_bear
     push ix
     ld l,(iy+2)

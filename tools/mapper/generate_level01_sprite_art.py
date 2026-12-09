@@ -4,6 +4,7 @@ import argparse
 import struct
 import sys
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 from augment_level01_c0_assets import ROM_SHA, require
@@ -27,7 +28,7 @@ def pixels(rom, table, left, top, size, upload, first_tile, count):
     return canvas
 
 
-def encode(canvas, x, y, color_map, layer_count=2):
+def encode(canvas, x, y, color_map, layer_count=2, color_costs=None):
     masks = [bytearray(32), bytearray(32)]
     colors = [bytearray(16), bytearray(16)]
     for i, row in enumerate(canvas[y:y+16]):
@@ -36,11 +37,23 @@ def encode(canvas, x, y, color_map, layer_count=2):
         best = sorted(counts, key=lambda color: (-counts[color], color))[:layer_count]
         if not best:
             continue
+        if color_costs is not None and len(counts) > layer_count:
+            source = Counter(color for color in row[x:x+16] if color)
+
+            def error(candidate):
+                return sum(weight * min(color_costs[color][index] for index in candidate)
+                           for color, weight in source.items())
+
+            best = min(combinations(counts, layer_count), key=error)
         for layer, color in enumerate(best):
             colors[layer][i] = color
         for j, color in enumerate(line):
             if color:
-                layer = 1 if len(best) > 1 and color == best[1] else 0
+                if color_costs is None:
+                    layer = int(len(best) > 1 and color == best[1])
+                else:
+                    source_color = row[x+j]
+                    layer = min(range(len(best)), key=lambda index: color_costs[source_color][best[index]])
                 masks[layer][i + (16 if j >= 8 else 0)] |= 128 >> (j % 8)
     return b"".join(masks), b"".join(colors)
 
@@ -99,8 +112,18 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
     def distance(a, b):
         return sum((((a >> shift) & 3) - ((b >> shift) & 3))**2 for shift in (0, 2, 4))
-    colors_map = [0] + [min(range(1,16), key=lambda b: distance(color,palette[b]))
-                        for color in rom[0x20AB:0x20BA]]
+    sms_sprite_colors = [0, *rom[0x20AB:0x20BA]]
+    color_costs = [[distance(color, target) for target in palette]
+                   for color in sms_sprite_colors]
+    colors_map = [0] + [min(range(1, 16), key=costs.__getitem__)
+                        for costs in color_costs[1:]]
+    # C fixtures retain their measured sprite tables.
+    # Give black source pixels extra weight so eyes and outlines survive
+    # when several colors compete for the same two sprite layers.
+    native_costs = None
+    if out.suffix == ".asm":
+        native_costs = [[cost * (2 if color & 0x3f == 0 else 1) for cost in costs]
+                        for color, costs in zip(sms_sprite_colors, color_costs)]
     # Gfx_FrameUpdates reads the pointer at 0938h, then indexes the
     # normal-mode upload table by Penguin.frame. Frame 0 is not an
     # idle pose: Penguin_Init selects 1, and Walk adds the facing bit
@@ -192,7 +215,7 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         def append_large(images, skip_blank=True):
             for image in images:
                 for x, y in ((0,0),(16,0),(0,16),(16,16)):
-                    append_layers(*encode(image,x,y,colors_map), skip_blank=skip_blank)
+                    append_layers(*encode(image,x,y,colors_map,color_costs=native_costs), skip_blank=skip_blank)
 
         append_large(images)
         if number!=4 and 255 in indices:
@@ -202,29 +225,29 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             for value in (mask & 255, mask >> 8, color & 255, color >> 8)
         ]
         if number==0:
-            append_layers(*encode(egg,0,0,colors_map))
+            append_layers(*encode(egg,0,0,colors_map,color_costs=native_costs))
             for field in field_images:
                 masks, lines = encode(field, 0, 0, colors_map)
                 if not any(masks[:32]) or any(masks[32:]):
                     raise ValueError("unexpected Force Field palette layers")
                 append_layers(masks, lines, count=1)
             append_large(birds)
-            append_layers(*encode(brick,0,0,colors_map))
-            append_layers(*encode(rock,0,0,colors_map))
+            append_layers(*encode(brick,0,0,colors_map,color_costs=native_costs))
+            append_layers(*encode(rock,0,0,colors_map,color_costs=native_costs))
             for bomb in bombs:
                 for y in (0,16):
-                    append_layers(*encode(bomb,0,y,colors_map))
-            append_layers(*encode(moving_block,0,0,colors_map))
+                    append_layers(*encode(bomb,0,y,colors_map,color_costs=native_costs))
+            append_layers(*encode(moving_block,0,0,colors_map,color_costs=native_costs))
             append_large(gangows)
-            append_layers(*encode(bonus,0,0,colors_map))
+            append_layers(*encode(bonus,0,0,colors_map,color_costs=native_costs))
             for bear in ending_bears:
-                append_layers(*encode(bear,0,0,colors_map))
+                append_layers(*encode(bear,0,0,colors_map,color_costs=native_costs))
             for x in (0,16):
                 append_layers(*encode(time_label,x,0,clock_colors,1),count=1)
             for digit in time_digits:
                 append_layers(*encode(digit,0,0,clock_colors,1),count=1)
             for egg_image in rolling_egg:
-                append_layers(*encode(egg_image,0,0,colors_map))
+                append_layers(*encode(egg_image,0,0,colors_map,color_costs=native_costs))
         tables = metadata_array(f"pl_sprite_color_ids_{number}", [index&255 for index in color_ids])
         tables.extend(metadata_array(f"pl_sprite_indices_{number}", [index&255 for index in indices]))
         if number==4:

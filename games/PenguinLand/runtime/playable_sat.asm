@@ -42,7 +42,7 @@ stage_color_runs:
 pl_colors_stage_next:
     ld a,(_packed)
     cp b
-    jp z,pl_colors_stage_tail
+    jp z,pl_colors_stage_done
     ld a,(iy+0)
     cp (ix+0)
     jr nz,pl_colors_stage_diff
@@ -110,16 +110,6 @@ pl_colors_stage_advance:
     inc iy
     inc b
     jp pl_colors_stage_next
-pl_colors_stage_tail:
-    ld a,b
-    cp 32
-    jr z,pl_colors_stage_done
-    ld (ix+0),255
-    ld (ix+1),255
-    inc ix
-    inc ix
-    inc b
-    jr pl_colors_stage_tail
 pl_colors_stage_done:
     pop iy
     pop ix
