@@ -214,3 +214,23 @@ Le contrôle de la ligne entrante a aussi révélé une écriture VRAM
 interrompue dans le SCREEN 5 à sprites matériels. Le transfert anticipé
 des rangées protège maintenant le verrou d'adresse VDP avec DI/EI.
 Les quatre combinaisons machine et mapper passent ce contrôle.
+
+### Chemins courts des collisions
+
+Dans le cas statique, les deux points d'appui de l'œuf partagent le
+calcul de la ligne du terrain. Les acteurs mobiles et les portes
+gardent le traitement général. En chute, le lecteur de classe utilise
+les registres et l'appel bancarisé de la roche est évité si elle est
+inactive. Le joueur appelle la marche en ROM fixe et regroupe les pas
+verticaux tant que ses sondes restent dans la même rangée de tuiles.
+En présence d'une roche, les appuis de descente sont vérifiés pixel
+par pixel.
+
+Sur le parcours complet NTSC C-BIOS ASCII8, les deux versions
+comptent 3 945 services joueur et œuf, dont 3 474 en état 12h et 471
+en état 13h. Pour l'œuf au sol, la médiane passe de 2,490 à 1,475 ms.
+En chute, elle passe de 1,018 à 0,775 ms. Le parcours court de mesure
+passe de 21,44 à 21,21 ms avant VBlank en médiane, avec un maximum de
+33,01 ms et 120 présentations sur 240 trames en NTSC comme en PAL.
+Les 36 replays SCREEN 4 et SCREEN 5 blit passent. Les relevés et la
+sonde du parcours sont dans `validation-locale/video-outputs-physics-final`.

@@ -12,6 +12,12 @@ _pl_player_walk_service:
     inc hl
     inc hl
     ld b,(hl)
+    jp pl_player_walk_regs
+
+SECTION code_compiler
+PUBLIC pl_player_walk_regs
+; B = left and C = right, as normalized by the native dispatcher.
+pl_player_walk_regs:
     ld a,b
     or c
     ld d,a

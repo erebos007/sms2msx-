@@ -8,8 +8,8 @@ EXTERN _penguin, _read_direction, _read_jump, _input_last, _input_trig
 EXTERN _previous_trigger, _penguin_frame, _frame_count, _idle_clock
 EXTERN _pl_level_gangow_player_tick, _pl_player_scroll_px, _pl_player_on_egg
 EXTERN _pl_onegg_runtime_service, _pl_onegg_runtime_enter, _pl_player_start_jump_velocity
-EXTERN _pl_level_rock, _pl_level_rock_at_point, _pl_player_floor_support
-EXTERN _pl_player_walk_service, _pl_player_vx_fp, _pl_grounded_egg_push
+EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
+EXTERN pl_player_walk_regs, _pl_player_vx_fp, _pl_grounded_egg_push
 EXTERN _pl_actor_step, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
@@ -112,16 +112,11 @@ ground_actions:
     call rock_motion
     call jump_edge
     jr z,walk
-    ld hl,(_penguin+1)
-    push hl
+    ld bc,(_penguin+1)
     ld hl,(_penguin+5)
     ld de,16
     add hl,de
-    push hl
-    call _pl_player_floor_support
-    pop de
-    pop de
-    ld a,l
+    call pl_player_floor_support_regs
     or a
     jr z,walk
     call _pl_player_start_jump_velocity
@@ -132,16 +127,10 @@ ground_actions:
 
 walk:
     ld a,(walk_left)
-    ld l,a
-    ld h,0
-    push hl
+    ld b,a
     ld a,(walk_right)
-    ld l,a
-    push hl
-    call banked_call
-    defw _pl_player_walk_service,4
-    pop de
-    pop de
+    ld c,a
+    call pl_player_walk_regs
     ld hl,(previous_x+2)
     push hl
     ld hl,(previous_x)

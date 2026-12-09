@@ -3,7 +3,7 @@
 SECTION CODE_6
 PUBLIC _pl_actor_init, _pl_actor_step
 EXTERN pl_player_floor_support_regs, _pl_player_scroll_px
-EXTERN _level_classes, _pl_bg_anim_frame
+EXTERN _level_classes, _pl_bg_anim_frame, _pl_level_rock
 
 _pl_actor_init:
     push ix
@@ -90,10 +90,21 @@ actor_next:
     call actor_floor_support
     or a
     jr nz,actor_land
-    inc (iy+2)
-    jr nz,actor_repeat
-    inc (iy+3)
-    jr actor_repeat
+    ; Static support cannot change before the next 8-pixel row.
+    ld a,(_pl_level_rock+3)
+    or a
+    ld a,1
+    jr nz,actor_down_count
+    ld a,(iy+2)
+    and 7
+    neg
+    add a,8
+actor_down_count:
+    call actor_limit_steps
+    ld l,(iy+2)
+    ld h,(iy+3)
+    add hl,de
+    jr actor_save_y
 actor_up:
     ld l,(iy+2)
     ld h,(iy+3)
@@ -110,10 +121,19 @@ actor_up:
     call actor_head_probe
     pop hl
     jr nz,actor_stop_y
+    ; The two head probes use the same class row until crossing its top.
+    ld a,l
+    and 7
+    inc a
+    call actor_limit_steps
+    dec de
+    or a
+    sbc hl,de
+actor_save_y:
     ld (iy+2),l
     ld (iy+3),h
-actor_repeat:
-    dec (iy+4)
+    ld a,(iy+4)
+    or a
     jr nz,actor_next
     bit 7,(iy+5)
     jr nz,actor_finish
@@ -171,6 +191,19 @@ actor_store:
     ld sp,hl
     pop iy
     pop ix
+    ret
+
+; Clamp A to the outstanding pixel steps. Return count in DE.
+actor_limit_steps:
+    cp (iy+4)
+    jr c,actor_step_count
+    ld a,(iy+4)
+actor_step_count:
+    ld e,a
+    ld d,0
+    ld a,(iy+4)
+    sub e
+    ld (iy+4),a
     ret
 
 actor_floor_support:

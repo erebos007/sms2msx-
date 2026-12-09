@@ -5,7 +5,7 @@ PUBLIC _pl_preview_egg_init, _pl_preview_egg_tick, _pl_preview_egg_roll_high
 EXTERN banked_call, _penguin, _pl_bg_anim_frame, _pl_level_rock
 EXTERN _pl_level_rock_at_point, _pl_level_player_begin_hit
 EXTERN _pl_moving_blocks, _pl_blocks_egg_support, _pl_c0_live_contact, _pl_egg12_step_h28
-EXTERN _pl_egg12_world_class, _pl_egg_roll_x, _pl_egg_vx_fp, _pl_player_run_flag
+EXTERN _pl_egg_roll_x, _pl_egg_vx_fp, _pl_player_run_flag
 
 _pl_preview_egg_init:
     ld hl,egg_storage
@@ -98,7 +98,12 @@ egg_on_ground:
     ld (support_actors),a
     ld (support_actors+3),a
     ld (support_actors+6),a
-    jr egg_external_support
+    ld a,(_pl_level_rock+3)
+    or a
+    jp nz,rock_external_state
+    call egg_ground_static
+    jr nc,egg_external_support
+    jp ground_proof
 probe_mobile_support:
     ld hl,support_actors
     push hl
@@ -157,6 +162,7 @@ egg_probe_terrain:
     ld hl,12
     add hl,sp
     ld sp,hl
+ground_proof:
     ld (_pl_preview_egg_outcome),a
     ld a,(egg_proof)
     or a
@@ -215,6 +221,97 @@ ground_report:
 clear_ground_evidence:
     call clear_evidence
     jp publish_egg_x
+; Common case: no moving support or rock. Both probes share one row.
+; Dynamic gates use the full state-12 proof path.
+egg_ground_static:
+    ld hl,(_pl_preview_egg_world_y)
+    call egg_class_row
+    ret nc
+    ld a,(_egg+2)
+    sub 5
+    call static_probe_x
+    cp 0e0h
+    jr z,static_fallback
+    ld b,a
+    ld a,(_egg+2)
+    add a,5
+    call static_probe_x
+    cp 0e0h
+    jr z,static_fallback
+    ld c,a
+    xor a
+    ld (egg_proof),a
+    ld (egg_proof+3),a
+    ld a,b
+    ld (egg_proof+1),a
+    ld a,c
+    ld (egg_proof+2),a
+    or b
+    and 0e0h
+    jr z,static_fall
+    ld a,b
+    and c
+    cp 90h
+    jr nz,static_stay
+    ld a,b
+    or c
+    cp 90h
+    jr nz,static_stay
+static_fall:
+    ld a,3
+    ld (egg_proof+4),a
+    ld a,13h
+    ld (_egg),a
+    ld a,(_egg+1)
+    ld (_egg+4),a
+    ld a,(_egg+2)
+    sub 8
+    ld (_egg+5),a
+    ld a,1
+    jr static_result
+static_stay:
+    xor a
+    ld (egg_proof+4),a
+static_result:
+    ld (egg_proof+5),a
+    scf
+    ret
+; HL = world Y. Return carry set and DE = row base if in bounds.
+egg_class_row:
+    ld a,h
+    cp 3
+    jr c,egg_row_in_bounds
+    jr nz,static_fallback
+    ld a,l
+    cp 70h
+    jr nc,static_fallback
+egg_row_in_bounds:
+    ld a,l
+    and 0f8h
+    ld l,a
+    add hl,hl
+    add hl,hl
+    ld de,(terrain_world)
+    add hl,de
+    ex de,hl
+    scf
+    ret
+
+static_probe_x:
+    rrca
+    rrca
+    rrca
+    and 31
+    ld l,a
+    ld h,0
+    add hl,de
+    ld a,(hl)
+    and 0f0h
+    ret
+static_fallback:
+    or a
+    ret
+
 ground_outside:
     ld a,3
     ld (_pl_preview_egg_outcome),a
@@ -557,22 +654,39 @@ carry_probe_right:
 
 ; A = X, C = screen Y.
 world_class:
-    ld l,a
-    ld h,0
-    push hl
-    ld l,c
-    push hl
-    ld hl,terrain_world
-    push hl
-    call _pl_egg12_world_class
-    pop de
-    pop de
-    pop de
-    ld a,l
+    ld b,a
+    ld a,c
+    cp 0c0h
+    jr nc,world_class_empty
+    ld e,c
+    ld d,0
+    ld hl,(terrain_world+2)
+    add hl,de
+    call egg_class_row
+    jr nc,world_class_invalid
+    ld a,b
+    call static_probe_x
+    cp 0e0h
+    ret nz
+    ld a,1
+    ld (terrain_world+6),a
+    ld a,(terrain_world+4)
+    or a
+    ld a,0e0h
+    ret z
+    jr world_class_empty
+world_class_invalid:
+    ld a,1
+    ld (terrain_world+5),a
+world_class_empty:
+    xor a
     ret
 
 rock_at_egg:
     ld c,a
+    ld a,(_pl_level_rock+3)
+    or a
+    ret z
     ld a,(_pl_preview_egg_x)
     ld l,a
     ld h,0
