@@ -105,7 +105,7 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_GAMEPLAY_TRACE"
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/playable_trace.c"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.c games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/gangow_actor.c games/PenguinLand/runtime/gangow_timed.c games/PenguinLand/runtime/gangow_level.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.c games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.c games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/cameel_timer.c games/PenguinLand/runtime/cameel_actors.c games/PenguinLand/runtime/gangow_actor.c games/PenguinLand/runtime/gangow_timed.c games/PenguinLand/runtime/gangow_level.c games/PenguinLand/runtime/egg_preview.c games/PenguinLand/runtime/egg_state12.c games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_prefilter.c games/PenguinLand/runtime/egg_state12_step.c"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/button2_terrain.c games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c games/PenguinLand/runtime/button2_h24_gate.c games/PenguinLand/runtime/button2_h24_world.c games/PenguinLand/runtime/button2_live.c"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
@@ -148,7 +148,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -create-app -m \
   -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
   games/PenguinLand/runtime/level01_playable.c \
-  src/backend/msx2/vdp.c src/backend/msx2/vdp_burst.c \
+  src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
   src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c \
   games/PenguinLand/runtime/world_collision.c \
   games/PenguinLand/runtime/actor_sim.c \
