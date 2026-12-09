@@ -462,6 +462,9 @@ resolve_masks:
     call pl_sprite_cache_resolve_regs
     xor a
     ld (_pl_color_run_count),a
+    ld a,pl_video_option
+    cp 6
+    jr z,stage_inactive_sat
     ld a,(_pl_sprite_active_page)
     ld (_pl_sprite_stage_page),a
     call color_cache_address
@@ -496,6 +499,11 @@ check_palette_budget:
     ld (_pl_sprite_stage_page),a
     call color_cache_address
     jr record_palette_count
+stage_inactive_sat:
+    ld a,(_pl_sprite_active_page)
+    xor 1
+    ld (_pl_sprite_stage_page),a
+    jr stage_palette
 stage_palette:
     ld a,(_pl_sprite_stage_page)
     call color_cache_address

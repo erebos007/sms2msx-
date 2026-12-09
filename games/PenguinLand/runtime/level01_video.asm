@@ -2,7 +2,7 @@
 ; shared with the level loop, which acknowledges the transfer after return.
 SECTION code_compiler
 PUBLIC pl_video_present, pl_video_init, pl_video_before_sprites
-PUBLIC _pl_video_full_frames, _pl_video_intermediate_frames
+PUBLIC _pl_video_full_frames, _pl_video_intermediate_frames, pl_bitmap_flip
 EXTERN banked_call, wait_vblank, publish_sprite_page
 EXTERN present_address, present_bytes, present_size, wanted, scroll_changed
 EXTERN bg_anim_upload_sections, bg_anim_patterns, bg_anim_colors
@@ -12,7 +12,7 @@ EXTERN _pl_color_run_count, _pl_color_run_first, _pl_color_run_size, _pl_bg_anim
 EXTERN _packed, _sat_shadow, _color_shadow, sms2msx_vdp_upload_page_regs
 EXTERN _penguin, _pl_player_sat_count, pl_video_option
 EXTERN pl_bitmap_init, pl_bitmap_transfer
-EXTERN pl_video_sound_reserve, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_flip, pl_bitmap_wait_command
+EXTERN pl_video_sound_reserve, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command
 
 pl_video_init:
     xor a
@@ -20,6 +20,8 @@ pl_video_init:
     ld hl,0
     ld (_pl_video_full_frames),hl
     ld (_pl_video_intermediate_frames),hl
+    ld a,(0fc9eh)              ; BIOS JIFFY low byte
+    ld (bitmap_jiffy),a
     ld a,pl_video_option
     cp 5
     jp nc,pl_bitmap_init
@@ -206,19 +208,10 @@ stage_sprites:
 wait_present:
     ld a,pl_video_option
     cp 6
-    jr nz,sync_present
-    di
-    call pl_bitmap_wait_command
-    ei
-sync_present:
+    jp z,bitmap_present
     call wait_vblank
     di
     ld a,pl_video_option
-    cp 6
-    jr nz,present_background
-    call pl_bitmap_flip
-    jr upload_pnt
-present_background:
     cp 5
     jr nz,screen4_background
     call pl_bitmap_transfer
@@ -343,6 +336,7 @@ status_vblank:
     out (99h),a
     ld a,8fh
     out (99h),a
+record_vblank:
     ei
     bit 6,c
     jr z,vblank_overrun
@@ -362,6 +356,106 @@ vblank_overrun:
     ld (first_vblank_miss),hl
     ret
 
+; Prepare the whole register packet before choosing a publication line.
+bitmap_present:
+    di
+    call pl_bitmap_wait_command
+    call pl_bitmap_next_page
+    ld a,(wanted)
+    ld d,a
+    ld a,(_pl_sprite_stage_page)
+    add a,a
+    add a,a
+    add a,a
+    add a,57h
+    ld b,a
+    call bitmap_vblank_open
+    jr nc,bitmap_wait_edge
+    ; Recheck after returning from the scanline synchronizer.
+    in a,(99h)
+    bit 6,a
+    jr nz,pl_bitmap_flip
+bitmap_wait_edge:
+    call wait_vblank
+    di
+    ld a,2
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+pl_bitmap_flip:
+    ld a,e
+    out (99h),a
+    ld a,82h
+    out (99h),a
+    ld a,d
+    out (99h),a
+    ld a,97h
+    out (99h),a
+    ld a,b
+    out (99h),a
+    ld a,85h
+    out (99h),a
+    ; Sample VR directly after the packet, then update the software state.
+    in a,(99h)
+    ld c,a
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    ld a,(0fc9eh)
+    ld (bitmap_jiffy),a
+    call pl_bitmap_commit_page
+    ld a,(_pl_sprite_stage_page)
+    ld (_pl_sprite_active_page),a
+    ld hl,(_pl_video_full_frames)
+    inc hl
+    ld (_pl_video_full_frames),hl
+    jp record_vblank
+
+; Accept a new vertical blank while the CPU was preparing the pages.
+; Lock to the start of horizontal retrace and check VR again
+; so the six port writes fit on the same blank line.
+bitmap_vblank_open:
+    ld a,(0fc9eh)
+    ld hl,bitmap_jiffy
+    sub (hl)
+    jr z,bitmap_pending_edge
+    cp 1
+    jr z,bitmap_check_retrace
+    or a
+    ret
+bitmap_pending_edge:
+    in a,(99h)
+    add a,a
+    ret nc
+bitmap_check_retrace:
+    ld a,2
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    in a,(99h)
+    bit 6,a
+    jr z,bitmap_window_closed
+bitmap_wait_active_x:
+    in a,(99h)
+    bit 5,a
+    jr nz,bitmap_wait_active_x
+bitmap_wait_hr:
+    in a,(99h)
+    bit 5,a
+    jr z,bitmap_wait_hr
+    bit 6,a
+    jr z,bitmap_window_closed
+    scf
+    ret
+bitmap_window_closed:
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    or a
+    ret
+
 ; Optional timing fixture, about 1 ms at 3.58 MHz.
 reserve_sound_cycles:
     ld b,0
@@ -374,6 +468,7 @@ sound_reserve_tail:
 
 SECTION bss_compiler
 switch_page: defs 1
+bitmap_jiffy: defs 1
 previous_valid: defs 1
 previous_x: defs 1
 previous_y: defs 1

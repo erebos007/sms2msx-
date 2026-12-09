@@ -234,3 +234,37 @@ passe de 21,44 à 21,21 ms avant VBlank en médiane, avec un maximum de
 33,01 ms et 120 présentations sur 240 trames en NTSC comme en PAL.
 Les 36 replays SCREEN 4 et SCREEN 5 blit passent. Les relevés et la
 sonde du parcours sont dans `validation-locale/video-outputs-physics-final`.
+
+### Publication dans le premier VBlank disponible
+
+Le mode `screen5-blit` restaure la page cachée dès le début du tick
+et prépare toujours le SAT dans la page inactive. Après la fin des
+transferts, la publication ne comporte que les écritures R#2, R#23
+et R#5. Le Z80 peut utiliser le VBlank déjà commencé si un nouvel
+événement vertical est signalé, si le front de retour horizontal a été
+observé et si la dernière lecture S#2 confirme que la fenêtre verticale
+est encore ouverte. Sinon, il attend le prochain front vertical.
+Un essai basé sur le seul bit VR a débordé sur certaines trames.
+Le contrôle du front horizontal et la seconde lecture sont nécessaires
+dans cette implémentation.
+
+Sur le parcours complet C-BIOS ASCII8 avec la réserve CPU simulée, on
+mesure les 3 942 intervalles entre bascules de page avant la victoire.
+Un intervalle d'une période VDP correspond à une publication dès le
+premier VBlank suivant. Le PAL est sélectionné via R#9 dans le test.
+
+| Standard | Premier VBlank avant | Premier VBlank après | Images de jeu/s avant | Images de jeu/s après |
+| --- | ---: | ---: | ---: | ---: |
+| NTSC | 14,5 % | 32,9 % | 31,35 | 34,71 |
+| PAL | 52,6 % | 77,1 % | 33,10 | 39,65 |
+
+Sur la séquence courte de cadence, le NTSC reste à 120 présentations
+sur 240 trames. Le PAL passe de 120 à 169. Les mesures comparent les
+images complètes et utilisent les mêmes entrées. Le gain varie selon
+la scène. L'avancement du jeu suit encore les ticks existants et
+accélère sur les passages où davantage de ticks sont présentés.
+
+Le script de mesure et les résultats sont dans
+`validation-locale/video-outputs-vblank-recheck`. Les timings HR et VR
+ont été contrôlés dans openMSX. Une validation sur machine physique
+reste à faire.

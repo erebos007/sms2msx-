@@ -12,6 +12,7 @@ PUBLIC wait_vblank, publish_sprite_page, present_address, present_bytes, present
 PUBLIC wanted, scroll_changed, bg_anim_upload_sections, bg_anim_patterns, bg_anim_colors
 PUBLIC good_frames, first_vblank_miss
 EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
+EXTERN pl_bitmap_begin_frame
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
@@ -239,6 +240,9 @@ ending_bitmap:
 ending_ready:
     pop hl
 ending_loop:
+    ld a,pl_video_option
+    cp 6
+    call z,pl_bitmap_begin_frame
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl
@@ -515,6 +519,9 @@ gfx_block:
     ret
 
 run_one_frame:
+    ld a,pl_video_option
+    cp 6
+    call z,pl_bitmap_begin_frame
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl

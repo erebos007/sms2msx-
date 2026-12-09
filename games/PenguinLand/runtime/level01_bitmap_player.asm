@@ -1,7 +1,7 @@
 ; SCREEN 5 player on two display pages. Page 3 holds the clean ring.
 SECTION code_compiler
-PUBLIC pl_bitmap_actor_init, pl_bitmap_before_frame, pl_bitmap_offer_player
-PUBLIC pl_bitmap_draw_player, pl_bitmap_flip, pl_bitmap_wait_command, pl_bitmap_clone_tiles
+PUBLIC pl_bitmap_actor_init, pl_bitmap_begin_frame, pl_bitmap_before_frame, pl_bitmap_offer_player
+PUBLIC pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command, pl_bitmap_clone_tiles
 EXTERN banked_call, pl_bitmap_pose_rects, _penguin
 
 ; The caller holds DI. Leave status register 0 selected for the BIOS.
@@ -93,6 +93,9 @@ bitmap_record:
 
 pl_bitmap_before_frame:
     ld (bitmap_defer_draw),a
+    ret
+
+pl_bitmap_begin_frame:
     xor a
     ld (bitmap_valid),a
     ld (bitmap_drawn),a
@@ -230,19 +233,22 @@ pl_bitmap_draw_player:
     ei
     ret
 
-pl_bitmap_flip:
+; E = R#2 value for the hidden bitmap page.
+pl_bitmap_next_page:
     ld a,(bitmap_visible)
     xor 2
-    ld (bitmap_visible),a
     rrca
     rrca
     rrca
     or 1fh
-    out (99h),a
-    ld a,82h
-    out (99h),a
+    ld e,a
     ret
 
+pl_bitmap_commit_page:
+    ld a,(bitmap_visible)
+    xor 2
+    ld (bitmap_visible),a
+    ret
 SECTION data_compiler
 tiles_x: defw 0
 tiles_y: defw 768
