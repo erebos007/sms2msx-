@@ -14,7 +14,11 @@ static uint8_t level_world[3520];
  * bank 3 at boot; the visual tile IDs NEVER substitute for SMS classes. */
 extern void sms_banked_copy_classes(uint8_t *dst) __banked;
 extern void sms_banked_copy_c0_graphics(uint8_t *dst) __banked;
+#ifdef PL_EGG_PLAYABLE
+uint8_t level_classes[3520];
+#else
 static uint8_t level_classes[3520];
+#endif
 static uint8_t c0_phase_graphics[32];
 #if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
 extern void sms_banked_copy_b2_graphics(uint8_t *dst) __banked;
