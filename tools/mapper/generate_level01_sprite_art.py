@@ -32,13 +32,16 @@ def encode(canvas, x, y, color_map, layer_count=2, color_costs=None):
     masks = [bytearray(32), bytearray(32)]
     colors = [bytearray(16), bytearray(16)]
     for i, row in enumerate(canvas[y:y+16]):
-        line = [color_map[color] for color in row[x:x+16]]
+        source_line = row[x:x+16]
+        line = [color_map[color] for color in source_line]
+        if color_costs is not None and any(bool(src) != bool(dst) for src, dst in zip(source_line, line)):
+            raise ValueError("sprite palette changed opacity")
         counts = Counter(color for color in line if color)
         best = sorted(counts, key=lambda color: (-counts[color], color))[:layer_count]
         if not best:
             continue
         if color_costs is not None and len(counts) > layer_count:
-            source = Counter(color for color in row[x:x+16] if color)
+            source = Counter(color for color in source_line if color)
 
             def error(candidate):
                 return sum(weight * min(color_costs[color][index] for index in candidate)
@@ -47,14 +50,23 @@ def encode(canvas, x, y, color_map, layer_count=2, color_costs=None):
             best = min(combinations(counts, layer_count), key=error)
         for layer, color in enumerate(best):
             colors[layer][i] = color
+        expected = [0, 0]
         for j, color in enumerate(line):
             if color:
                 if color_costs is None:
                     layer = int(len(best) > 1 and color == best[1])
                 else:
-                    source_color = row[x+j]
+                    source_color = source_line[j]
                     layer = min(range(len(best)), key=lambda index: color_costs[source_color][best[index]])
-                masks[layer][i + (16 if j >= 8 else 0)] |= 128 >> (j % 8)
+                half = j // 8
+                bit = 128 >> (j % 8)
+                expected[half] |= bit
+                masks[layer][i + 16 * half] |= bit
+        for half, opaque in enumerate(expected):
+            offset = i + 16 * half
+            first, second = masks[0][offset], masks[1][offset]
+            if (first | second) != opaque or first & second:
+                raise ValueError("SCREEN 4 layers changed sprite coverage")
     return b"".join(masks), b"".join(colors)
 
 
@@ -117,13 +129,7 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
                    for color in sms_sprite_colors]
     colors_map = [0] + [min(range(1, 16), key=costs.__getitem__)
                         for costs in color_costs[1:]]
-    # C fixtures retain their measured sprite tables.
-    # Give black source pixels extra weight so eyes and outlines survive
-    # when several colors compete for the same two sprite layers.
-    native_costs = None
-    if out.suffix == ".asm":
-        native_costs = [[cost * (2 if color & 0x3f == 0 else 1) for cost in costs]
-                        for color, costs in zip(sms_sprite_colors, color_costs)]
+    native_costs = color_costs if out.suffix == ".asm" else None
     # Gfx_FrameUpdates reads the pointer at 0938h, then indexes the
     # normal-mode upload table by Penguin.frame. Frame 0 is not an
     # idle pose: Penguin_Init selects 1, and Walk adds the facing bit

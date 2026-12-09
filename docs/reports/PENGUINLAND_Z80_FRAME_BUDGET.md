@@ -72,18 +72,29 @@ du SAT, des couleurs par ligne et de la gestion des motifs résidents.
 
 L'ancien convertisseur fusionnait les couleurs restantes dans la couche
 dominante. Le convertisseur choisit maintenant les deux couleurs V9938 qui
-minimisent l'écart parmi les couleurs candidates de la ligne. Il assigne chaque pixel à
-la couleur la plus proche. Les pixels noirs sont pondérés deux fois pour
-préserver les yeux et les contours. Sur 18 387 pixels opaques comparés,
-l'écart colorimétrique pondéré passe de 45 179 à 22 728 dans ce modèle.
-Le fichier de preuve couvre 1 322 lignes où trois couleurs ou plus
-entraient en concurrence. Le nombre de couches du SAT reste identique.
+minimisent l'écart parmi les couleurs candidates de la ligne. Chaque
+pixel conserve ses coordonnées. Le convertisseur vérifie que l'union des
+deux masques correspond exactement aux pixels opaques SMS et qu'ils ne
+se recouvrent pas. Une vérification indépendante couvre 65 792 positions
+dans 257 blocs de 16×16, dont 18 387 pixels opaques. L'écart colorimétrique
+passe de 39 897 à 21 010 dans ce modèle RGB. La sélection des couleurs
+utilise leur proximité sans pondération spéciale.
 
 La ROM ASCII8 produit 119 services sur 240 trames, soit 29,71 services/s.
 La ROM ASCII16 en produit 118, soit 29,46 services/s. La médiane de la
 préparation occupe encore plus que les 16,69 ms d'une trame NTSC. Les
 mesures, les replays et le comparatif de pixels sont dans
-`validation-locale/vdp-framerate/native-sprite-outline`.
+`validation-locale/vdp-framerate/native-sprite-pixels`.
+
+## Cadence de la source SMS, image par image
+
+En marche vers la gauche sur la version NTSC dans Gearsystem, sur 60
+intervalles consécutifs le compteur de services et la position X en 8.8
+changent 60 fois. La position entière change 53 fois, la capture vidéo
+60 fois et le numéro de pose 13 fois. Les poses sont tenues plusieurs
+trames, ce qui coexiste avec le mouvement actualisé chaque trame.
+Le CSV image par image est dans
+`validation-locale/cadence-sms-detail/sms-walk.csv`.
 
 ## Points réutilisables
 
