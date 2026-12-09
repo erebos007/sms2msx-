@@ -132,3 +132,85 @@ collision et reprise du contrôle, de blocs mobiles, d'attaque Cameel et
 de score de fin de manche sur les quatre combinaisons. Les ROM sans
 charge CPU artificielle passent le parcours court sur les mêmes cibles
 et sont disponibles dans `validation-locale/video-outputs-hybrid-release`.
+
+### Profil détaillé de la préparation des acteurs
+
+Un second relevé openMSX sur 100 ticks NTSC, avec la ROM ASCII8 et la
+réserve CPU simulée, situe la construction et le découpage du SAT à
+5,09 ms en médiane. La résolution des motifs et la comparaison des
+couleurs prennent 2,68 ms en médiane et atteignent 12,63 ms. Les
+transferts et la synchronisation VDP prennent 3,14 ms en médiane.
+Les scripts `profile-bitmap-detail.py` et `profile-bitmap-sat.py` et leurs
+relevés sont dans `validation-locale/video-outputs-hybrid`.
+
+Une publication à chaque VBlank NTSC doit tenir dans 16,69 ms, y compris
+la publication et le travail couru à chaque trame. La priorité est de
+réutiliser les descripteurs des acteurs et les références aux motifs
+résidents lorsqu'une pose ne change pas. La caméra, le clipping et les
+coordonnées restent à actualiser. La validation doit couvrir les pics
+de coût en plus de la médiane, notamment les changements de pose et
+l'entrée simultanée de plusieurs acteurs à l'écran.
+
+Le MSX2 Technical Handbook décrit le défilement R#23 et les commandes
+HMMM et LMMM déjà utilisées par le moteur. Le tableau Z80 Documented
+donne 16 T pour OUTI et 21 T pour les répétitions d'OTIR, hors attente
+machine. La primitive SAT dispose déjà d'un chemin OUTI déroulé.
+Généraliser ce déroulage aux transferts restants ne traite pas la majeure
+partie du budget mesuré et doit respecter le débit du port VRAM.
+
+### CPU, cartouche et VRAM
+
+Le chapitre 1 du MSX2 Technical Handbook donne 3,579545 MHz pour
+le Z80A, soit environ 59 700 périodes d'horloge par trame NTSC et
+71 400 en PAL. Il décrit aussi les slots de 64 Kio découpés en pages
+de 16 Kio. Les banques ASCII8 et ASCII16 de la cartouche sont un
+mécanisme distinct. Le trampoline z88dk enregistre la pile et la banque
+courantes et restaure la banque au retour, avec deux écritures de
+mapper par commutation pour ASCII8.
+
+La sonde `profile-bitmap-banks.py` compte 18 appels bancarisés en médiane,
+19 au maximum sur 100 ticks NTSC, en ASCII8. Le trampoline ASCII8
+représente environ 2,1 ms par tick médian au coût nominal des instructions,
+hors attentes machine. Seule une partie est récupérable. Le fichier map
+place la fin de la zone fixe à 5077h. Il reste environ 11,9 Kio avant la
+limite de la fenêtre fixe à 8000h, sous réserve d'un nouvel assemblage
+pour chaque mapper. Ce placement permet de tester un résolveur rapide
+des motifs résidents en banque fixe, avec traitement des défauts de
+cache en banque paginée. Les motifs et les couleurs actifs et préparés
+doivent rester protégés jusqu'à la publication.
+
+R#17 adresse indirectement les registres de commande et s'incrémente
+pendant leur écriture. R#23 fait défiler l'anneau sur 256 lignes.
+La copie du fond et le dessin LMMM accèdent à la VRAM via le V9938.
+Le temps écoulé autour du VDP inclut aussi le lancement, les transferts
+SAT et les attentes, et ne constitue pas un temps de blit isolé.
+
+### Résolveur en ROM fixe et lancement anticipé du blit
+
+Le résolveur de motifs résidents s'exécute en ROM fixe. Le premier
+défaut de cache passe en banque 5 une seule fois pour terminer le SAT.
+La protection des motifs actifs et préparés continue d'utiliser les
+époques du cache. Les palettes modifiées sont copiées par blocs de
+16 octets avec LDI déroulé. En SCREEN 5, on conserve le compteur
+d'animation consulté par les collisions et on évite la copie des
+données graphiques réservées au SCREEN 4.
+
+Quand le moteur n'a pas de mutation du décor à publier, la pose lance
+le LMMM pendant la préparation des autres acteurs. En cas de
+mutation, les copies du fond précèdent toujours le blit. Le moteur
+attend la fin de la commande avant la bascule.
+
+Sur 100 ticks NTSC, la médiane avant VBlank passe de 23,85 à 21,44 ms,
+le pic de 34,59 à 33,24 ms et le nombre médian d'appels bancarisés de
+18 à 17. Dans la variante intermédiaire, avec le résolveur en ROM fixe
+et le blit tardif, l'attente de fin de commande mesurait 2,81 ms en
+médiane. Elle passe à 0,05 ms avec le lancement anticipé. Les mêmes
+commandes clavier, sur 240 trames, donnent 120 présentations complètes
+en NTSC et 120 en PAL, avec la réserve CPU simulée. La ROM reste
+au-dessus du budget d'une trame NTSC. Les replays, scripts et relevés
+sont dans `validation-locale/video-outputs-overlap`.
+
+Le contrôle de la ligne entrante a aussi révélé une écriture VRAM
+interrompue dans le SCREEN 5 à sprites matériels. Le transfert anticipé
+des rangées protège maintenant le verrou d'adresse VDP avec DI/EI.
+Les quatre combinaisons machine et mapper passent ce contrôle.

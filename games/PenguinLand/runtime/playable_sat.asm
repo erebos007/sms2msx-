@@ -6,7 +6,7 @@ PUBLIC _pl_player_sat_count
 PUBLIC _pl_prepare_actors, _pl_upload_staged_sprites
 PUBLIC _pl_sprite_stage_page, _pl_sprite_active_page
 PUBLIC _pl_color_run_count, _pl_color_run_first, _pl_color_run_size
-EXTERN banked_call, _pl_sprite_cache_resolve, _sms2msx_vdp_upload_ram_atomic
+EXTERN banked_call, pl_sprite_cache_resolve_regs, _sms2msx_vdp_upload_ram_atomic
 EXTERN _sat_shadow, _color_shadow, _packed, _dropped_d8, _color_updates
 EXTERN _penguin, _player_facing_right, _frame_count, _pl_player_scroll_px
 EXTERN _pl_player_ground_frame, _pl_player_air_phase, _pl_player_reaction_frame
@@ -76,8 +76,9 @@ pl_colors_stage_diff:
     add hl,de
     ex de,hl
     pop hl
-    ld bc,16
-    ldir
+    rept 16
+    ldi
+    endr
     pop bc
     ld a,c
     or a
@@ -458,14 +459,7 @@ finish_sat:
     ld (hl),0d8h
 resolve_masks:
     ld hl,_sat_shadow
-    push hl
-    ld l,a
-    ld h,0
-    push hl
-    call banked_call
-    defw _pl_sprite_cache_resolve,5
-    pop hl
-    pop hl
+    call pl_sprite_cache_resolve_regs
     xor a
     ld (_pl_color_run_count),a
     ld a,(_pl_sprite_active_page)

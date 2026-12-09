@@ -27,13 +27,18 @@ pl_video_init:
 
 ; The old SAT still owns its patterns and colors at this point.
 ; The midpoint camera must keep the same resident top tile row.
+; A is nonzero when a terrain transfer may precede the player draw.
 pl_video_before_sprites:
+    ld c,a
     ld a,pl_video_sound_reserve
     or a
     call nz,reserve_sound_cycles
     ld a,pl_video_option
     cp 6
-    jp z,pl_bitmap_before_frame
+    jr nz,before_sprites_interpolate
+    ld a,c
+    jp pl_bitmap_before_frame
+before_sprites_interpolate:
     cp 1
     ret nz
     ld a,(_pl_player_sat_count)
@@ -184,7 +189,11 @@ stage_background:
     jr nz,stage_sprites
     ld a,(present_size)
     cp 2
-    call nc,pl_bitmap_transfer
+    jr c,stage_sprites
+    ; Protect the VRAM address latch during the streamed bitmap row.
+    di
+    call pl_bitmap_transfer
+    ei
 stage_sprites:
     ld a,(_pl_sprite_active_page)
     ld b,a

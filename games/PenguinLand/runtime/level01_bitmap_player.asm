@@ -64,6 +64,9 @@ pl_bitmap_actor_init:
     ld (bitmap_old+5),a
     ld (bitmap_visible),a
     ld (bitmap_valid),a
+    ld (bitmap_drawn),a
+    inc a
+    ld (bitmap_defer_draw),a
     ld hl,copy_to_clean
     call bitmap_command
     ld hl,copy_to_page2
@@ -89,8 +92,10 @@ bitmap_record:
     ret
 
 pl_bitmap_before_frame:
+    ld (bitmap_defer_draw),a
     xor a
     ld (bitmap_valid),a
+    ld (bitmap_drawn),a
     call bitmap_record
     ld a,(hl)
     or a
@@ -176,6 +181,10 @@ pl_bitmap_offer_player:
     jr c,bitmap_fallback
     ld a,1
     ld (bitmap_valid),a
+    ; With no terrain to upload, overlap LMMM with the remaining SAT work.
+    ld a,(bitmap_defer_draw)
+    or a
+    call z,pl_bitmap_draw_player
     scf
     ret
 bitmap_fallback:
@@ -183,6 +192,11 @@ bitmap_fallback:
     ret
 
 pl_bitmap_draw_player:
+    ld a,(bitmap_drawn)
+    or a
+    ret nz
+    inc a
+    ld (bitmap_drawn),a
     call bitmap_record
     ld a,(bitmap_valid)
     ld (hl),a
@@ -256,6 +270,8 @@ SECTION bss_compiler
 bitmap_old: defs 10
 bitmap_visible: defs 1
 bitmap_valid: defs 1
+bitmap_drawn: defs 1
+bitmap_defer_draw: defs 1
 
 SECTION CODE_6
 EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_pose_stream

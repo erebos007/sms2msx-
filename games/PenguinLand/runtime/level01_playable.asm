@@ -36,7 +36,7 @@ EXTERN _pl_bg_anim_init, _pl_bg_anim_tick, _pl_bg_anim_frame, _pl_bg_anim_upload
 EXTERN _pl_ending_begin_bitmap, pl_video_option
 EXTERN _pl_ending_begin, _pl_ending_step, _pl_ending_done, _pl_ending_address
 EXTERN _pl_ending_bytes, _pl_ending_size
-EXTERN _pl_sprite_cache_reset, _pl_prepare_actors, _pl_upload_staged_sprites
+EXTERN pl_sprite_cache_reset, _pl_prepare_actors, _pl_upload_staged_sprites
 EXTERN _pl_sprite_active_page, _pl_sprite_stage_page, _pl_color_run_count
 EXTERN _pl_color_run_first, _pl_color_run_size
 EXTERN _pl_pnt_dirty_reset, _pl_pnt_frame_scheduler_init, _pl_pnt_frame_prepare
@@ -173,8 +173,7 @@ terrain_assets:
     call banked_call
     defw _pl_pnt_chunk_reset,4
     pop hl
-    call banked_call
-    defw _pl_sprite_cache_reset,5
+    call pl_sprite_cache_reset
     xor a
     ld (_pl_sprite_active_page),a
     ld hl,0
@@ -247,6 +246,7 @@ ending_loop:
     defw _pl_ending_step,1
     ld hl,(pixel)
     ld (wanted),hl
+    ld a,(_pl_ending_size)
     call pl_video_before_sprites
     ld hl,(wanted)
     push hl
@@ -651,6 +651,10 @@ service_blocks:
     ld a,l
     or a
     jr z,choose_camera
+    ; SCREEN 5 still advances the phase used by collision code.
+    ld a,pl_video_option
+    cp 5
+    jr nc,choose_camera
     ld a,(_pl_bg_anim_frame)
     ld l,a
     ld h,0
@@ -840,6 +844,7 @@ check_transfer:
     defw _pl_level_cameel_service,6
     pop hl
     pop hl
+    ld a,(slice+5)
     call pl_video_before_sprites
     ld hl,(wanted)
     push hl

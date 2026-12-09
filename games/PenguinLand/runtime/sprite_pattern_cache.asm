@@ -1,10 +1,11 @@
 ; Mode 2 mask residency. A slot referenced by the displayed SAT or
 ; already assigned to the staged SAT cannot be overwritten.
-SECTION CODE_5
-PUBLIC _pl_sprite_cache_reset, _pl_sprite_cache_resolve
+SECTION code_compiler
+PUBLIC pl_sprite_cache_reset, pl_sprite_cache_resolve_regs
+EXTERN banked_call
 EXTERN _pl_sprite_masks, _sms2msx_vdp_upload_ram_atomic
 
-_pl_sprite_cache_reset:
+pl_sprite_cache_reset:
     ld hl,_cache_slot
     ld de,_cache_slot+1
     ld bc,639
@@ -21,23 +22,40 @@ _pl_sprite_cache_reset:
     ldir
     ret
 
+SECTION CODE_5
+PUBLIC _pl_sprite_cache_reset, _pl_sprite_cache_resolve
+_pl_sprite_cache_reset:
+    jp pl_sprite_cache_reset
+
+; Stack entry retained for the legacy C callers.
 _pl_sprite_cache_resolve:
-    call next_epoch
-    push ix
-    ld hl,4
+    ld hl,2
     add hl,sp
-    ld b,(hl)
-    ld a,b
-    or a
-    jr z,resolve_done
+    ld a,(hl)
     inc hl
     inc hl
     ld e,(hl)
     inc hl
     ld d,(hl)
-    inc de
-    inc de
-    push de
+    ex de,hl
+    jp pl_sprite_cache_resolve_regs
+
+SECTION code_compiler
+; A = sprite count, HL = first SAT entry.
+pl_sprite_cache_resolve_regs:
+    push af
+    push hl
+    call next_epoch
+    pop hl
+    pop af
+    or a
+    ret z
+    ld b,a
+    ld c,0
+    push ix
+    inc hl
+    inc hl
+    push hl
     pop ix
 resolve_next:
     ld l,(ix+0)
@@ -47,10 +65,20 @@ resolve_next:
     ld a,(hl)
     cp 255
     jr nz,resolve_ready
+    bit 0,c
+    jr nz,resolve_missing
+    ; Keep bank 5 mapped for the remainder of this SAT.
+    push bc
+    call banked_call
+    defw resolve_banked_tail,5
+    pop bc
+    pop ix
+    ret
+resolve_missing:
     or a
     sbc hl,de
     push bc
-    call allocate_mask
+    call allocate_mask & 0ffffh
     pop bc
 resolve_ready:
     ld e,a
@@ -67,7 +95,6 @@ resolve_ready:
     ld de,4
     add ix,de
     djnz resolve_next
-resolve_done:
     pop ix
     ret
 
@@ -93,6 +120,16 @@ save_slot_epoch:
 save_epoch:
     ld (sprite_epoch),a
     ret
+
+SECTION CODE_5
+; IX points at the first missing entry. The caller stacked BC.
+resolve_banked_tail:
+    ld hl,3
+    add hl,sp
+    ld b,(hl)
+    ld c,1
+    push ix
+    jp resolve_next
 
 ; HL = mask ID. Return the allocated physical slot in A.
 allocate_mask:
