@@ -134,7 +134,7 @@ def run_case(rom_dir, output, machine, mapper, case):
         env[key] = "0x" + match[1]
     if case == "route":
         dig = re.search(r"^_pl_player_dig_ticks\s*= \$([a-fA-F0-9]+)", layout, re.M)
-        if dig:
+        if dig and "_pl_level01_dig_enabled " in layout:
             env["DIG_TICKS_ADDR"] = "0x" + dig[1]
         round_number = re.search(r"^_pl_round_number\s*= \$([a-fA-F0-9]+)", layout, re.M)
         if round_number:
