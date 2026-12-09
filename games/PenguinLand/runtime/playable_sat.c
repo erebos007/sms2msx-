@@ -202,11 +202,170 @@ pl_layers_done:
 #endasm
 }
 
+/* Compare the two-byte software palette IDs and copy only modified
+ * lines. C is the length of the current contiguous run, or zero. */
+static void stage_color_runs(uint16_t *previous)
+{
+#asm
+    push ix
+    push iy
+    ld hl,6
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    push de
+    pop ix
+    ld iy,_packed_colors
+    ld bc,0
+pl_colors_stage_next:
+    ld a,(_packed)
+    cp b
+    jp z,pl_colors_stage_tail
+    ld a,(iy+0)
+    cp (ix+0)
+    jr nz,pl_colors_stage_diff
+    ld a,(iy+1)
+    cp (ix+1)
+    jr nz,pl_colors_stage_diff
+    ld c,0
+    jr pl_colors_stage_advance
+pl_colors_stage_diff:
+    ld l,(iy+0)
+    ld h,(iy+1)
+    ld (ix+0),l
+    ld (ix+1),h
+    push bc
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld de,_pl_sprite_palettes
+    add hl,de
+    push hl
+    ld l,b
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld de,_color_shadow
+    add hl,de
+    ex de,hl
+    pop hl
+    ld bc,16
+    ldir
+    pop bc
+    ld a,c
+    or a
+    jr z,pl_colors_stage_new_run
+    cp 15
+    jr z,pl_colors_stage_new_run
+    inc c
+    ld a,(_pl_color_run_count)
+    dec a
+    jr pl_colors_stage_size
+pl_colors_stage_new_run:
+    ld a,(_pl_color_run_count)
+    ld e,a
+    ld d,0
+    ld hl,_pl_color_run_first
+    add hl,de
+    ld (hl),b
+    inc a
+    ld (_pl_color_run_count),a
+    dec a
+    ld c,1
+pl_colors_stage_size:
+    ld e,a
+    ld d,0
+    ld hl,_pl_color_run_size
+    add hl,de
+    ld (hl),c
+pl_colors_stage_advance:
+    inc ix
+    inc ix
+    inc iy
+    inc iy
+    inc b
+    jp pl_colors_stage_next
+pl_colors_stage_tail:
+    ld a,b
+    cp 32
+    jr z,pl_colors_stage_done
+    ld (ix+0),255
+    ld (ix+1),255
+    inc ix
+    inc ix
+    inc b
+    jr pl_colors_stage_tail
+pl_colors_stage_done:
+    pop iy
+    pop ix
+#endasm
+}
+
+/* A new upload run costs two extra palette entries in the budget. */
+static uint8_t color_budget_exceeded(const uint16_t *previous)
+{
+#asm
+    push ix
+    push iy
+    ld hl,6
+    add hl,sp
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    push de
+    pop ix
+    ld iy,_packed_colors
+    ld a,(_packed)
+    ld b,a
+    ld c,0
+    ld d,0
+    or a
+    jr z,pl_colors_budget_fit
+pl_colors_budget_next:
+    ld a,(iy+0)
+    cp (ix+0)
+    jr nz,pl_colors_budget_diff
+    ld a,(iy+1)
+    cp (ix+1)
+    jr nz,pl_colors_budget_diff
+    ld d,0
+    jr pl_colors_budget_step
+pl_colors_budget_diff:
+    ld a,c
+    inc a
+    bit 0,d
+    jr nz,pl_colors_budget_running
+    add a,2
+pl_colors_budget_running:
+    cp 19
+    jr nc,pl_colors_budget_full
+    ld c,a
+    ld d,1
+pl_colors_budget_step:
+    inc ix
+    inc ix
+    inc iy
+    inc iy
+    djnz pl_colors_budget_next
+pl_colors_budget_fit:
+    ld hl,0
+    jr pl_colors_budget_done
+pl_colors_budget_full:
+    ld hl,1
+pl_colors_budget_done:
+    pop iy
+    pop ix
+#endasm
+}
+
 void pl_prepare_actors(uint16_t scroll)
 {
     uint8_t i,pose=0U,slots=21U,table;
-    uint16_t palette,*previous_colors=cached_colors[pl_sprite_active_page];
-    uint8_t budget=0U,last_change=255U;
+    uint16_t *previous_colors=cached_colors[pl_sprite_active_page];
     uint8_t ground_frame=pl_player_ground_frame;
     const uint8_t *indices,*color_ids,*high=zero_mask_high,*color_high=zero_mask_high;
     uint8_t x=(uint8_t)(penguin.x_fp/256L);
@@ -332,36 +491,12 @@ void pl_prepare_actors(uint16_t scroll)
     if(packed.written==cached_count[pl_sprite_active_page] &&
        !memcmp(packed_colors,previous_colors,2U*packed.written)) return;
 
-    /* Count a restart as two sprite-color entries. Limit updates to the
-     * active page so they fit alongside the largest SAT and a PNT row. */
-    for(i=0U;i<packed.written;++i) {
-        if(packed_colors[i]==previous_colors[i]) continue;
-        budget+=(uint8_t)(last_change!=255U && i==last_change+1U?1U:3U);
-        last_change=i;
-        if(budget>18U) {
-            pl_sprite_stage_page^=1U;
-            previous_colors=cached_colors[pl_sprite_stage_page];
-            break;
-        }
+    if(color_budget_exceeded(previous_colors)) {
+        pl_sprite_stage_page^=1U;
+        previous_colors=cached_colors[pl_sprite_stage_page];
     }
     cached_count[pl_sprite_stage_page]=packed.written;
-    for(i=0;i<packed.written;++i) {
-        palette=packed_colors[i];
-        if(palette!=previous_colors[i]) {
-            uint8_t run=pl_color_run_count;
-            memcpy(color_shadow+i*16U,pl_sprite_palettes+palette*16U,16U);
-            if(run && pl_color_run_size[run-1U]<15U &&
-               i==pl_color_run_first[run-1U]+pl_color_run_size[run-1U]) {
-                ++pl_color_run_size[run-1U];
-            } else {
-                pl_color_run_first[run]=i;
-                pl_color_run_size[run]=1U;
-                ++pl_color_run_count;
-            }
-        }
-        previous_colors[i]=palette;
-    }
-    for(i=packed.written;i<PL_PLAYABLE_SPRITES;++i) previous_colors[i]=65535U;
+    stage_color_runs(previous_colors);
     if(pl_color_run_count) ++color_updates;
 }
 
