@@ -8,6 +8,7 @@ unnecessary and would overflow the bank when real C0 artwork is added.
 from __future__ import annotations
 import argparse,hashlib,json,struct
 from pathlib import Path
+import sys
 
 def read(p:Path,n:int):
     b=p.read_bytes()
@@ -62,6 +63,28 @@ def build(asset_dir:Path,output:Path,sms_rom=None):
     if hashlib.sha256(world).hexdigest()!='181616570a187a47184ee5ed417b5df662d0aa5a378569a672a42ca531844ed4':
         raise ValueError('existing WORLD regression')
     record=read(asset_dir/'level01_sms_440_codes.bin',440)
+    if sms_rom is not None:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'re'/'penguinland'))
+        from extract_level01_classes_from_rom import round_record
+        _,_,_,round02=round_record(rom,2)
+        templates={}
+        snow=set()
+        for cell in range(880):
+            code=(record[cell>>1]>>(0 if cell&1 else 4))&15
+            row,col=divmod(cell,16)
+            offset=row*64+col*2
+            tiles=world[offset:offset+2]+world[offset+32:offset+34]
+            if code==0:
+                snow.add(tiles)
+            elif code in templates and templates[code]!=tiles:
+                raise ValueError(f'inconsistent Round 1 tile template {code:X}')
+            else:
+                templates[code]=tiles
+        if sorted(templates)!=list(range(1,11)) or len(snow)!=4:
+            raise ValueError('incomplete bank 3 terrain templates')
+        # Round 2 reuses the same atlas. A deterministic snow variation
+        # selects from the four possible tiles in the original table.
+        round_tiles=b''.join(sorted(snow))+b''.join(templates[i] for i in range(1,11))
     phase_list=[report['phase_graphics'][str(p)]['msx2_tiles'] for p in (5,4,3,2)]
     phase_list.extend(v['msx2_tiles'] for v in report['phase1_variants'])
     phases=bytes(x for a in phase_list for x in a)
@@ -77,6 +100,8 @@ def build(asset_dir:Path,output:Path,sms_rom=None):
     if bg_patterns is not None:
         lines+=array('level01_bg_anim_patterns',bg_patterns)
         lines+=array('level01_bg_anim_colors',bg_colors)
+        lines+=array('level02_codes',round02)
+        lines+=array('round_tiles',round_tiles)
     lines.extend([
       'void sms_banked_stage_gfx(void) {',
       ' uint8_t i; const uint8_t *src=banked_gfx_kind?level01_colors:level01_patterns;',
@@ -111,6 +136,21 @@ def build(asset_dir:Path,output:Path,sms_rom=None):
     ])
     if bg_patterns is not None:
         lines.extend([
+          'void sms_banked_load_round02(uint8_t *tiles,uint8_t *classes) {',
+          ' static const uint8_t attributes[11]={0,0x20,0x40,0x60,0x80,0xa0,0xc0,0xe0,0,0x70,0};',
+          ' uint16_t cell, dest;',
+          ' for(cell=0;cell<880U;++cell) {',
+          '  uint8_t pair=level02_codes[cell>>1];',
+          '  uint8_t code=(cell&1U)?pair&15U:pair>>4;',
+          '  uint8_t cls=attributes[code];',
+          '  const uint8_t *source=round_tiles+(uint8_t)(4U*(code?code+3U:(cell^(cell>>3))&3U));',
+          '  dest=(uint16_t)((cell/16U)*64U+(cell%16U)*2U);',
+          '  tiles[dest]=source[0]; tiles[dest+1U]=source[1];',
+          '  tiles[dest+32U]=source[2]; tiles[dest+33U]=source[3];',
+          '  classes[dest]=cls; classes[dest+1U]=cls;',
+          '  classes[dest+32U]=cls; classes[dest+33U]=cls;',
+          ' }',
+          '}',
           'void sms_banked_copy_bg_anim(uint8_t frame,uint8_t *patterns,uint8_t *colors) {',
           ' uint8_t i; uint16_t off=(uint16_t)frame*64U;',
           ' for(i=0;i<64U;++i) { patterns[i]=level01_bg_anim_patterns[off+i]; colors[i]=level01_bg_anim_colors[off+i]; }',

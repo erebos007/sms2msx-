@@ -6,6 +6,7 @@
 
 extern uint16_t pl_round_time_fp;
 extern uint8_t pl_round_score_bcd[3];
+extern uint8_t pl_round_number;
 
 void pl_round_time_reset(void) PL_RUNTIME_ABI;
 void pl_round_time_tick(void) PL_RUNTIME_ABI;

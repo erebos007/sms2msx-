@@ -2,6 +2,7 @@
 """Convert SMS Level 1 metasprites into SCREEN 4 sprite patterns."""
 import argparse
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -46,23 +47,32 @@ def encode(canvas, x, y, color_map, layer_count=2):
 
 def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
-    record = rom[0x10000:0x101B8]
-    spawns = bytearray()
-    for row in range(55):
-        for col in range(16):
-            pair = record[row*8+col//2]
-            code = (pair if col&1 else pair>>4)&15
-            if code>=8:
-                spawns.extend((row, 16*col+8, code))
-    gangow_spawns.write_text("\n".join(array("level01_gangow_spawns",spawns)) + "\n")
-    bonus_count=rom[0xA864]
-    bonus_start=struct.unpack_from("<H",rom,0xA800)[0]
-    bonuses=bytearray()
-    for row,x,state in struct.iter_unpack("BBB",rom[bonus_start:bonus_start+3*bonus_count]):
-        if state!=0x3a:
-            raise ValueError(f"unexpected level-one bonus state {state:02x}")
-        bonuses.extend((row,x))
-    bonus_spawns.write_text("\n".join(array("level01_bonus_spawns",bonuses)) + "\n")
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"re"/"penguinland"))
+    from extract_level01_classes_from_rom import round_record
+    gangow_tables, bonus_tables = [], []
+    for level in (1, 2):
+        _, _, _, record = round_record(rom, level)
+        spawns = bytearray()
+        for row in range(55):
+            for col in range(16):
+                pair = record[row*8+col//2]
+                code = (pair if col&1 else pair>>4)&15
+                if code>=8:
+                    spawns.extend((row, 16*col+8, code))
+        gangow_tables.extend(array(f"level{level:02d}_gangow_spawns", spawns))
+        bonus_count=rom[0xA864+level-1]
+        bonus_start=struct.unpack_from("<H",rom,0xA800+2*(level-1))[0]
+        bonuses=bytearray()
+        for row,x,state in struct.iter_unpack("BBB",rom[bonus_start:bonus_start+3*bonus_count]):
+            if level==2 and state in (0x36,0x38,0x39,0x3b):
+                # The existing reveal model implements state 3Ah only.
+                continue
+            if state!=0x3a:
+                raise ValueError(f"unexpected round {level} bonus state {state:02x}")
+            bonuses.extend((row,x))
+        bonus_tables.extend(array(f"level{level:02d}_bonus_spawns", bonuses))
+    gangow_spawns.write_text("\n".join(gangow_tables) + "\n")
+    bonus_spawns.write_text("\n".join(bonus_tables) + "\n")
     palette = list(rom[0x209A:0x20AA])
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
     def distance(a, b):

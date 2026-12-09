@@ -5,6 +5,7 @@
 
 uint16_t pl_round_time_fp;
 uint8_t pl_round_score_bcd[3];
+uint8_t pl_round_number;
 static uint8_t timer_active;
 
 /* Packed little-endian BCD from Score_Table at 1EB2h. */

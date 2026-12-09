@@ -120,18 +120,20 @@ static void init_hazard(pl_map_hazard *actor,uint8_t x,uint8_t y,uint8_t code,ui
 static void spawn_row(uint8_t row,uint8_t y,uint8_t dormant)
 {
     uint8_t i,j;
-    for(i=0;i<sizeof(level01_gangow_spawns);i+=3U) {
+    const uint8_t *spawns=pl_round_number==2U?level02_gangow_spawns:level01_gangow_spawns;
+    uint8_t size=pl_round_number==2U?sizeof(level02_gangow_spawns):sizeof(level01_gangow_spawns);
+    for(i=0;i<size;i+=3U) {
         uint8_t code;
-        if(level01_gangow_spawns[i]!=row) continue;
-        code=level01_gangow_spawns[i+2U];
+        if(spawns[i]!=row) continue;
+        code=spawns[i+2U];
         if(code==8U || code==9U) {
             init_hazard(code==8U?&pl_level_rock:&pl_level_bomb,
-                        level01_gangow_spawns[i+1U],y,code,dormant);
+                        spawns[i+1U],y,code,dormant);
             continue;
         }
         for(j=0;j<PL_GANGOW_SLOTS;++j) {
             if(pl_level_gangow[j].active) continue;
-            pl_gangow_spawn(&pl_level_gangow[j],level01_gangow_spawns[i+1U],y,
+            pl_gangow_spawn(&pl_level_gangow[j],spawns[i+1U],y,
                            refresh_direction(),dormant);
             break;
         }

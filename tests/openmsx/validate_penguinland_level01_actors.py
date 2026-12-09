@@ -132,6 +132,13 @@ def run_case(rom_dir, output, machine, mapper, case):
         if not match:
             raise ValueError(f"{base}.map has no {symbol}")
         env[key] = "0x" + match[1]
+    if case == "route":
+        dig = re.search(r"^_pl_player_dig_ticks\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        if dig:
+            env["DIG_TICKS_ADDR"] = "0x" + dig[1]
+        round_number = re.search(r"^_pl_round_number\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        if round_number:
+            env["ROUND_ADDR"] = "0x" + round_number[1]
     if case == "blocks":
         env["CRUSH_WITNESS"] = "1"
     if case == "walk":
@@ -146,8 +153,8 @@ def run_case(rom_dir, output, machine, mapper, case):
     with (run_dir / "openmsx.log").open("w") as log:
         subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT,
                        check=True, timeout=420)
-    result = next((line for line in evidence.read_text().splitlines()
-                   if line.startswith("PASS ")), None)
+    passing = [line for line in evidence.read_text().splitlines() if line.startswith("PASS ")]
+    result = " / ".join(passing)
     if result is None:
         raise ValueError(f"No passing result in {evidence}")
     if case == "route" and not (run_dir / "capture.png").is_file():

@@ -12,12 +12,15 @@ from convert_sms_cram_to_v9938 import c_array, convert
 
 def build(rom, out):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
-    cram = bytearray(rom[0x209A:0x20AA])
-    # Round_SetColors uses the zero-based round index into bank 7 BCC0h.
-    cram[0], cram[10] = rom[0x1FCC0:0x1FCC2]
-    out.write_text(c_array(convert(cram)).replace(
-        "level01_v9938_palette", "level01_v9938_play_palette"
-    ))
+    palettes = []
+    for level in (1, 2):
+        cram = bytearray(rom[0x209A:0x20AA])
+        position = 0x1FCC0 + 3 * (level - 1)
+        cram[0], cram[10] = rom[position:position + 2]
+        palettes.append(c_array(convert(cram)).replace(
+            "level01_v9938_palette", f"level{level:02d}_v9938_play_palette"
+        ))
+    out.write_text("\n".join(palettes))
 
 
 if __name__ == "__main__":

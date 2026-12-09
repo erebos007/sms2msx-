@@ -40,6 +40,20 @@ proc route {} {
     global evidence phase last first
     if {[byte [pl_result_addr 0x00]]==199} {
         set frame [word [pl_result_addr 0x07]]
+        if {$phase eq "next_round"} {
+            if {[byte $::env(ROUND_ADDR)]!=2 || $frame<2 ||
+                $frame!=[word $::env(FRAME_ADDR)]} return
+            set collision [debug read_block memory $::env(WORLD_ADDR) 3520]
+            set map_crc [format %08x [zlib crc32 $collision]]
+            set score [round_score]
+            set lives [byte $::env(LIVES_ADDR)]
+            set pass [expr {$map_crc eq "c9cd8d75" && $lives==3 &&
+                            $score eq $::transition_score && [word [pl_result_addr 3]]==0}]
+            puts $evidence "[expr {$pass ? "PASS" : "FAIL"}] Round 2 live map_crc=$map_crc score=$score lives=$lives"
+            close $evidence
+            exit [expr {!$pass}]
+            return
+        }
         if {$last>=0 && $frame<$last} {
             puts $evidence "FAIL life lost after f=$last phase=$phase"
             close $evidence
@@ -65,6 +79,11 @@ proc route {} {
             set by [expr {[byte [expr {$bear+14}]]+$scroll}]
             puts $evidence "$phase f=$frame x=$x y=$y egg=$egg_x,$egg_y scroll=$scroll g=$grounded dig=$dig_phase miss=[word [pl_result_addr 0x0A]] bear=$bx,$by"
             flush $evidence
+            if {[info exists ::env(DIG_TICKS_ADDR)] &&
+                [byte $::env(DIG_TICKS_ADDR)]>0} {
+                if {$elapsed>=4} {keymatrixup 6 2}
+                return
+            }
             switch -- $phase {
                 boot {
                     if {$frame>=16} {
@@ -126,7 +145,10 @@ proc route {} {
                     if {$x<=180} {keymatrixup 8 16; enter settle4}
                 }
                 settle4 {
-                    if {$grounded && $y>=160} {keymatrixdown 6 2; enter cut4}
+                    if {$grounded && $y>=160 &&
+                        (![info exists ::env(DIG_TICKS_ADDR)] || abs($by-192)>2 || $bx<=122)} {
+                        keymatrixdown 6 2; enter cut4
+                    }
                 }
                 cut4 {
                     if {$elapsed==4} {keymatrixup 6 2}
@@ -170,7 +192,11 @@ proc route {} {
                     if {$x<=134} {keymatrixup 8 16; enter bridge_land}
                 }
                 bridge_land {
+                    if {[info exists ::env(DIG_TICKS_ADDR)] && $egg_x<142 && $y>=180 && !$grounded} {
+                        if {$x>$egg_x-22} {keymatrixdown 8 16} else {keymatrixup 8 16}
+                    }
                     if {$elapsed>=16 && $grounded && $y==208} {
+                        keymatrixup 8 16
                         keymatrixdown 8 128
                         enter push_right9
                     }
@@ -210,9 +236,18 @@ proc route {} {
                     if {$elapsed==10} {keymatrixup 8 1}
                     if {$x>=184} {keymatrixup 8 128}
                     if {$egg_y>=288 && $scroll>=208} {
-
-                        if {$x>194 && $y==224} {keymatrixdown 8 16; enter descend18} else {enter contact18}
+                        if {[info exists ::env(DIG_TICKS_ADDR)] && $grounded && $y==224 && $x<190} {
+                            keymatrixup 6 2
+                            keymatrixdown 8 129
+                            enter cross18
+                        } elseif {$x>194 && $y==224} {
+                            keymatrixdown 8 16; enter descend18
+                        } else {enter contact18}
                     }
+                }
+                cross18 {
+                    if {$elapsed>=7} {keymatrixup 8 1}
+                    if {$x>=192} {keymatrixup 8 129; enter contact18}
                 }
                 descend18 {
                     if {$x<=193} {keymatrixup 8 16; enter contact18}
@@ -689,6 +724,7 @@ proc round_outcome {} {
         set lives [byte $::env(LIVES_ADDR)]
         set score [round_score]
         set expected [format "%06d" [expr {$original_score+3000+$remaining_time*50}]]
+        set ::transition_score $expected
         set misses [word [pl_result_addr 10]]
         set pending [byte [pl_result_addr 13]]
         set pass [expr {$remaining_time>=0 && $panel==110 && $score eq $expected && $lives==3 && $misses==0 && $pending==0 && $phase eq "cut54"}]
@@ -700,6 +736,10 @@ proc round_outcome {} {
 }
 proc finish_route {pass} {
     screenshot $::env(PROBE_PNG)
+    if {$pass && [info exists ::env(ROUND_ADDR)]} {
+        enter next_round
+        return
+    }
     exit [expr {!$pass}]
 }
 debug watchpoint create -type write_mem -address [pl_result_addr 0x2F] -command route

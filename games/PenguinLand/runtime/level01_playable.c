@@ -349,6 +349,7 @@ static void upload_banked_gfx(uint32_t base, uint8_t kind)
 }
 #ifdef PL_EGG_PLAYABLE
 extern void pl_postmap_upload_gfx(void) __banked;
+extern void sms_banked_load_round02(uint8_t *tiles,uint8_t *classes) __banked;
 extern void sms_banked_copy_bg_anim(uint8_t frame,uint8_t *patterns,
                                     uint8_t *colors) __banked;
 static uint8_t bg_anim_patterns[64],bg_anim_colors[64];
@@ -640,6 +641,7 @@ int main(void)
     uint8_t i;
 #ifdef PL_EGG_PLAYABLE
     pl_round_lives=3U;
+    pl_round_number=1U;
 reset_round:
     pixel=0U;
     frame_count=row_count=dirty_count=recovery_count=0U;
@@ -654,9 +656,16 @@ reset_round:
 #endif
 #endif
     for(i=0;i<PL_LEVEL01_RESULT_BYTES;++i) RESULT[i]=0;
-    sms_banked_copy_world(level_world);
+#ifdef PL_EGG_PLAYABLE
+    if(pl_round_number==2U) sms_banked_load_round02(level_world,level_classes);
+    else
+#endif
+        sms_banked_copy_world(level_world);
     world.world_pnt=level_world; world.solid_ids=0;
 #ifdef PL_REAL_LEVEL01_C0_ASSETS
+#ifdef PL_EGG_PLAYABLE
+    if(pl_round_number==1U)
+#endif
     sms_banked_copy_classes(level_classes);
     sms_banked_copy_c0_graphics(c0_phase_graphics);
 #if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
@@ -701,7 +710,8 @@ reset_round:
 #endif
     sms2msx_vdp_blank();
 #ifdef PL_EGG_PLAYABLE
-    sms2msx_vdp_set_palette(level01_v9938_play_palette,16);
+    sms2msx_vdp_set_palette(pl_round_number==2U ? level02_v9938_play_palette :
+                            level01_v9938_play_palette,16);
     sms2msx_vdp_write_register(7,0U);
 #else
     sms2msx_vdp_set_palette(level01_v9938_palette,16);
@@ -814,6 +824,11 @@ reset_round:
             RESULT[10]=(uint8_t)line_overrun;
             RESULT[11]=(uint8_t)(line_overrun>>8);
             RESULT[39]=3U;
+            if(pl_round_number==1U) {
+                for(i=0U;i<8U;++i) wait_vblank();
+                pl_round_number=2U;
+                goto reset_round;
+            }
             for(;;) wait_vblank();
         }
         if(pl_preview_round_lost) {
@@ -838,6 +853,7 @@ reset_round:
             while(!read_jump()) wait_vblank();
             while(read_jump()) wait_vblank();
             pl_round_lives=3U;
+            pl_round_number=1U;
             pl_round_score_bcd[0]=pl_round_score_bcd[1]=pl_round_score_bcd[2]=0U;
             goto reset_round;
         }
