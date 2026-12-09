@@ -50,6 +50,9 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"re"/"penguinland"))
     from extract_level01_classes_from_rom import round_record
     gangow_tables, bonus_tables = [], []
+    native_gangow = gangow_spawns.suffix == ".asm"
+    if native_gangow:
+        gangow_tables.append("SECTION CODE_7")
     native_bonus = bonus_spawns.suffix == ".asm"
     if native_bonus:
         bonus_tables.append("SECTION CODE_5")
@@ -62,7 +65,15 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
                 code = (pair if col&1 else pair>>4)&15
                 if code>=8:
                     spawns.extend((row, 16*col+8, code))
-        gangow_tables.extend(array(f"level{level:02d}_gangow_spawns", spawns))
+        if native_gangow:
+            label = f"_pl_gangow_round{level}"
+            spawns.append(0xFF)
+            gangow_tables.extend((f"PUBLIC {label}", f"{label}:"))
+            for offset in range(0, len(spawns), 24):
+                values = ",".join(str(value) for value in spawns[offset:offset+24])
+                gangow_tables.append(f"    defb {values}")
+        else:
+            gangow_tables.extend(array(f"level{level:02d}_gangow_spawns", spawns))
         bonus_count=rom[0xA864+level-1]
         bonus_start=struct.unpack_from("<H",rom,0xA800+2*(level-1))[0]
         bonuses=bytearray()

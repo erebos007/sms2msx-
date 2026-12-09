@@ -12,15 +12,21 @@ from convert_sms_cram_to_v9938 import c_array, convert
 
 def build(rom, out):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
-    palettes = []
+    palettes = ["SECTION code_compiler"] if out.suffix == ".asm" else []
     for level in (1, 2):
         cram = bytearray(rom[0x209A:0x20AA])
         position = 0x1FCC0 + 3 * (level - 1)
         cram[0], cram[10] = rom[position:position + 2]
-        palettes.append(c_array(convert(cram)).replace(
-            "level01_v9938_palette", f"level{level:02d}_v9938_play_palette"
-        ))
-    out.write_text("\n".join(palettes))
+        name = f"level{level:02d}_v9938_play_palette"
+        data = convert(cram)
+        if out.suffix == ".asm":
+            palettes.extend((f"PUBLIC {name}", f"{name}:"))
+            for offset in range(0, len(data), 16):
+                values = ",".join(str(value) for value in data[offset:offset+16])
+                palettes.append(f"    defb {values}")
+        else:
+            palettes.append(c_array(data).replace("level01_v9938_palette", name))
+    out.write_text("\n".join(palettes) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1138 @@
+; Fixed-bank cartridge entry. Prepare WORLD, actor and PNT state before
+; VBlank, publish while the VDP is idle, then acknowledge the transfer.
+SECTION code_compiler
+PUBLIC _main, _penguin, _player_facing_right, _input_last, _input_trig
+PUBLIC _previous_trigger, _penguin_frame, _idle_clock, _pl_player_scroll_px
+PUBLIC _read_direction, _read_jump, _level_classes, _level_world, _world
+PUBLIC _row_buffer, _banked_gfx_offset, _banked_gfx_kind
+PUBLIC _sat_shadow, _color_shadow, _packed, _dropped_d8, _color_updates
+PUBLIC _frame_count, _row_count, _dirty_count, _recovery_count, _line_overrun
+PUBLIC _pl_level01_results, _pl_round_lives, _pl_miss_ticks
+EXTERN banked_call
+EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
+EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
+EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
+EXTERN _pl_b2_live_init, _pl_b2_live_step_bios, _pl_b2_live_report
+EXTERN _pl_c0_live_reset, _pl_c0_live_service, _pl_blocks_service
+EXTERN _pl_actor_init, _pl_gameplay_step
+EXTERN _pl_player_vx_fp, _pl_player_vy_fp, _pl_player_stride
+EXTERN _pl_player_ground_frame, _pl_player_idle_phase, _pl_player_air_phase
+EXTERN _pl_player_air_clock, _pl_player_run_counter, _pl_player_run_flag
+EXTERN _pl_player_horizontal_previous, _pl_player_reset_dig
+EXTERN _pl_player_on_egg, _pl_onegg_stun, _pl_onegg_jump_modifier
+EXTERN _pl_onegg_contact, _pl_onegg_contact_id
+EXTERN _pl_preview_egg_init, _pl_preview_egg_tick
+EXTERN _pl_preview_egg_state, _pl_preview_egg_y, _pl_preview_egg_world_y
+EXTERN _pl_preview_egg_outcome, _pl_preview_egg_falls, _pl_preview_round_won
+EXTERN _pl_preview_round_lost
+EXTERN _pl_round_time_reset, _pl_round_time_tick, _pl_round_number, _pl_round_score_bcd
+EXTERN _pl_level_cameel_reset, _pl_level_cameel_service
+EXTERN _pl_level_gangow_reset, _pl_level_gangow_service, _pl_level_apply_hazard_terrain
+EXTERN _pl_bg_anim_init, _pl_bg_anim_tick, _pl_bg_anim_frame, _pl_bg_anim_upload_vram
+EXTERN _pl_ending_begin, _pl_ending_step, _pl_ending_done, _pl_ending_address
+EXTERN _pl_ending_bytes, _pl_ending_size
+EXTERN _pl_sprite_cache_reset, _pl_prepare_actors, _pl_upload_staged_sprites
+EXTERN _pl_sprite_active_page, _pl_sprite_stage_page, _pl_color_run_count
+EXTERN _pl_color_run_first, _pl_color_run_size
+EXTERN _pl_pnt_dirty_reset, _pl_pnt_frame_scheduler_init, _pl_pnt_frame_prepare
+EXTERN _pl_pnt_frame_commit, _pl_pnt_chunk_reset, _pl_pnt_chunk_begin_limited
+EXTERN _pl_pnt_chunk_peek, _pl_pnt_chunk_ack
+EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_upload_ram_atomic
+EXTERN _sms2msx_vdp_blank, _sms2msx_vdp_unblank
+EXTERN sms2msx_vdp_write_address_regs, sms2msx_vdp_upload_page_regs
+EXTERN level01_v9938_play_palette, level02_v9938_play_palette
+
+defc WORLD_BYTES = 3520
+defc SAT_BYTES = 128
+defc RESULT_BYTES = 48
+defc SCROLL_LIMIT = 784
+defc CTX_TERRAIN = 28
+defc TX_KIND = 9
+defc TX_ADDRESS = 11
+defc TX_SIZE = 13
+defc TX_BYTES = 14
+defc TX_REV = 46
+defc Q_REV = 34
+
+_main:
+    ld a,3
+    ld (_pl_round_lives),a
+    ld a,1
+    ld (_pl_round_number),a
+reset_round:
+    ld hl,reset_start
+    ld de,reset_start+1
+    ld bc,reset_end-reset_start-1
+    ld (hl),0
+    ldir
+    call banked_call
+    defw _pl_bg_anim_init,6
+    ld hl,_pl_level01_results
+    ld de,_pl_level01_results+1
+    ld bc,RESULT_BYTES-1
+    ld (hl),0
+    ldir
+    ld a,(_pl_round_number)
+    cp 2
+    jr z,load_round_two
+    ld hl,_level_world
+    push hl
+    call banked_call
+    defw _sms_banked_copy_world,3
+    pop hl
+    ld hl,_level_classes
+    push hl
+    call banked_call
+    defw _sms_banked_copy_classes,3
+    pop hl
+    jr terrain_assets
+load_round_two:
+    ld hl,_level_world
+    push hl
+    ld hl,_level_classes
+    push hl
+    call banked_call
+    defw _sms_banked_load_round02,3
+    pop hl
+    pop hl
+terrain_assets:
+    ld hl,_level_world
+    ld (_world),hl
+    ld hl,0
+    ld (_world+2),hl
+    ld hl,c0_phase_graphics
+    push hl
+    call banked_call
+    defw _sms_banked_copy_c0_graphics,3
+    pop hl
+    ld hl,b2_phase_graphics
+    push hl
+    call banked_call
+    defw _sms_banked_copy_b2_graphics,3
+    pop hl
+    ld hl,b2_live
+    push hl
+    ld hl,_level_classes
+    push hl
+    ld hl,_world
+    push hl
+    ld hl,dirty
+    push hl
+    ld hl,scheduler
+    push hl
+    ld hl,b2_phase_graphics
+    push hl
+    call banked_call
+    defw _pl_b2_live_init,7
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    call gameplay_init
+    ld hl,c0_phase_graphics
+    push hl
+    call banked_call
+    defw _pl_c0_live_reset,1
+    pop hl
+    call banked_call
+    defw _pl_preview_egg_init,4
+    call banked_call
+    defw _pl_round_time_reset,6
+    call banked_call
+    defw _pl_level_cameel_reset,6
+    ld hl,_level_classes
+    push hl
+    call banked_call
+    defw _pl_level_gangow_reset,7
+    pop hl
+    call configure_display
+
+    ld hl,dirty
+    push hl
+    call banked_call
+    defw _pl_pnt_dirty_reset,4
+    pop hl
+    ld hl,scheduler
+    push hl
+    ld hl,0
+    push hl
+    call banked_call
+    defw _pl_pnt_frame_scheduler_init,4
+    pop hl
+    pop hl
+    ld hl,slice
+    push hl
+    call banked_call
+    defw _pl_pnt_chunk_reset,4
+    pop hl
+    call banked_call
+    defw _pl_sprite_cache_reset,5
+    xor a
+    ld (_pl_sprite_active_page),a
+    ld hl,0
+    push hl
+    call banked_call
+    defw _pl_prepare_actors,2
+    pop hl
+    call banked_call
+    defw _pl_upload_staged_sprites,2
+    di
+    in a,(99h)
+    call publish_sprite_page
+    xor a
+    out (99h),a
+    ld a,97h
+    out (99h),a
+    call _sms2msx_vdp_unblank
+    ld a,0e2h
+    out (99h),a
+    ld a,81h
+    out (99h),a
+    ei
+
+main_loop:
+    call run_one_frame
+    jr c,frame_failed
+    call write_telemetry
+    ld a,(_pl_preview_round_won)
+    or a
+    jp nz,round_complete
+    ld a,(_pl_preview_round_lost)
+    or a
+    jp nz,round_miss
+    jr main_loop
+frame_failed:
+    ld a,0e1h
+    ld (_pl_level01_results),a
+    ld a,(pending_failures)
+    ld (_pl_level01_results+1),a
+    ld hl,(_frame_count)
+    ld (_pl_level01_results+2),hl
+failed_halt:
+    halt
+    jr failed_halt
+
+round_complete:
+    ld a,2
+    ld (_pl_level01_results+39),a
+    xor a
+    ld (bg_anim_upload_sections),a
+    ld (scroll_changed),a
+    ld hl,(pixel)
+    push hl
+    call banked_call
+    defw _pl_ending_begin,1
+    pop hl
+ending_loop:
+    ld hl,(_frame_count)
+    inc hl
+    ld (_frame_count),hl
+    call banked_call
+    defw _pl_ending_step,1
+    ld hl,(pixel)
+    ld (wanted),hl
+    push hl
+    call banked_call
+    defw _pl_prepare_actors,2
+    pop hl
+    ld hl,(_pl_ending_address)
+    ld (present_address),hl
+    ld hl,_pl_ending_bytes
+    ld (present_bytes),hl
+    ld a,(_pl_ending_size)
+    ld (present_size),a
+    call present_playable_frame
+    ld a,(_pl_ending_done)
+    or a
+    jr z,ending_loop
+    ld hl,(_line_overrun)
+    ld (_pl_level01_results+10),hl
+    ld a,3
+    ld (_pl_level01_results+39),a
+    ld a,(_pl_round_number)
+    cp 1
+    jr nz,wait_after_ending
+    ld b,8
+ending_pause:
+    call wait_vblank
+    djnz ending_pause
+    ld a,2
+    ld (_pl_round_number),a
+    jp reset_round
+wait_after_ending:
+    call wait_vblank
+    jr wait_after_ending
+
+round_miss:
+    ld hl,_pl_round_lives
+    dec (hl)
+    ld a,1
+    ld (_pl_level01_results+39),a
+    call wait_vblank
+    di
+    ld a,(_pl_round_lives)
+    or a
+    ld a,8
+    jr nz,miss_border
+    ld a,6
+miss_border:
+    out (99h),a
+    ld a,87h
+    out (99h),a
+    ei
+    ld a,240
+    ld (_pl_miss_ticks),a
+miss_pause:
+    call wait_vblank
+    ld hl,_pl_miss_ticks
+    dec (hl)
+    jr nz,miss_pause
+    ld a,(_pl_round_lives)
+    or a
+    jp nz,reset_round
+release_current_press:
+    call _read_jump
+    ld a,l
+    or a
+    jr z,wait_new_press
+    call wait_vblank
+    jr release_current_press
+wait_new_press:
+    call _read_jump
+    ld a,l
+    or a
+    jr nz,release_new_press
+    call wait_vblank
+    jr wait_new_press
+release_new_press:
+    call _read_jump
+    ld a,l
+    or a
+    jr z,new_game
+    call wait_vblank
+    jr release_new_press
+new_game:
+    xor a
+    ld hl,_pl_round_score_bcd
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    jp _main
+
+gameplay_init:
+    ld hl,_penguin
+    push hl
+    ld hl,128
+    push hl
+    ld hl,64
+    push hl
+    call banked_call
+    defw _pl_actor_init,6
+    pop hl
+    pop hl
+    pop hl
+    xor a
+    ld (_pl_player_on_egg),a
+    ld (_pl_onegg_stun),a
+    ld (_pl_onegg_jump_modifier),a
+    ld (_pl_onegg_contact),a
+    ld (_pl_onegg_contact_id),a
+    ld hl,0
+    ld (_pl_player_vy_fp),hl
+    ld (_pl_player_vx_fp),hl
+    ld (_pl_player_stride),a
+    ld (_pl_player_idle_phase),a
+    ld (_pl_player_air_phase),a
+    ld (_pl_player_run_counter),a
+    ld (_pl_player_run_flag),a
+    ld (_pl_player_horizontal_previous),a
+    inc a
+    ld (_pl_player_ground_frame),a
+    ld a,4
+    ld (_pl_player_air_clock),a
+    call banked_call
+    defw _pl_player_reset_dig,6
+    ret
+
+_read_direction:
+    xor a
+    call 00d5h
+    or a
+    jr nz,read_direction_done
+    ld a,1
+    call 00d5h
+read_direction_done:
+    ld l,a
+    ld h,0
+    ret
+_read_jump:
+    xor a
+    call 00d8h
+    or a
+    jr nz,read_jump_done
+    ld a,1
+    call 00d8h
+read_jump_done:
+    ld l,a
+    ld h,0
+    ret
+
+wait_vblank:
+    di
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    in a,(99h)
+wait_edge:
+    in a,(99h)
+    add a,a
+    jr nc,wait_edge
+    ei
+    ret
+
+configure_display:
+    ld a,4
+    call 005fh
+    di
+    in a,(99h)
+    call _sms2msx_vdp_blank
+    ld hl,level01_v9938_play_palette
+    ld a,(_pl_round_number)
+    cp 2
+    jr nz,upload_palette
+    ld hl,level02_v9938_play_palette
+upload_palette:
+    push hl
+    ld hl,16
+    push hl
+    call _sms2msx_vdp_set_palette
+    pop hl
+    pop hl
+    ld hl,display_registers
+    ld b,9
+display_register_loop:
+    ld a,(hl)
+    out (99h),a
+    inc hl
+    ld a,(hl)
+    out (99h),a
+    inc hl
+    djnz display_register_loop
+    in a,(99h)
+    ei
+    ld de,2000h
+graphics_section:
+    push de
+    xor a
+    call upload_banked_gfx
+    pop de
+    push de
+    set 6,d
+    ld a,1
+    call upload_banked_gfx
+    pop hl
+    ld de,800h
+    add hl,de
+    ex de,hl
+    ld a,d
+    cp 40h
+    jr c,graphics_section
+    call banked_call
+    defw _pl_postmap_upload_gfx,6
+    ; Copy the initial ring before making the screen visible.
+    di
+    xor a
+    ld de,8000h
+    call sms2msx_vdp_write_address_regs
+    ld hl,_level_world
+    ld bc,0098h
+    otir
+    otir
+    otir
+    otir
+    ei
+    ret
+display_registers:
+    defb 0,87h,20h,82h,0ffh,83h,7,84h,57h,85h
+    defb 14h,86h,1,8ah,1,8bh,0,8fh
+
+; DE VRAM base, A=pattern/color plane. Bank 3 stages sixteen bytes.
+upload_banked_gfx:
+    ld (_banked_gfx_kind),a
+    ld hl,0
+    ld (_banked_gfx_offset),hl
+gfx_block:
+    push de
+    call banked_call
+    defw _sms_banked_stage_gfx,3
+    pop de
+    push de
+    ld hl,0
+    push hl
+    push de
+    ld hl,_row_buffer
+    push hl
+    ld hl,16
+    push hl
+    call _sms2msx_vdp_upload_ram_atomic
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    ld de,16
+    add hl,de
+    push hl
+    ld hl,(_banked_gfx_offset)
+    add hl,de
+    ld (_banked_gfx_offset),hl
+    ld de,880
+    or a
+    sbc hl,de
+    pop de
+    jr c,gfx_block
+    ret
+
+run_one_frame:
+    ld hl,(_frame_count)
+    inc hl
+    ld (_frame_count),hl
+    call banked_call
+    defw _pl_round_time_tick,6
+    ld hl,(pixel)
+    ld (_pl_player_scroll_px),hl
+    ld a,(scheduler+1)
+    or a
+    jr nz,service_player
+    ld hl,b2_live+CTX_TERRAIN
+    push hl
+    ld a,(scheduler)
+    ld l,a
+    ld h,0
+    push hl
+    call banked_call
+    defw _pl_c0_live_service,1
+    pop hl
+    pop hl
+service_player:
+    call banked_call
+    defw _pl_gameplay_step,6
+    ld hl,b2_live
+    push hl
+    ld a,(_input_trig)
+    ld l,a
+    ld h,0
+    push hl
+    ld a,(_penguin+9)
+    or a
+    ld a,0
+    jr nz,button_contact
+    ld a,(_penguin+10)
+button_contact:
+    ld l,a
+    push hl
+    ld a,(_penguin+1)
+    add a,8
+    ld l,a
+    push hl
+    ld hl,(_penguin+5)
+    ld de,16
+    add hl,de
+    push hl
+    ld a,(_player_facing_right)
+    ld l,a
+    ld h,0
+    push hl
+    ld a,(scheduler)
+    ld l,a
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    push hl
+    call banked_call
+    defw _pl_b2_live_step_bios,7
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    ld a,(_pl_preview_egg_state)
+    push af
+    ld hl,_level_classes
+    push hl
+    ld hl,(pixel)
+    push hl
+    call banked_call
+    defw _pl_preview_egg_tick,4
+    pop hl
+    pop hl
+    pop af
+    cp 13h
+    jr nz,service_blocks
+    ld a,(_pl_preview_egg_state)
+    cp 13h
+    jr z,service_blocks
+    ld hl,(_pl_preview_egg_world_y)
+    ld de,80
+    or a
+    sbc hl,de
+    jr c,service_blocks
+    ld de,(pixel)
+    push hl
+    sbc hl,de
+    pop hl
+    jr c,service_blocks
+    jr z,service_blocks
+    ld (_egg_camera_target),hl
+service_blocks:
+    ld hl,b2_live
+    push hl
+    ld a,(_penguin+10)
+    ld l,a
+    ld h,0
+    push hl
+    ld a,(_penguin+1)
+    add a,8
+    ld l,a
+    push hl
+    ld hl,(_penguin+5)
+    ld de,16
+    add hl,de
+    push hl
+    ld hl,(pixel)
+    push hl
+    call banked_call
+    defw _pl_blocks_service,7
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    pop hl
+    call banked_call
+    defw _pl_bg_anim_tick,6
+    ld a,l
+    or a
+    jr z,choose_camera
+    ld a,(_pl_bg_anim_frame)
+    ld l,a
+    ld h,0
+    push hl
+    ld hl,bg_anim_patterns
+    push hl
+    ld hl,bg_anim_colors
+    push hl
+    call banked_call
+    defw _sms_banked_copy_bg_anim,3
+    pop hl
+    pop hl
+    pop hl
+    ld a,6
+    ld (bg_anim_upload_sections),a
+choose_camera:
+    ld hl,(_egg_camera_target)
+    ld de,(pixel)
+    or a
+    sbc hl,de
+    jr c,keep_camera
+    ld a,h
+    or a
+    jr nz,max_camera_step
+    ld a,l
+    cp 3
+    jr c,camera_delta
+max_camera_step:
+    ld a,2
+camera_delta:
+    ld l,a
+    ld h,0
+    add hl,de
+    jr cap_camera
+keep_camera:
+    ex de,hl
+cap_camera:
+    ld de,SCROLL_LIMIT
+    or a
+    sbc hl,de
+    jr nc,camera_limit
+    add hl,de
+    jr cap_pnt_step
+camera_limit:
+    ex de,hl
+cap_pnt_step:
+    ld a,(scheduler)
+    inc a
+    ld e,a
+    ld d,0
+    sla e
+    rl d
+    sla e
+    rl d
+    sla e
+    rl d
+    ; The request may enter the next row but may never skip a row.
+    ld bc,8
+    push de
+    ex de,hl
+    add hl,bc
+    ex de,hl
+    or a
+    sbc hl,de
+    pop bc
+    jr nc,camera_row_limit
+    add hl,de
+    jr camera_ready
+camera_row_limit:
+    ld h,b
+    ld l,c
+camera_ready:
+    ld (wanted),hl
+    ld de,(pixel)
+    or a
+    sbc hl,de
+    ld a,0
+    jr z,store_scroll_change
+    inc a
+store_scroll_change:
+    ld (scroll_changed),a
+    ld a,(scheduler+1)
+    or a
+    jr nz,check_transfer
+    ld hl,b2_live+CTX_TERRAIN
+    push hl
+    ld a,(scheduler)
+    ld l,a
+    ld h,0
+    push hl
+    call banked_call
+    defw _pl_level_apply_hazard_terrain,7
+    pop hl
+    pop hl
+    ld hl,scheduler
+    push hl
+    ld hl,dirty
+    push hl
+    ld hl,_world
+    push hl
+    ld hl,(wanted)
+    ld a,l
+    and 0f8h
+    or h
+    rrca
+    rrca
+    rrca
+    ld l,a
+    ld h,0
+    push hl
+    call banked_call
+    defw _pl_pnt_frame_prepare,4
+    pop de
+    pop de
+    pop de
+    pop de
+    ld a,(scheduler+1)
+    or a
+    jp z,fail_transfer
+    ld a,l
+    or a
+    jr z,check_transfer
+    ld b,8
+    cp 1
+    jr nz,transfer_chunk_size
+    ld b,32
+transfer_chunk_size:
+    ld hl,slice
+    push hl
+    ld hl,(scheduler+TX_ADDRESS)
+    push hl
+    ld hl,scheduler+TX_BYTES
+    push hl
+    ld a,(scheduler+TX_SIZE)
+    ld l,a
+    ld h,0
+    push hl
+    ld l,b
+    push hl
+    call banked_call
+    defw _pl_pnt_chunk_begin_limited,4
+    pop de
+    pop de
+    pop de
+    pop de
+    pop de
+    ld a,l
+    or a
+    jp z,fail_transfer
+check_transfer:
+    ld hl,(dirty+Q_REV)
+    ld de,(scheduler+TX_REV)
+    or a
+    sbc hl,de
+    jp nz,fail_transfer
+    ld a,(scroll_changed)
+    xor 1
+    ld l,a
+    ld h,0
+    ld de,(pixel)
+    push de
+    push hl
+    call banked_call
+    defw _pl_level_gangow_service,7
+    pop hl
+    pop de
+    ld a,(scroll_changed)
+    xor 1
+    ld l,a
+    ld h,0
+    push de
+    push hl
+    call banked_call
+    defw _pl_level_cameel_service,6
+    pop hl
+    pop hl
+    ld hl,(wanted)
+    push hl
+    call banked_call
+    defw _pl_prepare_actors,2
+    pop hl
+    xor a
+    ld (present_size),a
+    ld a,(slice+5)
+    or a
+    jr z,present_frame
+    ld hl,slice
+    push hl
+    ld hl,present_address
+    push hl
+    ld hl,present_bytes
+    push hl
+    ld hl,present_size
+    push hl
+    call banked_call
+    defw _pl_pnt_chunk_peek,4
+    pop de
+    pop de
+    pop de
+    pop de
+    ld a,l
+    or a
+    jr z,fail_transfer
+present_frame:
+    call present_playable_frame
+    ld a,(slice+5)
+    or a
+    jr z,commit_transfer
+    ld hl,slice
+    push hl
+    call banked_call
+    defw _pl_pnt_chunk_ack,4
+    pop de
+    ld a,l
+    or a
+    jr z,store_camera
+commit_transfer:
+    ld a,(scheduler+TX_KIND)
+    push af
+    ld hl,scheduler
+    push hl
+    ld hl,dirty
+    push hl
+    ld hl,_world
+    push hl
+    call banked_call
+    defw _pl_pnt_frame_commit,4
+    pop de
+    pop de
+    pop de
+    ld a,l
+    or a
+    ld hl,_row_count
+    pop bc
+    jr z,fail_transfer
+    ld a,b
+    cp 1
+    jr z,count_transfer
+    ld hl,_dirty_count
+    cp 2
+    jr z,count_transfer
+    ld hl,_recovery_count
+    cp 3
+    jr nz,store_camera
+count_transfer:
+    inc (hl)
+    jr nz,store_camera
+    inc hl
+    inc (hl)
+store_camera:
+    ld hl,(wanted)
+    ld (pixel),hl
+    or a
+    ret
+fail_transfer:
+    ld hl,pending_failures
+    inc (hl)
+    jr nz,transfer_failed
+    inc hl
+    inc (hl)
+transfer_failed:
+    scf
+    ret
+
+present_playable_frame:
+    ld a,(_pl_sprite_active_page)
+    ld b,a
+    ld a,(_pl_sprite_stage_page)
+    xor b
+    ld (switch_page),a
+    jr z,wait_present
+    call banked_call
+    defw _pl_upload_staged_sprites,2
+wait_present:
+    call wait_vblank
+    di
+    ld a,(bg_anim_upload_sections)
+    or a
+    jr z,upload_pnt
+    ld a,(present_size)
+    or a
+    jr nz,upload_pnt
+    ld a,(switch_page)
+    or a
+    jr nz,upload_background
+    ld a,(_pl_color_run_count)
+    or a
+    jr nz,upload_pnt
+upload_background:
+    ld hl,bg_anim_patterns
+    push hl
+    ld hl,bg_anim_colors
+    push hl
+    call banked_call
+    defw _pl_bg_anim_upload_vram,6
+    pop hl
+    pop hl
+    ld hl,bg_anim_upload_sections
+    dec (hl)
+upload_pnt:
+    ld a,2
+    out (99h),a
+    ld a,8eh
+    out (99h),a
+    ld a,(present_size)
+    or a
+    jr z,upload_scroll
+    ld de,(present_address)
+    ld hl,(present_bytes)
+    call sms2msx_vdp_upload_page_regs
+upload_scroll:
+    ld a,(scroll_changed)
+    or a
+    jr z,upload_sprites
+    ld a,(wanted)
+    out (99h),a
+    ld a,97h
+    out (99h),a
+upload_sprites:
+    ld a,(switch_page)
+    or a
+    jr z,upload_active_sat
+    call publish_sprite_page
+    jr status_vblank
+upload_active_sat:
+    ld a,(_pl_sprite_active_page)
+    ld de,0aa00h
+    or a
+    jr z,sat_size
+    ld d,0aeh
+sat_size:
+    ld a,(_packed)
+    cp 32
+    jr nc,sat_length
+    inc a
+sat_length:
+    add a,a
+    add a,a
+    ld hl,_sat_shadow
+    call sms2msx_vdp_upload_page_regs
+    xor a
+color_run:
+    ld hl,_pl_color_run_count
+    cp (hl)
+    jr z,status_vblank
+    push af
+    ld e,a
+    ld d,0
+    ld hl,_pl_color_run_size
+    add hl,de
+    ld a,(hl)
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    push af
+    ld hl,_pl_color_run_first
+    add hl,de
+    ld l,(hl)
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    push hl
+    ld de,0a800h
+    ld a,(_pl_sprite_active_page)
+    or a
+    jr z,color_address
+    ld d,0ach
+color_address:
+    add hl,de
+    ex de,hl
+    pop hl
+    ld bc,_color_shadow
+    add hl,bc
+    pop af
+    call sms2msx_vdp_upload_page_regs
+    pop af
+    inc a
+    jr color_run
+status_vblank:
+    ld a,2
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    in a,(99h)
+    ld c,a
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    ei
+    bit 6,c
+    jr z,vblank_overrun
+    ld hl,(good_frames)
+    inc hl
+    ld (good_frames),hl
+    ret
+vblank_overrun:
+    ld hl,(_line_overrun)
+    inc hl
+    ld (_line_overrun),hl
+    ld hl,(first_vblank_miss)
+    ld a,h
+    or l
+    ret nz
+    ld hl,(_frame_count)
+    ld (first_vblank_miss),hl
+    ret
+
+publish_sprite_page:
+    ld a,(_pl_sprite_stage_page)
+    ld (_pl_sprite_active_page),a
+    or a
+    ld a,57h
+    jr z,sat_register
+    ld a,5fh
+sat_register:
+    out (99h),a
+    ld a,85h
+    out (99h),a
+    ret
+
+write_telemetry:
+    ld a,0c7h
+    ld (_pl_level01_results),a
+    ld a,(_penguin+1)
+    ld (_pl_level01_results+1),a
+    ld a,(_penguin+5)
+    ld (_pl_level01_results+2),a
+    ld hl,(pixel)
+    ld (_pl_level01_results+3),hl
+    ld a,(_input_last)
+    ld (_pl_level01_results+5),a
+    ld a,(_input_trig)
+    ld (_pl_level01_results+6),a
+    ld hl,(_frame_count)
+    ld (_pl_level01_results+7),hl
+    ld a,(_penguin+10)
+    ld (_pl_level01_results+9),a
+    ld hl,(_line_overrun)
+    ld (_pl_level01_results+10),hl
+    ld a,(scheduler)
+    ld (_pl_level01_results+12),a
+    ld a,(pending_failures)
+    ld (_pl_level01_results+13),a
+    ld a,(_row_count)
+    ld (_pl_level01_results+14),a
+    ld a,(_packed)
+    ld (_pl_level01_results+15),a
+    ld hl,b2_live
+    push hl
+    call banked_call
+    defw _pl_b2_live_report,7
+    pop hl
+    ld a,(_pl_preview_egg_state)
+    ld (_pl_level01_results+35),a
+    ld a,(_pl_preview_egg_y)
+    ld (_pl_level01_results+36),a
+    ld a,(_pl_preview_egg_outcome)
+    ld (_pl_level01_results+37),a
+    ld a,(_pl_preview_egg_falls)
+    ld (_pl_level01_results+38),a
+    ret
+
+SECTION bss_compiler
+_row_buffer: defs 32
+_banked_gfx_kind: defs 1
+_banked_gfx_offset: defs 2
+_level_world: defs WORLD_BYTES
+_level_classes: defs WORLD_BYTES
+c0_phase_graphics: defs 32
+b2_phase_graphics: defs 24
+_pl_level01_results: defs RESULT_BYTES
+_sat_shadow: defs SAT_BYTES
+_color_shadow: defs 512
+_packed: defs 1
+_world: defs 4
+dirty: defs 36
+scheduler: defs 50
+slice: defs 39
+b2_live: defs 62
+_penguin: defs 11
+bg_anim_patterns: defs 64
+bg_anim_colors: defs 64
+_pl_round_lives: defs 1
+_pl_miss_ticks: defs 1
+present_address: defs 2
+present_bytes: defs 2
+present_size: defs 1
+switch_page: defs 1
+scroll_changed: defs 1
+wanted: defs 2
+reset_start:
+_player_facing_right: defs 1
+_previous_trigger: defs 1
+_idle_clock: defs 1
+_input_last: defs 1
+_input_trig: defs 1
+_penguin_frame: defs 1
+_pl_player_scroll_px: defs 2
+_dropped_d8: defs 2
+good_frames: defs 2
+_line_overrun: defs 2
+_color_updates: defs 2
+_row_count: defs 2
+_dirty_count: defs 2
+_recovery_count: defs 2
+_frame_count: defs 2
+pending_failures: defs 2
+first_vblank_miss: defs 2
+bg_anim_upload_sections: defs 1
+_egg_camera_target: defs 2
+pixel: defs 2
+reset_end:

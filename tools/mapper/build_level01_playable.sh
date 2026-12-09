@@ -82,7 +82,8 @@ if [ -n "${SMS2MSX_ORIGINAL_SMS_ROM:-}" ]; then
     TERRAIN_WORLD="games/PenguinLand/runtime/terrain_mutation_world.c games/PenguinLand/runtime/terrain_c0_coordinates.c"
     B2_LIVE_SOURCE=games/PenguinLand/runtime/button2_live.c
     PLAYABLE_SAT=games/PenguinLand/runtime/playable_sat.c
-    SAT_FALLBACK_SOURCES="src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c"
+    PLAYABLE_MAIN=games/PenguinLand/runtime/level01_playable.c
+SAT_FALLBACK_SOURCES="src/backend/msx2/sprite_sat.c src/backend/msx2/sprite_sat_writer.c"
 if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       B2_LIVE_SOURCE=games/PenguinLand/runtime/button2_live.asm
       PLAYABLE_SAT="games/PenguinLand/runtime/playable_sat.asm $ASSETS/level01_source_sprites.asm"
@@ -103,16 +104,36 @@ if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       python3 "$ROOT/tools/mapper/generate_level01_ending.py" \
         --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --postmap "$ASSETS/postmap/postmap_manifest.json" \
         --out "$ASSETS/level01_ending.asm"
+      PLAY_PALETTE="$ASSETS/level01_v9938_play_palette.h"
+      if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] &&
+         [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ] &&
+         [ "${SMS2MSX_GAMEPLAY_TRACE:-0}" != "1" ] &&
+         [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" != "1" ] &&
+         [ "${SMS2MSX_C0_DIAGNOSTIC:-0}" != "1" ]; then
+        PLAYABLE_MAIN=games/PenguinLand/runtime/level01_playable.asm
+        PLAY_PALETTE="$ASSETS/level01_v9938_play_palette.asm"
+        C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $PLAY_PALETTE"
+      fi
       python3 tools/mapper/generate_level01_play_palette.py \
-        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_v9938_play_palette.h"
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$PLAY_PALETTE"
       BANK3="$OUT/bank3.asm"
       C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/terrain_bank3.asm"
       python3 tools/mapper/generate_level01_button2_bank3.py --assets "$ASSETS" \
         --out "$BANK3" --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" > "$OUT/bank3.log"
+      GANGOW_TABLE="$ASSETS/level01_gangow_spawns.h"
+      GANGOW_SOURCE=games/PenguinLand/runtime/gangow_level.c
+      if [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
+        GANGOW_TABLE="$ASSETS/level01_gangow_spawns.asm"
+        GANGOW_SOURCE="games/PenguinLand/runtime/gangow_level.asm $GANGOW_TABLE"
+      fi
       python3 tools/mapper/generate_level01_sprite_art.py \
-        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.asm" --patterns-c "$OUT/sprite_patterns.asm" --gangow-spawns "$ASSETS/level01_gangow_spawns.h" --bonus-spawns "$ASSETS/level01_bonus_spawns.asm"
+        --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" --out "$ASSETS/level01_source_sprites.asm" --patterns-c "$OUT/sprite_patterns.asm" --gangow-spawns "$GANGOW_TABLE" --bonus-spawns "$ASSETS/level01_bonus_spawns.asm"
       C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_PLAYABLE"
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.asm games/PenguinLand/runtime/moving_blocks.c games/PenguinLand/runtime/sprite_pattern_cache.asm games/PenguinLand/runtime/round_bonus.asm $ASSETS/level01_bonus_spawns.asm games/PenguinLand/runtime/ending.asm $ASSETS/level01_ending.asm games/PenguinLand/runtime/terrain_c0_live.asm"
+      MOVING_BLOCKS=games/PenguinLand/runtime/moving_blocks.c
+      if [ "${SMS2MSX_ONEGG_EXPERIMENT:-0}" = "1" ] && [ "${SMS2MSX_EGG_H28_START:-0}" != "1" ]; then
+        MOVING_BLOCKS=games/PenguinLand/runtime/moving_blocks.asm
+      fi
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/sprite_patterns.asm $MOVING_BLOCKS games/PenguinLand/runtime/sprite_pattern_cache.asm games/PenguinLand/runtime/round_bonus.asm $ASSETS/level01_bonus_spawns.asm games/PenguinLand/runtime/ending.asm $ASSETS/level01_ending.asm games/PenguinLand/runtime/terrain_c0_live.asm"
       if [ "${SMS2MSX_EGG_H28_START:-0}" = "1" ]; then
         C0_COMPILE_FLAGS="$C0_COMPILE_FLAGS -DPL_EGG_H28_START"
       fi
@@ -141,7 +162,7 @@ if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
       else
         C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/cameel_actors.asm"
       fi
-      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.asm games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/gangow_actor.asm games/PenguinLand/runtime/gangow_timed.asm games/PenguinLand/runtime/gangow_level.c $EGG_SOURCE games/PenguinLand/runtime/egg_state12.asm games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_step.asm"
+      C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/bg_anim.asm games/PenguinLand/runtime/round_status.asm games/PenguinLand/runtime/gangow_actor.asm games/PenguinLand/runtime/gangow_timed.asm $GANGOW_SOURCE $EGG_SOURCE games/PenguinLand/runtime/egg_state12.asm games/PenguinLand/runtime/egg_state12_world.asm games/PenguinLand/runtime/egg_state12_step.asm"
     fi
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $GAMEPLAY_SOURCE $PLAYABLE_SAT $TERRAIN_WORLD $B2_GATE $B2_TERRAIN $B2_LIVE_SOURCE"
     if [ "${SMS2MSX_B2_LIVE_TEST_POSITION:-0}" = "1" ]; then
@@ -191,7 +212,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
   -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -create-app -m \
   -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
-  games/PenguinLand/runtime/level01_playable.c \
+  "$PLAYABLE_MAIN" \
   src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
   $SAT_FALLBACK_SOURCES \
   games/PenguinLand/runtime/world_collision.asm \

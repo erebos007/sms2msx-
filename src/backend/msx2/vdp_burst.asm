@@ -2,6 +2,7 @@ SECTION code_compiler
 EXTERN sms2msx_vdp_write_address_regs
 PUBLIC _sms2msx_vdp_upload_ram_prepared, _sms2msx_vdp_upload_ram_atomic
 PUBLIC _sms2msx_vdp_upload8_ram_prepared, _sms2msx_vdp_upload_page_prepared
+PUBLIC sms2msx_vdp_upload_page_regs
 
 _sms2msx_vdp_upload_ram_prepared:
     xor a
@@ -92,13 +93,22 @@ _sms2msx_vdp_upload_page_prepared:
     ld d,(hl)
     inc hl
     ld a,(hl)
-    out (99h),a
     inc hl
-    ld a,(hl)
+    ld h,(hl)
+    ld l,a
+    ex de,hl
+    ld a,b
+; A=byte count, DE=VRAM offset within R#14 page, HL=RAM source.
+sms2msx_vdp_upload_page_regs:
+    or a
+    ret z
+    ld b,a
+    ld a,e
+    out (99h),a
+    ld a,d
     and 3fh
     or 40h
     out (99h),a
-    ex de,hl
     ld c,98h
     ld a,b
     and 7
