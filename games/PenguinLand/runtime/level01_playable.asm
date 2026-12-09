@@ -14,7 +14,7 @@ PUBLIC good_frames, first_vblank_miss
 EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
-EXTERN pl_psg_reset, pl_psg_tick
+EXTERN pl_psg_reset, pl_psg_tick, pl_psg_button2
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
@@ -734,6 +734,7 @@ button_contact:
     sub 2
     cp 3
     jr nc,service_egg
+    call pl_psg_button2
     call banked_call
     defw _pl_player_start_dig,6
 service_egg:

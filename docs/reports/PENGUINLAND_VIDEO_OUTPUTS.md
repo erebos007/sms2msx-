@@ -332,3 +332,10 @@ séquence et en enregistrent le son. L'effet dure environ 158 à
 179 ms dans ces essais et coûte au plus 0,077 ms CPU par tick
 actif. Le parcours C-BIOS ASCII8 atteint le niveau 2 sans dépassement
 VBlank enregistré. Relevés dans `validation-locale/video-outputs-adaptive-psg`.
+
+Les actions du bouton 2 sur les classes 20h et 40h reprennent les
+requêtes SMS 87h et 89h. Le son part après confirmation de l'action.
+Le parcours complet C-BIOS ASCII8 vérifie les actions 20h et atteint
+le niveau 2. Une sonde du lecteur PSG vérifie les onze et dix-neuf
+ticks des deux effets, avec injection de la classe 40h à l'entrée
+du lecteur. Le son du saut passe toujours sur les quatre cibles.
