@@ -4,6 +4,7 @@ PUBLIC _pl_ending_begin, _pl_ending_begin_bitmap, _pl_ending_step
 PUBLIC _pl_ending_bears, _pl_ending_active, _pl_ending_done
 PUBLIC _pl_ending_egg_visible, _pl_ending_bears_react
 PUBLIC _pl_ending_size, _pl_ending_bytes, _pl_ending_address
+EXTERN pl_psg_request
 EXTERN banked_call, _pl_round_score_add, _pl_round_score_finish
 EXTERN _pl_round_time_fp, _pl_preview_egg_world_y
 EXTERN _pl_preview_egg_x_fp, _pl_preview_egg_x
@@ -239,6 +240,9 @@ stage_panel:
     ld (rows_pending),a
     cp 5
     jr nz,panel_advance
+    ld a,92h
+    call pl_psg_request
+    ld a,5
     ld hl,180h
     ld (hold),hl
 panel_advance:

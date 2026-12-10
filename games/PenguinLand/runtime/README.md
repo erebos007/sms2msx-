@@ -252,3 +252,19 @@ after power-of-two padding. Compress sequential bitmap uploads and expand
 tilemap templates at scene entry. Keep decompression out of per-frame
 rendering. Verify each expanded map, collision plane and metadata record
 against the previous build before accepting the smaller layout.
+
+## PSG requests
+
+Trace the source write to the sound-request byte before connecting a
+converted effect. The source labels Penguin_StartJump, the two accepted
+dig branches, loc_10AA for upward impact and loc_3896 for the score panel
+yield requests 86h, 87h/89h, 88h and 92h respectively. Use the same event
+edge and leave ordinary landing silent.
+
+The SMS Sound_ReadRequest routine and the table at 5214h define priority.
+The MSX VBlank handler processes the mailbox independently of gameplay
+ticks. A lower priority stays pending until the current effect finishes,
+an equal priority can retrigger, and bit 7 permits immediate interruption.
+The AY adaptation shares channel C between effects and music and restores
+the music registers when the effect ends. To verify an overlapping pair,
+record both the request tick and the accepted tick while music is playing.

@@ -13,6 +13,8 @@ pl_psg_reset:
     ld (psg_cursor),hl
     xor a
     ld (captured_effect),a
+    ld (psg_pending),a
+    ld (psg_priority),a
     ld a,7
     out (0a0h),a
     in a,(0a2h)
@@ -26,37 +28,30 @@ pl_psg_reset:
     ei
     ret
 
-; Only source-confirmed actions have effects: class 20h and class 40h.
-; A is the native action code minus two.
+; StartJump and the accepted Penguin button-2 action use SMS request numbers.
 pl_psg_button2:
+    cp 3
+    ret nc
     or a
-    ld hl,gate_frames
-    jr z,psg_queue
-    dec a
-    ret nz
-    ld hl,block_frames
-    jr psg_queue
+    ld a,87h
+    jr z,pl_psg_request
+    ld a,89h
+    jr pl_psg_request
 
 pl_psg_jump:
-    ld hl,jump_frames
-psg_queue:
-    di
-    ld (psg_cursor),hl
-    xor a
-    ld (captured_effect),a
-    ei
+    ld a,86h
+pl_psg_request:
+    ld (psg_pending),a
     ret
 
-; Queue a private capture when built in. Keep register pairs intact.
-pl_psg_request:
-    sub 084h
+; Sound_ReadRequest (SMS 5140h). A lower-priority request remains pending.
+psg_read_request:
+    ld a,(psg_pending)
+    sub 84h
     cp 19
     ret nc
-    push hl
-    push de
-    ld e,a
     add a,a
-    add a,e
+    add a,a
     ld l,a
     ld h,0
     ld de,pl_effect_directory
@@ -64,18 +59,29 @@ pl_psg_request:
     ld e,(hl)
     inc hl
     ld d,(hl)
+    inc hl
     ld a,d
     or e
-    jr z,request_done
-    di
-    ld (psg_cursor),de
+    jr z,psg_clear_request
+    ld c,(hl)
     inc hl
-    ld a,(hl)
+    ld b,(hl)
+    bit 7,b
+    jr nz,psg_accept_request
+    ld a,(psg_priority)
+    cp b
+    jr z,psg_update_priority
+    ret nc
+psg_update_priority:
+    ld a,b
+    ld (psg_priority),a
+psg_accept_request:
+    ld (psg_cursor),de
+    ld a,c
     ld (captured_effect),a
-    ei
-request_done:
-    pop de
-    pop hl
+psg_clear_request:
+    xor a
+    ld (psg_pending),a
     ret
 
 ; Install once while the CRT's initial mapped page is still selected.
@@ -130,6 +136,7 @@ audio_jump:
     jp (hl)
 
 pl_psg_tick:
+    call psg_read_request
     call pl_music_tick
     ld hl,(psg_cursor)
     ld a,h
@@ -212,12 +219,14 @@ psg_write_mixer:
     ld hl,(psg_cursor)
     ld a,h
     or l
-    call z,pl_music_restore_c
-    ret
+    ret nz
+    ld (psg_priority),a
+    jp pl_music_restore_c
 
 ; SMS request 86h, taken from the channel-2 period/attenuation trace.
 ; AY volume uses 15 - SN attenuation. Both period divisors compensate
 ; for the factor of two between the two PSG input clocks on NTSC.
+PUBLIC jump_frames, gate_frames, block_frames
 jump_frames:
     defw 105
     defb 14
@@ -320,3 +329,5 @@ audio_bank_stride: defs 1
 previous_timi: defs 6
 psg_cursor: defs 2
 captured_effect: defs 1
+psg_pending: defb 0
+psg_priority: defb 0

@@ -3,6 +3,7 @@
 SECTION CODE_6
 PUBLIC _pl_actor_init, _pl_actor_step, pl_actor_add_x
 EXTERN pl_player_floor_support_regs, pl_player_landing_support_regs, _pl_player_scroll_px
+EXTERN pl_psg_request
 EXTERN _level_classes, _pl_bg_anim_frame, _pl_level_rock
 
 _pl_actor_init:
@@ -100,6 +101,10 @@ actor_down_count:
     ld h,(iy+3)
     add hl,de
     jr actor_save_y
+actor_head_hit:
+    ld a,88h
+    call pl_psg_request
+    jr actor_stop_y
 actor_up:
     ld l,(iy+2)
     ld h,(iy+3)
@@ -110,12 +115,12 @@ actor_up:
     ld de,3
     call actor_head_probe
     pop hl
-    jr nz,actor_stop_y
+    jr nz,actor_head_hit
     push hl
     ld de,13
     call actor_head_probe
     pop hl
-    jr nz,actor_stop_y
+    jr nz,actor_head_hit
     ; The two head probes use the same class row until crossing its top.
     ld a,l
     and 7

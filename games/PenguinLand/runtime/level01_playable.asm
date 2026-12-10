@@ -873,8 +873,8 @@ button_step_done:
     sub 2
     cp 3
     jr nc,service_egg
-    or a
-    call z,pl_psg_button2
+    cp 2
+    call nz,pl_psg_button2
     call banked_call
     defw _pl_player_start_dig,6
 service_egg:

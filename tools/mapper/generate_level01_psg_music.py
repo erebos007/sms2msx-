@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Convert private SN76489 traces into per-tick AY register updates."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -56,11 +57,16 @@ def convert(capture, last, effect=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sms-rom", type=Path, required=True)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--effects", type=Path)
     parser.add_argument("--title", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    rom = args.sms_rom.read_bytes()
+    if hashlib.sha256(rom).hexdigest() != ROM_SHA:
+        raise ValueError("unexpected source ROM")
+    priorities = rom[0x5217:0x522A]
     traces = {}
     if args.capture:
         data = json.loads(args.capture.read_text())
@@ -96,15 +102,19 @@ def main():
         effects = {item["request"]: item for item in data["captures"]}
     # Prefer the longer capture for effects that include a full fanfare.
     effects.update({code: capture for code, capture in traces.items() if code >= 0x84})
-    lines.extend(("SECTION code_compiler", "PUBLIC pl_effect_directory", "pl_effect_directory:"))
+    fallback = {0x86: "jump_frames", 0x87: "gate_frames", 0x89: "block_frames"}
+    lines.extend(("SECTION code_compiler", "EXTERN jump_frames, gate_frames, block_frames",
+                  "PUBLIC pl_effect_directory", "pl_effect_directory:"))
     codes = range(0x84, 0x97)
     longer = {0x84, 0x85, 0x91, 0x95}
-    for code in codes:
+    for code, priority in zip(codes, priorities):
         if code in effects:
-            lines.extend((f"    defw pl_effect_{code:02x}",
-                          f"    defb {1 if code in longer else 7}"))
+            pointer = f"pl_effect_{code:02x}"
+            bank = 1 if code in longer else 7
         else:
-            lines.extend(("    defw 0", "    defb 0"))
+            pointer = fallback.get(code, "0")
+            bank = 0
+        lines.extend((f"    defw {pointer}", f"    defb {bank},{priority}"))
     for code in codes:
         if code not in effects:
             continue

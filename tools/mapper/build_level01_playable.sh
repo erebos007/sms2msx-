@@ -222,7 +222,7 @@ case "$C0_EXTRA_SOURCES" in
     if [ "${SMS2MSX_VIDEO_OUTPUT:-screen4}" = screen5-blit ]; then
       set -- "$@" --title
     fi
-    python3 tools/mapper/generate_level01_psg_music.py "$@" --out "$OUT/psg_music.asm"
+    python3 tools/mapper/generate_level01_psg_music.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" "$@" --out "$OUT/psg_music.asm"
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_music.asm $OUT/psg_music.asm"
     ;;
   *round_bonus.asm*)
