@@ -30,7 +30,7 @@ title_launch_editor:
     ret
 
 SECTION CODE_8
-PUBLIC pl_title_menu, pl_title_poll, pl_demo_sample
+PUBLIC pl_title_menu, pl_title_poll, pl_demo_sample, pl_frontend_buttons
 EXTERN pl_title_palette, pl_title_upper, pl_title_lower, pl_music_start_title
 EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
 EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
@@ -75,7 +75,8 @@ pl_title_menu:
     ld (title_choice),a
     ld (title_direction),a
     ld (title_secret_index),a
-    ld a,1
+    call pl_frontend_buttons
+    ld a,l
     ld (title_trigger),a
     call title_draw_cursor
     call _sms2msx_vdp_unblank
@@ -92,9 +93,16 @@ pl_title_poll:
     ld (title_direction),a
     cp b
     call nz,title_move
-    call pl_frontend_trigger
-    jr nz,title_pressed
+    call pl_frontend_buttons
+    ld a,(title_trigger)
+    cpl
+    and l
+    ld b,a
+    ld a,l
     ld (title_trigger),a
+    ld a,b
+    or a
+    jr nz,title_pressed
 title_idle_tick:
     ld a,(title_choice)
     cp 2
@@ -108,11 +116,6 @@ title_idle_tick:
     ld l,1
     ret
 title_pressed:
-    ld a,(title_trigger)
-    or a
-    jr nz,pl_title_poll
-    inc a
-    ld (title_trigger),a
     ld a,(title_choice)
     cp 2
     jr nz,title_open_selection
@@ -137,6 +140,37 @@ title_enter_rounds:
     ld a,2
     call title_set_cursor
     jr pl_title_poll
+
+; Joypad_Read keeps a separate held/pressed bit for each action.
+pl_frontend_buttons:
+    call pl_read_jump_live
+    ld a,l
+    or a
+    ld a,0
+    jr z,frontend_save_button_one
+    inc a
+frontend_save_button_one:
+    push af
+    ld a,4
+    call 0141h
+    and 8
+    jr z,frontend_button_two_down
+    ld a,3
+    call 00d8h
+    or a
+    jr nz,frontend_button_two_down
+    ld a,4
+    call 00d8h
+    or a
+    jr nz,frontend_button_two_down
+    pop af
+    ld l,a
+    ret
+frontend_button_two_down:
+    pop af
+    or 2
+    ld l,a
+    ret
 
 pl_demo_sample:
     ld hl,(pl_demo_elapsed)

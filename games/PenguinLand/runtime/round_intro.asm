@@ -2,7 +2,7 @@
 EXTERN pl_frontend_192, pl_progress_advance
 SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
-EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
+EXTERN banked_call, wait_vblank, pl_frontend_buttons, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
 EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_round_score_bcd
@@ -81,7 +81,9 @@ intro_fill_byte:
     ld a,84h
     call pl_psg_request
     ei
-    ld a,1
+    call banked_call
+    defw pl_frontend_buttons,8
+    ld a,l
     ld (intro_trigger),a
     ld a,12
     ld (intro_anim),a
@@ -105,7 +107,11 @@ intro_message:
     di
     ld a,(pl_intro_mode)
     cp 4
-    jr nc,intro_message_ready
+    jr c,intro_select_message
+    call banked_call
+    defw intro_final_pose,9
+    jr intro_message_ready
+intro_select_message:
     cp 1
     jr nz,intro_other_message
     call banked_call
@@ -134,8 +140,11 @@ intro_show_message:
     push bc
     call intro_button_edge
     ld a,(pl_intro_mode)
+    cp 4
+    jr nc,intro_message_tick
     and 1
     call z,intro_animate
+intro_message_tick:
     pop bc
     djnz intro_show_message
     ld a,(pl_intro_mode)
@@ -272,7 +281,7 @@ pl_intro_wait_frame:
     ld hl,wait_jiffy
     inc (hl)
     call intro_button_edge
-    ret nz
+    jr nz,wait_finish
     ld hl,(wait_penguin_x)
     ld a,h
     cp 88h
@@ -296,7 +305,7 @@ wait_fall:
     ld (wait_egg_y),hl
     ld a,h
     cp 09ch
-    ret nc
+    jr nc,wait_finish
 wait_animate:
     ld hl,intro_anim
     inc (hl)
@@ -326,6 +335,10 @@ wait_redraw:
     ld (wait_ready),a
     ei
     jp pl_intro_wait_frame
+
+; RoundWait_Run arms setup for the next frame.
+wait_finish:
+    jp wait_display_edge
 
 wait_display_edge:
     call wait_vblank
@@ -382,19 +395,16 @@ intro_palette:
     ret
 
 intro_button_edge:
-    call pl_frontend_trigger
-    jr z,intro_released
+    call banked_call
+    defw pl_frontend_buttons,8
     ld a,(intro_trigger)
-    xor 1
+    cpl
+    and l
     ld b,a
-    ld a,1
+    ld a,l
     ld (intro_trigger),a
     ld a,b
     or a
-    ret
-intro_released:
-    xor a
-    ld (intro_trigger),a
     ret
 
 intro_animate:
@@ -497,6 +507,7 @@ intro_show_clear:
     ld de,144*128+24
     ld bc,1050h
     call title_rect
+intro_final_pose:
     ld hl,pl_intro_clear_pose
     jr intro_alternate_pose
 intro_show_over:
