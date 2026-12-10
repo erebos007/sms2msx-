@@ -336,7 +336,7 @@ egg_in_air:
     ld a,(_egg)
     cp 14h
     jr nz,move_falling
-    ld a,l
+    ld hl,(_pl_preview_egg_world_y)
     call egg_touches_player
     jr c,carry_roll
     ld a,13h
@@ -360,9 +360,15 @@ integrate_fall:
     jr nc,fall_high
     inc hl
 fall_high:
+    bit 7,d
+    jr z,fall_store_high
+    dec hl
+fall_store_high:
     ld (candidate_y+2),hl
     ld hl,64
     add hl,de
+    bit 7,h
+    jr nz,save_fall_velocity
     ld a,h
     cp 7
     jp c,save_fall_velocity
@@ -424,7 +430,7 @@ fall_check_catch:
     ld a,(catch_allowed)
     or a
     jr z,apply_fall_route
-    ld a,(fall_screen_y)
+    ld hl,(next_world_y)
     call egg_touches_player
     jr nc,apply_fall_route
     pop af
@@ -462,6 +468,8 @@ fall_lost:
     ld (_pl_preview_round_lost),a
 save_fall:
     ld hl,(fallen_pixels)
+    bit 7,h
+    jr nz,save_fall_position
     ld a,h
     or a
     jr nz,fall_saturate
@@ -472,6 +480,7 @@ fall_saturate:
     ld a,255
 save_fall_pixels:
     ld (_pl_preview_egg_falls),a
+save_fall_position:
     ld hl,(next_world_y)
     ld (_pl_preview_egg_world_y),hl
     ld a,l
@@ -530,21 +539,24 @@ roll_egg:
     pop de
     ret
 
-; A = wrapped egg Y, contact only while Y overlaps the player.
+; Collide_WithYOffset compares the egg's bottom point with the player's
+; -14/+0 interval. Use full world Y before applying the byte-space X test.
+SECTION code_compiler
 egg_touches_player:
-    ld b,a
-    ld a,(terrain_world+2)
-    ld c,a
-    ld a,(_penguin+5)
-    add a,16
-    sub c
-    cp b
-    jr z,egg_no_contact
-    jr c,egg_no_contact
-    sub 14
-    cp b
-    jr z,egg_contact_x
-    jr nc,egg_no_contact
+    ex de,hl
+    ld hl,(_penguin+5)
+    inc hl
+    inc hl
+    ex de,hl
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    ret nz
+    ld a,l
+    cp 14
+    ret nc
+
 egg_contact_x:
     ld a,(_penguin+1)
     inc a
@@ -565,10 +577,7 @@ egg_contact_far:
     ld a,b
     cp c
     ret
-egg_no_contact:
-    or a
-    ret
-
+SECTION CODE_4
 move_falling_x:
     ld hl,(_pl_egg_vx_fp)
     ld a,h

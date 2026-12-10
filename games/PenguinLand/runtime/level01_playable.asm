@@ -763,8 +763,14 @@ service_egg:
     ld a,(_pl_preview_egg_state)
     cp 13h
     jr z,service_blocks
+    cp 14h
+    jr z,egg_landing_sound
     cp 12h
     jr nz,egg_camera_after_fall
+    ld a,(_pl_preview_round_won)
+    or a
+    jr nz,egg_camera_after_fall
+egg_landing_sound:
     ld a,8dh
     call pl_psg_request
 egg_camera_after_fall:

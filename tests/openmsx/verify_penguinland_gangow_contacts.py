@@ -18,6 +18,7 @@ cases = (
     ((1, 34, 112, 79, 0, 0), (1, 3, 80)),
     ((1, 34, 129, 79, 0, 0), (1, 3, 80)),
     ((1, 37, 129, 79, 0, 0), (1, 0, 80)),
+    ((1, 37, 129, 79, 0, 0), (1, 3, 80)),
     ((0, 34, 112, 80, 0, 0), (1, 0, 82)),
     ((0, 0, 0, 0, 112, 0), (1, 0, 82)),
     ((1, 0, 0, 0, 128, 0), (1, 3, 80)),
@@ -78,6 +79,7 @@ proc arm {{}} {{
     w {pool+1} 0
     w {pool+4} $bx
     w {pool+6} $block
+    w {pool+10} [expr {{$i==4 ? 1 : 0}}]
     w {pool+17} 0
     w {pool+28} 0
     w {rock+1} $rx
@@ -97,7 +99,7 @@ proc sample {{}} {{
 }}
 {bp('service_bear','arm')}
 {bp('tick_bear','if {$::armed} {set ::called 1}')}
-{bp('bear_tick_result', 'if {$::armed && $::i==6} {w '+str(bear+13)+' 111}')}
+{bp('bear_tick_result', 'if {$::armed && $::i==7} {w '+str(bear+13)+' 111}')}
 {bp('service_next','sample')}
 after time 12 {{close $out; exit 1}}
 """

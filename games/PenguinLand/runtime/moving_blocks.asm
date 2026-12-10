@@ -358,7 +358,7 @@ release_block:
     ld (ix+BLOCK_STATE),0
     jr block_service_next
 fall_collision:
-    ld a,8
+    call block_half_width
     ld (block_half),a
     ld a,(_pl_preview_egg_x)
     ld (contact_x),a
@@ -427,6 +427,24 @@ contact_point_y:
     ld a,(block_screen_y)
     ld b,a
     jp overlap
+; SlideBlock_Move changes only the state/velocities on entering 25h.
+; A falling slider retains its original +/-9 box; a normal fall uses +/-8.
+block_half_width:
+    ld a,(ix+BLOCK_STATE)
+    cp 22h
+    ld a,9
+    ret z
+    ld a,(ix+BLOCK_STATE)
+    cp 25h
+    ld a,8
+    ret nz
+    ld a,(ix+BLOCK_DIRECTION)
+    or a
+    ld a,8
+    ret z
+    inc a
+    ret
+
 contact_horizontal:
     ld a,(contact_x)
     sub 7
@@ -781,12 +799,7 @@ touch_block:
     sub 11
     call overlap
     jr nc,next_touch_block
-    ld a,(ix+BLOCK_STATE)
-    cp 22h
-    ld a,8
-    jr nz,touch_block_width
-    inc a
-touch_block_width:
+    call block_half_width
     ld e,a
     ld a,(ix+BLOCK_X)
     sub e
@@ -862,12 +875,8 @@ support_slot:
     ld b,a
     call overlap
     jr nc,support_next
-    ld e,8
-    ld a,(ix+BLOCK_STATE)
-    cp 22h
-    jr nz,support_bounds
-    inc e
-support_bounds:
+    call block_half_width
+    ld e,a
     ld a,(ix+BLOCK_X)
     sub e
     ld c,a

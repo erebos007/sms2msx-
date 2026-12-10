@@ -113,6 +113,15 @@ Penguin. A blocked carried transfer stops the egg's VX only.
 The openMSX reverse-contact fixture covers the 256-row alias and both
 state-specific wall responses.
 
+Egg_Fall at 1625h checks the egg's bottom point against the player box
+with Collide_WithYOffset. Use full world Y for this overlap and
+sign-extend the original 8.8 vertical velocity into the wide accumulator.
+The 8Dh cue belongs to a successful catch or ordinary landing, whereas
+the end-of-round landing at 171Eh has no such cue.
+SlideBlock_Move at 1942h keeps the slider's 18-pixel hitbox when it becomes
+a falling block. Directly falling blocks retain their 16-pixel hitbox.
+The openMSX fall and Gangow fixtures exercise both contracts.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.
