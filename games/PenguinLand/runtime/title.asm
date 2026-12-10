@@ -36,6 +36,7 @@ EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
 EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
 EXTERN pl_title_digits, _pl_round_number, pl_round_limit
 EXTERN pl_title_demo_inputs, pl_demo_elapsed
+EXTERN pl_title_secret_sequence, pl_sound_test
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
 
@@ -69,6 +70,7 @@ pl_title_menu:
     xor a
     ld (title_choice),a
     ld (title_direction),a
+    ld (title_secret_index),a
     ld a,1
     ld (title_trigger),a
     call title_draw_cursor
@@ -113,10 +115,20 @@ title_pressed:
     ld l,0
     ret
 title_open_selection:
+    push af
+    ld a,(title_secret_index)
+    cp 8
+    jr z,title_sound_test
+    pop af
     or a
     jr z,title_enter_rounds
     ld l,2
     ret
+title_sound_test:
+    pop af
+    call banked_call
+    defw pl_sound_test,15
+    jp pl_title_menu
 title_enter_rounds:
     ld a,2
     call title_set_cursor
@@ -148,6 +160,9 @@ title_read_direction:
     jp _read_direction
 
 title_move:
+    push af
+    call title_secret_edge
+    pop af
     cp 1
     jr z,title_move_up
     cp 5
@@ -240,6 +255,28 @@ title_cursor_address:
     ld bc,1008h
     jp title_rect
 
+; The sequence is compared only on fresh directions, as in Title_SecretCode.
+title_secret_edge:
+    or a
+    ret z
+    ld c,a
+    ld a,(title_secret_index)
+    cp 8
+    ret nc
+    ld l,a
+    ld h,0
+    ld de,pl_title_secret_sequence
+    add hl,de
+    ld a,(hl)
+    cp c
+    ld a,0
+    jr nz,title_secret_store
+    ld a,(title_secret_index)
+    inc a
+title_secret_store:
+    ld (title_secret_index),a
+    ret
+
 title_blank:
     defw 133*128+32,pl_title_blank_0
     defw 149*128+32,pl_title_blank_1
@@ -331,3 +368,4 @@ title_trigger: defb 0
 title_direction: defb 0
 
 title_idle: defw 0
+title_secret_index: defb 0
