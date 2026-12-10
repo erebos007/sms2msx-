@@ -13,3 +13,5 @@ Conserver localement les ressources privées, ROM SMS originales, BIOS, dumps et
 ## Portage à partir du code source SMS
 
 Pour tout comportement, partir de la routine Z80 SMS originale, de ses tables et de ses transitions d’état. Tracer les appels et les cas limites avant de porter la logique. Adapter les représentations et les accès matériels pour le MSX2. Comparer les résultats et la cadence avec la version SMS, puis optimiser les points mesurés. Consigner les écarts et les cas encore ouverts dans le dépôt. La méthode réutilisable est décrite dans docs/FRAMEWORK_ARCHITECTURE.md.
+
+Regrouper les livraisons en lots de 5 à 10 corrections, avec une seule paire de ROM ASCII8/ASCII16 après validation de chaque lot.

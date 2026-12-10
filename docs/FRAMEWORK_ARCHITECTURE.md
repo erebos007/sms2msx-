@@ -104,6 +104,15 @@ interval in Range_Overlap. Reversing the interval order swaps which
 shared endpoint collides. The openMSX Gangow fixture exercises these
 cases on both cartridge mappers.
 
+The reverse egg contact at SMS 1590h compares the egg-led Y interval,
+then probes eight pixels above the Penguin's feet. The MSX2 adapter
+computes both with full world Y, then applies the 192-line viewport rule
+to the terrain probe. Egg_Carried at 1742h uses a single wall probe,
+continues after reversing VX, and can transfer motion to an airborne
+Penguin. A blocked carried transfer stops the egg's VX only.
+The openMSX reverse-contact fixture covers the 256-row alias and both
+state-specific wall responses.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.

@@ -3,7 +3,7 @@ SECTION CODE_6
 PUBLIC _pl_grounded_egg_push, _pl_airborne_egg_push, _pl_reset_egg_contact, _pl_egg_roll_x
 EXTERN _penguin, _pl_player_vy_fp, _pl_player_vx_fp, _pl_player_on_egg
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_state
-EXTERN _pl_player_terrain_solid, pl_side_contact_impulse
+EXTERN _pl_player_terrain_solid, pl_side_contact_impulse, _pl_player_scroll_px
 
 ; B = held left, C = held right. Called before Object_MoveX integration.
 _pl_grounded_egg_push:
@@ -160,6 +160,9 @@ _pl_egg_roll_x:
     ld ix,4
     add ix,sp
     ld de,(_pl_egg_vx_fp)
+    ld a,(_pl_preview_egg_state)
+    cp 14h
+    jr z,carried_wall_probe
     ld a,d
     or e
     jr z,egg_roll_angle
@@ -170,12 +173,33 @@ _pl_egg_roll_x:
     ld l,(ix+0)
     ld h,(ix+1)
     call egg_side_probe
-    jr nz,egg_bounce
+    jp nz,egg_bounce
+    jr roll_player_contact
+
+; Egg_Carried probes only the foot, reverses on a wall and keeps moving.
+carried_wall_probe:
     ld l,(ix+4)
     ld h,(ix+5)
     inc hl
     ld a,(hl)
-    ld b,(ix+0)
+    bit 7,d
+    jr z,carried_wall_right
+    sub 18
+carried_wall_right:
+    add a,9
+    call pixel_x_tile
+    ld l,(ix+0)
+    ld h,(ix+1)
+    dec hl
+    call visible_terrain
+    call nz,negate_egg_speed
+roll_player_contact:
+    ld l,(ix+4)
+    ld h,(ix+5)
+    inc hl
+    ld a,(hl)
+    ld c,(ix+0)
+    ld b,(ix+1)
     call push_player_from_egg
     ld de,(_pl_egg_vx_fp)
     ld a,d
@@ -219,11 +243,8 @@ egg_roll_save:
     ret
 
 egg_bounce:
-    ld de,(_pl_egg_vx_fp)
+    call negate_egg_speed
     ld hl,0
-    or a
-    sbc hl,de
-    ld (_pl_egg_vx_fp),hl
     ld a,(_pl_player_on_egg)
     or a
     jr z,egg_bounce_done
@@ -233,6 +254,14 @@ egg_bounce:
     ld (_pl_player_vx_fp),hl
 egg_bounce_done:
     pop ix
+    ret
+
+negate_egg_speed:
+    ld de,(_pl_egg_vx_fp)
+    ld hl,0
+    or a
+    sbc hl,de
+    ld (_pl_egg_vx_fp),hl
     ret
 
 advance_egg_word:
@@ -245,32 +274,34 @@ advance_egg_word:
     ld (hl),a
     ret
 
-; A = egg pixel X, B = egg foot Y low byte.
+; A = egg pixel X, BC = absolute egg foot Y. Egg_Roll excludes states
+; 3 and 5, while Egg_Carried checks side contact in those states too.
 push_player_from_egg:
     ld e,a
+    ld a,(_pl_preview_egg_state)
+    cp 14h
+    jr z,push_reverse_height
     ld a,(_pl_player_on_egg)
     or a
     ret nz
     ld a,(_penguin+10)
     or a
     ret z
-    ld a,(_penguin+5)
-    add a,16
-    ld d,a                    ; player foot
-    sub 14
-    ld c,a                    ; player top
-    ld a,b
-    sub 14
-    cp c
-    jr nc,compare_egg_top
-    ld a,b
-    cp c
-    ret c
-    jr check_push_point
-compare_egg_top:
-    cp d
+push_reverse_height:
+    push de
+    ld hl,(_penguin+5)
+    ld de,29
+    add hl,de
+    or a
+    sbc hl,bc
+    pop de
+    ld a,h
+    or a
+    ret nz
+    ld a,l
+    cp 28
     ret nc
-check_push_point:
+
     ld a,(_pl_egg_vx_fp+1)
     ld h,a
     ld a,e
@@ -297,12 +328,18 @@ check_player_right:
 player_point_right:
     add a,15
     call pixel_x_tile
-    ld a,d
-    sub 8
-    ld l,a
-    ld h,0
-    call probe_terrain
-    call nz,stop_horizontal
+    ld hl,(_penguin+5)
+    ld de,8
+    add hl,de
+    call visible_terrain
+    jr z,transfer_egg_speed
+    ld a,(_pl_preview_egg_state)
+    cp 14h
+    jp nz,stop_horizontal
+    ld hl,0
+    ld (_pl_egg_vx_fp),hl
+    ret
+transfer_egg_speed:
     ld de,(_pl_egg_vx_fp)
     ld bc,0
     bit 7,d
@@ -351,6 +388,24 @@ pixel_x_tile:
     and 31
     ld c,a
     ld b,0
+    ret
+
+; Tile_AtPoint skips probes outside the source's 192 scanlines.
+visible_terrain:
+    ld de,(_pl_player_scroll_px)
+    or a
+    sbc hl,de
+    jr c,terrain_not_visible
+    ld a,h
+    or a
+    jr nz,terrain_not_visible
+    ld a,l
+    cp 192
+    jr nc,terrain_not_visible
+    add hl,de
+    jp probe_terrain
+terrain_not_visible:
+    xor a
     ret
 
 ; BC = tile X, HL = pixel Y. The logical terrain reader ignores context.
