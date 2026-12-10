@@ -398,10 +398,10 @@ bitmap_normal_edge:
     call wait_vblank
 bitmap_fresh_edge:
     di
-    ld a,2
-    out (99h),a
-    ld a,8fh
-    out (99h),a
+    ; A pending BIOS interrupt can arrive at the end of vertical blank.
+    ; Recheck VR at horizontal retrace before committing the new page.
+    call bitmap_check_retrace
+    jr nc,bitmap_wait_edge
 pl_bitmap_flip:
     ld a,e
     out (99h),a
