@@ -3222,3 +3222,13 @@ New test `tests/vdp/screen4_g3_megarom_mutable_gfx_readback_probe.c`, Tcl `tests
   distincts après une partie personnalisée et un passage en campagne.
   Le tableau d'attente utilise la page VRAM 3. La sauvegarde en VRAM
   est volatile et ne survit pas à un redémarrage.
+
+## Jalon test sonore caché ASCII8
+
+- Source 7f4219b, SCREEN 5 blit, cadence auto, ASCII8 seul, 256 Kio.
+- ROM locale dans validation-locale/video-outputs-sound-test/screen5-blit/candidate/.
+  SHA-256 4ca3981d9043086bb979858a690cb5788191b08eb16fbaf6c96c07bb5a4ad1ec.
+- openMSX a validé le code d'origine au clavier, les quinze libellés, les
+  quatorze demandes audio et le retour automatique au titre par EXIT.
+  Le contrôle manette passe par le BIOS MSX. Les cinquante manches
+  restent sélectionnables directement dans cette version de test.

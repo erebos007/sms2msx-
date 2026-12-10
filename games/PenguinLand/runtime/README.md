@@ -245,7 +245,7 @@ above 8000h into the visible bitmap on the test MSX2.
 
 ## ROM budget
 
-The full campaign builds to 256 KiB on both mappers. Bank 15 remains available. Bank 14 contains the editor. Measure the linked size of each bank and the packed cartridge
+The full campaign builds to 256 KiB on both mappers. Bank 14 contains the editor and bank 15 holds the hidden sound test. Measure the linked size of each bank and the packed cartridge
 size separately. The highest occupied bank determines the cartridge size
 after power-of-two padding. Compress sequential bitmap uploads and expand
 tilemap templates at scene entry. Keep decompression out of per-frame
@@ -289,3 +289,16 @@ collision plane for packed map input and consumes the last source row
 before the last duplicated row can overwrite it. Playtest expands the
 saved record with the same templates as the campaign. The current blitter
 animates the first 21 animated cells of a custom map.
+
+## Hidden sound test
+
+From the title, press Left, Left, Right, Right, Down, Up, Left, Right,
+and then confirm with Space or a joystick button. Up and Down browse
+the entries. Button 2 or Ctrl plays the selected request. Confirm EXIT
+with the same button to return to the title.
+
+The sequence comes from SMS 4BA8h. The asset generator reads the labels
+and request bytes in bank 1 at 49FAh and maps source direction bits to
+MSX direction values. Qualify the banked input-loop breakpoint when
+testing, then replay actual key transitions. Verify every label and
+request ID, including the silent EXIT action.
