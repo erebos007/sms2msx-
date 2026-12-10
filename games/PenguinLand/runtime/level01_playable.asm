@@ -110,12 +110,13 @@ reset_round:
     defw pl_editor_prepare,14
     jr terrain_assets
 load_builtin_round:
+    ld a,pl_video_option
+    cp 6
+    jr z,load_campaign_round
     ld a,(_pl_round_number)
     cp 2
     jr z,load_round_two
-    jr c,load_round_one
-    call pl_campaign_load
-    jr terrain_assets
+    jr nc,load_campaign_round
 load_round_one:
     ld hl,_level_world
     push hl
@@ -137,6 +138,9 @@ load_round_two:
     defw _sms_banked_load_round02,3
     pop hl
     pop hl
+    jr terrain_assets
+load_campaign_round:
+    call pl_campaign_load
 terrain_assets:
     ld hl,_level_world
     ld (_world),hl

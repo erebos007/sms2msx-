@@ -6,11 +6,11 @@ EXTERN banked_call, pl_audio_bank_call, _pl_round_number, _level_world, _level_c
 
 pl_campaign_load:
     ld a,(_pl_round_number)
-    sub 3
+    dec a
     ld b,12
-    cp 24
+    cp 25
     jr c,campaign_bank_ready
-    sub 24
+    sub 25
     inc b
 campaign_bank_ready:
     add a,a
@@ -43,7 +43,7 @@ campaign_copy:
     ret
 
 SECTION CODE_3
-EXTERN pl_campaign_templates
+EXTERN pl_campaign_templates, pl_campaign_wall_variants
 
 campaign_unpack:
     push ix
@@ -76,6 +76,7 @@ campaign_code:
     and 15
     push bc
     push hl
+    call z,campaign_wall_variant
     ld l,a
     ld h,0
     ld c,a
@@ -121,6 +122,32 @@ campaign_code:
     pop ix
     ret
 
+; Map_DrawRow / Random16: only update the stored value on equality.
+campaign_wall_variant:
+    ld a,(pl_editor_active)
+    or a
+    jr z,campaign_wall_random
+    xor a
+    ret
+campaign_wall_random:
+    ld a,r
+    and 15
+    ld c,a
+    ld a,(campaign_random_last)
+    cp c
+    jr nz,campaign_wall_lookup
+    inc a
+    and 15
+    ld c,a
+    ld (campaign_random_last),a
+campaign_wall_lookup:
+    ld l,c
+    ld h,0
+    ld de,pl_campaign_wall_variants
+    add hl,de
+    ld a,(hl)
+    ret
+
 SECTION bss_compiler
 pl_campaign_palette: defs 32
 pl_campaign_spawns: defs 52
@@ -128,3 +155,4 @@ pl_campaign_bonuses: defs 49
 pl_campaign_anim: defs 64
 campaign_codes: defs 440
 campaign_index: defb 0
+campaign_random_last: defb 0

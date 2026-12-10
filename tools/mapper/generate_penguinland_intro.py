@@ -111,24 +111,14 @@ def waiting(rom, out):
     patterns = actor_patterns.ljust(8192, b"\0") + rom[0x180DC:0x1963C]
     screen = [[cram[0]] * 256 for _ in range(192)]
     entries = [word(rom, 0x1963C + i * 2) for i in range(768)]
-    animated = [(i, entry) for i, entry in enumerate(entries) if 0x140 <= entry & 511 < 0x144]
     for i, entry in enumerate(entries):
         cell(screen, patterns, cram, entry, i % 32 * 8, i // 32 * 8)
 
-    # BgAnim_Upload copies four tiles into VRAM 2800h from SMS bank 5.
-    scenery = []
-    for frame in range(5):
-        source = word(rom, 0x3AB6 + 2 * frame) + 0xC000
-        tiles = rom[source:source + 128]
-        image = [[0] * 8 for _ in range(8 * len(animated))]
-        for n, (_, entry) in enumerate(animated):
-            cell(image, tiles, cram, (entry & ~511) | ((entry & 511) - 0x140), 0, n * 8)
-        scenery.append(image)
     actors = [[None] * 256 for _ in range(72)]
     for i in range(8):
         sprite(rom, actor_patterns, cram, 0x324F, i, actors, 16 + 32 * i, 40)
         sprite(rom, actor_patterns, cram, 0x3390, i, actors, 16 + 32 * i, 72)
-    palette, indices = indexed_palette([screen, actors, *scenery], transparent=True)
+    palette, indices = indexed_palette([screen, actors], transparent=True)
 
     for name, bank, image in (("upper", 8, screen[:96]), ("lower", 8, screen[96:]),
                               ("actors", 10, actors)):
@@ -136,13 +126,6 @@ def waiting(rom, out):
         emit(out, f"pl_wait_{name}", encode(bitmap(image, indices)))
     out.append("SECTION CODE_8")
     emit(out, "pl_wait_palette", palette)
-    out.append("SECTION CODE_11")
-    assert len(animated) == 4
-    emit(out, "pl_wait_bg_frames", b"".join(bitmap(frame, indices) for frame in scenery))
-    emit(out, "pl_wait_bg_addresses", b"".join(
-        ((i // 32 * 8) * 128 + (i % 32 * 4)).to_bytes(2, "little")
-        for i, _ in animated
-    ))
 
 
 if __name__ == "__main__":

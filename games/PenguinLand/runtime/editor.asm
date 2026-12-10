@@ -1,7 +1,9 @@
 ; The SMS editor presents the 48 editable rows as two side-by-side panes.
 EXTERN pl_frontend_192
 SECTION CODE_14
-PUBLIC pl_editor_run, pl_editor_poll, pl_editor_prepare
+PUBLIC pl_editor_run, pl_editor_poll, pl_editor_prepare, editor_erase_budget
+EXTERN pl_editor_sram_available, pl_editor_sram_slot
+EXTERN pl_editor_sram_load, pl_editor_sram_save
 EXTERN banked_call, campaign_unpack, campaign_codes
 EXTERN _level_world, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim
 EXTERN wait_vblank, pl_read_jump_live, pl_frontend_unpack, title_rect, pl_psg_reset
@@ -22,7 +24,8 @@ pl_editor_run:
     call 005fh
     di
     call _sms2msx_vdp_blank
-    call pl_frontend_192
+    call banked_call
+    defw pl_frontend_192,8
     ld hl,editor_registers
     ld bc,0899h
     otir
@@ -202,7 +205,7 @@ editor_toggle:
     cp 10
     jr z,editor_load
     cp 11
-    jr z,editor_exit
+    jp z,editor_exit
     ld (editor_brush),a
     jr editor_close_menu
 editor_open_menu:
@@ -235,6 +238,15 @@ editor_save:
     ldir
     ld a,(editor_save_slot)
     ld (editor_last_slot),a
+    ld (pl_editor_sram_slot),a
+    ld a,(pl_editor_sram_available)
+    or a
+    jr z,editor_save_vram
+    call banked_call
+    defw pl_editor_sram_save,15
+    ret
+editor_save_vram:
+    ld a,(editor_last_slot)
     call editor_slot_address
     ld (hl),1
     di
@@ -488,6 +500,21 @@ editor_floor_cell:
 editor_restore_slot:
     or a
     ret z
+    ld (pl_editor_sram_slot),a
+    ld a,(pl_editor_sram_available)
+    or a
+    jr z,editor_restore_vram
+    call banked_call
+    defw pl_editor_sram_load,15
+    di
+    ld a,l
+    or a
+    ret z
+    ld a,(pl_editor_sram_slot)
+    ld (editor_last_slot),a
+    ret
+editor_restore_vram:
+    ld a,(pl_editor_sram_slot)
     push af
     call editor_slot_address
     ld a,(hl)

@@ -293,6 +293,15 @@ title_hand:
     defw 149*128+32,pl_title_cursor_1
     defw 165*128+32,pl_title_cursor_2
 
+; CHGMOD can set LN to 212. Use the source viewport and preserve VNT.
+pl_frontend_192:
+    ld a,(0ffe8h)              ; BIOS RG9SAV
+    and 7fh
+    out (99h),a
+    ld a,89h
+    out (99h),a
+    ret
+
 SECTION code_compiler
 PUBLIC pl_frontend_192, pl_frontend_unpack, pl_frontend_unpack_high, title_rect, title_rect_high, pl_frontend_trigger
 pl_frontend_trigger:
@@ -344,15 +353,6 @@ title_rect_next:
     djnz title_rect_high
     ret
 
-
-; CHGMOD can set LN to 212. Use the source viewport and preserve VNT.
-pl_frontend_192:
-    ld a,(0ffe8h)              ; BIOS RG9SAV
-    and 7fh
-    out (99h),a
-    ld a,89h
-    out (99h),a
-    ret
 
 pl_frontend_unpack:
     xor a

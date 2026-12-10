@@ -9,7 +9,6 @@ EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_roun
 EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_digits
 EXTERN pl_intro_pose_0, pl_intro_pose_1, pl_intro_pose_2, pl_intro_pose_3, pl_intro_message
 EXTERN pl_wait_upper, pl_wait_lower, pl_wait_actors, pl_wait_palette
-EXTERN pl_wait_bg_frames, pl_wait_bg_addresses
 EXTERN pl_intro_clear_message, pl_intro_clear_pose, pl_intro_over_message, pl_intro_over_pose
 
 defc JIFFY_LOW = 0fc9eh
@@ -26,7 +25,8 @@ intro_start:
     call 005fh
     di
     call _sms2msx_vdp_blank
-    call pl_frontend_192
+    call banked_call
+    defw pl_frontend_192,8
     xor a
     out (99h),a
     ld a,87h
@@ -245,22 +245,15 @@ intro_wait_init:
     xor a
     ld (intro_frame),a
     ld (intro_anim),a
-    ld (wait_bg_frame),a
-    ld (wait_bg_delay),a
-    ld (wait_bg_reverse),a
     ld (wait_draw_page),a
     ld (wait_ready),a
-    ld (wait_page_states+2),a
-    ld (wait_page_states+6),a
-    inc a
-    ld (wait_bg_count),a
     call wait_select_state
     call wait_draw_actors
     ld hl,wait_page_copy
     call intro_command
     call pl_bitmap_wait_command
     ld hl,(wait_page_states)
-    ld (wait_page_states+4),hl
+    ld (wait_page_states+2),hl
     ld a,2
     ld (wait_draw_page),a
     call _sms2msx_vdp_unblank
@@ -313,7 +306,6 @@ wait_animate:
     ld hl,intro_frame
     inc (hl)
 wait_redraw:
-    call wait_bg_tick
     ld a,(wait_jiffy)
     ld hl,JIFFY_LOW
     cp (hl)
@@ -327,9 +319,6 @@ wait_redraw:
     jr c,pl_intro_wait_frame
     di
     call wait_select_state
-    ld a,(wait_bg_frame)
-    cp (ix+2)
-    call nz,wait_bg_draw
     call wait_restore_actors
     call wait_draw_actors
     call pl_bitmap_wait_command
@@ -364,74 +353,10 @@ wait_select_state:
     ld a,(wait_draw_page)
     ld (wait_restore+7),a
     ld (wait_actor_command+7),a
-    add a,a
     ld e,a
     ld d,0
     ld ix,wait_page_states
     add ix,de
-    ret
-
-; BgAnim_Tick: 0,1,2,3,4,3,2,1,0, with 8-tick steps and endpoint pauses.
-wait_bg_tick:
-    ld hl,wait_bg_delay
-    ld a,(hl)
-    or a
-    jr z,wait_bg_step
-    dec (hl)
-    ret
-wait_bg_step:
-    ld hl,wait_bg_count
-    dec (hl)
-    ret nz
-    ld (hl),8
-    ld hl,wait_bg_frame
-    ld a,(wait_bg_reverse)
-    or a
-    jr nz,wait_bg_back
-    inc (hl)
-    ld a,(hl)
-    cp 4
-    ret nz
-    ld a,1
-    ld (wait_bg_reverse),a
-    ld (wait_bg_delay),a
-    ret
-wait_bg_back:
-    dec (hl)
-    ret nz
-    xor a
-    ld (wait_bg_reverse),a
-    ld a,24
-    ld (wait_bg_delay),a
-    ret
-
-wait_bg_draw:
-    ld (ix+2),a
-    push ix
-    call pl_bitmap_wait_command
-    ld a,(wait_bg_frame)
-    ld h,a
-    ld l,0
-    srl h
-    rr l
-    ld de,pl_wait_bg_frames
-    add hl,de
-    ld ix,pl_wait_bg_addresses
-    ld a,4
-wait_bg_tile:
-    push af
-    ld e,(ix+0)
-    ld d,(ix+1)
-    inc ix
-    inc ix
-    ld bc,0804h
-    ld a,(wait_draw_page)
-    rrca
-    call title_rect_high
-    pop af
-    dec a
-    jr nz,wait_bg_tile
-    pop ix
     ret
 
 intro_digit:
@@ -624,12 +549,8 @@ intro_ticks: defw 0
 wait_penguin_x: defw 0
 wait_egg_x: defw 0
 wait_egg_y: defw 0
-wait_page_states: defs 8 ; previous penguin X, egg X and scenery frame for each page
+wait_page_states: defs 4 ; previous penguin X and egg X for each page
 wait_jiffy: defb 0
-wait_bg_count: defb 0
-wait_bg_delay: defb 0
-wait_bg_frame: defb 0
-wait_bg_reverse: defb 0
 wait_draw_page: defb 0
 wait_ready: defb 0
 pl_intro_mode: defb 0

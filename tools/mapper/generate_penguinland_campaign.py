@@ -1,4 +1,4 @@
-"""Pack later SMS rounds into 16 KiB logical MegaROM banks."""
+"""Pack SMS rounds into 16 KiB logical MegaROM banks."""
 import argparse
 import struct
 import sys
@@ -10,10 +10,10 @@ from generate_penguinland_title import convert, emit
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "re" / "penguinland"))
 from extract_level01_classes_from_rom import CLASSES, round_record
 
-FIRST = 3
+FIRST = 1
 LAST = 50
 BANK = 12
-ROUNDS_PER_BANK = 24
+ROUNDS_PER_BANK = 25
 
 
 def fixed(data, size):
@@ -24,13 +24,10 @@ def fixed(data, size):
 
 def assets(rom, level, templates):
     record = round_record(rom, level)[3]
-    codes = bytearray(440)
     spawns, animated = bytearray(), bytearray()
     for cell, code in enumerate(code for pair in record for code in (pair >> 4, pair & 15)):
         row, col = divmod(cell, 16)
-        template = code if code else 11 + ((cell ^ (cell >> 3)) & 3)
-        codes[cell // 2] |= template << (0 if cell & 1 else 4)
-        tiles = templates[template]
+        tiles = templates[code or 11]
         if code >= 8:
             spawns.extend((row, 16 * col + 8, code))
         if tiles[0] == 41:
@@ -46,7 +43,7 @@ def assets(rom, level, templates):
     cram[0], cram[10] = rom[position:position + 2]
     metadata = (convert(cram) + fixed(spawns + b"\xff", 52) + fixed(bonuses + b"\xff", 49)
                 + fixed(bytes((len(animated) // 3,)) + animated, 64))
-    return metadata + codes
+    return metadata + record
 
 
 def build(rom, terrain, out):
@@ -69,6 +66,16 @@ def build(rom, terrain, out):
     emit(lines, "pl_campaign_templates", b"".join(
         templates.get(code, templates[11]) + bytes((classes[code],)) for code in range(15)
     ))
+    # The fourth wall quad uses the atlas's horizontally flipped patterns.
+    sms_wall_words = {25: 0x130, 29: 0x134, 33: 0x138, 82: 0x33C}
+    first_sms_tile = {sms_wall_words[tiles[0]]: code
+                      for code, tiles in templates.items() if code >= 11}
+    wall = bytearray()
+    for index in range(16):
+        pointer = struct.unpack_from("<H", rom, 0x24A7 + 2 * index)[0]
+        tile = struct.unpack_from("<H", rom, pointer)[0]
+        wall.append(first_sms_tile[tile])
+    emit(lines, "pl_campaign_wall_variants", wall)
     for first in range(FIRST, LAST + 1, ROUNDS_PER_BANK):
         bank = BANK + (first - FIRST) // ROUNDS_PER_BANK
         rounds = range(first, min(first + ROUNDS_PER_BANK, LAST + 1))
