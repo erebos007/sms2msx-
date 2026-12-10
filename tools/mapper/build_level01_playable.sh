@@ -210,6 +210,19 @@ if [ "${SMS2MSX_EGG_PLAYABLE:-0}" = "1" ]; then
   python3 tools/mapper/generate_level01_postmap_bank6.py --assets "$ASSETS/postmap" \
     --bank "$BANK6"
 fi
+case "$C0_EXTRA_SOURCES" in
+  *level01_psg.asm*)
+    set --
+    if [ -n "${SMS2MSX_PSG_CAPTURE:-}" ]; then
+      set -- "$@" --capture "$SMS2MSX_PSG_CAPTURE"
+    fi
+    if [ -n "${SMS2MSX_PSG_EFFECT_CAPTURE:-}" ]; then
+      set -- "$@" --effects "$SMS2MSX_PSG_EFFECT_CAPTURE"
+    fi
+    python3 tools/mapper/generate_level01_psg_music.py "$@" --out "$OUT/psg_music.asm"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_music.asm $OUT/psg_music.asm"
+    ;;
+esac
 case "${SMS2MSX_VIDEO_OUTPUT:-screen4}" in
   screen4) video_option=0 ;;
   screen4-interpolate) video_option=1 ;;

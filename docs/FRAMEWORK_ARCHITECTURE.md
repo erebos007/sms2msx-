@@ -198,3 +198,22 @@ Visual interpretation is evidence with uncertainty, not ground truth about inter
 
 Never infer that a menu selection succeeded solely because an input was sent. Verify the resulting screen/state before proceeding.
 
+
+### Replaying SN76489 audio on AY-3-8910
+
+Capture the original audio driver at one tick per source interrupt, starting
+from its initialized state for each request. Preserve the command number and
+identify loop boundaries by matching repeated port writes over a whole phrase.
+The PenguinLand builder accepts those local traces through
+SMS2MSX_PSG_CAPTURE and SMS2MSX_PSG_EFFECT_CAPTURE. The converter emits
+banked register deltas for music and short period/volume frames for effects.
+Service the decoder on simulation ticks, including skipped renders. Keep the
+music shadow advancing while an effect owns channel C, then restore that
+channel from the shadow. SN tone C and noise share an AY channel in this
+implementation, so the resulting mix approximates the original.
+
+In V9938 sprite mode 2, the eight-sprite scanline limit applies across the
+screen regardless of X. A seven-sprite HUD can cut an actor on the opposite
+side. SCREEN 5 blit now orders actors before the HUD and bounds HUD insertion
+against the 32-entry SAT. The HUD still competes for spare scanline slots until
+it moves to the bitmap. Clip component bands after applying the actor anchor.

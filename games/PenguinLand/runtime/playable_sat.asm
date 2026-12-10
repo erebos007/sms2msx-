@@ -244,7 +244,9 @@ egg_marker:
     call emit_group
 
 pack_normal_clock:
-    call pack_clock
+    ld a,pl_video_option
+    cp 6
+    call nz,pack_clock
 pack_hazards:
     ld a,(_pl_level_rock+3)
     or a
@@ -348,19 +350,7 @@ next_gangow:
     ld e,(ix+14)
     ld d,0
     add hl,de
-    push hl
-    ld de,(_sat_scroll)
-    or a
-    sbc hl,de
-    ld a,h
-    or a
-    jr nz,discard_gangow_y
-    ld a,l
-    or a
-    jr z,discard_gangow_y
-    cp 216
-    jr nc,discard_gangow_y
-    pop hl
+    ; Clip each visible band after applying the sprite's anchor offset.
     ld de,-24
     add hl,de
     ld a,(ix+0)
@@ -380,9 +370,6 @@ next_gangow:
     ld d,a
     ld b,LAYER_SKIP_EMPTY+LAYER_GRID+8
     call emit_budgeted
-    jr skip_gangow
-discard_gangow_y:
-    pop hl
 skip_gangow:
     ld de,GANGOW_BYTES
     add ix,de
@@ -414,6 +401,10 @@ skip_bonus:
     dec a
     jr nz,next_bonus
 
+    ; In SCREEN 5 blit, actors take priority within the V9938 scanline limit.
+    ld a,pl_video_option
+    cp 6
+    call z,pack_clock
     jr finish_sat
 
 pack_ending:
@@ -554,6 +545,9 @@ relative_actor_y:
 ; TIME shares one unclipped scanline band, with white above black in
 ; SAT order. Emit the four glyphs and three backing tiles in one pass.
 pack_clock:
+    ld a,(_packed)
+    cp 26
+    ret nc
     ld a,(_sat_scroll)
     add a,175
     cp 0d8h
