@@ -175,8 +175,8 @@ and CRAM from the verified source ROM. The extractor preserves tile orientation
 and composites the original cursor at its SMS coordinates. Generate boot art
 at build time and transfer it while the VDP is blank. Keep the gameplay banks
 stable and place new assets in separate 16 KiB logical banks. The title bitmap
-uses banks 8 and 9 and its PSG stream uses bank 10. The linker packages these
-as a 256 KiB cartridge for ASCII8 and ASCII16.
+and waiting backdrops use bank 8, the title PSG stream and waiting sprite
+atlas use bank 10, and the introduction uses bank 11.
 
 The build checks both the total ROM size and each populated bank. During
 emulator verification, qualify a breakpoint on a banked entry by the mapped
@@ -192,8 +192,7 @@ the source 8.8 velocities. It stages the sprite frames in VRAM page 1,
 restores each previous actor rectangle with HMMM, then draws transparent
 poses with LMMM. The waiting backdrop shares the SCREEN 5 palette with
 the actors and uses the closest colors when their combined palette exceeds
-the available entries. Banks 11 to 14 keep presentation assets out of the
-gameplay banks.
+the available entries. The presentation uses dedicated space in banks 8–11.
 
 The waiting scene updates four tiles at the top of the screen from SMS bank
 5's BgAnim_Upload table and applies the BgAnim_Tick ping-pong cadence.
@@ -222,11 +221,12 @@ in bank 4 and rounds 38–50 in the fixed area. The campaign build checks the
 source hash and uses that table to import maps instead of reconstructing
 them in the editor.
 
-Banks 15–30 store up to three rounds each. A record contains the expanded
-atlas map, source-derived palette, enemy and bonus placements, animated
-tile positions and packed collision classes. The loader expands collision
-classes to both tile rows at round start. A single set of live map buffers
-is reused for every round. The ROM builds to 512 KiB for both mappers.
+Banks 12 and 13 store 24 rounds each. Each record contains 440 packed map
+bytes and its source-derived palette, enemy and bonus placements and animated
+tile positions. Bank 3 expands each map nibble into four atlas tiles and
+four collision classes at round entry. The expansion uses a shared template
+table and a single scratch buffer. The loader reuses the same live map
+buffers across rounds.
 
 ## Campaign finale
 
@@ -235,10 +235,20 @@ Ending_Sequence. Its two tableaux, two tile-map patches and flying sprite
 come from SMS bank 3. The extractor decodes the four SMS RLE streams,
 reconstructs the name table, then packs the composited SCREEN 5 bitmap
 with literal and repeated-byte runs. Both scenes and their player fit in
-bank 31 and keep the cartridge at 512 KiB.
+bank 9 alongside the alternate round presentation assets.
 
 Verify the composed VRAM after loading each tableau and after each patch.
 Check the sprite table independently while the sprite moves. Set V9938 R8
 for the machine's VRAM configuration when changing its transparency or
 sprite settings. Clearing bit 3 in these scenes mirrored sprite writes
 above 8000h into the visible bitmap on the test MSX2.
+
+## ROM budget
+
+The full campaign builds to 256 KiB on both mappers. Banks 14 and 15 remain
+available. Measure the linked size of each bank and the packed cartridge
+size separately. The highest occupied bank determines the cartridge size
+after power-of-two padding. Compress sequential bitmap uploads and expand
+tilemap templates at scene entry. Keep decompression out of per-frame
+rendering. Verify each expanded map, collision plane and metadata record
+against the previous build before accepting the smaller layout.

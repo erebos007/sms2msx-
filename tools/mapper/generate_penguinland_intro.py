@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 
 from generate_penguinland_title import ROM_SHA, convert, emit, pack, require, tile
+from pack_frontend_bitmap import encode
 
 
 def word(data, offset):
@@ -98,7 +99,7 @@ def presentation(rom, out):
         emit(out, f"pl_intro_pose_{n}", bitmap(pose, indices))
     emit(out, "pl_intro_message", bitmap(messages[0], indices))
     emit(out, "pl_intro_digits", bitmap(digits, indices))
-    out.append("SECTION CODE_31")
+    out.append("SECTION CODE_9")
     for label, message, pose in zip(("clear", "over"), messages[1:], alternate_poses):
         emit(out, f"pl_intro_{label}_message", bitmap(message, indices))
         emit(out, f"pl_intro_{label}_pose", bitmap(pose, indices))
@@ -129,11 +130,11 @@ def waiting(rom, out):
         sprite(rom, actor_patterns, cram, 0x3390, i, actors, 16 + 32 * i, 72)
     palette, indices = indexed_palette([screen, actors, *scenery], transparent=True)
 
-    for name, bank, image in (("upper", 12, screen[:96]), ("lower", 13, screen[96:]),
-                              ("actors", 14, actors)):
+    for name, bank, image in (("upper", 8, screen[:96]), ("lower", 8, screen[96:]),
+                              ("actors", 10, actors)):
         out.append(f"SECTION CODE_{bank}")
-        emit(out, f"pl_wait_{name}", bitmap(image, indices))
-    out.append("SECTION CODE_12")
+        emit(out, f"pl_wait_{name}", encode(bitmap(image, indices)))
+    out.append("SECTION CODE_8")
     emit(out, "pl_wait_palette", palette)
     out.append("SECTION CODE_11")
     assert len(animated) == 4

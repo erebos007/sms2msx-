@@ -4,6 +4,7 @@ from pathlib import Path
 
 from generate_penguinland_intro import bitmap, cell, indexed_palette, tile, word
 from generate_penguinland_title import ROM_SHA, emit, require
+from pack_frontend_bitmap import encode
 
 
 def planes(rom, pos):
@@ -24,33 +25,6 @@ def planes(rom, pos):
         pos += 1
     assert len({len(plane) for plane in decoded}) == 1
     return bytes(value for pixel in zip(*decoded) for value in pixel)
-
-
-def encode(data):
-    """Emit 1?127 literal bytes or a repeated byte, terminated by zero."""
-    result = bytearray()
-    position = 0
-
-    def repetitions(start):
-        end = start + 1
-        while end < min(start + 127, len(data)) and data[end] == data[start]:
-            end += 1
-        return end - start
-
-    while position < len(data):
-        count = repetitions(position)
-        if count >= 3:
-            result.extend((128 | count, data[position]))
-            position += count
-            continue
-        start = position
-        position += 1
-        while position < min(start + 127, len(data)) and repetitions(position) < 3:
-            position += 1
-        result.append(position - start)
-        result.extend(data[start:position])
-    result.append(0)
-    return bytes(result)
 
 
 def paint(image, patterns, palette, entries, x, y, columns):
@@ -88,7 +62,7 @@ def build(rom, out):
     paint(second, patterns, second_palette, [word(rom, 0xFB7A + i * 2) for i in range(180)], 80, 32, 12)
     last_palette, last_indices = indexed_palette([second])
 
-    out_lines = ["SECTION CODE_31"]
+    out_lines = ["SECTION CODE_9"]
     emit(out_lines, "pl_final_first", encode(bitmap(screen, indices)))
     emit(out_lines, "pl_final_palette", first_palette)
     emit(out_lines, "pl_final_patch_a", bitmap(patches[0], indices))

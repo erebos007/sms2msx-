@@ -1,7 +1,7 @@
 ; Cold-start RoundIntro_Run and RoundWait_Run, based on SMS bank 0.
 SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
-EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, title_upload_half
+EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, pl_frontend_unpack
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
 EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_round_score_bcd
@@ -101,13 +101,13 @@ intro_message:
     cp 1
     jr nz,intro_other_message
     call banked_call
-    defw intro_show_clear,31
+    defw intro_show_clear,9
     jr intro_message_ready
 intro_other_message:
     cp 3
     jr nz,intro_normal_message
     call banked_call
-    defw intro_show_over,31
+    defw intro_show_over,9
     jr intro_message_ready
 intro_normal_message:
     ld hl,pl_intro_message
@@ -139,11 +139,9 @@ intro_show_message:
     di
     call _sms2msx_vdp_blank
     call banked_call
-    defw wait_load_upper,12
+    defw wait_load_background,8
     call banked_call
-    defw wait_load_lower,13
-    call banked_call
-    defw wait_load_actors,14
+    defw wait_load_actors,10
     jp intro_wait_init
 
 intro_number:
@@ -560,7 +558,7 @@ wait_page_copy:
     defw 0,0,0,512,256,192
     defb 0,0,0d0h
 
-SECTION CODE_31
+SECTION CODE_9
 intro_show_clear:
     ld hl,pl_intro_clear_message
     ld de,144*128+24
@@ -579,8 +577,8 @@ intro_alternate_pose:
     ld bc,3014h
     jp title_rect
 
-SECTION CODE_12
-wait_load_upper:
+SECTION CODE_8
+wait_load_background:
     ld hl,pl_wait_palette
     push hl
     ld hl,16
@@ -590,28 +588,16 @@ wait_load_upper:
     pop hl
     ld hl,pl_wait_upper
     ld de,0
-    jp title_upload_half
-
-SECTION CODE_13
-wait_load_lower:
+    call pl_frontend_unpack
     ld hl,pl_wait_lower
     ld de,96*128
-    jp title_upload_half
+    jp pl_frontend_unpack
 
-SECTION CODE_14
+SECTION CODE_10
 wait_load_actors:
-    ld a,0
-    ld de,8000h
-    call sms2msx_vdp_write_address_regs
     ld hl,pl_wait_actors
-    ld a,36
-    ld c,98h
-wait_upload_chunk:
-    ld b,0
-    otir
-    dec a
-    jr nz,wait_upload_chunk
-    ret
+    ld de,8000h
+    jp pl_frontend_unpack
 
 SECTION data_compiler
 wait_restore:

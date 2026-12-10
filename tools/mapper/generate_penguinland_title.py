@@ -4,6 +4,7 @@ from pathlib import Path
 
 from augment_level01_c0_assets import ROM_SHA, require
 from generate_level01_play_palette import convert
+from pack_frontend_bitmap import encode
 
 
 def tile(data, index):
@@ -47,7 +48,7 @@ def build(rom, path):
             image[y][x:x + 8] = row
     out = ["SECTION CODE_8"]
     emit(out, "pl_title_palette", convert(rom[0x492:0x4A2]))
-    emit(out, "pl_title_upper", pack(image[:96]))
+    emit(out, "pl_title_upper", encode(pack(image[:96])))
     for choice, top in enumerate((133, 149, 165)):
         rows = [row[64:80] for row in image[top:top + 16]]
         emit(out, f"pl_title_blank_{choice}", pack(rows))
@@ -60,8 +61,7 @@ def build(rom, path):
         emit(out, f"pl_title_cursor_{choice}", pack(rows))
     emit(out, "pl_title_digits", b"".join(pack(tile(patterns, 4 + n)) for n in range(10)))
     emit(out, "pl_title_demo_inputs", rom[0x1FA90:0x1FC90])
-    out.append("SECTION CODE_9")
-    emit(out, "pl_title_lower", pack(image[96:]))
+    emit(out, "pl_title_lower", encode(pack(image[96:])))
     path.write_text("\n".join(out) + "\n")
 
 

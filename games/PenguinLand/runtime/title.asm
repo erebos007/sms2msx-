@@ -19,7 +19,7 @@ pl_transition_intro:
 
 SECTION CODE_8
 PUBLIC pl_title_menu, pl_title_poll, pl_demo_sample
-EXTERN pl_title_palette, pl_title_upper, pl_music_start_title
+EXTERN pl_title_palette, pl_title_upper, pl_title_lower, pl_music_start_title
 EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
 EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
 EXTERN pl_title_digits, _pl_round_number, pl_round_limit
@@ -50,9 +50,10 @@ pl_title_menu:
     pop hl
     ld hl,pl_title_upper
     ld de,0
-    call title_upload_half
-    call banked_call
-    defw pl_title_lower_upload,9
+    call pl_frontend_unpack
+    ld hl,pl_title_lower
+    ld de,96*128
+    call pl_frontend_unpack
     xor a
     ld (title_choice),a
     ld (title_direction),a
@@ -234,7 +235,7 @@ title_hand:
     defw 165*128+32,pl_title_cursor_2
 
 SECTION code_compiler
-PUBLIC title_upload_half, title_rect, title_rect_high, pl_frontend_trigger
+PUBLIC pl_frontend_unpack, title_rect, title_rect_high, pl_frontend_trigger
 pl_frontend_trigger:
     ld a,8
     call 0141h
@@ -285,24 +286,28 @@ title_rect_next:
     ret
 
 
-title_upload_half:
+pl_frontend_unpack:
     xor a
     call sms2msx_vdp_write_address_regs
     ld c,98h
-    ld a,48
-title_upload_chunk:
-    ld b,0
+frontend_next_run:
+    ld a,(hl)
+    inc hl
+    or a
+    ret z
+    jp m,frontend_repeat
+    ld b,a
     otir
-    dec a
-    jr nz,title_upload_chunk
-    ret
-
-SECTION CODE_9
-EXTERN pl_title_lower
-pl_title_lower_upload:
-    ld hl,pl_title_lower
-    ld de,96*128
-    jp title_upload_half
+    jr frontend_next_run
+frontend_repeat:
+    and 7fh
+    ld b,a
+    ld a,(hl)
+    inc hl
+frontend_repeat_byte:
+    out (98h),a
+    djnz frontend_repeat_byte
+    jr frontend_next_run
 
 SECTION bss_compiler
 title_choice: defb 0

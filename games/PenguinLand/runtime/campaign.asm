@@ -1,18 +1,18 @@
-; Normalized campaign records carry tiles, metadata and one class per 2x2 cell.
+; The mapped source record contains metadata followed by 440 packed cells.
 SECTION code_compiler
 PUBLIC pl_campaign_load
 PUBLIC pl_campaign_palette, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim
-EXTERN pl_audio_bank_call, _pl_round_number, _level_world, _level_classes
+EXTERN banked_call, pl_audio_bank_call, _pl_round_number, _level_world, _level_classes
 
 pl_campaign_load:
     ld a,(_pl_round_number)
     sub 3
-    ld b,14
-campaign_bank:
+    ld b,12
+    cp 24
+    jr c,campaign_bank_ready
+    sub 24
     inc b
-    sub 3
-    jr nc,campaign_bank
-    add a,3
+campaign_bank_ready:
     add a,a
     ld (campaign_index),a
     ld hl,campaign_copy
@@ -20,6 +20,8 @@ campaign_bank:
     di
     call pl_audio_bank_call
     ei
+    call banked_call
+    defw campaign_unpack,3
     ret
 
 campaign_copy:
@@ -30,33 +32,83 @@ campaign_copy:
     inc hl
     ld h,(hl)
     ld l,a
-    ld de,_level_world
-    ld bc,3520
-    ldir
     ld de,pl_campaign_palette
-    ld bc,campaign_index-pl_campaign_palette
+    ld bc,campaign_codes+440-pl_campaign_palette
     ldir
-    ld de,_level_classes
+    ret
+
+SECTION CODE_3
+EXTERN pl_campaign_templates
+
+campaign_unpack:
+    push ix
+    push iy
+    ld ix,campaign_codes
+    ld iy,_level_world
+    ld hl,_level_classes
     ld a,55
 campaign_row:
     push af
-    push de
+    push hl
     ld b,16
 campaign_cell:
+    ld a,(ix+0)
+    bit 0,b
+    jr z,campaign_high
+    inc ix
+    jr campaign_code
+campaign_high:
+    rrca
+    rrca
+    rrca
+    rrca
+campaign_code:
+    and 15
+    push bc
+    push hl
+    ld l,a
+    ld h,0
+    ld c,a
+    ld b,0
+    add hl,hl
+    add hl,hl
+    add hl,bc
+    ld de,pl_campaign_templates
+    add hl,de
     ld a,(hl)
+    ld (iy+0),a
     inc hl
-    ld (de),a
-    inc de
-    ld (de),a
-    inc de
+    ld a,(hl)
+    ld (iy+1),a
+    inc hl
+    ld a,(hl)
+    ld (iy+32),a
+    inc hl
+    ld a,(hl)
+    ld (iy+33),a
+    inc hl
+    ld a,(hl)
+    inc iy
+    inc iy
+    pop hl
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    inc hl
+    pop bc
     djnz campaign_cell
-    ex (sp),hl
+    ex de,hl
+    pop hl
     ld bc,32
     ldir
-    pop hl
+    ex de,hl
+    ld de,32
+    add iy,de
     pop af
     dec a
     jr nz,campaign_row
+    pop iy
+    pop ix
     ret
 
 SECTION bss_compiler
@@ -64,4 +116,5 @@ pl_campaign_palette: defs 32
 pl_campaign_spawns: defs 52
 pl_campaign_bonuses: defs 49
 pl_campaign_anim: defs 64
+campaign_codes: defs 440
 campaign_index: defb 0

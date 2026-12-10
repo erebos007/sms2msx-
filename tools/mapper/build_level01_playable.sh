@@ -273,7 +273,7 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
   else
     printf 'SECTION code_compiler\nPUBLIC pl_bitmap_pose_rects\npl_bitmap_pose_rects: defb 0\nPUBLIC pl_bitmap_anim_level1, pl_bitmap_anim_level2\npl_bitmap_anim_level1: defb 0\npl_bitmap_anim_level2: defb 0\nSECTION CODE_6\nPUBLIC pl_bitmap_pose_stream\npl_bitmap_pose_stream: defb 0\n' > "$OUT/bitmap_poses.asm"
   fi
-  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm games/PenguinLand/runtime/campaign.asm"
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm"
   if [ "$video_option" = 6 ]; then
     python3 tools/mapper/generate_penguinland_title.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
       --out "$OUT/title_assets.asm"
@@ -284,9 +284,10 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
     printf 'PUBLIC pl_round_limit\ndefc pl_round_limit = 50\n' >> "$OUT/video_option.asm"
     python3 tools/mapper/generate_penguinland_finale.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
       --out "$OUT/finale_assets.asm"
-    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/campaign_finale.asm $OUT/finale_assets.asm $OUT/campaign_assets.asm games/PenguinLand/runtime/title.asm $OUT/title_assets.asm games/PenguinLand/runtime/round_intro.asm $OUT/intro_assets.asm"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/campaign_finale.asm $OUT/finale_assets.asm $OUT/campaign_assets.asm games/PenguinLand/runtime/campaign.asm games/PenguinLand/runtime/title.asm $OUT/title_assets.asm games/PenguinLand/runtime/round_intro.asm $OUT/intro_assets.asm"
   else
     printf 'PUBLIC pl_round_limit\ndefc pl_round_limit = 2\n' >> "$OUT/video_option.asm"
+    printf 'SECTION code_compiler\nPUBLIC pl_campaign_load, pl_campaign_palette, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim\npl_campaign_load: ret\npl_campaign_palette:\npl_campaign_spawns:\npl_campaign_bonuses:\npl_campaign_anim:\n' >> "$OUT/video_option.asm"
     printf 'SECTION code_compiler\nPUBLIC pl_title_start, pl_transition_intro, pl_frontend_trigger, pl_demo_sample, pl_finale_start\npl_finale_start: ret\npl_transition_intro: ret\npl_title_start: xor a\npl_frontend_trigger: ret\npl_demo_sample: ret\n' >> "$OUT/video_option.asm"
   fi
 elif [ "$video_option" != 0 ]; then

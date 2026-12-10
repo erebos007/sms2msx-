@@ -4,12 +4,12 @@ PUBLIC pl_finale_start
 EXTERN banked_call
 pl_finale_start:
     call banked_call
-    defw pl_finale_run,31
+    defw pl_finale_run,9
     ret
 
-SECTION CODE_31
+SECTION CODE_9
 PUBLIC pl_finale_run, pl_finale_flight, pl_finale_last_screen
-EXTERN pl_psg_reset, pl_psg_request, wait_vblank, title_rect
+EXTERN pl_psg_reset, pl_psg_request, wait_vblank, title_rect, pl_frontend_unpack
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs
 EXTERN pl_final_first, pl_final_palette, pl_final_patch_a, pl_final_patch_b
@@ -27,7 +27,8 @@ pl_finale_run:
     ld hl,pl_final_palette
     call finale_set_palette
     ld hl,pl_final_first
-    call finale_unpack
+    ld de,0
+    call pl_frontend_unpack
     ld hl,pl_final_patterns
     ld de,0a000h
     call finale_vram_address
@@ -142,7 +143,8 @@ finale_load_last:
     ld hl,pl_final_last_palette
     call finale_set_palette
     ld hl,pl_final_last
-    jp finale_unpack
+    ld de,0
+    jp pl_frontend_unpack
 
 finale_set_palette:
     out (99h),a
@@ -155,29 +157,6 @@ finale_set_palette:
     pop hl
     pop hl
     ret
-
-finale_unpack:
-    ld de,0
-    call finale_vram_address
-    ld c,98h
-finale_next_run:
-    ld a,(hl)
-    inc hl
-    or a
-    ret z
-    jp m,finale_repeat
-    ld b,a
-    otir
-    jr finale_next_run
-finale_repeat:
-    and 7fh
-    ld b,a
-    ld a,(hl)
-    inc hl
-finale_repeat_byte:
-    out (98h),a
-    djnz finale_repeat_byte
-    jr finale_next_run
 
 finale_vram_address:
     xor a

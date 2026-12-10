@@ -12,7 +12,8 @@ from extract_level01_classes_from_rom import CLASSES, round_record
 
 FIRST = 3
 LAST = 50
-BANK = 15
+BANK = 12
+ROUNDS_PER_BANK = 24
 
 
 def fixed(data, size):
@@ -23,14 +24,13 @@ def fixed(data, size):
 
 def assets(rom, level, templates):
     record = round_record(rom, level)[3]
-    world = bytearray(3520)
-    classes, spawns, animated = bytearray(), bytearray(), bytearray()
+    codes = bytearray(440)
+    spawns, animated = bytearray(), bytearray()
     for cell, code in enumerate(code for pair in record for code in (pair >> 4, pair & 15)):
         row, col = divmod(cell, 16)
-        dest = row * 64 + col * 2
-        tiles = templates[code if code else 11 + ((cell ^ (cell >> 3)) & 3)]
-        world[dest:dest + 2], world[dest + 32:dest + 34] = tiles[:2], tiles[2:]
-        classes.append(int(CLASSES[f"{code:X}"], 16))
+        template = code if code else 11 + ((cell ^ (cell >> 3)) & 3)
+        codes[cell // 2] |= template << (0 if cell & 1 else 4)
+        tiles = templates[template]
         if code >= 8:
             spawns.extend((row, 16 * col + 8, code))
         if tiles[0] == 41:
@@ -46,7 +46,7 @@ def assets(rom, level, templates):
     cram[0], cram[10] = rom[position:position + 2]
     metadata = (convert(cram) + fixed(spawns + b"\xff", 52) + fixed(bonuses + b"\xff", 49)
                 + fixed(bytes((len(animated) // 3,)) + animated, 64))
-    return world + metadata + classes
+    return metadata + codes
 
 
 def build(rom, terrain, out):
@@ -64,10 +64,14 @@ def build(rom, terrain, out):
     assert len(snow) == 4 and len(templates) == 10
     templates.update(enumerate(sorted(snow), 11))
 
-    lines = []
-    for first in range(FIRST, LAST + 1, 3):
-        bank = BANK + (first - FIRST) // 3
-        rounds = range(first, min(first + 3, LAST + 1))
+    lines = ["SECTION CODE_3"]
+    classes = [int(CLASSES[f"{code:X}"], 16) if code <= 10 else 0 for code in range(15)]
+    emit(lines, "pl_campaign_templates", b"".join(
+        templates.get(code, bytes(4)) + bytes((classes[code],)) for code in range(15)
+    ))
+    for first in range(FIRST, LAST + 1, ROUNDS_PER_BANK):
+        bank = BANK + (first - FIRST) // ROUNDS_PER_BANK
+        rounds = range(first, min(first + ROUNDS_PER_BANK, LAST + 1))
         lines.append(f"SECTION CODE_{bank}")
         lines.append("    defw " + ",".join(f"campaign_round_{level}" for level in rounds))
         for level in rounds:
