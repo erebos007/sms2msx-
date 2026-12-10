@@ -1,3 +1,9 @@
+## 2026-12-11 — Parcours clavier intégral en cours, manche 2
+
+`validation-locale/video-outputs-keyboard-campaign/deck.py` et `round02.template.tcl` rejouent un préfixe depuis un démarrage à froid, sélection de la manche par Espace et Haut comprise. Les points d’arrêt lisent les coordonnées et déclenchent les appuis clavier. Aucune écriture RAM ou VRAM, modification du PC ou recharge de sauvegarde. Sur le candidat ASCII8 256 Kio `ded991e`, l’œuf progresse de Y=80 à Y=256 par sept actions acceptées de bouton 2, des déplacements et des sauts. À 1 620 ticks, l’œuf est intact à X=231 et le pingouin à X=210, Y=224. La manche reste en cours.
+
+Les essais de descente directe sur l’œuf contre le mur déclenchent l’écrasement dans `_pl_onegg_runtime_enter`. La comparaison avec `loc_10B4` de la banque SMS 0 confirme la règle lorsque les deux sondes latérales sont solides. Le préfixe est réutilisable pour chercher un passage qui évite cet écrasement. Aucun correctif ROM confirmé. Les victoires intégrales des manches 2 à 50 restent à démontrer.
+
 ## 2026-12-11 — Vérification en jeu des manches 2 à 50
 
 ROM locale du lot `ded991e`, SCREEN 5 blit, ASCII8 256 Kio, SHA-256 `82bd813f88e83e242bcff097bc2b938ad696a1fccf0dd30091df3cd909be424f`. openMSX avec C-BIOS MSX2 64K et ASCII8SRAM8 isolé. Sondes et journaux dans `validation-locale/video-outputs-rounds02-50`.
