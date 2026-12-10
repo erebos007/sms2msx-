@@ -25,7 +25,7 @@ EXTERN _pl_actor_init, _pl_gameplay_step
 EXTERN _pl_player_vx_fp, _pl_player_vy_fp, _pl_player_stride
 EXTERN _pl_player_ground_frame, _pl_player_idle_phase, _pl_player_air_phase
 EXTERN _pl_player_air_clock, _pl_player_run_counter, _pl_player_run_flag
-EXTERN _pl_player_horizontal_previous, _pl_player_reset_dig, _pl_player_start_dig
+EXTERN _pl_player_horizontal_previous, _pl_player_reset_dig, _pl_player_start_dig, _pl_reset_egg_contact
 EXTERN _pl_player_dig_frame
 EXTERN _pl_player_on_egg, _pl_onegg_stun, _pl_onegg_jump_modifier
 EXTERN _pl_onegg_contact, _pl_onegg_contact_id
@@ -521,6 +521,8 @@ gameplay_init:
     ld (_pl_player_air_clock),a
     call banked_call
     defw _pl_player_reset_dig,6
+    call banked_call
+    defw _pl_reset_egg_contact,6
     ret
 
 _read_direction:

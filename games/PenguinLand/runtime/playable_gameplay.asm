@@ -9,7 +9,8 @@ EXTERN _previous_trigger, _penguin_frame, _frame_count, _idle_clock
 EXTERN _pl_level_gangow_player_tick, _pl_player_scroll_px, _pl_player_on_egg
 EXTERN _pl_onegg_runtime_service, _pl_onegg_runtime_enter, _pl_player_start_jump_velocity
 EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
-EXTERN pl_player_walk_prepare_regs, pl_player_walk_integrate, _pl_player_vx_fp, _pl_grounded_egg_push
+EXTERN pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate, _pl_player_vx_fp
+EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push
 EXTERN _pl_actor_step, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
@@ -126,17 +127,12 @@ ground_actions:
     jp save_trigger
 
 walk:
-    ld a,(walk_left)
-    ld b,a
-    ld a,(walk_right)
-    ld c,a
-    call pl_player_walk_prepare_regs
-    ld a,(walk_left)
-    ld b,a
-    ld a,(walk_right)
-    ld c,a
-    call _pl_grounded_egg_push
-    call pl_player_walk_integrate
+    call walk_direction
+    call pl_player_walk_accelerate
+    ld a,(_penguin+10)
+    or a
+    jr nz,ground_walk
+    ; SMS tests the landing-on-egg branch before a sustained side contact.
     ld hl,(previous_x+2)
     push hl
     ld hl,(previous_x)
@@ -147,9 +143,18 @@ walk:
     ld a,l
     or a
     jp nz,save_trigger
-    ld a,(_penguin+10)
-    or a
-    call nz,walk_animation
+    call walk_direction
+    call _pl_airborne_egg_push
+    call pl_player_walk_probe
+    call pl_player_walk_integrate
+    jr gravity
+
+ground_walk:
+    call pl_player_walk_probe
+    call walk_direction
+    call _pl_grounded_egg_push
+    call pl_player_walk_integrate
+    call walk_animation
 
 gravity:
     ld hl,(_pl_player_vy_fp)
@@ -216,6 +221,13 @@ keep_fraction:
 save_trigger:
     ld a,(_input_trig)
     ld (_previous_trigger),a
+    ret
+
+walk_direction:
+    ld a,(walk_left)
+    ld b,a
+    ld a,(walk_right)
+    ld c,a
     ret
 
 reset_air_animation:

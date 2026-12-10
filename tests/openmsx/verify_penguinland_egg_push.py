@@ -34,7 +34,28 @@ cases = [
     ((101, 28, 19, -64, 256, 0), (64, 32, 0)),
 ]
 
-def verify(mapper):
+right = (123, 28, 18, 64, 1, 0)
+left = (101, 28, 18, -64, 256, 0)
+neutral = (108, 28, 18, 0, 0, 0)
+miss = (124, 28, 18, 64, 1, 0)
+inactive = (123, 28, 0, 64, 1, 0)
+air_cases = (
+    [(right, (64, 32, 0))] * 16
+    + [(right, (64, 448, 0))] * 2
+    + [(miss, (64, 32, 0))]
+    + [(left, (-64, 32, 0))] * 16
+    + [(left, (-64, -448, 0))]
+    + [(inactive, (64, 32, 0))]
+    + [(right, (64, 32, 0))] * 16
+    + [(neutral, (0, 448, 0))]
+)
+
+
+def verify(case):
+    mapper, airborne = case
+    scenarios = air_cases if airborne else cases
+    contact = "_pl_airborne_egg_push" if airborne else "_pl_grounded_egg_push"
+    grounded = 0 if airborne else 1
     rom = rom_dir / f"penguinland_level01_{mapper.lower()}.rom"
     layout = rom.with_suffix(".map").read_text()
     def addr(symbol):
@@ -45,7 +66,7 @@ def verify(mapper):
         offset = 6*16384 + address - 0x8000
         signature = image[offset:offset+10].hex()
         return f'[binary encode hex [debug read_block memory {address} 10]] eq "{signature}"'
-    data = " ".join("{%s}" % " ".join(map(str, setup)) for setup, _ in cases)
+    data = " ".join("{%s}" % " ".join(map(str, setup)) for setup, _ in scenarios)
     player, velocity, vy, egg, egg_y, state, egg_vx, terrain = (
         addr(name) for name in ("_penguin", "_pl_player_vx_fp", "_pl_player_vy_fp",
             "_pl_preview_egg_x", "_pl_preview_egg_world_y", "_pl_preview_egg_state",
@@ -69,7 +90,7 @@ proc inject {{}} {{
     put16 {player} 25632
     put16 {player+2} 0
     put16 {player+5} 12
-    debug write memory {player+10} 1
+    debug write memory {player+10} {grounded}
     put16 {velocity} $vx
     put16 {vy} 0
     debug write memory {egg} $ex
@@ -96,11 +117,15 @@ proc result {{}} {{
     incr ::i
     if {{$::i==[llength $::cases]}} {{close $::out; exit 0}}
 }}
-debug set_bp {addr('_pl_grounded_egg_push')} {{{bank6_match('_pl_grounded_egg_push')}}} {{inject}}
-debug set_bp {addr('_pl_onegg_runtime_enter')} {{{bank6_match('_pl_onegg_runtime_enter')}}} {{result}}
+debug set_bp {addr('pl_player_walk_accelerate')} {{}} {{
+    debug write memory {player+10} {grounded}
+    debug write memory {state} 19
+}}
+debug set_bp {addr(contact)} {{{bank6_match(contact)}}} {{inject}}
+debug set_bp {addr('gravity')} {{{bank6_match('gravity')}}} {{result}}
 after time 12 {{close $::out; exit 1}}
 """
-    out = output / mapper
+    out = output / mapper / ("air" if airborne else "ground")
     out.mkdir(parents=True, exist_ok=True)
     script = out / "verify.tcl"
     script.write_text(tcl)
@@ -114,10 +139,10 @@ after time 12 {{close $::out; exit 1}}
     assert proc.returncode == 0, (mapper, (out / "openmsx.log").read_text())
     actual = [tuple(map(int, line.split())) for line in (out / "result.tsv").read_text().splitlines()]
     expected = [(vx & 65535, evx & 65535, ((100+nudge) << 8) | ((32+vx) & 255), ((32+vx) >> 8) & 255)
-                for _, (vx, evx, nudge) in cases]
+                for _, (vx, evx, nudge) in scenarios]
     assert len(actual) == len(expected)
     assert actual == expected, [(i, got, want) for i, (got, want) in enumerate(zip(actual, expected)) if got != want]
-    print(mapper, f"PASS {len(cases)} source-derived Penguin–egg cases")
+    print(mapper, f"PASS {len(scenarios)} source-derived", "airborne" if airborne else "grounded", "Penguin–egg cases")
 
 with ThreadPoolExecutor(2) as pool:
-    list(pool.map(verify, ("ASCII8", "ASCII16")))
+    list(pool.map(verify, [(m, air) for m in ("ASCII8", "ASCII16") for air in (False, True)]))

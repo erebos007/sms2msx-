@@ -1,9 +1,9 @@
 ; Penguin_PushEgg and Egg_Roll. All horizontal velocities are signed 8.8.
 SECTION CODE_6
-PUBLIC _pl_grounded_egg_push, _pl_egg_roll_x
+PUBLIC _pl_grounded_egg_push, _pl_airborne_egg_push, _pl_reset_egg_contact, _pl_egg_roll_x
 EXTERN _penguin, _pl_player_vy_fp, _pl_player_vx_fp, _pl_player_on_egg
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_state
-EXTERN _pl_player_terrain_solid
+EXTERN _pl_player_terrain_solid, pl_side_contact_impulse
 
 ; B = held left, C = held right. Called before Object_MoveX integration.
 _pl_grounded_egg_push:
@@ -13,6 +13,51 @@ _pl_grounded_egg_push:
     ld a,(_pl_player_vy_fp+1)
     bit 7,a
     ret nz
+    call egg_side_contact
+    ret nc
+    ld a,(_pl_preview_egg_state)
+    cp 13h
+    jp z,push_bounce
+    ld a,(_pl_preview_egg_x)
+    ld hl,(_pl_preview_egg_world_y)
+    ld de,(_pl_player_vx_fp)
+    call egg_side_probe
+    jp nz,push_blocked
+    ld hl,(_pl_player_vx_fp)
+    ld a,h
+    or l
+    jp z,push_align
+    ld (_pl_egg_vx_fp),hl
+    ret
+
+; SMS 110Bh counts 16 consecutive side contacts. The following tick
+; transfers the latched +/-01C0h impulse, and further contact keeps it live.
+_pl_airborne_egg_push:
+    call egg_side_contact
+    ld hl,air_egg_ticks
+    jr nc,reset_air_egg_ticks
+    ld a,(hl)
+    cp 16
+    jr z,transfer_air_impulse
+    inc (hl)
+    ret
+transfer_air_impulse:
+    ld hl,(pl_side_contact_impulse)
+    ld (_pl_egg_vx_fp),hl
+    ret
+reset_air_egg_ticks:
+    ld (hl),0
+    ret
+
+_pl_reset_egg_contact:
+    xor a
+    ld (air_egg_ticks),a
+    ld hl,0
+    ld (pl_side_contact_impulse),hl
+    ret
+
+; SMS Collide_PenguinPush. Carry indicates contact.
+egg_side_contact:
     ld a,(_pl_preview_egg_state)
     sub 12h
     cp 2
@@ -51,9 +96,13 @@ push_velocity_dir:
     bit 7,h
     jr z,push_right
 push_left:
+    ld de,0fe40h
+    ld (pl_side_contact_impulse),de
     ld de,7
     jr push_point
 push_right:
+    ld de,01c0h
+    ld (pl_side_contact_impulse),de
     ld de,23
 push_point:
     ld b,14
@@ -70,21 +119,6 @@ push_test:
     ret nz
     ld a,l
     cp b
-    ret nc
-
-    ld a,(_pl_preview_egg_state)
-    cp 13h
-    jr z,push_bounce
-    ld a,(_pl_preview_egg_x)
-    ld hl,(_pl_preview_egg_world_y)
-    ld de,(_pl_player_vx_fp)
-    call egg_side_probe
-    jr nz,push_blocked
-    ld hl,(_pl_player_vx_fp)
-    ld a,h
-    or l
-    jr z,push_align
-    ld (_pl_egg_vx_fp),hl
     ret
 
 push_bounce:
@@ -342,3 +376,4 @@ probe_terrain:
 SECTION bss_compiler
 PUBLIC _pl_egg_vx_fp
 _pl_egg_vx_fp: defw 0
+air_egg_ticks: defs 1

@@ -71,7 +71,7 @@ proc result {{}} {{
     incr i
     if {{$i==[llength $cases]}} {{close $out; exit 0}}
 }}
-debug set_bp {addr('pl_player_walk_prepare_regs')} {{}} {{inject}}
+debug set_bp {addr('pl_player_walk_accelerate')} {{}} {{inject}}
 debug set_bp {addr('pl_player_walk_integrate')} {{}} {{result}}
 after time 12 {{close $out; exit 1}}
 """

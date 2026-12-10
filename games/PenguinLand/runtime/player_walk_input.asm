@@ -16,9 +16,10 @@ _pl_player_walk_service:
     jp pl_player_walk_regs
 
 SECTION code_compiler
-PUBLIC pl_player_walk_regs, pl_player_walk_prepare_regs, pl_player_walk_integrate
+PUBLIC pl_player_walk_regs, pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate
 pl_player_walk_regs:
-    call pl_player_walk_prepare_regs
+    call pl_player_walk_accelerate
+    call pl_player_walk_probe
 pl_player_walk_integrate:
     ; Keep the integer X for Object_MoveX's MSX equivalent. The carry
     ; from the fractional byte contributes one pixel to the integer Vx.
@@ -32,7 +33,7 @@ pl_player_walk_integrate:
     ret
 
 ; B = left and C = right, as normalized by the native dispatcher.
-pl_player_walk_prepare_regs:
+pl_player_walk_accelerate:
     ld a,b
     or c
     ld d,a
@@ -97,13 +98,14 @@ store_velocity:
     ld (_pl_player_vx_fp),hl
     ld a,(_pl_level_rock+3)
     or a
-    jr z,probe_velocity
+    ret z
     ld a,(_penguin+10)
     or a
-    jr nz,probe_velocity
-    call air_rock_contact
+    ret nz
+    jp air_rock_contact
+
+pl_player_walk_probe:
     ld hl,(_pl_player_vx_fp)
-probe_velocity:
     ld a,l
     or h
     ret z
@@ -187,9 +189,13 @@ air_rock_held:
     ld l,a
     jr air_rock_side
 air_rock_left:
+    ld hl,0fe40h
+    ld (pl_side_contact_impulse),hl
     ld a,(_penguin+1)
     jr air_rock_point
 air_rock_right:
+    ld hl,01c0h
+    ld (pl_side_contact_impulse),hl
     ld a,(_penguin+1)
     add a,16
 air_rock_point:
@@ -266,6 +272,8 @@ out_of_bounds:
     ret
 
 SECTION bss_compiler
+PUBLIC pl_side_contact_impulse
+pl_side_contact_impulse: defs 2
 PUBLIC _pl_player_vx_fp, _pl_player_run_counter
 PUBLIC _pl_player_run_flag, _pl_player_horizontal_previous
 _pl_player_vx_fp: defw 0

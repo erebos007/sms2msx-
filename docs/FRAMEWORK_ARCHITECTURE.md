@@ -74,6 +74,14 @@ touching edges, velocity cancellation and fractional carry on both mappers.
 The controller replay additionally verifies completion with the resulting
 landing position.
 
+The Penguin Land egg contact separates the SMS ground push at 13EAh from
+the airborne side contact at 110Bh. The ground path resolves the push or
+bounce before integrating X. The airborne path checks for landing on the
+egg first, then counts 16 consecutive side contacts and transfers the
+latched signed impulse on the following tick. It clears the count on a
+miss. tests/openmsx/verify_penguinland_egg_push.py covers both paths,
+including interruption of contact and a direction-neutral final tick.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.
