@@ -322,3 +322,13 @@ coordinate before converting to the bitmap ring address. The port sends
 a player who has fully fallen below the viewport into the usual retry
 state when the egg is at least 120 pixels behind. Verify the rendering
 and the life count separately with the camera stationary.
+
+## Gangow sprite groups
+
+Count the SCREEN 5 blit sprite budget after the egg and marker have
+been packed. TIME and the normal player pose use the bitmap pipeline.
+An off-screen band consumes no sprite entry. If the remaining SAT
+budget cannot fit a Gangow, discard the entire group instead of
+publishing only its first bands. A round 50 probe with two separated
+Gangows reproduced eight entries for the first and four for the second
+in the old ROM. Both received eight after the fix.

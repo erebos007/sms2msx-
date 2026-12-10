@@ -26,6 +26,7 @@ defc LAYER_SKIP_EMPTY = 16
 defc LAYER_VERTICAL = 32
 defc LAYER_GRID = 64
 defc GROUP_SLOTS = 14
+defc BITMAP_GROUP_SLOTS = 24
 defc GANGOW_BYTES = 19
 defc BLOCK_BYTES = 11
 defc BONUS_BYTES = 12
@@ -263,6 +264,20 @@ pack_normal_clock:
     cp 6
     call nz,pack_clock
 pack_hazards:
+    ld a,pl_video_option
+    cp 6
+    jr nz,hazard_budget_ready
+    ; The bitmap profile draws TIME and normally the player in VRAM.
+    ; Count from the actual SAT occupancy after the egg and its marker.
+    ld a,(_packed)
+    neg
+    add a,32
+    cp BITMAP_GROUP_SLOTS
+    jr c,save_hazard_budget
+    ld a,BITMAP_GROUP_SLOTS
+save_hazard_budget:
+    ld (group_slots),a
+hazard_budget_ready:
     ld a,(_pl_level_rock+3)
     or a
     jr z,pack_bomb
@@ -384,7 +399,7 @@ next_gangow:
     sub 16
     ld d,a
     ld b,LAYER_SKIP_EMPTY+LAYER_GRID+8
-    call emit_budgeted
+    call emit_gangow
 skip_gangow:
     ld de,GANGOW_BYTES
     add ix,de
@@ -782,6 +797,36 @@ clock_glyph_coords:
     inc hl
     ret
 
+; If the final slots cannot fit a Gangow, keep its previous SAT boundary.
+; B is the descriptor index on return from emit_group.
+emit_gangow:
+    ld a,(group_slots)
+    cp 8
+    jr nc,emit_budgeted
+    or a
+    ret z
+    ld c,a
+    ld a,(_packed)
+    push af
+    push hl
+    ld hl,(_sat_cursor)
+    ex (sp),hl
+    call emit_group
+    ld a,b
+    cp 8
+    jr z,gangow_kept
+    pop hl
+    ld (_sat_cursor),hl
+    pop af
+    ld (_packed),a
+    ret
+gangow_kept:
+    pop de
+    pop af
+    ld a,l
+    ld (group_slots),a
+    ret
+
 emit_budgeted:
     ld a,(group_slots)
     or a
@@ -880,13 +925,13 @@ group_is_vertical:
 group_top:
     ld a,(group_top_visible)
     or a
-    jr z,group_consume
+    jr z,group_advance
     ld a,(group_top_y)
     jr group_check_y
 group_bottom:
     ld a,(group_bottom_visible)
     or a
-    jr z,group_consume
+    jr z,group_advance
     ld a,(group_bottom_y)
 group_check_y:
     ld (hl),a
