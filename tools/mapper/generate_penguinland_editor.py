@@ -38,7 +38,7 @@ def build(rom, out):
     emit(lines, "pl_editor_tiles", b"".join(pack(rows) for rows in tiles))
     emit(lines, "pl_editor_cursor_tiles", b"".join(cursor(rows) for rows in tiles))
     emit(lines, "pl_editor_toolbar", encode(pack(toolbar)))
-    emit(lines, "pl_editor_counter_tiles", b"".join(pack(tile(patterns, 0x34 + n)) for n in range(6)))
+    emit(lines, "pl_editor_digit_tiles", b"".join(pack(tile(patterns, 0x34 + n)) for n in range(10)))
     emit(lines, "pl_editor_menu_tiles", b"".join(pack(rows) for rows in selection))
     emit(lines, "pl_editor_menu_cursor", b"".join(cursor(rows) for rows in selection))
     addresses = b"".join(((y + 32) * 128 + x // 2).to_bytes(2, "little")

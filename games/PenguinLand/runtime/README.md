@@ -273,13 +273,18 @@ record both the request tick and the accepted tick while music is playing.
 The second title item opens the SMS editor adapted to SCREEN 5 blit. The
 48 editable rows are shown in two panes, with the original toolbar and
 five-use erase counter. Directions move the cursor, button 1 paints,
-and button 2 switches to or confirms a toolbar item. SAVE stores slot 01
-and immediately plays it. LOAD restores the saved version of the map and
-its erase counter. QUIT returns to the title. Escape leaves a playtest.
+and button 2 switches to or confirms a toolbar item. While SAVE or LOAD
+is highlighted, Up and Down choose a slot from 01 to 15. SAVE stores the
+map and immediately plays it. LOAD restores the saved map and its erase
+counter. QUIT returns to the title. Escape leaves a playtest.
 
-Slot 01 is volatile because this release uses plain ASCII8. It stays
-available when starting a stock round. The editor borrows the tail of the
-world buffer for its draft. The stock loader borrows the tail of the
+The 15 slots stay available across stock rounds while the machine runs.
+They are volatile on plain ASCII8. Each slot reserves 448 VRAM bytes at
+85C0h–9FFFh, above the initial 1 KiB gameplay ring and below the sprite
+patterns. The waiting tableau uses page 3 for its pose atlas and
+background backup so it leaves the slots intact. Verify the ranges during
+a complete scene transition, including BIOS screen changes. The editor
+borrows the tail of the world buffer for its draft. The stock loader borrows the tail of the
 collision plane for packed map input and consumes the last source row
 before the last duplicated row can overwrite it. Playtest expands the
 saved record with the same templates as the campaign. The current blitter

@@ -6,10 +6,14 @@ EXTERN _level_world, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim
 EXTERN wait_vblank, pl_read_jump_live, pl_frontend_unpack, title_rect, pl_psg_reset
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN pl_editor_palette, pl_editor_tiles, pl_editor_cursor_tiles, pl_editor_toolbar
-EXTERN pl_editor_counter_tiles
+EXTERN pl_editor_digit_tiles
+EXTERN sms2msx_vdp_write_address_regs, _sms2msx_vdp_set_vram_read_address
 EXTERN pl_editor_menu_tiles, pl_editor_menu_cursor, pl_editor_menu_addresses
 
 defc EDITOR_DRAFT = _level_world+3080
+defc EDITOR_SLOT_VRAM = 85c0h
+defc EDITOR_SLOT_SIZE = 448
+defc EDITOR_SLOTS = 15
 
 pl_editor_run:
     call pl_psg_reset
@@ -31,7 +35,11 @@ pl_editor_run:
     ld de,192*128
     call pl_frontend_unpack
     call editor_init_map
+    ld a,(editor_last_slot)
     call editor_restore_slot
+    ld a,1
+    ld (editor_save_slot),a
+    ld (editor_load_slot),a
     xor a
     ld (editor_y),a
     ld (editor_menu),a
@@ -44,6 +52,7 @@ pl_editor_run:
     call editor_draw_grid
     call editor_draw_cursor
     call editor_draw_counter
+    call editor_draw_slots
     call _sms2msx_vdp_unblank
     ei
 editor_release:
@@ -195,6 +204,8 @@ editor_toggle:
     ld (editor_brush),a
     jr editor_close_menu
 editor_open_menu:
+    xor a
+    ld (editor_previous_dir),a
     ld a,1
     ld (editor_menu),a
     ld a,(editor_brush)
@@ -211,6 +222,7 @@ editor_close_menu:
     call editor_erase_menu_cursor
     xor a
     ld (editor_menu),a
+    ld (editor_previous_dir),a
     call editor_scroll
     ei
     jp pl_editor_poll
@@ -219,13 +231,25 @@ editor_save:
     ld de,campaign_codes
     ld bc,440
     ldir
-    ld a,1
-    ld (editor_saved),a
+    ld a,(editor_save_slot)
+    ld (editor_last_slot),a
+    call editor_slot_address
+    ld (hl),1
+    di
+    xor a
+    call sms2msx_vdp_write_address_regs
+    ld hl,campaign_codes
+    ld bc,0098h
+    otir
+    ld b,184
+    otir
     ld a,(editor_erase_budget)
-    ld (editor_saved_budget),a
+    out (98h),a
+    ei
     ld l,1
     ret
 editor_load:
+    ld a,(editor_load_slot)
     call editor_restore_slot
     di
     call _sms2msx_vdp_blank
@@ -240,7 +264,11 @@ editor_exit:
 
 editor_menu_step:
     call editor_direction
-    call editor_repeat
+    ld b,a
+    ld a,(editor_previous_dir)
+    cp b
+    ld a,b
+    ld (editor_previous_dir),a
     jp z,pl_editor_poll
     ld c,a
     ld a,(editor_choice)
@@ -249,7 +277,9 @@ editor_menu_step:
     cp 3
     jr z,editor_menu_right
     cp 7
-    jp nz,pl_editor_poll
+    jr z,editor_menu_left
+    jp editor_menu_slot
+editor_menu_left:
     ld a,b
     dec a
     cp 0ffh
@@ -270,6 +300,37 @@ editor_menu_update:
     pop af
     ld (editor_choice),a
     call editor_draw_menu_cursor
+    ei
+    jp pl_editor_poll
+
+editor_menu_slot:
+    cp 1
+    ld c,1
+    jr z,editor_slot_button
+    cp 5
+    jp nz,pl_editor_poll
+    ld c,255
+editor_slot_button:
+    ld a,b
+    ld hl,editor_save_slot
+    cp 9
+    jr z,editor_slot_step
+    ld hl,editor_load_slot
+    cp 10
+    jp nz,pl_editor_poll
+editor_slot_step:
+    ld a,(hl)
+    add a,c
+    jr nz,editor_slot_upper
+    ld a,EDITOR_SLOTS
+editor_slot_upper:
+    cp EDITOR_SLOTS+1
+    jr c,editor_slot_commit
+    ld a,1
+editor_slot_commit:
+    ld (hl),a
+    di
+    call editor_draw_slots
     ei
     jp pl_editor_poll
 
@@ -423,22 +484,89 @@ editor_floor_cell:
     ret
 
 editor_restore_slot:
-    ld a,(editor_saved)
     or a
     ret z
-    ld a,(editor_saved_budget)
+    push af
+    call editor_slot_address
+    ld a,(hl)
+    or a
+    jr z,editor_empty_slot
+    pop af
+    ld (editor_last_slot),a
+    di
+    ld hl,0
+    push hl
+    push de
+    call _sms2msx_vdp_set_vram_read_address
+    pop hl
+    pop hl
+    ld hl,EDITOR_DRAFT
+    ld bc,0098h
+    inir
+    ld b,184
+    inir
+    in a,(98h)
     ld (editor_erase_budget),a
-    ld hl,campaign_codes
-    ld de,EDITOR_DRAFT
-    ld bc,440
-    ldir
     ret
+editor_empty_slot:
+    pop af
+    ret
+
+; Externally visible slot numbers are 1..15. Each record is 440 map
+; bytes plus the remaining erase budget. DE is VRAM, HL the validity flag.
+editor_slot_address:
+    dec a
+    ld l,a
+    ld h,0
+    ld de,editor_slot_valid
+    add hl,de
+    push hl
+    ld hl,EDITOR_SLOT_VRAM
+    ld de,EDITOR_SLOT_SIZE
+    or a
+    jr z,editor_slot_address_ready
+    ld b,a
+editor_slot_address_next:
+    add hl,de
+    djnz editor_slot_address_next
+editor_slot_address_ready:
+    ex de,hl
+    pop hl
+    ret
+
+editor_draw_slots:
+    ld a,(editor_save_slot)
+    ld de,216*128+40
+    call editor_draw_slot_number
+    ld a,(editor_load_slot)
+    ld de,216*128+80
+editor_draw_slot_number:
+    ld b,0
+    cp 10
+    jr c,editor_draw_slot_digits
+    sub 10
+    inc b
+editor_draw_slot_digits:
+    push af
+    push de
+    ld a,b
+    call editor_draw_digit
+    pop de
+    inc de
+    inc de
+    inc de
+    inc de
+    pop af
+    jr editor_draw_digit
 
 editor_draw_counter:
     ld a,(editor_erase_budget)
-    ld hl,pl_editor_counter_tiles
-    call editor_tile_address
     ld de,208*128+116
+editor_draw_digit:
+    push de
+    ld hl,pl_editor_digit_tiles
+    call editor_tile_address
+    pop de
     ld bc,0804h
     jp title_rect
 
@@ -572,6 +700,8 @@ editor_previous_b2: defb 0
 editor_menu: defb 0
 editor_brush: defb 0
 editor_choice: defb 0
-editor_saved: defb 0
 editor_erase_budget: defb 0
-editor_saved_budget: defb 0
+editor_slot_valid: defs EDITOR_SLOTS
+editor_save_slot: defb 0
+editor_load_slot: defb 0
+editor_last_slot: defb 0

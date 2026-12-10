@@ -250,7 +250,7 @@ title_hand:
     defw 165*128+32,pl_title_cursor_2
 
 SECTION code_compiler
-PUBLIC pl_frontend_unpack, title_rect, title_rect_high, pl_frontend_trigger
+PUBLIC pl_frontend_unpack, pl_frontend_unpack_high, title_rect, title_rect_high, pl_frontend_trigger
 pl_frontend_trigger:
     ld a,8
     call 0141h
@@ -303,6 +303,7 @@ title_rect_next:
 
 pl_frontend_unpack:
     xor a
+pl_frontend_unpack_high:
     call sms2msx_vdp_write_address_regs
     ld c,98h
 frontend_next_run:

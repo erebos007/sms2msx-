@@ -1,7 +1,7 @@
 ; Cold-start RoundIntro_Run and RoundWait_Run, based on SMS bank 0.
 SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
-EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, pl_frontend_unpack
+EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
 EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_round_score_bcd
@@ -552,7 +552,7 @@ intro_command:
     ret
 
 wait_snapshot:
-    defw 16,112,16,336,176,48
+    defw 16,112,16,848,176,48
     defb 0,0,0d0h
 wait_page_copy:
     defw 0,0,0,512,256,192
@@ -597,14 +597,15 @@ SECTION CODE_10
 wait_load_actors:
     ld hl,pl_wait_actors
     ld de,8000h
-    jp pl_frontend_unpack
+    ld a,1
+    jp pl_frontend_unpack_high
 
 SECTION data_compiler
 wait_restore:
-    defw 0,336,0,112,34,48
+    defw 0,848,0,112,34,48
     defb 0,0,0d0h
 wait_actor_command:
-    defw 0,256,0,0,32,40
+    defw 0,768,0,0,32,40
     defb 0,0,98h
 
 SECTION bss_compiler
