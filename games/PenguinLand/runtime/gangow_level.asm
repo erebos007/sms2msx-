@@ -960,6 +960,8 @@ service_bear:
     or a
     call nz,splash_bear
 tick_bear:
+    ld a,(ix+BEAR_STATE)
+    push af
     push ix
     ld h,0
     ld a,(player_x)
@@ -1005,6 +1007,13 @@ push_busy_flag:
     pop bc
     pop bc
     pop bc
+    pop af
+    cp 3
+    jr z,bear_tick_result
+    ld a,(ix+BEAR_STATE)
+    cp 3
+    call z,sound_splash
+bear_tick_result:
     push hl
     call vulnerable_bear
     jr z,apply_effect
@@ -1043,6 +1052,8 @@ effect_push_egg_right:
     ld hl,200h
 apply_egg_speed:
     ld (_pl_egg_vx_fp),hl
+    ld a,8ah
+    call pl_psg_request
     jr service_next
 effect_turn:
     cp 6
@@ -1084,7 +1095,9 @@ splash_bear:
     push ix
     call _pl_gangow_splash
     pop hl
-    ret
+sound_splash:
+    ld a,8ch
+    jp pl_psg_request
 
 blank_ground: defb 0,0,0,0
 
