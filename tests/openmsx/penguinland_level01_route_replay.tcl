@@ -141,9 +141,28 @@ proc route {} {
                     if {$x<=184} {keymatrixup 8 16; enter drop_settle}
                 }
                 drop_settle {
-                    if {$egg_y>=176 && $scroll>=96 && $y==128 && $grounded && $x>=184 && $x<=197} {
-                        keymatrixdown 6 2
-                        enter dig4
+                    if {$egg_y>=176 && $scroll>=96 && $y==128 && $grounded} {
+                        if {$x<184} {
+                            # An airborne side contact can change the landing X.
+                            keymatrixdown 8 128
+                            enter drop_align
+                        } elseif {$x<=197} {
+                            keymatrixdown 6 2
+                            enter dig4
+                        }
+                    }
+                }
+                drop_align {
+                    if {$x>=185} {
+                        keymatrixup 8 128
+                        keymatrixdown 8 16
+                        enter drop_face_left
+                    }
+                }
+                drop_face_left {
+                    if {$elapsed>=2} {
+                        keymatrixup 8 16
+                        enter drop_settle
                     }
                 }
                 dig4 {
@@ -151,7 +170,7 @@ proc route {} {
                     if {$dig_phase>=24} {keymatrixdown 8 16; enter approach4}
                 }
                 approach4 {
-                    if {$x<=180} {keymatrixup 8 16; enter settle4}
+                    if {$x<=176} {keymatrixup 8 16; enter settle4}
                 }
                 settle4 {
                     if {$grounded && $y>=160 &&

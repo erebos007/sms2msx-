@@ -3,6 +3,7 @@
 SECTION CODE_4
 PUBLIC _pl_player_walk_service
 EXTERN _penguin, _player_facing_right, _level_classes, _pl_bg_anim_frame
+EXTERN _pl_level_rock, _pl_player_scroll_px
 
 _pl_player_walk_service:
     ; sccz80 pushes left, then right, as two stack words.
@@ -80,6 +81,15 @@ accelerate_right:
     ld hl,256
 store_velocity:
     ld (_pl_player_vx_fp),hl
+    ld a,(_pl_level_rock+3)
+    or a
+    jr z,probe_velocity
+    ld a,(_penguin+10)
+    or a
+    jr nz,probe_velocity
+    call air_rock_contact
+    ld hl,(_pl_player_vx_fp)
+probe_velocity:
     ld a,l
     or h
     jr z,integrate
@@ -124,6 +134,96 @@ integrate:
     ld a,h
     adc a,0
     ld (_penguin+8),a
+    ret
+
+; SMS 1018h: while airborne, test the player's leading edge against the rock.
+; At rest use the held direction, or the full box with neither side held.
+air_rock_contact:
+    push bc
+    ld a,(_pl_level_rock+2)
+    sub 16
+    ld d,a
+    add a,8
+    ld e,a
+    ld a,(_pl_player_scroll_px)
+    ld b,a
+    ld a,(_penguin+5)
+    sub b
+    add a,2
+    ld h,a
+    add a,14
+    ld l,a
+    call rock_range_overlap
+    pop bc
+    ret nc
+
+    ld a,(_pl_level_rock+1)
+    sub 8
+    ld d,a
+    add a,16
+    ld e,a
+    ld hl,(_pl_player_vx_fp)
+    ld a,h
+    or l
+    jr z,air_rock_held
+    bit 7,h
+    jr nz,air_rock_left
+    jr air_rock_right
+air_rock_held:
+    ld a,b
+    or a
+    jr nz,air_rock_left
+    ld a,c
+    or a
+    jr nz,air_rock_right
+    ld a,(_penguin+1)
+    inc a
+    ld h,a
+    add a,14
+    ld l,a
+    jr air_rock_side
+air_rock_left:
+    ld a,(_penguin+1)
+    jr air_rock_point
+air_rock_right:
+    ld a,(_penguin+1)
+    add a,16
+air_rock_point:
+    ld h,a
+    ld l,a
+air_rock_side:
+    call rock_range_overlap
+    ret nc
+
+    ld hl,0
+    ld (_pl_player_vx_fp),hl
+    ld a,(_pl_level_rock+7)
+    or a
+    ld de,0080h
+    ld bc,0
+    jr nz,air_rock_move
+    ld de,0ff80h
+    dec bc
+air_rock_move:
+    ld hl,(_penguin)
+    add hl,de
+    ld (_penguin),hl
+    ld hl,(_penguin+2)
+    adc hl,bc
+    ld (_penguin+2),hl
+    ret
+
+; SMS 0C88h. First end is inclusive at the other interval's start.
+rock_range_overlap:
+    ld a,h
+    cp d
+    jr nc,rock_range_end
+    ld a,l
+    cp d
+    ccf
+    ret
+rock_range_end:
+    cp e
     ret
 
 ; HL = world pixel Y, BC = tile X. Returns NZ for a solid cell.
