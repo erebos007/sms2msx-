@@ -207,8 +207,10 @@ identify loop boundaries by matching repeated port writes over a whole phrase.
 The PenguinLand builder accepts those local traces through
 SMS2MSX_PSG_CAPTURE and SMS2MSX_PSG_EFFECT_CAPTURE. The converter emits
 banked register deltas for music and short period/volume frames for effects.
-Service the decoder on simulation ticks, including skipped renders. Keep the
-music shadow advancing while an effect owns channel C, then restore that
+Service the decoder from the BIOS VBlank hook, once per display interrupt.
+Do not acknowledge vertical blank in the presentation loop. Save and restore
+the mapper's raw page inside the hook without invoking the foreground banking
+stack. Keep the music shadow advancing while an effect owns channel C, then restore that
 channel from the shadow. SN tone C and noise share an AY channel in this
 implementation, so the resulting mix approximates the original.
 

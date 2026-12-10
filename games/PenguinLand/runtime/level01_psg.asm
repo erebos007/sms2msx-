@@ -2,16 +2,17 @@
 ; because the BIOS uses the PSG ports for joystick input.
 SECTION code_compiler
 PUBLIC pl_psg_reset, pl_psg_tick, pl_psg_jump, pl_psg_button2, pl_psg_request, psg_cursor
-EXTERN banked_call
+PUBLIC pl_psg_install_irq, pl_audio_bank_call
+EXTERN GET_P2, PUT_P2
 EXTERN pl_music_tick, pl_music_stop, pl_music_restore_c, pl_effect_directory
 
 pl_psg_reset:
+    di
     call pl_music_stop
     ld hl,0
     ld (psg_cursor),hl
     xor a
     ld (captured_effect),a
-    di
     ld a,7
     out (0a0h),a
     in a,(0a2h)
@@ -39,9 +40,11 @@ pl_psg_button2:
 pl_psg_jump:
     ld hl,jump_frames
 psg_queue:
+    di
     ld (psg_cursor),hl
     xor a
     ld (captured_effect),a
+    ei
     ret
 
 ; Queue a private capture when built in. Keep register pairs intact.
@@ -64,14 +67,67 @@ pl_psg_request:
     ld a,d
     or e
     jr z,request_done
+    di
     ld (psg_cursor),de
     inc hl
     ld a,(hl)
     ld (captured_effect),a
+    ei
 request_done:
     pop de
     pop hl
     ret
+
+; Install once while the CRT's initial mapped page is still selected.
+; GET_P2 returns raw page 1 on ASCII16, page 2 on ASCII8.
+pl_psg_install_irq:
+    di
+    call GET_P2
+    ld (audio_bank_stride),a
+    ld hl,0fd9fh
+    ld de,previous_timi
+    ld bc,5
+    ldir
+    ld a,0c9h
+    ld (de),a
+    ld a,0c3h
+    ld (0fd9fh),a
+    ld hl,audio_timi
+    ld (0fda0h),hl
+    ei
+    ret
+
+audio_timi:
+    push af
+    push bc
+    push de
+    push hl
+    call pl_psg_tick
+    pop hl
+    pop de
+    pop bc
+    pop af
+    jp previous_timi
+
+; A is the logical bank, HL the routine in its mapped window. The CRT's
+; banked_call shares stack pointers with foreground code. The ISR instead
+; uses GET_P2/PUT_P2 and restores the raw bank before returning.
+pl_audio_bank_call:
+    ld c,a
+    call GET_P2
+    push af
+    ld a,(audio_bank_stride)
+    cp 2
+    ld a,c
+    jr nz,audio_map
+    add a,a
+audio_map:
+    call PUT_P2
+    call audio_jump
+    pop af
+    jp PUT_P2
+audio_jump:
+    jp (hl)
 
 pl_psg_tick:
     call pl_music_tick
@@ -97,13 +153,12 @@ pl_psg_tick:
 psg_captured_dispatch:
     cp 1
     jr nz,psg_effect_banked_short
-    call banked_call
-    defw psg_capture_bank_one,1
-    ret
+    ld hl,psg_capture_bank_one & 0ffffh
+    jp pl_audio_bank_call
 psg_effect_banked_short:
-    call banked_call
-    defw psg_capture_bank_seven,7
-    ret
+    ld a,7
+    ld hl,psg_capture_bank_seven & 0ffffh
+    jp pl_audio_bank_call
 psg_captured_tick:
     ld hl,(psg_cursor)
     ld e,(hl)
@@ -122,7 +177,6 @@ psg_captured_tick:
     ld b,0
 psg_store_cursor:
     ld (psg_cursor),hl
-    di
     ld a,b
     or a
     jr z,psg_tonal
@@ -159,7 +213,6 @@ psg_write_mixer:
     ld a,h
     or l
     call z,pl_music_restore_c
-    ei
     ret
 
 ; SMS request 86h, taken from the channel-2 period/attenuation trace.
@@ -263,5 +316,7 @@ psg_capture_bank_seven:
     jp psg_captured_tick
 
 SECTION bss_compiler
+audio_bank_stride: defs 1
+previous_timi: defs 6
 psg_cursor: defs 2
 captured_effect: defs 1

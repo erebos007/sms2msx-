@@ -439,18 +439,11 @@ bitmap_vblank_open:
     ld a,(0fc9eh)
     ld hl,bitmap_jiffy
     sub (hl)
-    jr z,bitmap_pending_edge
+    ret z
     cp 1
     jr z,bitmap_check_retrace
     or a
     ret
-bitmap_pending_edge:
-    ld a,pl_adaptive_game
-    or a
-    ret nz
-    in a,(99h)
-    add a,a
-    ret nc
 bitmap_check_retrace:
     ld a,2
     out (99h),a

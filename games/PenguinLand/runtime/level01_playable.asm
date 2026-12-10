@@ -14,7 +14,7 @@ PUBLIC good_frames, first_vblank_miss
 EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
-EXTERN pl_psg_reset, pl_psg_tick, pl_psg_button2, pl_psg_request
+EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
@@ -64,6 +64,7 @@ defc TX_REV = 46
 defc Q_REV = 34
 
 _main:
+    call pl_psg_install_irq
     ld a,3
     ld (_pl_round_lives),a
     ld a,1
@@ -319,7 +320,6 @@ ending_loop:
     call z,pl_bitmap_begin_frame
     call load_fast_budget
 ending_tick:
-    call pl_psg_tick
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl
@@ -404,7 +404,6 @@ miss_border:
 miss_pause_store:
     ld (_pl_miss_ticks),a
 miss_pause:
-    call pl_psg_tick
     call wait_vblank
     ld hl,_pl_miss_ticks
     dec (hl)
@@ -548,17 +547,17 @@ read_jump_done:
     ret
 
 wait_vblank:
+    push bc
     di
-    xor a
-    out (99h),a
-    ld a,8fh
-    out (99h),a
-    in a,(99h)
+    ld a,(0fc9eh)
+    ld c,a
 wait_edge:
-    in a,(99h)
-    add a,a
-    jr nc,wait_edge
     ei
+    halt
+    ld a,(0fc9eh)
+    cp c
+    jr z,wait_edge
+    pop bc
     ret
 
 configure_display:
@@ -665,7 +664,6 @@ gfx_block:
     ret
 
 run_one_frame:
-    call pl_psg_tick
     ld hl,(_frame_count)
     inc hl
     ld (_frame_count),hl

@@ -2,7 +2,7 @@
 SECTION code_compiler
 PUBLIC pl_music_start_round, pl_music_start_clear, pl_music_stop, pl_music_tick
 PUBLIC pl_music_restore_c
-EXTERN banked_call, pl_music_round, pl_music_clear, psg_cursor
+EXTERN pl_audio_bank_call, pl_music_round, pl_music_clear, psg_cursor
 
 pl_music_start_round:
     ld hl,pl_music_round & 0ffffh
@@ -12,14 +12,16 @@ pl_music_start_clear:
     ld hl,pl_music_clear & 0ffffh
     ld a,7
 music_start:
+    di
     ld (music_bank),a
     ld (music_cursor),hl
+    ei
     ret
 
+; Called with interrupts disabled by pl_psg_reset.
 pl_music_stop:
     ld hl,0
     ld (music_cursor),hl
-    di
     ld a,8
     out (0a0h),a
     xor a
@@ -28,7 +30,6 @@ pl_music_stop:
     out (0a0h),a
     xor a
     out (0a1h),a
-    ei
     ret
 
 pl_music_tick:
@@ -39,13 +40,11 @@ pl_music_tick:
     ld a,(music_bank)
     cp 4
     jr nz,tick_clear
-    call banked_call
-    defw music_round_tick,4
-    ret
+    ld hl,music_round_tick & 0ffffh
+    jp pl_audio_bank_call
 tick_clear:
-    call banked_call
-    defw music_clear_tick,7
-    ret
+    ld hl,music_clear_tick & 0ffffh
+    jp pl_audio_bank_call
 
 decode_music_tick:
     ld hl,(music_cursor)
@@ -66,7 +65,6 @@ music_packet:
     ld b,a
     or a
     jr z,save_music_cursor
-    di
 music_changes:
     ld a,(hl)
     inc hl
@@ -74,7 +72,6 @@ music_changes:
     inc hl
     call music_register
     djnz music_changes
-    ei
 save_music_cursor:
     ld (music_cursor),hl
     ret
