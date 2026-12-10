@@ -154,6 +154,13 @@ def run_case(rom_dir, output, machine, mapper, case):
         round_number = re.search(r"^_pl_round_number\s*= \$([a-fA-F0-9]+)", layout, re.M)
         if round_number:
             env["ROUND_ADDR"] = "0x" + round_number[1]
+    if case == "route" and rom.with_suffix(".map").exists():
+        layout = rom.with_suffix(".map").read_text()
+        title_poll = re.search(r"^pl_title_poll\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        title_wait = re.search(r"^wait_vblank\s*= \$([a-fA-F0-9]+)", layout, re.M)
+        if title_poll and title_wait:
+            env["TITLE_POLL"] = str(int(title_poll[1], 16) & 0xFFFF)
+            env["TITLE_WAIT"] = str(int(title_wait[1], 16))
     if case == "blocks":
         env["CRUSH_WITNESS"] = "1"
     if case == "walk":

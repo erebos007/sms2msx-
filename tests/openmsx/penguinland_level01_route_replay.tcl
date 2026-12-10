@@ -780,3 +780,19 @@ proc finish_route {pass} {
 debug watchpoint create -type write_mem -address [pl_result_addr 0x2F] -command route
 debug watchpoint create -type write_mem -address [pl_result_addr 0x27] -command round_outcome
 after time 900 { puts $evidence "TIMEOUT phase=$phase"; close $evidence; exit 1}
+
+# The startup firmware can execute at the same address in a different slot.
+if {[info exists ::env(TITLE_POLL)]} {
+    proc start_route_from_title {} {
+        if {[info exists ::title_started]} {return}
+        set ::title_started 1
+        after time 0.1 {keymatrixdown 8 1}
+        after time 0.25 {keymatrixup 8 1}
+        after time 0.4 {keymatrixdown 8 1}
+        after time 0.55 {keymatrixup 8 1}
+    }
+    set p $::env(TITLE_POLL)
+    set w $::env(TITLE_WAIT)
+    set condition [format {[byte %d] == 205 && [word %d] == %d} $p [expr {$p+1}] $w]
+    debug set_bp $p $condition start_route_from_title
+}

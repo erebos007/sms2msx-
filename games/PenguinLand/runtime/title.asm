@@ -1,0 +1,219 @@
+; Export title and round selection from SMS State_Title / State_RoundSelect.
+SECTION code_compiler
+PUBLIC pl_title_start
+EXTERN banked_call, pl_title_menu
+
+pl_title_start:
+    call banked_call
+    defw pl_title_menu,8
+    ret
+
+SECTION CODE_8
+PUBLIC pl_title_menu, pl_title_poll
+EXTERN pl_title_palette, pl_title_upper, pl_music_start_title
+EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
+EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
+EXTERN pl_title_round_one, pl_title_round_two, _pl_round_number
+EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
+EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, _read_jump
+
+pl_title_menu:
+    ld a,5
+    call 005fh
+    di
+    call _sms2msx_vdp_blank
+    ld hl,pl_title_palette
+    push hl
+    ld hl,16
+    push hl
+    call _sms2msx_vdp_set_palette
+    pop hl
+    pop hl
+    ld hl,pl_title_upper
+    ld de,0
+    call title_upload_half
+    call banked_call
+    defw pl_title_lower_upload,9
+    xor a
+    ld (title_choice),a
+    ld (title_direction),a
+    ld a,1
+    ld (title_trigger),a
+    call title_draw_cursor
+    call _sms2msx_vdp_unblank
+    call pl_music_start_title
+
+pl_title_poll:
+    call wait_vblank
+    call title_read_direction
+    ld a,(title_direction)
+    ld b,a
+    ld a,l
+    ld (title_direction),a
+    cp b
+    call nz,title_move
+    ld a,8
+    call 0141h
+    bit 0,a
+    jr z,title_pressed
+    ld a,6
+    call 0141h
+    bit 1,a
+    jr z,title_pressed
+    call _read_jump
+    ld a,l
+    or a
+    jr nz,title_pressed
+    ld a,3
+    call 00d8h
+    or a
+    jr nz,title_pressed
+    ld a,4
+    call 00d8h
+    or a
+    jr nz,title_pressed
+    ld (title_trigger),a
+    jr pl_title_poll
+title_pressed:
+    ld a,(title_trigger)
+    or a
+    jr nz,pl_title_poll
+    inc a
+    ld (title_trigger),a
+    ld a,(title_choice)
+    cp 2
+    ret z
+    or a
+    jr nz,pl_title_poll
+    ld a,2
+    call title_set_cursor
+    jr pl_title_poll
+
+title_read_direction:
+    ld a,8
+    call 0141h
+    ld l,1
+    bit 5,a
+    ret z
+    ld l,5
+    bit 6,a
+    ret z
+    jp _read_direction
+
+title_move:
+    cp 1
+    jr z,title_move_up
+    cp 5
+    ret nz
+    ld b,1
+    jr title_move_choice
+title_move_up:
+    ld b,0
+title_move_choice:
+    ld a,(title_choice)
+    cp 2
+    jr z,title_change_round
+    cp b
+    ret z
+    ld a,b
+title_set_cursor:
+    push af
+    di
+    ld hl,title_blank
+    call title_cursor_address
+    pop af
+    ld (title_choice),a
+    call title_draw_cursor
+    ei
+    ret
+title_change_round:
+    ld a,(_pl_round_number)
+    xor 3
+    ld (_pl_round_number),a
+    ld hl,pl_title_round_one
+    cp 1
+    jr z,title_draw_round
+    ld hl,pl_title_round_two
+title_draw_round:
+    ld de,168*128+100
+    ld b,8
+    ld c,4
+    di
+    call title_rect
+    ei
+    ret
+
+title_draw_cursor:
+    ld hl,title_hand
+title_cursor_address:
+    ld a,(title_choice)
+    add a,a
+    add a,a
+    ld e,a
+    ld d,0
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld a,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,a
+    ld bc,1008h
+title_rect:
+    push bc
+    push de
+    xor a
+    call sms2msx_vdp_write_address_regs
+    pop de
+    pop bc
+    push bc
+    ld b,c
+    ld c,98h
+    otir
+    ld a,e
+    add a,128
+    ld e,a
+    jr nc,title_rect_next
+    inc d
+title_rect_next:
+    pop bc
+    djnz title_rect
+    ret
+
+title_blank:
+    defw 133*128+32,pl_title_blank_0
+    defw 149*128+32,pl_title_blank_1
+    defw 165*128+32,pl_title_blank_2
+title_hand:
+    defw 133*128+32,pl_title_cursor_0
+    defw 149*128+32,pl_title_cursor_1
+    defw 165*128+32,pl_title_cursor_2
+
+SECTION code_compiler
+PUBLIC title_upload_half
+title_upload_half:
+    xor a
+    call sms2msx_vdp_write_address_regs
+    ld c,98h
+    ld a,48
+title_upload_chunk:
+    ld b,0
+    otir
+    dec a
+    jr nz,title_upload_chunk
+    ret
+
+SECTION CODE_9
+EXTERN pl_title_lower
+pl_title_lower_upload:
+    ld hl,pl_title_lower
+    ld de,96*128
+    jp title_upload_half
+
+SECTION bss_compiler
+title_choice: defb 0
+title_trigger: defb 0
+title_direction: defb 0
+

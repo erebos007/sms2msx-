@@ -167,3 +167,18 @@ to R#17: AII must be zero (`R#17=20h`) for OTIR to auto-increment from R#32
 through R#46. That ROM passed static checks, but the archive explicitly says
 it was **not runtime-tested**. This byte-layout proof does not change that
 runtime-validation status.
+
+## Export title and MegaROM layout
+
+The SCREEN 5 blit profile uses the SMS export title tile patterns, name table
+and CRAM from the verified source ROM. The extractor preserves tile orientation
+and composites the original cursor at its SMS coordinates. Generate boot art
+at build time and transfer it while the VDP is blank. Keep the gameplay banks
+stable and place new assets in separate 16 KiB logical banks. The title bitmap
+uses banks 8 and 9 and its PSG stream uses bank 10. The linker packages these
+as a 256 KiB cartridge for ASCII8 and ASCII16.
+
+The build checks both the total ROM size and each populated bank. During
+emulator verification, qualify a breakpoint on a banked entry by the mapped
+instruction bytes. The MSX firmware can run at the same address before the
+cartridge starts.

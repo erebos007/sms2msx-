@@ -15,6 +15,7 @@ EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
+EXTERN pl_title_start
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
@@ -70,6 +71,7 @@ _main:
     ld (_pl_round_lives),a
     ld a,1
     ld (_pl_round_number),a
+    call pl_title_start
 reset_round:
     call pl_psg_reset
     xor a

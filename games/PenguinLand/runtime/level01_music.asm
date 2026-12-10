@@ -1,9 +1,13 @@
 ; Native AY register stream player. The tables stay in their ROM banks.
 SECTION code_compiler
-PUBLIC pl_music_start_round, pl_music_start_clear, pl_music_stop, pl_music_tick
+PUBLIC pl_music_start_title, pl_music_start_round, pl_music_start_clear, pl_music_stop, pl_music_tick
 PUBLIC pl_music_restore_c
-EXTERN pl_audio_bank_call, pl_music_round, pl_music_clear, psg_cursor
+EXTERN pl_audio_bank_call, pl_music_round, pl_music_clear, pl_music_title, psg_cursor
 
+pl_music_start_title:
+    ld hl,pl_music_title & 0ffffh
+    ld a,10
+    jr music_start
 pl_music_start_round:
     ld hl,pl_music_round & 0ffffh
     ld a,4
@@ -38,12 +42,18 @@ pl_music_tick:
     or h
     ret z
     ld a,(music_bank)
+    cp 10
+    jr z,tick_title
     cp 4
     jr nz,tick_clear
     ld hl,music_round_tick & 0ffffh
     jp pl_audio_bank_call
 tick_clear:
     ld hl,music_clear_tick & 0ffffh
+    jp pl_audio_bank_call
+
+tick_title:
+    ld hl,decode_music_tick
     jp pl_audio_bank_call
 
 decode_music_tick:

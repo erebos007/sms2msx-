@@ -58,6 +58,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--effects", type=Path)
+    parser.add_argument("--title", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     traces = {}
@@ -67,7 +68,12 @@ def main():
             raise ValueError("unexpected source ROM")
         traces = {item["request"]: item for item in data["captures"]}
     lines = []
-    for request, (name, bank, loop, duration) in TRACKS.items():
+    tracks = dict(TRACKS)
+    if args.title:
+        tracks[0x81] = ("title", 10, 192, 1151)
+    else:
+        lines.extend(("SECTION code_compiler", "PUBLIC pl_music_title", "defc pl_music_title = 0"))
+    for request, (name, bank, loop, duration) in tracks.items():
         lines.extend((f"SECTION CODE_{bank}", f"PUBLIC pl_music_{name}",
                       f"pl_music_{name}:"))
         capture = traces.get(request)

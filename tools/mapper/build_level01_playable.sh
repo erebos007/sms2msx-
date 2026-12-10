@@ -219,6 +219,9 @@ case "$C0_EXTRA_SOURCES" in
     if [ -n "${SMS2MSX_PSG_EFFECT_CAPTURE:-}" ]; then
       set -- "$@" --effects "$SMS2MSX_PSG_EFFECT_CAPTURE"
     fi
+    if [ "${SMS2MSX_VIDEO_OUTPUT:-screen4}" = screen5-blit ]; then
+      set -- "$@" --title
+    fi
     python3 tools/mapper/generate_level01_psg_music.py "$@" --out "$OUT/psg_music.asm"
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_music.asm $OUT/psg_music.asm"
     ;;
@@ -271,6 +274,13 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
     printf 'SECTION code_compiler\nPUBLIC pl_bitmap_pose_rects\npl_bitmap_pose_rects: defb 0\nPUBLIC pl_bitmap_anim_level1, pl_bitmap_anim_level2\npl_bitmap_anim_level1: defb 0\npl_bitmap_anim_level2: defb 0\nSECTION CODE_6\nPUBLIC pl_bitmap_pose_stream\npl_bitmap_pose_stream: defb 0\n' > "$OUT/bitmap_poses.asm"
   fi
   C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm"
+  if [ "$video_option" = 6 ]; then
+    python3 tools/mapper/generate_penguinland_title.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
+      --out "$OUT/title_assets.asm"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/title.asm $OUT/title_assets.asm"
+  else
+    printf 'SECTION code_compiler\nPUBLIC pl_title_start\npl_title_start: ret\n' >> "$OUT/video_option.asm"
+  fi
 elif [ "$video_option" != 0 ]; then
   echo "Alternate video output requires the native playable profile" >&2; exit 2
 elif [ "${PLAYABLE_SAT#*playable_sat.asm}" != "$PLAYABLE_SAT" ]; then
@@ -293,7 +303,6 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   $PNT_SOURCES \
   games/PenguinLand/runtime/pnt_chunk_upload.asm \
   $BANK_STUBS "$BANK3" $BANK6 $POSTMAP_RUNTIME > "$rom.build.log" 2>&1
- test "$(wc -c < "$rom.rom" | tr -d ' ')" = 131072
  python3 - "$rom.map" "$PLAYABLE_MAIN" <<'PYMAP'
 from pathlib import Path
 import re,sys
@@ -302,9 +311,14 @@ s=map_path.read_text()
 if sys.argv[2].endswith(".asm"):
     native_c_sources = re.findall(r"(?:games/PenguinLand|src/backend/msx2|build/penguinland-playable)/[^ ,]*\.c(?=::|:)", s)
     assert not native_c_sources, f"C sources in native ROM: {sorted(set(native_c_sources))}"
-for bank in range(1,8):
-    payload=map_path.with_name(f"{map_path.stem}_BANK_{bank:02X}.bin")
-    assert payload.stat().st_size<=0x4000, f"{payload.name} exceeds 16 KiB"
+rom = map_path.with_suffix(".rom")
+size = rom.stat().st_size
+assert 0x20000 <= size <= 0x200000 and size & (size - 1) == 0, f"invalid MegaROM size: {size}"
+for payload in map_path.parent.glob(f"{map_path.stem}_BANK_*.bin"):
+    bank = int(payload.stem.rsplit("_", 1)[1], 16)
+    payload_size = payload.stat().st_size
+    assert payload_size <= 0x4000, f"{payload.name} exceeds 16 KiB"
+    assert not payload_size or bank * 0x4000 + payload_size <= size, f"{payload.name} missing from ROM"
 m=re.search(r'^__CODE_END_head\s*= \$([0-9A-Fa-f]+)',s,re.M)
 assert m, 'fixed ROM code head not found'
 end=int(m.group(1),16)
