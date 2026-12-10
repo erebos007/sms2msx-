@@ -5,11 +5,8 @@ EXTERN _penguin, _pl_player_vy_fp, _pl_player_vx_fp, _pl_player_on_egg
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_state
 EXTERN _pl_player_terrain_solid
 
+; B = held left, C = held right. Called before Object_MoveX integration.
 _pl_grounded_egg_push:
-    ld hl,(_pl_player_vx_fp)
-    ld a,h
-    or l
-    ret z
     ld a,(_penguin+10)
     or a
     ret z
@@ -17,10 +14,14 @@ _pl_grounded_egg_push:
     bit 7,a
     ret nz
     ld a,(_pl_preview_egg_state)
-    cp 12h
-    ret nz
+    sub 12h
+    cp 2
+    ret nc
+
+    ; Source interval rule accepts foot == egg top on one side,
+    ; and requires player top < egg foot on the other.
     ld hl,(_penguin+5)
-    ld de,29                  ; abs(player foot Y - egg foot Y) < 14
+    ld de,30
     add hl,de
     ld de,(_pl_preview_egg_world_y)
     or a
@@ -29,35 +30,95 @@ _pl_grounded_egg_push:
     or a
     ret nz
     ld a,l
-    cp 27
+    cp 28
     ret nc
-    ld a,(_pl_player_vx_fp+1)
-    add a,a
-    ld de,16                  ; player's foot anchor + 8
-    jr nc,push_front
-    ld e,0                    ; player's foot anchor - 8
-push_front:
-    ld hl,(_penguin+1)
-    add hl,de
+
+    ld hl,(_pl_player_vx_fp)
+    ld a,h
+    or l
+    jr nz,push_velocity_dir
+    ld a,b
+    or a
+    jr nz,push_left
+    ld a,c
+    or a
+    jr nz,push_right
+    ; No direction uses the entire box, both sides at +/- 7.
+    ld de,22
+    ld b,28
+    jr push_test
+push_velocity_dir:
+    bit 7,h
+    jr z,push_right
+push_left:
     ld de,7
+    jr push_point
+push_right:
+    ld de,23
+push_point:
+    ld b,14
+push_test:
+    ld hl,(_penguin+1)
     add hl,de
     ld a,(_pl_preview_egg_x)
     ld e,a
+    ld d,0
     or a
     sbc hl,de
     ld a,h
     or a
     ret nz
     ld a,l
-    cp 14
+    cp b
     ret nc
+
+    ld a,(_pl_preview_egg_state)
+    cp 13h
+    jr z,push_bounce
     ld a,(_pl_preview_egg_x)
     ld hl,(_pl_preview_egg_world_y)
     ld de,(_pl_player_vx_fp)
     call egg_side_probe
-    jp nz,stop_horizontal
+    jr nz,push_blocked
     ld hl,(_pl_player_vx_fp)
+    ld a,h
+    or l
+    jr z,push_align
     ld (_pl_egg_vx_fp),hl
+    ret
+
+push_bounce:
+    ld de,(_pl_player_vx_fp)
+    ld hl,0
+    or a
+    sbc hl,de
+    ld (_pl_player_vx_fp),hl
+    ld a,h
+    or l
+    ret nz
+    jr push_align
+push_blocked:
+    call stop_horizontal
+
+; Penguin_AlignEgg (143Eh) nudges X away from the egg by one pixel.
+; The distance check is asymmetric and does not change the fraction.
+push_align:
+    ld a,(_penguin+1)
+    add a,8
+    ld b,a
+    ld a,(_pl_preview_egg_x)
+    sub b
+    ld de,-1
+    jr nc,push_align_range
+    neg
+    inc a
+    ld de,1
+push_align_range:
+    cp 15
+    ret nc
+    ld hl,(_penguin+1)
+    add hl,de
+    ld (_penguin+1),hl
     ret
 
 _pl_egg_roll_x:

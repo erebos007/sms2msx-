@@ -16,9 +16,23 @@ _pl_player_walk_service:
     jp pl_player_walk_regs
 
 SECTION code_compiler
-PUBLIC pl_player_walk_regs
-; B = left and C = right, as normalized by the native dispatcher.
+PUBLIC pl_player_walk_regs, pl_player_walk_prepare_regs, pl_player_walk_integrate
 pl_player_walk_regs:
+    call pl_player_walk_prepare_regs
+pl_player_walk_integrate:
+    ; Keep the integer X for Object_MoveX's MSX equivalent. The carry
+    ; from the fractional byte contributes one pixel to the integer Vx.
+    ld hl,(_pl_player_vx_fp)
+    ld a,(_penguin)
+    add a,l
+    ld (_penguin),a
+    ld a,h
+    adc a,0
+    ld (_penguin+8),a
+    ret
+
+; B = left and C = right, as normalized by the native dispatcher.
+pl_player_walk_prepare_regs:
     ld a,b
     or c
     ld d,a
@@ -92,7 +106,7 @@ store_velocity:
 probe_velocity:
     ld a,l
     or h
-    jr z,integrate
+    ret z
     ld de,14
     bit 7,h
     jr z,probe_x
@@ -120,20 +134,10 @@ probe_x:
     ld de,3
     add hl,de
     call solid_at
-    jr z,integrate
+    ret z
 blocked:
     ld hl,0
     ld (_pl_player_vx_fp),hl
-integrate:
-    ; Keep the integer X for Object_MoveX's MSX equivalent. The carry
-    ; from the fractional byte contributes one pixel to the integer Vx.
-    ld hl,(_pl_player_vx_fp)
-    ld a,(_penguin)
-    add a,l
-    ld (_penguin),a
-    ld a,h
-    adc a,0
-    ld (_penguin+8),a
     ret
 
 ; SMS 1018h: while airborne, test the player's leading edge against the rock.

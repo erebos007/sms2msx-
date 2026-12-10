@@ -440,7 +440,7 @@ proc route {} {
                     }
                 }
                 approach36 {
-                    if {$x>=190} {keymatrixup 8 128; enter drop36}
+                    if {$x>=185} {keymatrixup 8 128; enter drop36}
                 }
                 drop36 {
                     if {$y>=514} {keymatrixdown 8 16; enter left36}

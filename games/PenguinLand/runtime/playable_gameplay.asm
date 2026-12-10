@@ -9,7 +9,7 @@ EXTERN _previous_trigger, _penguin_frame, _frame_count, _idle_clock
 EXTERN _pl_level_gangow_player_tick, _pl_player_scroll_px, _pl_player_on_egg
 EXTERN _pl_onegg_runtime_service, _pl_onegg_runtime_enter, _pl_player_start_jump_velocity
 EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
-EXTERN pl_player_walk_regs, _pl_player_vx_fp, _pl_grounded_egg_push
+EXTERN pl_player_walk_prepare_regs, pl_player_walk_integrate, _pl_player_vx_fp, _pl_grounded_egg_push
 EXTERN _pl_actor_step, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
@@ -130,7 +130,13 @@ walk:
     ld b,a
     ld a,(walk_right)
     ld c,a
-    call pl_player_walk_regs
+    call pl_player_walk_prepare_regs
+    ld a,(walk_left)
+    ld b,a
+    ld a,(walk_right)
+    ld c,a
+    call _pl_grounded_egg_push
+    call pl_player_walk_integrate
     ld hl,(previous_x+2)
     push hl
     ld hl,(previous_x)
@@ -141,7 +147,6 @@ walk:
     ld a,l
     or a
     jp nz,save_trigger
-    call _pl_grounded_egg_push
     ld a,(_penguin+10)
     or a
     call nz,walk_animation
