@@ -182,3 +182,15 @@ The build checks both the total ROM size and each populated bank. During
 emulator verification, qualify a breakpoint on a banked entry by the mapped
 instruction bytes. The MSX firmware can run at the same address before the
 cartridge starts.
+
+## Cold-start round presentation
+
+The SCREEN 5 blit start sequence follows SMS bank 0's RoundIntro_Run and
+RoundWait_Run. The first scene uses source tiles, metatiles, palettes and
+the step-2 message. The waiting scene advances the penguin and egg with
+the source 8.8 velocities. It stages the sprite frames in VRAM page 1,
+restores each previous actor rectangle with HMMM, then draws transparent
+poses with LMMM. The waiting backdrop shares the SCREEN 5 palette with
+the actors and uses the closest colors when their combined palette exceeds
+the available entries. Banks 11 to 14 keep presentation assets out of the
+gameplay banks.

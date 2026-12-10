@@ -1,11 +1,13 @@
 ; Export title and round selection from SMS State_Title / State_RoundSelect.
 SECTION code_compiler
 PUBLIC pl_title_start
-EXTERN banked_call, pl_title_menu
+EXTERN banked_call, pl_title_menu, pl_intro_run
 
 pl_title_start:
     call banked_call
     defw pl_title_menu,8
+    call banked_call
+    defw pl_intro_run,11
     ret
 
 SECTION CODE_8
@@ -52,25 +54,7 @@ pl_title_poll:
     ld (title_direction),a
     cp b
     call nz,title_move
-    ld a,8
-    call 0141h
-    bit 0,a
-    jr z,title_pressed
-    ld a,6
-    call 0141h
-    bit 1,a
-    jr z,title_pressed
-    call _read_jump
-    ld a,l
-    or a
-    jr nz,title_pressed
-    ld a,3
-    call 00d8h
-    or a
-    jr nz,title_pressed
-    ld a,4
-    call 00d8h
-    or a
+    call pl_frontend_trigger
     jr nz,title_pressed
     ld (title_trigger),a
     jr pl_title_poll
@@ -161,6 +145,44 @@ title_cursor_address:
     ld h,(hl)
     ld l,a
     ld bc,1008h
+    jp title_rect
+
+title_blank:
+    defw 133*128+32,pl_title_blank_0
+    defw 149*128+32,pl_title_blank_1
+    defw 165*128+32,pl_title_blank_2
+title_hand:
+    defw 133*128+32,pl_title_cursor_0
+    defw 149*128+32,pl_title_cursor_1
+    defw 165*128+32,pl_title_cursor_2
+
+SECTION code_compiler
+PUBLIC title_upload_half, title_rect, pl_frontend_trigger
+pl_frontend_trigger:
+    ld a,8
+    call 0141h
+    and 1
+    jr z,frontend_key
+    ld a,6
+    call 0141h
+    and 2
+    jr z,frontend_key
+    call _read_jump
+    ld a,l
+    or a
+    ret nz
+    ld a,3
+    call 00d8h
+    or a
+    ret nz
+    ld a,4
+    call 00d8h
+    or a
+    ret
+frontend_key:
+    inc a
+    ret
+
 title_rect:
     push bc
     push de
@@ -182,17 +204,7 @@ title_rect_next:
     djnz title_rect
     ret
 
-title_blank:
-    defw 133*128+32,pl_title_blank_0
-    defw 149*128+32,pl_title_blank_1
-    defw 165*128+32,pl_title_blank_2
-title_hand:
-    defw 133*128+32,pl_title_cursor_0
-    defw 149*128+32,pl_title_cursor_1
-    defw 165*128+32,pl_title_cursor_2
 
-SECTION code_compiler
-PUBLIC title_upload_half
 title_upload_half:
     xor a
     call sms2msx_vdp_write_address_regs

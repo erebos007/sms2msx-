@@ -1,0 +1,324 @@
+; Cold-start RoundIntro_Run and RoundWait_Run, based on SMS bank 0.
+SECTION CODE_11
+PUBLIC pl_intro_run, pl_intro_wait_frame
+EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_upload_half
+EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
+EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
+EXTERN pl_psg_reset, pl_psg_request, _pl_round_number
+EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_two
+EXTERN pl_intro_pose_0, pl_intro_pose_1, pl_intro_pose_2, pl_intro_pose_3, pl_intro_message
+EXTERN pl_wait_upper, pl_wait_lower, pl_wait_actors, pl_wait_palette
+
+pl_intro_run:
+    call pl_psg_reset
+    di
+    call _sms2msx_vdp_blank
+    ld hl,pl_intro_palette
+    call intro_palette
+    xor a
+    ld de,0
+    call sms2msx_vdp_write_address_regs
+    ld a,(pl_intro_fill)
+    ld c,96
+intro_fill_chunk:
+    ld b,0
+intro_fill_byte:
+    out (98h),a
+    djnz intro_fill_byte
+    dec c
+    jr nz,intro_fill_chunk
+    ld hl,pl_intro_labels
+    ld de,72*128
+    ld bc,3880h
+    call title_rect
+    ld a,(_pl_round_number)
+    cp 2
+    jr nz,intro_start_pose
+    ld hl,pl_intro_two
+    ld de,120*128+76
+    ld bc,0804h
+    call title_rect
+intro_start_pose:
+    xor a
+    ld (intro_frame),a
+    call intro_draw_pose
+    call _sms2msx_vdp_unblank
+    ld a,84h
+    call pl_psg_request
+    ei
+    ld a,1
+    ld (intro_trigger),a
+    ld a,12
+    ld (intro_anim),a
+    ld hl,256
+    ld (intro_ticks),hl
+intro_active:
+    call wait_vblank
+    call intro_button_edge
+    jr z,intro_tick
+    call pl_psg_reset
+    jr intro_message
+intro_tick:
+    call intro_animate
+    ld hl,(intro_ticks)
+    dec hl
+    ld (intro_ticks),hl
+    ld a,h
+    or l
+    jr nz,intro_active
+intro_message:
+    di
+    ld hl,pl_intro_message
+    ld de,144*128+24
+    ld bc,1050h
+    call title_rect
+    ei
+    ld b,64
+intro_show_message:
+    call wait_vblank
+    push bc
+    call intro_button_edge
+    call intro_animate
+    pop bc
+    djnz intro_show_message
+
+    di
+    call _sms2msx_vdp_blank
+    call banked_call
+    defw wait_load_upper,12
+    call banked_call
+    defw wait_load_lower,13
+    call banked_call
+    defw wait_load_actors,14
+    ld hl,wait_snapshot
+    call intro_command
+    ld hl,2000h
+    ld (wait_penguin_x),hl
+    ld hl,3a00h
+    ld (wait_egg_x),hl
+    ld hl,9800h
+    ld (wait_egg_y),hl
+    xor a
+    ld (intro_frame),a
+    ld (intro_anim),a
+    call wait_draw_actors
+    call pl_bitmap_wait_command
+    call _sms2msx_vdp_unblank
+    ld a,95h
+    call pl_psg_request
+    ei
+
+pl_intro_wait_frame:
+    call wait_vblank
+    call intro_button_edge
+    ret nz
+    ld hl,(wait_penguin_x)
+    ld a,h
+    cp 88h
+    jr nc,wait_egg
+    ld de,004eh
+    add hl,de
+    ld (wait_penguin_x),hl
+wait_egg:
+    ld hl,(wait_egg_x)
+    ld a,h
+    cp 0a8h
+    jr nc,wait_fall
+    ld de,004eh
+    add hl,de
+    ld (wait_egg_x),hl
+    jr wait_animate
+wait_fall:
+    ld hl,(wait_egg_y)
+    ld de,0080h
+    add hl,de
+    ld (wait_egg_y),hl
+    ld a,h
+    cp 09ch
+    ret nc
+wait_animate:
+    ld hl,intro_anim
+    inc (hl)
+    ld a,(hl)
+    and 7
+    jr nz,wait_redraw
+    ld hl,intro_frame
+    inc (hl)
+wait_redraw:
+    ; Restore and redraw on alternate VBlanks. Motion still advances every tick.
+    ld a,(intro_anim)
+    rrca
+    jr c,pl_intro_wait_frame
+    di
+    call wait_restore_actors
+    call wait_draw_actors
+    ei
+    jr pl_intro_wait_frame
+
+intro_palette:
+    push hl
+    ld hl,16
+    push hl
+    call _sms2msx_vdp_set_palette
+    pop hl
+    pop hl
+    ret
+
+intro_button_edge:
+    call pl_frontend_trigger
+    jr z,intro_released
+    ld a,(intro_trigger)
+    xor 1
+    ld b,a
+    ld a,1
+    ld (intro_trigger),a
+    ld a,b
+    or a
+    ret
+intro_released:
+    xor a
+    ld (intro_trigger),a
+    ret
+
+intro_animate:
+    ld hl,intro_anim
+    dec (hl)
+    ret nz
+    ld (hl),12
+    ld a,(intro_frame)
+    inc a
+    and 3
+    ld (intro_frame),a
+    di
+    call intro_draw_pose
+    ei
+    ret
+intro_draw_pose:
+    ld a,(intro_frame)
+    add a,a
+    ld e,a
+    ld d,0
+    ld hl,intro_poses
+    add hl,de
+    ld a,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,a
+    ld de,17*128+54
+    ld bc,3014h
+    jp title_rect
+intro_poses:
+    defw pl_intro_pose_0,pl_intro_pose_1,pl_intro_pose_2,pl_intro_pose_3
+
+wait_restore_actors:
+    ld a,(wait_old_penguin)
+    and 0feh
+    ld (wait_restore+0),a
+    ld (wait_restore+4),a
+    ld hl,wait_restore
+    call intro_command
+    ld a,(wait_old_egg)
+    and 0feh
+    ld (wait_restore+0),a
+    ld (wait_restore+4),a
+    ld hl,wait_restore
+    jp intro_command
+
+wait_draw_actors:
+    ld a,(intro_frame)
+    and 7
+    rrca
+    rrca
+    rrca
+    ld (wait_actor_command),a
+    ld a,(wait_penguin_x+1)
+    sub 16
+    ld (wait_old_penguin),a
+    ld (wait_actor_command+4),a
+    ld a,113
+    ld (wait_actor_command+6),a
+    xor a
+    ld (wait_actor_command+2),a
+    ld a,40
+    ld (wait_actor_command+10),a
+    ld hl,wait_actor_command
+    call intro_command
+    ld a,(wait_egg_x+1)
+    sub 16
+    ld (wait_old_egg),a
+    ld (wait_actor_command+4),a
+    ld a,(wait_egg_y+1)
+    sub 31
+    ld (wait_actor_command+6),a
+    ld a,40
+    ld (wait_actor_command+2),a
+    ld a,32
+    ld (wait_actor_command+10),a
+    ld hl,wait_actor_command
+    jp intro_command
+
+intro_command:
+    call pl_bitmap_wait_command
+    ld a,32
+    out (99h),a
+    ld a,91h
+    out (99h),a
+    ld bc,0f9bh
+    otir
+    ret
+
+wait_snapshot:
+    defw 16,112,16,336,176,48
+    defb 0,0,0d0h
+SECTION CODE_12
+wait_load_upper:
+    ld hl,pl_wait_palette
+    push hl
+    ld hl,16
+    push hl
+    call _sms2msx_vdp_set_palette
+    pop hl
+    pop hl
+    ld hl,pl_wait_upper
+    ld de,0
+    jp title_upload_half
+
+SECTION CODE_13
+wait_load_lower:
+    ld hl,pl_wait_lower
+    ld de,96*128
+    jp title_upload_half
+
+SECTION CODE_14
+wait_load_actors:
+    ld a,0
+    ld de,8000h
+    call sms2msx_vdp_write_address_regs
+    ld hl,pl_wait_actors
+    ld a,36
+    ld c,98h
+wait_upload_chunk:
+    ld b,0
+    otir
+    dec a
+    jr nz,wait_upload_chunk
+    ret
+
+SECTION data_compiler
+wait_restore:
+    defw 0,336,0,112,34,48
+    defb 0,0,0d0h
+wait_actor_command:
+    defw 0,256,0,0,32,40
+    defb 0,0,98h
+
+SECTION bss_compiler
+intro_trigger: defb 0
+intro_frame: defb 0
+intro_anim: defb 0
+intro_ticks: defw 0
+wait_penguin_x: defw 0
+wait_egg_x: defw 0
+wait_egg_y: defw 0
+wait_old_penguin: defb 0
+wait_old_egg: defb 0

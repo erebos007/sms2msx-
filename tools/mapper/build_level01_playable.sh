@@ -277,7 +277,9 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
   if [ "$video_option" = 6 ]; then
     python3 tools/mapper/generate_penguinland_title.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
       --out "$OUT/title_assets.asm"
-    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/title.asm $OUT/title_assets.asm"
+    python3 tools/mapper/generate_penguinland_intro.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
+      --out "$OUT/intro_assets.asm"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/title.asm $OUT/title_assets.asm games/PenguinLand/runtime/round_intro.asm $OUT/intro_assets.asm"
   else
     printf 'SECTION code_compiler\nPUBLIC pl_title_start\npl_title_start: ret\n' >> "$OUT/video_option.asm"
   fi
