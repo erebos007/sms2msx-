@@ -1,8 +1,8 @@
 ; The mapped source record contains metadata followed by 440 packed cells.
 SECTION code_compiler
-PUBLIC pl_campaign_load
+PUBLIC pl_campaign_load, campaign_unpack, campaign_codes
 PUBLIC pl_campaign_palette, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim
-EXTERN banked_call, pl_audio_bank_call, _pl_round_number, _level_world, _level_classes
+EXTERN banked_call, pl_audio_bank_call, _pl_round_number, _level_world, _level_classes, pl_editor_active
 
 pl_campaign_load:
     ld a,(_pl_round_number)
@@ -33,7 +33,12 @@ campaign_copy:
     ld h,(hl)
     ld l,a
     ld de,pl_campaign_palette
-    ld bc,campaign_codes+440-pl_campaign_palette
+    ld bc,campaign_codes-pl_campaign_palette
+    ldir
+    ; Expand from the back of the class buffer. The last source row is
+    ; consumed before the last duplicate row reaches these addresses.
+    ld de,_level_classes+3080
+    ld bc,440
     ldir
     ret
 
@@ -44,6 +49,11 @@ campaign_unpack:
     push ix
     push iy
     ld ix,campaign_codes
+    ld a,(pl_editor_active)
+    or a
+    jr nz,campaign_unpack_ready
+    ld ix,_level_classes+3080
+campaign_unpack_ready:
     ld iy,_level_world
     ld hl,_level_classes
     ld a,55

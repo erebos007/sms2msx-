@@ -67,7 +67,7 @@ def build(rom, terrain, out):
     lines = ["SECTION CODE_3"]
     classes = [int(CLASSES[f"{code:X}"], 16) if code <= 10 else 0 for code in range(15)]
     emit(lines, "pl_campaign_templates", b"".join(
-        templates.get(code, bytes(4)) + bytes((classes[code],)) for code in range(15)
+        templates.get(code, templates[11]) + bytes((classes[code],)) for code in range(15)
     ))
     for first in range(FIRST, LAST + 1, ROUNDS_PER_BANK):
         bank = BANK + (first - FIRST) // ROUNDS_PER_BANK

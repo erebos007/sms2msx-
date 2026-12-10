@@ -4,7 +4,7 @@ PUBLIC pl_bitmap_actor_init, pl_bitmap_begin_frame, pl_bitmap_before_frame, pl_b
 PUBLIC pl_bitmap_draw_clock, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command, pl_bitmap_clone_tiles
 EXTERN banked_call, pl_bitmap_pose_rects, _penguin
 EXTERN wanted, _pl_round_time_fp, _pl_ending_active
-EXTERN pl_campaign_anim
+EXTERN pl_campaign_anim, pl_editor_active
 EXTERN _pl_round_number, _pl_bg_anim_frame, pl_bitmap_anim_level1, pl_bitmap_anim_level2
 
 ; The caller holds DI. Leave status register 0 selected for the BIOS.
@@ -249,6 +249,10 @@ draw_animated_terrain:
     or a
     ret nz
     push ix
+    ld ix,pl_campaign_anim
+    ld a,(pl_editor_active)
+    or a
+    jr nz,anim_positions
     ld a,(_pl_round_number)
     cp 2
     ld ix,pl_bitmap_anim_level1

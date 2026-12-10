@@ -1,12 +1,15 @@
 ; Export title and round selection from SMS State_Title / State_RoundSelect.
 SECTION code_compiler
 PUBLIC pl_title_start, pl_transition_intro
-EXTERN banked_call, pl_title_menu, pl_intro_run, pl_intro_mode
+EXTERN banked_call, pl_title_menu, pl_intro_run, pl_intro_mode, pl_editor_run
+EXTERN pl_editor_active
 
 pl_title_start:
     call banked_call
     defw pl_title_menu,8
     ld a,l
+    cp 2
+    jr z,title_launch_editor
     or a
     ret nz
     ld a,2
@@ -14,6 +17,15 @@ pl_transition_intro:
     ld (pl_intro_mode),a
     call banked_call
     defw pl_intro_run,11
+    xor a
+    ret
+title_launch_editor:
+    call banked_call
+    defw pl_editor_run,14
+    ld a,l
+    or a
+    jr z,pl_title_start
+    ld (pl_editor_active),a
     xor a
     ret
 
@@ -102,7 +114,10 @@ title_pressed:
     ret
 title_open_selection:
     or a
-    jr nz,pl_title_poll
+    jr z,title_enter_rounds
+    ld l,2
+    ret
+title_enter_rounds:
     ld a,2
     call title_set_cursor
     jr pl_title_poll

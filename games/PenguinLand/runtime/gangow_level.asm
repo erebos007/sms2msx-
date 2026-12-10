@@ -9,7 +9,7 @@ PUBLIC _pl_level_gangow_service, _pl_level_gangow_player_tick, _pl_level_player_
 EXTERN _penguin, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _input_trig, _previous_trigger
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
-EXTERN pl_campaign_spawns
+EXTERN pl_campaign_spawns, pl_editor_active
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
 EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick, pl_gangow_had_floor
 EXTERN _pl_moving_blocks, _pl_blocks_touch_gangow, _pl_round_bonus_reset, _pl_round_bonus_service
@@ -156,6 +156,10 @@ spawn_row:
     ld (spawn_y),a
     ld a,c
     ld (spawn_row_index),a
+    ld hl,pl_campaign_spawns
+    ld a,(pl_editor_active)
+    or a
+    jr nz,spawn_scan
     ld hl,_pl_gangow_round1
     ld a,(_pl_round_number)
     cp 2

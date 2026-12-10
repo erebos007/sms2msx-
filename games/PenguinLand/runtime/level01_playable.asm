@@ -16,7 +16,8 @@ EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
 EXTERN pl_title_start, pl_transition_intro, pl_demo_sample, pl_frontend_trigger, pl_finale_start
-PUBLIC pl_demo_elapsed, pl_read_jump_live
+PUBLIC pl_demo_elapsed, pl_read_jump_live, pl_editor_active
+EXTERN pl_editor_prepare
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
@@ -73,6 +74,7 @@ title_new_game:
     call pl_psg_reset
     xor a
     ld (pl_demo_active),a
+    ld (pl_editor_active),a
     ld hl,_pl_round_score_bcd
     ld (hl),a
     inc hl
@@ -101,6 +103,13 @@ reset_round:
     ld bc,RESULT_BYTES-1
     ld (hl),0
     ldir
+    ld a,(pl_editor_active)
+    or a
+    jr z,load_builtin_round
+    call banked_call
+    defw pl_editor_prepare,14
+    jr terrain_assets
+load_builtin_round:
     ld a,(_pl_round_number)
     cp 2
     jr z,load_round_two
@@ -248,6 +257,14 @@ main_tick:
     ld a,pl_adaptive_game
     or a
     call nz,adaptive_wait_tick
+    ld a,(pl_editor_active)
+    or a
+    jr z,main_demo_tick
+    ld a,7
+    call 0141h
+    bit 2,a
+    jp z,title_new_game
+main_demo_tick:
     ld a,(pl_demo_active)
     or a
     jr z,main_play_frame
@@ -420,6 +437,9 @@ ending_present:
     ld (_pl_level01_results+10),hl
     ld a,3
     ld (_pl_level01_results+39),a
+    ld a,(pl_editor_active)
+    or a
+    jp nz,title_new_game
     ld a,(_pl_round_number)
     cp pl_round_limit
     jr nc,wait_after_ending
@@ -1423,3 +1443,4 @@ pl_demo_active: defb 0
 demo_held: defb 0
 demo_jiffy: defb 0
 pl_demo_elapsed: defw 0
+pl_editor_active: defb 0
