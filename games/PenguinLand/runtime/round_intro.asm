@@ -1,5 +1,5 @@
 ; Cold-start RoundIntro_Run and RoundWait_Run, based on SMS bank 0.
-EXTERN pl_frontend_192
+EXTERN pl_frontend_192, pl_progress_advance
 SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
 EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
@@ -15,6 +15,12 @@ EXTERN pl_intro_clear_message, pl_intro_clear_pose, pl_intro_over_message, pl_in
 defc JIFFY_LOW = 0fc9eh
 
 pl_intro_run:
+    ld a,(pl_intro_mode)
+    cp 1
+    jr nz,intro_start
+    call banked_call
+    defw pl_progress_advance,15
+intro_start:
     call pl_psg_reset
     ld a,5
     call 005fh

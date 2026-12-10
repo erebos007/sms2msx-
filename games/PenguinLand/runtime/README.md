@@ -215,11 +215,11 @@ the title returns.
 
 ## Campaign data
 
-SCREEN 5 blit exposes all 50 source rounds. The selector wraps from 01 to
-50 on Down. The original pointer table at SMS 20E9h resolves rounds 1–37
-in bank 4 and rounds 38–50 in the fixed area. The campaign build checks the
-source hash and uses that table to import maps instead of reconstructing
-them in the editor.
+SCREEN 5 blit contains all 50 source rounds. A new game exposes rounds
+01–30. Down from 01 wraps to the current saved limit. The original pointer
+table at SMS 20E9h resolves rounds 1–37 in bank 4 and rounds 38–50 in the
+fixed area. The campaign build checks the source hash and imports maps
+through that table.
 
 Banks 12 and 13 store 24 rounds each. Each record contains 440 packed map
 bytes and its source-derived palette, enemy and bonus placements and animated
@@ -334,3 +334,20 @@ budget cannot fit a Gangow, discard the entire group instead of
 publishing only its first bands. A round 50 probe with two separated
 Gangows reproduced eight entries for the first and four for the second
 in the old ROM. Both received eight after the fix.
+
+## Persistent campaign access
+
+SMS SRAM_Load uses OK at 9C10h as its validity marker and 9C20h as
+the selected round limit. It initializes the limit to 30. SRAM_SaveUnlocked
+writes the round just reached if it is at least 31, including when a
+previously cleared round is replayed. The port follows that write rule.
+To reset just the SMS access limit, write 1Eh at 9C20h of mapped SRAM.
+Resetting the console with a valid signature reloads the same save.
+
+On MSX2 launch the 256 KiB cartridge with ASCII8SRAM8 for persistent
+progression. The SRAM gate uses the next bit after the 32 ROM pages.
+Progress code is linked into the lower half of ROM bank 15 and temporarily
+replaces only the upper window at A000h. It restores the mapped ROM bank
+before enabling interrupts. The save marker and limit live at offsets
+1C10h and 1C20h. A plain ASCII8 mapper supports session progress only.
+The editor's VRAM slots are independent of this record.

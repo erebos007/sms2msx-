@@ -126,7 +126,8 @@ def air_data(rom, layout):
 
 
 def run_case(rom_dir, output, machine, mapper, case):
-    base = rom_dir / f"penguinland_level01_{mapper.lower()}"
+    rom_suffix = "ascii8" if mapper == "ASCII8SRAM8" else mapper.lower()
+    base = rom_dir / f"penguinland_level01_{rom_suffix}"
     rom = base.with_suffix(".rom")
     layout = base.with_suffix(".map").read_text()
     run_dir = output / f"{machine}-{mapper}" / case
@@ -192,7 +193,7 @@ if __name__ == "__main__":
     parser.add_argument("--cases", nargs="+", choices=CASES,
                         default=["blocks", "cameel", "ending"])
     parser.add_argument("--machines", nargs="+", default=["C-BIOS_MSX2_64K", "Sony_HB-F1"])
-    parser.add_argument("--mappers", nargs="+", choices=("ASCII8", "ASCII16"),
+    parser.add_argument("--mappers", nargs="+", choices=("ASCII8", "ASCII8SRAM8", "ASCII16"),
                         default=("ASCII8", "ASCII16"))
     args = parser.parse_args()
     for machine, mapper, case in itertools.product(args.machines, args.mappers, args.cases):

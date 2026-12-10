@@ -34,13 +34,16 @@ PUBLIC pl_title_menu, pl_title_poll, pl_demo_sample
 EXTERN pl_title_palette, pl_title_upper, pl_title_lower, pl_music_start_title
 EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
 EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
-EXTERN pl_title_digits, _pl_round_number, pl_round_limit
+EXTERN pl_title_digits, _pl_round_number, pl_progress_rounds
+EXTERN pl_progress_load
 EXTERN pl_title_demo_inputs, pl_demo_elapsed
 EXTERN pl_title_secret_sequence, pl_sound_test
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
 
 pl_title_menu:
+    call banked_call
+    defw pl_progress_load,15
     ld a,5
     call 005fh
     di
@@ -195,14 +198,17 @@ title_change_round:
     ld a,(_pl_round_number)
     jr nz,title_previous_round
     inc a
-    cp pl_round_limit+1
-    jr c,title_draw_round
+    ld b,a
+    ld a,(pl_progress_rounds)
+    cp b
+    ld a,b
+    jr nc,title_draw_round
     ld a,1
     jr title_draw_round
 title_previous_round:
     dec a
     jr nz,title_draw_round
-    ld a,pl_round_limit
+    ld a,(pl_progress_rounds)
 title_draw_round:
     ld (_pl_round_number),a
     ld b,0
