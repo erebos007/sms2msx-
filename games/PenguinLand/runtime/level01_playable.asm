@@ -477,22 +477,8 @@ round_miss:
     call pl_psg_reset
     ld a,90h
     call pl_psg_request
-    ld hl,_pl_round_lives
-    dec (hl)
     ld a,1
     ld (_pl_level01_results+39),a
-    call wait_vblank
-    di
-    ld a,(_pl_round_lives)
-    or a
-    ld a,8
-    jr nz,miss_border
-    ld a,6
-miss_border:
-    out (99h),a
-    ld a,87h
-    out (99h),a
-    ei
     ld a,240
     ld (_pl_miss_ticks),a
 miss_pause:
@@ -500,8 +486,8 @@ miss_pause:
     ld hl,_pl_miss_ticks
     dec (hl)
     jr nz,miss_pause
-    ld a,(_pl_round_lives)
-    or a
+    ld hl,_pl_round_lives
+    dec (hl)
     jr z,last_life_lost
     xor a
     call pl_transition_intro
@@ -1195,6 +1181,8 @@ choose_video:
     or (hl)
     ld hl,_pl_preview_round_lost
     or (hl)
+    ld hl,pl_give_up_ticks+1
+    or (hl)
     jp z,commit_frame_state
     xor a
     ld (fast_extra_ticks),a
@@ -1202,6 +1190,8 @@ choose_video:
 adaptive_choose_video:
     ld a,(_pl_preview_round_won)
     ld hl,_pl_preview_round_lost
+    or (hl)
+    ld hl,pl_give_up_ticks+1
     or (hl)
     jr nz,adaptive_render
     ld a,(adaptive_skipped)

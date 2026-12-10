@@ -12,6 +12,7 @@ EXTERN _penguin, _player_facing_right, _frame_count, _pl_player_scroll_px
 EXTERN _pl_player_ground_frame, _pl_player_air_phase, _pl_player_reaction_frame
 EXTERN _pl_player_dig_frame
 EXTERN _pl_gangow_player_hidden, _pl_level_gangow, _pl_level_rock, _pl_level_bomb
+EXTERN _pl_preview_round_lost, pl_give_up_ticks, pl_miss_egg_layer
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_egg_frame
 EXTERN _pl_preview_egg_marker_screen_y, _pl_level_cameel, _pl_moving_blocks
 EXTERN _pl_ending_active, _pl_ending_egg_visible, _pl_ending_bears_react
@@ -212,6 +213,10 @@ _pl_prepare_actors:
     ld a,GROUP_SLOTS
     ld (group_slots),a
 
+    ld a,(pl_give_up_ticks+1)
+    ld hl,_pl_preview_round_lost
+    or (hl)
+    jr nz,miss_egg_sprite
     ld hl,(_pl_preview_egg_world_y)
     ld de,17
     or a
@@ -232,6 +237,19 @@ egg_sprite:
     sub 8
     ld d,a
     ld bc,0202h
+    call emit_group
+    jr egg_marker
+
+miss_egg_sprite:
+    ld hl,(_pl_preview_egg_world_y)
+    ld de,16
+    or a
+    sbc hl,de
+    ld a,(_pl_preview_egg_x)
+    sub 16
+    ld d,a
+    ld e,pl_miss_egg_layer
+    ld bc,(128+LAYER_GRID+LAYER_SKIP_EMPTY+4)*256+4
     call emit_group
 
 egg_marker:

@@ -189,6 +189,7 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     ]
     special_bonus = [pixels(rom, descriptor, -16, -12, 32, 0x14E20, 0x10, 0xCC)
                      for descriptor in (0x433A, 0x433C)]
+    miss_egg = pixels(rom, 0x2B5A, -16, -16, 32, 0x14E20, 0x10, 0xCC)
     ending_bears = [
         pixels(rom, descriptor, -8, -16, 16, 0x17440, 0x40, 24)
         for descriptor in (*range(0x3792,0x379a,2),*range(0x37c1,0x37c9,2))
@@ -287,6 +288,10 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
                 indices.clear()
                 color_ids.clear()
                 append_large(special_bonus)
+                tables.extend(("PUBLIC pl_miss_egg_layer",
+                               f"defc pl_miss_egg_layer = {len(indices)}"))
+                for x in (0, 16):
+                    append_layers(*encode(miss_egg, x, 0, colors_map, color_costs=native_costs))
                 special_layers = [
                     value for mask, color in zip(indices, color_ids)
                     for value in (mask & 255, mask >> 8, color & 255, color >> 8)
