@@ -1,3 +1,9 @@
+## Suite du parcours clavier — œuf intact à Y=320 dans la manche 2
+
+Le replay local `validation-locale/video-outputs-keyboard-campaign/round02.template.tcl` repart du titre et conserve le détour qui évite l’écrasement contre le mur. Le pingouin ouvre un passage latéral, pousse l’œuf sur le bloc friable à X=201, passe du côté gauche avant la chute et creuse sous l’œuf. À 2 088 ticks l’œuf est intact à Y=320. Le journal de ce préfixe et des tentatives suivantes est `round02-y320.txt`.
+
+Après ce dernier creusement, le pingouin reste à X=176, Y=256. Les essais de déplacement et de saut butent dans le couloir. L’alignement de `loc_0FD1` et les sondes d’`Object_ProbeSide` sont présents dans l’ASM SMS. Il reste à trouver un autre accès au palier avant ce creusement. Aucune victoire revendiquée, aucun patch de ROM.
+
 ## 2026-12-11 — Parcours clavier intégral en cours, manche 2
 
 `validation-locale/video-outputs-keyboard-campaign/deck.py` et `round02.template.tcl` rejouent un préfixe depuis un démarrage à froid, sélection de la manche par Espace et Haut comprise. Les points d’arrêt lisent les coordonnées et déclenchent les appuis clavier. Aucune écriture RAM ou VRAM, modification du PC ou recharge de sauvegarde. Sur le candidat ASCII8 256 Kio `ded991e`, l’œuf progresse de Y=80 à Y=256 par sept actions acceptées de bouton 2, des déplacements et des sauts. À 1 620 ticks, l’œuf est intact à X=231 et le pingouin à X=210, Y=224. La manche reste en cours.
