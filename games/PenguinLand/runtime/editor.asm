@@ -1,4 +1,5 @@
 ; The SMS editor presents the 48 editable rows as two side-by-side panes.
+EXTERN pl_frontend_192
 SECTION CODE_14
 PUBLIC pl_editor_run, pl_editor_poll, pl_editor_prepare
 EXTERN banked_call, campaign_unpack, campaign_codes
@@ -21,6 +22,7 @@ pl_editor_run:
     call 005fh
     di
     call _sms2msx_vdp_blank
+    call pl_frontend_192
     ld hl,editor_registers
     ld bc,0899h
     otir

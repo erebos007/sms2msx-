@@ -1,4 +1,5 @@
 ; Cold-start RoundIntro_Run and RoundWait_Run, based on SMS bank 0.
+EXTERN pl_frontend_192
 SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
 EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
@@ -19,6 +20,7 @@ pl_intro_run:
     call 005fh
     di
     call _sms2msx_vdp_blank
+    call pl_frontend_192
     xor a
     out (99h),a
     ld a,87h

@@ -45,6 +45,7 @@ pl_title_menu:
     call 005fh
     di
     call _sms2msx_vdp_blank
+    call pl_frontend_192
     ; SMS VDP R7 is zero. Keep palette index zero opaque on the V9938.
     xor a
     out (99h),a
@@ -287,7 +288,7 @@ title_hand:
     defw 165*128+32,pl_title_cursor_2
 
 SECTION code_compiler
-PUBLIC pl_frontend_unpack, pl_frontend_unpack_high, title_rect, title_rect_high, pl_frontend_trigger
+PUBLIC pl_frontend_192, pl_frontend_unpack, pl_frontend_unpack_high, title_rect, title_rect_high, pl_frontend_trigger
 pl_frontend_trigger:
     ld a,8
     call 0141h
@@ -337,6 +338,15 @@ title_rect_next:
     djnz title_rect_high
     ret
 
+
+; CHGMOD can set LN to 212. Use the source viewport and preserve VNT.
+pl_frontend_192:
+    ld a,(0ffe8h)              ; BIOS RG9SAV
+    and 7fh
+    out (99h),a
+    ld a,89h
+    out (99h),a
+    ret
 
 pl_frontend_unpack:
     xor a

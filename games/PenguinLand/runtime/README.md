@@ -303,3 +303,12 @@ and request bytes in bank 1 at 49FAh and maps source direction bits to
 MSX direction values. Qualify the banked input-loop breakpoint when
 testing, then replay actual key transitions. Verify every label and
 request ID, including the silent EXIT action.
+
+## Viewport at BIOS mode changes
+
+On the test MSX2, CHGMOD selected a 212-line SCREEN 5 viewport even
+though the title and round tableaux upload only 192 lines. The extra rows
+showed old VRAM contents. Explicitly clear the V9938 R9 LN bit after
+CHGMOD while the display is blank, using the BIOS RG9SAV value to
+preserve the PAL/NTSC selection. Recheck the register on cold start and
+after a round clear, as both paths invoke the BIOS.
