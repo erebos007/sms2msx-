@@ -601,9 +601,9 @@ editor_repeat_reset:
     ret
 
 editor_b2_edge:
-    ld a,6
+    ld a,4                    ; SNSMAT: N is row 4, bit 3.
     call 0141h
-    bit 1,a
+    bit 3,a
     jr z,editor_b2_down
     ld a,3
     call 00d8h

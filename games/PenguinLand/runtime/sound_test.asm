@@ -129,10 +129,10 @@ sound_test_read_direction:
     jp _read_direction
 
 sound_test_read_button:
-    ld a,6
+    ld a,4                    ; SNSMAT: N is row 4, bit 3.
     call 0141h
-    and 2
-    jr z,sound_test_ctrl
+    and 8
+    jr z,sound_test_key
     ld a,3
     call 00d8h
     or a
@@ -141,7 +141,7 @@ sound_test_read_button:
     call 00d8h
     or a
     ret
-sound_test_ctrl:
+sound_test_key:
     inc a
     ret
 

@@ -67,8 +67,8 @@ if {[info exists ::env(PUSH_LEFT)]} {
     after time 16 {keymatrixup 8 128}
     if {[info exists ::env(DIG_AFTER_PUSH)]} {
         after time 16.5 {sample_fall}
-        after time 17 {keymatrixdown 6 2}
-        after time 17.2 {keymatrixup 6 2}
+        after time 17 {keymatrixdown 4 8}
+        after time 17.2 {keymatrixup 4 8}
         after time 22 {
             if {!$saw_fall || [debug read memory 0xD823] != 0x12 ||
                 [debug read memory 0xD824] != 96 ||

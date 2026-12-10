@@ -1,4 +1,4 @@
-# Normal boot, CTRL to dig while facing left, then walk into the opening.
+# Normal boot, N to dig while facing left, then walk into the opening.
 set throttle off
 set speed 500
 set out [open $::env(PROBE_OUT) w]
@@ -13,8 +13,8 @@ proc sample_dig {} {
     after time 0.02 {sample_dig}
 }
 after time 11 {sample_dig}
-after time 12 {keymatrixdown 6 2}
-after time 12.15 {keymatrixup 6 2}
+after time 12 {keymatrixdown 4 8}
+after time 12.15 {keymatrixup 4 8}
 proc stop_at_opening {} {
     if {[debug read memory 0xD801] <= 112} {
         keymatrixup 8 16

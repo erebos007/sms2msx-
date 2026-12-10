@@ -59,13 +59,13 @@ proc replay_step {} {
         if {$x==$last_x && $grounded && $y==64} {incr stable} else {set stable 0}
         if {$stable>=4 && $x>=104 && $x<=119} {
             snap before
-            if {$::env(PROBE_SCENARIO) eq "action"} {keymatrixdown 6 2}
+            if {$::env(PROBE_SCENARIO) eq "action"} {keymatrixdown 4 8}
             set action_frame $frame
             set phase action
         }
     }
     action {
-        if {$frame-$action_frame>=4} {keymatrixup 6 2}
+        if {$frame-$action_frame>=4} {keymatrixup 4 8}
         if {$frame-$action_frame>=144} {
             snap after
             if {[llength [info procs pl_trace_capture_stable]]} {pl_trace_capture_stable}

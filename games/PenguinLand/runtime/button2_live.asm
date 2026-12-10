@@ -78,9 +78,9 @@ _pl_b2_live_step_bios:
     call 00d8h
     or a
     jr nz,bios_pressed
-    ld a,6
+    ld a,4                    ; SNSMAT: N is row 4, bit 3.
     call 0141h
-    bit 1,a
+    bit 3,a
     ld a,0
     jr nz,bios_ready
 bios_pressed:

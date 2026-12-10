@@ -21,15 +21,15 @@ proc stop_at_x {target} {
 }
 after time 11 {sample_descent}
 after time 11.6 {keymatrixdown 8 128; stop_at_x 130}
-after time 12.5 {keymatrixdown 6 2}
-after time 12.7 {keymatrixup 6 2}
+after time 12.5 {keymatrixdown 4 8}
+after time 12.7 {keymatrixup 4 8}
 after time 14.5 {keymatrixdown 8 128; stop_at_x 144}
 after time 19 {keymatrixdown 8 128; stop_at_x 212}
 set end_time 25
 if {[info exists ::env(SECOND_DIG)]} {
     # From the settled second ledge, dig the next block to the right.
-    after time 22 {keymatrixdown 6 2}
-    after time 22.2 {keymatrixup 6 2}
+    after time 22 {keymatrixdown 4 8}
+    after time 22.2 {keymatrixup 4 8}
     after time 24 {keymatrixdown 8 128; stop_at_x 224}
     after time 29 {
         set y [debug read memory 0xD802]

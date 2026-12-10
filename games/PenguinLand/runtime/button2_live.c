@@ -184,7 +184,7 @@ void pl_b2_live_step(pl_b2_live *ctx,uint8_t button1_down,
  }
 }
 
-/* GTTRIG A=3 joystick1 B; SNSMAT row6 bit1 is CTRL (layout-invariant).
+/* GTTRIG A=3 joystick1 B; SNSMAT row 4 bit 3 is N.
  * This provides an actual MSX keyboard Button2 alternative, not a synthetic
  * state flag. Never modify PSG R7/R15 direction bits. */
 static uint8_t pl_read_bios_b(void) {
@@ -196,9 +196,9 @@ static uint8_t pl_read_bios_b(void) {
     call 00d8h
     or a
     jr nz, pl_b2_live_key_pressed
-    ld a,6
+    ld a,4
     call 0141h
-    bit 1,a
+    bit 3,a
     jr z, pl_b2_live_key_pressed
     xor a
     jr pl_b2_live_key_done

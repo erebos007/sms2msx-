@@ -273,7 +273,8 @@ record both the request tick and the accepted tick while music is playing.
 The second title item opens the SMS editor adapted to SCREEN 5 blit. The
 48 editable rows are shown in two panes, with the original toolbar and
 five-use erase counter. Directions move the cursor, button 1 paints,
-and button 2 switches to or confirms a toolbar item. While SAVE or LOAD
+and button 2 switches to or confirms a toolbar item. On the MSX keyboard,
+use the arrows, Space for button 1 and N for button 2. While SAVE or LOAD
 is highlighted, Up and Down choose a slot from 01 to 15. SAVE stores the
 map and immediately plays it. LOAD restores the saved map and its erase
 counter. QUIT returns to the title. Escape leaves a playtest.
@@ -294,7 +295,7 @@ animates the first 21 animated cells of a custom map.
 
 From the title, press Left, Left, Right, Right, Down, Up, Left, Right,
 and then confirm with Space or a joystick button. Up and Down browse
-the entries. Button 2 or Ctrl plays the selected request. Confirm EXIT
+the entries. Button 2 or N plays the selected request. Confirm EXIT
 with the same button to return to the title.
 
 The sequence comes from SMS 4BA8h. The asset generator reads the labels

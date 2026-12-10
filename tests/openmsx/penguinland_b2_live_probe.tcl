@@ -1,5 +1,5 @@
 source [file join [file dirname [info script]] penguinland_telemetry.tcl]
-# Real MSX keyboard edges (CTRL = matrix row6 bit1, SPACE = row8 bit0).
+# Real MSX keyboard edges (N = matrix row6 bit1, SPACE = row8 bit0).
 # The only synthetic element is player placement when TEST_POSITION was built.
 set throttle off
 set speed 500
@@ -7,18 +7,18 @@ if {![info exists ::env(B2_LIVE_RESULT)]} {error "B2_LIVE_RESULT missing"}
 set scenario [expr {[info exists ::env(B2_LIVE_SCENARIO)] ? $::env(B2_LIVE_SCENARIO) : "ctrl"}]
 switch -- $scenario {
  ctrl {
-  after time 11 {keymatrixdown 6 2}
-  after time 14 {keymatrixup 6 2}
+  after time 11 {keymatrixdown 4 8}
+  after time 14 {keymatrixup 4 8}
  }
  a_held {
   after time 9 {keymatrixdown 8 1}
-  after time 11 {keymatrixdown 6 2}
-  after time 14 {keymatrixup 6 2}
+  after time 11 {keymatrixdown 4 8}
+  after time 14 {keymatrixup 4 8}
   after time 15 {keymatrixup 8 1}
  }
  hold {
-  after time 11 {keymatrixdown 6 2}
-  after time 19 {keymatrixup 6 2}
+  after time 11 {keymatrixdown 4 8}
+  after time 19 {keymatrixup 4 8}
  }
  none {}
  default {error "unsupported live Button2 test scenario"}

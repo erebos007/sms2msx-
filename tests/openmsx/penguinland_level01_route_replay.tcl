@@ -90,7 +90,7 @@ proc route {} {
             flush $evidence
             if {[info exists ::env(DIG_TICKS_ADDR)] &&
                 [byte $::env(DIG_TICKS_ADDR)]>0} {
-                if {$elapsed>=4} {keymatrixup 6 2}
+                if {$elapsed>=4} {keymatrixup 4 8}
                 return
             }
             switch -- $phase {
@@ -110,9 +110,9 @@ proc route {} {
                     }
                 }
                 approach {if {$x>=145} {keymatrixup 8 128; enter settle}}
-                settle {if {$elapsed>=19} {keymatrixdown 6 2; enter dig1}}
+                settle {if {$elapsed>=19} {keymatrixdown 4 8; enter dig1}}
                 dig1 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$dig_phase>=6 && $egg_y>=96} {keymatrixdown 8 128; enter jump_approach}
                 }
                 jump_approach {if {$x>=168} {keymatrixdown 8 1; enter cross}}
@@ -121,20 +121,20 @@ proc route {} {
                     if {$grounded && $elapsed>=20} {keymatrixdown 8 16; enter turn}
                 }
                 turn {
-                    if {$elapsed>=2} {keymatrixup 8 16; keymatrixdown 6 2; enter dig2}
+                    if {$elapsed>=2} {keymatrixup 8 16; keymatrixdown 4 8; enter dig2}
                 }
                 dig2 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$dig_phase>=12} {keymatrixdown 8 16; enter approach2}
                 }
                 approach2 {
                     if {$x<=198} {keymatrixup 8 16; enter settle2}
                 }
                 settle2 {
-                    if {$grounded && $elapsed>=17} {keymatrixdown 6 2; enter dig3}
+                    if {$grounded && $elapsed>=17} {keymatrixdown 4 8; enter dig3}
                 }
                 dig3 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=144 && $scroll>=64} {keymatrixdown 8 16; enter drop_approach}
                 }
                 drop_approach {
@@ -147,7 +147,7 @@ proc route {} {
                             keymatrixdown 8 128
                             enter drop_align
                         } elseif {$x<=197} {
-                            keymatrixdown 6 2
+                            keymatrixdown 4 8
                             enter dig4
                         }
                     }
@@ -166,7 +166,7 @@ proc route {} {
                     }
                 }
                 dig4 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$dig_phase>=24} {keymatrixdown 8 16; enter approach4}
                 }
                 approach4 {
@@ -175,16 +175,16 @@ proc route {} {
                 settle4 {
                     if {$grounded && $y>=160 &&
                         (![info exists ::env(DIG_TICKS_ADDR)] || abs($by-192)>2 || $bx<=112)} {
-                        keymatrixdown 6 2; enter cut4
+                        keymatrixdown 4 8; enter cut4
                     }
                 }
                 cut4 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=192 && $elapsed>=28} {keymatrixdown 8 16; enter bypass}
                 }
                 bypass {
                     if {$grounded && $y==176 && $x>=153 && $x<=167 && $egg_x>=144 && $egg_x<160} {
-                        keymatrixup 8 16; keymatrixdown 6 2; enter dig5
+                        keymatrixup 8 16; keymatrixdown 4 8; enter dig5
                     } elseif {$x<=151} {
                         keymatrixup 8 16; enter bypass_settle
                     }
@@ -194,19 +194,19 @@ proc route {} {
                         if {$elapsed>=16 && (($x+8)>>4)==(($egg_x>>4)-1)} {
                             keymatrixdown 8 128; enter turn5
                         } elseif {(($x+8)>>4)==(($egg_x>>4)+1)} {
-                            keymatrixdown 6 2; enter dig5
+                            keymatrixdown 4 8; enter dig5
                         }
                     }
                 }
                 turn5 {
-                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 6 2; enter dig5}
+                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 4 8; enter dig5}
                 }
                 dig5 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=224} {enter next}
                     if {$elapsed>=48 && $grounded && $y==176 && $egg_y==192 &&
                         (($x+8)>>4)==(($egg_x>>4)+1)} {
-                        keymatrixdown 6 2
+                        keymatrixdown 4 8
                         enter dig5
                     }
                 }
@@ -231,11 +231,11 @@ proc route {} {
                 }
                 push_right9 {
                     if {$egg_x>=167 && (($x+8)>>4)==9} {
-                        keymatrixup 8 128; keymatrixdown 6 2; enter right_cut9
+                        keymatrixup 8 128; keymatrixdown 4 8; enter right_cut9
                     }
                 }
                 right_cut9 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=240 && $scroll>=160 && $egg_x>=160} {
                         keymatrixdown 8 128
                         enter runup10
@@ -261,7 +261,7 @@ proc route {} {
                         (![info exists ::env(DIG_TICKS_ADDR)] || $elapsed>=8)} {
                         set pcol [expr {($x+8)>>4}]
                         set ecol [expr {$egg_x>>4}]
-                        if {$pcol==$ecol-1} {keymatrixdown 6 2; enter cut10}
+                        if {$pcol==$ecol-1} {keymatrixdown 4 8; enter cut10}
                         if {$pcol==$ecol+1} {keymatrixdown 8 16; enter turn10}
                     }
                 }
@@ -270,14 +270,14 @@ proc route {} {
                     if {$grounded && $y==224} {enter land10}
                 }
                 turn10 {
-                    if {$elapsed>=2} {keymatrixup 8 16; keymatrixdown 6 2; enter cut10}
+                    if {$elapsed>=2} {keymatrixup 8 16; keymatrixdown 4 8; enter cut10}
                 }
                 cut10 {
-                    if {$elapsed==3} {keymatrixup 6 2; keymatrixdown 8 129}
+                    if {$elapsed==3} {keymatrixup 4 8; keymatrixdown 8 129}
                     if {$elapsed==10} {keymatrixup 8 1}
                     if {$x>=184} {keymatrixup 8 128}
                     if {[info exists ::env(DIG_TICKS_ADDR)] && $grounded && $y==224 && $x<190 && $egg_y>=270} {
-                        keymatrixup 6 2
+                        keymatrixup 4 8
                         keymatrixdown 8 129
                         enter cross18
                     } elseif {$egg_y>=288 && $scroll>=208} {
@@ -303,11 +303,11 @@ proc route {} {
                 }
                 settle18 {
                     if {$grounded && $y==272 && $elapsed>=16 && (($x+8)>>4)==(($egg_x>>4)+1)} {
-                        keymatrixdown 6 2; enter cut18
+                        keymatrixdown 4 8; enter cut18
                     }
                 }
                 cut18 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=336 && $scroll>=256} {
                         keymatrixdown 8 16
                         enter descend21
@@ -322,10 +322,10 @@ proc route {} {
                     }
                 }
                 turn21 {
-                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 6 2; enter cut21}
+                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 4 8; enter cut21}
                 }
                 cut21 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=368 && $scroll>=288} {
                         keymatrixdown 8 128
                         enter runup23
@@ -344,10 +344,10 @@ proc route {} {
                     }
                 }
                 turn23 {
-                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 6 2; enter cut23}
+                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 4 8; enter cut23}
                 }
                 cut23 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=416 && $scroll>=336} {
                         keymatrixdown 8 128
                         enter descend26
@@ -366,11 +366,11 @@ proc route {} {
                 }
                 settle26 {
                     if {$grounded && $y==400 && $elapsed>=16 && (($x+8)>>4)==(($egg_x>>4)+1)} {
-                        keymatrixdown 6 2; enter cut26
+                        keymatrixdown 4 8; enter cut26
                     }
                 }
                 cut26 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=448 && $scroll>=368} {
                         keymatrixdown 8 128
                         enter upper28
@@ -387,11 +387,11 @@ proc route {} {
                 upper28_turn {
                     if {$elapsed>=2} {
                         set ::cut_start $dig_phase
-                        keymatrixup 8 16; keymatrixdown 6 2; enter upper28_cut
+                        keymatrixup 8 16; keymatrixdown 4 8; enter upper28_cut
                     }
                 }
                 upper28_cut {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {(($dig_phase-$::cut_start)&255)>=6} {keymatrixdown 8 16; enter descend28}
                 }
                 descend28 {
@@ -399,11 +399,11 @@ proc route {} {
                 }
                 settle28 {
                     if {$grounded && $y==432 && $elapsed>=16 && (($x+8)>>4)==(($egg_x>>4)+1)} {
-                        keymatrixdown 6 2; enter cut28
+                        keymatrixdown 4 8; enter cut28
                     }
                 }
                 cut28 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=496 && $scroll>=416} {
                         keymatrixdown 8 16
                         enter descend31
@@ -454,10 +454,10 @@ proc route {} {
                     }
                 }
                 turn36 {
-                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 6 2; enter cut36}
+                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 4 8; enter cut36}
                 }
                 cut36 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=608 && $scroll>=528} {
 
                         if {($x+8)<$egg_x} {keymatrixdown 8 128; enter approach38}
@@ -516,10 +516,10 @@ proc route {} {
                     }
                 }
                 turn39 {
-                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 6 2; enter cut39}
+                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 4 8; enter cut39}
                 }
                 cut39 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=656 && $scroll>=576} {
                         keymatrixdown 8 16; enter push41
                     }
@@ -535,11 +535,11 @@ proc route {} {
                 }
                 settle41 {
                     if {$grounded && $y==640 && $elapsed>=16 && (($x+8)>>4)==11 && ($egg_x>>4)==12} {
-                        keymatrixdown 6 2; enter cut41
+                        keymatrixdown 4 8; enter cut41
                     }
                 }
                 cut41 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=672 && $scroll>=592} {
                         keymatrixdown 8 128; enter approach42_right
                     }
@@ -565,10 +565,10 @@ proc route {} {
                     if {$egg_x>=214} {keymatrixup 8 128; enter contact42_right}
                 }
                 turn42_right {
-                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 6 2; enter cut42_right}
+                    if {$elapsed>=2} {keymatrixup 8 128; keymatrixdown 4 8; enter cut42_right}
                 }
                 cut42_right {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=720 && $scroll>=640} {
                         keymatrixdown 8 128; enter approach45_right
                     }
@@ -604,10 +604,10 @@ proc route {} {
                     }
                 }
                 turn46_left {
-                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 6 2; enter cut46}
+                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 4 8; enter cut46}
                 }
                 cut46 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=752 && $scroll>=672} {
                         keymatrixdown 8 16; enter contact47
                     }
@@ -652,11 +652,11 @@ proc route {} {
                         keymatrixdown 8 16; enter nudge51
                     }
                     if {$grounded && $y==800 && $elapsed>=20} {
-                        keymatrixdown 6 2; enter cut51
+                        keymatrixdown 4 8; enter cut51
                     }
                 }
                 cut51 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=848 && $scroll>=768} {
                         keymatrixdown 8 16; enter access53
                     }
@@ -676,10 +676,10 @@ proc route {} {
                     if {(($x+8)>>4)==(($egg_x>>4)-1)} {keymatrixup 8 128; enter align53}
                 }
                 turn53 {
-                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 6 2; enter cut53}
+                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 4 8; enter cut53}
                 }
                 cut53 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {$egg_y>=864 && $scroll>=784} {
                         keymatrixdown 8 16; enter access53_side
                     }
@@ -695,11 +695,11 @@ proc route {} {
                 turn53_side {
                     if {$elapsed>=2} {
                         set ::cut_start $dig_phase
-                        keymatrixup 8 128; keymatrixdown 6 2; enter cut53_side
+                        keymatrixup 8 128; keymatrixdown 4 8; enter cut53_side
                     }
                 }
                 cut53_side {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                     if {(($dig_phase-$::cut_start)&255)>=6} {keymatrixdown 8 128; enter access54}
                 }
                 access54 {
@@ -717,10 +717,10 @@ proc route {} {
                     if {$x<=114} {keymatrixup 8 16; enter align54}
                 }
                 turn54 {
-                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 6 2; enter cut54}
+                    if {$elapsed>=2} {keymatrixup 8 144; keymatrixdown 4 8; enter cut54}
                 }
                 cut54 {
-                    if {$elapsed==4} {keymatrixup 6 2}
+                    if {$elapsed==4} {keymatrixup 4 8}
                 }
                 nudge51 {
                     if {$x<=114} {keymatrixup 8 16; enter align51}

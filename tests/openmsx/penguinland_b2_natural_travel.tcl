@@ -1,6 +1,6 @@
 # Input-only Level01 regression: NO player-position override, ROM patches,
 # synthesized edges or direct VRAM writes.  openMSX 22 + C-BIOS_MSX2_64K.
-# left (row8 mask16), space/jump (row8 mask1), Ctrl/B2 (row6 mask2).
+# left (row8 mask16), space/jump (row8 mask1), N/B2 (row6 mask2).
 set throttle off
 set speed 500
 if {![info exists ::env(B2_NATURAL_RESULT)]} {error "B2_NATURAL_RESULT is required"}
@@ -29,8 +29,8 @@ after time 11.4 {keymatrixdown 8 16}
 after time 12.11 {keymatrixup 8 16}
 after time 12.4 {snapshot before}
 if {$scenario eq "action"} {
-  after time 12.5 {keymatrixdown 6 2}
-  after time 12.7 {keymatrixup 6 2}
+  after time 12.5 {keymatrixdown 4 8}
+  after time 12.7 {keymatrixup 4 8}
 }
 after time 20 {
   snapshot after

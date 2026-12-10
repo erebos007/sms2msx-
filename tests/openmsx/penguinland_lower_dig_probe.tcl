@@ -27,7 +27,7 @@ proc lower_snapshot {tag} {
 after time 42 {
     set file [open $::env(PROBE_OUT) w]
     lower_snapshot before
-    keymatrixdown 6 2
+    keymatrixdown 4 8
 }
-after time 42.25 {keymatrixup 6 2}
+after time 42.25 {keymatrixup 4 8}
 after time 46 {lower_snapshot after; close $file; exit}

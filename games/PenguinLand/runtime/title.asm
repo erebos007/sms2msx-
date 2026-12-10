@@ -293,9 +293,9 @@ pl_frontend_trigger:
     call 0141h
     and 1
     jr z,frontend_key
-    ld a,6
+    ld a,4                    ; SNSMAT: N is row 4, bit 3.
     call 0141h
-    and 2
+    and 8
     jr z,frontend_key
     call pl_read_jump_live
     ld a,l

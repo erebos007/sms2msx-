@@ -28,14 +28,14 @@ proc sample_dig {} {
         }
         settle {
             if {$frame-$marker>=19} {
-                keymatrixdown 6 2
+                keymatrixdown 4 8
                 set phase start
             }
         }
         start {
             if {$ticks==40} {
                 set marker $frame
-                keymatrixup 6 2
+                keymatrixup 4 8
                 keymatrixdown 8 129
                 set phase active
             }
