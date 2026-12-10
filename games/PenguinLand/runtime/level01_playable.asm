@@ -15,12 +15,13 @@ EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
-EXTERN pl_title_start
+EXTERN pl_title_start, pl_demo_sample, pl_frontend_trigger
+PUBLIC pl_demo_elapsed
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
-EXTERN _pl_b2_live_init, _pl_b2_live_step_bios, _pl_b2_live_report
+EXTERN _pl_b2_live_init, _pl_b2_live_step, _pl_b2_live_step_bios, _pl_b2_live_report
 EXTERN _pl_c0_live_reset, _pl_c0_live_service, _pl_blocks_service
 EXTERN _pl_actor_init, _pl_gameplay_step
 EXTERN _pl_player_vx_fp, _pl_player_vy_fp, _pl_player_stride
@@ -67,11 +68,22 @@ defc Q_REV = 34
 
 _main:
     call pl_psg_install_irq
+title_new_game:
+    call pl_psg_reset
+    xor a
+    ld (pl_demo_active),a
+    ld hl,_pl_round_score_bcd
+    ld (hl),a
+    inc hl
+    ld (hl),a
+    inc hl
+    ld (hl),a
     ld a,3
     ld (_pl_round_lives),a
     ld a,1
     ld (_pl_round_number),a
     call pl_title_start
+    ld (pl_demo_active),a
 reset_round:
     call pl_psg_reset
     xor a
@@ -212,6 +224,12 @@ terrain_assets:
     xor a
     ld (adaptive_skipped),a
     call pl_music_start_round
+    ld a,(0fc9eh)
+    ld (demo_jiffy),a
+    ld hl,0
+    ld (pl_demo_elapsed),hl
+    ld a,l
+    ld (demo_held),a
 
 main_loop:
     ld a,pl_adaptive_game
@@ -225,8 +243,14 @@ main_tick:
     ld a,pl_adaptive_game
     or a
     call nz,adaptive_wait_tick
+    ld a,(pl_demo_active)
+    or a
+    jr z,main_play_frame
+    call demo_tick
+    jp c,title_new_game
+main_play_frame:
     call run_one_frame
-    jr c,frame_failed
+    jp c,frame_failed
     call write_telemetry
     ld a,(_pl_preview_round_won)
     or a
@@ -285,6 +309,33 @@ adaptive_consume:
     ei
     ret
 
+; Read the recorded input once per two hardware VBlanks, as Joypad_Read does.
+demo_tick:
+    call pl_frontend_trigger
+    scf
+    ret nz
+    ld a,(demo_jiffy)
+    ld b,a
+    ld a,(0fc9eh)
+    ld (demo_jiffy),a
+    sub b
+    ret z
+    ld e,a
+    ld d,0
+    ld hl,(pl_demo_elapsed)
+    add hl,de
+    ld (pl_demo_elapsed),hl
+    ld a,h
+    cp 4
+    ccf
+    ret c
+    call banked_call
+    defw pl_demo_sample,8
+    ld a,l
+    ld (demo_held),a
+    or a
+    ret
+
 frame_failed:
     ld a,0e1h
     ld (_pl_level01_results),a
@@ -297,6 +348,9 @@ failed_halt:
     jr failed_halt
 
 round_complete:
+    ld a,(pl_demo_active)
+    or a
+    jp nz,title_new_game
     call pl_psg_reset
     call pl_music_start_clear
     ld a,2
@@ -380,6 +434,9 @@ wait_after_ending:
     jr wait_after_ending
 
 round_miss:
+    ld a,(pl_demo_active)
+    or a
+    jp nz,title_new_game
     call pl_psg_reset
     ld a,90h
     call pl_psg_request
@@ -489,7 +546,7 @@ new_game:
     ld (hl),a
     inc hl
     ld (hl),a
-    jp _main
+    jp title_new_game
 
 gameplay_init:
     ld hl,_penguin
@@ -529,6 +586,18 @@ gameplay_init:
     ret
 
 _read_direction:
+    ld a,(pl_demo_active)
+    or a
+    jr z,direction_live
+    ld a,(demo_held)
+    and 15
+    ld e,a
+    ld d,0
+    ld hl,demo_directions
+    add hl,de
+    ld a,(hl)
+    jr read_direction_done
+direction_live:
     xor a
     call 00d5h
     or a
@@ -549,7 +618,17 @@ direction_ready:
     ld l,a
     ld h,0
     ret
+demo_directions:
+    defb 0,1,5,0,7,8,6,7,3,2,4,3,0,1,5,0
+
 _read_jump:
+    ld a,(pl_demo_active)
+    or a
+    jr z,jump_live
+    ld a,(demo_held)
+    and 10h
+    jr read_jump_done
+jump_live:
     xor a
     call 00d8h
     or a
@@ -732,6 +811,15 @@ button_contact:
     ld de,16
     add hl,de
     push hl
+    ld a,(pl_demo_active)
+    or a
+    jr z,button_facing
+    ld a,(demo_held)
+    and 20h
+    ld l,a
+    ld h,0
+    push hl
+button_facing:
     ld a,(_player_facing_right)
     ld l,a
     ld h,0
@@ -742,8 +830,17 @@ button_contact:
     add hl,hl
     add hl,hl
     push hl
+    ld a,(pl_demo_active)
+    or a
+    jr z,button_live
+    call banked_call
+    defw _pl_b2_live_step,7
+    pop hl
+    jr button_step_done
+button_live:
     call banked_call
     defw _pl_b2_live_step_bios,7
+button_step_done:
     pop hl
     pop hl
     pop hl
@@ -1303,3 +1400,9 @@ bg_anim_upload_sections: defs 1
 _egg_camera_target: defs 2
 pixel: defs 2
 reset_end:
+
+SECTION bss_compiler
+pl_demo_active: defb 0
+demo_held: defb 0
+demo_jiffy: defb 0
+pl_demo_elapsed: defw 0

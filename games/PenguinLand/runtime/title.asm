@@ -6,16 +6,21 @@ EXTERN banked_call, pl_title_menu, pl_intro_run
 pl_title_start:
     call banked_call
     defw pl_title_menu,8
+    ld a,l
+    or a
+    ret nz
     call banked_call
     defw pl_intro_run,11
+    xor a
     ret
 
 SECTION CODE_8
-PUBLIC pl_title_menu, pl_title_poll
+PUBLIC pl_title_menu, pl_title_poll, pl_demo_sample
 EXTERN pl_title_palette, pl_title_upper, pl_music_start_title
 EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
 EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
 EXTERN pl_title_round_one, pl_title_round_two, _pl_round_number
+EXTERN pl_title_demo_inputs, pl_demo_elapsed
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, _read_jump
 
@@ -53,6 +58,8 @@ pl_title_menu:
     call title_draw_cursor
     call _sms2msx_vdp_unblank
     call pl_music_start_title
+    ld hl,0440h
+    ld (title_idle),hl
 
 pl_title_poll:
     call wait_vblank
@@ -66,7 +73,18 @@ pl_title_poll:
     call pl_frontend_trigger
     jr nz,title_pressed
     ld (title_trigger),a
-    jr pl_title_poll
+title_idle_tick:
+    ld a,(title_choice)
+    cp 2
+    jr z,pl_title_poll
+    ld hl,(title_idle)
+    dec hl
+    ld (title_idle),hl
+    ld a,h
+    or l
+    jr nz,pl_title_poll
+    ld l,1
+    ret
 title_pressed:
     ld a,(title_trigger)
     or a
@@ -75,12 +93,29 @@ title_pressed:
     ld (title_trigger),a
     ld a,(title_choice)
     cp 2
-    ret z
+    jr nz,title_open_selection
+    ld l,0
+    ret
+title_open_selection:
     or a
     jr nz,pl_title_poll
     ld a,2
     call title_set_cursor
     jr pl_title_poll
+
+pl_demo_sample:
+    ld hl,(pl_demo_elapsed)
+    srl h
+    rr l
+    ld a,h
+    or l
+    ret z
+    ld de,pl_title_demo_inputs
+    add hl,de
+    ld a,(hl)
+    cpl
+    ld l,a
+    ret
 
 title_read_direction:
     ld a,8
@@ -241,3 +276,4 @@ title_choice: defb 0
 title_trigger: defb 0
 title_direction: defb 0
 
+title_idle: defw 0
