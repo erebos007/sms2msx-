@@ -1,17 +1,19 @@
-; Bonus state 3Ah. MapRow advances in 16-pixel steps and the revealed
-; actor rises at half a pixel per service before awarding the source score award.
+; SMS Bonus_Collect and Bonus_FlyAway. MapRow advances by 16 pixels.
 SECTION CODE_5
 PUBLIC _pl_round_bonuses, _pl_round_bonus_reset, _pl_round_bonus_service
 PUBLIC _pl_round_bonus_reveal
 EXTERN _pl_round_number, _pl_round_score_add, banked_call
 EXTERN pl_bonus_round1, pl_bonus_round2
+EXTERN _penguin, _pl_round_time_fp, _pl_preview_egg_marker_screen_y
+EXTERN _pl_onegg_jump_modifier, pl_psg_request
 
 defc SLOT_COUNT = 4
-defc SLOT_BYTES = 5
+defc SLOT_BYTES = 6
 defc BONUS_Y = 0
 defc BONUS_X = 2
 defc BONUS_STATE = 3
 defc BONUS_TIMER = 4
+defc BONUS_KIND = 5
 
 _pl_round_bonus_reset:
     ld hl,_pl_round_bonuses
@@ -28,6 +30,7 @@ skip_start_rows:
     ld a,(hl)
     cp 13
     jr nc,save_spawn_pointer
+    inc hl
     inc hl
     inc hl
     jr skip_start_rows
@@ -58,6 +61,19 @@ service_slot:
     ld a,(iy+0)
     or a
     jr z,next_slot
+    ld a,(ix+BONUS_KIND)
+    cp 3ah
+    jr nc,fly_away
+    push bc
+    call collect_bonus
+    pop bc
+    jr next_slot
+fly_away:
+    ld a,(ix+BONUS_TIMER)
+    or a
+    jr nz,fly_move
+    call pl_psg_request_bonus
+fly_move:
     bit 0,(ix+BONUS_TIMER)
     jr nz,advance_timer
     ld l,(ix+BONUS_Y)
@@ -71,7 +87,12 @@ advance_timer:
     cp 80h
     jr nz,next_slot
     push bc
+    ld a,(ix+BONUS_KIND)
+    cp 3ah
     ld hl,3
+    jr z,fly_score
+    ld l,9
+fly_score:
     push hl
     call banked_call
     defw _pl_round_score_add
@@ -109,6 +130,7 @@ find_slot:
     djnz find_slot
     inc hl
     inc hl
+    inc hl
     jr spawn_due
 spawn_slot:
     ld a,(hl)
@@ -117,6 +139,9 @@ spawn_slot:
     ld (ix+BONUS_TIMER),0
     ld e,(hl)
     ld (ix+BONUS_X),e
+    inc hl
+    ld e,(hl)
+    ld (ix+BONUS_KIND),e
     inc hl
     ld e,a
     ld d,0
@@ -145,6 +170,59 @@ spawn_done:
     pop ix
     pop iy
     ret
+
+; Bonus_Collect at 4219h uses a point against the Penguin's half-open
+; body box, with the original -14/+0 foot and -7/+7 center-X bounds.
+collect_bonus:
+    ld l,(ix+BONUS_Y)
+    ld h,(ix+BONUS_Y+1)
+    ld de,(_penguin+5)
+    inc de
+    inc de
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    ret nz
+    ld a,l
+    cp 14
+    ret nc
+    ld a,(_penguin+1)
+    inc a
+    ld b,a
+    ld a,(ix+BONUS_X)
+    cp b
+    ret c
+    sub b
+    cp 14
+    ret nc
+    call pl_psg_request_bonus
+    ld a,(ix+BONUS_KIND)
+    cp 37h
+    jr z,bonus_time
+    cp 38h
+    jr z,bonus_marker
+    ld a,1
+    ld (_pl_onegg_jump_modifier),a
+    jr remove_bonus
+bonus_time:
+    ld hl,(_pl_round_time_fp)
+    ld de,1400h
+    add hl,de
+    ld (_pl_round_time_fp),hl
+    jr remove_bonus
+bonus_marker:
+    ld hl,_pl_preview_egg_marker_screen_y
+    ld a,(hl)
+    add a,16
+    ld (hl),a
+remove_bonus:
+    ld (ix+BONUS_STATE),0
+    ret
+
+pl_psg_request_bonus:
+    ld a,8eh
+    jp pl_psg_request
 
 _pl_round_bonus_reveal:
     push ix

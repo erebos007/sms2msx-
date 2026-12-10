@@ -138,6 +138,13 @@ must be inverted for the source reaction pose; recovery resets screen
 foot Y to zero and resumes the walking state. The hit replay exercises
 the 256-tick recovery in and out of the viewport.
 
+Bonus_Collect (SMS 4219h) tests the revealed bonus point against the
+Penguin's body, then applies the timer, egg-marker or jump effect.
+Bonus_FlyAway (42FEh) plays 8Eh on activation and grants the type-specific
+score after 128 ticks. Preserve the source map's actor kind beside the
+spawn position and retain the original sprite descriptor. The special
+36h sequence and reverse controls are still open.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.

@@ -107,12 +107,15 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         bonus_start=struct.unpack_from("<H",rom,0xA800+2*(level-1))[0]
         bonuses=bytearray()
         for row,x,state in struct.iter_unpack("BBB",rom[bonus_start:bonus_start+3*bonus_count]):
-            if level==2 and state in (0x36,0x38,0x39,0x3b):
-                # The existing reveal model implements state 3Ah only.
+            # The special 36h animation and reverse-control effect are separate.
+            if state == 0x36:
                 continue
-            if state!=0x3a:
+            if not 0x37 <= state <= 0x3B:
                 raise ValueError(f"unexpected round {level} bonus state {state:02x}")
-            bonuses.extend((row,x))
+            if native_bonus:
+                bonuses.extend((row, x, state))
+            elif state == 0x3A:
+                bonuses.extend((row, x))
         if native_bonus:
             label = f"pl_bonus_round{level}"
             bonuses.append(0xFF)
@@ -177,6 +180,11 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
     ]
     moving_block = pixels(rom, 0x1AE4, -8, -17, 16, 0x14E20, 0x10, 0xCC)
     bonus = pixels(rom, 0x4391, -8, -4, 16, 0x14E20, 0x10, 0xCC)
+    bonus_variants = [
+        pixels(rom, descriptor, left, top, 16, 0x14E20, 0x10, 0xCC)
+        for descriptor, left, top in ((0x4370,-8,-8),(0x437F,-8,-8),(0x4388,-8,-8),
+                                      (0x4391,-8,-4),(0x439A,-8,-4))
+    ]
     ending_bears = [
         pixels(rom, descriptor, -8, -16, 16, 0x17440, 0x40, 24)
         for descriptor in (*range(0x3792,0x379a,2),*range(0x37c1,0x37c9,2))
@@ -257,6 +265,10 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
                 append_layers(*encode(digit,0,0,clock_colors,1),count=1)
             for egg_image in rolling_egg:
                 append_layers(*encode(egg_image,0,0,colors_map,color_costs=native_costs))
+            if out.suffix == ".asm":
+                assert len(indices) == 256
+                for variant in bonus_variants:
+                    append_layers(*encode(variant,0,0,colors_map,color_costs=native_costs))
         tables = metadata_array(f"pl_sprite_color_ids_{number}", [index&255 for index in color_ids])
         tables.extend(metadata_array(f"pl_sprite_indices_{number}", [index&255 for index in indices]))
         if number==4:

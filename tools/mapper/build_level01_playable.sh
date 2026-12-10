@@ -222,6 +222,18 @@ case "$C0_EXTRA_SOURCES" in
     python3 tools/mapper/generate_level01_psg_music.py "$@" --out "$OUT/psg_music.asm"
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_music.asm $OUT/psg_music.asm"
     ;;
+  *round_bonus.asm*)
+    # Legacy playable profiles do not link the OnEgg or PSG runtimes.
+    cat > "$OUT/bonus_legacy.asm" <<'EOF'
+SECTION code_compiler
+PUBLIC pl_psg_request
+pl_psg_request: ret
+SECTION bss_compiler
+PUBLIC _pl_onegg_jump_modifier
+_pl_onegg_jump_modifier: defs 1
+EOF
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bonus_legacy.asm"
+    ;;
 esac
 case "${SMS2MSX_VIDEO_OUTPUT:-screen4}" in
   screen4) video_option=0 ;;

@@ -28,7 +28,7 @@ defc LAYER_GRID = 64
 defc GROUP_SLOTS = 14
 defc GANGOW_BYTES = 19
 defc BLOCK_BYTES = 11
-defc BONUS_BYTES = 5
+defc BONUS_BYTES = 6
 
 stage_color_runs:
     push ix
@@ -399,16 +399,32 @@ next_bonus:
     ld a,(ix+3)
     cp 2
     jr nz,skip_bonus
-    ld l,(ix+0)
-    ld h,(ix+1)
-    ld de,-4
-    add hl,de
+    ld a,(group_slots)
+    or a
+    jr z,skip_bonus
+    ld c,a
+    ld a,(ix+5)
+    sub 37h
+    add a,a
+    ld e,a
+    ld a,(ix+5)
+    ld hl,-8
+    cp 3ah
+    jr c,bonus_anchor
+    ld l,0fch
+bonus_anchor:
     ld a,(ix+2)
     sub 8
     ld d,a
-    ld e,210
-    ld b,LAYER_SKIP_EMPTY+2
-    call emit_budgeted
+    push de
+    ld e,(ix+0)
+    ld d,(ix+1)
+    add hl,de
+    pop de
+    ld b,82h
+    call emit_flat_group
+    ld a,l
+    ld (group_slots),a
 skip_bonus:
     ld de,BONUS_BYTES
     add ix,de
@@ -904,6 +920,11 @@ emit_flat_group:
     ld (group_x),a
     ld l,e
     ld h,0
+    bit 7,b
+    jr z,flat_art
+    inc h
+    res 7,b
+flat_art:
     add hl,hl
     ld de,_pl_actor_layers
     add hl,de
@@ -948,6 +969,7 @@ flat_advance:
     djnz flat_layer
     jp group_done
 flat_hidden:
+    res 7,b
     ld a,c
     sub b
     jr nc,flat_done
