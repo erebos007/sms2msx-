@@ -53,17 +53,26 @@ Keep CPU-stream and VDP-command rendering paths independent where their performa
 
 ## Evidence-to-abstraction workflow
 
-For each behavior discovered in a source game:
+Use the original SMS Z80 code as the specification for every game behavior.
+Use the supplied source and tables when available, with the corresponding SMS
+ROM and traces to confirm control flow and timing. For each behavior:
 
-1. **Observe:** capture video, frame timing, inputs, visible output and repeatable scenarios.
-2. **Recover:** identify relevant ROM routines, RAM variables, state transitions, graphics and hardware accesses.
-3. **Specify:** write a behavior contract independent of the implementation (inputs, state, outputs, timing, invariants and edge cases).
-4. **Classify:** assign responsibility to game adapter, shared core, or MSX2 backend.
-5. **Implement:** preserve a game-specific reference path first; extract a generic service only when the boundary is understood.
-6. **Validate:** compare against the original game using deterministic scenarios and measurable tolerances.
-7. **Generalize:** add a second use case or a synthetic conformance test before declaring an abstraction reusable.
+1. **Locate:** record the source routine or label, callers, RAM fields, data tables, and branches.
+2. **Trace:** replay deterministic inputs in the SMS build to confirm transitions, timing, fixed-point arithmetic and equality or wrap boundaries.
+3. **Map:** identify which state and operations stay game-specific and which coordinate, input, video, audio or banking interfaces need an MSX2 adapter.
+4. **Port:** preserve the source control flow and data semantics in Z80. Track supported branches and record unresolved behavior along with its source location.
+5. **Compare:** run equivalent SMS/MSX2 scenarios at the relevant simulation ticks. Include boundary cases as well as a controller replay through the normal entry points.
+6. **Optimize:** measure Z80 and V9938 costs on MSX2, change the measured bottleneck, and rerun the same comparisons.
+7. **Generalize:** keep the source references, mapping, verification recipe, and results so a second port can reuse the method or adapter.
 
-Record facts, hypotheses, inferences and unresolved questions separately. Never convert an unverified Penguin Land hypothesis into a framework requirement.
+Penguin Land example. SMS Penguin_Air at 1018h uses Collide_PenguinPush
+and the 0C88h interval rule against the rock. The MSX2 player uses a world
+Y anchor and a left-edge X coordinate, so its adapter reconstructs the
+source bounds and retains the signed 8.8 displacement on contact.
+tests/openmsx/verify_penguinland_air_rock.py verifies directional probes,
+touching edges, velocity cancellation and fractional carry on both mappers.
+The controller replay additionally verifies completion with the resulting
+landing position.
 
 ## Static and dynamic reverse engineering — framework-wide method
 

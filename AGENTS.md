@@ -9,3 +9,7 @@ Consulter les sources techniques originales avant les travaux qui en dépendent.
 Réutiliser le DevLab installé. Vérifier les six variantes historiques, les marges du code fixe et des banques, les restaurations de banques et le budget VBlank selon le changement. Distinguer analyse statique, tests hôtes, replays injectés, replays naturels, comparaison SMS/MSX2 et validation physique. Rejouer T01–T08 lorsqu’une modification ou un incident le justifie. Poursuivre les travaux indépendants si une validation est bloquée.
 
 Conserver localement les ressources privées, ROM SMS originales, BIOS, dumps et sources privées. Exclure ces fichiers, les outils installés et les sorties locales de Git. Aux jalons, consigner le commit source, les paramètres, commandes et résultats, les limites et les preuves dans NEXT_SESSION.md et les rapports concernés. Pour chaque lot de ROM, conserver les deux mappers, les SHA-256, maps, symboles et captures pertinentes.
+
+## Portage à partir du code source SMS
+
+Pour tout comportement, partir de la routine Z80 SMS originale, de ses tables et de ses transitions d’état. Tracer les appels et les cas limites avant de porter la logique. Adapter les représentations et les accès matériels pour le MSX2. Comparer les résultats et la cadence avec la version SMS, puis optimiser les points mesurés. Consigner les écarts et les cas encore ouverts dans le dépôt. La méthode réutilisable est décrite dans docs/FRAMEWORK_ARCHITECTURE.md.
