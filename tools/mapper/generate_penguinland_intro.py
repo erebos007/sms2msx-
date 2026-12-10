@@ -82,9 +82,10 @@ def presentation(rom, out):
     for y in range(2):
         for x in range(20):
             cell(message, patterns, cram, word(rom, 0x1CB80 + y * 40 + x * 2), x * 8, y * 8)
-    round_two = [[cram[0]] * 8 for _ in range(8)]
-    cell(round_two, patterns, cram, 0x103, 0, 0)
-    palette, indices = indexed_palette([screen, *poses, message, round_two])
+    digits = [[cram[0]] * 8 for _ in range(80)]
+    for n in range(10):
+        cell(digits, patterns, cram, 0x101 + n, 0, n * 8)
+    palette, indices = indexed_palette([screen, *poses, message, digits])
 
     out.append("SECTION CODE_11")
     emit(out, "pl_intro_palette", palette)
@@ -93,7 +94,7 @@ def presentation(rom, out):
     for n, pose in enumerate(poses):
         emit(out, f"pl_intro_pose_{n}", bitmap(pose, indices))
     emit(out, "pl_intro_message", bitmap(message, indices))
-    emit(out, "pl_intro_two", bitmap(round_two, indices))
+    emit(out, "pl_intro_digits", bitmap(digits, indices))
 
 
 def waiting(rom, out):

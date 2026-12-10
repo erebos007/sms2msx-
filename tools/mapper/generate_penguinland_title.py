@@ -58,8 +58,7 @@ def build(rom, path):
                     if pixel:
                         row[x] = pixel
         emit(out, f"pl_title_cursor_{choice}", pack(rows))
-    emit(out, "pl_title_round_one", pack(tile(patterns, 5)))
-    emit(out, "pl_title_round_two", pack(tile(patterns, 6)))
+    emit(out, "pl_title_digits", b"".join(pack(tile(patterns, 4 + n)) for n in range(10)))
     emit(out, "pl_title_demo_inputs", rom[0x1FA90:0x1FC90])
     out.append("SECTION CODE_9")
     emit(out, "pl_title_lower", pack(image[96:]))

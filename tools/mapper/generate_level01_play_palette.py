@@ -15,7 +15,7 @@ def build(rom, out):
     palettes = ["SECTION code_compiler"] if out.suffix == ".asm" else []
     for level in (1, 2):
         cram = bytearray(rom[0x209A:0x20AA])
-        position = 0x1FCC0 + 3 * (level - 1)
+        position = 0x1FCC0 + 3 * level
         cram[0], cram[10] = rom[position:position + 2]
         name = f"level{level:02d}_v9938_play_palette"
         data = convert(cram)

@@ -19,7 +19,7 @@ PUBLIC pl_title_menu, pl_title_poll, pl_demo_sample
 EXTERN pl_title_palette, pl_title_upper, pl_music_start_title
 EXTERN pl_title_blank_0, pl_title_blank_1, pl_title_blank_2
 EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
-EXTERN pl_title_round_one, pl_title_round_two, _pl_round_number
+EXTERN pl_title_digits, _pl_round_number, pl_round_limit
 EXTERN pl_title_demo_inputs, pl_demo_elapsed
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
@@ -155,21 +155,51 @@ title_set_cursor:
     ei
     ret
 title_change_round:
+    ld a,b
+    or a
     ld a,(_pl_round_number)
-    xor 3
-    ld (_pl_round_number),a
-    ld hl,pl_title_round_one
-    cp 1
-    jr z,title_draw_round
-    ld hl,pl_title_round_two
+    jr nz,title_previous_round
+    inc a
+    cp pl_round_limit+1
+    jr c,title_draw_round
+    ld a,1
+    jr title_draw_round
+title_previous_round:
+    dec a
+    jr nz,title_draw_round
+    ld a,pl_round_limit
 title_draw_round:
-    ld de,168*128+100
-    ld b,8
-    ld c,4
+    ld (_pl_round_number),a
+    ld b,0
+title_decimal:
+    sub 10
+    jr c,title_decimal_ready
+    inc b
+    jr title_decimal
+title_decimal_ready:
+    add a,10
+    push af
+    ld a,b
+    ld de,168*128+96
     di
-    call title_rect
+    call title_digit
+    pop af
+    ld de,168*128+100
+    call title_digit
     ei
     ret
+title_digit:
+    ld l,a
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld bc,pl_title_digits
+    add hl,bc
+    ld bc,0804h
+    jp title_rect
 
 title_draw_cursor:
     ld hl,title_hand

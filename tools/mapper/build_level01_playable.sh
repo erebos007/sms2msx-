@@ -273,14 +273,18 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
   else
     printf 'SECTION code_compiler\nPUBLIC pl_bitmap_pose_rects\npl_bitmap_pose_rects: defb 0\nPUBLIC pl_bitmap_anim_level1, pl_bitmap_anim_level2\npl_bitmap_anim_level1: defb 0\npl_bitmap_anim_level2: defb 0\nSECTION CODE_6\nPUBLIC pl_bitmap_pose_stream\npl_bitmap_pose_stream: defb 0\n' > "$OUT/bitmap_poses.asm"
   fi
-  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm"
+  C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm games/PenguinLand/runtime/campaign.asm"
   if [ "$video_option" = 6 ]; then
     python3 tools/mapper/generate_penguinland_title.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
       --out "$OUT/title_assets.asm"
     python3 tools/mapper/generate_penguinland_intro.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
       --out "$OUT/intro_assets.asm"
-    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/title.asm $OUT/title_assets.asm games/PenguinLand/runtime/round_intro.asm $OUT/intro_assets.asm"
+    python3 tools/mapper/generate_penguinland_campaign.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
+      --terrain "$BANK3" --out "$OUT/campaign_assets.asm"
+    printf 'PUBLIC pl_round_limit\ndefc pl_round_limit = 50\n' >> "$OUT/video_option.asm"
+    C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/campaign_assets.asm games/PenguinLand/runtime/title.asm $OUT/title_assets.asm games/PenguinLand/runtime/round_intro.asm $OUT/intro_assets.asm"
   else
+    printf 'PUBLIC pl_round_limit\ndefc pl_round_limit = 2\n' >> "$OUT/video_option.asm"
     printf 'SECTION code_compiler\nPUBLIC pl_title_start, pl_frontend_trigger, pl_demo_sample\npl_title_start: xor a\npl_frontend_trigger: ret\npl_demo_sample: ret\n' >> "$OUT/video_option.asm"
   fi
 elif [ "$video_option" != 0 ]; then

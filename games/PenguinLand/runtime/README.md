@@ -213,3 +213,17 @@ The attract demo starts after 1088 idle title ticks. It uses the original
 512-byte input stream from SMS bank 7, sampled every two VBlanks, with an
 explicit physical input path for interruption. Demo state is discarded when
 the title returns.
+
+## Campaign data
+
+SCREEN 5 blit exposes all 50 source rounds. The selector wraps from 01 to
+50 on Down. The original pointer table at SMS 20E9h resolves rounds 1–37
+in bank 4 and rounds 38–50 in the fixed area. The campaign build checks the
+source hash and uses that table to import maps instead of reconstructing
+them in the editor.
+
+Banks 15–30 store up to three rounds each. A record contains the expanded
+atlas map, source-derived palette, enemy and bonus placements, animated
+tile positions and packed collision classes. The loader expands collision
+classes to both tile rows at round start. A single set of live map buffers
+is reused for every round. The ROM builds to 512 KiB for both mappers.

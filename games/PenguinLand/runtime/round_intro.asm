@@ -5,7 +5,7 @@ EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_hig
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
 EXTERN pl_psg_reset, pl_psg_request, _pl_round_number
-EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_two
+EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_digits
 EXTERN pl_intro_pose_0, pl_intro_pose_1, pl_intro_pose_2, pl_intro_pose_3, pl_intro_message
 EXTERN pl_wait_upper, pl_wait_lower, pl_wait_actors, pl_wait_palette
 EXTERN pl_wait_bg_frames, pl_wait_bg_addresses
@@ -35,13 +35,21 @@ intro_fill_byte:
     ld bc,3880h
     call title_rect
     ld a,(_pl_round_number)
-    cp 2
-    jr nz,intro_start_pose
-    ld hl,pl_intro_two
+    ld b,0
+intro_decimal:
+    sub 10
+    jr c,intro_decimal_ready
+    inc b
+    jr intro_decimal
+intro_decimal_ready:
+    add a,10
+    push af
+    ld a,b
+    ld de,120*128+72
+    call intro_digit
+    pop af
     ld de,120*128+76
-    ld bc,0804h
-    call title_rect
-intro_start_pose:
+    call intro_digit
     xor a
     ld (intro_frame),a
     call intro_draw_pose
@@ -292,6 +300,19 @@ wait_bg_tile:
     jr nz,wait_bg_tile
     pop ix
     ret
+
+intro_digit:
+    ld l,a
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ld bc,pl_intro_digits
+    add hl,bc
+    ld bc,0804h
+    jp title_rect
 
 intro_palette:
     push hl

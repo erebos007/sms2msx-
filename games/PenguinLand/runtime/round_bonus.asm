@@ -2,6 +2,7 @@
 SECTION CODE_5
 PUBLIC _pl_round_bonuses, _pl_round_bonus_reset, _pl_round_bonus_service
 PUBLIC _pl_round_bonus_reveal, pl_bonus_frozen, pl_bonus_reverse
+EXTERN pl_campaign_bonuses
 EXTERN _pl_round_number, _pl_round_score_add, banked_call
 EXTERN pl_bonus_round1, pl_bonus_round2, pl_bonus_curve
 EXTERN _penguin, _pl_round_time_fp, _pl_preview_egg_marker_screen_y
@@ -32,8 +33,10 @@ _pl_round_bonus_reset:
     ld hl,pl_bonus_round1
     ld a,(_pl_round_number)
     cp 2
-    jr nz,skip_start_rows
+    jr c,skip_start_rows
     ld hl,pl_bonus_round2
+    jr z,skip_start_rows
+    ld hl,pl_campaign_bonuses
 skip_start_rows:
     ld a,(hl)
     cp 13

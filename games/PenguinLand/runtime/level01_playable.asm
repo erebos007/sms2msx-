@@ -53,6 +53,7 @@ EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_upload_ram_atomic
 EXTERN _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, sms2msx_vdp_upload_page_regs
 EXTERN level01_v9938_play_palette, level02_v9938_play_palette
+EXTERN pl_campaign_load, pl_campaign_palette, pl_round_limit
 
 defc WORLD_BYTES = 3520
 defc SAT_BYTES = 128
@@ -103,6 +104,10 @@ reset_round:
     ld a,(_pl_round_number)
     cp 2
     jr z,load_round_two
+    jr c,load_round_one
+    call pl_campaign_load
+    jr terrain_assets
+load_round_one:
     ld hl,_level_world
     push hl
     call banked_call
@@ -416,8 +421,8 @@ ending_present:
     ld a,3
     ld (_pl_level01_results+39),a
     ld a,(_pl_round_number)
-    cp 1
-    jr nz,wait_after_ending
+    cp pl_round_limit
+    jr nc,wait_after_ending
     ld b,8
     ld a,pl_fast_game
     or a
@@ -426,8 +431,8 @@ ending_present:
 ending_pause:
     call wait_vblank
     djnz ending_pause
-    ld a,2
-    ld (_pl_round_number),a
+    ld hl,_pl_round_number
+    inc (hl)
     jp reset_round
 wait_after_ending:
     call wait_vblank
@@ -663,8 +668,10 @@ configure_display:
     ld hl,level01_v9938_play_palette
     ld a,(_pl_round_number)
     cp 2
-    jr nz,upload_palette
+    jr c,upload_palette
     ld hl,level02_v9938_play_palette
+    jr z,upload_palette
+    ld hl,pl_campaign_palette
 upload_palette:
     push hl
     ld hl,16
