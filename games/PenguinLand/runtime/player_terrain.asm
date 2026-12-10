@@ -1,7 +1,7 @@
 ; Logical collision plane for the gameplay cartridge.
 SECTION code_compiler
 PUBLIC _pl_player_floor_support, _pl_player_terrain_solid, _pl_onegg_tile_class
-PUBLIC pl_player_floor_support_regs
+PUBLIC pl_player_floor_support_regs, pl_player_landing_support_regs
 EXTERN _level_classes, _pl_bg_anim_frame, _pl_player_scroll_px, _pl_level_rock
 
 _pl_player_floor_support:
@@ -22,22 +22,42 @@ _pl_player_floor_support:
 
 ; HL = absolute foot Y, BC = player X. Returns A=0/1.
 pl_player_floor_support_regs:
-    ld a,(_pl_level_rock+3)
+    call floor_query
     or a
-    jr z,floor_plane
+    ret z
+    ld a,1
+    ret
+
+; SMS 11D2h rejects an animated center tile while its gate is open,
+; even if a different tile still supports one side of the Penguin.
+pl_player_landing_support_regs:
+    call floor_query
+    cp 0e0h
+    ret nz
+    ld a,(_pl_bg_anim_frame)
+    sub 1
+    sbc a,a
+    and 1
+    ret
+
+floor_query:
     push hl
-    push bc
     ld de,(_pl_player_scroll_px)
     or a
     sbc hl,de
-    jr c,floor_restore
+    jr c,floor_outside
     ld a,h
     or a
-    jr nz,floor_restore
+    jr nz,floor_outside
     ld a,l
     cp 192
-    jr nc,floor_restore
-    ld b,a
+    jr nc,floor_outside
+    ld d,a
+    ld a,(_pl_level_rock+3)
+    or a
+    jr z,floor_plane
+    push bc
+    ld b,d
     ld a,(_pl_level_rock+2)
     sub 16
     cp b
@@ -63,10 +83,10 @@ floor_rock_x_end:
     jr nc,floor_rock_supported
 floor_restore:
     pop bc
-    pop hl
 floor_plane:
+    pop hl
     call terrain_row
-    jr nc,floor_supported
+    jr nc,floor_unsupported
     ex de,hl
     ld l,c
     ld h,b
@@ -95,6 +115,8 @@ floor_center:
     call floor_read
     cp 0b0h
     jr z,floor_unsupported
+    cp 0e0h
+    ret z
 floor_supported:
     ld a,1
     ret
@@ -102,6 +124,8 @@ floor_rock_supported:
     pop bc
     pop hl
     jr floor_supported
+floor_outside:
+    pop hl
 floor_unsupported:
     xor a
     ret

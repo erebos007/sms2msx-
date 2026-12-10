@@ -56,6 +56,7 @@ def verify(case):
     scenarios = air_cases if airborne else cases
     contact = "_pl_airborne_egg_push" if airborne else "_pl_grounded_egg_push"
     grounded = 0 if airborne else 1
+    finish = "gravity" if airborne else "ground_move"
     rom = rom_dir / f"penguinland_level01_{mapper.lower()}.rom"
     layout = rom.with_suffix(".map").read_text()
     def addr(symbol):
@@ -122,7 +123,7 @@ debug set_bp {addr('pl_player_walk_accelerate')} {{}} {{
     debug write memory {state} 19
 }}
 debug set_bp {addr(contact)} {{{bank6_match(contact)}}} {{inject}}
-debug set_bp {addr('gravity')} {{{bank6_match('gravity')}}} {{result}}
+debug set_bp {addr(finish)} {{{bank6_match(finish)}}} {{result}}
 after time 12 {{close $::out; exit 1}}
 """
     out = output / mapper / ("air" if airborne else "ground")

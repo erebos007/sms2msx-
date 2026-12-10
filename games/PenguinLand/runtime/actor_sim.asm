@@ -1,8 +1,8 @@
 ; Playable player movement. X integration follows WalkInput's side
 ; probe. Y uses the two head probes and the MSX floor/rock support test.
 SECTION CODE_6
-PUBLIC _pl_actor_init, _pl_actor_step
-EXTERN pl_player_floor_support_regs, _pl_player_scroll_px
+PUBLIC _pl_actor_init, _pl_actor_step, pl_actor_add_x
+EXTERN pl_player_floor_support_regs, pl_player_landing_support_regs, _pl_player_scroll_px
 EXTERN _level_classes, _pl_bg_anim_frame, _pl_level_rock
 
 _pl_actor_init:
@@ -60,13 +60,8 @@ _pl_actor_step:
     ld sp,iy
     ld l,(ix+1)
     ld h,(ix+2)
-    ld e,(ix+8)
-    ld d,0
-    bit 7,e
-    jr z,actor_move_x
-    dec d
-actor_move_x:
-    add hl,de
+    ld a,(ix+8)
+    call pl_actor_add_x
     ld (iy+0),l
     ld (iy+1),h
     ld a,(ix+5)
@@ -141,8 +136,6 @@ actor_floor:
     call actor_floor_support
     or a
     jr z,actor_finish
-    ld (ix+10),1
-    jr actor_finish
 actor_land:
     ld (ix+10),1
 actor_stop_y:
@@ -206,6 +199,17 @@ actor_step_count:
     ld (iy+4),a
     ret
 
+; HL = integer X, A = signed integer displacement.
+pl_actor_add_x:
+    ld e,a
+    ld d,0
+    bit 7,e
+    jr z,actor_add_x
+    dec d
+actor_add_x:
+    add hl,de
+    ret
+
 actor_floor_support:
     ld c,(iy+0)
     ld b,(iy+1)
@@ -213,6 +217,9 @@ actor_floor_support:
     ld h,(iy+3)
     ld de,16
     add hl,de
+    ld a,(iy+6)
+    or a
+    jp z,pl_player_landing_support_regs
     jp pl_player_floor_support_regs
 
 ; HL = nonnegative pixel Y. DE = foot sample X offset.

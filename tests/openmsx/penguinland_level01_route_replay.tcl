@@ -174,7 +174,7 @@ proc route {} {
                 }
                 settle4 {
                     if {$grounded && $y>=160 &&
-                        (![info exists ::env(DIG_TICKS_ADDR)] || abs($by-192)>2 || $bx<=122)} {
+                        (![info exists ::env(DIG_TICKS_ADDR)] || abs($by-192)>2 || $bx<=112)} {
                         keymatrixdown 6 2; enter cut4
                     }
                 }
@@ -190,8 +190,8 @@ proc route {} {
                     }
                 }
                 bypass_settle {
-                    if {$grounded && $y==176 && $elapsed>=16} {
-                        if {(($x+8)>>4)==(($egg_x>>4)-1)} {
+                    if {$grounded && $y==176} {
+                        if {$elapsed>=16 && (($x+8)>>4)==(($egg_x>>4)-1)} {
                             keymatrixdown 8 128; enter turn5
                         } elseif {(($x+8)>>4)==(($egg_x>>4)+1)} {
                             keymatrixdown 6 2; enter dig5

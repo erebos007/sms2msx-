@@ -12,7 +12,7 @@ EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
 EXTERN pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate, _pl_player_vx_fp
 EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push, pl_air_wall_probe
 EXTERN _pl_blocks_try_ground_push, pl_player_stop_x
-EXTERN _pl_actor_step, _pl_player_terrain_solid, _world
+EXTERN _pl_actor_step, pl_actor_add_x, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
     xor a
@@ -113,20 +113,31 @@ ground_actions:
     ld a,(_penguin+10)
     or a
     jr z,walk
-    call rock_motion
-    call jump_edge
-    jr z,walk
     ld bc,(_penguin+1)
     ld hl,(_penguin+5)
     ld de,16
     add hl,de
     call pl_player_floor_support_regs
     or a
+    jr z,start_walk_fall
+    call rock_motion
+    call jump_edge
     jr z,walk
     call _pl_player_start_jump_velocity
     ld (_pl_player_vy_fp),hl
     xor a
     ld (_penguin+10),a
+    jp save_trigger
+
+; 0E9Eh: loss of support switches state before walking/jump input.
+; Penguin_StartFall starts with zero VY and returns until the next tick.
+start_walk_fall:
+    xor a
+    ld (_penguin+10),a
+    ld (_penguin+9),a
+    ld hl,0
+    ld (_pl_player_vy_fp),hl
+    call reset_air_animation
     jp save_trigger
 
 walk:
@@ -164,7 +175,18 @@ ground_egg:
     call walk_direction
     call _pl_grounded_egg_push
     call pl_player_walk_integrate
+ground_move:
+    ; Penguin_Walk only integrates X. The next tick checks the new floor.
+    ld a,(_penguin+8)
+    ld hl,(_penguin+1)
+    call pl_actor_add_x
+    ld (_penguin+1),hl
+    ld a,h
+    add a,a
+    sbc a,a
+    ld (_penguin+3),a
     call walk_animation
+    jp save_trigger
 
 gravity:
     ld hl,(_pl_player_vy_fp)

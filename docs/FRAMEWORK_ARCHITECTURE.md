@@ -122,6 +122,14 @@ SlideBlock_Move at 1942h keeps the slider's 18-pixel hitbox when it becomes
 a falling block. Directly falling blocks retain their 16-pixel hitbox.
 The openMSX fall and Gangow fixtures exercise both contracts.
 
+Penguin_Walk checks support before accepting jump or walking input.
+Penguin_StartFall changes state and clears VY immediately, then returns.
+Ground motion integrates X only. Penguin_Air uses the same side samples
+to land, but has the additional animated center-tile guard at 11D2h.
+Translate the 192-line viewport test into world coordinates before
+reading the logical terrain plane. The openMSX player-floor fixture
+covers the two dispatcher paths, edge departure, and rock support.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.
