@@ -1,3 +1,14 @@
+## Lot validé — Commandes et transitions
+
+Cinq corrections dans le candidat ASCII8 SCREEN 5 blit, 256 Kio, source `360cf93` et dossier local `validation-locale/video-outputs-transitions`. SHA-256 `7b9690bc13167cc98a06e700afd03fc66b3bb1602969db67af7bd9d1914c02d3`. La limite du code fixe reste à $5EFE.
+
+- `CheckGiveUp` fait perdre la manche à 256 ticks d’appui simultané. La sonde clavier confirme le retour à zéro au relâchement et la reprise avec deux vies.
+- `State_Title` et `RoundIntro_Run` lisent les fronts de chacun des deux boutons comme `Joypad_Read`. La sonde maintient Espace et actionne N pour valider au titre, abréger la présentation et quitter la scène d’attente.
+- `RoundWait_Run` arme le départ pour le VBlank suivant, que la scène se termine naturellement ou sur un bouton. Les pages de la scène restent complètes et le ciel fixe.
+- La présentation avant la séquence finale affiche la pose de victoire du deuxième palier de `RoundIntro_Run` sans son panneau de texte. La sonde injecte l’entrée dans cette séquence, vérifie la pose, les CRC des écrans d’envol et le retour automatique au titre.
+
+Le replay de jeu au clavier rejoint la manche 2 avec trois vies et zéro dépassement VBlank relevé. Les emplacements SRAM 01 et 15 se relisent après fermeture et relance. Les sondes locales sont dans le dossier du lot.
+
 ## Lot en cours — Abandon d’une manche
 
 Le port reprend `CheckGiveUp` (banque SMS 0, avant `Time_Update`). L’appui simultané des deux boutons du MSX alimente un compteur à chaque tick de jeu qui traite les commandes. Un relâchement remet le compteur à zéro. Le tick 256 mène à la séquence de manche perdue, avant le contrôle de victoire. Réutiliser les entrées déjà lues par la simulation évite deux appels BIOS supplémentaires par tick. La simulation gelée par un bonus ne traite pas de commandes.
