@@ -3212,3 +3212,13 @@ New test `tests/vdp/screen4_g3_megarom_mutable_gfx_readback_probe.c`, Tcl `tests
   parcours du niveau 1 atteint le niveau 2 sans dépassement VBlank.
 - La sauvegarde persistante et les 15 slots de la SMS restent à porter.
   La banque 15 reste libre. Le code fixe approche sa limite de construction.
+
+## Jalon 15 emplacements éditeur
+
+- Source 75d5835, SCREEN 5 blit, cadence auto, ASCII8 seul, 256 Kio.
+- ROM locale dans validation-locale/video-outputs-editor-slots/screen5-blit/candidate/.
+  SHA-256 09baeed3b2b5af7e3f5b003567ab51129cc3de9da7b2f590709015e26c1b1d58.
+- Les slots 01 et 15 conservent deux cartes et deux compteurs de gomme
+  distincts après une partie personnalisée et un passage en campagne.
+  Le tableau d'attente utilise la page VRAM 3. La sauvegarde en VRAM
+  est volatile et ne survit pas à un redémarrage.
