@@ -15,7 +15,7 @@ EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
-EXTERN pl_title_start, pl_transition_intro, pl_demo_sample, pl_frontend_trigger
+EXTERN pl_title_start, pl_transition_intro, pl_demo_sample, pl_frontend_trigger, pl_finale_start
 PUBLIC pl_demo_elapsed, pl_read_jump_live
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
@@ -439,14 +439,7 @@ ending_pause:
 wait_after_ending:
     ld a,4
     call pl_transition_intro
-final_wait_release:
-    call wait_vblank
-    call pl_frontend_trigger
-    jr nz,final_wait_release
-final_wait_press:
-    call wait_vblank
-    call pl_frontend_trigger
-    jr z,final_wait_press
+    call pl_finale_start
     jp title_new_game
 
 round_miss:

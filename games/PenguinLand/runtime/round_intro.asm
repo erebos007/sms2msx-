@@ -31,7 +31,7 @@ pl_intro_run:
     out (99h),a
     ld a,82h
     out (99h),a
-    ld a,22h
+    ld a,2ah
     out (99h),a
     ld a,88h
     out (99h),a

@@ -37,7 +37,7 @@ pl_title_menu:
     out (99h),a
     ld a,87h
     out (99h),a
-    ld a,22h
+    ld a,2ah
     out (99h),a
     ld a,88h
     out (99h),a

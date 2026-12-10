@@ -227,3 +227,18 @@ atlas map, source-derived palette, enemy and bonus placements, animated
 tile positions and packed collision classes. The loader expands collision
 classes to both tile rows at round start. A single set of live map buffers
 is reused for every round. The ROM builds to 512 KiB for both mappers.
+
+## Campaign finale
+
+After the last round, the score presentation hands off to SMS bank 1's
+Ending_Sequence. Its two tableaux, two tile-map patches and flying sprite
+come from SMS bank 3. The extractor decodes the four SMS RLE streams,
+reconstructs the name table, then packs the composited SCREEN 5 bitmap
+with literal and repeated-byte runs. Both scenes and their player fit in
+bank 31 and keep the cartridge at 512 KiB.
+
+Verify the composed VRAM after loading each tableau and after each patch.
+Check the sprite table independently while the sprite moves. Set V9938 R8
+for the machine's VRAM configuration when changing its transparency or
+sprite settings. Clearing bit 3 in these scenes mirrored sprite writes
+above 8000h into the visible bitmap on the test MSX2.
