@@ -1,6 +1,7 @@
 ; Round-level Gangow and rock/bomb scheduler. Coordinates presented to
 ; the SMS actor kernels are bytes relative to the committed scroll epoch.
 SECTION CODE_7
+EXTERN pl_psg_request
 PUBLIC _pl_level_gangow, _pl_gangow_player_hidden, _pl_player_reaction_frame
 PUBLIC _pl_level_rock, _pl_level_bomb, _pl_level_rock_at_point
 PUBLIC _pl_level_apply_hazard_terrain, _pl_level_gangow_reset
@@ -344,7 +345,7 @@ stop_push:
     ld (push_state),a
     xor a
     ld (push_timer),a
-    jp busy
+    jr sound_dazed
 begin_hit:
     xor a
     ld (_pl_player_on_egg),a
@@ -357,6 +358,9 @@ begin_hit:
     ld (push_state),a
     xor a
     ld (push_timer),a
+sound_dazed:
+    ld a,91h
+    call pl_psg_request
     jp busy
 hit_physics:
     ld hl,(_penguin+5)
