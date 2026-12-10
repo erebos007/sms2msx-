@@ -4,6 +4,7 @@ PUBLIC pl_bitmap_actor_init, pl_bitmap_begin_frame, pl_bitmap_before_frame, pl_b
 PUBLIC pl_bitmap_draw_clock, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command, pl_bitmap_clone_tiles
 EXTERN banked_call, pl_bitmap_pose_rects, _penguin
 EXTERN wanted, _pl_round_time_fp, _pl_ending_active
+EXTERN _pl_round_number, _pl_bg_anim_frame, pl_bitmap_anim_level1, pl_bitmap_anim_level2
 
 ; The caller holds DI. Leave status register 0 selected for the BIOS.
 pl_bitmap_wait_command:
@@ -103,6 +104,7 @@ pl_bitmap_begin_frame:
     xor a
     ld (bitmap_valid),a
     ld (bitmap_drawn),a
+    call draw_animated_terrain
     call bitmap_record
     ld a,(hl)
     or a
@@ -204,6 +206,7 @@ pl_bitmap_draw_player:
     ret nz
     inc a
     ld (bitmap_drawn),a
+    call draw_animated_terrain
     call bitmap_record
     ld a,(bitmap_valid)
     ld (hl),a
@@ -235,6 +238,90 @@ pl_bitmap_draw_player:
     di
     call bitmap_command
     ei
+    ret
+
+; Paint the visible part of each animated macrocell onto the hidden page
+; after terrain transfers and before the player blit. The clean ring remains
+; the source for restores; every exposed animated pixel is repainted here.
+draw_animated_terrain:
+    ld a,(_pl_ending_active)
+    or a
+    ret nz
+    push ix
+    ld a,(_pl_round_number)
+    cp 1
+    ld ix,pl_bitmap_anim_level1
+    jr z,anim_positions
+    ld ix,pl_bitmap_anim_level2
+anim_positions:
+    ld b,(ix+0)
+    inc ix
+    ld a,b
+    or a
+    jr z,anim_done
+    ld a,(_pl_bg_anim_frame)
+    rlca
+    rlca
+    rlca
+    rlca
+    add a,128
+    ld (anim_sx),a
+    ld a,(bitmap_visible)
+    xor 2
+    ld (anim_dy+1),a
+anim_next:
+    push bc
+    ld l,(ix+0)
+    ld h,(ix+1)
+    ld de,(wanted)
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    jr z,anim_from_top
+    inc a
+    jr nz,anim_skip
+    ld a,l
+    cp 241
+    jr c,anim_skip
+    neg
+    ld c,a
+    ld a,(wanted)
+    ld (anim_dy),a
+    ld a,16
+    sub c
+    jr anim_blit
+anim_from_top:
+    ld a,l
+    cp 192
+    jr nc,anim_skip
+    ld a,(ix+0)
+    ld (anim_dy),a
+    ld c,0
+    ld a,192
+    sub l
+    cp 16
+    jr c,anim_blit
+    ld a,16
+anim_blit:
+    ld (anim_h),a
+    ld a,c
+    add a,240
+    ld (anim_sy),a
+    ld a,(ix+2)
+    ld (anim_dx),a
+    ld hl,anim_sx
+    di
+    call bitmap_command
+    ei
+anim_skip:
+    inc ix
+    inc ix
+    inc ix
+    pop bc
+    djnz anim_next
+anim_done:
+    pop ix
     ret
 
 ; SMS raw SAT Y is 183. The pixels start at screen Y=184.
@@ -368,6 +455,14 @@ pl_bitmap_commit_page:
     ld (bitmap_visible),a
     ret
 SECTION data_compiler
+anim_sx: defw 128
+anim_sy: defw 496
+anim_dx: defw 0
+anim_dy: defw 0
+    defw 16
+anim_h: defw 16
+    defb 0,0,0d0h
+
 clock_draw:
     defw 128,480,176,0,32,8
     defb 0,0,98h

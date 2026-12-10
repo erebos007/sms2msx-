@@ -254,9 +254,9 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
   fi
   if [ "$video_option" = 6 ]; then
     python3 tools/mapper/generate_level01_bitmap_player.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
-      --out "$OUT/bitmap_poses.asm"
+      --terrain "$BANK3" --out "$OUT/bitmap_poses.asm"
   else
-    printf 'SECTION code_compiler\nPUBLIC pl_bitmap_pose_rects\npl_bitmap_pose_rects: defb 0\nSECTION CODE_6\nPUBLIC pl_bitmap_pose_stream\npl_bitmap_pose_stream: defb 0\n' > "$OUT/bitmap_poses.asm"
+    printf 'SECTION code_compiler\nPUBLIC pl_bitmap_pose_rects\npl_bitmap_pose_rects: defb 0\nPUBLIC pl_bitmap_anim_level1, pl_bitmap_anim_level2\npl_bitmap_anim_level1: defb 0\npl_bitmap_anim_level2: defb 0\nSECTION CODE_6\nPUBLIC pl_bitmap_pose_stream\npl_bitmap_pose_stream: defb 0\n' > "$OUT/bitmap_poses.asm"
   fi
   C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/bitmap_tiles.asm $OUT/bitmap_poses.asm"
 elif [ "$video_option" != 0 ]; then

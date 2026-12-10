@@ -227,5 +227,7 @@ The bitmap terrain atlas preserves the SMS color indices from the actual
 round-start graphics in bank 5, including horizontal flips and mutation
 tiles. Post-map tiles keep their original four planes and orientation.
 Reuse the existing compact IDs to keep the map, collision, and terrain
-mutation paths aligned with the SCREEN 4 build. Bitmap terrain animation
-still needs uploads for the affected positions when its logical phase changes.
+mutation paths aligned with the SCREEN 4 build. For bitmap terrain animation, derive the macrocell destinations from the
+map, prepack the six SMS phases in the pose atlas, and HMMM the visible
+rows onto the hidden page before drawing the player. Keep the clean ring
+as the source for restores and recomposite the animation each presentation.
