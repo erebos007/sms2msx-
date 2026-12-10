@@ -68,24 +68,27 @@ def presentation(rom, out):
         for i in range(size):
             cell(screen, patterns, cram, (rom[address] << 8) | rom[address + i + 1], (x + i) * 8, y * 8)
 
-    # Boot scores are zero. Digits_Draw leaves leading zeroes blank.
-    for x, y, number in ((22, 9, 1), (22, 11, 1), (18, 13, 1), (19, 13, 4),
-                         (18, 15, 1), (19, 15, 2)):
-        cell(screen, patterns, cram, 0x100 | number, x * 8, y * 8)
-
     poses = []
     for frame in range(4):
         image = [[cram[0]] * 40 for _ in range(48)]
         sprite(rom, patterns, cram, 0x303B, frame, image, 20, 48)
         poses.append(image)
-    message = [[cram[0]] * 160 for _ in range(16)]
-    for y in range(2):
-        for x in range(20):
-            cell(message, patterns, cram, word(rom, 0x1CB80 + y * 40 + x * 2), x * 8, y * 8)
+    messages = []
+    for address in (0x1CB80, 0x1CBD0, 0x1CC20):
+        message = [[cram[0]] * 160 for _ in range(16)]
+        for y in range(2):
+            for x in range(20):
+                cell(message, patterns, cram, word(rom, address + y * 40 + x * 2), x * 8, y * 8)
+        messages.append(message)
+    alternate_poses = []
+    for address in (0x3130, 0x318A):
+        image = [[cram[0]] * 40 for _ in range(48)]
+        sprite(rom, patterns, cram, address, 0, image, 20, 48)
+        alternate_poses.append(image)
     digits = [[cram[0]] * 8 for _ in range(80)]
     for n in range(10):
         cell(digits, patterns, cram, 0x101 + n, 0, n * 8)
-    palette, indices = indexed_palette([screen, *poses, message, digits])
+    palette, indices = indexed_palette([screen, *poses, *messages, *alternate_poses, digits])
 
     out.append("SECTION CODE_11")
     emit(out, "pl_intro_palette", palette)
@@ -93,8 +96,12 @@ def presentation(rom, out):
     emit(out, "pl_intro_labels", bitmap(screen[72:128], indices))
     for n, pose in enumerate(poses):
         emit(out, f"pl_intro_pose_{n}", bitmap(pose, indices))
-    emit(out, "pl_intro_message", bitmap(message, indices))
+    emit(out, "pl_intro_message", bitmap(messages[0], indices))
     emit(out, "pl_intro_digits", bitmap(digits, indices))
+    out.append("SECTION CODE_31")
+    for label, message, pose in zip(("clear", "over"), messages[1:], alternate_poses):
+        emit(out, f"pl_intro_{label}_message", bitmap(message, indices))
+        emit(out, f"pl_intro_{label}_pose", bitmap(pose, indices))
 
 
 def waiting(rom, out):

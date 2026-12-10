@@ -1,21 +1,40 @@
 ; Cold-start RoundIntro_Run and RoundWait_Run, based on SMS bank 0.
 SECTION CODE_11
-PUBLIC pl_intro_run, pl_intro_wait_frame
+PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
 EXTERN banked_call, wait_vblank, pl_frontend_trigger, title_rect, title_rect_high, title_upload_half
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
-EXTERN pl_psg_reset, pl_psg_request, _pl_round_number
+EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_round_score_bcd
 EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_digits
 EXTERN pl_intro_pose_0, pl_intro_pose_1, pl_intro_pose_2, pl_intro_pose_3, pl_intro_message
 EXTERN pl_wait_upper, pl_wait_lower, pl_wait_actors, pl_wait_palette
 EXTERN pl_wait_bg_frames, pl_wait_bg_addresses
+EXTERN pl_intro_clear_message, pl_intro_clear_pose, pl_intro_over_message, pl_intro_over_pose
 
 defc JIFFY_LOW = 0fc9eh
 
 pl_intro_run:
     call pl_psg_reset
+    ld a,5
+    call 005fh
     di
     call _sms2msx_vdp_blank
+    xor a
+    out (99h),a
+    ld a,87h
+    out (99h),a
+    xor a
+    out (99h),a
+    ld a,97h
+    out (99h),a
+    ld a,1fh
+    out (99h),a
+    ld a,82h
+    out (99h),a
+    ld a,22h
+    out (99h),a
+    ld a,88h
+    out (99h),a
     ld hl,pl_intro_palette
     call intro_palette
     xor a
@@ -34,22 +53,19 @@ intro_fill_byte:
     ld de,72*128
     ld bc,3880h
     call title_rect
+    call intro_update_record
+    ld iy,intro_record+2
+    ld de,72*128+68
+    call intro_score
+    ld iy,_pl_round_score_bcd+2
+    ld de,88*128+68
+    call intro_score
+    ld a,(_pl_round_lives)
+    ld de,104*128+72
+    call intro_number
     ld a,(_pl_round_number)
-    ld b,0
-intro_decimal:
-    sub 10
-    jr c,intro_decimal_ready
-    inc b
-    jr intro_decimal
-intro_decimal_ready:
-    add a,10
-    push af
-    ld a,b
     ld de,120*128+72
-    call intro_digit
-    pop af
-    ld de,120*128+76
-    call intro_digit
+    call intro_number
     xor a
     ld (intro_frame),a
     call intro_draw_pose
@@ -79,19 +95,46 @@ intro_tick:
     jr nz,intro_active
 intro_message:
     di
+    ld a,(pl_intro_mode)
+    cp 4
+    jr nc,intro_message_ready
+    cp 1
+    jr nz,intro_other_message
+    call banked_call
+    defw intro_show_clear,31
+    jr intro_message_ready
+intro_other_message:
+    cp 3
+    jr nz,intro_normal_message
+    call banked_call
+    defw intro_show_over,31
+    jr intro_message_ready
+intro_normal_message:
     ld hl,pl_intro_message
     ld de,144*128+24
     ld bc,1050h
     call title_rect
+intro_message_ready:
     ei
     ld b,64
+    ld a,(pl_intro_mode)
+    cp 3
+    jr nz,intro_show_message
+    ld b,128
 intro_show_message:
     call wait_vblank
     push bc
     call intro_button_edge
-    call intro_animate
+    ld a,(pl_intro_mode)
+    and 1
+    call z,intro_animate
     pop bc
     djnz intro_show_message
+    ld a,(pl_intro_mode)
+    or a
+    ret z
+    cp 3
+    ret nc
 
     di
     call _sms2msx_vdp_blank
@@ -101,6 +144,90 @@ intro_show_message:
     defw wait_load_lower,13
     call banked_call
     defw wait_load_actors,14
+    jp intro_wait_init
+
+intro_number:
+    ld b,0
+intro_decimal:
+    sub 10
+    jr c,intro_decimal_ready
+    inc b
+    jr intro_decimal
+intro_decimal_ready:
+    add a,10
+    push af
+    push de
+    ld a,b
+    call intro_digit
+    pop de
+    inc de
+    inc de
+    inc de
+    inc de
+    pop af
+    jp intro_digit
+
+intro_update_record:
+    ld hl,_pl_round_score_bcd
+    ld de,intro_record
+    ld b,3
+    or a
+intro_compare_score:
+    ld a,(hl)
+    ex de,hl
+    sbc a,(hl)
+    ex de,hl
+    inc hl
+    inc de
+    djnz intro_compare_score
+    ret c
+    ld hl,_pl_round_score_bcd
+    ld de,intro_record
+    ld bc,3
+    ldir
+    ret
+
+intro_score:
+    ld bc,0600h
+intro_score_digit:
+    ld a,b
+    and 1
+    ld a,(iy+0)
+    jr nz,intro_score_low
+    rrca
+    rrca
+    rrca
+    rrca
+    jr intro_score_nibble
+intro_score_low:
+    dec iy
+intro_score_nibble:
+    and 15
+    jr nz,intro_score_draw
+    ld a,c
+    or a
+    jr nz,intro_score_zero
+    ld a,b
+    cp 1
+    jr nz,intro_score_next
+intro_score_zero:
+    xor a
+intro_score_draw:
+    ld c,1
+    push bc
+    push de
+    call intro_digit
+    pop de
+    pop bc
+intro_score_next:
+    inc de
+    inc de
+    inc de
+    inc de
+    djnz intro_score_digit
+    ret
+
+intro_wait_init:
     ld hl,wait_snapshot
     call intro_command
     ld hl,2000h
@@ -433,6 +560,25 @@ wait_page_copy:
     defw 0,0,0,512,256,192
     defb 0,0,0d0h
 
+SECTION CODE_31
+intro_show_clear:
+    ld hl,pl_intro_clear_message
+    ld de,144*128+24
+    ld bc,1050h
+    call title_rect
+    ld hl,pl_intro_clear_pose
+    jr intro_alternate_pose
+intro_show_over:
+    ld hl,pl_intro_over_message
+    ld de,144*128+24
+    ld bc,1050h
+    call title_rect
+    ld hl,pl_intro_over_pose
+intro_alternate_pose:
+    ld de,17*128+54
+    ld bc,3014h
+    jp title_rect
+
 SECTION CODE_12
 wait_load_upper:
     ld hl,pl_wait_palette
@@ -491,3 +637,5 @@ wait_bg_frame: defb 0
 wait_bg_reverse: defb 0
 wait_draw_page: defb 0
 wait_ready: defb 0
+pl_intro_mode: defb 0
+intro_record: defs 3

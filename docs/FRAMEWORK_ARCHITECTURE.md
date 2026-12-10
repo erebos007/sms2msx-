@@ -252,6 +252,36 @@ The framework should make a second and third SMS game cheaper to port by reusing
 
 A game scenario must not assume that reset or ROM load places the game in a playable state. Each title has its own boot sequence, title screen, attract/demo behavior, menu topology, confirmation semantics, and new-game/continue/level-selection flow. These are game-specific and must be modelled explicitly; do not encode Penguin Land's startup sequence in shared infrastructure.
 
+### Porting state transitions from SMS assembly
+
+1. Trace the state dispatcher and the code that writes each state. Record
+   the source labels, entry actions, exit conditions, and which work runs
+   once per VBlank. Track input edges separately from held input.
+2. Keep persistent state outside per-round reset buffers. Identify when the
+   source carries the score, changes lives, updates its record and advances
+   the round. Render the HUD from those live values and reuse source glyphs.
+3. Extract each screen's tiles, name table, palette and sprite descriptors
+   from the verified ROM. Make the target scene establish its own VDP page,
+   scroll and palette on entry, including when it comes from gameplay.
+4. Measure the interval between equivalent events. A source state byte may
+   change before its screen is visible. Compare the first visible motion or
+   the first accepted input through the equivalent exit event.
+5. Verify representative transitions in two ways. Use real inputs for a
+   cold start and a complete route. For rare branches, inject just the exit
+   event and verify the resulting state, carried values and fresh input
+   handling. Qualify breakpoints on mapped code so the firmware at the
+   same CPU address cannot trigger the probe.
+
+Penguin Land uses `RoundIntro_Run`, `RoundIntro_Steps`, `HUD_Draw`
+and `RoundWait_Run` to distinguish cold start, victory, retry and game
+over. Entry uses the source 256-VBlank timer and the button edge that can
+end it early. The message remains for 64 VBlanks, or 128 at game over.
+Victory goes through the animated waiting scene. Retry keeps the round,
+returns directly to play after its presentation and carries the current
+score and reduced lives. The distinct campaign finale is a separate
+source state.
+
+
 Separate every scenario into named phases, as applicable:
 1. **Cold start / reset** — load ROM, reset and establish a known initial state.
 2. **Boot and initialization** — advance emulated frames while observing startup.

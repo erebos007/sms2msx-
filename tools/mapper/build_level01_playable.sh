@@ -285,7 +285,7 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
     C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES $OUT/campaign_assets.asm games/PenguinLand/runtime/title.asm $OUT/title_assets.asm games/PenguinLand/runtime/round_intro.asm $OUT/intro_assets.asm"
   else
     printf 'PUBLIC pl_round_limit\ndefc pl_round_limit = 2\n' >> "$OUT/video_option.asm"
-    printf 'SECTION code_compiler\nPUBLIC pl_title_start, pl_frontend_trigger, pl_demo_sample\npl_title_start: xor a\npl_frontend_trigger: ret\npl_demo_sample: ret\n' >> "$OUT/video_option.asm"
+    printf 'SECTION code_compiler\nPUBLIC pl_title_start, pl_transition_intro, pl_frontend_trigger, pl_demo_sample\npl_transition_intro: ret\npl_title_start: xor a\npl_frontend_trigger: ret\npl_demo_sample: ret\n' >> "$OUT/video_option.asm"
   fi
 elif [ "$video_option" != 0 ]; then
   echo "Alternate video output requires the native playable profile" >&2; exit 2
