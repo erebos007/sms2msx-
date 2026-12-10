@@ -5,7 +5,7 @@ EXTERN pl_psg_request
 PUBLIC _pl_level_gangow, _pl_gangow_player_hidden, _pl_player_reaction_frame
 PUBLIC _pl_level_rock, _pl_level_bomb, _pl_level_rock_at_point
 PUBLIC _pl_level_apply_hazard_terrain, _pl_level_gangow_reset
-PUBLIC _pl_level_gangow_service, _pl_level_gangow_player_tick, _pl_level_player_begin_hit
+PUBLIC _pl_level_gangow_service, _pl_level_gangow_player_tick, _pl_level_player_begin_hit, _pl_level_player_begin_block_hit
 EXTERN _penguin, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
@@ -32,12 +32,14 @@ defc H_PHASE = 7
 defc H_ANIMATION = 8
 
 _pl_level_player_begin_hit:
-    ld a,(push_state)
-    cp 10
-    ret nc
     ld a,(invincible)
     or a
     ret nz
+; SMS FallBlock_HitPenguin only suppresses repeat hit states.
+_pl_level_player_begin_block_hit:
+    ld a,(push_state)
+    cp 10
+    ret nc
     ld a,10
     ld (push_state),a
     ret

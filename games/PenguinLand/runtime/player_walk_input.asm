@@ -106,9 +106,17 @@ store_velocity:
 
 pl_player_walk_probe:
     ld hl,(_pl_player_vx_fp)
+    ld a,(_penguin+10)
+    or a
+    jr nz,ground_probe_velocity
+    ld a,1
+    ld (pl_air_wall_probe),a
+    jr probe_direction
+ground_probe_velocity:
     ld a,l
     or h
     ret z
+probe_direction:
     ld de,14
     bit 7,h
     jr z,probe_x
@@ -131,7 +139,11 @@ probe_x:
     ld de,15
     add hl,de
     call solid_at
-    jr nz,blocked
+    jr z,probe_head
+    cp 40h
+    call z,record_block_wall
+    jr blocked
+probe_head:
     ld hl,(_penguin+5)
     ld de,3
     add hl,de
@@ -140,6 +152,25 @@ probe_x:
 blocked:
     ld hl,0
     ld (_pl_player_vx_fp),hl
+    ret
+
+; The first Object_ProbeSide point is one pixel above the foot.
+; Retain the struck macrocell before gravity can change its row.
+record_block_wall:
+    ld a,(_penguin+10)
+    or a
+    ret nz
+    ld a,40h
+    ld (pl_air_wall_probe),a
+    ld a,c
+    add a,a
+    add a,a
+    add a,a
+    ld (pl_air_wall_x),a
+    ld hl,(_penguin+5)
+    ld de,15
+    add hl,de
+    ld (pl_air_wall_y),hl
     ret
 
 ; SMS 1018h: while airborne, test the player's leading edge against the rock.
@@ -272,7 +303,10 @@ out_of_bounds:
     ret
 
 SECTION bss_compiler
-PUBLIC pl_side_contact_impulse
+PUBLIC pl_side_contact_impulse, pl_air_wall_probe, pl_air_wall_x, pl_air_wall_y
+pl_air_wall_probe: defs 1
+pl_air_wall_x: defs 1
+pl_air_wall_y: defs 2
 pl_side_contact_impulse: defs 2
 PUBLIC _pl_player_vx_fp, _pl_player_run_counter
 PUBLIC _pl_player_run_flag, _pl_player_horizontal_previous

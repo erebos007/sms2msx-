@@ -10,10 +10,12 @@ EXTERN _pl_level_gangow_player_tick, _pl_player_scroll_px, _pl_player_on_egg
 EXTERN _pl_onegg_runtime_service, _pl_onegg_runtime_enter, _pl_player_start_jump_velocity
 EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
 EXTERN pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate, _pl_player_vx_fp
-EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push
+EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push, pl_air_wall_probe
 EXTERN _pl_actor_step, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
+    xor a
+    ld (pl_air_wall_probe),a
     call _read_direction
     ld a,l
     ld (_input_last),a

@@ -82,6 +82,14 @@ latched signed impulse on the following tick. It clears the count on a
 miss. tests/openmsx/verify_penguinland_egg_push.py covers both paths,
 including interruption of contact and a direction-neutral final tick.
 
+For Penguin Land's airborne wall push at 112Bh, retain the first side
+probe's class and coordinates before applying gravity. After 16 qualifying
+ticks, use that macrocell when attempting to allocate a sliding block.
+For falling blocks, use the source's bottom-point Y and full horizontal
+interval. A block can start a player hit during invincibility, while repeats
+preserve the existing hit state. tests/openmsx/verify_penguinland_block_contacts.py
+checks the counter, probe order, block allocation, and actor reactions.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.

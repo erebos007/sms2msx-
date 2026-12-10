@@ -7,7 +7,8 @@ EXTERN banked_call, _pl_terrain_world_set2x2
 EXTERN _input_last, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_egg_vx_fp
 EXTERN _pl_preview_round_lost, _pl_preview_round_won, _pl_bg_anim_frame
-EXTERN _pl_level_gangow, _pl_level_player_begin_hit
+EXTERN _pl_level_gangow, _pl_level_player_begin_block_hit
+EXTERN pl_air_wall_probe, pl_air_wall_x, pl_air_wall_y
 EXTERN _pl_player_on_egg
 
 defc BLOCK_Y = 0
@@ -341,9 +342,9 @@ fall_collision:
     ld (contact_x),a
     ld a,(egg_screen_y)
     ld (contact_y),a
-    call box_contact
-    jr nc,fall_player
     call contact_point_y
+    jr nc,fall_player
+    call contact_horizontal
     jr nc,fall_player
     ld a,1
     ld (_pl_preview_round_lost),a
@@ -361,7 +362,7 @@ fall_player:
     ld l,(ix+BLOCK_VY)
     ld h,(ix+BLOCK_VY+1)
     ld (_pl_player_vy_fp),hl
-    call _pl_level_player_begin_hit
+    call _pl_level_player_begin_block_hit
 block_service_next:
     ld de,BLOCK_SIZE
     add ix,de
@@ -500,9 +501,13 @@ drop_above:
     ld bc,2300h
     jp begin_block
 
+; SMS 112Bh uses ProbeA captured before Object_Gravity. No air probe
+; means this tick ran another player state and leaves C2A5 unchanged.
 check_push:
-    ld a,(iy+6)
+    ld a,(pl_air_wall_probe)
     or a
+    ret z
+    cp 40h
     jr nz,reset_push
     ld a,(_input_last)
     cp 2
@@ -511,36 +516,31 @@ check_push:
     jr z,reset_push
     cp 9
     jr nc,reset_push
-    ld a,(_pl_player_on_egg)
-    or a
-    jr nz,reset_push
-    ld l,(iy+2)
-    ld h,(iy+3)
-    dec hl
+    ld hl,(pl_air_wall_y)
     ld de,(block_scroll)
     or a
     sbc hl,de
     jr c,reset_push
+    ld a,h
+    or a
+    jr nz,reset_push
+    ld a,l
+    cp 192
+    jr nc,reset_push
     add hl,de
     ld (probe_y),hl
+    ld a,(pl_air_wall_x)
+    ld (probe_x),a
     ld a,(_player_facing_right)
     or a
-    ld a,(iy+4)
-    jr z,probe_push_left
-    add a,6
-    ld b,1
-    jr probe_push
-probe_push_left:
-    sub 6
-    ld b,255
-probe_push:
-    ld (probe_x),a
-    ld a,b
+    ld a,1
+    jr nz,save_push_direction
+    dec a
+    dec a
+save_push_direction:
     ld (push_direction),a
-    ld a,(probe_x)
-    call tile
-    cp 40h
-    jr z,push_timer
+    jr push_timer
+
 reset_push:
     xor a
     ld (push_counter),a
