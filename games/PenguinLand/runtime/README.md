@@ -245,8 +245,7 @@ above 8000h into the visible bitmap on the test MSX2.
 
 ## ROM budget
 
-The full campaign builds to 256 KiB on both mappers. Banks 14 and 15 remain
-available. Measure the linked size of each bank and the packed cartridge
+The full campaign builds to 256 KiB on both mappers. Bank 15 remains available. Bank 14 contains the editor. Measure the linked size of each bank and the packed cartridge
 size separately. The highest occupied bank determines the cartridge size
 after power-of-two padding. Compress sequential bitmap uploads and expand
 tilemap templates at scene entry. Keep decompression out of per-frame
@@ -268,3 +267,20 @@ an equal priority can retrigger, and bit 7 permits immediate interruption.
 The AY adaptation shares channel C between effects and music and restores
 the music registers when the effect ends. To verify an overlapping pair,
 record both the request tick and the accepted tick while music is playing.
+
+## Editor and custom rounds
+
+The second title item opens the SMS editor adapted to SCREEN 5 blit. The
+48 editable rows are shown in two panes, with the original toolbar and
+five-use erase counter. Directions move the cursor, button 1 paints,
+and button 2 switches to or confirms a toolbar item. SAVE stores slot 01
+and immediately plays it. LOAD restores the saved version of the map and
+its erase counter. QUIT returns to the title. Escape leaves a playtest.
+
+Slot 01 is volatile because this release uses plain ASCII8. It stays
+available when starting a stock round. The editor borrows the tail of the
+world buffer for its draft. The stock loader borrows the tail of the
+collision plane for packed map input and consumes the last source row
+before the last duplicated row can overwrite it. Playtest expands the
+saved record with the same templates as the campaign. The current blitter
+animates the first 21 animated cells of a custom map.

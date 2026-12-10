@@ -3200,3 +3200,15 @@ New test `tests/vdp/screen4_g3_megarom_mutable_gfx_readback_probe.c`, Tcl `tests
 `src/backend/msx2/sprite_sat.{h,c}` implements conservative exact `sms2msx_sat_fullscreen_world_y()`: `(world_y-1)&255`, reject 0xD8 and leave output unchanged; no silent ±1px approximation. World Y=217/473/729 are forbidden in 880-pixel level. Higher-level actor renderer must decide explicit clipping/approximation; compact active SAT and deliberate final `D8h` marker needed. `tests/test_msx2_sprite_sat.py`: 877 representable coordinates × all 256 R#23 values + 3 excluded positions; **local DevLab test suite 46/46 PASS**, log SHA256 `fe219fa6e76707c4985825ac22e043dfab7752e6242bb3296bf8ba40076e1f33`.
 
 **Next objective**: reuse validated VDP transaction guard in rendering library and design player+egg+Cameel SAT writer (active list, visibility, D8 explicit policy), then derive authentic SMS terrain and actor rules before playable logic. No false assumption that synthetic tile edits are genuine SMS rules; no physical timing claims. Preserve all three workflows **manual-only**, NEVER trigger GitHub Actions without explicit approval because user already used ~90% of quota. **No Actions used for this work.**
+
+## Jalon éditeur ASCII8
+
+- Source du lot 38a432c. Profil Z80 SCREEN 5 blit, cadence auto, ASCII8
+  seul et cartouche 256 Kio.
+- ROM locale dans validation-locale/video-outputs-editor/screen5-blit/candidate/.
+  SHA-256 ASCII8 474a1ed5a10a9a837d3ce3992bec9a8a16cb8700a7447c557c1cc0a48ea65987.
+- openMSX a validé la peinture dans les deux volets, le compteur de gomme,
+  le slot RAM, la collision en playtest, Échap et le rechargement. Le
+  parcours du niveau 1 atteint le niveau 2 sans dépassement VBlank.
+- La sauvegarde persistante et les 15 slots de la SMS restent à porter.
+  La banque 15 reste libre. Le code fixe approche sa limite de construction.
