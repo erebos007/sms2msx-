@@ -8,6 +8,7 @@ EXTERN _pl_blocks_reset, _pl_blocks_begin, _pl_level_player_begin_hit
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_roll_high
 EXTERN _pl_preview_round_lost, _pl_round_bonus_reveal, _pl_terrain_world_set2x2
 EXTERN _pl_level01_results
+PUBLIC pl_give_up_ticks
 
 defc B2_CLASS80 = 0
 defc B2_CLASSA0 = 4
@@ -68,6 +69,8 @@ init_telemetry:
     ld (hl),a
     inc hl
     djnz init_telemetry
+    ld hl,0
+    ld (pl_give_up_ticks),hl
     call _pl_blocks_reset
 init_done:
     pop ix
@@ -120,6 +123,18 @@ step_setup:
     ld a,(ix+CTX_ART)
     or (ix+CTX_ART+1)
     jp z,step_done
+    ; SMS CheckGiveUp counts consecutive ticks with both buttons held.
+    ld hl,0
+    ld a,b
+    or a
+    jr z,store_give_up_ticks
+    ld a,c
+    or a
+    jr z,store_give_up_ticks
+    ld hl,(pl_give_up_ticks)
+    inc hl
+store_give_up_ticks:
+    ld (pl_give_up_ticks),hl
     ld d,0
     ld a,b
     or a
@@ -680,3 +695,6 @@ action: defs 1
 source_class: defs 1
 writes: defs 30
 overlay_art: defs 4
+
+SECTION bss_compiler
+pl_give_up_ticks: defw 0

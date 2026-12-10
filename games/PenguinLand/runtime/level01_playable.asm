@@ -22,6 +22,7 @@ EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
+EXTERN pl_give_up_ticks
 EXTERN _pl_b2_live_init, _pl_b2_live_step, _pl_b2_live_step_bios, _pl_b2_live_report
 EXTERN _pl_c0_live_reset, _pl_c0_live_service, _pl_blocks_service
 EXTERN _pl_actor_init, _pl_gameplay_step
@@ -278,6 +279,9 @@ main_play_frame:
     call run_one_frame
     jp c,frame_failed
     call write_telemetry
+    ld a,(pl_give_up_ticks+1)
+    or a
+    jp nz,round_miss
     ld a,(_pl_preview_round_won)
     or a
     jp nz,round_complete
