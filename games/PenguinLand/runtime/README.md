@@ -315,13 +315,15 @@ after a round clear, as both paths invoke the BIOS.
 
 ## Falling below the viewport
 
-The SMS Penguin_Air path stops floor probes at screen Y C0h and keeps
-integrating the original byte-sized coordinate. The MSX2 uses a wide
-world Y and an egg-following camera. Clip with the full camera-relative
-coordinate before converting to the bitmap ring address. The port sends
-a player who has fully fallen below the viewport into the usual retry
-state when the egg is at least 120 pixels behind. Verify the rendering
-and the life count separately with the camera stationary.
+Follow the source Penguin_Air and Object_Gravity path. Floor probes stop
+at screen Y C0h. Downward motion wraps at 100h relative to the camera,
+while horizontal input remains active. Continue testing landing once the
+player is back on-screen. Keep world coordinates wide for the MSX2
+camera and clip before narrowing to the bitmap ring address.
+
+Do not change gameplay rules to hide a porting defect. Check the original
+assembly and observed play. Get explicit confirmation before implementing
+a behavior that differs from the original.
 
 ## Gangow sprite groups
 

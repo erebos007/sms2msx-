@@ -12,7 +12,6 @@ EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
 EXTERN pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate, _pl_player_vx_fp
 EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push, pl_air_wall_probe
 EXTERN _pl_blocks_try_ground_push, pl_player_stop_x, pl_bonus_reverse
-EXTERN _pl_preview_egg_world_y, _pl_preview_round_lost
 EXTERN _pl_actor_step, pl_actor_add_x, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
@@ -160,7 +159,7 @@ walk:
     jp nz,save_trigger
     call walk_direction
     call _pl_airborne_egg_push
-    call pl_player_walk_probe
+    call player_air_side_probe
     call pl_player_walk_integrate
     jr gravity
 
@@ -251,37 +250,21 @@ keep_fraction:
     rrca
     and 1
     ld (_penguin_frame),a
-    call check_player_fall
 save_trigger:
     ld a,(_input_trig)
     ld (_previous_trigger),a
     ret
 
-; Penguin_Air stops testing the floor at screen Y=C0h. The SMS
-; coordinate then wraps. In the port, the camera follows the egg and
-; actor Y is wide: lose the round if the player falls out of view
-; while the egg remains more than 120 pixels behind.
-check_player_fall:
+player_air_side_probe:
     ld hl,(_penguin+5)
     ld de,(_pl_player_scroll_px)
     or a
     sbc hl,de
-    ret c
-    ld de,200
-    or a
+    jp c,pl_player_walk_probe
+    ld de,192
     sbc hl,de
-    ret c
-    ld hl,(_penguin+5)
-    ld de,(_pl_preview_egg_world_y)
-    or a
-    sbc hl,de
-    ret c
-    ld de,120
-    or a
-    sbc hl,de
-    ret c
-    ld a,1
-    ld (_pl_preview_round_lost),a
+    jp c,pl_player_walk_probe
+    xor a
     ret
 
 walk_direction:

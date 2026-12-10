@@ -130,6 +130,8 @@ actor_up:
     or a
     sbc hl,de
 actor_save_y:
+    bit 7,(iy+5)
+    call z,actor_wrap_fall_y
     ld (iy+2),l
     ld (iy+3),h
     ld a,(iy+4)
@@ -191,6 +193,18 @@ actor_store:
     pop ix
     ret
 
+; SMS Object_Gravity has an 8-bit screen Y. Keep the fractional
+; position and horizontal velocity while wrapping the falling player.
+actor_wrap_fall_y:
+    ld de,(_pl_player_scroll_px)
+    or a
+    sbc hl,de
+    jr c,actor_wrap_restore
+    ld h,0
+actor_wrap_restore:
+    add hl,de
+    ret
+
 ; Clamp A to the outstanding pixel steps. Return count in DE.
 actor_limit_steps:
     cp (iy+4)
@@ -216,16 +230,31 @@ actor_add_x:
     ret
 
 actor_floor_support:
-    ld c,(iy+0)
-    ld b,(iy+1)
     ld l,(iy+2)
     ld h,(iy+3)
+    ld de,(_pl_player_scroll_px)
+    or a
+    sbc hl,de
+    jr c,actor_floor_visible
+    ld a,h
+    or a
+    jr nz,actor_floor_hidden
+    ld a,l
+    cp 192                       ; Penguin_Air skips floor probes at C0h.
+    jr nc,actor_floor_hidden
+actor_floor_visible:
+    add hl,de
+    ld c,(iy+0)
+    ld b,(iy+1)
     ld de,16
     add hl,de
     ld a,(iy+6)
     or a
     jp z,pl_player_landing_support_regs
     jp pl_player_floor_support_regs
+actor_floor_hidden:
+    xor a
+    ret
 
 ; HL = nonnegative pixel Y. DE = foot sample X offset.
 actor_head_probe:
