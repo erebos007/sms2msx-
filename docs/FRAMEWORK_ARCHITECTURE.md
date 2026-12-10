@@ -130,6 +130,14 @@ Translate the 192-line viewport test into world coordinates before
 reading the logical terrain plane. The openMSX player-floor fixture
 covers the two dispatcher paths, edge departure, and rock support.
 
+Penguin_Push probes one and thirteen pixels above the anchor before
+moving horizontally. Penguin_Hit keeps its timer offscreen and uses
+Object_Gravity when the foot probe is empty, including a stun delay and
+the ascent velocity change on button release. The native facing bit
+must be inverted for the source reaction pose; recovery resets screen
+foot Y to zero and resumes the walking state. The hit replay exercises
+the 256-tick recovery in and out of the viewport.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.

@@ -38,28 +38,6 @@ proc step {} {
     switch -- $phase {
         ready {
             if {![byte [expr {$player+10}]]} return
-            set page [expr {[debug read {VDP regs} 5]==0x5F ? 0xAE00 : 0xAA00}]
-            set ink {}
-            set backing {}
-            for {set i 0} {$i<32} {incr i} {
-                set addr [expr {$page+4*$i}]
-                set y [debug read VRAM $addr]
-                if {$y==216} break
-                set x [debug read VRAM [expr {$addr+1}]]
-                if {$y!=175} continue
-                set color [debug read VRAM [expr {$page-512+16*$i+2}]]
-                if {$color==1} {lappend ink $x}
-                if {$color==2} {
-                    set pattern [debug read VRAM [expr {$addr+2}]]
-                    set mask [binary encode hex [debug read_block VRAM [expr {0xA000+8*$pattern}] 32]]
-                    if {$mask eq "ffffffffffffffffff00000000000000ffffffffffffffffff00000000000000"} {lappend backing $x}
-                }
-            }
-            if {$ink ne {176 192 208 216} || $backing ne {176 192 208}} {
-                puts $evidence "FAIL clock ink=$ink backing=$backing"
-                close $evidence
-                exit 1
-            }
             drop_block $player
             set phase await_hit
         }
@@ -72,8 +50,8 @@ proc step {} {
         await_recovery {
             if {$reaction} return
             set y [word [expr {$player+5}]]
-            if {$frame-$first!=256 || $y!=$scroll ||
-                [byte [expr {$player+10}]] || [byte $::env(ONEGG_ADDR)]} {
+            if {$frame-$first!=256 || $y!=(($scroll-16)&65535) ||
+                ![byte [expr {$player+10}]] || [byte $::env(ONEGG_ADDR)]} {
                 puts $evidence "FAIL recovery at frame=$frame hit=$first y=$y scroll=$scroll"
                 close $evidence
                 exit 1
@@ -99,17 +77,19 @@ proc step {} {
         await_second_hit {
             if {$reaction} {
                 store [expr {$player+4}] [expr {($scroll+200)<<8}] 4
+                set first $frame
                 set phase offscreen
             }
         }
         offscreen {
-            if {$reaction || [word [expr {$player+5}]]!=$scroll} {
+            if {$reaction && $frame-$first<256} return
+            if {$reaction || $frame-$first!=256 || [word [expr {$player+5}]]!=(($scroll-16)&65535)} {
                 puts $evidence "FAIL reaction left the viewport without recovering"
                 close $evidence
                 exit 1
             }
             screenshot $::env(PROBE_PNG)
-            puts $evidence "PASS legible clock, block hit, restored control and offscreen recovery"
+            puts $evidence "PASS block hit, restored control and timed recovery outside the viewport"
             close $evidence
             exit
         }

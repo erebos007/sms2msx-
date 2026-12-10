@@ -7,6 +7,7 @@ PUBLIC _pl_level_rock, _pl_level_bomb, _pl_level_rock_at_point
 PUBLIC _pl_level_apply_hazard_terrain, _pl_level_gangow_reset
 PUBLIC _pl_level_gangow_service, _pl_level_gangow_player_tick, _pl_level_player_begin_hit, _pl_level_player_begin_block_hit
 EXTERN _penguin, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
+EXTERN _input_trig, _previous_trigger
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
 EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick, pl_gangow_had_floor
@@ -328,7 +329,18 @@ walk_probe:
     dec a
     ld b,a
     pop af
-    call terrain
+    push bc
+    push af
+    call reaction_tile
+    pop de
+    pop bc
+    and 0e0h
+    jr nz,stop_push
+    ld a,b
+    sub 12
+    ld b,a
+    ld a,d
+    call reaction_tile
     and 0e0h
     jr nz,stop_push
     call player_hits_egg
@@ -351,9 +363,9 @@ stop_push:
 begin_hit:
     xor a
     ld (_pl_player_on_egg),a
-    ld (_pl_onegg_stun),a
     ld (_penguin+10),a
     ld a,(_player_facing_right)
+    xor 1
     add a,21h
     ld (_pl_player_reaction_frame),a
     ld a,11
@@ -364,26 +376,34 @@ sound_dazed:
     ld a,91h
     call pl_psg_request
     jp busy
+; Penguin_Hit (131Eh) probes at the foot. A point outside the display
+; has no terrain, but the reaction timer still runs to completion.
 hit_physics:
     ld hl,(_penguin+5)
+    ld de,16
+    add hl,de
     ld de,(gangow_scroll)
     or a
     sbc hl,de
-    jr c,hit_probe_terrain
+    jr c,hit_gravity
     ld a,h
     or a
-    jr nz,respawn_hit
+    jr nz,hit_gravity
     ld a,l
-    cp 192
-    jr nc,respawn_hit
-hit_probe_terrain:
-    call collision_coordinates
-    ld a,(player_y)
     ld b,a
-    ld a,(player_x)
-    call terrain
+    ld a,(_penguin+1)
+    add a,8
+    call reaction_tile
     and 0e0h
-    jp nz,hit_timer
+    jr nz,hit_timer
+hit_gravity:
+    ld hl,_pl_onegg_stun
+    ld a,(hl)
+    or a
+    jr z,hit_velocity
+    dec (hl)
+    jr hit_timer
+hit_velocity:
     ld hl,_penguin+4
     ld de,(_pl_player_vy_fp)
     call add_velocity
@@ -391,7 +411,17 @@ hit_probe_terrain:
     ld de,20h
     add hl,de
     bit 7,h
+    jr z,hit_limit_speed
+    ld a,(_input_trig)
+    or a
     jr nz,store_hit_speed
+    ld a,(_previous_trigger)
+    or a
+    jr z,store_hit_speed
+    sra h
+    rr l
+    jr store_hit_speed
+hit_limit_speed:
     ld a,h
     cp 7
     jr c,store_hit_speed
@@ -405,21 +435,26 @@ hit_timer:
     ld a,(push_state)
     cp 11
     jr nz,clear_push
-respawn_hit:
-    ; The SMS resets the screen-space foot to zero. On MSX use the
-    ; first visible box row, so the floor probe cannot latch above VRAM.
+    ; The SMS resets foot Y to screen zero. The MSX actor stores top Y,
+    ; 16 pixels above the foot, including negative world coordinates.
     ld hl,(gangow_scroll)
+    ld de,-16
+    add hl,de
     ld (_penguin+5),hl
-    xor a
+    ld a,h
+    add a,a
+    sbc a,a
     ld (_penguin+7),a
+    xor a
     ld (_penguin+4),a
-    ld (_penguin+10),a
 clear_push:
     xor a
     ld (_pl_player_reaction_frame),a
     ld (push_state),a
     ld (_penguin+8),a
     ld (_penguin+9),a
+    inc a
+    ld (_penguin+10),a
     ld hl,0
     ld (_pl_player_vx_fp),hl
     ld (_pl_player_vy_fp),hl
@@ -460,6 +495,19 @@ add_velocity:
     ld a,(hl)
     adc a,c
     ld (hl),a
+    ret
+
+; SMS Tile_AtPoint has no collision below the 192-line viewport.
+reaction_tile:
+    push af
+    ld a,b
+    cp 192
+    jr nc,reaction_outside
+    pop af
+    jp terrain
+reaction_outside:
+    pop af
+    xor a
     ret
 
 collision_coordinates:
