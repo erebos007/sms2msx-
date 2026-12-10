@@ -22,7 +22,7 @@ EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
 EXTERN pl_title_round_one, pl_title_round_two, _pl_round_number
 EXTERN pl_title_demo_inputs, pl_demo_elapsed
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
-EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, _read_jump
+EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
 
 pl_title_menu:
     ld a,5
@@ -211,7 +211,7 @@ pl_frontend_trigger:
     call 0141h
     and 2
     jr z,frontend_key
-    call _read_jump
+    call pl_read_jump_live
     ld a,l
     or a
     ret nz

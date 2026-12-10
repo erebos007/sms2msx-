@@ -203,3 +203,13 @@ On MSX2 the simulation consumes BIOS VBlank ticks independently of drawing.
 If a VDP command crosses a VBlank, the loop advances the missed tick before
 presenting again. Scene duration follows the original 8.8 movement and end
 coordinates even when some intermediate poses are skipped.
+
+The title maps SMS backdrop entry 0 to V9938 R7 and enables opaque bitmap
+color zero. The waiting scene composes pages 0 and 2 alternately. It restores
+and draws into the hidden page, waits for VDP completion and then changes R2
+at a VBlank. Keep one set of previous actor coordinates per page.
+
+The attract demo starts after 1088 idle title ticks. It uses the original
+512-byte input stream from SMS bank 7, sampled every two VBlanks, with an
+explicit physical input path for interruption. Demo state is discarded when
+the title returns.

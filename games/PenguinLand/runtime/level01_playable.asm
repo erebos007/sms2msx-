@@ -16,7 +16,7 @@ EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
 EXTERN pl_title_start, pl_demo_sample, pl_frontend_trigger
-PUBLIC pl_demo_elapsed
+PUBLIC pl_demo_elapsed, pl_read_jump_live
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
@@ -624,11 +624,11 @@ demo_directions:
 _read_jump:
     ld a,(pl_demo_active)
     or a
-    jr z,jump_live
+    jr z,pl_read_jump_live
     ld a,(demo_held)
     and 10h
     jr read_jump_done
-jump_live:
+pl_read_jump_live:
     xor a
     call 00d8h
     or a
