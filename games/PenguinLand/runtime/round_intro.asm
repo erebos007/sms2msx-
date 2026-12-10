@@ -208,6 +208,7 @@ wait_display_edge:
     ld a,(wait_draw_page)
     rrca
     rrca
+    rrca
     or 1fh
     out (99h),a
     ld a,82h
