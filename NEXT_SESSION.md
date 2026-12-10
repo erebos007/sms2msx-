@@ -1,3 +1,9 @@
+## Lot en cours — Abandon d’une manche
+
+Le port reprend `CheckGiveUp` (banque SMS 0, avant `Time_Update`). L’appui simultané des deux boutons du MSX alimente un compteur à chaque tick de jeu qui traite les commandes. Un relâchement remet le compteur à zéro. Le tick 256 mène à la séquence de manche perdue, avant le contrôle de victoire. Réutiliser les entrées déjà lues par la simulation évite deux appels BIOS supplémentaires par tick. La simulation gelée par un bonus ne traite pas de commandes.
+
+Le candidat de travail ASCII8 256 Kio est dans `validation-locale/video-outputs-give-up`. La sonde openMSX `probe-give-up.py` vérifie les touches Espace et N, un relâchement après 17 ticks, le déclenchement à 256 et la reprise avec deux vies et un compteur à zéro. La fin du code fixe est à $5EFE.
+
 ## 2026-12-10 — Emplacements SRAM et décors SMS
 
 Le lot source `4a190c9` produit le candidat ASCII8 SCREEN 5 blit de 256 Kio dans `validation-locale/video-outputs-editor-sram`. SHA-256 `4f8e7041ddfae25f48486138d5eceab257026976a61af14329f79450b793dba5`. Construction par `validation-locale/video-outputs-adaptive-gameover/build-audio.sh` avec `MODES=screen5-blit`, `OUTPUT_DIR=video-outputs-editor-sram`, `SMS2MSX_FAST_GAME=auto` et les captures PSG `music-long.json` et `sfx-complete.json`. Fin du code fixe à $5EF7, fin des routines SRAM à $811C dans la banque 15 et banques de manches 12 et 13 de $3E67 octets chacune.
