@@ -11,6 +11,7 @@ EXTERN _pl_onegg_runtime_service, _pl_onegg_runtime_enter, _pl_player_start_jump
 EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
 EXTERN pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate, _pl_player_vx_fp
 EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push, pl_air_wall_probe
+EXTERN _pl_blocks_try_ground_push, pl_player_stop_x
 EXTERN _pl_actor_step, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
@@ -153,6 +154,13 @@ walk:
 
 ground_walk:
     call pl_player_walk_probe
+    jr nc,ground_egg
+    call banked_call
+    defw _pl_blocks_try_ground_push,7
+    ld a,l
+    or a
+    call z,pl_player_stop_x
+ground_egg:
     call walk_direction
     call _pl_grounded_egg_push
     call pl_player_walk_integrate

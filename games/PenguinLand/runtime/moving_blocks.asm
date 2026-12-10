@@ -1,7 +1,7 @@
 ; SlideBlock and falling block pool. Byte-space overlap follows the SMS
 ; unsigned endpoints, while tile probes translate into absolute WORLD rows.
 SECTION CODE_7
-PUBLIC _pl_moving_blocks, _pl_blocks_reset, _pl_blocks_begin
+PUBLIC _pl_moving_blocks, _pl_blocks_reset, _pl_blocks_begin, _pl_blocks_try_ground_push
 PUBLIC _pl_blocks_service, _pl_blocks_touch_gangow, _pl_blocks_egg_support
 EXTERN banked_call, _pl_terrain_world_set2x2
 EXTERN _input_last, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
@@ -9,6 +9,7 @@ EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_egg_vx_fp
 EXTERN _pl_preview_round_lost, _pl_preview_round_won, _pl_bg_anim_frame
 EXTERN _pl_level_gangow, _pl_level_player_begin_block_hit
 EXTERN pl_air_wall_probe, pl_air_wall_x, pl_air_wall_y
+EXTERN _level_classes, _pl_player_scroll_px, pl_psg_button2
 EXTERN _pl_player_on_egg
 
 defc BLOCK_Y = 0
@@ -257,6 +258,8 @@ slide_fall:
 fall_start:
     ld (ix+BLOCK_STATE),24h
     ld (ix+BLOCK_TIMER),64
+    ld a,2
+    call pl_psg_button2
     jp block_service_next
 fall_shake:
     ld a,(ix+BLOCK_TIMER)
@@ -268,11 +271,30 @@ fall_shake:
     xor a
     call draw_art
 shake_tick:
+    ld a,(ix+BLOCK_CELL_X)
+    add a,a
+    add a,a
+    add a,a
+    add a,8
+    ld (ix+BLOCK_X),a
     dec (ix+BLOCK_TIMER)
-    jp nz,block_service_next
+    jr nz,shake_offset
     call clear_original
     ld (ix+BLOCK_STATE),25h
     call check_above
+    jp block_service_next
+shake_offset:
+    ; SMS 19DAh offsets the original block center by 0, +1, 0, -1.
+    ld a,(ix+BLOCK_TIMER)
+    and 6
+    cp 2
+    jr z,shake_right
+    cp 6
+    jp nz,block_service_next
+    dec (ix+BLOCK_X)
+    jp block_service_next
+shake_right:
+    inc (ix+BLOCK_X)
     jp block_service_next
 fall_move:
     ld l,(ix+BLOCK_VY)
@@ -501,6 +523,30 @@ drop_above:
     ld bc,2300h
     jp begin_block
 
+; SMS 0D5Ch: the runner's signed VX selects the destination.
+; Return L=1 only if the block has a free destination and a free slot.
+_pl_blocks_try_ground_push:
+    ld hl,_level_classes
+    ld (block_classes),hl
+    ld hl,(_pl_player_scroll_px)
+    ld (block_scroll),hl
+    ld a,(_pl_preview_egg_world_y)
+    sub l
+    ld (egg_screen_y),a
+    ld hl,(pl_air_wall_y)
+    ld (probe_y),hl
+    ld a,(pl_air_wall_x)
+    ld (probe_x),a
+    ld a,(_pl_player_vx_fp+1)
+    add a,a
+    ld a,1
+    jr nc,ground_slide_direction
+    dec a
+    dec a
+ground_slide_direction:
+    ld (push_direction),a
+    jr try_slide
+
 ; SMS 112Bh uses ProbeA captured before Object_Gravity. No air probe
 ; means this tick ran another player state and leaves C2A5 unchanged.
 check_push:
@@ -553,6 +599,12 @@ push_timer:
     ld (push_counter),a
     cp 16
     ret c
+    call try_slide
+    ret nc
+    jr reset_push
+
+; Align the 2x2 cell and share SMS occupancy tests between walk and air.
+try_slide:
     ld hl,(probe_y)
     ld a,l
     and 0f0h
@@ -570,7 +622,7 @@ push_timer:
     ld (push_spacing),a
     add a,b
     call tile
-    jr nz,reset_push
+    jr nz,slide_adjacent_blocked
     ld a,(_pl_preview_egg_x)
     sub 7
     ld c,a
@@ -590,8 +642,10 @@ push_timer:
     ld d,a
     sub 14
     ld c,a
+    ld a,(block_scroll)
+    ld e,a
     ld a,(probe_y)
-    sub (iy+0)
+    sub e
     add a,16
     ld b,a
     sub 16
@@ -604,7 +658,7 @@ push_timer:
     add a,e
     ld hl,(probe_y)
     call tile
-    ret nz
+    jr nz,slide_no_slot
 start_slide:
     ld a,(probe_x)
     rrca
@@ -623,7 +677,17 @@ start_slide:
     ld a,(push_direction)
     ld c,a
     ld b,21h
-    jp begin_block
+    call begin_block
+    or a
+    ret
+slide_adjacent_blocked:
+    ld hl,0
+    scf
+    ret
+slide_no_slot:
+    ld hl,0
+    or a
+    ret
 
 ; A=first art ID, B=class, D=y, E=x.
 draw_art:

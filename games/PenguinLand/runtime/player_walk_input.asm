@@ -17,9 +17,11 @@ _pl_player_walk_service:
 
 SECTION code_compiler
 PUBLIC pl_player_walk_regs, pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate
+PUBLIC pl_player_stop_x
 pl_player_walk_regs:
     call pl_player_walk_accelerate
     call pl_player_walk_probe
+    call c,pl_player_stop_x
 pl_player_walk_integrate:
     ; Keep the integer X for Object_MoveX's MSX equivalent. The carry
     ; from the fractional byte contributes one pixel to the integer Vx.
@@ -127,7 +129,7 @@ probe_x:
     ; Tile X is valid only for a pixel coordinate below 256.
     ld a,h
     or a
-    jr nz,blocked
+    jr nz,pl_player_stop_x
     ld a,l
     rrca
     rrca
@@ -141,15 +143,18 @@ probe_x:
     call solid_at
     jr z,probe_head
     cp 40h
-    call z,record_block_wall
-    jr blocked
+    jr nz,pl_player_stop_x
+    call record_block_wall
+    ret c
+    jr pl_player_stop_x
 probe_head:
     ld hl,(_penguin+5)
     ld de,3
     add hl,de
     call solid_at
     ret z
-blocked:
+pl_player_stop_x:
+    or a
     ld hl,0
     ld (_pl_player_vx_fp),hl
     ret
@@ -159,9 +164,17 @@ blocked:
 record_block_wall:
     ld a,(_penguin+10)
     or a
-    ret nz
+    jr z,record_air_wall
+    ld a,(_pl_player_run_counter)
+    cp 32
+    ccf
+    ret nc
+    jr record_wall_position
+record_air_wall:
     ld a,40h
     ld (pl_air_wall_probe),a
+record_wall_position:
+    push af
     ld a,c
     add a,a
     add a,a
@@ -171,6 +184,7 @@ record_block_wall:
     ld de,15
     add hl,de
     ld (pl_air_wall_y),hl
+    pop af
     ret
 
 ; SMS 1018h: while airborne, test the player's leading edge against the rock.

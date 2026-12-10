@@ -742,7 +742,8 @@ button_contact:
     sub 2
     cp 3
     jr nc,service_egg
-    call pl_psg_button2
+    or a
+    call z,pl_psg_button2
     call banked_call
     defw _pl_player_start_dig,6
 service_egg:

@@ -90,6 +90,12 @@ interval. A block can start a player hit during invincibility, while repeats
 preserve the existing hit state. tests/openmsx/verify_penguinland_block_contacts.py
 checks the counter, probe order, block allocation, and actor reactions.
 
+The grounded wall push at SMS 0D5Ch uses the 32-tick run counter and
+signed horizontal velocity. It shares destination and actor-slot checks
+with the airborne push and preserves velocity on success. A falling block
+uses the 64-tick 19DAh shake pattern and restores its original X at release.
+The 89h cue is emitted when its fall state initializes, including cascades.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.

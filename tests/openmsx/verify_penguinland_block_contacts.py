@@ -79,6 +79,76 @@ proc sample {{}} {{
 }}
 """
         tcl+=chr(10).join([bp('pl_player_walk_probe',0,'arm'),bp('check_push',7,'held'),bp('block_service_loop',7,'sample')])
+    elif mode=='run':
+        tcl+=f"""
+proc arm {{}} {{
+    global n armed
+    if {{$armed}} return
+    set armed 1
+    set x [expr {{$n==6 ? 126 : 98}}]
+    set speed [expr {{$n==6 ? 65472 : 64}}]
+    set tile [expr {{$n==6 ? 16 : 14}}]
+    put16 {p} [expr {{$x*256}}]
+    put16 {p+2} 0
+    put16 {p+5} 16
+    put16 {vx} $speed
+    debug write memory {addr('_pl_player_run_counter')} [expr {{$n==0 ? 31 : 32}}]
+    debug write memory {eggx} [expr {{$n in {{4 5}} ? 136 : 240}}]
+    put16 {eggy} [expr {{$n in {{4 5}} ? 30 : 80}}]
+    for {{set r 2}} {{$r<4}} {{incr r}} {{
+        for {{set c 12}} {{$c<=19}} {{incr c}} {{
+            debug write memory [expr {{{classes}+32*$r+$c}}] 0
+        }}
+    }}
+    debug write memory [expr {{{classes}+32*3+$tile}}] 64
+    if {{$n==2}} {{debug write memory {classes+32*2+16} 32}}
+    if {{$n==5}} {{debug write memory {classes+32*2+18} 32}}
+    for {{set j 0}} {{$j<3}} {{incr j}} {{
+        debug write memory [expr {{{pool+6}+11*$j}}] [expr {{$n==3 ? 1 : 0}}]
+    }}
+}}
+proc sample {{}} {{
+    global armed n rows
+    if {{!$armed}} return
+    puts $rows "[get16 {vx}] [b {pool+6}] [b {pool+8}] [b {pool+9}] [b {pool+10}]"
+    set armed 0
+    incr n
+    if {{$n==7}} {{close $rows; exit 0}}
+}}
+"""
+        tcl+=chr(10).join([
+            bp('pl_player_walk_accelerate',0,f'debug write memory {p+10} 1'),
+            bp('pl_player_walk_probe',0,'arm'),bp('_pl_grounded_egg_push',6,'sample')])
+    elif mode=='shake':
+        tcl+=f"""
+set cues 0
+proc arm {{}} {{
+    global n armed
+    if {{$armed}} return
+    set armed 1
+    if {{$n}} return
+    put16 {pool} 32
+    put16 {pool+2} 0
+    debug write memory {pool+4} 120
+    debug write memory {pool+5} 0
+    debug write memory {pool+6} 35
+    debug write memory {pool+8} 14
+    debug write memory {pool+9} 2
+    debug write memory {classes+14} 0
+}}
+proc sample {{}} {{
+    global armed n rows
+    if {{!$armed}} return
+    puts $rows "[b {pool+6}] [b {pool+7}] [b {pool+4}] $::cues"
+    set armed 0
+    incr n
+    if {{$n==65}} {{close $rows; exit 0}}
+}}
+"""
+        tcl+=chr(10).join([
+            bp('_pl_blocks_service',7,'arm'),
+            bp('pl_psg_button2',0,'if {$::armed && [reg a]==2} {incr ::cues}'),
+            bp('block_service_next',7,'if {$::armed && [reg ix]=='+str(pool)+'} {sample}')])
     else:
         tcl+=f"""
 proc arm {{}} {{
@@ -122,8 +192,18 @@ proc sample {{}} {{
     if mode=='wall':
         assert rows[:4]==[(64,1,0,31),(64,2,0,31),(0,2,0,31),(1,0,0,31)],(case,rows)
         assert [r[:3] for r in rows[4:]]==[(64,i,33 if i==16 else 0) for i in range(1,17)],(case,rows)
+    elif mode=='run':
+        assert [r[:2] for r in rows]==[(0,0),(64,33),(0,0),(0,1),(64,33),(0,0),(65472,33)],(case,rows)
+        assert [rows[i][2:] for i in (1,4,6)]==[(14,2,1),(14,2,1),(16,2,255)],(case,rows)
+    elif mode=='shake':
+        expected=[(36,64,120,1)]
+        for timer in range(63,0,-1):
+            delta={2:1,6:-1}.get(timer&6,0)
+            expected.append((36,timer,120+delta,1))
+        expected.append((37,0,120,1))
+        assert rows==expected,(case,rows[:10],rows[-4:])
     else:
         assert rows[0]==(10,320,0) and rows[1]==(11,320,0) and rows[2][2]==1,(case,rows)
     print(mapper,mode,'PASS')
 with ThreadPoolExecutor(4) as pool:
-    list(pool.map(run,[(m,s) for m in ('ASCII8','ASCII16') for s in ('wall','fall')]))
+    list(pool.map(run,[(m,s) for m in ('ASCII8','ASCII16') for s in ('wall','fall','run','shake')]))
