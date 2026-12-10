@@ -8,6 +8,9 @@ EXTERN pl_psg_reset, pl_psg_request, _pl_round_number
 EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_two
 EXTERN pl_intro_pose_0, pl_intro_pose_1, pl_intro_pose_2, pl_intro_pose_3, pl_intro_message
 EXTERN pl_wait_upper, pl_wait_lower, pl_wait_actors, pl_wait_palette
+EXTERN pl_wait_bg_frames, pl_wait_bg_addresses
+
+defc JIFFY_LOW = 0fc9eh
 
 pl_intro_run:
     call pl_psg_reset
@@ -101,15 +104,29 @@ intro_show_message:
     xor a
     ld (intro_frame),a
     ld (intro_anim),a
+    ld (wait_bg_frame),a
+    ld (wait_bg_delay),a
+    ld (wait_bg_reverse),a
+    ld (wait_bg_dirty),a
+    inc a
+    ld (wait_bg_count),a
     call wait_draw_actors
     call pl_bitmap_wait_command
     call _sms2msx_vdp_unblank
     ld a,95h
     call pl_psg_request
     ei
+    ld a,(JIFFY_LOW)
+    ld (wait_jiffy),a
 
 pl_intro_wait_frame:
-    call wait_vblank
+    ; A command can span a VBlank. Drain outstanding simulation ticks before drawing.
+    ld a,(wait_jiffy)
+    ld hl,JIFFY_LOW
+    cp (hl)
+    call z,wait_vblank
+    ld hl,wait_jiffy
+    inc (hl)
     call intro_button_edge
     ret nz
     ld hl,(wait_penguin_x)
@@ -145,7 +162,15 @@ wait_animate:
     ld hl,intro_frame
     inc (hl)
 wait_redraw:
-    ; Restore and redraw on alternate VBlanks. Motion still advances every tick.
+    call wait_bg_tick
+    ld a,(wait_jiffy)
+    ld hl,JIFFY_LOW
+    cp (hl)
+    jr nz,pl_intro_wait_frame
+    ld a,(wait_bg_dirty)
+    or a
+    call nz,wait_bg_draw
+    ; Present actor poses on alternate ticks. Keep source motion at every VBlank.
     ld a,(intro_anim)
     rrca
     jr c,pl_intro_wait_frame
@@ -154,6 +179,71 @@ wait_redraw:
     call wait_draw_actors
     ei
     jr pl_intro_wait_frame
+
+; BgAnim_Tick: 0,1,2,3,4,3,2,1,0, with 8-tick steps and endpoint pauses.
+wait_bg_tick:
+    ld hl,wait_bg_delay
+    ld a,(hl)
+    or a
+    jr z,wait_bg_step
+    dec (hl)
+    ret
+wait_bg_step:
+    ld hl,wait_bg_count
+    dec (hl)
+    ret nz
+    ld (hl),8
+    ld hl,wait_bg_frame
+    ld a,(wait_bg_reverse)
+    or a
+    jr nz,wait_bg_back
+    inc (hl)
+    ld a,(hl)
+    cp 4
+    jr nz,wait_bg_changed
+    ld a,1
+    ld (wait_bg_reverse),a
+    ld (wait_bg_delay),a
+    jr wait_bg_changed
+wait_bg_back:
+    dec (hl)
+    jr nz,wait_bg_changed
+    xor a
+    ld (wait_bg_reverse),a
+    ld a,24
+    ld (wait_bg_delay),a
+wait_bg_changed:
+    ld a,1
+    ld (wait_bg_dirty),a
+    ret
+
+wait_bg_draw:
+    di
+    call pl_bitmap_wait_command
+    xor a
+    ld (wait_bg_dirty),a
+    ld a,(wait_bg_frame)
+    ld h,a
+    ld l,0
+    srl h
+    rr l
+    ld de,pl_wait_bg_frames
+    add hl,de
+    ld ix,pl_wait_bg_addresses
+    ld a,4
+wait_bg_tile:
+    push af
+    ld e,(ix+0)
+    ld d,(ix+1)
+    inc ix
+    inc ix
+    ld bc,0804h
+    call title_rect
+    pop af
+    dec a
+    jr nz,wait_bg_tile
+    ei
+    ret
 
 intro_palette:
     push hl
@@ -322,3 +412,9 @@ wait_egg_x: defw 0
 wait_egg_y: defw 0
 wait_old_penguin: defb 0
 wait_old_egg: defb 0
+wait_jiffy: defb 0
+wait_bg_count: defb 0
+wait_bg_delay: defb 0
+wait_bg_frame: defb 0
+wait_bg_reverse: defb 0
+wait_bg_dirty: defb 0

@@ -194,3 +194,12 @@ poses with LMMM. The waiting backdrop shares the SCREEN 5 palette with
 the actors and uses the closest colors when their combined palette exceeds
 the available entries. Banks 11 to 14 keep presentation assets out of the
 gameplay banks.
+
+The waiting scene updates four tiles at the top of the screen from SMS bank
+5's BgAnim_Upload table and applies the BgAnim_Tick ping-pong cadence.
+The tested SMS export leaves this backdrop static during RoundWait_Run,
+so enabling that source animation during the wait is a port-specific choice.
+On MSX2 the simulation consumes BIOS VBlank ticks independently of drawing.
+If a VDP command crosses a VBlank, the loop advances the missed tick before
+presenting again. Scene duration follows the original 8.8 movement and end
+coordinates even when some intermediate poses are skipped.
