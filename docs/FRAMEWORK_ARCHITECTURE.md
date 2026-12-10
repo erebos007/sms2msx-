@@ -231,3 +231,11 @@ mutation paths aligned with the SCREEN 4 build. For bitmap terrain animation, de
 map, prepack the six SMS phases in the pose atlas, and HMMM the visible
 rows onto the hidden page before drawing the player. Keep the clean ring
 as the source for restores and recomposite the animation each presentation.
+
+V9938 sprite mode 2 reserves raw SAT Y=D8h as an end marker. With vertical
+scroll, this world coordinate can land inside the viewport. The SAT builder
+moves such an entry one row toward a transparent edge, then shifts the mask
+and the per-row colors in the opposite direction. Masks with neither edge
+transparent keep their last row in an extra sprite when a SAT entry is free.
+Shifted masks have their own cache keys and use the same residency rules as
+ordinary masks. The 32-entry SAT and eight-sprites-per-line limits still apply.

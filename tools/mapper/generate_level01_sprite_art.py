@@ -302,6 +302,16 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         for offset in range(0, len(atlas), 24):
             values = ",".join(str(value) for value in atlas[offset:offset+24])
             data.append(f"    defb {values}")
+        # D8h is reserved by the V9938. Record the safe shift direction
+        # and distinguish masks that need a separate bottom row.
+        edges = []
+        for offset in range(0, len(atlas), 32):
+            top = atlas[offset] | atlas[offset + 16]
+            bottom = atlas[offset + 15] | atlas[offset + 31]
+            edges.append(2 if top and bottom else int(bool(bottom)))
+        data.extend(("SECTION code_compiler", "PUBLIC pl_sprite_edge_flags", "pl_sprite_edge_flags:"))
+        for offset in range(0, len(edges), 24):
+            data.append("    defb " + ",".join(map(str, edges[offset:offset + 24])))
         patterns_c.write_text("\n".join(data) + "\n")
     else:
         definition = array("pl_sprite_masks", atlas)

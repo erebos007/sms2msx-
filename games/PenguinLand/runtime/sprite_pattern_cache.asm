@@ -2,13 +2,14 @@
 ; already assigned to the staged SAT cannot be overwritten.
 SECTION code_compiler
 PUBLIC pl_sprite_cache_reset, pl_sprite_cache_resolve_regs
-EXTERN banked_call
+PUBLIC pl_shift_sprite_rows
+EXTERN banked_call, pl_sprite_edge_flags
 EXTERN _pl_sprite_masks, _sms2msx_vdp_upload_ram_atomic
 
 pl_sprite_cache_reset:
     ld hl,_cache_slot
     ld de,_cache_slot+1
-    ld bc,639
+    ld bc,1663
     ld (hl),255
     ldir
     xor a
@@ -20,6 +21,43 @@ pl_sprite_cache_reset:
     ld bc,63
     ld (hl),0
     ldir
+    ret
+
+; Transfer a 16-byte mask half or palette. A=0 moves rows down,
+; A=1 moves rows up, and A=2 keeps only the last row in the first slot.
+pl_shift_sprite_rows:
+    cp 1
+    jr z,shift_rows_up
+    cp 2
+    jr z,shift_rows_tail
+    xor a
+    ld (de),a
+    inc de
+    ld bc,15
+    ldir
+    inc hl
+    ret
+shift_rows_up:
+    inc hl
+    ld bc,15
+    ldir
+    xor a
+    ld (de),a
+    inc de
+    ret
+shift_rows_tail:
+    ld bc,15
+    add hl,bc
+    ld a,(hl)
+    inc hl
+    ld (de),a
+    inc de
+    xor a
+    ld b,15
+shift_tail_fill:
+    ld (de),a
+    inc de
+    djnz shift_tail_fill
     ret
 
 SECTION CODE_5
@@ -193,11 +231,7 @@ register_slot:
     ld de,0a000h
     add hl,de
     push hl
-    ld l,c
-    ld h,b
-    call times_32
-    ld de,_pl_sprite_masks
-    add hl,de
+    call get_mask_data
     push hl
     ld hl,32
     push hl
@@ -209,6 +243,39 @@ register_slot:
     pop af
     ret
 
+get_mask_data:
+    ld l,c
+    ld a,b
+    and 1
+    ld h,a
+    push hl
+    call times_32
+    ld de,_pl_sprite_masks
+    add hl,de
+    ex (sp),hl
+    ld a,b
+    and 6
+    jr z,unshifted_mask
+    cp 4
+    ld a,2
+    jr z,shift_both_halves
+    ld de,pl_sprite_edge_flags
+    add hl,de
+    ld a,(hl)
+    and 1
+shift_both_halves:
+    pop hl
+    ld de,shifted_mask
+    push af
+    call pl_shift_sprite_rows
+    pop af
+    call pl_shift_sprite_rows
+    ld hl,shifted_mask
+    ret
+unshifted_mask:
+    pop hl
+    ret
+
 times_32:
     add hl,hl
     add hl,hl
@@ -218,8 +285,9 @@ times_32:
     ret
 
 SECTION bss_compiler
-_cache_slot: defs 512
+_cache_slot: defs 1536
 _cache_mask: defs 128
 _slot_usage: defs 64
 next_victim: defs 1
 sprite_epoch: defs 1
+shifted_mask: defs 32

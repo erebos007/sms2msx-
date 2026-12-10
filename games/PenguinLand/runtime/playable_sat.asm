@@ -17,6 +17,7 @@ EXTERN _pl_preview_egg_marker_screen_y, _pl_level_cameel, _pl_moving_blocks
 EXTERN _pl_ending_active, _pl_ending_egg_visible, _pl_ending_bears_react
 EXTERN _pl_ending_bears, _pl_round_bonuses, _pl_round_time_fp
 EXTERN _pl_actor_layers, _pl_clock_backdrop
+EXTERN pl_shift_sprite_rows, pl_sprite_edge_flags
 EXTERN _pl_player_pose_0, _pl_player_pose_1, _pl_player_pose_2, _pl_player_pose_3, _pl_player_pose_4
 
 EXTERN _pl_sprite_palettes
@@ -52,13 +53,18 @@ pl_colors_stage_next:
     cp (ix+1)
     jr nz,pl_colors_stage_diff
     ld c,0
-    jr pl_colors_stage_advance
+    jp pl_colors_stage_advance
 pl_colors_stage_diff:
     ld l,(iy+0)
     ld h,(iy+1)
     ld (ix+0),l
     ld (ix+1),h
     push bc
+    ld a,h
+    and 0c0h
+    push af
+    res 6,h
+    res 7,h
     add hl,hl
     add hl,hl
     add hl,hl
@@ -76,9 +82,18 @@ pl_colors_stage_diff:
     add hl,de
     ex de,hl
     pop hl
+    pop af
+    jr nz,stage_shift_palette
     rept 16
     ldi
     endr
+    jr stage_palette_done
+stage_shift_palette:
+    rlca
+    rlca
+    dec a
+    call pl_shift_sprite_rows
+stage_palette_done:
     pop bc
     ld a,c
     or a
@@ -439,6 +454,7 @@ skip_ending:
     jr nz,next_ending
 
 finish_sat:
+    call avoid_sprite_end_code
     ld a,(_packed)
     cp 32
     jr nc,resolve_masks
@@ -509,6 +525,88 @@ record_palette_count:
 prepare_done:
     pop iy
     pop ix
+    ret
+
+; D8h is a SAT terminator even when it is a visible world coordinate.
+; Shift the mask and per-row colors opposite to the one-line SAT move.
+; If neither edge is blank, append the orphaned bottom row as a sprite.
+avoid_sprite_end_code:
+    ld a,(_packed)
+    or a
+    ret z
+    push ix
+    push iy
+    ld b,a
+    ld ix,_sat_shadow
+    ld iy,_packed_colors
+avoid_d8_next:
+    ld a,(ix+0)
+    cp 0d8h
+    jr nz,avoid_d8_advance
+    ld l,(ix+2)
+    ld h,(ix+3)
+    ld de,pl_sprite_edge_flags
+    add hl,de
+    ld a,(hl)
+    cp 1
+    jr z,avoid_d8_up
+    or a
+    call nz,append_tail_row
+    ld (ix+0),0d7h
+    set 6,(iy+1)
+    jr avoid_d8_shift
+avoid_d8_up:
+    ld (ix+0),0d9h
+    set 7,(iy+1)
+avoid_d8_shift:
+    set 1,(ix+3)
+avoid_d8_advance:
+    ld de,4
+    add ix,de
+    inc iy
+    inc iy
+    djnz avoid_d8_next
+    pop iy
+    pop ix
+    ret
+
+append_tail_row:
+    ld a,(_packed)
+    cp 32
+    jr nc,tail_overflow
+    ld hl,(_sat_cursor)
+    ld (hl),0e7h
+    inc hl
+    ld a,(ix+1)
+    ld (hl),a
+    inc hl
+    ld a,(ix+2)
+    ld (hl),a
+    inc hl
+    ld a,(ix+3)
+    or 4
+    ld (hl),a
+    inc hl
+    ld (_sat_cursor),hl
+    ld a,(_packed)
+    ld l,a
+    ld h,0
+    add hl,hl
+    ld de,_packed_colors
+    add hl,de
+    ld a,(iy+0)
+    ld (hl),a
+    inc hl
+    ld a,(iy+1)
+    or 0c0h
+    ld (hl),a
+    ld hl,_packed
+    inc (hl)
+    ret
+tail_overflow:
+    ld hl,(_dropped_d8)
+    inc hl
+    ld (_dropped_d8),hl
     ret
 
 color_cache_address:
@@ -744,8 +842,6 @@ group_bottom:
     jr z,group_consume
     ld a,(group_bottom_y)
 group_check_y:
-    cp 0d8h
-    jr z,group_forbidden
     ld (hl),a
     inc hl
     ld a,(group_x)
@@ -771,15 +867,6 @@ group_store_x:
     ld (de),a
     inc de
     jr group_consume
-group_forbidden:
-    push hl
-    ld hl,_dropped_d8
-    inc (hl)
-    jr nz,group_count_forbidden
-    inc hl
-    inc (hl)
-group_count_forbidden:
-    pop hl
 group_consume:
     dec c
 group_advance:
@@ -812,9 +899,6 @@ emit_flat_group:
     pop bc
     or a
     jr z,flat_hidden
-    ld a,(group_top_y)
-    cp 0d8h
-    jr z,flat_forbidden
     push ix
     ld a,d
     ld (group_x),a
@@ -863,31 +947,6 @@ flat_advance:
     dec c
     djnz flat_layer
     jp group_done
-flat_forbidden:
-    ; Check for omitted masks before counting reserved Y slots.
-    ex de,hl
-    ld h,0
-    add hl,hl
-    ld de,_pl_actor_layers
-    add hl,de
-    ld de,(_dropped_d8)
-flat_count:
-    ld a,c
-    or a
-    jr z,flat_count_done
-    ld a,(hl)
-    inc a
-    jr z,flat_count_advance
-    inc de
-flat_count_advance:
-    inc hl
-    inc hl
-    dec c
-    djnz flat_count
-flat_count_done:
-    ld (_dropped_d8),de
-    ld l,c
-    ret
 flat_hidden:
     ld a,c
     sub b
@@ -1084,32 +1143,6 @@ band_positive:
     ret nc
 band_visible:
     dec c
-    ld a,c
-    cp 0d8h
-    jr nz,band_pack
-    ld hl,(_dropped_d8)
-    ld a,(ix+1)
-    inc a
-    jr z,band_d8_second
-    inc hl
-band_d8_second:
-    ld a,(ix+5)
-    inc a
-    jr z,band_d8_third
-    inc hl
-band_d8_third:
-    ld a,(ix+9)
-    inc a
-    jr z,band_d8_fourth
-    inc hl
-band_d8_fourth:
-    ld a,(ix+13)
-    inc a
-    jr z,band_d8_done
-    inc hl
-band_d8_done:
-    ld (_dropped_d8),hl
-    ret
 band_pack:
     ld a,(_packed)
     ld l,a
