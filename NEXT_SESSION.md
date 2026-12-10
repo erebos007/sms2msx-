@@ -1,3 +1,11 @@
+## 2026-12-11 — Vérification en jeu des manches 2 à 50
+
+ROM locale du lot `ded991e`, SCREEN 5 blit, ASCII8 256 Kio, SHA-256 `82bd813f88e83e242bcff097bc2b938ad696a1fccf0dd30091df3cd909be424f`. openMSX avec C-BIOS MSX2 64K et ASCII8SRAM8 isolé. Sondes et journaux dans `validation-locale/video-outputs-rounds02-50`.
+
+- `probe.py` a exercé 270 ticks de jeu par manche (13 230 au total) avec les flèches, Espace et N. La sélection des manches est pilotée au débogueur. Chaque manche publie des images, décrémente TIME et déplace le pingouin. Aucun blocage ni transition de perte sur cette séquence.
+- `probe-terminal.py` laisse le moteur défiler jusqu’à Y=784 puis place un œuf en vol près de l’arrivée. Son intégration déclenche la victoire par le chemin normal. Les 49 livraisons s’enchaînent de la manche 2 à la manche 50, finale et retour au titre compris. Référence de la condition terminale dans l’ASM SMS, `Egg_Broken` puis `loc_171E` lorsque `ram_MapRow >= $3D`.
+- Les essais vérifient les commandes, les traversées de caméra et les transitions, sans résoudre les 49 puzzles au clavier de bout en bout. Aucun écart confirmé dans ces essais. La ROM existante reste le candidat.
+
 ## Lot — Manche perdue et contrôle des 50 cartes
 
 Source `ded991e`, candidat SCREEN 5 blit ASCII8 256 Kio dans `validation-locale/video-outputs-miss`. SHA-256 `82bd813f88e83e242bcff097bc2b938ad696a1fccf0dd30091df3cd909be424f`. Fin du code fixe $5EF1.
