@@ -45,6 +45,22 @@ def build(rom, out):
         for y,row in enumerate(pose):
             for x in range(0,32,2):
                 atlas[offset+y*128+x//2] = mapping[row[x]]*16+mapping[row[x+1]]
+    # Original TIME metasprite and digits, including their black outlines.
+    # The last four 32x32 pose slots leave x128..255, y480..511 free.
+    if len(PLAYER_FRAMES) > 36:
+        raise ValueError("player poses overlap the HUD atlas")
+    glyphs = [(128, 32, pixels(rom, 0x2C28, -16, -8, 32, 0x14E20, 0x10, 0xCC))]
+    glyphs.extend(
+        (160 + digit * 8, 8, pixels(rom, 0x2C37 + digit * 2, -4, -8, 16, 0x14E20, 0x10, 0xCC))
+        for digit in range(10)
+    )
+    for left, width, glyph in glyphs:
+        for y, row in enumerate(glyph[:8], start=128):
+            for x in range(0, width, 2):
+                first, second = row[x:x+2]
+                if first > 2 or second > 2:
+                    raise ValueError("unexpected SMS HUD color")
+                atlas[y * 128 + (left + x) // 2] = first * 16 + second
     lines = ["SECTION code_compiler", "PUBLIC pl_bitmap_pose_rects", "pl_bitmap_pose_rects:"]
     lines += ["    defb " + ",".join(map(str,rectangles[i:i+24])) for i in range(0,len(rectangles),24)]
     lines += ["SECTION CODE_6", "PUBLIC pl_bitmap_pose_stream", "pl_bitmap_pose_stream:"]

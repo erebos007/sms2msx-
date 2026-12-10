@@ -57,6 +57,7 @@ def build(rom, output):
         "postmap_pnt.bin": tilemap,
         "postmap_classes.bin": classes,
         "postmap_patterns.bin": patterns[:section_size],
+        "postmap_bitmap.bin": packed,
         "postmap_colors.bin": colors[:section_size],
     }
     output.mkdir(parents=True, exist_ok=True)

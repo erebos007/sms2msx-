@@ -214,6 +214,16 @@ implementation, so the resulting mix approximates the original.
 
 In V9938 sprite mode 2, the eight-sprite scanline limit applies across the
 screen regardless of X. A seven-sprite HUD can cut an actor on the opposite
-side. SCREEN 5 blit now orders actors before the HUD and bounds HUD insertion
-against the 32-entry SAT. The HUD still competes for spare scanline slots until
-it moves to the bitmap. Clip component bands after applying the actor anchor.
+side. SCREEN 5 blit draws the HUD with transparent LMMM from the SMS glyphs,
+including the original white strokes and black outlines. The label starts
+at (176, 184), and the digits start at X=216 and X=224. Each hidden page
+restores its last HUD rectangle from the clean ring before placing actors.
+Both the restore and glyph blits split at the 256-row wrap. Clip sprite
+component bands after applying the actor anchor.
+
+The bitmap terrain atlas preserves the SMS color indices from the actual
+round-start graphics in bank 5, including horizontal flips and mutation
+tiles. Post-map tiles keep their original four planes and orientation.
+Reuse the existing compact IDs to keep the map, collision, and terrain
+mutation paths aligned with the SCREEN 4 build. Bitmap terrain animation
+still needs uploads for the affected positions when its logical phase changes.

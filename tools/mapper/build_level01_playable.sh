@@ -246,7 +246,8 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
   printf 'PUBLIC pl_video_option, pl_video_sound_reserve, pl_fast_game, pl_fast_period, pl_adaptive_game\ndefc pl_video_option = %s\ndefc pl_video_sound_reserve = %s\ndefc pl_fast_game = %s\ndefc pl_fast_period = %s\ndefc pl_adaptive_game = %s\n' "$video_option" "$reserve" "$fast_game" "$fast_period" "$adaptive" > "$OUT/video_option.asm"
   C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_video.asm games/PenguinLand/runtime/level01_bitmap.asm games/PenguinLand/runtime/level01_bitmap_player.asm $OUT/video_option.asm"
   if [ "$video_option" -ge 5 ]; then
-    python3 tools/mapper/generate_level01_bitmap.py --terrain "$BANK3" \
+    python3 tools/mapper/generate_level01_bitmap.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
+      --asset-b64 "$ROOT/games/PenguinLand/assets/Level1_V9938_runtime_assets_v1.zip.b64" \
       --postmap "$ASSETS/postmap" --ending "$ASSETS/level01_ending.asm" --out "$OUT/bitmap_tiles.asm"
   else
     printf 'SECTION CODE_1\nPUBLIC pl_bitmap_tiles\npl_bitmap_tiles: defb 0\n' > "$OUT/bitmap_tiles.asm"

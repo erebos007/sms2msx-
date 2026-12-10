@@ -12,7 +12,7 @@ EXTERN _pl_color_run_count, _pl_color_run_first, _pl_color_run_size, _pl_bg_anim
 EXTERN _packed, _sat_shadow, _color_shadow, sms2msx_vdp_upload_page_regs
 EXTERN _penguin, _pl_player_sat_count, pl_video_option
 EXTERN pl_bitmap_init, pl_bitmap_transfer
-EXTERN pl_video_sound_reserve, pl_adaptive_game, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command
+EXTERN pl_video_sound_reserve, pl_adaptive_game, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_draw_clock, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command
 
 pl_video_init:
     xor a
@@ -185,6 +185,7 @@ pl_video_present:
     ei
 draw_bitmap_player:
     call pl_bitmap_draw_player
+    call pl_bitmap_draw_clock
     jr stage_sprites
 stage_background:
     cp 5

@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Build SCREEN 5 tiles from the same pattern/color bytes as SCREEN 4."""
+"""Build SCREEN 5 tiles with full SMS palette indices."""
 import argparse
+import base64
+import csv
+import io
 import re
+import zipfile
 from pathlib import Path
+
+from extract_level01_postmap import ROM_SHA, convert_tiles, require
 
 
 def table(path, name):
@@ -27,16 +33,41 @@ def pack(patterns, colors):
     return data
 
 
+def terrain_bitmap(rom, asset_bundle):
+    require(rom, 131072, ROM_SHA, "original SMS ROM")
+    # Round_Setup copies patterns 100h..158h from the start of SMS bank 5.
+    packed, _ = convert_tiles(rom[0x14000:0x14000 + 0x59 * 32])
+    with zipfile.ZipFile(io.BytesIO(base64.b64decode(asset_bundle.read_bytes()))) as assets:
+        metadata = assets.read("level01_pattern_index.csv").decode()
+    base = [None] * 90
+    for row in csv.DictReader(io.StringIO(metadata)):
+        index = int(row["compact_id"])
+        tile = int(row["source_sms_tile_id"]) - 0x100
+        orientation = row["orientation"]
+        if not 0 <= tile < 0x59 or orientation not in ("normal", "hflip"):
+            raise ValueError(f"unsupported terrain pattern {row}")
+        pixels = packed[tile * 32:(tile + 1) * 32]
+        if orientation == "hflip":
+            pixels = bytes(
+                ((byte & 15) << 4) | (byte >> 4)
+                for y in range(0, 32, 4)
+                for byte in reversed(pixels[y:y + 4])
+            )
+        base[index] = pixels
+    # Keep the cartridge's existing tile IDs used by the collision/map data.
+    return bytearray(b"".join(base) + packed[0x20 * 32:0x30 * 32] + packed[0x1C * 32:0x20 * 32])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--terrain", type=Path, required=True)
+    parser.add_argument("--sms-rom", type=Path, required=True)
+    parser.add_argument("--asset-b64", type=Path, required=True)
     parser.add_argument("--postmap", type=Path, required=True)
     parser.add_argument("--ending", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    bitmap = pack(table(args.terrain, "level01_patterns"), table(args.terrain, "level01_colors"))
-    bitmap += pack((args.postmap / "postmap_patterns.bin").read_bytes(),
-                   (args.postmap / "postmap_colors.bin").read_bytes())
+    bitmap = terrain_bitmap(args.sms_rom.read_bytes(), args.asset_b64)
+    bitmap += (args.postmap / "postmap_bitmap.bin").read_bytes()
     ending_patterns = table(args.ending, "ending_patterns")
     ending_colors = table(args.ending, "ending_colors")
     first = int(re.search(r"defc ending_first_vram = (\d+)", args.ending.read_text())[1]) // 8

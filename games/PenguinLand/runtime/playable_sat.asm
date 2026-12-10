@@ -401,10 +401,6 @@ skip_bonus:
     dec a
     jr nz,next_bonus
 
-    ; In SCREEN 5 blit, actors take priority within the V9938 scanline limit.
-    ld a,pl_video_option
-    cp 6
-    call z,pack_clock
     jr finish_sat
 
 pack_ending:

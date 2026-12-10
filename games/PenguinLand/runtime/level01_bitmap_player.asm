@@ -1,8 +1,9 @@
 ; SCREEN 5 player on two display pages. Page 3 holds the clean ring.
 SECTION code_compiler
 PUBLIC pl_bitmap_actor_init, pl_bitmap_begin_frame, pl_bitmap_before_frame, pl_bitmap_offer_player
-PUBLIC pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command, pl_bitmap_clone_tiles
+PUBLIC pl_bitmap_draw_clock, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command, pl_bitmap_clone_tiles
 EXTERN banked_call, pl_bitmap_pose_rects, _penguin
+EXTERN wanted, _pl_round_time_fp, _pl_ending_active
 
 ; The caller holds DI. Leave status register 0 selected for the BIOS.
 pl_bitmap_wait_command:
@@ -60,6 +61,8 @@ pl_bitmap_clone_tiles:
 
 pl_bitmap_actor_init:
     xor a
+    ld (clock_pages),a
+    ld (clock_pages+2),a
     ld (bitmap_old),a
     ld (bitmap_old+5),a
     ld (bitmap_visible),a
@@ -96,6 +99,7 @@ pl_bitmap_before_frame:
     ret
 
 pl_bitmap_begin_frame:
+    call restore_clock
     xor a
     ld (bitmap_valid),a
     ld (bitmap_drawn),a
@@ -233,6 +237,120 @@ pl_bitmap_draw_player:
     ei
     ret
 
+; SMS raw SAT Y is 183. The pixels start at screen Y=184.
+pl_bitmap_draw_clock:
+    ld a,(_pl_ending_active)
+    or a
+    ret nz
+    push ix
+    call clock_page_record
+    ld (hl),1
+    inc hl
+    ld a,(wanted)
+    add a,184
+    ld (hl),a
+    ld ix,clock_draw
+    ld (ix+6),a
+    ld (ix+7),b
+    ld (ix+0),128
+    ld (ix+4),176
+    ld (ix+8),32
+    di
+    call clock_ring_blit
+    ld (ix+8),8
+    ld a,(_pl_round_time_fp+1)
+    cp 100
+    jr c,clock_decimal
+    ld a,99
+clock_decimal:
+    ld b,0
+clock_tens:
+    cp 10
+    jr c,clock_digits
+    sub 10
+    inc b
+    jr clock_tens
+clock_digits:
+    push af
+    ld a,b
+    ld (ix+4),216
+    call clock_digit
+    pop af
+    ld (ix+4),224
+    call clock_digit
+    ei
+    pop ix
+    ret
+
+clock_digit:
+    add a,a
+    add a,a
+    add a,a
+    add a,160
+    ld (ix+0),a
+    jr clock_ring_blit
+
+restore_clock:
+    call clock_page_record
+    ld a,(hl)
+    or a
+    ret z
+    ld (hl),0
+    inc hl
+    ld a,(hl)
+    push ix
+    ld ix,clock_restore
+    ld (ix+2),a
+    ld (ix+6),a
+    ld (ix+7),b
+    di
+    call clock_ring_blit
+    ei
+    pop ix
+    ret
+
+clock_page_record:
+    ld a,(bitmap_visible)
+    xor 2
+    ld b,a
+    ld hl,clock_pages
+    or a
+    ret z
+    inc hl
+    inc hl
+    ret
+
+; Preserve the packet's rows across glyphs. Split at the circular page edge.
+clock_ring_blit:
+    ld (ix+10),8
+    ld a,(ix+6)
+    cp 249
+    jr c,clock_send
+    neg
+    ld (ix+10),a
+    ld d,(ix+2)
+    ld e,(ix+6)
+    push de
+    push af
+    call clock_send
+    pop af
+    add a,(ix+2)
+    ld (ix+2),a
+    ld (ix+6),0
+    ld a,8
+    sub (ix+10)
+    ld (ix+10),a
+    call clock_send
+    pop de
+    ld (ix+2),d
+    ld (ix+6),e
+    ret
+
+clock_send:
+    push ix
+    pop hl
+    jp bitmap_command
+
 ; E = R#2 value for the hidden bitmap page.
 pl_bitmap_next_page:
     ld a,(bitmap_visible)
@@ -250,6 +368,12 @@ pl_bitmap_commit_page:
     ld (bitmap_visible),a
     ret
 SECTION data_compiler
+clock_draw:
+    defw 128,480,176,0,32,8
+    defb 0,0,98h
+clock_restore:
+    defw 176,768,176,0,56,8
+    defb 0,0,0d0h
 tiles_x: defw 0
 tiles_y: defw 768
 tiles_dx: defw 0
@@ -273,6 +397,7 @@ draw_h: defw 0
     defb 0,0,98h
 
 SECTION bss_compiler
+clock_pages: defs 4
 bitmap_old: defs 10
 bitmap_visible: defs 1
 bitmap_valid: defs 1
