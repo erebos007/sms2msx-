@@ -312,3 +312,13 @@ showed old VRAM contents. Explicitly clear the V9938 R9 LN bit after
 CHGMOD while the display is blank, using the BIOS RG9SAV value to
 preserve the PAL/NTSC selection. Recheck the register on cold start and
 after a round clear, as both paths invoke the BIOS.
+
+## Falling below the viewport
+
+The SMS Penguin_Air path stops floor probes at screen Y C0h and keeps
+integrating the original byte-sized coordinate. The MSX2 uses a wide
+world Y and an egg-following camera. Clip with the full camera-relative
+coordinate before converting to the bitmap ring address. The port sends
+a player who has fully fallen below the viewport into the usual retry
+state when the egg is at least 120 pixels behind. Verify the rendering
+and the life count separately with the camera stationary.

@@ -1147,6 +1147,15 @@ player_bitmap_pose:
     ld a,pl_video_option
     cp 6
     jr nz,player_hardware_pose
+    push de
+    ld hl,(_penguin+5)
+    ld de,(_sat_scroll)
+    or a
+    sbc hl,de
+    pop de
+    ld a,h
+    or a
+    jr nz,player_hardware_pose  ; clip with the full world Y before using the ring
     push bc
     push de
     ld a,c
