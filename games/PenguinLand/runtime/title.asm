@@ -24,6 +24,15 @@ pl_title_menu:
     call 005fh
     di
     call _sms2msx_vdp_blank
+    ; SMS VDP R7 is zero. Keep palette index zero opaque on the V9938.
+    xor a
+    out (99h),a
+    ld a,87h
+    out (99h),a
+    ld a,22h
+    out (99h),a
+    ld a,88h
+    out (99h),a
     ld hl,pl_title_palette
     push hl
     ld hl,16
@@ -157,7 +166,7 @@ title_hand:
     defw 165*128+32,pl_title_cursor_2
 
 SECTION code_compiler
-PUBLIC title_upload_half, title_rect, pl_frontend_trigger
+PUBLIC title_upload_half, title_rect, title_rect_high, pl_frontend_trigger
 pl_frontend_trigger:
     ld a,8
     call 0141h
@@ -184,9 +193,11 @@ frontend_key:
     ret
 
 title_rect:
+    xor a
+title_rect_high:
+    push af
     push bc
     push de
-    xor a
     call sms2msx_vdp_write_address_regs
     pop de
     pop bc
@@ -201,7 +212,8 @@ title_rect:
     inc d
 title_rect_next:
     pop bc
-    djnz title_rect
+    pop af
+    djnz title_rect_high
     ret
 
 
