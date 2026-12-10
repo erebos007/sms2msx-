@@ -2,6 +2,7 @@
 SECTION CODE_7
 PUBLIC _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick
 EXTERN _pl_gangow_step_ground
+PUBLIC pl_gangow_had_floor
 
 defc DESC = 0
 defc FACING = 4
@@ -117,6 +118,8 @@ splash:
     ret
 
 _pl_gangow_tick:
+    xor a
+    ld (pl_gangow_had_floor),a
     push ix
     push iy
     ld iy,6
@@ -153,6 +156,8 @@ _pl_gangow_tick:
     ld a,1
     jp tick_return
 on_ground:
+    ld a,1
+    ld (pl_gangow_had_floor),a
     ld a,(ix+COOLDOWN)
     or a
     jr z,check_splash
@@ -342,3 +347,6 @@ terrain:
     ret
 terrain_indirect:
     jp (hl)
+
+SECTION bss_compiler
+pl_gangow_had_floor: defs 1

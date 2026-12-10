@@ -772,8 +772,6 @@ touch_block:
     ld d,a
     ld a,(ix+BLOCK_Y)
     sub d
-    cp (iy+14)
-    jr z,next_touch_block
     ld d,a
     sub 16
     ld c,a
@@ -783,10 +781,18 @@ touch_block:
     sub 11
     call overlap
     jr nc,next_touch_block
+    ld a,(ix+BLOCK_STATE)
+    cp 22h
+    ld a,8
+    jr nz,touch_block_width
+    inc a
+touch_block_width:
+    ld e,a
     ld a,(ix+BLOCK_X)
-    sub 8
+    sub e
     ld c,a
-    add a,16
+    add a,e
+    add a,e
     ld d,a
     ld a,(iy+13)
     add a,8
@@ -804,7 +810,15 @@ next_touch_block:
     jr touch_return
 touch_found:
     pop af
+    ld a,(support_scroll)
+    ld b,a
+    ld a,(ix+BLOCK_Y)
+    sub b
     ld hl,1
+    cp (iy+14)
+    jr nz,touch_return
+    ; Same-height contact aborts this Gangow's update (SMS 29D4h).
+    inc l
 touch_return:
     pop iy
     pop ix

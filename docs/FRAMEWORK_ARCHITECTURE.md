@@ -96,6 +96,14 @@ with the airborne push and preserves velocity on success. A falling block
 uses the 64-tick 19DAh shake pattern and restores its original X at release.
 The 89h cue is emitted when its fall state initializes, including cascades.
 
+Gangow_Update takes the falling branch at 26DEh before checking moving
+blocks or projectiles. For a supported Gangow, Gangow_CheckSlot uses the
+active block's own hitbox and freezes the turn on same-height contact.
+Gangow_HitByRock uses Gangow's pre-movement pose and leads with its
+interval in Range_Overlap. Reversing the interval order swaps which
+shared endpoint collides. The openMSX Gangow fixture exercises these
+cases on both cartridge mappers.
+
 ## Static and dynamic reverse engineering — framework-wide method
 
 Static and dynamic analysis are complementary, mandatory parts of the SMS2MSX investigation and validation workflow. This applies to every SMS game port, not only the Penguin Land pilot.

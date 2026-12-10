@@ -9,7 +9,7 @@ PUBLIC _pl_level_gangow_service, _pl_level_gangow_player_tick, _pl_level_player_
 EXTERN _penguin, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_round_lost
 EXTERN _pl_preview_round_won, _pl_egg_vx_fp, _pl_bg_anim_frame, _pl_round_number
-EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick
+EXTERN _pl_gangow_spawn, _pl_gangow_scroll, _pl_gangow_splash, _pl_gangow_tick, pl_gangow_had_floor
 EXTERN _pl_moving_blocks, _pl_blocks_touch_gangow, _pl_round_bonus_reset, _pl_round_bonus_service
 EXTERN _pl_player_dig_frame, _pl_player_on_egg, _pl_onegg_stun
 EXTERN _pl_terrain_world_set2x2, _pl_round_score_add, banked_call
@@ -560,7 +560,7 @@ rock_vertical:
     ld b,a
     sub 8
 hazard_y_test:
-    call range_overlap
+    call hazard_overlap
     jr nc,hazard_contact_done
     ld a,(hazard_target_x)
     ld b,a
@@ -590,10 +590,29 @@ bomb_horizontal:
     ld b,a
     sub 8
 hazard_x_test:
-    call range_overlap
+    call hazard_overlap
 hazard_contact_done:
     pop ix
     ret
+
+; Range_Overlap is directional at a shared endpoint. Bomb_Update
+; leads with the bomb, while Gangow_HitByRock leads with the bear.
+hazard_overlap:
+    push af
+    ld a,(hazard_target_bear)
+    or a
+    jr z,hazard_original_order
+    pop af
+    ld h,a
+    ld l,b
+    ld a,c
+    ld b,d
+    ld c,h
+    ld d,l
+    jp range_overlap
+hazard_original_order:
+    pop af
+    jp range_overlap
 
 _pl_level_rock_at_point:
     ld a,(_pl_level_rock+H_ACTIVE)
@@ -951,6 +970,8 @@ service_bear:
     ld hl,_pl_moving_blocks+28
     or (hl)
     jr z,tick_bear
+    call bear_floor_for_blocks
+    jr z,tick_bear
     push ix
     ld l,(iy+2)
     ld h,(iy+3)
@@ -959,9 +980,16 @@ service_bear:
     pop bc
     pop bc
     ld a,l
+    cp 2
+    jp z,service_next
     or a
     call nz,splash_bear
 tick_bear:
+    ; Projectile contact uses the pose before Gangow's motion this tick.
+    ld a,(ix+BEAR_X)
+    ld (hazard_target_x),a
+    ld a,(ix+BEAR_Y)
+    ld (hazard_target_y),a
     ld a,(ix+BEAR_STATE)
     push af
     push ix
@@ -1017,12 +1045,11 @@ push_busy_flag:
     call z,sound_splash
 bear_tick_result:
     push hl
+    ld a,(pl_gangow_had_floor)
+    or a
+    jr z,apply_effect
     call vulnerable_bear
     jr z,apply_effect
-    ld a,(ix+BEAR_X)
-    ld (hazard_target_x),a
-    ld a,(ix+BEAR_Y)
-    ld (hazard_target_y),a
     ld a,1
     ld (hazard_target_bear),a
     ld hl,_pl_level_rock
@@ -1078,6 +1105,30 @@ service_next:
 service_end:
     pop ix
     pop iy
+    ret
+
+; Gangow_TileBelow (2889h) gates the block check in Gangow_Update.
+; Avoid the extra reads when the block pool is empty.
+bear_floor_for_blocks:
+    ld a,(ix+BEAR_Y)
+    or a
+    ret z
+    cp 0c8h
+    jr nc,no_bear_floor
+    inc a
+    ld b,a
+    ld a,(ix+BEAR_X)
+    sub 5
+    call terrain
+    and 0e0h
+    ret nz
+    ld a,(ix+BEAR_X)
+    add a,4
+    call terrain
+    and 0e0h
+    ret
+no_bear_floor:
+    xor a
     ret
 
 vulnerable_bear:
