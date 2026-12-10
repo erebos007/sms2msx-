@@ -1,3 +1,11 @@
+## Lot — Manche perdue et contrôle des 50 cartes
+
+Source `ded991e`, candidat SCREEN 5 blit ASCII8 256 Kio dans `validation-locale/video-outputs-miss`. SHA-256 `82bd813f88e83e242bcff097bc2b938ad696a1fccf0dd30091df3cd909be424f`. Fin du code fixe $5EF1.
+
+`Miss_Run` applique à l’œuf le descripteur SMS $2B5A, huit motifs à partir de $30 dans l’atlas de la manche. Le convertisseur natif reprend ses positions et partage ses masques avec le cache SAT existant. L’image terminale doit être publiée même lors d’un abandon qui tomberait sur un tick sans rendu. Le contrôle a relu les quatre couches de la pose dans la SAT VRAM active. Le registre de bordure garde sa couleur pendant les 240 VBlanks. La vie est retirée à la sortie du délai, comme lors de l’entrée de `RoundIntro_Run` dans le cas `loc_1DAA`.
+
+`probe-miss.py` exerce un abandon au clavier, une reprise avec deux vies, puis une perte injectée avant le choix de rendu et le retour automatique au titre après la dernière vie. `probe-campaign.py` charge les 50 manches par injection au point d’entrée normal de la manche. La comparaison des 176 000 cellules de collision avec les cartes extraites du SMS passe. Le replay clavier de la manche 1 rejoint la manche 2 avec trois vies et zéro dépassement VBlank relevé. Ces vérifications couvrent le chargement de toutes les manches et le parcours de la première.
+
 ## Lot validé — Commandes et transitions
 
 Cinq corrections dans le candidat ASCII8 SCREEN 5 blit, 256 Kio, source `360cf93` et dossier local `validation-locale/video-outputs-transitions`. SHA-256 `7b9690bc13167cc98a06e700afd03fc66b3bb1602969db67af7bd9d1914c02d3`. La limite du code fixe reste à $5EFE.
