@@ -8,7 +8,7 @@
 typedef struct {
     uint16_t y;
     uint8_t x,state,timer;
-    uint8_t kind;
+    uint8_t kind, anchor_x, anchor_y_low, anchor_y_high, orientation, frame, clock;
 } pl_round_bonus;
 
 extern pl_round_bonus pl_round_bonuses[PL_ROUND_BONUS_SLOTS];

@@ -35,6 +35,7 @@ EXTERN _pl_preview_egg_outcome, _pl_preview_egg_falls, _pl_preview_round_won
 EXTERN _pl_preview_round_lost
 EXTERN _pl_round_time_reset, _pl_round_time_tick, _pl_round_number, _pl_round_score_bcd
 EXTERN _pl_level_cameel_reset, _pl_level_cameel_service
+EXTERN pl_bonus_frozen, pl_bonus_reverse, _pl_round_bonus_service
 EXTERN _pl_level_gangow_reset, _pl_level_gangow_service, _pl_level_apply_hazard_terrain
 EXTERN _pl_bg_anim_init, _pl_bg_anim_tick, _pl_bg_anim_frame, _pl_bg_anim_upload_vram
 EXTERN _pl_ending_begin_bitmap, pl_video_option
@@ -533,6 +534,16 @@ _read_direction:
     ld a,1
     call 00d5h
 read_direction_done:
+    ld c,a
+    ld a,(pl_bonus_reverse)
+    or a
+    ld a,c
+    jr z,direction_ready
+    cp 2
+    jr c,direction_ready
+    ld a,10
+    sub c
+direction_ready:
     ld l,a
     ld h,0
     ret
@@ -673,6 +684,10 @@ run_one_frame:
     defw _pl_round_time_tick,6
     ld hl,(pixel)
     ld (_pl_player_scroll_px),hl
+    ld a,(pl_bonus_frozen)
+    ld (bonus_pause_frame),a
+    or a
+    jp nz,service_frozen_bonus
     ld a,(scheduler+1)
     or a
     jr nz,service_player
@@ -810,6 +825,16 @@ service_blocks:
     pop hl
     pop hl
     pop hl
+    jr tick_background
+service_frozen_bonus:
+    push hl
+    ld hl,1
+    push hl
+    call banked_call
+    defw _pl_round_bonus_service,5
+    pop hl
+    pop hl
+tick_background:
     call banked_call
     defw _pl_bg_anim_tick,6
     ld a,l
@@ -835,8 +860,11 @@ service_blocks:
     ld a,6
     ld (bg_anim_upload_sections),a
 choose_camera:
-    ld hl,(_egg_camera_target)
     ld de,(pixel)
+    ld a,(bonus_pause_frame)
+    or a
+    jr nz,keep_camera
+    ld hl,(_egg_camera_target)
     or a
     sbc hl,de
     jr c,keep_camera
@@ -987,6 +1015,9 @@ check_transfer:
     or a
     sbc hl,de
     jp nz,fail_transfer
+    ld a,(bonus_pause_frame)
+    or a
+    jr nz,choose_video
     ld a,(scroll_changed)
     xor 1
     ld l,a
@@ -1008,6 +1039,7 @@ check_transfer:
     defw _pl_level_cameel_service,6
     pop hl
     pop hl
+choose_video:
     ld a,pl_adaptive_game
     or a
     jr nz,adaptive_choose_video
@@ -1247,6 +1279,7 @@ present_size: defs 1
 scroll_changed: defs 1
 wanted: defs 2
 reset_start:
+bonus_pause_frame: defs 1
 _player_facing_right: defs 1
 _previous_trigger: defs 1
 _idle_clock: defs 1

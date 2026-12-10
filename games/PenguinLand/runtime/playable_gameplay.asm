@@ -11,7 +11,7 @@ EXTERN _pl_onegg_runtime_service, _pl_onegg_runtime_enter, _pl_player_start_jump
 EXTERN _pl_level_rock, _pl_level_rock_at_point, pl_player_floor_support_regs
 EXTERN pl_player_walk_accelerate, pl_player_walk_probe, pl_player_walk_integrate, _pl_player_vx_fp
 EXTERN _pl_grounded_egg_push, _pl_airborne_egg_push, pl_air_wall_probe
-EXTERN _pl_blocks_try_ground_push, pl_player_stop_x
+EXTERN _pl_blocks_try_ground_push, pl_player_stop_x, pl_bonus_reverse
 EXTERN _pl_actor_step, pl_actor_add_x, _pl_player_terrain_solid, _world
 
 _pl_gameplay_step:
@@ -380,8 +380,14 @@ walk_animation:
 idle_animation:
     ld hl,_idle_clock
     inc (hl)
+    ld a,(pl_bonus_reverse)
+    or a
+    ld b,8
+    jr z,idle_threshold
+    ld b,12
+idle_threshold:
     ld a,(hl)
-    cp 8
+    cp b
     ret nz
     ld (hl),0
     ld a,(_pl_player_idle_phase)

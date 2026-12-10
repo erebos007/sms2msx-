@@ -107,10 +107,7 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         bonus_start=struct.unpack_from("<H",rom,0xA800+2*(level-1))[0]
         bonuses=bytearray()
         for row,x,state in struct.iter_unpack("BBB",rom[bonus_start:bonus_start+3*bonus_count]):
-            # The special 36h animation and reverse-control effect are separate.
-            if state == 0x36:
-                continue
-            if not 0x37 <= state <= 0x3B:
+            if not 0x36 <= state <= 0x3B:
                 raise ValueError(f"unexpected round {level} bonus state {state:02x}")
             if native_bonus:
                 bonuses.extend((row, x, state))
@@ -126,6 +123,11 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         else:
             bonus_tables.extend(array(f"level{level:02d}_bonus_spawns", bonuses))
     gangow_spawns.write_text("\n".join(gangow_tables) + "\n")
+    if native_bonus:
+        bonus_tables.extend(("SECTION code_compiler", "PUBLIC pl_bonus_curve", "pl_bonus_curve:"))
+        curve = rom[0x43A3:0x4425]
+        for offset in range(0, len(curve), 24):
+            bonus_tables.append("    defb " + ",".join(map(str, curve[offset:offset+24])))
     bonus_spawns.write_text("\n".join(bonus_tables) + "\n")
     palette = list(rom[0x209A:0x20AA])
     palette[0], palette[10] = rom[0x1FCC0:0x1FCC2]
@@ -185,6 +187,8 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
         for descriptor, left, top in ((0x4370,-8,-8),(0x437F,-8,-8),(0x4388,-8,-8),
                                       (0x4391,-8,-4),(0x439A,-8,-4))
     ]
+    special_bonus = [pixels(rom, descriptor, -16, -12, 32, 0x14E20, 0x10, 0xCC)
+                     for descriptor in (0x433A, 0x433C)]
     ending_bears = [
         pixels(rom, descriptor, -8, -16, 16, 0x17440, 0x40, 24)
         for descriptor in (*range(0x3792,0x379a,2),*range(0x37c1,0x37c9,2))
@@ -279,6 +283,15 @@ def build(rom, out, patterns_c, gangow_spawns, bonus_spawns):
             if number == 0:
                 actor_layers = [value for pair in zip(indices, color_ids) for value in pair]
                 tables.extend(metadata_array("pl_actor_layers", actor_layers))
+            if number == 4:
+                indices.clear()
+                color_ids.clear()
+                append_large(special_bonus)
+                special_layers = [
+                    value for mask, color in zip(indices, color_ids)
+                    for value in (mask & 255, mask >> 8, color & 255, color >> 8)
+                ]
+                tables.extend(metadata_array("pl_special_bonus_layers", special_layers))
         return tables
 
     # Two player poses per logical index table. All tables share a ROM catalogue.

@@ -142,8 +142,10 @@ Bonus_Collect (SMS 4219h) tests the revealed bonus point against the
 Penguin's body, then applies the timer, egg-marker or jump effect.
 Bonus_FlyAway (42FEh) plays 8Eh on activation and grants the type-specific
 score after 128 ticks. Preserve the source map's actor kind beside the
-spawn position and retain the original sprite descriptor. The special
-36h sequence and reverse controls are still open.
+spawn position and retain the original sprite descriptor. Bonus_Special
+(4266h) rises for 48 ticks, follows the 64-point table at 43A3h, and
+then applies reverse controls. The actor scheduler pauses ordinary actors
+during the sequence while the timer and bonus service continue.
 
 ## Static and dynamic reverse engineering — framework-wide method
 

@@ -16,7 +16,7 @@ EXTERN _pl_preview_egg_world_y, _pl_preview_egg_x, _pl_preview_egg_frame
 EXTERN _pl_preview_egg_marker_screen_y, _pl_level_cameel, _pl_moving_blocks
 EXTERN _pl_ending_active, _pl_ending_egg_visible, _pl_ending_bears_react
 EXTERN _pl_ending_bears, _pl_round_bonuses, _pl_round_time_fp
-EXTERN _pl_actor_layers, _pl_clock_backdrop
+EXTERN _pl_actor_layers, _pl_clock_backdrop, _pl_special_bonus_layers
 EXTERN pl_shift_sprite_rows, pl_sprite_edge_flags
 EXTERN _pl_player_pose_0, _pl_player_pose_1, _pl_player_pose_2, _pl_player_pose_3, _pl_player_pose_4
 
@@ -28,7 +28,7 @@ defc LAYER_GRID = 64
 defc GROUP_SLOTS = 14
 defc GANGOW_BYTES = 19
 defc BLOCK_BYTES = 11
-defc BONUS_BYTES = 6
+defc BONUS_BYTES = 12
 
 stage_color_runs:
     push ix
@@ -404,6 +404,8 @@ next_bonus:
     jr z,skip_bonus
     ld c,a
     ld a,(ix+5)
+    cp 36h
+    jr z,draw_special_bonus
     sub 37h
     add a,a
     ld e,a
@@ -423,6 +425,25 @@ bonus_anchor:
     pop de
     ld b,82h
     call emit_flat_group
+    jr bonus_slots
+draw_special_bonus:
+    ld a,(ix+10)
+    add a,a
+    add a,a
+    add a,a
+    ld e,a
+    ld a,(ix+2)
+    sub 16
+    ld d,a
+    ld l,(ix+0)
+    ld h,(ix+1)
+    push de
+    ld de,-12
+    add hl,de
+    pop de
+    ld b,0d8h
+    call emit_group
+bonus_slots:
     ld a,l
     ld (group_slots),a
 skip_bonus:
@@ -787,6 +808,11 @@ emit_group:
     ld h,0
     add hl,hl
     ld de,_pl_actor_layers
+    bit 7,b
+    jr z,group_art
+    add hl,hl
+    ld de,_pl_special_bonus_layers
+group_art:
     add hl,de
     push hl
     pop ix
@@ -823,11 +849,16 @@ group_output:
 group_next:
     ld a,c
     or a
-    jr z,group_done
+    jp z,group_done
     ld a,(group_count)
     cp b
-    jr z,group_done
+    jp z,group_done
+    ld a,(group_layout)
+    bit 7,a
     ld a,(ix+0)
+    jr z,group_mask_ready
+    ld a,(ix+1)
+group_mask_ready:
     inc a
     jr nz,group_present
     ld a,(group_layout)
@@ -888,6 +919,12 @@ group_consume:
 group_advance:
     inc ix
     inc ix
+    ld a,(group_layout)
+    bit 7,a
+    jr z,group_next_layer
+    inc ix
+    inc ix
+group_next_layer:
     inc b
     jp group_next
 group_done:
