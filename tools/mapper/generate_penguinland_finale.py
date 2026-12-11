@@ -48,18 +48,6 @@ def build(rom, out):
         paint(patch, patterns, palette, [word(rom, source + i * 2) for i in range(16)], 0, 0, 4)
         patches.append(patch)
 
-    sprite = [[palette[16 + p] if p else None for p in row] for row in tile(patterns, 1)]
-    first_palette, indices = indexed_palette([screen, sprite, *patches], transparent=True)
-    colors = sorted({indices[p] for row in sprite for p in row if p is not None})
-    masks = bytes(sum((indices[p] == color) << (7 - x) for x, p in enumerate(row))
-                  for color in colors for row in sprite)
-    color_table = b"".join(bytes((color,)) * 16 for color in colors)
-
-    second_palette = bytearray(palette)
-    second_palette[:5] = rom[0xFB75:0xFB7A]
-    second_palette[16] = second_palette[0]
-    second = [[second_palette[0]] * 256 for _ in range(192)]
-    paint(second, patterns, second_palette, [word(rom, 0xFB7A + i * 2) for i in range(180)], 80, 32, 12)
     # Credit uses the source presentation's glyph strokes in the empty footer.
     credit = "MSX2 PORT: EREBOS007 & CODEX"
     font = rom[0x6363:0x68C3]
@@ -73,11 +61,24 @@ def build(rom, out):
             marks = {"&": (0, 24, 36, 24, 42, 36, 26, 0), ":": (0, 0, 24, 24, 0, 24, 24, 0)}
             rows = [[value & (128 >> pixel) for pixel in range(8)]
                     for value in marks.get(letter, (0,) * 8)]
-        for y, row in enumerate(rows, 168):
+        for y, row in enumerate(rows, 180):
             for column, ink in enumerate(row, x):
                 if ink:
-                    second[y][column] = 0x3F
+                    screen[y][column] = 0
         x += 8
+
+    sprite = [[palette[16 + p] if p else None for p in row] for row in tile(patterns, 1)]
+    first_palette, indices = indexed_palette([screen, sprite, *patches], transparent=True)
+    colors = sorted({indices[p] for row in sprite for p in row if p is not None})
+    masks = bytes(sum((indices[p] == color) << (7 - x) for x, p in enumerate(row))
+                  for color in colors for row in sprite)
+    color_table = b"".join(bytes((color,)) * 16 for color in colors)
+
+    second_palette = bytearray(palette)
+    second_palette[:5] = rom[0xFB75:0xFB7A]
+    second_palette[16] = second_palette[0]
+    second = [[second_palette[0]] * 256 for _ in range(192)]
+    paint(second, patterns, second_palette, [word(rom, 0xFB7A + i * 2) for i in range(180)], 80, 32, 12)
     last_palette, last_indices = indexed_palette([second])
 
     out_lines = ["SECTION CODE_9"]
