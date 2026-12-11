@@ -7,7 +7,7 @@ EXTERN pl_editor_sram_available, pl_editor_sram_slot
 EXTERN pl_editor_sram_load, pl_editor_sram_save
 EXTERN banked_call, campaign_unpack, campaign_codes
 EXTERN _level_world, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim
-EXTERN wait_vblank, pl_read_jump_live, pl_frontend_unpack, title_rect, pl_psg_reset
+EXTERN wait_vblank, pl_read_jump_live, sms2msx_vdp_unpack_rle, title_rect, pl_psg_reset
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN pl_editor_palette, pl_editor_tiles, pl_editor_cursor_tiles, pl_editor_toolbar
 EXTERN pl_editor_digit_tiles
@@ -39,7 +39,7 @@ pl_editor_run:
     pop hl
     ld hl,pl_editor_toolbar
     ld de,192*128
-    call pl_frontend_unpack
+    call sms2msx_vdp_unpack_rle
     call editor_init_map
     ld a,(editor_last_slot)
     call editor_restore_slot

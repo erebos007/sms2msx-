@@ -194,7 +194,8 @@ terrain_assets:
     call banked_call
     defw _pl_level_gangow_reset,7
     pop hl
-    call configure_display
+    call banked_call
+    defw configure_display,4
     call pl_video_init
 
     ld hl,dirty
@@ -684,6 +685,8 @@ wait_edge:
     pop bc
     ret
 
+; Cold display setup. Nested uploads restore the caller's bank.
+SECTION CODE_4
 configure_display:
     ld a,4
     call 005fh
@@ -789,6 +792,7 @@ gfx_block:
     jr c,gfx_block
     ret
 
+SECTION code_compiler
 run_one_frame:
     ld hl,(_frame_count)
     inc hl

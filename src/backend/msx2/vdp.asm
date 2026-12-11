@@ -155,3 +155,30 @@ sms2msx_vdp_submit_command:
     ld bc,0f9bh
     otir
     ret
+
+PUBLIC sms2msx_vdp_unpack_rle, sms2msx_vdp_unpack_rle_high
+; HL = packed source, DE = VRAM offset. High entry also takes A = address bit 16.
+; Caller owns the VDP transaction. A zero tag ends the stream.
+sms2msx_vdp_unpack_rle:
+    xor a
+sms2msx_vdp_unpack_rle_high:
+    call sms2msx_vdp_write_address_regs
+    ld c,98h
+rle_next_run:
+    ld a,(hl)
+    inc hl
+    or a
+    ret z
+    jp m,rle_repeat
+    ld b,a
+    otir
+    jr rle_next_run
+rle_repeat:
+    and 7fh
+    ld b,a
+    ld a,(hl)
+    inc hl
+rle_repeat_byte:
+    out (98h),a
+    djnz rle_repeat_byte
+    jr rle_next_run

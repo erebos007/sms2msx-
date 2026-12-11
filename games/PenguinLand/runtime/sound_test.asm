@@ -2,7 +2,7 @@
 SECTION CODE_15
 PUBLIC pl_sound_test, pl_sound_test_poll
 EXTERN sms2msx_input_button2
-EXTERN wait_vblank, _read_direction, title_rect, pl_frontend_unpack
+EXTERN wait_vblank, _read_direction, title_rect, sms2msx_vdp_unpack_rle
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN pl_psg_reset, pl_psg_request, pl_music_start_title, pl_music_start_round, pl_music_start_clear
 EXTERN pl_sound_test_screen, pl_sound_test_palette, pl_sound_test_labels, pl_sound_test_requests
@@ -24,7 +24,7 @@ sound_test_blank_wait:
     pop hl
     ld hl,pl_sound_test_screen
     ld de,0
-    call pl_frontend_unpack
+    call sms2msx_vdp_unpack_rle
     xor a
     ld (sound_test_index),a
     ld (sound_test_direction),a

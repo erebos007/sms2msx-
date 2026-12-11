@@ -40,7 +40,7 @@ EXTERN pl_progress_load
 EXTERN pl_title_demo_inputs, pl_demo_elapsed
 EXTERN pl_title_secret_sequence, pl_sound_test, pl_dev_egg_code, pl_dev_egg_invincible, pl_psg_request
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
-EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
+EXTERN sms2msx_vdp_unpack_rle, sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
 
 pl_title_menu:
     call banked_call
@@ -68,10 +68,10 @@ pl_title_menu:
     pop hl
     ld hl,pl_title_upper
     ld de,0
-    call pl_frontend_unpack
+    call sms2msx_vdp_unpack_rle
     ld hl,pl_title_lower
     ld de,96*128
-    call pl_frontend_unpack
+    call sms2msx_vdp_unpack_rle
     xor a
     ld (title_choice),a
     ld (title_direction),a
@@ -450,7 +450,7 @@ pl_frontend_192:
     ret
 
 SECTION code_compiler
-PUBLIC pl_frontend_192, pl_frontend_unpack, pl_frontend_unpack_high, title_rect, title_rect_high, pl_frontend_trigger
+PUBLIC pl_frontend_192, title_rect, title_rect_high, pl_frontend_trigger
 pl_frontend_trigger:
     ld a,8
     call 0141h
@@ -489,30 +489,6 @@ title_rect_next:
     djnz title_rect_high
     ret
 
-
-pl_frontend_unpack:
-    xor a
-pl_frontend_unpack_high:
-    call sms2msx_vdp_write_address_regs
-    ld c,98h
-frontend_next_run:
-    ld a,(hl)
-    inc hl
-    or a
-    ret z
-    jp m,frontend_repeat
-    ld b,a
-    otir
-    jr frontend_next_run
-frontend_repeat:
-    and 7fh
-    ld b,a
-    ld a,(hl)
-    inc hl
-frontend_repeat_byte:
-    out (98h),a
-    djnz frontend_repeat_byte
-    jr frontend_next_run
 
 SECTION bss_compiler
 title_choice: defb 0

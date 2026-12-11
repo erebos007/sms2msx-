@@ -57,6 +57,9 @@ debug set_bp {address("sms2msx_game_present")} {{}} {{
     }}
     if {{$n==99}} {{
         puts $f "cadence [w {address("demo_ticks")}] [expr {{([b 0xfc9e]-$start)&255}}]"
+        if {{{video}==5}} {{
+            puts $f "rle [binary encode hex [debug read_block VRAM 0x1000 7]] [binary encode hex [debug read_block VRAM 0x11000 7]]"
+        }}
         close $f
         exit
     }}
@@ -72,7 +75,9 @@ after time 12 {{close $f; exit}}
     if video:
         colors = (241, 97, 97) if video == 4 else (255, 102, 102)
         expected = [f"{row} {color}" for row, color in zip(expected, colors)]
-    assert len(rows) == 4 and rows[:3] == expected, rows
+    assert len(rows) == (5 if video == 5 else 4) and rows[:3] == expected, rows
+    if video == 5:
+        assert rows[4] == "rle 11223366666666 11223366666666", rows
     _, ticks, vblanks = rows[3].split()
     assert int(vblanks) >= 102, rows
     assert int(ticks) == int(vblanks) * 60 // hz, rows

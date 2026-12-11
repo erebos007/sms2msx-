@@ -5,6 +5,7 @@ PUBLIC demo_color_state
 EXTERN sms2msx_vdp_write_address_regs
 EXTERN sms2msx_vdp_upload_page_regs
 EXTERN sms2msx_vdp_submit_command, sms2msx_vdp_wait_command
+EXTERN sms2msx_vdp_unpack_rle, sms2msx_vdp_unpack_rle_high
 EXTERN demo_color
 IFDEF SMS2MSX_MEGAROM
 EXTERN banked_call
@@ -27,6 +28,16 @@ demo_pattern:
     ld a,1
     ld hl,demo_cell
     call sms2msx_vdp_upload_page_regs
+    ei
+ELSE
+    di
+    ld de,1000h
+    ld hl,packed_pixels
+    call sms2msx_vdp_unpack_rle
+    ld de,1000h
+    ld hl,packed_pixels
+    ld a,1
+    call sms2msx_vdp_unpack_rle_high
     ei
 ENDIF
     xor a
@@ -76,6 +87,8 @@ ENDIF
 demo_cell: defb 1
 
 IF SMS2MSX_DEMO_VIDEO = 5
+packed_pixels: defb 3,11h,22h,33h,84h,66h,0
+
 SECTION data_compiler
 demo_fill:
     defw 0,0,8,8,8,8

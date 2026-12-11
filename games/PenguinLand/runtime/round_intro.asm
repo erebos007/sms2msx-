@@ -2,7 +2,7 @@
 EXTERN pl_frontend_192, pl_progress_advance
 SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
-EXTERN banked_call, wait_vblank, pl_frontend_buttons, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
+EXTERN banked_call, wait_vblank, pl_frontend_buttons, title_rect, title_rect_high, sms2msx_vdp_unpack_rle, sms2msx_vdp_unpack_rle_high
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, sms2msx_vdp_wait_command
 EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_round_score_bcd
@@ -532,17 +532,17 @@ wait_load_background:
     pop hl
     ld hl,pl_wait_upper
     ld de,0
-    call pl_frontend_unpack
+    call sms2msx_vdp_unpack_rle
     ld hl,pl_wait_lower
     ld de,96*128
-    jp pl_frontend_unpack
+    jp sms2msx_vdp_unpack_rle
 
 SECTION CODE_10
 wait_load_actors:
     ld hl,pl_wait_actors
     ld de,8000h
     ld a,1
-    jp pl_frontend_unpack_high
+    jp sms2msx_vdp_unpack_rle_high
 
 SECTION data_compiler
 wait_restore:
