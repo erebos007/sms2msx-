@@ -1,6 +1,7 @@
 ; Source: SMS Title_SecretCode and sound-test state at 4921h.
 SECTION CODE_15
 PUBLIC pl_sound_test, pl_sound_test_poll
+EXTERN sms2msx_input_button2
 EXTERN wait_vblank, _read_direction, title_rect, pl_frontend_unpack
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN pl_psg_reset, pl_psg_request, pl_music_start_title, pl_music_start_round, pl_music_start_clear
@@ -43,7 +44,7 @@ pl_sound_test_poll:
     cp b
     call nz,sound_test_move
 
-    call sound_test_read_button
+    call sms2msx_input_button2
     jr nz,sound_test_pressed
     ld (sound_test_button),a
     jr pl_sound_test_poll
@@ -127,23 +128,6 @@ sound_test_read_direction:
     bit 6,a
     ret z
     jp _read_direction
-
-sound_test_read_button:
-    ld a,4                    ; SNSMAT: N is row 4, bit 3.
-    call 0141h
-    and 8
-    jr z,sound_test_key
-    ld a,3
-    call 00d8h
-    or a
-    ret nz
-    ld a,4
-    call 00d8h
-    or a
-    ret
-sound_test_key:
-    inc a
-    ret
 
 SECTION bss_compiler
 sound_test_index: defb 0

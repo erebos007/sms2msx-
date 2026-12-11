@@ -2,6 +2,7 @@
 ; writes wait for the pending PNT transaction to commit.
 SECTION CODE_7
 PUBLIC _pl_b2_live_init, _pl_b2_live_step, _pl_b2_live_step_bios, _pl_b2_live_report
+EXTERN sms2msx_input_button2
 EXTERN pl_egg_lose
 EXTERN banked_call, _pl_b2_init, _pl_b2_request, _pl_b2_request_natural20
 EXTERN _pl_b2_service, _pl_sms_make_anchor, _pl_h24_live_target
@@ -115,16 +116,8 @@ store_give_up_ticks:
     ret
 
 _pl_b2_live_step_bios:
-    ld a,3
-    call 00d8h
-    or a
-    jr nz,bios_pressed
-    ld a,4                    ; SNSMAT: N is row 4, bit 3.
-    call 0141h
-    bit 3,a
-    ld a,0
-    jr nz,bios_ready
-bios_pressed:
+    call sms2msx_input_button2
+    jr z,bios_ready
     ld a,1
 bios_ready:
     push iy

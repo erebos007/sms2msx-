@@ -1,6 +1,7 @@
 ; Export title and round selection from SMS State_Title / State_RoundSelect.
 SECTION code_compiler
 PUBLIC pl_title_start, pl_transition_intro
+EXTERN sms2msx_input_button2
 EXTERN banked_call, pl_title_menu, pl_intro_run, pl_intro_mode, pl_editor_run
 EXTERN pl_editor_active
 
@@ -154,17 +155,7 @@ pl_frontend_buttons:
     inc a
 frontend_save_button_one:
     push af
-    ld a,4
-    call 0141h
-    and 8
-    jr z,frontend_button_two_down
-    ld a,3
-    call 00d8h
-    or a
-    jr nz,frontend_button_two_down
-    ld a,4
-    call 00d8h
-    or a
+    call sms2msx_input_button2
     jr nz,frontend_button_two_down
     pop af
     ld l,a
@@ -465,22 +456,11 @@ pl_frontend_trigger:
     call 0141h
     and 1
     jr z,frontend_key
-    ld a,4                    ; SNSMAT: N is row 4, bit 3.
-    call 0141h
-    and 8
-    jr z,frontend_key
     call pl_read_jump_live
     ld a,l
     or a
     ret nz
-    ld a,3
-    call 00d8h
-    or a
-    ret nz
-    ld a,4
-    call 00d8h
-    or a
-    ret
+    jp sms2msx_input_button2
 frontend_key:
     inc a
     ret

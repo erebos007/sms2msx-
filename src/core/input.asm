@@ -2,6 +2,7 @@
 ; Both joystick ports and the keyboard are combined.
 SECTION code_compiler
 PUBLIC sms2msx_input_init, sms2msx_input_sample
+EXTERN sms2msx_input_button2
 defc SNSMAT = 0141h
 defc GTSTCK = 00d5h
 defc GTTRIG = 00d8h
@@ -39,11 +40,9 @@ input_right:
     set 3,e
 input_key_n:
     push de
-    ld a,4
-    call SNSMAT
+    call sms2msx_input_button2
     pop de
-    bit 3,a
-    jr nz,input_sticks
+    jr z,input_sticks
     set 5,e
 input_sticks:
     ld a,1
@@ -76,22 +75,12 @@ input_stick:
     ret
 
 input_trigger:
-    push af
-    call input_test_trigger
-    jr z,input_trigger_two
-    set 4,e
-input_trigger_two:
-    pop af
-    add a,2
-    call input_test_trigger
-    ret z
-    set 5,e
-    ret
-input_test_trigger:
     push de
     call GTTRIG
     pop de
     or a
+    ret z
+    set 4,e
     ret
 
 stick_masks:

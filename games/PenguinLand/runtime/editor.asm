@@ -1,4 +1,5 @@
 ; The SMS editor presents the 48 editable rows as two side-by-side panes.
+EXTERN sms2msx_input_button2
 EXTERN pl_frontend_192
 SECTION CODE_14
 PUBLIC pl_editor_run, pl_editor_poll, pl_editor_prepare, editor_erase_budget
@@ -630,17 +631,7 @@ editor_repeat_reset:
     ret
 
 editor_b2_edge:
-    ld a,4                    ; SNSMAT: N is row 4, bit 3.
-    call 0141h
-    bit 3,a
-    jr z,editor_b2_down
-    ld a,3
-    call 00d8h
-    or a
-    jr nz,editor_b2_down
-    ld a,4
-    call 00d8h
-    or a
+    call sms2msx_input_button2
     jr nz,editor_b2_down
     ld (editor_previous_b2),a
     ret

@@ -313,6 +313,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -Ca-DSMS2MSX_PNT_BANKED=1 -create-app -m \
   -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
   "$PLAYABLE_MAIN" \
+  src/core/input_button2.asm \
   src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
   $SAT_FALLBACK_SOURCES \
   games/PenguinLand/runtime/world_collision.asm \

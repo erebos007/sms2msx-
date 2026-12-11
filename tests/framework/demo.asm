@@ -8,6 +8,9 @@ ENDIF
 IFNDEF SMS2MSX_DISPLAY_HZ
 defc SMS2MSX_DISPLAY_HZ = 60
 ENDIF
+IFNDEF SMS2MSX_LOGIC_HZ
+defc SMS2MSX_LOGIC_HZ = 60
+ENDIF
 
 sms2msx_game_init:
 IFDEF SMS2MSX_DEMO_VIDEO
@@ -26,7 +29,7 @@ print_caption:
 caption_done:
 ENDIF
     ld b,SMS2MSX_DISPLAY_HZ
-    ld c,60
+    ld c,SMS2MSX_LOGIC_HZ
     ret
 
 sms2msx_game_tick:
