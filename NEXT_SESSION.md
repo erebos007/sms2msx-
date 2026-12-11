@@ -1,3 +1,10 @@
+## Lot — Écran de crédit MSX2 2026
+
+Candidat ASCII8 de 256 Kio, source 3adc67f, profil auto et code de développement. Dossier validation-locale/video-outputs-final-credit-2026. SHA-256 fc0f8be225979c44ba241b8b5c177c5600094a0830bb2f9c21be8598c6ffc445.
+
+- Après l’animation SMS, le crédit est ajouté à l’illustration par un rectangle de huit lignes. Les chiffres proviennent du même atlas que les lettres. La chasse suit la largeur réelle du glyphe, avec un pixel entre glyphes et trois pixels pour une espace explicite. Le mockup annoncé n’était pas disponible.
+- La scène attend un nouvel appui sur le bouton 1. Le test openMSX atteint la finale via un raccourci de diagnostic, vérifie l’image en VRAM pendant un appui déjà maintenu puis après N, passe avec Espace et retrouve le panneau THE END puis le titre. L’image RVB de THE END est identique à la précédente.
+
 ## Lot — Rocher dédoublé dans la manche 30
 
 - Sur le port, la cellule source restait de classe $40 après la première mise à jour du bloc. Deux poussées successives pouvaient réserver deux objets pour la même cellule. Sur SMS, SlideBlock_Init en $1898 programme la suppression, puis la routine en $08E5 l'applique au cours du même tick. Le port efface désormais la cellule pendant la première mise à jour, après avoir sondé le bloc au-dessus.
