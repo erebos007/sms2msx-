@@ -17,7 +17,7 @@ extern void sms_banked_copy_c0_graphics(uint8_t *dst) __banked;
 #ifdef PL_EGG_PLAYABLE
 uint8_t level_classes[3520];
 #else
-uint8_t level_classes[3520];
+static uint8_t level_classes[3520];
 #endif
 static uint8_t c0_phase_graphics[32];
 #if defined(PL_B2_DIAGNOSTIC) || defined(PL_B2_LIVE)
@@ -183,6 +183,7 @@ read_jump_ready:
 #endasm
 }
 #ifdef PL_EGG_PLAYABLE
+const uint8_t pl_level01_dig_enabled=1U;
 extern int16_t pl_player_vy_fp;
 extern int16_t pl_player_vx_fp;
 extern uint8_t pl_player_run_counter,pl_player_run_flag;
@@ -212,6 +213,7 @@ static void gameplay_init(void) {
     pl_player_idle_phase=idle_clock=0U;
     pl_player_air_phase=0U;
     pl_player_air_clock=4U;
+    pl_player_reset_dig();
     pl_player_run_counter=pl_player_run_flag=0U;
     pl_player_horizontal_previous=0U;
 #else
@@ -426,6 +428,9 @@ static uint8_t run_one_frame(uint16_t *pixel) {
     uint16_t address;
     const uint8_t *bytes;
     uint8_t size;
+#ifdef PL_EGG_PLAYABLE
+    uint8_t digs_before;
+#endif
     ++frame_count;
 #ifdef PL_EGG_PLAYABLE
     pl_round_time_tick();
@@ -444,8 +449,14 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         player_facing_right=0U;
     }
 #endif
+#ifdef PL_EGG_PLAYABLE
+    digs_before=b2_live.accepted;
+    pl_b2_live_step_bios(&b2_live,input_trig,
+        (uint8_t)(penguin.grounded && penguin.vy==0 && !pl_player_dig_frame),
+#else
     pl_b2_live_step_bios(&b2_live,input_trig,
         (uint8_t)(penguin.grounded && penguin.vy==0),
+#endif
 #if defined(PL_EGG_PLAYABLE) && !defined(PL_B2_LIVE_TEST_POSITION)
         /* SMS digs at the foot anchor, not the top-left of the MSX box. */
         (uint8_t)(penguin.x_fp/256L+8L),(uint16_t)(penguin.y_fp/256L+16L),
@@ -453,6 +464,13 @@ static uint8_t run_one_frame(uint16_t *pixel) {
         (uint8_t)(penguin.x_fp/256L),(uint16_t)(penguin.y_fp/256L),
 #endif
         player_facing_right,(uint16_t)scheduler.scroll_row*8U);
+#ifdef PL_EGG_PLAYABLE
+    if(b2_live.accepted!=digs_before &&
+       (b2_live.last_action==PL_H24_CLASS20 ||
+        b2_live.last_action==PL_H24_CLASS40 ||
+        b2_live.last_action==PL_H24_CLASS80))
+        pl_player_start_dig();
+#endif
 #endif
 #ifdef PL_EGG_PLAYABLE
     {

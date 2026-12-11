@@ -5,6 +5,7 @@
 *.rom
 *.map
 *.sym
+__pycache__/
 
 # Local toolchain configuration
 .env

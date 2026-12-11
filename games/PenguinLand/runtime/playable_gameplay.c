@@ -30,6 +30,25 @@ int16_t pl_player_vy_fp;
 uint16_t pl_player_stride;
 uint8_t pl_player_ground_frame,pl_player_idle_phase;
 uint8_t pl_player_air_phase,pl_player_air_clock;
+uint8_t pl_player_dig_frame,pl_player_dig_ticks;
+static uint8_t dig_phase,dig_clock;
+
+void pl_player_reset_dig(void)
+{
+    pl_player_dig_frame=pl_player_dig_ticks=0U;
+}
+
+void pl_player_start_dig(void)
+{
+    /* SMS 0FD1h aligns the foot X to the center of the macrocell. */
+    penguin.x_fp=(penguin.x_fp+0x800L)&~0xfffL;
+    penguin.vx=penguin.vy=0;
+    pl_player_vx_fp=pl_player_vy_fp=0;
+    pl_player_dig_ticks=40U;
+    pl_player_dig_frame=0x1bU;
+    dig_phase=0U;
+    dig_clock=5U;
+}
 extern uint16_t pl_player_scroll_px;
 extern uint8_t pl_player_floor_support(uint16_t x,uint16_t y);
 extern uint8_t pl_player_terrain_solid(uint16_t x,uint16_t y,void *ctx);
@@ -52,9 +71,22 @@ void pl_gameplay_step(void) {
     input_last=stick;input_trig=trig;
 #ifdef PL_EGG_PLAYABLE
     if(pl_level_gangow_player_tick(pl_player_scroll_px)) {
+        pl_player_reset_dig();
         previous_trigger=trig;
         return;
     }
+    if(pl_player_dig_ticks) {
+        static const uint8_t dig_frames[4]={0x1b,0x1d,0x1f,0x1d};
+        if(!--dig_clock) {
+            ++dig_phase;
+            dig_clock=5U;
+        }
+        pl_player_dig_frame=dig_frames[dig_phase&3U];
+        --pl_player_dig_ticks;
+        previous_trigger=trig;
+        return;
+    }
+    pl_player_dig_frame=0U;
     /* StartJump/StartFall load four services. Penguin_Air then
      * advances the 11h,13h,15h,13h sequence every six services. */
     if(penguin.grounded) {

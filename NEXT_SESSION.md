@@ -1,3 +1,9 @@
+## Synchronisation des travaux locaux
+
+Les variantes C de mise au point de Penguin Land conservent leurs changements de forage, de réaction à Gangow et de composition SAT. Elles sont archivées comme base de diagnostic. Leur profil hybride échoue à la liaison sur les mêmes symboles de campagne et de démo avant et après intégration de ces changements. Le candidat natif Z80 suit sa chaîne habituelle.
+
+L'outil `tools/extract/capture_penguinland_psg.py` est versionné. Essai local sur la requête SMS $86 avec 128 ticks. La ROM d'entrée, la cartouche temporaire et la trace restent hors Git. Les caches Python sont ignorés.
+
 ## Lot framework — Kit de départ et marge du code fixe
 
 Source 1f06845. Candidat Penguin Land ASCII8 256 Kio dans validation-locale/framework/pl-starter, SHA-256 66c6354cf5a42de5eb589f4dc78a13843e4a4061821ed886ebc92208b4c7ada5.

@@ -10,6 +10,7 @@
 #include "moving_blocks.h"
 #include "round_bonus.h"
 #include "world_collision.h"
+#include "playable_gameplay.h"
 #include <string.h>
 
 extern pl_actor penguin;
@@ -18,6 +19,7 @@ extern int16_t pl_player_vx_fp,pl_player_vy_fp;
 
 pl_gangow_actor pl_level_gangow[PL_GANGOW_SLOTS];
 uint8_t pl_gangow_player_hidden;
+uint8_t pl_player_reaction_frame;
 pl_map_hazard pl_level_rock,pl_level_bomb;
 static uint8_t bomb_edit_pending,bomb_edit_x,bomb_edit_y;
 static const uint8_t *terrain_classes;
@@ -147,6 +149,7 @@ void pl_level_gangow_reset(const uint8_t *classes)
     gangow_scroll=actor_scroll=0U;
     last_map_row=12U;
     push_state=push_timer=invincible=pl_gangow_player_hidden=0U;
+    pl_player_reaction_frame=0U;
     memset(pl_level_gangow,0,sizeof(pl_level_gangow));
     memset(&pl_level_rock,0,sizeof(pl_level_rock));
     memset(&pl_level_bomb,0,sizeof(pl_level_bomb));
@@ -181,6 +184,7 @@ uint8_t pl_level_gangow_player_tick(uint16_t scroll)
         pl_player_vy_fp=0;
         penguin.vy=0;
         player_facing_right=(uint8_t)!left;
+        pl_player_reaction_frame=left?0x28U:0x27U;
         push_state=8U;
         push_timer=0x20U;
         return 1;
@@ -197,11 +201,13 @@ uint8_t pl_level_gangow_player_tick(uint16_t scroll)
         }
         push_state=9U;
         push_timer=0U;
+        pl_player_reaction_frame=(uint8_t)(0x21U+left);
         return 1;
     }
     if(push_state==10U) {
         push_state=11U;
         push_timer=0U;
+        pl_player_reaction_frame=(uint8_t)(0x21U+player_facing_right);
         return 1;
     }
     if(push_state==11U && !(terrain((uint8_t)((penguin.x_fp>>8)+8),
@@ -214,9 +220,13 @@ uint8_t pl_level_gangow_player_tick(uint16_t scroll)
     if(!--push_timer) {
         if(push_state==11U) penguin.y_fp=(int32_t)scroll*256L-0x1000L;
         push_state=0U;
+        pl_player_reaction_frame=0U;
         invincible=0x40U;
         penguin.vx=penguin.vy=0;
         pl_player_vx_fp=pl_player_vy_fp=0;
+    } else if(!(push_timer&7U)) {
+        pl_player_reaction_frame+=2U;
+        if(pl_player_reaction_frame>=0x27U) pl_player_reaction_frame-=6U;
     }
     return 1;
 }
@@ -354,8 +364,11 @@ void pl_level_gangow_service(uint16_t scroll,uint8_t gameplay_active)
         pl_gangow_effect effect;
         if(bear->active && !bear->dormant && bear->ground.timed.state!=3U &&
             pl_blocks_touch_gangow(bear,scroll)) pl_gangow_splash(bear);
+        /* Gangow_TouchPenguin accepts only Penguin_Walk (state 2).
+         * The egg remains vulnerable during the dig animation. */
         effect=pl_gangow_tick(bear,x,y,
-            penguin.grounded,(uint8_t)(push_state||invincible),
+            (uint8_t)(penguin.grounded && !pl_player_dig_frame),
+            (uint8_t)(push_state||invincible),
             pl_preview_egg_x,egg_y,terrain,0);
         {
             uint8_t bx=(uint8_t)(bear->ground.x_fp>>8),by=bear->ground.screen_y;

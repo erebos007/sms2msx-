@@ -10,6 +10,7 @@
 
 extern pl_gangow_actor pl_level_gangow[PL_GANGOW_SLOTS];
 extern uint8_t pl_gangow_player_hidden;
+extern uint8_t pl_player_reaction_frame;
 
 typedef struct {
     uint16_t x_fp;

@@ -43,8 +43,8 @@ static const uint8_t zero_mask_high[8]={0};
 static uint16_t sat_scroll;
 static uint8_t *sat_cursor;
 
-/* Player art always has four layers per band, including empty masks.
- * Clip their shared Y once and write the SAT without an actor copy. */
+/* Player art has up to four layers per band. Clip their shared Y once
+ * and write the SAT without an actor copy. */
 static void pack_player_band(uint16_t world_y,uint8_t x,
     const uint8_t *masks,const uint8_t *high,const uint8_t *palettes,const uint8_t *palette_high)
 {
@@ -54,19 +54,21 @@ static void pack_player_band(uint16_t world_y,uint8_t x,
     uint16_t *colors;
     if(screen_y<=-16 || screen_y>=192) return;
     if(raw_y==SMS2MSX_SAT_Y_TERMINATOR) {
-        dropped_d8+=4U;
+        for(i=0U;i<4U;++i)
+            if(high[i]!=255U) ++dropped_d8;
         return;
     }
     entry=sat_shadow+4U*packed.written;
     colors=packed_colors+packed.written;
     for(i=0U;i<4U;++i) {
+        if(high[i]==255U) continue;
         *entry++=raw_y;
         *entry++=(uint8_t)(x+(i&2U ? 16U : 0U));
-        *entry++=*masks++;
-        *entry++=*high++;
-        *colors++=(uint16_t)*palettes++|((uint16_t)*palette_high++<<8);
+        *entry++=masks[i];
+        *entry++=high[i];
+        *colors++=(uint16_t)palettes[i]|((uint16_t)palette_high[i]<<8);
+        ++packed.written;
     }
-    packed.written+=4U;
 }
 
 /* Each call emits a 1-, 2-, 4- or 8-layer source group directly.
@@ -381,7 +383,8 @@ void pl_prepare_actors(uint16_t scroll)
     table=(uint8_t)((pose&2U)+player_facing_right);
     indices=pl_sprite_indices[table]+(pose&1U)*8U;
     color_ids=pl_sprite_color_ids[table]+(pose&1U)*8U;
-    if((penguin.grounded && ground_frame!=1U && !pose) ||
+    if(pl_player_reaction_frame || pl_player_dig_frame ||
+       (penguin.grounded && ground_frame!=1U && !pose) ||
        (!penguin.grounded && pl_player_air_phase)) {
         /* Table 4 holds left/right pairs for 0Bh,0Dh,0Fh,03h,05h,13h,15h. */
         uint8_t pair,offset;
@@ -394,6 +397,10 @@ void pl_prepare_actors(uint16_t scroll)
         }
         if(!penguin.grounded) pair=(pl_player_air_phase==2U ? 6U : 5U);
         offset=(uint8_t)(player_facing_right*8U+pair*16U);
+        if(pl_player_dig_frame)
+            offset=(uint8_t)(112U+(pl_player_dig_frame-0x1bU+player_facing_right)*8U);
+        if(pl_player_reaction_frame)
+            offset=(uint8_t)(160U+(pl_player_reaction_frame-0x21U)*8U);
         indices=pl_sprite_indices_4+offset;
         color_ids=pl_sprite_color_ids_4+offset;
         high=pl_sprite_player_mask_high+offset;
