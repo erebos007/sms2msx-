@@ -1,5 +1,6 @@
 """Extract the export title from the original SMS ROM for SCREEN 5."""
 import argparse
+import json
 from pathlib import Path
 
 from augment_level01_c0_assets import ROM_SHA, require
@@ -46,6 +47,12 @@ def build(rom, path):
         for y, row in enumerate(tile(patterns, index), 168):
             x = 192 + i * 8
             image[y][x:x + 8] = row
+    logos = Path(__file__).resolve().parents[2] / "games/PenguinLand/assets/title_logos.json"
+    for logo in json.loads(logos.read_text()):
+        for y, row in enumerate(logo["rows"], logo["y"]):
+            for x, pixel in enumerate(row, logo["x"]):
+                if pixel != ".":
+                    image[y][x] = int(pixel, 16)
     out = ["SECTION CODE_8"]
     emit(out, "pl_title_palette", convert(rom[0x492:0x4A2]))
     emit(out, "pl_title_upper", encode(pack(image[:96])))

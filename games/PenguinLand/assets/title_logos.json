@@ -1,0 +1,45 @@
+[
+  {
+    "x": 3,
+    "y": 173,
+    "rows": [
+      "......................",
+      "........FFFFFF........",
+      ".....FFFFF..FFFFF.....",
+      "..FFFFF.........FFFF..",
+      ".FFFF.......EEEEE5FFF.",
+      ".FF.FFFF...E11111EFFF.",
+      ".FF...FFFFF5EEE11E.FF.",
+      ".FF..EEEE5FFF.E11..FF.",
+      ".FF.E111115F..111..FF.",
+      ".FF.11EEEE5F.E11...FF.",
+      ".FF.11E...FF.111...FF.",
+      ".FF.E11EE.FF111....FF.",
+      ".FF..EEEEEF5EEE....FF.",
+      ".FFF......FF......FFF.",
+      "..FFFFF...FF...FFFFF..",
+      ".....FFFFFFFFFFFF.....",
+      "........FFFFFF........",
+      "......................"
+    ]
+  },
+  {
+    "x": 218,
+    "y": 175,
+    "rows": [
+      ".FFFFFFFFFFFFFFFFFFFFFFFFFFF.......",
+      ".FFFFFFFFFFFFFFFFFFFFFFFFFFFF......",
+      ".FFF51EFE1EF5E1111111FFE11FFF......",
+      ".FFFE115E11F111111111EE11EFFF......",
+      ".FFFE11E111E11EEEEEE1111EFFFF.FFF..",
+      ".FFF1111111E11EEEEFFE111FFFF.FFFFF.",
+      ".FF51111111EE11111EFE111FFFFFFF.FFF",
+      ".FFE11111111FEEE111F1111EFFFF...FF.",
+      ".FFE1EE11E11EEEE11EE11111FFFF..FFF.",
+      ".FF115E11F11111111111EF111FF..FF...",
+      ".FFEEF5EEFEEEEEEEEEEEFF5EE5F.FFFFF.",
+      ".FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.",
+      "..................................."
+    ]
+  }
+]
