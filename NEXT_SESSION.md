@@ -1,3 +1,11 @@
+## Lot framework — Appuis courts et bouton 2 partagé
+
+Source fb749b6. Candidat Penguin Land SCREEN 5 blit, profil auto, ASCII8 256 Kio dans validation-locale/framework/pl-shared-input. SHA-256 f3d8490a163ec41a82cc12e0eb803b824c5a2af60b059448141bf316bf9827d9. Fin fixe $5EF8.
+
+- Les appuis détectés pendant un VBlank sans tick restent en attente jusqu’au tick suivant. La démo à 30 ticks sur 60 Hz vérifie un appui sur N relâché avant le premier tick puis consommé une seule fois.
+- Le bouton 2 partage la lecture N/manettes dans le cœur et dans les chemins Penguin Land. Les replays openMSX valident les codes, la sélection de la manche 50 avec progression SRAM inchangée, les slots d’éditeur et la fin de la manche 1 au clavier avec zéro dépassement VBlank relevé.
+- Le suivi des prochains bugs et optimisations se fait dans docs/FRAMEWORK_LOTS.md avant regroupement en une release.
+
 ## Lot framework — Transactions vidéo partagées avec Penguin Land
 
 Source 493f966. La mise en tranches PNT est désormais dans src/backend/msx2/pnt_chunk_upload.asm. Penguin Land la garde en banque 4 et appelle les symboles génériques. La soumission V9938 et l’attente de commande de SCREEN 5 sont dans vdp.asm et servent aussi dans la démonstration autonome.

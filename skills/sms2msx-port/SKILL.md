@@ -18,3 +18,7 @@ Pour un nouvel adaptateur, ouvrir `docs/FRAMEWORK_INPUTS.md` depuis la racine du
 5. **Capitaliser et livrer.** Choisir la couche et le test selon les [recettes d’intégration](references/recettes.md). Regrouper les changements liés en lots, produire les ROM demandées et noter commit, profil, SHA-256, résultats et limites. Vérifier la marge du code fixe, des banques et du VBlank selon le périmètre.
 
 Pour les cas concrets qui ont motivé ces règles, lire le [retour d’expérience Penguin Land](references/penguin-land.md). Pour une correction locale, ouvrir uniquement la recette et les références dont elle dépend.
+
+## Discipline de lot
+
+Noter au fil du travail les bugs et optimisations dans `docs/FRAMEWORK_LOTS.md` depuis la racine du dépôt, avec preuve, impact et critère de validation. Regrouper les correctifs liés avant compilation et livraison. Produire une seule release ROM par lot, selon le profil demandé. Un build isolé se justifie quand un changement est seul ou bloque un jalon. Réutiliser les replays et ne relire que les traces nécessaires.
