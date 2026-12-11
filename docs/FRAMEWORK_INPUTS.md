@@ -1,6 +1,6 @@
 # Contrat d’entrée du runtime SMS2MSX
 
-Le runtime Z80 dans `src/core/` relie entrées, simulation et présentation. Un adaptateur fournit les actifs et les règles de son jeu. La démonstration `tests/framework/demo.asm` tient dans une ROM2 de 16 Kio et utilise la police du BIOS. Le build autonome ne lit ni ROM SMS, ni assets de Penguin Land.
+Le runtime Z80 dans `src/core/` relie entrées, simulation et présentation. Un adaptateur fournit les actifs et les règles de son jeu. Le build autonome ne lit ni ROM SMS, ni assets de Penguin Land. La démonstration tient dans une ROM2 de 16 Kio en mode texte. Elle peut aussi présenter la même scène en SCREEN 4 et SCREEN 5 depuis une MegaROM ASCII8.
 
 ## Ce qu’on fournit
 
@@ -12,7 +12,7 @@ Le runtime Z80 dans `src/core/` relie entrées, simulation et présentation. Un 
 | Actifs encore dans la ROM SMS | ROM privée, offsets ou labels, banques, encodage, tables de palettes et règles de compression. | Un extracteur par jeu produit le même jeu de données intermédiaires. Le runtime ne devine pas les formats SMS spécifiques. |
 | Terrain et animations | Tables source, avec tailles, classes, coordonnées, attaches et cadence des frames. | L’adaptateur définit la sémantique du terrain. Le renderer reçoit des états ou des commandes préparés par l’adaptateur. |
 | Son | Routines et tables ASM SMS, ou trace PSG horodatée à titre de référence. Données de lecture AY ou routines de restitution dans l’adaptateur. | Le porteur convertit le flux SN76489 et documente les arbitrages indiqués dans la recette ci-dessous. |
-| Profil du build | Rafraîchissement physique et fréquence logique. Le build autonome produit une ROM2. | Le profil MegaROM, le banking des actifs et la SRAM restent à raccorder pour les nouveaux jeux qui en ont besoin. Penguin Land garde sa chaîne dédiée. |
+| Profil du build | Rafraîchissement physique et fréquence logique. `SMS2MSX_CARTRIDGE=ROM2` ou `ASCII8`. | En ASCII8, placer les ressources dans les sections de banque z88dk et utiliser des appels bancarisés depuis le backend fixe. Le contrat SRAM reste propre à l’adaptateur. Penguin Land garde sa chaîne dédiée. |
 
 Pour des actifs déjà extraits, conserver les pixels et les ancres à leur résolution native. Pour une nouvelle extraction, consigner le hash de la ROM, les tables et le générateur. N’intégrer au dépôt que les données autorisées.
 
@@ -33,6 +33,19 @@ python3 tests/framework/verify_runtime.py build/framework-pal.rom 50
 ```
 
 Utiliser le DevLab avec z88dk et openMSX accessibles. La variable de build règle B dans l’adaptateur de démonstration. La sonde met le VDP dans le mode correspondant. Un jeu livré configure lui-même son mode ou reprend le mode machine adéquat.
+
+## Présentation et banque ASCII8
+
+```sh
+SMS2MSX_CARTRIDGE=ASCII8 sh tools/build-framework-rom.sh build/framework-s4 \
+    -Ca-DSMS2MSX_DEMO_VIDEO=4 tests/framework/demo.asm \
+    tests/framework/demo_video.asm tests/framework/demo_assets.asm
+python3 tests/framework/verify_runtime.py build/framework-s4.rom 60 4 ASCII8
+```
+
+Remplacer 4 par 5 pour la variante bitmap. Le test compare la même case logique dans la VRAM du V9938. SCREEN 4 écrit la table de noms, le motif et les octets de couleur. SCREEN 5 écrit les pixels empaquetés de la case. Ces adaptateurs de démonstration n’implémentent ni streaming de décor ni composition de sprites.
+
+La démo exécute la lecture de couleur via `banked_call` avec une routine en `CODE_1`. Elle passe l’état en RAM et récupère la valeur dans L. Ne pas dépendre de A au retour du trampoline. Vérifier la marge du code fixe, le contenu des banques et le mapper du build avant d’ajouter des données volumineuses.
 
 ## Recette son SN76489 vers AY
 

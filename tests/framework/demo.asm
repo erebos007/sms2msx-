@@ -2,11 +2,17 @@ SECTION code_compiler
 PUBLIC sms2msx_game_init, sms2msx_game_tick, sms2msx_game_present
 PUBLIC demo_held, demo_edges, demo_ticks, demo_frames
 EXTERN sms2msx_psg_write
+IFDEF SMS2MSX_DEMO_VIDEO
+EXTERN demo_video_init, demo_video_present
+ENDIF
 IFNDEF SMS2MSX_DISPLAY_HZ
 defc SMS2MSX_DISPLAY_HZ = 60
 ENDIF
 
 sms2msx_game_init:
+IFDEF SMS2MSX_DEMO_VIDEO
+    call demo_video_init
+ELSE
     ld hl,caption
 print_caption:
     ld a,(hl)
@@ -18,6 +24,7 @@ print_caption:
     pop hl
     jr print_caption
 caption_done:
+ENDIF
     ld b,SMS2MSX_DISPLAY_HZ
     ld c,60
     ret
@@ -60,6 +67,11 @@ tone:
     jp sms2msx_psg_write
 
 sms2msx_game_present:
+IFDEF SMS2MSX_DEMO_VIDEO
+    ld a,(demo_edges)
+    and 20h
+    call demo_video_present
+ENDIF
     ld hl,(demo_frames)
     inc hl
     ld (demo_frames),hl

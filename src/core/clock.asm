@@ -42,6 +42,8 @@ sms2msx_clock_advance:
     ld a,(clock_display_hz)
     ld d,a
     ld a,(clock_game_hz)
+    cp d
+    jr z,clock_equal_rates
     ld e,a
     ld a,(clock_phase)
     ld c,0
@@ -63,6 +65,13 @@ clock_remainder:
     djnz clock_vblank
     ld (clock_phase),a
     ld a,c
+    ret
+
+clock_equal_rates:
+    ld a,b
+    cp 5
+    ret c
+    ld a,4
     ret
 
 SECTION bss_compiler

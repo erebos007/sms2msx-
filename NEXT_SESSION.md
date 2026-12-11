@@ -1,3 +1,10 @@
+## Lot framework — Profil ASCII8, présentation et compilation
+
+- Builds indépendants de Penguin Land dans validation-locale/framework. ROM2 16 Kio et quatre ROM ASCII8 32 Kio, SCREEN 4 et SCREEN 5 en PAL et NTSC. Les suites openMSX lisent la VRAM avant et après le changement de couleur, vérifient les entrées clavier et le PSG et comparent les ticks aux VBlanks après trois HALT de charge simulée. La ressource de palette est en CODE_1 dans les MegaROM.
+- Horloge du framework : spécialisation à fréquence logique et physique égales. Avec un seul VBlank écoulé, 188 → 77 T sur le chemin à partir du test du delta, d’après les timings d’instructions Z80 hors attentes. Coût de 10 octets, sans modification du chemin fractionnaire PAL. Ce gain concerne le cœur partagé.
+- Penguin Land SCREEN 5 blit, profil auto, ASCII8 : mesures de la compilation par défaut, -SO3, puis -SO3 --opt-code-speed. Les trois ROM font 262 144 octets, fin fixe $5EF3, SHA-256 98d6946924ebf4d1240eb93cd7ffbd00a150c9c61c6694db2e46841c0ed96db7. Les options n’ont changé aucun octet du candidat Z80. Commandes dans validation-locale/framework/compile-variants.sh.
+- Les modules vidéo de démonstration vérifient l’interface et le banking d’une case. Les renderers complets du pilote et son runtime restent à raccorder au cœur commun.
+
 ## Lot — Logos du titre et comparaison du puits de la manche 2
 
 Source e927af7, ASCII8 256 Kio dans validation-locale/video-outputs-title-logos. SHA-256 d64aace8ac109312da19cdf8e86be3c9093d6e38c954d9441a5d9039d93b7fbc. Les logos fournis e7 et MSX2 sont intégrés aux coins du titre en SCREEN 5. Le test openMSX confirme l’écran en VRAM, les codes et une première séquence de déplacement dans la manche 50.
