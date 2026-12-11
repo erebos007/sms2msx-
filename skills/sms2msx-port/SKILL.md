@@ -9,6 +9,8 @@ Lire les instructions du dépôt et les entrées pertinentes de `NEXT_SESSION.md
 
 Pour un nouvel adaptateur, ouvrir `docs/FRAMEWORK_INPUTS.md` depuis la racine du dépôt. Le contrat décrit les trois points d’entrée Z80, les actifs à préparer et le service PSG. Utiliser `tests/framework/demo.asm` pour valider la chaîne autonome avant d’intégrer les données du jeu.
 
+Suivre `docs/TUTORIEL_PORTAGE.md` pour l’installation et la progression jusqu’à une ROM complète. Lire `docs/PORTAGE_AGENT.md` pour la fiche de validation et lancer `make framework-check` sur un DevLab neuf.
+
 ## Boucle de travail
 
 1. **Lire la source SMS.** Retrouver la routine Z80, ses appelants, ses tables et ses écritures. Relever l’ordre des sondes, les bornes, le signe, la précision fixe, les wraps et le tick auquel l’effet devient visible. Confirmer les cas ambigus avec un scénario équivalent sur SMS. Demander l’accord du propriétaire avant toute déviation de comportement.

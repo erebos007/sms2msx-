@@ -1,5 +1,7 @@
 # Contrat d’entrée du runtime SMS2MSX
 
+Pour installer ou valider la chaîne de portage, suivre le [tutoriel](TUTORIEL_PORTAGE.md). Les agents disposent aussi d’une [fiche de validation par lot](PORTAGE_AGENT.md).
+
 Le runtime Z80 dans `src/core/` relie entrées, simulation et présentation. Un adaptateur fournit les actifs et les règles de son jeu. Le build autonome ne lit ni ROM SMS, ni assets de Penguin Land. La démonstration tient dans une ROM2 de 16 Kio en mode texte. Elle peut aussi présenter la même scène en SCREEN 4 et SCREEN 5 depuis une MegaROM ASCII8.
 
 ## Ce qu’on fournit

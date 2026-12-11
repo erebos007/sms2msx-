@@ -1,3 +1,9 @@
+## Lot framework — Tutoriel et validation reproductible
+
+Le parcours d’installation et de portage se trouve dans docs/TUTORIEL_PORTAGE.md. Le guide docs/PORTAGE_AGENT.md donne la demande de départ et la fiche de validation. Le contrat d’entrée reste dans docs/FRAMEWORK_INPUTS.md.
+
+Sur Armada, un checkout exporté sous Linux a réutilisé le DevLab installé. Doctor OK. La matrice make framework-check valide la ROM2 et les quatre profils ASCII8 SCREEN 4 et SCREEN 5 en 50 et 60 Hz. Les 79 tests hôtes de devlab/validate-local.sh passent. Les tests isolent les écritures openMSX et chargent le profil C-BIOS suivi dans le dépôt. L’installation complète sur une machine neuve reste à vérifier.
+
 ## Synchronisation des travaux locaux
 
 Les variantes C de mise au point de Penguin Land conservent leurs changements de forage, de réaction à Gangow et de composition SAT. Elles sont archivées comme base de diagnostic. Leur profil hybride échoue à la liaison sur les mêmes symboles de campagne et de démo avant et après intégration de ces changements. Le candidat natif Z80 suit sa chaîne habituelle.

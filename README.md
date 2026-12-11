@@ -2,6 +2,8 @@
 
 [Lire cette page en français](README.fr.md)
 
+**Start a port** · [Developer tutorial (FR)](docs/TUTORIEL_PORTAGE.md) · [AI workflow (FR)](docs/PORTAGE_AGENT.md) · [Runtime contract (FR)](docs/FRAMEWORK_INPUTS.md)
+
 **SMS2MSX** is a reusable conversion framework for porting Sega Master System games to MSX2. Penguin Land is the pilot port used to discover, design, implement and validate the reusable SMS2MSX framework. The framework is extracted incrementally from requirements proven by this real game, rather than designed around speculative abstractions.
 
 ## Project architecture
@@ -31,9 +33,9 @@ See [framework architecture and extraction principles](docs/FRAMEWORK_ARCHITECTU
 
 ## Working conventions
 
-- All project code, technical documentation, comments, filenames, and commit messages use English.
+- Code identifiers and commit messages use English. The porting tutorial and runtime contract are available in French.
 - The English and French README files are maintained in parallel.
-- All integration commits are made directly on `main`. No working branches or pull requests are created unless explicitly requested.
+- See [AGENTS.md](AGENTS.md) for branch policy and authorization to publish or merge.
 - Emulator and hardware results must distinguish observations, hypotheses and interpretations.
 - A test is not reported as passing without a measured, reproducible result.
 - Research journals and environment manifests are version-controlled.

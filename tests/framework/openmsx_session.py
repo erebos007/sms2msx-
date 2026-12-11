@@ -12,8 +12,14 @@ def run_openmsx(work, rom, script, mapper=None):
     shutil.copyfile(profile, machines / profile.name)
 
     installed = os.environ.get("OPENMSX_USER_DATA")
-    if installed and (Path(installed) / "systemroms").is_dir():
-        (work / "systemroms").symlink_to(Path(installed).resolve() / "systemroms")
+    if installed:
+        user_data = Path(installed).resolve()
+        if (user_data / "systemroms").is_dir():
+            (work / "systemroms").symlink_to(user_data / "systemroms")
+        for name in ("cbios_main_msx2.rom", "cbios_logo_msx2.rom", "cbios_sub.rom"):
+            bios = user_data / "machines" / name
+            if bios.is_file():
+                (machines / name).symlink_to(bios)
 
     env = dict(os.environ, OPENMSX_USER_DATA=str(work), SDL_AUDIODRIVER="dummy")
     command = [os.environ.get("OPENMSX_BIN", "openmsx"), "-machine", profile.stem,
