@@ -1,10 +1,10 @@
 """Exercise the stand-alone runtime on two timing profiles under openMSX."""
-import os
 from pathlib import Path
 import re
-import subprocess
 import sys
 import tempfile
+
+from openmsx_session import run_openmsx
 
 rom = Path(sys.argv[1]).resolve()
 hz = int(sys.argv[2])
@@ -19,8 +19,6 @@ def address(name):
 
 with tempfile.TemporaryDirectory() as work:
     work = Path(work)
-    if os.getenv("OPENMSX_USER_DATA"):
-        (work / "machines").symlink_to(Path(os.environ["OPENMSX_USER_DATA"]) / "machines")
     out = work / "result.txt"
     script = work / "test.tcl"
     script.write_text(f"""
@@ -66,10 +64,7 @@ debug set_bp {address("sms2msx_game_present")} {{}} {{
 }}
 after time 12 {{close $f; exit}}
 """)
-    env = dict(os.environ, OPENMSX_USER_DATA=str(work), SDL_AUDIODRIVER="dummy")
-    options = ["-romtype", mapper] if mapper else []
-    subprocess.run(["xvfb-run", "-a", "openmsx", "-machine", "C-BIOS_MSX2_64K",
-                    "-cart", str(rom), *options, "-script", str(script)], env=env, check=True, timeout=30)
+    run_openmsx(work, rom, script, mapper)
     rows = out.read_text().splitlines()
     expected = ["6 31 31 100", "19 32 63 200", "24 0 63 200"]
     if video:
