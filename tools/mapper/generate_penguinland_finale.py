@@ -32,11 +32,13 @@ def paint(image, patterns, palette, entries, x, y, columns):
         cell(image, patterns, palette, entry, x + (i % columns) * 8, y + (i // columns) * 8)
 
 
-def credit_footer(screen, font):
-    footer = [row.copy() for row in screen[180:188]]
+CREDIT_Y = 175
+
+
+def paint_credit_line(footer, font, text, top):
     marks = {"&": (0, 24, 36, 24, 42, 36, 26, 0), ":": (0, 0, 24, 24, 0, 24, 24, 0)}
     glyphs = []
-    for letter in "MSX2 PORT: EREBOS007 & CODEX 2026":
+    for letter in text:
         if letter == " ":
             glyphs.append(([], 3))
             continue
@@ -50,12 +52,11 @@ def credit_footer(screen, font):
         glyphs.append(([row[left:right] for row in rows], right - left + 1))
     x = (256 - sum(width for _, width in glyphs) + 1) // 2
     for rows, width in glyphs:
-        for y, row in enumerate(rows):
+        for y, row in enumerate(rows, top):
             for column, ink in enumerate(row, x):
                 if ink:
                     footer[y][column] = 0
         x += width
-    return footer
 
 
 def build(rom, out):
@@ -74,7 +75,10 @@ def build(rom, out):
         paint(patch, patterns, palette, [word(rom, source + i * 2) for i in range(16)], 0, 0, 4)
         patches.append(patch)
 
-    footer = credit_footer(screen, rom[0x6363:0x68C3])
+    footer = [row.copy() for row in screen[CREDIT_Y:192]]
+    font = rom[0x6363:0x68C3]
+    paint_credit_line(footer, font, "MSX2 PORT", 0)
+    paint_credit_line(footer, font, "EREBOS007 & CODEX 2026", 9)
     sprite = [[palette[16 + p] if p else None for p in row] for row in tile(patterns, 1)]
     first_palette, indices = indexed_palette([screen, sprite, *patches, footer], transparent=True)
     colors = sorted({indices[p] for row in sprite for p in row if p is not None})
@@ -98,7 +102,7 @@ def build(rom, out):
     emit(out_lines, "pl_final_patterns", masks)
     emit(out_lines, "pl_final_colors", color_table)
     assert 1 <= len(colors) <= 8
-    for label, value in (("pl_final_credit_address", 180 * 128),
+    for label, value in (("pl_final_credit_address", CREDIT_Y * 128),
                          ("pl_final_credit_size", len(footer) * 256 + 128),
                          ("pl_final_sprite_count", len(colors)),
                          ("pl_final_backdrop", indices[palette[16]]),
