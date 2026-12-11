@@ -1,3 +1,11 @@
+## Lot framework — Kit de départ et marge du code fixe
+
+Source 1f06845. Candidat Penguin Land ASCII8 256 Kio dans validation-locale/framework/pl-starter, SHA-256 66c6354cf5a42de5eb589f4dc78a13843e4a4061821ed886ebc92208b4c7ada5.
+
+- L’initialisation vidéo froide est en banque 4. Le code fixe finit à $5E38 contre $5EF8, soit 192 octets récupérés. En openMSX, la manche 1 rejoint la 2 avec trois vies et zéro dépassement VBlank relevé. La finale conserve ses images et attend un nouvel appui sur Espace.
+- Le chargeur V9938 RLE est partagé. Le kit isolé sans répertoire games a compilé SCREEN 4 NTSC et SCREEN 5 PAL en ASCII8, et validé le packer avec des lectures VRAM sur deux pages. Le test d’appui bref fonctionne aussi en ROM2.
+- Le kit est prêt pour une première scène d’un second jeu. La validation sur ce jeu déterminera les adaptations qui méritent de rejoindre le moteur.
+
 ## Lot framework — Appuis courts et bouton 2 partagé
 
 Source fb749b6. Candidat Penguin Land SCREEN 5 blit, profil auto, ASCII8 256 Kio dans validation-locale/framework/pl-shared-input. SHA-256 f3d8490a163ec41a82cc12e0eb803b824c5a2af60b059448141bf316bf9827d9. Fin fixe $5EF8.

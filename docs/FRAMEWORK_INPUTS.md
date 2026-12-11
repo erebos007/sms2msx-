@@ -16,6 +16,8 @@ Le runtime Z80 dans `src/core/` relie entrées, simulation et présentation. Un 
 
 Pour des actifs déjà extraits, conserver les pixels et les ancres à leur résolution native. Pour une nouvelle extraction, consigner le hash de la ROM, les tables et le générateur. N’intégrer au dépôt que les données autorisées.
 
+Pour un bitmap déjà empaqueté en 4 bits, `python3 tools/mapper/pack_frontend_bitmap.py pixels.bin pixels.rle` produit le flux attendu par le backend. L’adaptateur inclut le flux en banque. `sms2msx_vdp_unpack_rle` prend HL = source mappée et DE = adresse VRAM basse. La variante `_high` prend aussi A = bit 16. L’appelant vérifie la taille décodée et protège la transaction VDP.
+
 ## Points d’entrée Z80
 
 - `sms2msx_game_init` configure le VDP, charge les actifs, initialise le jeu et peut installer le service audio. Retourne **B = 50 ou 60** selon le rafraîchissement physique configuré, **C = 1 à 120** pour les ticks logiques par seconde. L’adaptateur configure effectivement le VDP ou choisit les valeurs d’après le profil machine.
