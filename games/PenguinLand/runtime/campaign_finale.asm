@@ -10,6 +10,7 @@ pl_finale_start:
 SECTION CODE_9
 PUBLIC pl_finale_run, pl_finale_flight, pl_finale_last_screen
 EXTERN pl_psg_reset, pl_psg_request, wait_vblank, title_rect, pl_frontend_unpack
+EXTERN pl_read_jump_live, pl_final_credit, pl_final_credit_address, pl_final_credit_size
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs
 EXTERN pl_final_first, pl_final_palette, pl_final_patch_a, pl_final_patch_b
@@ -79,6 +80,7 @@ pl_finale_flight:
     call finale_patch
     ld b,128
     call finale_wait
+    call finale_credit
 
 pl_finale_last_screen:
     di
@@ -93,6 +95,28 @@ pl_finale_last_screen:
     di
     call _sms2msx_vdp_blank
     ei
+    ret
+
+finale_credit:
+    call wait_vblank
+    di
+    ld hl,pl_final_credit
+    ld de,pl_final_credit_address
+    ld bc,pl_final_credit_size
+    call title_rect
+    ei
+credit_wait_release:
+    call wait_vblank
+    call pl_read_jump_live
+    ld a,l
+    or a
+    jr nz,credit_wait_release
+credit_wait_press:
+    call wait_vblank
+    call pl_read_jump_live
+    ld a,l
+    or a
+    jr z,credit_wait_press
     ret
 
 finale_wait:

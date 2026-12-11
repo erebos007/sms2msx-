@@ -32,6 +32,32 @@ def paint(image, patterns, palette, entries, x, y, columns):
         cell(image, patterns, palette, entry, x + (i % columns) * 8, y + (i // columns) * 8)
 
 
+def credit_footer(screen, font):
+    footer = [row.copy() for row in screen[180:188]]
+    marks = {"&": (0, 24, 36, 24, 42, 36, 26, 0), ":": (0, 0, 24, 24, 0, 24, 24, 0)}
+    glyphs = []
+    for letter in "MSX2 PORT: EREBOS007 & CODEX 2026":
+        if letter == " ":
+            glyphs.append(([], 3))
+            continue
+        if letter in marks:
+            rows = [[value & (128 >> pixel) for pixel in range(8)] for value in marks[letter]]
+        else:
+            glyph = ord(letter) - ord("A") + 17 if letter.isalpha() else int(letter) + 1
+            rows = [[pixel == 1 for pixel in row] for row in tile(font, glyph)]
+        columns = [x for x in range(8) if any(row[x] for row in rows)]
+        left, right = min(columns), max(columns) + 1
+        glyphs.append(([row[left:right] for row in rows], right - left + 1))
+    x = (256 - sum(width for _, width in glyphs) + 1) // 2
+    for rows, width in glyphs:
+        for y, row in enumerate(rows):
+            for column, ink in enumerate(row, x):
+                if ink:
+                    footer[y][column] = 0
+        x += width
+    return footer
+
+
 def build(rom, out):
     require(rom, 131072, ROM_SHA, "original SMS ROM")
     patterns = planes(rom, 0xEC10)
@@ -48,27 +74,9 @@ def build(rom, out):
         paint(patch, patterns, palette, [word(rom, source + i * 2) for i in range(16)], 0, 0, 4)
         patches.append(patch)
 
-    # Credit uses the source presentation's glyph strokes in the empty footer.
-    credit = "MSX2 PORT: EREBOS007 & CODEX"
-    font = rom[0x6363:0x68C3]
-    x = (256 - len(credit) * 8) // 2
-    for letter in credit:
-        if letter.isascii() and letter.isalnum():
-            glyph = (ord(letter) - ord("A") + 17 if letter.isalpha()
-                     else int(letter) + 1)
-            rows = [[pixel == 1 for pixel in row] for row in tile(font, glyph)]
-        else:
-            marks = {"&": (0, 24, 36, 24, 42, 36, 26, 0), ":": (0, 0, 24, 24, 0, 24, 24, 0)}
-            rows = [[value & (128 >> pixel) for pixel in range(8)]
-                    for value in marks.get(letter, (0,) * 8)]
-        for y, row in enumerate(rows, 180):
-            for column, ink in enumerate(row, x):
-                if ink:
-                    screen[y][column] = 0
-        x += 8
-
+    footer = credit_footer(screen, rom[0x6363:0x68C3])
     sprite = [[palette[16 + p] if p else None for p in row] for row in tile(patterns, 1)]
-    first_palette, indices = indexed_palette([screen, sprite, *patches], transparent=True)
+    first_palette, indices = indexed_palette([screen, sprite, *patches, footer], transparent=True)
     colors = sorted({indices[p] for row in sprite for p in row if p is not None})
     masks = bytes(sum((indices[p] == color) << (7 - x) for x, p in enumerate(row))
                   for color in colors for row in sprite)
@@ -86,10 +94,13 @@ def build(rom, out):
     emit(out_lines, "pl_final_palette", first_palette)
     emit(out_lines, "pl_final_patch_a", bitmap(patches[0], indices))
     emit(out_lines, "pl_final_patch_b", bitmap(patches[1], indices))
+    emit(out_lines, "pl_final_credit", bitmap(footer, indices))
     emit(out_lines, "pl_final_patterns", masks)
     emit(out_lines, "pl_final_colors", color_table)
     assert 1 <= len(colors) <= 8
-    for label, value in (("pl_final_sprite_count", len(colors)),
+    for label, value in (("pl_final_credit_address", 180 * 128),
+                         ("pl_final_credit_size", len(footer) * 256 + 128),
+                         ("pl_final_sprite_count", len(colors)),
                          ("pl_final_backdrop", indices[palette[16]]),
                          ("pl_final_last_backdrop", last_indices[second_palette[0]])):
         out_lines.extend((f"PUBLIC {label}", f"defc {label} = {value}"))
