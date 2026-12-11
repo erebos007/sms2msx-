@@ -1,3 +1,9 @@
+## Lot — Logos du titre et comparaison du puits de la manche 2
+
+Source e927af7, ASCII8 256 Kio dans validation-locale/video-outputs-title-logos. SHA-256 d64aace8ac109312da19cdf8e86be3c9093d6e38c954d9441a5d9039d93b7fbc. Les logos fournis e7 et MSX2 sont intégrés aux coins du titre en SCREEN 5. Le test openMSX confirme l’écran en VRAM, les codes et une première séquence de déplacement dans la manche 50.
+
+Dans le replay normal de la manche 2, l’œuf à X=229 touche le support avec Y écran=149, caméra=304 et repère=128. Le seuil vaut 136. Egg_Fall SMS teste le repère + 8 aux adresses $16E3–$16EB puis Egg_Broken gère la casse en $16ED. Les variantes de rattrapage au clavier atteignent la même décision. Le passage est à reprendre à Y=384. Aucune victoire enregistrée pour les manches 2 ou 50.
+
 ## Lot — Déblocage temporaire des 50 manches
 
 Source b924e1b. ASCII8 256 Kio, validation-locale/video-outputs-dev-unlock. SHA-256 0e73ee3c1c1829f75360ce7b149e27bccb3df04374d2a581a323134a9997b6e5.
