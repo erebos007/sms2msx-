@@ -1,7 +1,7 @@
 [
   {
     "x": 3,
-    "y": 175,
+    "y": 176,
     "rows": [
       "........FFFFFF........",
       ".....FFFFF..FFFFF.....",
@@ -23,7 +23,7 @@
   },
   {
     "x": 218,
-    "y": 179,
+    "y": 181,
     "rows": [
       ".FFFFFFFFFFFFFFFFFFFFFFFFFFF.......",
       ".FFFFFFFFFFFFFFFFFFFFFFFFFFFF......",
@@ -35,8 +35,7 @@
       ".FFE11111111FEEE111F1111EFFFF...FF.",
       ".FFE1EE11E11EEEE11EE11111FFFF..FFF.",
       ".FF11EE11F11111111111EF111FF..FF...",
-      ".FFEEFEEEFEEEEEEEEEEEFFEEEFF.FFFFF.",
-      ".FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF."
+      ".FFEEFEEEFEEEEEEEEEEEFFEEEFF.FFFFF."
     ]
   }
 ]
