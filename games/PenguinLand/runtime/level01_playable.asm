@@ -16,13 +16,13 @@ EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
 EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
 EXTERN pl_title_start, pl_transition_intro, pl_demo_sample, pl_frontend_trigger, pl_finale_start
-PUBLIC pl_demo_elapsed, pl_read_jump_live, pl_editor_active
+PUBLIC pl_demo_elapsed, demo_held, pl_demo_active, pl_read_jump_live, pl_editor_active
 EXTERN pl_editor_prepare
 EXTERN pl_music_start_round, pl_music_start_clear
 EXTERN _sms_banked_copy_world, _sms_banked_copy_classes, _sms_banked_load_round02
 EXTERN _sms_banked_copy_c0_graphics, _sms_banked_copy_b2_graphics
 EXTERN _sms_banked_stage_gfx, _sms_banked_copy_bg_anim, _pl_postmap_upload_gfx
-EXTERN pl_give_up_ticks
+EXTERN pl_give_up_ticks, pl_give_up_frozen, pl_music_fade_start
 EXTERN _pl_b2_live_init, _pl_b2_live_step, _pl_b2_live_step_bios, _pl_b2_live_report
 EXTERN _pl_c0_live_reset, _pl_c0_live_service, _pl_blocks_service
 EXTERN _pl_actor_init, _pl_gameplay_step
@@ -474,7 +474,8 @@ round_miss:
     ld a,(pl_demo_active)
     or a
     jp nz,title_new_game
-    call pl_psg_reset
+    call banked_call
+    defw pl_music_fade_start,7
     ld a,90h
     call pl_psg_request
     ld a,1
@@ -958,6 +959,8 @@ service_blocks:
     jr tick_background
 service_frozen_bonus:
     push hl
+    call banked_call
+    defw pl_give_up_frozen,7
     ld hl,1
     push hl
     call banked_call

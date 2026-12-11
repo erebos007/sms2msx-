@@ -1,7 +1,7 @@
 ; Native AY register stream player. The tables stay in their ROM banks.
 SECTION code_compiler
 PUBLIC pl_music_start_title, pl_music_start_round, pl_music_start_clear, pl_music_stop, pl_music_tick
-PUBLIC pl_music_restore_c
+PUBLIC pl_music_restore_c, pl_music_fade_start
 EXTERN pl_audio_bank_call, pl_music_round, pl_music_clear, pl_music_title, psg_cursor
 
 pl_music_start_title:
@@ -26,6 +26,7 @@ music_start:
 pl_music_stop:
     ld hl,0
     ld (music_cursor),hl
+    ld (music_fade_delay),hl
     ld a,8
     out (0a0h),a
     xor a
@@ -116,7 +117,9 @@ music_channel_c:
 music_output:
     ld a,d
     out (0a0h),a
+    cp 8
     ld a,c
+    call nc,music_fade_volume
     out (0a1h),a
 music_register_done:
     pop hl
@@ -137,8 +140,30 @@ music_write_mixer:
     out (0a1h),a
     jr music_register_done
 
+; Fade is applied to output only. Keep the unattenuated stream in shadow.
+music_fade_volume:
+    ld d,a
+    ld a,(music_fade_step)
+    or a
+    ld a,d
+    ret z
+    ld a,(music_fade_step)
+    sub 5
+    ld e,a
+    ld a,d
+    sub e
+    ret nc
+    xor a
+    ret
+
 ; The caller holds DI. Restore C on the final tick of an effect.
 pl_music_restore_c:
+    ld a,7
+    ld hl,music_restore_c_banked & 0ffffh
+    jp pl_audio_bank_call
+
+SECTION CODE_7
+music_restore_c_banked:
     ld hl,(music_cursor)
     ld a,l
     or h
@@ -158,6 +183,7 @@ pl_music_restore_c:
     ld a,10
     out (0a0h),a
     ld a,(music_shadow+10)
+    call music_fade_volume
     out (0a1h),a
     ld a,7
     out (0a0h),a
@@ -170,7 +196,63 @@ pl_music_restore_c:
 
 SECTION CODE_4
 music_round_tick:
-    jp decode_music_tick
+    call decode_music_tick
+    ld a,(music_fade_delay)
+    or a
+    ret z
+    ld a,7
+    ld hl,music_fade_tick & 0ffffh
+    jp pl_audio_bank_call
+
+SECTION CODE_7
+music_fade_tick:
+    ld hl,music_fade_delay
+    ld a,(hl)
+    or a
+    ret z
+    dec (hl)
+    ret nz
+    ld (hl),30
+    inc hl
+    inc (hl)
+    ld a,(hl)
+    cp 12
+    jr nz,music_fade_publish
+    call pl_music_stop
+    ld hl,(psg_cursor)
+    ld a,h
+    or l
+    ret nz
+    ld a,10
+    out (0a0h),a
+    xor a
+    out (0a1h),a
+    ret
+music_fade_publish:
+    ld hl,music_shadow+8
+    ld b,8
+    call music_fade_write
+    call music_fade_write
+    ld de,(psg_cursor)
+    ld a,d
+    or e
+    ret nz
+music_fade_write:
+    ld a,b
+    out (0a0h),a
+    ld a,(hl)
+    call music_fade_volume
+    out (0a1h),a
+    inc b
+    inc hl
+    ret
+
+pl_music_fade_start:
+    di
+    ld hl,051eh
+    ld (music_fade_delay),hl
+    ei
+    ret
 SECTION CODE_7
 music_clear_tick:
     jp decode_music_tick
@@ -179,3 +261,5 @@ SECTION bss_compiler
 music_bank: defs 1
 music_cursor: defs 2
 music_shadow: defs 11
+music_fade_delay: defs 1
+music_fade_step: defs 1

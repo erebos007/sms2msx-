@@ -8,7 +8,8 @@ EXTERN _pl_blocks_reset, _pl_blocks_begin, _pl_level_player_begin_hit
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_roll_high
 EXTERN _pl_preview_round_lost, _pl_round_bonus_reveal, _pl_terrain_world_set2x2
 EXTERN _pl_level01_results
-PUBLIC pl_give_up_ticks
+PUBLIC pl_give_up_ticks, pl_give_up_frozen
+EXTERN pl_frontend_buttons, pl_demo_active, demo_held
 
 defc B2_CLASS80 = 0
 defc B2_CLASSA0 = 4
@@ -76,6 +77,42 @@ init_done:
     pop ix
     ret
 
+pl_give_up_frozen:
+    ld a,(pl_demo_active)
+    or a
+    jr z,give_up_live_buttons
+    ld a,(demo_held)
+    rrca
+    rrca
+    rrca
+    rrca
+    jr give_up_button_bits
+give_up_live_buttons:
+    call banked_call
+    defw pl_frontend_buttons,8
+    ld a,l
+give_up_button_bits:
+    ld c,a
+    and 1
+    ld b,a
+    ld a,c
+    and 2
+    ld c,a
+count_give_up:
+    ; SMS CheckGiveUp counts consecutive ticks with both buttons held.
+    ld hl,0
+    ld a,b
+    or a
+    jr z,store_give_up_ticks
+    ld a,c
+    or a
+    jr z,store_give_up_ticks
+    ld hl,(pl_give_up_ticks)
+    inc hl
+store_give_up_ticks:
+    ld (pl_give_up_ticks),hl
+    ret
+
 _pl_b2_live_step_bios:
     ld a,3
     call 00d8h
@@ -123,18 +160,7 @@ step_setup:
     ld a,(ix+CTX_ART)
     or (ix+CTX_ART+1)
     jp z,step_done
-    ; SMS CheckGiveUp counts consecutive ticks with both buttons held.
-    ld hl,0
-    ld a,b
-    or a
-    jr z,store_give_up_ticks
-    ld a,c
-    or a
-    jr z,store_give_up_ticks
-    ld hl,(pl_give_up_ticks)
-    inc hl
-store_give_up_ticks:
-    ld (pl_give_up_ticks),hl
+    call count_give_up
     ld d,0
     ld a,b
     or a
