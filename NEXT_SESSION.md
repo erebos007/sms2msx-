@@ -1,3 +1,9 @@
+## Lot — Crédit final sur deux lignes
+
+Source deb6cb5, ASCII8 256 Kio, validation-locale/video-outputs-final-credit-two-lines. SHA-256 e53b00cd05d8cb02045059740812fa4001fcfa9fec9e9455c12e579bc8f111b2.
+
+Deux lignes centrées avec 2026 à la suite de CODEX. Le test openMSX confirme l'attente d'un nouvel appui sur Espace, N ignoré, puis le panneau THE END d'origine vérifié pixel par pixel et le retour au titre.
+
 ## Lot — Écran de crédit MSX2 2026
 
 Candidat ASCII8 de 256 Kio, source 3adc67f, profil auto et code de développement. Dossier validation-locale/video-outputs-final-credit-2026. SHA-256 fc0f8be225979c44ba241b8b5c177c5600094a0830bb2f9c21be8598c6ffc445.
