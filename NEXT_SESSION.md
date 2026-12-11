@@ -1,3 +1,11 @@
+## Lot — Déblocage temporaire des 50 manches
+
+Source b924e1b. ASCII8 256 Kio, validation-locale/video-outputs-dev-unlock. SHA-256 0e73ee3c1c1829f75360ce7b149e27bccb3df04374d2a581a323134a9997b6e5.
+
+- Dans GAME START, Haut Haut Bas Bas Gauche Droite Gauche Droite puis Espace N ouvre les 50 manches pour la session. N Espace garde sa fonction d'invincibilité. Les deux jouent la requête PSG $86 et affichent un flash blanc de six VBlanks.
+- Le sélecteur consulte le drapeau RAM sans changer la borne enregistrée. Les avances automatiques sont suspendues pendant ce déblocage pour éviter de persister un saut de manche. Test openMSX au clavier : entrée en manche 50, empreinte SRAM identique et retour à 30 après redémarrage. Le code SMS de test sonore garde son chemin distinct.
+- Dans la manche 2, les variantes après Y=384 font tomber l'œuf lorsqu'il roule vers le puits de droite. Le replay normal reste partiel ; aucune victoire n'est enregistrée.
+
 ## Lot — Crédit final sur deux lignes
 
 Source deb6cb5, ASCII8 256 Kio, validation-locale/video-outputs-final-credit-two-lines. SHA-256 e53b00cd05d8cb02045059740812fa4001fcfa9fec9e9455c12e579bc8f111b2.
