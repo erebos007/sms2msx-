@@ -4,7 +4,7 @@ Ce guide complète le [tutoriel](TUTORIEL_PORTAGE.md). Installer ou ouvrir le [s
 
 ## Demande de départ à copier
 
-> Porte mon jeu original SMS vers MSX2 avec SMS2MSX. Les sources sont dans [chemin]. La commande SMS est [commande]. La référence locale est [ROM ou instruction de build]. Les assets sont [dans les sources / déjà extraits dans ce dossier]. La cible souhaitée est [MSX2 V9938, mapper, taille, PAL/NTSC si imposés]. Commence par [scène et résultat attendu], vérifie au clavier dans openMSX, puis avance par lots. Conserve les règles de l’ASM SMS et demande mon accord pour toute modification de comportement. Laisse les entrées privées et les sorties locales hors Git.
+> Porte ce jeu SMS vers MSX2 avec SMS2MSX. Les sources sont dans [chemin]. La commande SMS est [commande]. La référence locale est [ROM ou instruction de build]. Les assets sont [dans les sources / déjà extraits dans ce dossier]. La cible souhaitée est [MSX2 V9938, mapper, taille, PAL/NTSC si imposés]. Les comportements à conserver ou modifier sont [périmètre du portage]. Commence par [scène et résultat attendu], vérifie au clavier dans openMSX, puis avance par lots.
 
 ## Parcours d’exécution
 
@@ -19,7 +19,7 @@ Ce guide complète le [tutoriel](TUTORIEL_PORTAGE.md). Installer ou ouvrir le [s
 | Champ | Contenu |
 |---|---|
 | Référence | Identité de la ROM SMS ou du build, hash, région, labels et banques. |
-| Adaptation | Points d’entrée et fichiers, décisions de représentation, justification des écarts autorisés. |
+| Adaptation | Points d’entrée et fichiers, décisions de représentation, écarts par rapport à la référence et au périmètre choisi. |
 | Cible | Profil MSX2, mode vidéo, cadence, mapper, taille, commit et SHA-256. |
 | Preuve | Commande, entrée utilisateur, résultat attendu et observé. Préciser s’il s’agit d’analyse, de sonde injectée, de replay naturel ou d’essai physique. |
 | Coût | Ticks, présentations, temps, dépassements ou marge des banques selon le changement. |

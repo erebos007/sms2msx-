@@ -13,7 +13,7 @@ Suivre `docs/TUTORIEL_PORTAGE.md` pour l’installation et la progression jusqu�
 
 ## Boucle de travail
 
-1. **Lire la source SMS.** Retrouver la routine Z80, ses appelants, ses tables et ses écritures. Relever l’ordre des sondes, les bornes, le signe, la précision fixe, les wraps et le tick auquel l’effet devient visible. Confirmer les cas ambigus avec un scénario équivalent sur SMS. Demander l’accord du propriétaire avant toute déviation de comportement.
+1. **Lire la source SMS.** Retrouver la routine Z80, ses appelants, ses tables et ses écritures. Relever l’ordre des sondes, les bornes, le signe, la précision fixe, les wraps et le tick auquel l’effet devient visible. Confirmer les cas ambigus avec un scénario équivalent sur SMS. Appliquer le périmètre de fidélité et les changements définis pour ce portage.
 2. **Porter le contrat.** Écrire le runtime de jeu en Z80. Garder états, collisions, animations et transitions dans l’adaptateur du jeu. Adapter les unités, les accès et la cadence aux interfaces SMS2MSX. Les générateurs et les tests hôtes peuvent rester dans leurs langages existants.
 3. **Vérifier aux entrées normales.** Comparer les traces SMS et MSX2 en ticks de simulation. Utiliser une sonde ciblée pour isoler un cas limite, puis rejouer depuis le titre avec les seules entrées utilisateur pour valider un parcours naturel. Consigner ce qui a réellement été terminé.
 4. **Optimiser sur mesure.** Isoler le temps CPU de préparation, le débit VRAM, les commandes VDP et les vblanks dépassés. Comparer les ticks, les images réellement présentées et le temps de jeu. Réexécuter le scénario de fidélité sur le même build après chaque changement de cadence.

@@ -1,6 +1,6 @@
 # Tutoriel SMS2MSX — porter un jeu complet
 
-Ce guide part d’un jeu SMS dont les sources et les actifs sont disponibles pour le portage. La cible de référence est un MSX2 avec V9938 et 128 Kio de VRAM. Le socle Z80 fournit la boucle de simulation, les entrées, la cadence adaptative, les accès PSG et les transactions VDP. Le module du jeu prend en charge les règles, les actifs et leur présentation. Le framework ne convertit pas automatiquement le code d’un jeu ni ses formats de données.
+Ce guide décrit le portage d’un jeu SMS vers un MSX2 avec V9938 et 128 Kio de VRAM. Le socle Z80 fournit la boucle de simulation, les entrées, la cadence adaptative, les accès PSG et les transactions VDP. Le module du jeu prend en charge les règles, les actifs et leur présentation. Le porteur choisit le degré de fidélité et les changements propres à son édition.
 
 ## 1. Réunir les entrées
 
@@ -14,7 +14,7 @@ Ce guide part d’un jeu SMS dont les sources et les actifs sont disponibles pou
 | Son | Pilote SN76489, partitions, bruitages, priorités et cadence. Une trace PSG horodatée complète la référence. | Capturer le flux depuis le pilote source et identifier les événements qui l’émettent. |
 | Parcours de référence | Quelques entrées reproductibles, état de départ et résultat attendu pour le premier niveau et les cas limites. | Enregistrer un parcours court, puis étendre la couverture jusqu’à la fin du jeu. |
 
-Conserver les originaux, BIOS et captures privées dans un dossier local hors des fichiers suivis. Documenter les droits d’usage et de diffusion des ressources avant une publication. Le dossier `games/<jeu>/` peut contenir le code d’adaptation, les scripts d’extraction, les manifests et les tests. Les ROM et sorties générées vont dans `build/`.
+Le build accepte les fichiers aux chemins indiqués dans la commande ou dans l’adaptateur. Le dossier `games/<jeu>/` peut contenir le code d’adaptation, les scripts d’extraction, les manifests et les tests. Dans ce dépôt, les fichiers de travail privés restent locaux et les sorties générées vont dans `build/`.
 
 ## 2. Installer le pipeline
 
