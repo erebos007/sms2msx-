@@ -464,8 +464,11 @@ fall_land:
     ld (_pl_preview_egg_grounded),a
     jp save_fall
 fall_lost:
+    ld a,(pl_dev_egg_invincible)
+    or a
+    jr nz,fall_land
     ld a,1
-    ld (_pl_preview_round_lost),a
+    call pl_egg_lose
 save_fall:
     ld hl,(fallen_pixels)
     bit 7,h
@@ -761,3 +764,21 @@ fall_screen_y: defw 0
 fallen_pixels: defw 0
 catch_allowed: defb 0
 egg_storage_end:
+
+SECTION code_compiler
+PUBLIC pl_egg_lose
+pl_egg_lose:
+    push af
+    ld a,(pl_dev_egg_invincible)
+    or a
+    jr nz,egg_loss_ignored
+    pop af
+    ld (_pl_preview_round_lost),a
+    ret
+egg_loss_ignored:
+    pop af
+    ret
+
+SECTION bss_compiler
+PUBLIC pl_dev_egg_invincible
+pl_dev_egg_invincible: defb 0

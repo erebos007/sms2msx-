@@ -3,6 +3,7 @@
 SECTION CODE_6
 PUBLIC _pl_level_cameel_reset, _pl_level_cameel_service
 PUBLIC _pl_cameel_actors_reset, _pl_cameel_actors_scroll, _pl_cameel_actors_tick
+EXTERN pl_egg_lose
 EXTERN _penguin, _pl_preview_egg_x, _pl_preview_egg_world_y
 EXTERN _pl_preview_round_lost, _pl_preview_round_won, _pl_egg_vx_fp
 
@@ -133,7 +134,7 @@ check_active:
     ld a,l
     or a
     jr z,service_done
-    ld (_pl_preview_round_lost),a
+    call pl_egg_lose
 service_done:
     pop iy
     pop ix

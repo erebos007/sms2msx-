@@ -259,6 +259,12 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
     *) echo "Fast game requires the SCREEN 5 blit profile" >&2; exit 2 ;;
   esac
   printf 'PUBLIC pl_video_option, pl_video_sound_reserve, pl_fast_game, pl_fast_period, pl_adaptive_game\ndefc pl_video_option = %s\ndefc pl_video_sound_reserve = %s\ndefc pl_fast_game = %s\ndefc pl_fast_period = %s\ndefc pl_adaptive_game = %s\n' "$video_option" "$reserve" "$fast_game" "$fast_period" "$adaptive" > "$OUT/video_option.asm"
+  case "${SMS2MSX_DEV_EGG_CODE:-0}:$video_option" in
+    0:*) dev_egg=0 ;;
+    1:6) dev_egg=1 ;;
+    *) echo "The development egg code requires SCREEN 5 blit" >&2; exit 2 ;;
+  esac
+  printf 'PUBLIC pl_dev_egg_code\ndefc pl_dev_egg_code = %s\n' "$dev_egg" >> "$OUT/video_option.asm"
   C0_EXTRA_SOURCES="$C0_EXTRA_SOURCES games/PenguinLand/runtime/level01_video.asm games/PenguinLand/runtime/level01_bitmap.asm games/PenguinLand/runtime/level01_bitmap_player.asm $OUT/video_option.asm"
   if [ "$video_option" -ge 5 ]; then
     python3 tools/mapper/generate_level01_bitmap.py --sms-rom "$SMS2MSX_ORIGINAL_SMS_ROM" \
@@ -292,7 +298,7 @@ if [ "$PLAYABLE_MAIN" = games/PenguinLand/runtime/level01_playable.asm ]; then
   else
     printf 'PUBLIC pl_round_limit\ndefc pl_round_limit = 2\n' >> "$OUT/video_option.asm"
     printf 'SECTION code_compiler\nPUBLIC pl_editor_prepare, pl_campaign_load, pl_campaign_palette, pl_campaign_spawns, pl_campaign_bonuses, pl_campaign_anim\npl_editor_prepare: ret\npl_campaign_load: ret\npl_campaign_palette:\npl_campaign_spawns:\npl_campaign_bonuses:\npl_campaign_anim:\n' >> "$OUT/video_option.asm"
-    printf 'SECTION code_compiler\nPUBLIC pl_title_start, pl_transition_intro, pl_frontend_trigger, pl_demo_sample, pl_finale_start\npl_finale_start: ret\npl_transition_intro: ret\npl_title_start: xor a\npl_frontend_trigger: ret\npl_demo_sample: ret\n' >> "$OUT/video_option.asm"
+    printf 'SECTION code_compiler\nPUBLIC pl_title_start, pl_transition_intro, pl_frontend_trigger, pl_frontend_buttons, pl_demo_sample, pl_finale_start\npl_finale_start: ret\npl_transition_intro: ret\npl_title_start: xor a\npl_frontend_trigger: ret\npl_frontend_buttons: ld l,0\n    ret\npl_demo_sample: ret\n' >> "$OUT/video_option.asm"
   fi
 elif [ "$video_option" != 0 ]; then
   echo "Alternate video output requires the native playable profile" >&2; exit 2

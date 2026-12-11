@@ -37,7 +37,7 @@ EXTERN pl_title_cursor_0, pl_title_cursor_1, pl_title_cursor_2
 EXTERN pl_title_digits, _pl_round_number, pl_progress_rounds
 EXTERN pl_progress_load
 EXTERN pl_title_demo_inputs, pl_demo_elapsed
-EXTERN pl_title_secret_sequence, pl_sound_test
+EXTERN pl_title_secret_sequence, pl_sound_test, pl_dev_egg_code, pl_dev_egg_invincible, pl_psg_request
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, wait_vblank, _read_direction, pl_read_jump_live
 
@@ -75,6 +75,7 @@ pl_title_menu:
     ld (title_choice),a
     ld (title_direction),a
     ld (title_secret_index),a
+    ld (title_dev_index),a
     call pl_frontend_buttons
     ld a,l
     ld (title_trigger),a
@@ -116,6 +117,8 @@ title_idle_tick:
     ld l,1
     ret
 title_pressed:
+    call title_dev_button
+    jp c,pl_title_poll
     ld a,(title_choice)
     cp 2
     jr nz,title_open_selection
@@ -200,6 +203,9 @@ title_read_direction:
 title_move:
     push af
     call title_secret_edge
+    pop af
+    push af
+    call title_dev_direction
     pop af
     cp 1
     jr z,title_move_up
@@ -318,6 +324,74 @@ title_secret_store:
     ld (title_secret_index),a
     ret
 
+; Development code. Directions use the same fresh edges as the SMS secret.
+title_dev_direction:
+    ld c,a
+    ld a,pl_dev_egg_code
+    or a
+    ret z
+    ld a,c
+    or a
+    ret z
+    ld a,(title_dev_index)
+    cp 8
+    jr nc,title_dev_direction_reset
+    ld l,a
+    ld h,0
+    ld de,title_dev_sequence
+    add hl,de
+    ld a,(hl)
+    cp c
+    jr nz,title_dev_direction_reset
+    ld a,(title_dev_index)
+    inc a
+    jr title_dev_store
+title_dev_direction_reset:
+    xor a
+    dec c
+    jr nz,title_dev_store
+    inc a
+title_dev_store:
+    ld (title_dev_index),a
+    ret
+
+title_dev_button:
+    ld c,a
+    ld a,(title_dev_index)
+    cp 8
+    jr z,title_dev_second
+    cp 9
+    jr nz,title_dev_button_reset
+    ld a,c
+    cp 1
+    jr nz,title_dev_button_reset
+    xor a
+    ld (title_dev_index),a
+    ld (title_secret_index),a
+    inc a
+    ld (pl_dev_egg_invincible),a
+    xor a
+    call title_set_cursor
+    ld a,86h
+    call pl_psg_request
+    scf
+    ret
+title_dev_second:
+    ld a,c
+    cp 2
+    jr nz,title_dev_button_reset
+    ld a,9
+    ld (title_dev_index),a
+    scf
+    ret
+title_dev_button_reset:
+    xor a
+    ld (title_dev_index),a
+    ret
+
+title_dev_sequence:
+    defb 1,1,5,5,7,3,7,3
+
 title_blank:
     defw 133*128+32,pl_title_blank_0
     defw 149*128+32,pl_title_blank_1
@@ -419,3 +493,4 @@ title_direction: defb 0
 
 title_idle: defw 0
 title_secret_index: defb 0
+title_dev_index: defb 0

@@ -256,27 +256,6 @@ egg_marker:
     ld a,(_pl_ending_active)
     or a
     jp nz,pack_ending
-    ld a,(_pl_preview_egg_marker_screen_y)
-    sub 8
-    jr c,pack_normal_clock
-    ld l,a
-    ld h,0
-    ld de,(_sat_scroll)
-    add hl,de
-    ld a,(_frame_count)
-    dec a
-    rrca
-    rrca
-    rrca
-    and 1
-    add a,18
-    ld e,a
-    ld a,(_pl_preview_egg_x)
-    sub 8
-    ld d,a
-    ld bc,0101h
-    call emit_group
-
 pack_normal_clock:
     ld a,pl_video_option
     cp 6
@@ -296,6 +275,67 @@ pack_hazards:
 save_hazard_budget:
     ld (group_slots),a
 hazard_budget_ready:
+pack_gangows:
+    ld ix,_pl_level_gangow
+    ld a,5
+next_gangow:
+    push af
+    ld a,(ix+16)
+    or a
+    jr z,skip_gangow
+    ld hl,(_pl_player_scroll_px)
+    ld e,(ix+14)
+    ld d,0
+    add hl,de
+    ; Clip each visible band after applying the sprite's anchor offset.
+    ld de,-24
+    add hl,de
+    ld a,(ix+0)
+    sub 73h
+    add a,a
+    add a,a
+    add a,66
+    ld e,a
+    ld a,(ix+5)
+    add a,a
+    add a,a
+    add a,a
+    add a,e
+    ld e,a
+    ld a,(ix+13)
+    sub 16
+    ld d,a
+    ld b,LAYER_SKIP_EMPTY+LAYER_GRID+8
+    call emit_gangow
+skip_gangow:
+    ld de,GANGOW_BYTES
+    add ix,de
+    pop af
+    dec a
+    jr nz,next_gangow
+
+    ld a,(_pl_preview_egg_marker_screen_y)
+    sub 8
+    jr c,pack_rock
+    ld l,a
+    ld h,0
+    ld de,(_sat_scroll)
+    add hl,de
+    ld a,(_frame_count)
+    dec a
+    rrca
+    rrca
+    rrca
+    and 1
+    add a,18
+    ld e,a
+    ld a,(_pl_preview_egg_x)
+    sub 8
+    ld d,a
+    ld bc,0101h
+    call emit_budgeted
+
+pack_rock:
     ld a,(_pl_level_rock+3)
     or a
     jr z,pack_bomb
@@ -357,6 +397,8 @@ pack_brick:
     ld b,2
     call emit_budgeted
 
+    jr pack_blocks
+
 pack_blocks:
     ld ix,_pl_moving_blocks
     ld a,3
@@ -386,44 +428,6 @@ skip_block:
     pop af
     dec a
     jr nz,next_block
-
-    ld ix,_pl_level_gangow
-    ld a,5
-next_gangow:
-    push af
-    ld a,(ix+16)
-    or a
-    jr z,skip_gangow
-    ld hl,(_pl_player_scroll_px)
-    ld e,(ix+14)
-    ld d,0
-    add hl,de
-    ; Clip each visible band after applying the sprite's anchor offset.
-    ld de,-24
-    add hl,de
-    ld a,(ix+0)
-    sub 73h
-    add a,a
-    add a,a
-    add a,66
-    ld e,a
-    ld a,(ix+5)
-    add a,a
-    add a,a
-    add a,a
-    add a,e
-    ld e,a
-    ld a,(ix+13)
-    sub 16
-    ld d,a
-    ld b,LAYER_SKIP_EMPTY+LAYER_GRID+8
-    call emit_gangow
-skip_gangow:
-    ld de,GANGOW_BYTES
-    add ix,de
-    pop af
-    dec a
-    jr nz,next_gangow
 
     ld ix,_pl_round_bonuses
     ld a,4
@@ -815,16 +819,15 @@ clock_glyph_coords:
     inc hl
     ret
 
-; If the final slots cannot fit a Gangow, keep its previous SAT boundary.
-; B is the descriptor index on return from emit_group.
+; Admit a complete bear within both the SAT and Mode 2 scanline budgets.
+; Prioritize whole bears over the marker, rocks and moving blocks.
 emit_gangow:
     ld a,(group_slots)
-    cp 8
-    jr nc,emit_budgeted
     or a
     ret z
     ld c,a
     ld a,(_packed)
+    ld (gangow_sat_start),a
     push af
     push hl
     ld hl,(_sat_cursor)
@@ -832,7 +835,12 @@ emit_gangow:
     call emit_group
     ld a,b
     cp 8
-    jr z,gangow_kept
+    jr nz,gangow_rollback
+    push hl
+    call gangow_check_scanlines
+    pop hl
+    jr nc,gangow_kept
+gangow_rollback:
     pop hl
     ld (_sat_cursor),hl
     pop af
@@ -843,6 +851,90 @@ gangow_kept:
     pop af
     ld a,l
     ld (group_slots),a
+    ret
+
+gangow_check_scanlines:
+    ld a,(_packed)
+    cp 9
+    jr c,gangow_scan_pass
+    ld a,(gangow_sat_start)
+    ld c,a
+    ld a,(_packed)
+    sub c
+    ret z
+    ld b,a
+    ld l,c
+    ld h,0
+    add hl,hl
+    add hl,hl
+    ld de,_sat_shadow
+    add hl,de
+    push ix
+    push hl
+    pop ix
+    jr gangow_new_band
+gangow_next_band:
+    ld a,(ix+0)
+    cp c
+    jr z,gangow_next_entry
+gangow_new_band:
+    ld c,(ix+0)
+    push bc
+    call gangow_count_overlaps
+    pop bc
+    jr c,gangow_scan_done
+gangow_next_entry:
+    ld de,4
+    add ix,de
+    djnz gangow_next_band
+    or a
+gangow_scan_done:
+    pop ix
+    ret
+gangow_scan_pass:
+    or a
+    ret
+
+; The raw Y values are modulo 256. Allow one extra row of overlap
+; when D8 will be shifted to avoid the SAT terminator.
+gangow_count_overlaps:
+    ld hl,_sat_shadow
+    ld a,(_packed)
+    ld b,a
+    ld d,0
+gangow_overlap_entry:
+    ld a,(hl)
+    sub c
+    cp 16
+    jr c,gangow_overlap_hit
+    cp 241
+    jr nc,gangow_overlap_hit
+    cp 16
+    jr z,gangow_overlap_edge
+    cp 240
+    jr nz,gangow_overlap_next
+gangow_overlap_edge:
+    ld a,c
+    cp 0d8h
+    jr z,gangow_overlap_hit
+    ld a,(hl)
+    cp 0d8h
+    jr nz,gangow_overlap_next
+gangow_overlap_hit:
+    inc d
+    ld a,d
+    cp 9
+    jr z,gangow_overlap_limit
+gangow_overlap_next:
+    inc hl
+    inc hl
+    inc hl
+    inc hl
+    djnz gangow_overlap_entry
+    or a
+    ret
+gangow_overlap_limit:
+    scf
     ret
 
 emit_budgeted:
@@ -1469,6 +1561,7 @@ _packed_colors: defs 64
 _sat_scroll: defs 2
 _sat_cursor: defs 2
 group_slots: defs 1
+gangow_sat_start: defs 1
 player_draw_x: defs 1
 group_layout: defs 1
 group_x: defs 1

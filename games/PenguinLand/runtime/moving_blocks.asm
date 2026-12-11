@@ -3,6 +3,7 @@
 SECTION CODE_7
 PUBLIC _pl_moving_blocks, _pl_blocks_reset, _pl_blocks_begin, _pl_blocks_try_ground_push
 PUBLIC _pl_blocks_service, _pl_blocks_touch_gangow, _pl_blocks_egg_support
+EXTERN pl_egg_lose
 EXTERN banked_call, _pl_terrain_world_set2x2
 EXTERN _input_last, _player_facing_right, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_egg_vx_fp
@@ -369,7 +370,7 @@ fall_collision:
     call contact_horizontal
     jr nc,fall_player
     ld a,1
-    ld (_pl_preview_round_lost),a
+    call pl_egg_lose
     jr block_service_next
 fall_player:
     ld a,(iy+4)

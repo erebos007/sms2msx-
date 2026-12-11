@@ -2,6 +2,7 @@
 SECTION CODE_6
 PUBLIC _pl_player_start_jump_velocity
 PUBLIC _pl_onegg_runtime_enter, _pl_onegg_runtime_service
+EXTERN pl_egg_lose
 EXTERN _penguin, _pl_player_scroll_px, _pl_player_vx_fp, _pl_player_vy_fp
 EXTERN _pl_preview_egg_x, _pl_preview_egg_world_y, _pl_preview_egg_state
 EXTERN _pl_preview_round_lost, _pl_egg_vx_fp, _pl_onegg_tile_class
@@ -78,7 +79,7 @@ _pl_onegg_runtime_enter:
     cp 2
     ret nz
     ld a,1
-    ld (_pl_preview_round_lost),a
+    call pl_egg_lose
     ret
 
 _pl_onegg_runtime_service:

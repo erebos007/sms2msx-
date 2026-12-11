@@ -2,6 +2,7 @@
 ; writes wait for the pending PNT transaction to commit.
 SECTION CODE_7
 PUBLIC _pl_b2_live_init, _pl_b2_live_step, _pl_b2_live_step_bios, _pl_b2_live_report
+EXTERN pl_egg_lose
 EXTERN banked_call, _pl_b2_init, _pl_b2_request, _pl_b2_request_natural20
 EXTERN _pl_b2_service, _pl_sms_make_anchor, _pl_h24_live_target
 EXTERN _pl_blocks_reset, _pl_blocks_begin, _pl_level_player_begin_hit
@@ -531,7 +532,7 @@ next_overlay:
     call touches_actor
     jr nc,overlay_next
     ld a,1
-    ld (_pl_preview_round_lost),a
+    call pl_egg_lose
     jr overlay_next
 overlay_player:
     ld a,(iy+4)

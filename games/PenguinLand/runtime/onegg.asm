@@ -1,5 +1,6 @@
 ; SMS 10B4h collision and state 5 (on the rolling egg).
 SECTION CODE_6
+EXTERN pl_dev_egg_invincible
 PUBLIC _pl_onegg_enter, _pl_onegg_step, _pl_onegg_jump_velocity
 
 defc PLAYER_PX = 0
@@ -58,7 +59,10 @@ enter_y:
     add a,16
     call terrain
     and 0e0h
-    jr nz,enter_crushed
+    jr z,enter_push
+    ld a,(pl_dev_egg_invincible)
+    or a
+    jr z,enter_crushed
 enter_push:
     ld a,(iy+EGG_X)
     cp (ix+PLAYER_PX+1)

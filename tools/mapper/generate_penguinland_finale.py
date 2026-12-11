@@ -60,6 +60,24 @@ def build(rom, out):
     second_palette[16] = second_palette[0]
     second = [[second_palette[0]] * 256 for _ in range(192)]
     paint(second, patterns, second_palette, [word(rom, 0xFB7A + i * 2) for i in range(180)], 80, 32, 12)
+    # Credit uses the source presentation's glyph strokes in the empty footer.
+    credit = "MSX2 PORT: EREBOS007 & CODEX"
+    font = rom[0x6363:0x68C3]
+    x = (256 - len(credit) * 8) // 2
+    for letter in credit:
+        if letter.isascii() and letter.isalnum():
+            glyph = (ord(letter) - ord("A") + 17 if letter.isalpha()
+                     else int(letter) + 1)
+            rows = [[pixel == 1 for pixel in row] for row in tile(font, glyph)]
+        else:
+            marks = {"&": (0, 24, 36, 24, 42, 36, 26, 0), ":": (0, 0, 24, 24, 0, 24, 24, 0)}
+            rows = [[value & (128 >> pixel) for pixel in range(8)]
+                    for value in marks.get(letter, (0,) * 8)]
+        for y, row in enumerate(rows, 168):
+            for column, ink in enumerate(row, x):
+                if ink:
+                    second[y][column] = 0x3F
+        x += 8
     last_palette, last_indices = indexed_palette([second])
 
     out_lines = ["SECTION CODE_9"]
