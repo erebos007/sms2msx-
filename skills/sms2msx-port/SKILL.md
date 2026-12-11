@@ -7,6 +7,8 @@ description: Porter un jeu Sega Master System vers MSX2 avec SMS2MSX, corriger u
 
 Lire les instructions du dépôt et les entrées pertinentes de `NEXT_SESSION.md`. Identifier le jeu, la version de référence, le profil matériel et les livrables demandés. Garder les sources privées et les ROM originales dans les entrées locales du build.
 
+Pour un nouvel adaptateur, ouvrir `docs/FRAMEWORK_INPUTS.md` depuis la racine du dépôt. Le contrat décrit les trois points d’entrée Z80, les actifs à préparer et le service PSG. Utiliser `tests/framework/demo.asm` pour valider la chaîne autonome avant d’intégrer les données du jeu.
+
 ## Boucle de travail
 
 1. **Lire la source SMS.** Retrouver la routine Z80, ses appelants, ses tables et ses écritures. Relever l’ordre des sondes, les bornes, le signe, la précision fixe, les wraps et le tick auquel l’effet devient visible. Confirmer les cas ambigus avec un scénario équivalent sur SMS. Demander l’accord du propriétaire avant toute déviation de comportement.

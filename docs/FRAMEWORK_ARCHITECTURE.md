@@ -55,6 +55,8 @@ Keep CPU-stream and VDP-command rendering paths independent where their performa
 
 The [SMS2MSX porting skill](../skills/sms2msx-port/SKILL.md) turns this
 workflow into integration recipes with entry points and validation criteria.
+The [runtime input contract](FRAMEWORK_INPUTS.md) specifies how a game plugs
+into the common Z80 loop and supplies source assets, timing and audio.
 
 Use the original SMS Z80 code as the specification for every game behavior.
 Use the supplied source and tables when available, with the corresponding SMS

@@ -1,0 +1,43 @@
+# Contrat d’entrée du runtime SMS2MSX
+
+Le runtime Z80 dans `src/core/` relie entrées, simulation et présentation. Un adaptateur fournit les actifs et les règles de son jeu. La démonstration `tests/framework/demo.asm` tient dans une ROM2 de 16 Kio et utilise la police du BIOS. Le build autonome ne lit ni ROM SMS, ni assets de Penguin Land.
+
+## Ce qu’on fournit
+
+| Entrée | Format | Qui la prépare |
+|---|---|---|
+| Référence SMS | ASM Z80, includes, tables et version d’assembleur. ROM SMS locale et SHA-256 si disponibles. | Le porteur identifie la version et les routines. Les sources SMS servent de référence pour le portage. |
+| Adaptateur compilable | Un ou plusieurs fichiers Z80 pour z88dk-z80asm. Ils exportent les trois points d’entrée ci-dessous. | Le porteur adapte le code et choisit le renderer. |
+| Sprites, tuiles et décors déjà extraits | PNG indexés ou pixels bruts accompagnés des dimensions, palette, transparence, ancres, frames et ordre des plans. Le build attend les données converties en ASM ou en binaire inclus depuis l’ASM. | Un générateur produit les données du renderer. SCREEN 4 impose un plan et des couleurs par ligne compatibles avec le V9938. SCREEN 5 blit consomme des pixels 4 bits, pixel gauche dans le nibble haut. |
+| Actifs encore dans la ROM SMS | ROM privée, offsets ou labels, banques, encodage, tables de palettes et règles de compression. | Un extracteur par jeu produit le même jeu de données intermédiaires. Le runtime ne devine pas les formats SMS spécifiques. |
+| Terrain et animations | Tables source, avec tailles, classes, coordonnées, attaches et cadence des frames. | L’adaptateur définit la sémantique du terrain. Le renderer reçoit des états ou des commandes préparés par l’adaptateur. |
+| Son | Routines et tables ASM SMS, ou trace PSG horodatée à titre de référence. Données de lecture AY ou routines de restitution dans l’adaptateur. | Le porteur convertit le flux SN76489 et documente les arbitrages indiqués dans la recette ci-dessous. |
+| Profil du build | Rafraîchissement physique et fréquence logique. Le build autonome produit une ROM2. | Le profil MegaROM, le banking des actifs et la SRAM restent à raccorder pour les nouveaux jeux qui en ont besoin. Penguin Land garde sa chaîne dédiée. |
+
+Pour des actifs déjà extraits, conserver les pixels et les ancres à leur résolution native. Pour une nouvelle extraction, consigner le hash de la ROM, les tables et le générateur. N’intégrer au dépôt que les données autorisées.
+
+## Points d’entrée Z80
+
+- `sms2msx_game_init` configure le VDP, charge les actifs, initialise le jeu et peut installer le service audio. Retourne **B = 50 ou 60** selon le rafraîchissement physique configuré, **C = 1 à 120** pour les ticks logiques par seconde. L’adaptateur configure effectivement le VDP ou choisit les valeurs d’après le profil machine.
+- `sms2msx_game_tick` reçoit **A = boutons maintenus**, **B = nouveaux appuis**. Bits 0–5 dans l’ordre haut, bas, gauche, droite, bouton 1 et bouton 2. Le clavier utilise **↑ ↓ ← → Espace N**. Les deux ports manette partagent ce masque avec le clavier. L’adaptateur arbitre les directions opposées. Une pression détectée est fournie au premier tick du lot. Les ticks de rattrapage reçoivent le même état maintenu et B=0.
+- `sms2msx_game_present` affiche l’état atteint après le dernier tick du lot. Le cœur ne prescrit ni SCREEN 4 ni SCREEN 5. Les trois appels peuvent utiliser les registres de travail usuels. Ils doivent rendre la main avec les interruptions disponibles. Les transactions VDP critiques restent bornées et sous la responsabilité du renderer.
+
+L’horloge lit JIFFY et accumule la fraction PAL/NTSC. Après un retard, elle autorise jusqu’à quatre ticks par image présentée et abandonne la dette entière au-delà, en gardant la phase. Les écarts JIFFY sont calculés sur l’octet bas. Les blocages dépassant 255 vblanks nécessitent une réinitialisation de l’horloge. Les tests comparent séparément les ticks et les présentations. Cette synchronisation règle le temps logique dans le budget disponible. Elle ne promet pas 60 images rendues.
+
+```sh
+mkdir -p build
+sh tools/build-framework-rom.sh build/framework-demo tests/framework/demo.asm
+python3 tests/framework/verify_runtime.py build/framework-demo.rom 60
+SMS2MSX_DISPLAY_HZ=50 sh tools/build-framework-rom.sh build/framework-pal tests/framework/demo.asm
+python3 tests/framework/verify_runtime.py build/framework-pal.rom 50
+```
+
+Utiliser le DevLab avec z88dk et openMSX accessibles. La variable de build règle B dans l’adaptateur de démonstration. La sonde met le VDP dans le mode correspondant. Un jeu livré configure lui-même son mode ou reprend le mode machine adéquat.
+
+## Recette son SN76489 vers AY
+
+1. Relever les événements source, leurs appels et leur horodatage. Identifier les trois voix, le bruit, les enveloppes exprimées par le pilote, les priorités SFX et les restaurations de voix. Rejouer les fondus, les transitions et le rendu avec musique et SFX simultanés.
+2. Adapter périodes et volumes d’après les horloges et courbes des deux PSG. Choisir une allocation AY du bruit et des canaux en fonction des conflits du jeu. Documenter les situations où deux voix source demandent des paramètres que l’AY partage.
+3. Servir la musique à une cadence indépendante du rendu et des ticks de rattrapage. Pour du PSG continu, reprendre le schéma H.TIMI et chaîne de l’ancien hook dans `games/PenguinLand/runtime/level01_psg.asm`, en gardant le compteur et le player propres à l’adaptateur. Préférer une boîte d’événements entre logique et interruption et un seul propriétaire des écritures PSG.
+4. Appeler éventuellement `sms2msx_psg_write` avec A = registre AY 0–13 et E = valeur, depuis le propriétaire des écritures. Le service protège les bits d’E/S de R7 et ignore R14 et R15. Le porteur conserve l’arbitrage des canaux et le décodage de la partition.
+5. Mesurer le tempo sur du temps émulé PAL et NTSC, en provoquant des retards de présentation. Vérifier le retour de la voix musicale après un SFX. La ROM de démonstration vérifie des notes déclenchées par Espace et N. Elle ne constitue pas un player musical complet.
