@@ -5,6 +5,7 @@ PUBLIC pl_progress_load, pl_progress_advance, pl_progress_end
 PUBLIC pl_editor_sram_load, pl_editor_sram_save
 PUBLIC pl_editor_sram_available, pl_editor_sram_slot
 EXTERN GET_P2, _pl_round_number, _level_world, campaign_codes, editor_erase_budget
+EXTERN pl_dev_all_rounds
 
 defc SRAM_WINDOW = 7800h
 defc SRAM_BANK = 20h         ; 256 KiB = 32 physical ROM pages
@@ -65,6 +66,9 @@ progress_loaded:
     jr progress_restore_rom
 
 pl_progress_advance:
+    ld a,(pl_dev_all_rounds)
+    or a
+    ret nz
     ld a,(_pl_round_number)
     cp 31
     ret c

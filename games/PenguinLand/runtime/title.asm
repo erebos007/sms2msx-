@@ -233,13 +233,15 @@ title_set_cursor:
     ei
     ret
 title_change_round:
+    call title_round_limit
+    ld c,a
     ld a,b
     or a
     ld a,(_pl_round_number)
     jr nz,title_previous_round
     inc a
     ld b,a
-    ld a,(pl_progress_rounds)
+    ld a,c
     cp b
     ld a,b
     jr nc,title_draw_round
@@ -248,7 +250,7 @@ title_change_round:
 title_previous_round:
     dec a
     jr nz,title_draw_round
-    ld a,(pl_progress_rounds)
+    ld a,c
 title_draw_round:
     ld (_pl_round_number),a
     ld b,0
@@ -362,24 +364,33 @@ title_dev_button:
     jr z,title_dev_second
     cp 9
     jr nz,title_dev_button_reset
-    ld a,c
-    cp 1
+    ld a,(title_dev_first_button)
+    xor 3
+    cp c
     jr nz,title_dev_button_reset
     xor a
     ld (title_dev_index),a
     ld (title_secret_index),a
     inc a
+    bit 0,c
+    jr z,title_dev_unlock
     ld (pl_dev_egg_invincible),a
+    jr title_dev_confirm
+title_dev_unlock:
+    ld (pl_dev_all_rounds),a
+title_dev_confirm:
     xor a
     call title_set_cursor
     ld a,86h
     call pl_psg_request
+    call title_dev_flash
     scf
     ret
 title_dev_second:
     ld a,c
-    cp 2
-    jr nz,title_dev_button_reset
+    cp 3
+    jr nc,title_dev_button_reset
+    ld (title_dev_first_button),a
     ld a,9
     ld (title_dev_index),a
     scf
@@ -391,6 +402,43 @@ title_dev_button_reset:
 
 title_dev_sequence:
     defb 1,1,5,5,7,3,7,3
+
+title_round_limit:
+    ld a,(pl_dev_all_rounds)
+    or a
+    ld a,50
+    ret nz
+    ld a,(pl_progress_rounds)
+    ret
+
+title_dev_flash:
+    di
+    ld hl,title_dev_white
+    call title_dev_palette
+    ei
+    ld b,6
+title_dev_flash_wait:
+    call wait_vblank
+    djnz title_dev_flash_wait
+    di
+    ld hl,pl_title_palette
+    call title_dev_palette
+    ei
+    ret
+
+title_dev_palette:
+    push hl
+    ld hl,16
+    push hl
+    call _sms2msx_vdp_set_palette
+    pop hl
+    pop hl
+    ret
+
+title_dev_white:
+    REPT 16
+    defb 77h,07h
+    ENDR
 
 title_blank:
     defw 133*128+32,pl_title_blank_0
@@ -494,3 +542,6 @@ title_direction: defb 0
 title_idle: defw 0
 title_secret_index: defb 0
 title_dev_index: defb 0
+title_dev_first_button: defb 0
+PUBLIC pl_dev_all_rounds
+pl_dev_all_rounds: defb 0
