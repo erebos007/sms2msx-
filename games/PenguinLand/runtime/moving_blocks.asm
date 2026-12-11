@@ -222,10 +222,10 @@ slide_start:
     ld (ix+BLOCK_STATE),22h
     ld (ix+BLOCK_TIMER),16
     call check_above
+    ; SMS $1898 queues the source clear for $08E5 in this same tick.
+    ; Clear before the next player probe can start a second slide.
+    call clear_original
 slide_move:
-    ld a,(ix+BLOCK_TIMER)
-    cp 15
-    call z,clear_original
     ld a,(ix+BLOCK_X)
     add a,(ix+BLOCK_DIRECTION)
     ld (ix+BLOCK_X),a

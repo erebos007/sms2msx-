@@ -1,3 +1,10 @@
+## Lot — Rocher dédoublé dans la manche 30
+
+- Sur le port, la cellule source restait de classe $40 après la première mise à jour du bloc. Deux poussées successives pouvaient réserver deux objets pour la même cellule. Sur SMS, SlideBlock_Init en $1898 programme la suppression, puis la routine en $08E5 l'applique au cours du même tick. Le port efface désormais la cellule pendant la première mise à jour, après avoir sondé le bloc au-dessus.
+- Le test isolé openMSX initialise le pingouin et le compteur de course près du rocher de la manche 30, puis maintient Gauche. Les traces before/after dans validation-locale/video-outputs-round30 montrent deux objets à la cellule (20,18) avant correction et un seul après. La routine est commune à toutes les manches.
+- Candidat ASCII8 de 256 Kio en profil auto, avec le code de développement. SHA-256 712d92e75c2087ada11a15fe3359f5a31c5b070fe6ae57ad58e581669aa064a4.
+- Procédure confirmée par le testeur pour le code d'invincibilité : sélectionner « GAME START », puis saisir Haut Haut Bas Bas Gauche Droite Gauche Droite N Espace.
+
 ## Lot — Replay de la manche 2 et crédit sous l’illustration finale
 
 Candidat ASCII8 de 256 Kio, source `9887cd0`, profil auto avec `SMS2MSX_DEV_EGG_CODE=1`. Dossier `validation-locale/video-outputs-dev-route`. SHA-256 `c94760fba7243411d83e2019dbaebbd72486839bbda5fc88af475a5c9ed5b1e2`.
