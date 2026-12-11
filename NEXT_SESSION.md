@@ -1,3 +1,11 @@
+## Lot — Replay de la manche 2 et crédit sous l’illustration finale
+
+Candidat ASCII8 de 256 Kio, source `9887cd0`, profil auto avec `SMS2MSX_DEV_EGG_CODE=1`. Dossier `validation-locale/video-outputs-dev-route`. SHA-256 `c94760fba7243411d83e2019dbaebbd72486839bbda5fc88af475a5c9ed5b1e2`.
+
+- Le code de développement conserve le suivi de caméra ordinaire sur les chutes normales et n'active le suivi de secours que si nécessaire. Pour comparer une route protégée et normale, vérifier les coordonnées monde et le défilement, puis rejouer depuis le titre sans protection.
+- Manche 2, commandes au clavier seules, positions lues dans openMSX. Le détour depuis Y=320 passe par une chute dirigée vers la droite pour rejoindre l'autre côté de l'œuf. Le replay `round02-normal-y384` rejoint Y=384 sans activer le code. Une chute directe depuis cet endroit jusqu'à Y=448 fait perdre l'œuf en jeu normal. La route complète reste à trouver.
+- Le crédit est sous l'image finale, avant le panneau THE END. La capture `illustration-finale-vram.png` reconstruit les pixels lus dans openMSX. Le saut à la finale a servi uniquement à cette capture.
+
 ## Lot — Codes du titre, Gangow et crédit MSX2
 
 Source `856b3cc`, candidat ASCII8 SCREEN 5 blit 256 Kio dans `validation-locale/video-outputs-dev-credit`. SHA-256 `2ac914793c5e5f3b79227132114eb8c9343a35c37bd466c25d9ac85ee6b6decd`. Code fixe $5EFB. Construction habituelle avec `SMS2MSX_DEV_EGG_CODE=1`. Une construction standard désactive ce code.
