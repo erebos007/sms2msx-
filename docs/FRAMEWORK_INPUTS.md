@@ -47,6 +47,10 @@ Remplacer 4 par 5 pour la variante bitmap. Le test compare la même case logique
 
 La démo exécute la lecture de couleur via `banked_call` avec une routine en `CODE_1`. Elle passe l’état en RAM et récupère la valeur dans L. Ne pas dépendre de A au retour du trampoline. Vérifier la marge du code fixe, le contenu des banques et le mapper du build avant d’ajouter des données volumineuses.
 
+Les deux présentations et Penguin Land utilisent les primitives du backend V9938. En SCREEN 4, `sms2msx_vdp_upload_page_regs` prend A = taille, DE = adresse dans la page R14 déjà sélectionnée et HL = source. En SCREEN 5, `sms2msx_vdp_submit_command` prend HL = bloc de 15 octets R32–R46. Il attend la commande précédente avant la soumission. Appeler `sms2msx_vdp_wait_command` pour garantir que la dernière commande est terminée. Ces opérations supposent une transaction protégée contre les interruptions. L’attente rétablit S0 pour le BIOS.
+
+Pour les mises à jour PNT différées, ajouter `src/backend/msx2/pnt_chunk_upload.asm` au build. Les symboles `_sms2msx_pnt_chunk_*` utilisent la convention de pile décrite par les prototypes dans `games/PenguinLand/runtime/pnt_chunk_upload.h`. Le tampon occupe 39 octets. L’appelant prépare le contenu, lit la tranche, effectue le transfert VRAM et l’acquitte. Il décide quand valider le changement dans WORLD. Par défaut le module est en code fixe. `SMS2MSX_PNT_BANKED` le place dans la banque logique 4 pour le profil Penguin Land.
+
 ## Recette son SN76489 vers AY
 
 1. Relever les événements source, leurs appels et leur horodatage. Identifier les trois voix, le bruit, les enveloppes exprimées par le pilote, les priorités SFX et les restaurations de voix. Rejouer les fondus, les transitions et le rendu avec musique et SFX simultanés.

@@ -1,3 +1,11 @@
+## Lot framework — Transactions vidéo partagées avec Penguin Land
+
+Source 493f966. La mise en tranches PNT est désormais dans src/backend/msx2/pnt_chunk_upload.asm. Penguin Land la garde en banque 4 et appelle les symboles génériques. La soumission V9938 et l’attente de commande de SCREEN 5 sont dans vdp.asm et servent aussi dans la démonstration autonome.
+
+- SCREEN 5 blit, profil auto, ASCII8 256 Kio, validation-locale/framework/pl-shared-s5. SHA-256 1ae385b61c297581cef67905e804ddd79a711a9a5daecaf4130533ce7d51b2b5. Fin fixe $5EF3.
+- SCREEN 4, profil diagnostic à deux manches, ASCII8 128 Kio, validation-locale/framework/pl-shared-s4. SHA-256 5e5aa2ee1642bbce04eeb9e167955c24787fb9162d773a74a261c91394c8ff8a. Fin fixe $5D91.
+- Les deux ROM rejouent la manche 1 au clavier, rejoignent la manche 2 avec trois vies et zéro dépassement VBlank relevé, et chargent le même CRC de carte. L’intégration est locale à la couche transactionnelle. Le renderer complet et le scheduler du pilote conservent leurs décisions propres au jeu.
+
 ## Lot framework — Profil ASCII8, présentation et compilation
 
 - Builds indépendants de Penguin Land dans validation-locale/framework. ROM2 16 Kio et quatre ROM ASCII8 32 Kio, SCREEN 4 et SCREEN 5 en PAL et NTSC. Les suites openMSX lisent la VRAM avant et après le changement de couleur, vérifient les entrées clavier et le PSG et comparent les ticks aux VBlanks après trois HALT de charge simulée. La ressource de palette est en CODE_1 dans les MegaROM.
