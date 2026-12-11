@@ -1,3 +1,11 @@
+## Lot — Fondu de perte et abandon pendant un bonus
+
+Source `d245244`, ASCII8 SCREEN 5 blit, 256 Kio, dossier `validation-locale/video-outputs-fade-freeze`, SHA-256 `7aa74063fbe2aef9601186ff7478cab0ce309a0a52b870cb939e2e6ca2a282e0`. Fin fixe $5EE5, banque 4 $3FC6. Génération par `build-audio.sh`, profil auto.
+
+- `Miss_Run` appelle `Sound_FadeOut` puis demande $90. `Sound_Fade` arme le niveau 5, avance toutes les 30 interruptions et arrête au niveau 12 après 210 interruptions. Le port conserve la cadence et applique l’atténuation à la sortie AY à partir des volumes musicaux bruts. Le canal C reste au bruitage tant que celui-ci joue. L’écriture du volume musical lors de sa restitution utilise la même atténuation.
+- `Bonus_Special` pose `ram_C2AA`. `Objects_Update` ne met à jour que les bonus pendant ce gel, puis `State_Game` exécute encore `CheckGiveUp`. Le port échantillonne les deux boutons pendant la branche gelée et partage le compteur de l’abandon normal.
+- `probe-freeze-fade.py` force le drapeau de gel pour isoler le cas limite. Le clavier remet le compteur à zéro au relâchement, déclenche l’abandon au tick 256 pendant le gel, puis le bruitage démarre alors que le fondu est armé. Les 18 valeurs envoyées aux trois volumes AY sur les six paliers et la coupure de la musique sont vérifiées dans openMSX. Le parcours de la manche 1 rejoint la 2 avec trois vies et zéro dépassement VBlank relevé.
+
 ## Suite du parcours clavier — œuf intact à Y=320 dans la manche 2
 
 Le replay local `validation-locale/video-outputs-keyboard-campaign/round02.template.tcl` repart du titre et conserve le détour qui évite l’écrasement contre le mur. Le pingouin ouvre un passage latéral, pousse l’œuf sur le bloc friable à X=201, passe du côté gauche avant la chute et creuse sous l’œuf. À 2 088 ticks l’œuf est intact à Y=320. Le journal de ce préfixe et des tentatives suivantes est `round02-y320.txt`.
