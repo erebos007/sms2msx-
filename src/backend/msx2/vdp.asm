@@ -128,3 +128,30 @@ palette_entry:
     inc c
     djnz palette_entry
     ret
+
+PUBLIC sms2msx_vdp_wait_command, sms2msx_vdp_submit_command
+; The caller holds DI. Leave status register 0 selected for the BIOS.
+sms2msx_vdp_wait_command:
+    ld a,2
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+vdp_command_busy:
+    in a,(99h)
+    rrca
+    jr c,vdp_command_busy
+    xor a
+    out (99h),a
+    ld a,8fh
+    out (99h),a
+    ret
+
+sms2msx_vdp_submit_command:
+    call sms2msx_vdp_wait_command
+    ld a,32
+    out (99h),a
+    ld a,91h
+    out (99h),a
+    ld bc,0f9bh
+    otir
+    ret

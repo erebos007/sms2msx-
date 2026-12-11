@@ -3,6 +3,8 @@ SECTION code_compiler
 PUBLIC demo_video_init, demo_video_present
 PUBLIC demo_color_state
 EXTERN sms2msx_vdp_write_address_regs
+EXTERN sms2msx_vdp_upload_page_regs
+EXTERN sms2msx_vdp_submit_command, sms2msx_vdp_wait_command
 EXTERN demo_color
 IFDEF SMS2MSX_MEGAROM
 EXTERN banked_call
@@ -22,10 +24,9 @@ demo_pattern:
     out (98h),a
     djnz demo_pattern
     ld de,1821h                   ; name row 1, column 1
-    xor a
-    call sms2msx_vdp_write_address_regs
     ld a,1
-    out (98h),a
+    ld hl,demo_cell
+    call sms2msx_vdp_upload_page_regs
     ei
 ENDIF
     xor a
@@ -64,30 +65,22 @@ ELSE
     rlca
     rlca
     or c
-    ld l,a
-    ld de,8*128+4
-    ld h,8
-demo_bitmap_rows:
-    push de
-    xor a
-    call sms2msx_vdp_write_address_regs
-    ld a,l
-    out (98h),a
-    out (98h),a
-    out (98h),a
-    out (98h),a
-    pop de
-    ld a,e
-    add a,128
-    ld e,a
-    jr nc,demo_bitmap_next
-    inc d
-demo_bitmap_next:
-    dec h
-    jr nz,demo_bitmap_rows
+    ld (demo_fill+12),a
+    ld hl,demo_fill
+    call sms2msx_vdp_submit_command
+    call sms2msx_vdp_wait_command
 ENDIF
     ei
     ret
+
+demo_cell: defb 1
+
+IF SMS2MSX_DEMO_VIDEO = 5
+SECTION data_compiler
+demo_fill:
+    defw 0,0,8,8,8,8
+    defb 0,0,0c0h                 ; color, ARG, HMMV
+ENDIF
 
 SECTION bss_compiler
 demo_color_state: defb 0

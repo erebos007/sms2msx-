@@ -13,7 +13,7 @@ PUBLIC wanted, scroll_changed, bg_anim_upload_sections, bg_anim_patterns, bg_ani
 PUBLIC good_frames, first_vblank_miss
 EXTERN banked_call, pl_video_present, pl_video_init, pl_video_before_sprites
 EXTERN pl_bitmap_begin_frame, pl_fast_game, pl_fast_period, pl_adaptive_game
-EXTERN pl_bitmap_wait_command, pl_bitmap_transfer
+EXTERN sms2msx_vdp_wait_command, pl_bitmap_transfer
 EXTERN pl_psg_reset, pl_psg_install_irq, pl_psg_button2, pl_psg_request
 EXTERN pl_title_start, pl_transition_intro, pl_demo_sample, pl_frontend_trigger, pl_finale_start
 PUBLIC pl_demo_elapsed, demo_held, pl_demo_active, pl_read_jump_live, pl_editor_active
@@ -49,8 +49,8 @@ EXTERN pl_sprite_cache_reset, _pl_prepare_actors, _pl_upload_staged_sprites
 EXTERN _pl_sprite_active_page, _pl_sprite_stage_page, _pl_color_run_count
 EXTERN _pl_color_run_first, _pl_color_run_size
 EXTERN _pl_pnt_dirty_reset, _pl_pnt_frame_scheduler_init, _pl_pnt_frame_prepare
-EXTERN _pl_pnt_frame_commit, _pl_pnt_chunk_reset, _pl_pnt_chunk_begin_limited
-EXTERN _pl_pnt_chunk_peek, _pl_pnt_chunk_ack
+EXTERN _pl_pnt_frame_commit, _sms2msx_pnt_chunk_reset, _sms2msx_pnt_chunk_begin_limited
+EXTERN _sms2msx_pnt_chunk_peek, _sms2msx_pnt_chunk_ack
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_upload_ram_atomic
 EXTERN _sms2msx_vdp_blank, _sms2msx_vdp_unblank
 EXTERN sms2msx_vdp_write_address_regs, sms2msx_vdp_upload_page_regs
@@ -213,7 +213,7 @@ terrain_assets:
     ld hl,slice
     push hl
     call banked_call
-    defw _pl_pnt_chunk_reset,4
+    defw _sms2msx_pnt_chunk_reset,4
     pop hl
     call pl_sprite_cache_reset
     xor a
@@ -1133,7 +1133,7 @@ transfer_chunk_size:
     ld l,b
     push hl
     call banked_call
-    defw _pl_pnt_chunk_begin_limited,4
+    defw _sms2msx_pnt_chunk_begin_limited,4
     pop de
     pop de
     pop de
@@ -1237,7 +1237,7 @@ collect_frame_terrain:
     ld hl,present_size
     push hl
     call banked_call
-    defw _pl_pnt_chunk_peek,4
+    defw _sms2msx_pnt_chunk_peek,4
     pop de
     pop de
     pop de
@@ -1256,9 +1256,9 @@ present_frame:
     or a
     jp z,commit_frame_state
     di
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     call pl_bitmap_transfer
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     ei
     jr commit_frame_state
 publish_frame_video:
@@ -1273,7 +1273,7 @@ commit_frame_state:
     ld hl,slice
     push hl
     call banked_call
-    defw _pl_pnt_chunk_ack,4
+    defw _sms2msx_pnt_chunk_ack,4
     pop de
     ld a,l
     or a

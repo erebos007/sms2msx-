@@ -1,37 +1,12 @@
 ; SCREEN 5 player on two display pages. Page 3 holds the clean ring.
 SECTION code_compiler
 PUBLIC pl_bitmap_actor_init, pl_bitmap_begin_frame, pl_bitmap_before_frame, pl_bitmap_offer_player
-PUBLIC pl_bitmap_draw_clock, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command, pl_bitmap_clone_tiles
+PUBLIC pl_bitmap_draw_clock, pl_bitmap_draw_player, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_clone_tiles
+EXTERN sms2msx_vdp_wait_command, sms2msx_vdp_submit_command
 EXTERN banked_call, pl_bitmap_pose_rects, _penguin
 EXTERN wanted, _pl_round_time_fp, _pl_ending_active
 EXTERN pl_campaign_anim, pl_editor_active
 EXTERN _pl_round_number, _pl_bg_anim_frame, pl_bitmap_anim_level1, pl_bitmap_anim_level2
-
-; The caller holds DI. Leave status register 0 selected for the BIOS.
-pl_bitmap_wait_command:
-    ld a,2
-    out (99h),a
-    ld a,8fh
-    out (99h),a
-bitmap_busy:
-    in a,(99h)
-    rrca
-    jr c,bitmap_busy
-    xor a
-    out (99h),a
-    ld a,8fh
-    out (99h),a
-    ret
-
-bitmap_command:
-    call pl_bitmap_wait_command
-    ld a,32
-    out (99h),a
-    ld a,91h
-    out (99h),a
-    ld bc,0f9bh
-    otir
-    ret
 
 ; A = tile count, DE = packed VRAM address on page 0.
 ; The CPU has already written the updated pixels to the clean ring.
@@ -55,11 +30,11 @@ pl_bitmap_clone_tiles:
     xor a
     ld (tiles_dy+1),a
     ld hl,tiles_x
-    call bitmap_command
+    call sms2msx_vdp_submit_command
     ld a,2
     ld (tiles_dy+1),a
     ld hl,tiles_x
-    jp bitmap_command
+    jp sms2msx_vdp_submit_command
 
 pl_bitmap_actor_init:
     xor a
@@ -73,10 +48,10 @@ pl_bitmap_actor_init:
     inc a
     ld (bitmap_defer_draw),a
     ld hl,copy_to_clean
-    call bitmap_command
+    call sms2msx_vdp_submit_command
     ld hl,copy_to_page2
-    call bitmap_command
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_submit_command
+    call sms2msx_vdp_wait_command
     call banked_call
     defw bitmap_poses_upload,6
     ret
@@ -129,7 +104,7 @@ pl_bitmap_begin_frame:
     ld (restore_dy+1),a
     ld hl,restore_x
     di
-    call bitmap_command
+    call sms2msx_vdp_submit_command
     ei
     ret
 
@@ -237,7 +212,7 @@ pl_bitmap_draw_player:
     ld (draw_dy+1),a
     ld hl,draw_x
     di
-    call bitmap_command
+    call sms2msx_vdp_submit_command
     ei
     ret
 
@@ -319,7 +294,7 @@ anim_blit:
     ld (anim_dx),a
     ld hl,anim_sx
     di
-    call bitmap_command
+    call sms2msx_vdp_submit_command
     ei
 anim_skip:
     inc ix
@@ -443,7 +418,7 @@ clock_ring_blit:
 clock_send:
     push ix
     pop hl
-    jp bitmap_command
+    jp sms2msx_vdp_submit_command
 
 ; E = R#2 value for the hidden bitmap page.
 pl_bitmap_next_page:

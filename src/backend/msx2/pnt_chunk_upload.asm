@@ -1,6 +1,10 @@
 ; Immutable PNT upload snapshot. The caller owns the scheduler revision
 ; and acknowledges a slice only after its VRAM transaction completes.
+IFDEF SMS2MSX_PNT_BANKED
 SECTION CODE_4
+ELSE
+SECTION code_compiler
+ENDIF
 PUBLIC _pl_pnt_chunk_reset, _pl_pnt_chunk_abort, _pl_pnt_chunk_begin
 PUBLIC _pl_pnt_chunk_begin_limited, _pl_pnt_chunk_peek, _pl_pnt_chunk_ack
 
@@ -12,7 +16,11 @@ defc ACTIVE = 5
 defc LIMIT = 6
 defc BUFFER = 7
 
+PUBLIC _sms2msx_pnt_chunk_abort
+_sms2msx_pnt_chunk_abort:
 _pl_pnt_chunk_abort:
+PUBLIC _sms2msx_pnt_chunk_reset
+_sms2msx_pnt_chunk_reset:
 _pl_pnt_chunk_reset:
     ld hl,2
     add hl,sp
@@ -32,12 +40,16 @@ reset_header:
     ld (hl),8
     ret
 
+PUBLIC _sms2msx_pnt_chunk_begin
+_sms2msx_pnt_chunk_begin:
 _pl_pnt_chunk_begin:
     push ix
     ld ix,4
     add ix,sp
     ld c,8
     jr begin_slice
+PUBLIC _sms2msx_pnt_chunk_begin_limited
+_sms2msx_pnt_chunk_begin_limited:
 _pl_pnt_chunk_begin_limited:
     push ix
     ld ix,4
@@ -109,6 +121,8 @@ begin_fail:
     pop ix
     ret
 
+PUBLIC _sms2msx_pnt_chunk_peek
+_sms2msx_pnt_chunk_peek:
 _pl_pnt_chunk_peek:
     push ix
     push iy
@@ -172,6 +186,8 @@ peek_return:
     pop ix
     ret
 
+PUBLIC _sms2msx_pnt_chunk_ack
+_sms2msx_pnt_chunk_ack:
 _pl_pnt_chunk_ack:
     push iy
     ld hl,4

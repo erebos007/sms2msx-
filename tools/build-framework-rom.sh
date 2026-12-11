@@ -17,4 +17,4 @@ esac
 "${ZCC:-zcc}" +msx -create-app -m -Ca-DSMS2MSX_DISPLAY_HZ="$hz" \
     -o "$out" "$root/src/core/main.asm" "$root/src/core/clock.asm" \
     "$root/src/core/input.asm" "$root/src/core/psg.asm" \
-    "$root/src/backend/msx2/vdp.asm" "$@"
+    "$root/src/backend/msx2/vdp.asm" "$root/src/backend/msx2/vdp_burst.asm" "$@"

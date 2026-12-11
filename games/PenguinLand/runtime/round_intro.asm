@@ -4,7 +4,7 @@ SECTION CODE_11
 PUBLIC pl_intro_run, pl_intro_wait_frame, pl_intro_mode
 EXTERN banked_call, wait_vblank, pl_frontend_buttons, title_rect, title_rect_high, pl_frontend_unpack, pl_frontend_unpack_high
 EXTERN _sms2msx_vdp_set_palette, _sms2msx_vdp_blank, _sms2msx_vdp_unblank
-EXTERN sms2msx_vdp_write_address_regs, pl_bitmap_wait_command
+EXTERN sms2msx_vdp_write_address_regs, sms2msx_vdp_wait_command
 EXTERN pl_psg_reset, pl_psg_request, _pl_round_number, _pl_round_lives, _pl_round_score_bcd
 EXTERN pl_intro_palette, pl_intro_fill, pl_intro_labels, pl_intro_digits
 EXTERN pl_intro_pose_0, pl_intro_pose_1, pl_intro_pose_2, pl_intro_pose_3, pl_intro_message
@@ -260,7 +260,7 @@ intro_wait_init:
     call wait_draw_actors
     ld hl,wait_page_copy
     call intro_command
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     ld hl,(wait_page_states)
     ld (wait_page_states+2),hl
     ld a,2
@@ -330,7 +330,7 @@ wait_redraw:
     call wait_select_state
     call wait_restore_actors
     call wait_draw_actors
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     ld a,1
     ld (wait_ready),a
     ei
@@ -485,7 +485,7 @@ wait_draw_actors:
     jp intro_command
 
 intro_command:
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     ld a,32
     out (99h),a
     ld a,91h

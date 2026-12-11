@@ -12,7 +12,7 @@ EXTERN _pl_color_run_count, _pl_color_run_first, _pl_color_run_size, _pl_bg_anim
 EXTERN _packed, _sat_shadow, _color_shadow, sms2msx_vdp_upload_page_regs
 EXTERN _penguin, _pl_player_sat_count, pl_video_option
 EXTERN pl_bitmap_init, pl_bitmap_transfer
-EXTERN pl_video_sound_reserve, pl_adaptive_game, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_draw_clock, pl_bitmap_next_page, pl_bitmap_commit_page, pl_bitmap_wait_command
+EXTERN pl_video_sound_reserve, pl_adaptive_game, pl_bitmap_before_frame, pl_bitmap_draw_player, pl_bitmap_draw_clock, pl_bitmap_next_page, pl_bitmap_commit_page, sms2msx_vdp_wait_command
 
 pl_video_init:
     xor a
@@ -180,7 +180,7 @@ pl_video_present:
     or a
     jr z,draw_bitmap_player
     di
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     call pl_bitmap_transfer
     ei
 draw_bitmap_player:
@@ -360,7 +360,7 @@ vblank_overrun:
 ; Prepare the whole register packet before choosing a publication line.
 bitmap_present:
     di
-    call pl_bitmap_wait_command
+    call sms2msx_vdp_wait_command
     call pl_bitmap_next_page
     ld a,(wanted)
     ld d,a

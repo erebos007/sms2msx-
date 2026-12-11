@@ -310,7 +310,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
  case "$mapper" in ASCII8) short=ascii8;; ASCII16) short=ascii16;; *) echo "Unsupported mapper: $mapper" >&2;exit 2;;esac
  rom="$OUT/penguinland_level01_${short}"
  "$Z88DK_HOME/bin/zcc" +msx -subtype=rom "-pragma-define:MAPPER_$mapper" \
-  -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -create-app -m \
+  -DPL_MUTABLE_BANKED -DSMS2MSX_BENCH_OUTI8 -DPL_NO_EGG_PUSH $C0_COMPILE_FLAGS -Ca-DSMS2MSX_PNT_BANKED=1 -create-app -m \
   -I"$ASSETS" -I"$ROOT/games/PenguinLand/runtime" -I"$ROOT/src/backend/msx2" -o "$rom" \
   "$PLAYABLE_MAIN" \
   src/backend/msx2/vdp.asm src/backend/msx2/vdp_burst.asm \
@@ -320,7 +320,7 @@ for mapper in $SMS2MSX_PLAYABLE_MAPPERS; do
   $C0_EXTRA_SOURCES $C0_EXTRA_H24 \
   games/PenguinLand/runtime/pnt_dirty_queue.asm \
   $PNT_SOURCES \
-  games/PenguinLand/runtime/pnt_chunk_upload.asm \
+  src/backend/msx2/pnt_chunk_upload.asm \
   $BANK_STUBS "$BANK3" $BANK6 $POSTMAP_RUNTIME > "$rom.build.log" 2>&1
  python3 - "$rom.map" "$PLAYABLE_MAIN" <<'PYMAP'
 from pathlib import Path
