@@ -1,0 +1,18 @@
+---
+name: sms2msx-port
+description: Porter un jeu Sega Master System vers MSX2 avec SMS2MSX, corriger un écart de fidélité à partir du Z80 source ou intégrer au framework une recette vérifiée sur un portage.
+---
+
+# Portage SMS vers MSX2
+
+Lire les instructions du dépôt et les entrées pertinentes de `NEXT_SESSION.md`. Identifier le jeu, la version de référence, le profil matériel et les livrables demandés. Garder les sources privées et les ROM originales dans les entrées locales du build.
+
+## Boucle de travail
+
+1. **Lire la source SMS.** Retrouver la routine Z80, ses appelants, ses tables et ses écritures. Relever l’ordre des sondes, les bornes, le signe, la précision fixe, les wraps et le tick auquel l’effet devient visible. Confirmer les cas ambigus avec un scénario équivalent sur SMS. Demander l’accord du propriétaire avant toute déviation de comportement.
+2. **Porter le contrat.** Écrire le runtime de jeu en Z80. Garder états, collisions, animations et transitions dans l’adaptateur du jeu. Adapter les unités, les accès et la cadence aux interfaces SMS2MSX. Les générateurs et les tests hôtes peuvent rester dans leurs langages existants.
+3. **Vérifier aux entrées normales.** Comparer les traces SMS et MSX2 en ticks de simulation. Utiliser une sonde ciblée pour isoler un cas limite, puis rejouer depuis le titre avec les seules entrées utilisateur pour valider un parcours naturel. Consigner ce qui a réellement été terminé.
+4. **Optimiser sur mesure.** Isoler le temps CPU de préparation, le débit VRAM, les commandes VDP et les vblanks dépassés. Comparer les ticks, les images réellement présentées et le temps de jeu. Réexécuter le scénario de fidélité sur le même build après chaque changement de cadence.
+5. **Capitaliser et livrer.** Choisir la couche et le test selon les [recettes d’intégration](references/recettes.md). Regrouper les changements liés en lots, produire les ROM demandées et noter commit, profil, SHA-256, résultats et limites. Vérifier la marge du code fixe, des banques et du VBlank selon le périmètre.
+
+Pour les cas concrets qui ont motivé ces règles, lire le [retour d’expérience Penguin Land](references/penguin-land.md). Pour une correction locale, ouvrir uniquement la recette et les références dont elle dépend.

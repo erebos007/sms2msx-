@@ -53,6 +53,9 @@ Keep CPU-stream and VDP-command rendering paths independent where their performa
 
 ## Evidence-to-abstraction workflow
 
+The [SMS2MSX porting skill](../skills/sms2msx-port/SKILL.md) turns this
+workflow into integration recipes with entry points and validation criteria.
+
 Use the original SMS Z80 code as the specification for every game behavior.
 Use the supplied source and tables when available, with the corresponding SMS
 ROM and traces to confirm control flow and timing. For each behavior:
