@@ -25,4 +25,4 @@ Ce guide complète le [tutoriel](TUTORIEL_PORTAGE.md). Installer ou ouvrir le [s
 | Coût | Ticks, présentations, temps, dépassements ou marge des banques selon le changement. |
 | Reste ouvert | Scènes, comportements ou profils encore non vérifiés avec le blocage concret. |
 
-Les preuves appartiennent au build mesuré. Indiquer clairement lorsqu’une scène est un prototype. Limiter les sorties d’outils aux traces qui expliquent une décision. Respecter l’autorisation requise par `AGENTS.md` avant toute publication.
+Les preuves appartiennent au build mesuré. Indiquer clairement lorsqu’une scène est un prototype. Limiter les sorties d’outils aux traces qui expliquent une décision.

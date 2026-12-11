@@ -12,7 +12,7 @@ Les correctifs ont ensuite couvert les acteurs, les collisions et les cas limite
 - **Puits de droite, manche 2.** Dans le replay MSX2, l’œuf touche le support à Y écran=149 et le repère vaut 128. `Egg_Fall` en $16E3–$16EB teste repère + 8. La casse observée concorde avec ce test. Conserver ce cas comme preuve ciblée. Le replay normal reste partiel à Y monde=384 et la manche 50 a seulement été entamée.
 - **Cadence et musique.** Un gain de temps CPU en médiane ne garantit pas une nouvelle image. Comparer plusieurs secondes avec des entrées équivalentes. L’ajustement de cadence du pilote se mesure aux positions et au compteur Time. La musique doit rester indépendante du saut d’images.
 - **Gangow tronqué et écrans corrompus.** La limite de sprites par ligne impose des décisions de visibilité au niveau des groupes. Un écart entre les 192 lignes chargées et la hauteur VDP active peut laisser visibles des pixels obsolètes. Les captures SMS/MSX2 et les lectures VRAM servent à distinguer données, conversion et composition.
-- **Déblocage temporaire.** Les tests ont contrôlé l’entrée en manche 50, une empreinte SRAM identique et le retour à 30 manches après redémarrage. Le code a été ajouté sur autorisation explicite. Voir `b924e1b`.
+- **Déblocage temporaire.** Les tests ont contrôlé l’entrée en manche 50, une empreinte SRAM identique et le retour à 30 manches après redémarrage. Voir `b924e1b`.
 
 ## Entrées dans le dépôt
 
