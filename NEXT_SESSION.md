@@ -1,3 +1,11 @@
+## Lot — Codes du titre, Gangow et crédit MSX2
+
+Source `856b3cc`, candidat ASCII8 SCREEN 5 blit 256 Kio dans `validation-locale/video-outputs-dev-credit`. SHA-256 `2ac914793c5e5f3b79227132114eb8c9343a35c37bd466c25d9ac85ee6b6decd`. Code fixe $5EFB. Construction habituelle avec `SMS2MSX_DEV_EGG_CODE=1`. Une construction standard désactive ce code.
+
+- `Title_SecretCode`, table SMS $4BA8. Sur le premier menu du titre, Gauche Gauche Droite Droite Bas Haut Gauche Droite, puis bouton 1 ou 2, lance le test sonore. Avec le profil de développement, Haut Haut Bas Bas Gauche Droite Gauche Droite N Espace protège l’œuf jusqu’au redémarrage. Le code confirme par un son. Les causes de perte propres à l’œuf passent par une garde, les chutes protégées font suivre la caméra et l’abandon volontaire reste possible. L’activation est testée au clavier et la protection par une chute provoquée au débogueur pour isoler le cas.
+- Le mode 2 du V9938 limite la visibilité à huit sprites par ligne. Dans la scène de concurrence reconstituée sous openMSX, la ROM précédente plaçait tous les motifs de Gangow en SAT mais en perdait sur 64 recouvrements motif-ligne. Le candidat rend les huit motifs de l’ours dans cette scène. La SAT donne la priorité aux ours devant les obstacles et refuse un groupe entier si son recouvrement excède le budget. Cette règle conservatrice peut masquer ponctuellement un acteur plutôt que de tronquer son sprite.
+- La dernière image de la finale porte la ligne « MSX2 PORT: EREBOS007 & CODEX ». Vérifiée dans le bitmap généré et dans la VRAM openMSX. Le parcours de la manche 1 à la 2 passe, code dormant, avec trois vies et zéro dépassement VBlank relevé au panneau.
+
 ## Lot — Fondu de perte et abandon pendant un bonus
 
 Source `d245244`, ASCII8 SCREEN 5 blit, 256 Kio, dossier `validation-locale/video-outputs-fade-freeze`, SHA-256 `7aa74063fbe2aef9601186ff7478cab0ce309a0a52b870cb939e2e6ca2a282e0`. Fin fixe $5EE5, banque 4 $3FC6. Génération par `build-audio.sh`, profil auto.
