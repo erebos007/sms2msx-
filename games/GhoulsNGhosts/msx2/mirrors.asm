@@ -19,7 +19,7 @@ select_world:
     ld ($e77d),a
     ld hl,$a000
     ld de,$fc00
-    ld bc,$300
+    ld bc,$3c0
     ldir
     jp $fc00
 normal_mirrors:

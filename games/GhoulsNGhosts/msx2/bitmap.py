@@ -33,8 +33,10 @@ def corridor(rom, zone, width):
                         sum(((v >> bit) & 1) << i for i, v in enumerate(planes))
                         for bit in range(7, -1, -1)
                     ]
-                    # Palette 0, 2 and 15 are identical black in this corridor.
-                    pixels = [0 if ink in (2, 15) else ink for ink in pixels]
+                    # Keep the SMS lightning cycle on 15. Move grey to 2 so OR 1|2 gives armour on 3.
+                    pixels = [
+                        0 if ink == 2 else 2 if ink == 3 else ink for ink in pixels
+                    ]
                     rows[16 * j + 8 * (q // 2) + py].extend(
                         (a << 4) | b for a, b in zip(pixels[::2], pixels[1::2])
                     )
@@ -67,7 +69,18 @@ def pack(cart, panorama, gaps):
     assert len(slots) == len(set(slots))
     index = {}
     for x, strip in enumerate(strips):
-        for part in range(6):
+        # Cache the first 160 rows of the initial viewport in VRAM page 1.
+        # Each column references the longest matching 32-line prefix.
+        base = 0 if x < 144 else 144
+        count, source = max(
+            (k, i)
+            for i in range(16)
+            for k in range(6)
+            if strip[: 256 * k] == strips[base + i][: 256 * k]
+        )
+        entry = 33 * 16384 + 0x3000 + x * 16
+        cart[entry + 12 : entry + 14] = bytes((source * 16, count))
+        for part in range(count, 6):
             block = strip[part * 256 : part * 256 + 256]
             if block not in index:
                 assert slots, "No free 256-byte transfer slot"
@@ -79,10 +92,17 @@ def pack(cart, panorama, gaps):
                 index[block] = bytes([bank, 128 + slot])
             pos = 33 * 16384 + 0x3000 + x * 16 + part * 2
             cart[pos : pos + 2] = index[block]
-    # Read back every entry using the Z80 addressing convention.
+    # Verify both the cache references and CPU transfers.
     for x, strip in enumerate(strips):
-        for part in range(6):
-            pos = 33 * 16384 + 0x3000 + x * 16 + part * 2
+        entry = 33 * 16384 + 0x3000 + x * 16
+        source, count = cart[entry + 12 : entry + 14]
+        view = first if x < 144 else second
+        assert strip[: count * 256] == b"".join(
+            view[y * 128 + source // 2 : y * 128 + source // 2 + 8]
+            for y in range(count * 32)
+        )
+        for part in range(count, 6):
+            pos = entry + 2 * part
             bank, high = cart[pos : pos + 2]
             start = bank * 16384 + (high - 128) * 256
             assert cart[start : start + 256] == strip[part * 256 : part * 256 + 256]

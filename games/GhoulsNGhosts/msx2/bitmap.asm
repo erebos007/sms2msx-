@@ -21,6 +21,8 @@ defc cached=$e778
 defc correction=$e777
 defc backlog=$e76d
 enter5:
+    ld a,$ff
+    ld ($e750),a
     ld a,$28
     out ($99),a
     ld a,$88
@@ -71,6 +73,18 @@ enter5:
     call send_image
     xor a
     call set14
+    ld hl,seed
+    call issue
+    ; Only at level load, with display blanked.
+seed_wait:
+    call ce_status
+    jr nz,seed_wait
+    xor a
+    ld (pending),a
+    ld ($e780),a
+    ld ($e781),a
+    ld ($e782),a
+    ld ($e783),a
     ld a,31
     jp switch
 send_image:
@@ -89,11 +103,14 @@ leave5:
     ; Discard an unfinished back page before a menu changes the VDP mode.
     xor a
     ld (part),a
+    ld (pending),a
     out ($99),a
     ld a,$ae
     out ($99),a
     xor a
     ld (enabled),a
+    ld a,$ff
+    ld ($e750),a
     ld a,4
     out ($99),a
     ld a,$80
@@ -121,24 +138,15 @@ same_direction:
     jp z,request
     cp 7
     jp c,stream
-    ld a,2
-    out ($99),a
-    ld a,$8f
-    out ($99),a
-    in a,($99)
-    and 1
-    ld b,a
-    xor a
-    out ($99),a
-    ld a,$8f
-    out ($99),a
-    ld a,b
-    or a
+    call ce_status
     jr z,swap
     ld hl,busy
     inc (hl)
     jp adjust
 swap:
+    ld a,(pending)
+    or a
+    jp nz,cache_copy
     ; Hold a predicted page until R18 can absorb the 16-pixel transition.
     ld hl,($c05e)
     ld de,(origin)
@@ -261,13 +269,8 @@ copy_new:
     ld (command+3),a
     xor 1
     ld (command+7),a
-    ld a,32
-    out ($99),a
-    ld a,$91
-    out ($99),a
     ld hl,command
-    ld bc,$0f9b
-    otir
+    call issue
     ld a,1
     ld (part),a
 stream:
@@ -287,6 +290,30 @@ stream:
     ld l,a
     ld a,(part)
     dec a
+    jr nz,select_part
+    ; A hit replaces one to five CPU transfers. Defer the second VDP command
+    ; until the 240-pixel overlap copy has completed.
+    push hl
+    set 3,l
+    set 2,l
+    ld a,(hl)
+    ld (hit),a
+    inc hl
+    ld a,(hl)
+    pop hl
+    or a
+    jr z,select_part
+    ld (pending),a
+    ld b,a
+    rrca
+    rrca
+    rrca
+    ld (hit+10),a
+    ld a,b
+    inc a
+    ld (part),a
+    dec a
+select_part:
     ld b,a
     add a,a
     or l
@@ -367,6 +394,8 @@ command:
     defb 0,0,$d0
 
 resume5:
+    ld a,$ff
+    ld ($e750),a
     ld a,1
     ld (enabled),a
     ld a,6
@@ -383,19 +412,59 @@ resume5:
     out ($99),a
     ret
 
-; The two reclaimed entries follow the SMS sprite palette through fades.
+
+ce_status:
+    ld a,2
+    out ($99),a
+    ld a,$8f
+    out ($99),a
+    in a,($99)
+    and 1
+    ld b,a
+    xor a
+    out ($99),a
+    ld a,$8f
+    out ($99),a
+    ld a,b
+    or a
+    ret
+issue:
+    ld a,32
+    out ($99),a
+    ld a,$91
+    out ($99),a
+    ld bc,$0f9b
+    otir
+    ret
+seed:
+    defw 0,512,0,256,256,160
+    defb 0,0,$d0
+hit:
+    defw 0,256,0,768,16,64
+    defb 0,0,$d0
+pending: defb 0
+cache_copy:
+    xor a
+    ld (pending),a
+    ld hl,$e780
+    inc (hl)
+    ld a,(edge)
+    ld (hit+4),a
+    ld a,(front)
+    xor 1
+    ld (hit+7),a
+    ld hl,hit
+    call issue
+    jp adjust
+
 sprite_inks:
     ld a,2
     out ($99),a
     ld a,$90
     out ($99),a
-    ld a,($c2d6)
+    ld a,($c2c3)
     call emit_ink
-    ld a,15
-    out ($99),a
-    ld a,$90
-    out ($99),a
-    ld a,($c2d5)
+    ld a,($c2d6)
 emit_ink:
     and $3f
     ld e,a

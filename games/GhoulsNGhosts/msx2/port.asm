@@ -442,6 +442,10 @@ ENDIF
     ld a,$81
     out ($99),a
     ret
+IFDEF BITMAP
+palette:
+    jp $f843
+ELSE
 palette:
     ld hl,$c2c0
     ld de,$e750
@@ -477,12 +481,8 @@ pal_loop:
     ld a,(de)
     out ($9a),a
     djnz pal_loop
-IFDEF BITMAP
-    ld a,($e760)
-    or a
-    jp nz,$fc0c
-ENDIF
     ret
+ENDIF
 ; PNT scroll. Two adjacent copies of each row prevent horizontal wrap spills.
 sms2msx_game_present:
     ld hl,irqcount
@@ -618,6 +618,11 @@ ENDIF
     inc hl
     djnz satloop
 satend:
+IFDEF BITMAP
+    ld a,($e760)
+    or a
+    call nz,$f840
+ENDIF
     ld a,$d8
     ld (de),a
     ld a,e
@@ -708,6 +713,16 @@ zone_ok:
 ; New player patterns requested by the game. A is the source bank/flags.
 dynamic:
     ld ($c02f),a
+IFDEF BITMAP
+    ; The code runs in RAM. Select the mirror path once per transfer.
+    bit 5,a
+    ld a,direct-reverse_mask
+    jr z,set_path
+    xor a
+set_path:
+    ld (mask_path+1),a
+    ld a,($c02f)
+ENDIF
     and $1f
     call switch
     ld hl,($c136)
@@ -768,11 +783,17 @@ shade:
     inc hl
     or (hl)
     inc hl
+IFDEF BITMAP
+mask_path:
+    jr direct
+reverse_mask:
+ELSE
     push hl
     ld hl,$c02f
     bit 5,(hl)
     pop hl
     jr z,direct
+ENDIF
     push hl
     ld h,1
     ld l,a
@@ -785,6 +806,11 @@ direct:
     or c
     jr nz,dynloop
 dyn_end:
+IFDEF BITMAP
+    ld a,($e760)
+    or a
+    call nz,$f740
+ENDIF
     xor a
     ld ($c135),a
     ret

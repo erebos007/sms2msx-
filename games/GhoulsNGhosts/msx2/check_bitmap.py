@@ -6,7 +6,11 @@ def check_page(cart, x, page, registers, pixels):
     assert x % 16 == 8 and (8 <= x <= 2040 or 2312 <= x <= 3576)
 
     def address(i, y):
-        entry = 33 * 16384 + 0x3000 + (x // 16 + i) * 16 + 2 * (y // 32)
+        entry = 33 * 16384 + 0x3000 + (x // 16 + i) * 16
+        source, count = cart[entry + 12 : entry + 14]
+        if y < count * 32:
+            return (32 if x < 2312 else 34) * 16384 + 128 * y + source // 2
+        entry += 2 * (y // 32)
         bank, high = cart[entry : entry + 2]
         return bank * 16384 + (high - 128) * 256 + 8 * (y % 32)
 

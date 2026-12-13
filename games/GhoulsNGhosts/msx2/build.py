@@ -325,13 +325,28 @@ for small, bitmap, adaptive in [
         assert len(pace) <= 160
         cart[n + 0x1260 : n + 0x1260 + len(pace)] = pace
     if bitmap:
-        # Reclaim two duplicate blacks for the armour and hearts.
+        # Player pose data ends before the two extra mode-2 masks.
+        for ptr in range(0x3D6D, 0x3E99, 4):
+            addr = offset(rom[ptr + 2], word(rom, ptr))
+            assert word(rom, addr) <= 20 * 32
+        # Reserve index 3 for armour and keep the original flash at 15.
         for zone in (0, 1):
             record = word(rom, 0x4593 + 2 * zone)
             pal = offset(rom[record + 4], word(rom, record + 9))
             assert rom[pal] == rom[pal + 2] == rom[pal + 15] == 0
             ink = n + 0x1100 + 16 * zone
-            cart[ink + 5 : ink + 8] = bytes([15, 2, 2])
+            for k in range(16):
+                if cart[ink + k] == 3:
+                    cart[ink + k] = 2
+            cart[ink + 6 : ink + 8] = bytes([3, 3])
+        layers = out / (name + "-layers.asm")
+        layers.write_text(here.joinpath("layers.asm").read_text())
+        subprocess.run(["z88dk-z80asm", "-b", str(layers)], cwd=root, check=True)
+        layer_code = layers.with_suffix(".bin").read_bytes()
+        assert len(layer_code) <= 448
+        assert layer_code[192:256] == bytes(64)
+        cart[table + 64 : table + 256] = layer_code[:192]
+        cart[table + 320 : table + 64 + len(layer_code)] = layer_code[256:]
         assert cursor <= extra + 0x2000
         worker = out / (name + "-bitmap.asm")
         worker.write_text(
@@ -340,7 +355,7 @@ for small, bitmap, adaptive in [
         )
         subprocess.run(["z88dk-z80asm", "-b", str(worker)], cwd=root, check=True)
         data5 = worker.with_suffix(".bin").read_bytes()
-        assert len(data5) <= 768
+        assert len(data5) <= 960
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5
         # The bootstrap copies 1300h bytes following blob. Only its tail
         # beyond the copy is available once bank 0 is mapped at 8000h.
@@ -351,7 +366,7 @@ for small, bitmap, adaptive in [
             + [
                 (n + 0x1300, 16384),
                 (cursor, extra + 8192),
-                (extra + 8192 + 768, 32 * 16384),
+                (extra + 8192 + 960, 32 * 16384),
             ],
         )
         assert len(cart) == 576 * 1024

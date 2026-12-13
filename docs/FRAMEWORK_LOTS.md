@@ -81,3 +81,16 @@ b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.
 21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
 6cb2dc4f23f8fee6306125ebc43d06b15b700076bd75767af671a039e0eef576  gng-ascii16-s5.rom
 ```
+
+## 13 décembre 2026 — Intégration V9938 après 97de943
+
+La variante hybride de 576 Kio utilise les éclairs de la SMS, un cache HMMM en page 1 et une couche OR sur la tuile 2 du joueur en zones 0 et 1. La ROM SCREEN 4 est inchangée. Le changement de mode en milieu d’image reste hors jeu. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Campagne complète réussie sur openMSX avec la réassemblée SMS v1.2 et SMS Plus GX ebb3fe1.
+
+Sur cinq secondes de marche, les deux hybrides atteignent 299 mises à jour comme la SMS. En ASCII8, 179 publications de sprites sont omises contre 164 auparavant. Les 4 341 résultats de contact concordent sur le rejeu de 1 800 mises à jour. Les 240 bandes du lot 25ffbd0 correspondent après normalisation des indices de gris et de flash. Vérifier la lisibilité et la fluidité sur MSX2 réel et poursuivre la partie au-delà du premier passage de zone.
+
+```
+b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.rom
+96d85303cf37bdbd2d41b9a691ee817f37a5b1f7d9434e7a590603840e755bbf  gng-ascii8-s5.rom
+21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
+5e1db3f42cd2c970ca0d1b02468991b728d4fae9a00d3a63e7d12d9bc7b7e58b  gng-ascii16-s5.rom
+```

@@ -17,6 +17,7 @@ python3 "$d/actors.py" --actions
 python3 "$d/actors.py" --route
 python3 "$d/cadence.py" build/gng/ref-130.log
 python3 "$d/lifecycle.py"
+python3 "$d/video_features.py"
 python3 "$d/transition.py"
 python3 "$d/shops.py"
 python3 "$d/bosses.py"
