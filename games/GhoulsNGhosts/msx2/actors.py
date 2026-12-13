@@ -18,8 +18,8 @@ for start, delay in cases:
     pad = (out / f"{start}.pad").read_bytes() if isinstance(start, str) else b""
     assert len(pad) == (count if isinstance(start, str) else 0)
     reference = (out / f"ref-{start}.bin").read_bytes()
-    for mapper in ("ASCII16", "ASCII8"):
-        for mode in ("s5", "s4"):
+    for mapper in ("ASCII8",):
+        for mode in ("s5",):
             name = f"gng-{mapper.lower()}-{mode}"
             result = out / f"{name}-{start}.bin"
             with tempfile.TemporaryDirectory() as work:

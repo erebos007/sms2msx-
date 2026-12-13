@@ -19,8 +19,8 @@ expected = {
     14: set(range(0x2B, 0x32)),
     15: {0x3A, 0x3B},
 }
-for mapper in ("ASCII16", "ASCII8"):
-    for suffix in ("-s5", "-s4"):
+for mapper in ("ASCII8",):
+    for suffix in ("-s5",):
         for zone, types in expected.items():
             with tempfile.TemporaryDirectory() as work:
                 w = Path(work)

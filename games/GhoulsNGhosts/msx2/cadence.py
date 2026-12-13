@@ -20,8 +20,8 @@ if len(sys.argv) > 1:
         "SMS steps in 300 frames",
         sum(row[0] - reference[0][0] < 300 for row in reference),
     )
-for mapper in ["ASCII16", "ASCII8"]:
-    for suffix in ("", "-s4", "-s5"):
+for mapper in ["ASCII8"]:
+    for suffix in ("-s5",):
         name = "gng-" + mapper.lower() + suffix
         with tempfile.TemporaryDirectory() as work:
             script = Path(work) / "walk.tcl"

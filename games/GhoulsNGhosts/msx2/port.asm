@@ -435,6 +435,7 @@ IFDEF BITMAP
     call nz,$fc06
     ld a,($c035)
 keep_mode:
+    call $f846
 ENDIF
     and $40
     or $20
@@ -445,8 +446,8 @@ ENDIF
     ret
 palette:
     ld a,($e784)
-    or a
-    jp nz,$fc00
+    dec a
+    jp z,$fc00
 IFDEF BITMAP
     jp $f843
 ELSE
@@ -733,7 +734,10 @@ zone_ok:
 dynamic:
     ld ($c02f),a
 IFDEF BITMAP
-    ; The code runs in RAM. Select the mirror path once per transfer.
+    ; The packer only rewrites pose streams in banks 6 and 7.
+    jp $f740
+unpacked:
+    ld a,($c02f)
     bit 5,a
     ld a,direct-reverse_mask
     jr z,set_path
@@ -837,11 +841,6 @@ direct:
     or c
     jr nz,dynloop
 dyn_end:
-IFDEF BITMAP
-    ld a,($e760)
-    or a
-    call nz,$f740
-ENDIF
     xor a
     ld ($c135),a
     ret

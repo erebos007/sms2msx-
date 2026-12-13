@@ -39,6 +39,11 @@ finish_tick:
 normal_wait:
     rst $10
     rst $28
+    ; 0684 services the pose first. A pending C800 would otherwise stall
+    ; enemy animation at 5583 even on a tick that did not skip presentation.
+    di
+    call $06a0
+    ei
     ld hl,frame_stamp
     inc (hl)
     jp $0c8c

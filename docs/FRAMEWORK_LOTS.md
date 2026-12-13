@@ -113,3 +113,11 @@ dbccac963eedc9cd4b5f9b3c77fccafef9ad99f599f169d74b02340054b2d84f  gng-ascii8-s5.
 Le test logique en 1984 laissait passer une corruption du titre et des écarts de phase entre la page du décor et la table des sprites. Ajouter au contrôle des collisions un relevé de chaque rafraîchissement, y compris les présentations sautées. Le rejeu visual_replay.py utilise le clavier et lit la palette, le message de départ, R18 et les coordonnées des cœurs. Il ne modifie aucune donnée de jeu.
 
 Le traitement des couleurs par ligne se fait à la construction. Le titre complet, la vue de départ et la copie de cache sont préparés avant affichage. Les essais ont isolé deux sauts résiduels de trois pixels lors des transferts de bord. Écrire R18 avant le transfert a supprimé ces deux sauts sur le rejeu. Recaler la table déjà envoyée avant chaque bascule de page a aussi évité trois sorties partielles des cœurs à droite. Le coût reste mesurable sur la cadence logique. Les détails et limites figurent dans games/GhoulsNGhosts/msx2/README.md.
+
+## 2026-12-13 — Couleurs et poses après e93316e
+
+Le défaut du texte venait de la réduction de couleurs après décodage. Le contrôle ROUND compare la VRAM et la palette actives au rendu des quatre plans de la capture SMS. La table de noms du jeu doit être complète avant conversion. Déclencher cette conversion sur le seul chargement de la police cassait le retour de pause et de boutique.
+
+Le contrôle par descripteur doit couvrir la table entière. Le relevé à la mise à jour 170 a révélé une lecture de la pose A56A en banque 7, après six descripteurs de grandes poses en banque 10. Les 82 poses sont désormais préparées et contrôlées dans les deux orientations. Les objets des deux premiers couloirs utilisent les mêmes principes de couche additionnelle et de conservation de la silhouette quand le V9938 sature. Voir pose.py, details.asm et video_features.py.
+
+Après accélération, divergence en C553 au 874e appel sur le trajet injecté. Le traitement de la file C800 à la fin des deux chemins du régulateur restaure les 4 341 résultats de contact. Vérifier la file de transferts et les états des acteurs à chaque optimisation, même si le nombre d’appels du joueur est satisfaisant.

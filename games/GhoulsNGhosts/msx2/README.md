@@ -8,7 +8,7 @@ MSX2 avec 64 Kio de RAM et 128 Kio de VRAM. Spécifier le mapper correspondant a
 
 ## Version compacte ASCII8
 
-La cartouche hybride `gng-ascii8-s5.rom` est autonome et tient dans 512 Kio (524 288 octets). Utiliser le mapper ASCII8. La construction par défaut fournit aussi la variante SCREEN 4 séparée. Ajouter `--all` pour les témoins et les tests comparatifs ASCII16. Le profil de test est le MSX2 C-BIOS de 64 Kio avec 128 Kio de VRAM.
+La construction par défaut et la campagne active ciblent uniquement `gng-ascii8-s5.rom` en ASCII8, 512 Kio (524 288 octets). Le profil de test est le MSX2 C-BIOS de 64 Kio avec 128 Kio de VRAM. Les variantes historiques restent accessibles via --all.
 
     openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
 
@@ -16,13 +16,16 @@ La cartouche hybride `gng-ascii8-s5.rom` est autonome et tient dans 512 Kio (524
 
 Le constructeur reconstruit les deux jeux de motifs, les retournements et les textes de B9AC en banque 30. Le V9938 reçoit le titre complet en SCREEN 5 écran éteint. La palette du logo suit C2D0, les encres 13 et 14 reprennent le rouge et le blanc de C2CF et C2CE. Le score supérieur est celui du premier démarrage. La routine BAB3 pilote le clignotement par le bit 5 de C049. Une copie de la ligne du message est conservée à Y=712. Le code de titre en FC00 est remplacé au chargement du niveau.
 
-La marche ASCII8 de cinq secondes produit 292 appels joueur contre 299 sur SMS et 169 omissions de présentation. Le trajet logique est identique sur les 292 appels comparés. Le positionnement des sprites et le transfert des colonnes restent coûteux pendant le jeu.
+Le second jeu de caractères est partagé avec la pause et les boutiques. Le passage à l’affichage détecte la table de noms du message ROUND, puis charge en banque 30 la routine A300. Elle dessine la page à partir des 120 motifs SMS, avec quatre retournements issus de 753E. Un appel sur chaque chargement de police détruisait la routine du niveau en FC00 au retour des boutiques.
+
+Sur cinq secondes, la marche donne 300 appels joueur contre 299 SMS. Les 300 premiers états correspondent à la référence. Le compteur de présentations sautées indique 166. La routine 0684 peut donner priorité à une pose sur la file C800. Traiter le reliquat via 06A0 aussi après l’attente normale évite de décaler d’un appel l’animation en 5583.
 
 ### Rendu des deux premières zones
 
-- **Palette.** Le décor conserve l’indice 15 de la SMS pour le flash noir et blanc. Une modification isolée de cette entrée écrit deux octets de couleur sans toucher aux pixels. L’ancien noir redondant 2 reçoit le gris de 3. La couleur 3 reprend la teinte 6 de la palette des sprites. L’indice 13 reprend le rouge de C2D5. Le noir 13 du premier décor est converti en 0. Les cœurs à X=248 sont rentrés de huit pixels pour le débordement de R18.
+- **Palette.** Le flash reste sur 15. Le gris du décor passe en 2 et le rouge des cœurs en 13. Les encres SMS 6 et 7, auparavant fusionnées, utilisent 11 et 3. La capture de jeu montre 36h et 3Ah, soit deux bleus de luminosités différentes, avec du blanc en 2 côté SMS. Les cœurs à X=248 sont rentrés de huit pixels.
 - **Cache VRAM.** À l’entrée de la zone, HMMM conserve les 160 premières lignes de la vue initiale sur la page 1. Les pages 2 et 3 restent réservées au double tampon. Lors du défilement, le V9938 réutilise les portions identiques et le processeur envoie les blocs restants.
-- **Sprites OR.** Une seule tuile 8 × 8 de la pose d’Arthur, la tuile 2, reçoit une seconde couche. Le V9938 combine les indices 1 et 2 pour obtenir la teinte 3. Si la table contient déjà 32 sprites ou si huit cellules peuvent toucher les lignes visées, le moteur conserve la version à une couche. La gestion des collisions reste celle du jeu SMS.
+- **Sprites.** Le constructeur lit les 82 descripteurs de 3D6D à 3EB4. Les deux orientations, couleurs et détails tiennent dans la taille des données initiales. L’adresse de chaque pose et sa longueur restent inchangées. Les motifs 20 et 21 affichent un second masque sur les tuiles 2 et 3. Une pose de plus de 20 tuiles utilise directement ces emplacements et désactive la couche supplémentaire.
+- **Objets.** En banque 17, la routine 8500 utilise les tables 8800 et 8900 puis les masques et les encres à partir de 8A00. Trois paires supplémentaires au maximum occupent les motifs 22 à 27, dans l’ordre des objets SMS. Chaque paire précède sa base et garde sa propre couleur. Le compteur dynamique 4580 est exclu. À saturation de la table ou des huit sprites par ligne, le moteur conserve la base. Les pixels de contour d’indice 1 sont transparents et peuvent laisser voir le décor.
 
 Les autres zones utilisent SCREEN 4. Le changement de mode en milieu d’image reste expérimental. Les mesures proviennent d’openMSX. La validation sur machine physique et une partie complète restent à faire.
 
@@ -39,15 +42,14 @@ audio_check.py exécute le pilote de chaque ROM ASCII8 sous SkoolKit et compare 
 Depuis la racine du dépôt avec le DevLab et les dépendances Python de GhoulsNGhosts installés, remplacer les chemins par ceux de la [reproduction SMS](../README.md).
 
     . tools/env.sh
-    python3 games/GhoulsNGhosts/msx2/build.py /chemin/GNG-v1.2.sms --all
+    python3 games/GhoulsNGhosts/msx2/build.py /chemin/GNG-v1.2.sms
     python3 games/GhoulsNGhosts/msx2/verify.py
-    python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII16
-    python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII8
+    python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII8 -s5
     openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
 
 Les ROM, maps et captures sont locales sous build/gng. Pour le jeu et les ressources privées, ne distribuer que les scripts.
 
-## SCREEN 4
+## Ancien moteur SCREEN 4 et zones de repli
 
 Le répertoire des blocs compressés est en banque 17. Les tuiles sont converties hors ligne en motifs, couleurs, masques et encres par ligne. Le titre possède sa propre table de 768 adresses. La banque 31 fournit jusqu’à 64 variantes retournées par jeu de motifs compatible. Les cartes et collisions utilisent toujours les données originales. La routine 3EC6 actualise les deux copies des colonnes du tampon circulaire E000. Le V9938 affiche le défilement fin via R18 et R23. Le cache des couleurs évite de retransmettre les lignes des sprites statiques inchangés.
 
@@ -59,9 +61,8 @@ Limites connues du prototype : deux couleurs par huit pixels de décor, réducti
 
 ## Essai du 13 décembre 2026
 
-Choisir le mapper indiqué dans le nom. Le fichier sans suffixe conserve le témoin. Les suffixes -s4 et -s5 activent le saut adaptatif. Le titre utilise SCREEN 5 dans les deux cas. Appuyer sur Espace et attendre le premier niveau pour comparer.
+Utiliser ASCII8 et appuyer sur Espace pour commencer.
 
-    python3 games/GhoulsNGhosts/msx2/verify.py -s4
     python3 games/GhoulsNGhosts/msx2/verify.py -s5
     python3 games/GhoulsNGhosts/msx2/cadence.py
     openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
@@ -74,13 +75,7 @@ Pour reproduire les deux phases de départ, utiliser un dépôt local SMS Plus G
 
 Le script exporte le commit dans un répertoire temporaire sous build/gng. Sur la SMS, il maintient Droite et envoie le bouton de départ dès la trame 0 ou 130. Sous openMSX, il appuie sur les touches au passage en B7A9 quand C049 vaut 0 ou 90. Les deux tests utilisent les entrées de la machine sans écrire dans la RAM du jeu. Le test de cadence utilise le second départ. Le comptage démarre au premier passage en 1984, sur 300 trames SMS ou cinq secondes de temps émulé MSX2.
 
-| Appels de la routine joueur 1984 | ASCII16 | ASCII8 |
-|---|---:|---:|
-| SCREEN 4 témoin | 193 | 177 |
-| SCREEN 4 adaptatif | 293 | 297 |
-| SCREEN 5 optimisé | 292 | 292 |
-
-La SMS donne 299 appels. Ces mesures comptent les mises à jour du joueur, indépendamment du nombre d’images affichées.
+La cadence mesure les appels en 1984, indépendamment du nombre de présentations.
 
 ### Écart au 125e appel résolu
 
@@ -98,7 +93,7 @@ La variante hybride de 512 Kio reconstitue deux couloirs à hauteur fixe, sur 2 
 
 Les banques 32 à 35 de la version précédente disparaissent. La banque 17 contient à A000–BDFF une table de 240 colonnes de 32 octets chacune. Les 24 premiers octets de chaque enregistrement décrivent douze tuiles de 16 × 16 pixels. Chaque paire indique la banque de 16 Kio et la position en unités de 128 octets. Les octets 24 et 25 donnent X dans le cache et le nombre de blocs de 32 lignes à copier. Les six octets restants préservent un adressage simple par décalage. Le moteur traite toujours 32 lignes par étape, en enchaînant deux tuiles.
 
-Les 2 880 positions référencent 335 tuiles distinctes, soit 42 880 octets de motifs et 7 680 octets de table. Il reste 121 emplacements de 128 octets répartis dans les intervalles disponibles de la ROM. Le constructeur vérifie chaque tuile et les deux vues initiales. À l’entrée de zone, le Z80 dessine les seize premières colonnes sur la page 2 avec le cache désactivé. Il remplit ensuite le cache en page 1 avant de l’activer. Les deux vues complètes ne sont plus stockées en double dans la cartouche.
+Les 2 880 positions référencent 335 tuiles distinctes, soit 42 880 octets de motifs et 7 680 octets de table. Il reste 31 emplacements de 128 octets répartis dans les intervalles disponibles de la ROM. Le constructeur vérifie chaque tuile et les deux vues initiales. À l’entrée de zone, le Z80 dessine les seize premières colonnes sur la page 2 avec le cache désactivé. Il remplit ensuite le cache en page 1 avant de l’activer. Les deux vues complètes ne sont plus stockées en double dans la cartouche.
 
 Sur les 208 colonnes situées au-delà des vues initiales, 271 transferts sur 1 248 peuvent être remplacés par des copies VRAM, soit 69 376 octets sur un parcours théorique des deux décors. Le remplissage initial demande une copie de 20 Kio par zone en VRAM. Ces volumes ne mesurent pas le temps CPU économisé.
 
@@ -108,17 +103,17 @@ Le code de layers.asm occupe les espaces libres F740–F7FF et F840–F8FF aprè
 
 ### Rejeu visuel
 
-Lancer `python3 games/GhoulsNGhosts/msx2/visual_replay.py`. Avec un chemin supplémentaire vers une capture VRAM SMS brute du titre au score initial, le test compare aussi les indices de 47 104 pixels hors message clignotant. Vingt pixels du logo passent de 13 à 2. La mesure porte sur les indices après conversion des deux palettes, sans comparaison colorimétrique.
+Lancer `python3 games/GhoulsNGhosts/msx2/visual_replay.py`. Avec un chemin supplémentaire vers une capture VRAM SMS brute du titre au score initial, le test compare aussi les indices de 47 104 pixels hors message clignotant. Vingt pixels du logo passent de 13 à 2. La mesure porte sur les indices après conversion des deux palettes, sans comparaison colorimétrique. Un second fichier facultatif contenant la VRAM puis la CRAM SMS à ROUND permet de comparer les 49 152 pixels au contenu de la page et de la palette V9938 à dix secondes.
 
-La routine en FBA0 suit la caméra C05E avec un curseur d’affichage indépendant en E786. Elle recale aussi les abscisses des sprites lors du changement de page, y compris si une nouvelle table est en attente. R18 est publié avant le transfert de 256 octets. Sur 510 images sous openMSX, la variation maximale de l’origine visible passe de quatre à deux pixels. Ce calcul additionne l’origine de page et le décalage signé. Il ne mesure ni les déchirures en cours de balayage ni la fluidité subjective. Les cœurs oscillent entre X=235 et X=243 sur ce trajet.
+La routine en FBA0 suit la caméra C05E avec un curseur d’affichage indépendant en E786. Elle recale aussi les abscisses des sprites lors du changement de page, y compris si une nouvelle table est en attente. R18 est publié avant le transfert de 256 octets. Sur 482 images sous openMSX, la variation maximale de l’origine visible passe de quatre à deux pixels. Ce calcul additionne l’origine de page et le décalage signé. Il ne mesure ni les déchirures en cours de balayage ni la fluidité subjective. Les cœurs oscillent entre X=235 et X=243 sur ce trajet.
 
 Les sprites statiques répartissent les couleurs absentes d’une ligne sur les lignes suivantes quand elles y existent aussi. La conversion se fait à la construction. Le masque dynamique privilégie les reflets d’armure. Les limites de couleur par ligne et de capacité de la table de sprites subsistent.
 
 ## Mesures V9938
 
-La commande HMMM principale copie le chevauchement de 240 × 192 pixels. Le CPU alimente le bord non couvert par le cache pendant cette copie. La seconde commande HMMM commence après libération du moteur de commandes. La page visible ne change pas tant que CE reste actif. Le délai maximal observé avant correction fine par R18 est de 9 pixels sur les deux mappers sur la marche de cinq secondes. Le choix du sens du masque est fait une fois par transfert dans le code en RAM pour éviter un test à chaque ligne.
+La commande HMMM principale copie le chevauchement de 240 × 192 pixels. Le CPU alimente le bord non couvert par le cache pendant cette copie. La seconde commande HMMM commence après libération du moteur de commandes. La page visible ne change pas tant que CE reste actif. Le délai maximal observé avant correction fine par R18 est de 9 pixels sur ASCII8 sur la marche de cinq secondes. Le choix du sens du masque est fait une fois par transfert dans le code en RAM pour éviter un test à chaque ligne.
 
-Après une construction avec `--all`, lancer `python3 games/GhoulsNGhosts/msx2/video_features.py`. Le simulateur Z80 vérifie les 75 poses dans les deux orientations et 27 cas de saturation ou de recouvrement par mapper. La mesure openMSX relève les compteurs E780–E782, les attributs de sprites, les motifs, les couleurs et la page de cache pendant 300 appels joueur. En ASCII8, huit copies de cache et six changements isolés de couleur sont observés. La couche OR apparaît dans 193 relevés, dont 109 présentent les deux teintes sur une même ligne. Ces relevés peuvent inclure plusieurs fois la même image.
+Lancer `python3 games/GhoulsNGhosts/msx2/video_features.py /chemin/GNG-v1.2.sms`. Le simulateur vérifie les masques des 82 poses dans les deux orientations, les limites de la table et 106 puis 86 paires d’objets en zones 0 et 1. Le rejeu openMSX relève des détails sur les motifs 54, 56, 58 et 140 à 150 par pas de deux. Le test de pose retrouve l’encre de destination attendue pour 14 445 des 21 192 pixels colorés avant saturation. Cette mesure exclut transparence et contours et ne mesure pas directement la distance RVB.
 
 Le banc de diagnostic indépendant est documenté dans [VDP_PROBE.md](../../../docs/VDP_PROBE.md). Seul ce banc essaie le changement de mode en milieu d’image.
 
@@ -128,14 +123,14 @@ La campagne complète se lance depuis la racine après chargement du DevLab.
 
     bash games/GhoulsNGhosts/msx2/preflight.sh /chemin/GNG-v1.2.sms /chemin/smsplus-gx /chemin/zones
 
-La correction de synchronisation modifie les quatre ROM adaptatives. Les contrôles suivants couvrent les quatre variantes adaptatives.
+Les contrôles suivants ciblent la cartouche ASCII8 hybride.
 
 - **Clavier sous openMSX.** Deux réapparitions, fin de partie à la troisième perte, retour au titre puis redémarrage. Le test vérifie la suite des états en 0238 et le mode vidéo de la nouvelle partie après 50 passages en 1984. Les essais de pause et de reprise sont séparés.
 - **Commandes injectées.** actions.py produit les mêmes 600 masques pour les deux machines. Le simulateur écrit C12F et C130 avant 1984 pour tester les actions indépendamment des instants d’échantillonnage du clavier. Les quatre séries concordent avec SMS Plus GX sur C049 et C300–C77F, y compris les sauts, attaques et changements de sens. En SCREEN 5, 20 pages par mapper sont contrôlées dans ce parcours, jusqu’à X=280. La comparaison de la VRAM utilise les motifs convertis de la cartouche, pas une référence pixel à pixel de la SMS.
-- **Départs de zone injectés.** Les 88 combinaisons zone, mode et mapper chargent les 2 336 octets attendus. La variante hybride active SCREEN 5 dans les zones 0 et 1 et SCREEN 4 dans les 20 autres. La validation de chargement ne garantit pas la jouabilité complète.
+- **Départs de zone injectés.** Les 22 chargements de zone chargent les 2 336 octets attendus. La variante hybride active SCREEN 5 dans les zones 0 et 1 et SCREEN 4 dans les 20 autres. La validation de chargement ne garantit pas la jouabilité complète.
 - **Passage au clavier de la zone 0 à la zone 1.** transition.py maintient Droite et programme les sauts et tirs sur les appels de la routine 1984, sans écrire dans la RAM ni changer le compteur ordinal. Les quatre variantes passent à l’état 4 au même appel 1 678. Au bout de 1 800 appels, X vaut 2 510 et la caméra est à Y = 2 880. Chaque variante hybride passe 117 comparaisons de page VRAM avec les bandes de la cartouche.
 - **Boutiques.** shops.py force successivement les entrées 6541 et 678A, puis valide au clavier. C042 passe de 0 à 1 et reste à 1. Avant correction, la sortie commune en 66B7 laissait le jeu en SCREEN 4. Elle réactive désormais la page du décor comme après la pause. Ce test ne couvre ni l’accès naturel aux portes ni tous les choix.
 - **Boss.** bosses.py injecte les huit zones documentées dans MOTEUR.md. Le test relève les types des fiches en 091A dans la banque 0E et vérifie leur présence sur chaque variante. Il couvre le démarrage des combats, sans vérifier leur issue.
 - **Fin.** ending.py substitue l’état 8 à l’état 2 au départ. Les phases 0 à 8, dont douze cycles 4–5, se déroulent sans intervention. Le jeu revient au titre via l’état 6 vers 245,5 secondes de temps émulé depuis la mise sous tension. Ce test vérifie la progression du programme et le mode vidéo. La fidélité visuelle du générique reste à contrôler.
 
-Pour une partie complète, privilégier SCREEN 4. Il reste à parcourir le jeu de bout en bout, à contrôler les décors mobiles, les changements d’équipement et les combats en situation réelle, puis à vérifier les cartouches sur MSX2 physique.
+Il reste à parcourir le jeu de bout en bout, à contrôler les décors mobiles, les changements d’équipement et les combats en situation réelle, puis à vérifier les cartouches sur MSX2 physique.

@@ -5,79 +5,82 @@ layer_start:
     ld de,$4000
     or a
     sbc hl,de
-    ret nz
-    xor a
-    ld ($e783),a
-    ld hl,($c13a)
-    ld a,h
-    cp 3
-    ret nc
-    ld de,96
-    sbc hl,de
-    ret c
-    ; Zero-based tile 2 of the pose. Preserve the normal version for crowded lines.
+    jp nz,other_transfer
+    ld a,($c02f)
+    and $1f
+    call switch
     ld hl,($c138)
-    ld de,65
-    add hl,de
-    ld de,$e790
-    ld b,8
-mask_row:
-    ld a,(hl)
-    inc hl
-    ld c,a
-    and (hl)
-    ld (de),a
-    ld a,c
-    or (hl)
-    inc hl
-    or (hl)
-    inc hl
-    inc hl
-    ld c,a
+    cp 6
+    jr z,packed
+    cp 10
+    jr nz,bank7
+    ld a,h
+    cp $92
+    jr c,packed
+    jp raw_transfer
+bank7:
+    cp 7
+    jp nz,raw_transfer
+    ld a,h
+    cp $82
+    jp c,raw_transfer
+    cp $a6
+    jp nc,raw_transfer
+packed:
+    ld bc,($c13a)
+    srl b
+    rr c
+    srl b
+    rr c
+    ; Two orientations are already stored in the SMS pose's byte budget.
+    xor a
+    out ($99),a
+    ld a,$78
+    out ($99),a
     ld a,($c02f)
     bit 5,a
-    jr z,plain
-    push hl
-    ld h,1
-    ld l,c
-    ld c,(hl)
-    ld a,(de)
-    ld l,a
-    ld a,(hl)
-    ld (de),a
-    pop hl
-plain:
-    set 3,e
-    ld a,c
-    ld (de),a
-    res 3,e
-    inc e
-    djnz mask_row
+    jr z,base_left
+    add hl,bc
+base_left:
+    push bc
+    ld b,c
+    ld c,$98
+    otir
+    pop bc
+    ld a,($c02f)
+    bit 5,a
+    jr nz,colour
+    add hl,bc
+colour:
+    ld de,$ef00
+    ldir
+    ld a,e
+    cp 161
+    jp nc,large_pose
     ld a,160
     out ($99),a
     ld a,$78
     out ($99),a
-    ld hl,$e798
-    ld bc,$0898
+    ld a,($c02f)
+    and 32
+    rrca
+    ld e,a
+    ld d,0
+    add hl,de
+    ld bc,$1098
     otir
-    ld hl,$e790
-    ld b,8
-    otir
-    ld hl,$efa0
-    ld b,8
-white:
-    ld (hl),1
-    inc hl
-    djnz white
-    ld b,8
-combine:
-    ld (hl),$42
-    inc hl
-    djnz combine
+    ld a,16
+    sub e
+    ld e,a
+    add hl,de
+    ld de,$efa0
+    ld bc,16
+    ldir
     ld a,1
     ld ($e783),a
+    xor a
+    ld ($c135),a
     ret
-
 ; Track the source's cyclic colour on 15 without rewriting the other 15.
 flash:
     ld a,15
@@ -102,79 +105,20 @@ emit:
     defs 256-($-layer_start)
     jp insert
     jp palette
+    jp round_screen
 insert:
-    ld a,($e783)
-    or a
-    ret z
     ld a,e
     or a
     ret z
     cp 128
     ret nc
-    ld hl,$fb02
-find:
-    ld a,(hl)
-    cp 2
-    jr z,found
-    ld a,l
-    add a,8
-    ld l,a
-    cp e
-    jr c,find
-    ret
-found:
-    dec l
-    dec l
-    ld b,(hl)
-    push hl
-    ld l,0
-    ld c,8
-check:
-    ld a,(hl)
-    sub b
-    ; A 16-line cell can touch the candidate eight lines at -15..+7.
-    add a,15
-    cp 23
-    jr nc,next
-    dec c
-    jr z,full
-next:
-    ld a,l
-    add a,8
-    ld l,a
-    cp e
-    jr c,check
-    pop hl
-    push hl
-    ld a,e
-    sub l
-    ld c,a
-    ld b,0
-    ex de,hl
-    dec hl
-    ld d,h
-    ld a,l
-    add a,4
-    ld e,a
-    push de
-    lddr
-    pop de
-    inc de
-    pop hl
-    inc l
-    inc l
-    ; First the white base, then the CC shade at the same coordinates.
-    ld (hl),20
-    ld a,l
-    add a,4
-    ld l,a
-    ld (hl),21
-    ld hl,$e781
-    inc (hl)
-    ret
-full:
-    pop hl
-    ret
+    ld a,($e707)
+    push af
+    ld a,17
+    call switch
+    call $8500
+    pop af
+    jp switch
 palette:
     ld hl,$c2c0
     ld de,$e750
@@ -209,4 +153,51 @@ loop:
     ld a,($e760)
     or a
     jp nz,$fc0c
+    ret
+
+large_pose:
+    xor a
+    ld ($e783),a
+    ld ($c135),a
+    ret
+raw_transfer:
+    xor a
+    ld ($e783),a
+other_transfer:
+    ld a,($c02f)
+    jp unpacked
+
+; The same second font is also used in shops and pause. Only rasterize
+; a completed ROUND name table. Other menus must retain the FC00 worker.
+round_screen:
+    bit 6,a
+    ret z
+    push af
+    ld a,($e784)
+    or a
+    jr nz,not_round
+    ld a,($e049)
+    cp $1d
+    jr nz,not_round
+    ld a,($e1cb)
+    cp $1c
+    jr nz,not_round
+    ld a,($e30d)
+    cp $1c
+    jr nz,not_round
+    push hl
+    push de
+    push bc
+    ld a,($e707)
+    push af
+    ld a,30
+    call switch
+    call $a300
+    pop af
+    call switch
+    pop bc
+    pop de
+    pop hl
+not_round:
+    pop af
     ret

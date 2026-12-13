@@ -503,6 +503,10 @@ sprite_inks:
     ld a,($c2c3)
     call emit_ink
     ld a,($c2d6)
+    cp $36
+    jr nz,armour
+    ld a,($c2d7)
+armour:
     call emit_ink
     ld a,13
     out ($99),a

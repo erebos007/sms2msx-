@@ -1,3 +1,13 @@
+## 13 décembre 2026 — SCREEN 5 ASCII8 après e93316e
+
+Seule la cartouche ASCII8 hybride est produite par défaut. Source GNG-v1.2.sms sans en-tête. Deux constructions identiques avec build.py. Les anciens profils sont en pause. Les deux premiers couloirs, le titre et ROUND utilisent SCREEN 5. Pause, boutiques et zones suivantes conservent le moteur de repli.
+
+Les tests du profil actif passent sous openMSX et SkoolKit. actors.py avec les deux départs, --actions et --route retrouve 1 800 états et 4 341 résultats de contact sur le trajet. cadence.py build/gng/ref-130.log donne 300 appels en cinq secondes contre 299 SMS, compteur de sauts à 166. transition.py retrouve 117 pages. verify.py -s5 mesure 120 IRQ sur deux secondes. Contrôles complémentaires réussis via shops.py, lifecycle.py, audio_check.py, zones.py (22 chargements), bosses.py et ending.py. Références locales préexistantes, tests lancés séparément.
+
+visual_replay.py build/gng/refgfx/logo build/gng/refgfx/v260 donne zéro écart RVB sur ROUND après quantification, vingt indices remappés sur le logo et un déplacement maximal de deux pixels sur 482 images. video_features.py avec le chemin SMS vérifie 82 poses, les deux orientations et 192 paires de motifs statiques réparties sur deux zones. Restent les contours, les grandes poses, la fidélité des couleurs, les écrans de repli et les essais sur matériel réel. Détails et protocole dans games/GhoulsNGhosts/msx2/README.md.
+
+cf752b83812586fb34c969f541f8b74b7ba651285ce24bff2926723afb015888  build/gng/gng-ascii8-s5.rom
+
 ## 13 décembre 2026 — Titre, cœurs et synchronisation après aa30898
 
 Source unique GNG-v1.2.sms sans en-tête. Deux constructions identiques par build.py --all. Cartouche proposée en ASCII8 hybride de 512 Kio. Les autres variantes servent aux essais. Les données privées restent hors Git.

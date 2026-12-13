@@ -9,8 +9,8 @@ sys.path.insert(0, str(root / "tests/framework"))
 from openmsx_session import run_openmsx
 
 out = root / "build/gng"
-for mapper in ("ASCII16", "ASCII8"):
-    for mode in ("s5", "s4"):
+for mapper in ("ASCII8",):
+    for mode in ("s5",):
         name = f"gng-{mapper.lower()}-{mode}"
         with tempfile.TemporaryDirectory() as work:
             w = Path(work)

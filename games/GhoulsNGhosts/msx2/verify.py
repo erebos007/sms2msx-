@@ -10,9 +10,9 @@ sys.path.insert(0, str(root / "tests/framework"))
 from openmsx_session import run_openmsx
 
 out = root / "build/gng"
-suffix = sys.argv[1] if len(sys.argv) > 1 else ""
-assert suffix in ("", "-s4", "-s5")
-for mapper in ("ASCII16", "ASCII8"):
+suffix = sys.argv[1] if len(sys.argv) > 1 else "-s5"
+assert suffix in ("-s5",)
+for mapper in ("ASCII8",):
     name = "gng-" + mapper.lower() + suffix
     folder = out / name
     folder.mkdir(exist_ok=True)

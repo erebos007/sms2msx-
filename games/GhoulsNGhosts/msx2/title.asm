@@ -133,3 +133,95 @@ restore:
     defb 4,$80,6,$82,$20,$88
     dephase
 worker_end:
+
+; The second font block arrives after the SMS has written the round,
+; score, life counter and message. Expand the live name table while blanked.
+    defs $2300-$
+ready:
+    ; The live PNT has already lost flip flags. Restore the four reflected
+    ; names only when the SMS life icon is present.
+    ld a,($e48d)
+    cp $4c
+    jr nz,no_life
+    ld a,120
+    ld ($e48e),a
+    inc a
+    ld ($e490),a
+    inc a
+    ld ($e4ce),a
+    inc a
+    ld ($e4d0),a
+no_life:
+    ld hl,ready_exit
+    ld de,$fc03
+    ld bc,ready_end-ready_exit
+    ldir
+    ld hl,video
+    ld bc,$0c99
+    otir
+    xor a
+    out ($99),a
+    ld a,$40
+    out ($99),a
+    ld de,$e000
+    ld a,24
+text_row:
+    push af
+    ld c,0
+text_scan:
+    push de
+    ld b,32
+glyph:
+    ld a,(de)
+    inc de
+    cp 124
+    jr c,index_ok
+    xor a
+index_ok:
+    ld l,a
+    ld h,0
+    rept 5
+    add hl,hl
+    endr
+    ld a,h
+    add a,$a4
+    ld h,a
+    ld a,l
+    or c
+    ld l,a
+    push bc
+    ld bc,$0498
+    otir
+    pop bc
+    djnz glyph
+    pop de
+    ld a,c
+    add a,4
+    ld c,a
+    cp 32
+    jr c,text_scan
+    ld hl,64
+    add hl,de
+    ex de,hl
+    pop af
+    dec a
+    jr nz,text_row
+    xor a
+    out ($99),a
+    ld a,$8e
+    out ($99),a
+    ld a,2
+    ld ($e784),a
+    ret
+ready_exit:
+    phase $fc03
+    xor a
+    ld ($e784),a
+    ld hl,normal
+    ld bc,$0699
+    otir
+    ret
+normal:
+    defb 4,$80,6,$82,$20,$88
+    dephase
+ready_end:

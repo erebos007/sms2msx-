@@ -100,8 +100,23 @@ def title():
     asm.write_text((here / "title.asm").read_text())
     subprocess.run(["z88dk-z80asm", "-b", str(asm)], check=True)
     code = asm.with_suffix(".bin").read_bytes()
-    assert len(code) <= 512 and len(table) == 1536
-    result = code.ljust(512, b"\0") + table + b"".join(ids)
+    assert 0x2300 < len(code) <= 0x2400 and len(table) == 1536
+    result = code[:512] + table + b"".join(ids)
+    assert len(result) <= 0x2300
+    result = (result + code[len(result) :]).ljust(0x2400, b"\0")
+    glyphs = font + block(0x2E4D4)
+    assert len(glyphs) == 120 * 32
+    # The portrait and multiplication sign at 753E have mirrored right halves.
+    for i in range(0x7540, 0x754E, 4):
+        assert rom[i + 1] == 3
+        j = 32 * rom[i]
+        glyphs += flipped(glyphs[j : j + 32], 2)
+    for i in range(0, len(glyphs), 4):
+        pixels = [
+            sum(((glyphs[i + j] >> x) & 1) << j for j in range(4))
+            for x in range(7, -1, -1)
+        ]
+        result += bytes(a * 16 + b for a, b in zip(pixels[::2], pixels[1::2]))
     assert len(result) <= 16384
     return result
 
@@ -119,8 +134,8 @@ for j, (o, end, items) in enumerate(discover(rom)):
             "<BHBHH",
             target,
             17 * 16384 + j * 8,
-            4,
-            0xB676,
+            o // 16384,
+            0x8000 + o % 16384,
             30,
             0x8000,
             0,
@@ -144,11 +159,11 @@ for j, (o, end, items) in enumerate(discover(rom)):
         game_tile(raw[i : i + 32]) for i in range(0, len(raw), 32)
     )
     pos += len(raw)
-assert pos <= 30 * 16384
+assert pos <= 30 * 16384 and 8 * (j + 1) < 0x500
 # Preserve the FF sentinel after the last 8-byte directory entry.
 gaps.extend(
     [
-        (17 * 16384 + 8 * (j + 1) + 1, 18 * 16384),
+        (17 * 16384 + 8192, 18 * 16384),
         (pos, 30 * 16384),
         (30 * 16384 + len(logo), 31 * 16384),
     ]
@@ -314,7 +329,7 @@ for small, bitmap, adaptive in [
     (s, b, a)
     for b, a in [(False, False), (False, True), (True, True)]
     for s in (False, True)
-    if full or (s and a)
+    if full or (s and b)
 ]:
     name = "gng-ascii8" if small else "gng-ascii16"
     mode = "defc BITMAP=1\n" if bitmap else ""
@@ -362,10 +377,10 @@ for small, bitmap, adaptive in [
         assert len(pace) <= 160
         cart[n + 0x1260 : n + 0x1260 + len(pace)] = pace
     if bitmap:
-        # Player pose data ends before the two extra mode-2 masks.
-        for ptr in range(0x3D6D, 0x3E99, 4):
+        # Large poses occupy the overlay slots and bypass the extra layer.
+        for ptr in range(0x3D6D, 0x3EB5, 4):
             addr = offset(rom[ptr + 2], word(rom, ptr))
-            assert word(rom, addr) <= 20 * 32
+            assert word(rom, addr) <= 28 * 32
         # Reserve index 3 for armour and keep the original flash at 15.
         for zone in (0, 1):
             record = word(rom, 0x4593 + 2 * zone)
@@ -377,9 +392,29 @@ for small, bitmap, adaptive in [
                     cart[ink + k] = 2
             assert rom[pal + 13] == (0 if zone == 0 else 3)
             cart[ink + 5] = 13
-            cart[ink + 6 : ink + 8] = bytes([3, 3])
+            cart[ink + 6 : ink + 8] = bytes([11, 3])
+        from pose import pack_poses, static_layers
+
+        pose_inks = cart[n + 0x1100 : n + 0x1110]
+        # 2A0A exchanges the two armour shades after the initial palette upload.
+        assert pose_inks[6:8] == bytes([11, 3])
+        pack_poses(cart, rom, pose_inks)
+        details = out / (name + "-details.asm")
+        details.write_text((here / "details.asm").read_text())
+        subprocess.run(["z88dk-z80asm", "-b", str(details)], check=True)
+        worker17 = details.with_suffix(".bin").read_bytes()
+        assert len(worker17) <= 0x300
+        aux = static_layers(
+            rom, game_tile, [cart[n + i : n + i + 16] for i in (0x1100, 0x1110)]
+        )
+        bank17 = 17 * 16384
+        cart[bank17 + 0x500 : bank17 + 0x500 + len(worker17)] = worker17
+        cart[bank17 + 0x800 : bank17 + 0x800 + len(aux)] = aux
         layers = out / (name + "-layers.asm")
-        layers.write_text(here.joinpath("layers.asm").read_text())
+        layers.write_text(
+            f"defc switch={sym['switch']}\ndefc unpacked={sym['unpacked']}\n"
+            + here.joinpath("layers.asm").read_text()
+        )
         subprocess.run(["z88dk-z80asm", "-b", str(layers)], cwd=root, check=True)
         layer_code = layers.with_suffix(".bin").read_bytes()
         assert len(layer_code) <= 448
