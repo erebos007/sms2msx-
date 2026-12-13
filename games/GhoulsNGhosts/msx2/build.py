@@ -1,0 +1,282 @@
+"""Build the two native cartridges from the verified SMS reassembly."""
+
+from collections import Counter
+from pathlib import Path
+import sys, subprocess, hashlib, struct, re
+
+root = Path(__file__).resolve().parents[3]
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here.parent))
+from graphics import discover, decode
+
+if len(sys.argv) != 2 or not __debug__:
+    sys.exit(
+        "Usage: python3 games/GhoulsNGhosts/msx2/build.py GNG-v1.2.sms (without -O)"
+    )
+rom = Path(sys.argv[1]).read_bytes()
+if (
+    hashlib.sha256(rom).hexdigest()
+    != "19b2d692a9a57aac3ab465a352c5e7d7f4b0f08a7ffaa27cc716c644876c58fb"
+):
+    sys.exit("v1.2 required")
+out = root / "build/gng"
+out.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(root / "tools"))
+from sms_mode4 import convert, flipped, nearest_inks
+
+from levels import word, offset
+
+sprite_map = list(range(16))
+ink_maps = bytearray()
+for zone in range(22):
+    record = word(rom, 0x4593 + 2 * zone)
+    bank = rom[record + 4]
+    start = offset(bank, word(rom, record + 9))
+    ink_maps.extend(nearest_inks(rom[start : start + 32]))
+
+
+def block(offset):
+    from graphics import parse
+
+    return decode(rom, parse(rom, offset)[1])
+
+
+def title():
+    # B9AC loads two SMS pattern blocks and a compressed name table.
+    names = block(0x13676)
+    raw = block(0x17249) + block(0x135FE)
+    ids = {}
+    tiles = bytearray()
+    entries = bytearray()
+    for tile, attr in zip(names[::2], names[1::2]):
+        if attr == 1:
+            entries.extend((0, 1))
+            continue
+        data = raw[tile * 32 : (tile + 1) * 32]
+        if attr & 2:
+            data = flipped(data, attr)
+        pattern = convert(data, sprite_map)[:16]
+        # Keep ID 69 for the font used on the copyright line.
+        if pattern not in ids:
+            if len(ids) == 2:
+                tiles.extend(convert(block(0x2DD5D)[69 * 32 : 70 * 32], sprite_map))
+            ids[pattern] = len(tiles) // 32 + 67
+            tiles.extend(pattern + bytes(16))
+        entries.extend((ids[pattern], 1))
+    print("logo", len(ids))
+    assert len(ids) <= 188
+    return entries + tiles
+
+
+target = bytearray([255]) * 524288
+target[16384 : len(rom)] = rom[16384:]
+target[16 * 16384 : 17 * 16384] = rom[:16384]
+logo = title()
+pos = 18 * 16384
+for j, (o, end, items) in enumerate(discover(rom)):
+    raw = decode(rom, items)
+    if o == 0x13676:
+        struct.pack_into(
+            "<BHBHH",
+            target,
+            17 * 16384 + j * 8,
+            4,
+            0xB676,
+            30,
+            0x8280,
+            (len(logo) - 640) // 32,
+        )
+        continue
+    if pos % 16384 + len(raw) > 16384:
+        pos = (pos + 16383) & ~16383
+    assert pos + len(raw) <= len(target)
+    struct.pack_into(
+        "<BHBHH",
+        target,
+        17 * 16384 + j * 8,
+        o // 16384 if o >= 32768 else 0,
+        o if o < 32768 else 32768 + o % 16384,
+        pos // 16384,
+        32768 + pos % 16384,
+        len(items),
+    )
+    target[pos : pos + len(raw)] = b"".join(
+        convert(raw[i : i + 32], sprite_map) for i in range(0, len(raw), 32)
+    )
+    pos += len(raw)
+assert pos <= 30 * 16384
+target[30 * 16384 : 30 * 16384 + len(logo)] = logo
+print("asset end", hex(pos))
+
+
+# SCREEN 4 has no flip flags. Reserve IDs 192..255 above the normal
+# 192-tile background. Store the commonest mirror variants in bank 31.
+
+extra = 31 * 16384
+cursor = extra + 0x140
+seen = {}
+for zone in range(22):
+    _, _, bank, meta, _, _, patbank, pat = struct.unpack_from(
+        "<HHBHHHBH", rom, word(rom, 0x4593 + 2 * zone)
+    )
+    key = offset(bank, meta), offset(patbank, pat)
+    if key not in seen:
+        seen[key] = cursor
+        names = block(key[0])
+        source = block(key[1])
+        freq = Counter(
+            (n, f & 6)
+            for n, f in zip(names[::2], names[1::2])
+            if f & 6 and f & 1 and n * 32 < len(source)
+        )
+        variants = freq.most_common(64) if max(names[::2]) < 192 else []
+        target[cursor] = len(variants)
+        cursor += 1
+        for (n, flags), _ in variants:
+            tile = source[n * 32 : n * 32 + 32]
+            target[cursor : cursor + 18] = (
+                bytes([n, 251 + flags // 2])
+                + convert(flipped(tile, flags), sprite_map)[:16]
+            )
+            cursor += 18
+    struct.pack_into("<H", target, extra + 256 + zone * 2, 0x8000 + seen[key] - extra)
+assert cursor <= len(rom) * 2
+print("mirror end", hex(cursor))
+
+
+def jp(a):
+    return bytes([195, a & 255, a >> 8])
+
+
+def apply(image, sym):
+    patches = []
+
+    def patch(o, data):
+        t = o + 16 * 16384 if o < 16384 else o
+        assert all(t + len(data) <= a or t >= b for a, b in patches), hex(o)
+        patches.append((t, t + len(data)))
+        image[t : t + len(data)] = data
+
+    def redirect(o, name):
+        patch(o, jp(sym[name]))
+
+    def call(o, name):
+        patch(o, b"\xcd" + jp(sym[name])[1:])
+
+    # RST 00 and RST 30 replace two-byte SMS data and PSG outputs.
+    # The interrupt prologue and epilogue resume at instruction boundaries.
+    for o, name in {
+        0: "putbyte",
+        8: "setde",
+        48: "psg",
+        56: "int_entry",
+        0x449: "save_map",
+        0x460: "restore_map",
+        0x28E: "setbc",
+        0x2E8: "clear_vram",
+        0x60D: "screen_enable",
+        0x623: "fillwords",
+        0x6DE: "dynamic",
+        0x7DF: "loadblock",
+        0x924: "palette",
+        0x9C1: "sprites",
+        0x9E6: "sms2msx_game_tick",
+        0x7F50: "sprites",
+        0x8426: "silence",
+        0x3EC6: "world_column",
+        0x3CE: "int_end",
+    }.items():
+        redirect(o, name)
+    for o in [0x1B, 0x3C2, 0x3CB, 0x643, 0x78A, 0x7B9, 0x4867, 0x48A3]:
+        assert rom[o : o + 3] == bytes([0x32, 0xFF, 0xFF])
+        call(o, "switch")
+    call(0x44A3, "load_mirrors")
+    patch(0x734, b"\x3a" + jp(sym["current"])[1:])
+    patch(0x207, bytes(3))
+    patch(0x20C, bytes(3))
+    for o in [0x269, 0x341, 0x41D, 0x432]:
+        patch(o, b"\xc9")
+    patch(0x37C, jp(0x399))
+    patch(0x3A9, jp(0x3B0))
+    for o in [0x3F01, 0x7A0]:
+        call(o, "sethl")
+        patch(o + 3, bytes(3))
+    for o in [
+        0x299,
+        0x2AA,
+        0x2BB,
+        0x2C1,
+        0x2D6,
+        0x631,
+        0x636,
+        0x65A,
+        0x65F,
+        0x7A7,
+        0x7AB,
+        0x3F0C,
+        0x3F14,
+        0x71C2,
+        0x71C5,
+        0x762C,
+        0x7634,
+        0x27A03,
+        0x27A09,
+    ]:
+        assert rom[o : o + 2] == b"\xd3\xbe", hex(o)
+        patch(o, b"\xc7\0")
+    redirect(0x6BA, "contiguous")
+    redirect(0x6C4, "pairs")
+    # Only decoded PSG instructions in bank 02, never byte matches in data.
+    for o in [
+        0x81CA,
+        0x829B,
+        0x8543,
+        0x854D,
+        0x856A,
+        0x866E,
+        0x86FC,
+        0x879E,
+        0x87A7,
+        0x87B7,
+        0x882B,
+    ]:
+        assert rom[o : o + 2] == b"\xd3\x7f"
+        patch(o, b"\xf7\0")
+    return image
+
+
+for small in [False, True]:
+    name = "gng-ascii8" if small else "gng-ascii16"
+    asm = out / (name + ".asm")
+    source = here.joinpath("port.asm").read_text()
+    asm.write_text(("defc SMALLBANK=1\n" if small else "") + source)
+    subprocess.run(["z88dk-z80asm", "-b", "-m", str(asm)], cwd=root, check=True)
+    sym = {
+        k: int(v, 16)
+        for k, v in re.findall(
+            r"^(\w+)\s*= \$([a-fA-F0-9]+)", asm.with_suffix(".map").read_text(), re.M
+        )
+    }
+    data = asm.with_suffix(".bin").read_bytes()
+    cart = apply(target.copy(), sym)
+    mirrors = out / (name + "-mirrors.asm")
+    mirrors.write_text(
+        f"defc write8={sym['write8']}\n" + here.joinpath("mirrors.asm").read_text()
+    )
+    subprocess.run(["z88dk-z80asm", "-b", str(mirrors)], cwd=root, check=True)
+    code = mirrors.with_suffix(".bin").read_bytes()
+    assert len(code) <= 256
+    cart[extra : extra + len(code)] = code
+    n = sym["blob"] - 16384
+    assert len(data) - n <= 0x700
+    cart[: len(data)] = data
+    table = n + 0xF00
+    for i in range(64):
+        col = [0, 2, 5, 7]
+        cart[table + i] = 16 * col[i & 3] + col[i >> 4]
+        cart[table + 256 + i] = col[i >> 2 & 3]
+    cart[n + 0x1100 : n + 0x1100 + len(ink_maps)] = ink_maps
+    assert len(cart) == 524288 and cart[:2] == b"AB"
+    path = asm.with_suffix(".rom")
+    path.write_bytes(cart)
+    print(path, hex(len(data)), hashlib.sha256(cart).hexdigest())
