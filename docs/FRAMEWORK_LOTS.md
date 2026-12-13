@@ -37,3 +37,12 @@ Base 9b8f1a7. Rejouer build.py, cadence.py avec la référence SMS_WALK et verif
 
 4ae1c5b5e025abbd561b5b4ec210f64dfb1c269a581ee1c39dfe70e968572461  gng-ascii16-s5.rom
 6fa1131569a74dc0557d9947564d0a3915795b3ac6fdc4b78acfbf9383fe47f4  gng-ascii8-s5.rom
+## 13 décembre 2026 — Synchronisation de la marche
+
+L’écart au 125e appel est résolu. Base 6883037. Le test actors.py aligne le départ par C049 et les huit parcours de 300 appels passent après correction du transfert 29A1. Voir games/GhoulsNGhosts/msx2/README.md pour le protocole. Prolonger la comparaison aux actions et aux transitions. Les anciens diagnostics du 125e appel sont historiques.
+
+Les quatre parcours verify.py passent avec les contrôles clavier et pause, dont 20 pages bitmap en SCREEN 5. SHA-256 des variantes adaptatives
+    3492f62f0840fc3f59a6c89175a2a99746d8b1902b6862f97ca17124d325c0ee  gng-ascii16-s4.rom
+    5b6c8430382aad921e79ae0aab12d1b6f7c74a4ed4b46b9f1eb8d2945daa75ed  gng-ascii16-s5.rom
+    fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
+    a0e2af6f331c1ea077b4aa6c8ccfcbc7cbdb508429121df332e2a224d349f30f  gng-ascii8-s5.rom

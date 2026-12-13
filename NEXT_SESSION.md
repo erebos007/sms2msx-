@@ -1,3 +1,7 @@
+## 13 décembre 2026 — Synchronisation de la marche
+
+L’écart au 125e appel est résolu. Base 6883037. Le test actors.py aligne le départ par C049 et les huit parcours de 300 appels passent après correction du transfert 29A1. Voir games/GhoulsNGhosts/msx2/README.md pour le protocole. Prolonger la comparaison aux actions et aux transitions. Les anciens diagnostics du 125e appel sont historiques.
+
 ## Mise à jour du défilement SCREEN 5
 
 La prélecture des bandes de 16 pixels et la réutilisation de page ramènent l’écart maximal à 9 pixels sur la marche de référence. Voir games/GhoulsNGhosts/msx2/README.md pour les pistes V9938 et les mesures. Les captures de verify.py sont désormais facultatives.
