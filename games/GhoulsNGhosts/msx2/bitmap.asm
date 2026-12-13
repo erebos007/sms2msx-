@@ -18,6 +18,7 @@ defc calls=$e76c
 defc direction=$e775
 defc last_x=$e776
 defc cached=$e778
+defc visual=$e786
 defc correction=$e777
 defc backlog=$e76d
 enter5:
@@ -42,6 +43,7 @@ enter5:
     inc a
     ld ($e76f),a
     ld hl,($e779)
+    ld (visual),hl
     ld (last_x),hl
     ld (origin),hl
     ld a,6
@@ -129,6 +131,8 @@ present5:
     ld a,($c05e)
     ld (last_x),a
     sub b
+    call $fba0
+    or a
     jr z,same_direction
     ld (direction),a
 same_direction:
@@ -149,7 +153,7 @@ swap:
     or a
     jp nz,cache_copy
     ; Hold a predicted page until R18 can absorb the 16-pixel transition.
-    ld hl,($c05e)
+    ld hl,(visual)
     ld de,(origin)
     or a
     sbc hl,de
@@ -180,6 +184,7 @@ reverse:
     ld (part),a
     jr request
 commit_page:
+    call $fbc0
     ld a,(origin)
     ld (cached),a
     ld hl,(target_x)
@@ -275,6 +280,8 @@ copy_new:
     ld a,1
     ld (part),a
 stream:
+    ; Publish R18 before the 256-byte transfer can cross a frame boundary.
+    call adjust
     ; The VDP copies 240 pixels across. CPU fills a disjoint 16x32 edge.
     ld a,(current)
     push af
@@ -362,7 +369,7 @@ lower:
     call switch
     ld hl,part
     inc (hl)
-    jp adjust
+    ret
 send_tile:
     ; L = bank, H = slot in 128-byte units. DE advances by 16 rows.
     ld a,l
@@ -393,7 +400,7 @@ no_carry:
 adjust:
     ld a,(origin)
     ld b,a
-    ld a,($c05e)
+    ld a,(visual)
     sub b
     cp 8
     jr c,adjust_ok
@@ -404,6 +411,15 @@ adjust:
     rlca
     sbc a,a
     xor 7
+    ; Feed saturation back only into the display cursor.
+    ld e,a
+    rlca
+    sbc a,a
+    ld d,a
+    ld hl,(origin)
+    add hl,de
+    ld (visual),hl
+    ld a,e
 adjust_ok:
     ld (correction),a
     and 15
@@ -487,6 +503,12 @@ sprite_inks:
     ld a,($c2c3)
     call emit_ink
     ld a,($c2d6)
+    call emit_ink
+    ld a,13
+    out ($99),a
+    ld a,$90
+    out ($99),a
+    ld a,($c2d5)
 emit_ink:
     and $3f
     ld e,a

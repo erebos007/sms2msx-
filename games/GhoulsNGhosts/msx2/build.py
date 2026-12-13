@@ -42,31 +42,68 @@ def block(offset):
     return decode(rom, parse(rom, offset)[1])
 
 
-def title():
-    # B9AC loads two SMS pattern blocks and a compressed name table.
-    names = block(0x13676)
-    raw = block(0x17249) + block(0x135FE)
-    ids = {}
-    tiles = bytearray()
-    entries = bytearray()
-    for tile, attr in zip(names[::2], names[1::2]):
-        if attr == 1:
-            entries.extend((0, 1))
+def game_tile(raw):
+    # A mode 2 sprite can show one ink per line. Carry the missed share
+    # of each ink into the next line, but only choose colours present there.
+    tile = bytearray(convert(raw, sprite_map))
+    debt = Counter()
+    for y in range(8):
+        planes = raw[4 * y : 4 * y + 4]
+        pixels = Counter(
+            sum(((p >> bit) & 1) << i for i, p in enumerate(planes))
+            for bit in range(7, -1, -1)
+        )
+        pixels.pop(0, None)
+        pixels.pop(1, None)
+        if not pixels:
+            debt.clear()
             continue
-        data = raw[tile * 32 : (tile + 1) * 32]
-        if attr & 2:
-            data = flipped(data, attr)
-        pattern = convert(data, sprite_map)[:16]
-        # Keep ID 69 for the font used on the copyright line.
-        if pattern not in ids:
-            if len(ids) == 2:
-                tiles.extend(convert(block(0x2DD5D)[69 * 32 : 70 * 32], sprite_map))
-            ids[pattern] = len(tiles) // 32 + 67
-            tiles.extend(pattern + bytes(16))
-        entries.extend((ids[pattern], 1))
-    print("logo", len(ids))
-    assert len(ids) <= 188
-    return entries + tiles
+        debt.update(pixels)
+        ink = max(pixels, key=lambda k: (debt[k], pixels[k]))
+        tile[24 + y] = ink
+        debt[ink] -= sum(pixels.values())
+    return tile
+
+
+def title():
+    # B9AC: two SMS pattern sets, flipped names and the eight text runs.
+    names = bytearray(b"\x00\x01" * 768)
+    names[192:832] = block(0x13676)
+    raw = block(0x17249) + block(0x135FE)
+    font = block(0x2DD5D)
+    for i in range(8):
+        a = offset(9, word(rom, offset(9, 0xBA0D + 2 * i)))
+        pos = word(rom, a) - 0x7800
+        for glyph in rom[a + 2 : rom.index(255, a + 2)]:
+            names[pos] = glyph
+            pos += 2
+    for pos, glyph in [(5, 66), (20, 66), (23, 2), (24, 1), (25, 1)]:
+        names[2 * pos] = glyph
+    ids = {}
+    table = bytearray()
+    for tile, attr in zip(names[::2], names[1::2]):
+        src = raw if attr & 8 else font
+        data = flipped(src[tile * 32 : tile * 32 + 32], attr)
+        pixels = []
+        for y in range(8):
+            for x in range(7, -1, -1):
+                v = sum(((data[4 * y + j] >> x) & 1) << j for j in range(4))
+                # One palette. Reserve 13 for the red outline, 14 for white.
+                pixels.append(
+                    (2 if v == 13 else v)
+                    if attr & 8
+                    else {0: 0, 1: 0, 14: 14, 15: 13}[v]
+                )
+        packed = bytes(a * 16 + b for a, b in zip(pixels[::2], pixels[1::2]))
+        table.extend(struct.pack("<H", ids.setdefault(packed, 0x8800 + 32 * len(ids))))
+    asm = out / "title.asm"
+    asm.write_text((here / "title.asm").read_text())
+    subprocess.run(["z88dk-z80asm", "-b", str(asm)], check=True)
+    code = asm.with_suffix(".bin").read_bytes()
+    assert len(code) <= 512 and len(table) == 1536
+    result = code.ljust(512, b"\0") + table + b"".join(ids)
+    assert len(result) <= 16384
+    return result
 
 
 target = bytearray([255]) * 524288
@@ -85,8 +122,8 @@ for j, (o, end, items) in enumerate(discover(rom)):
             4,
             0xB676,
             30,
-            0x8280,
-            (len(logo) - 640) // 32,
+            0x8000,
+            0,
         )
         continue
     if pos % 16384 + len(raw) > 16384:
@@ -104,7 +141,7 @@ for j, (o, end, items) in enumerate(discover(rom)):
         len(items),
     )
     target[pos : pos + len(raw)] = b"".join(
-        convert(raw[i : i + 32], sprite_map) for i in range(0, len(raw), 32)
+        game_tile(raw[i : i + 32]) for i in range(0, len(raw), 32)
     )
     pos += len(raw)
 assert pos <= 30 * 16384
@@ -338,6 +375,8 @@ for small, bitmap, adaptive in [
             for k in range(16):
                 if cart[ink + k] == 3:
                     cart[ink + k] = 2
+            assert rom[pal + 13] == (0 if zone == 0 else 3)
+            cart[ink + 5] = 13
             cart[ink + 6 : ink + 8] = bytes([3, 3])
         layers = out / (name + "-layers.asm")
         layers.write_text(here.joinpath("layers.asm").read_text())
@@ -355,7 +394,7 @@ for small, bitmap, adaptive in [
         )
         subprocess.run(["z88dk-z80asm", "-b", str(worker)], cwd=root, check=True)
         data5 = worker.with_suffix(".bin").read_bytes()
-        assert len(data5) <= 960
+        assert len(data5) <= 992
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5
         # The bootstrap copies 1300h bytes following blob. Only its tail
         # beyond the copy is available once bank 0 is mapped at 8000h.
@@ -366,7 +405,7 @@ for small, bitmap, adaptive in [
             + [
                 (n + 0x1300, 16384),
                 (cursor, extra + 8192),
-                (extra + 8192 + 960, 32 * 16384),
+                (extra + 8192 + 992, 32 * 16384),
             ],
         )
         assert len(cart) == 512 * 1024

@@ -1,3 +1,20 @@
+## 13 décembre 2026 — Titre, cœurs et synchronisation après aa30898
+
+Source unique GNG-v1.2.sms sans en-tête. Deux constructions identiques par build.py --all. Cartouche proposée en ASCII8 hybride de 512 Kio. Les autres variantes servent aux essais. Les données privées restent hors Git.
+
+visual_replay.py build/gng/refgfx/logo compare le titre au relevé initial SMS Plus GX puis mesure 510 images openMSX. Vingt indices du logo remappés sur 47 104 pixels hors message, vingt palettes observées et clignotement actif. Déplacement horizontal maximal réduit de quatre à deux pixels sur cet essai. Les cœurs restent visibles à X=235–243 quand leur motif est actif. Le score supérieur est précomposé. Conserver comme travaux ouverts la stabilité du HUD, le détail des sprites, les zones après les deux couloirs et la validation physique.
+
+Contrôles réussis avec cadence.py build/gng/ref-130.log (292 appels ASCII8 hybride sur cinq secondes contre 299 SMS, 169 omissions), actors.py (deux départs, --actions et --route avec 4 341 résultats de contact et 117 pages), transition.py, verify.py -s5, lifecycle.py, shops.py, audio_check.py, zones.py (22 zones sur les deux mappers hybrides), bosses.py, ending.py et video_features.py. Les scénarios injectés ne remplacent pas une partie complète.
+
+```
+ced40be99a4f133f5c1c849a11cb634117ecadc5ecdc0399ceb7f45e025898ce  build/gng/gng-ascii8.rom
+6dc93f81061bb16377eb9d46f19bfea4eabf3c9d06d9e29add903d2da6c6e436  build/gng/gng-ascii8-s4.rom
+4bc687fb4f017987988cd76900f76f774aea26f2b96450cf1e7287a266899b5c  build/gng/gng-ascii8-s5.rom
+e7d1a82e3c1d67f25294daea9399a885c56f1b71030792473f92530b9f4d9168  build/gng/gng-ascii16.rom
+bb047b501d09ad304476e03fe23ea2d17a86ddc4b80f75fac7b7dd83736bbf3b  build/gng/gng-ascii16-s4.rom
+a3b1f53f031990b761e7729fefd9a6661a39359fafa9fe7cdb40e812b19da2cb  build/gng/gng-ascii16-s5.rom
+```
+
 ## 13 décembre 2026 — Hybride SCREEN 5 en 512 Kio après 4c26c0c
 
 Construction avec build.py et --all sur GNG-v1.2.sms. Les six variantes sont construites et les quatre adaptatives sont reproductibles. Les 240 colonnes de décor et les références de cache sont identiques au lot 576 Kio. Les vues initiales utilisent les 335 mêmes tuiles que le défilement. En ASCII8, le premier appel en 1984 arrive 83,4 ms plus tard à départ identique (B7A9, C049 = 90). Ensuite, 299 appels et 179 présentations omises en cinq secondes, comme auparavant.

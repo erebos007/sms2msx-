@@ -1,0 +1,99 @@
+"""Measure title, HUD and effective horizontal travel without taking screenshots."""
+
+from collections import Counter
+from pathlib import Path
+import struct
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(root / "tests/framework"))
+from openmsx_session import run_openmsx
+
+rom = root / "build/gng/gng-ascii8-s5.rom"
+
+
+def check_title(vram):
+    """Optional independent reference from SMS Plus GX, title with default scores."""
+    bank = rom.read_bytes()[30 * 16384 : 31 * 16384]
+    different = Counter()
+    for i, pointer in enumerate(struct.unpack_from("<768H", bank, 512)):
+        # BAB3 alternates the prompt. Test this row during replay instead.
+        if i // 32 == 16:
+            continue
+        tile, flags = vram[0x3800 + i * 2 : 0x3802 + i * 2]
+        offset = (tile + 256 * (flags & 1)) * 32
+        assert 0x8800 <= pointer <= 0xBFE0
+        for j in range(64):
+            x = j % 8 if flags & 2 else 7 - j % 8
+            y = 7 - j // 8 if flags & 4 else j // 8
+            value = sum(((vram[offset + 4 * y + p] >> x) & 1) << p for p in range(4))
+            if not flags & 8:
+                value = {0: 0, 1: 0, 14: 14, 15: 13}[value]
+            packed = bank[pointer - 32768 + j // 2]
+            actual = packed & 15 if j % 2 else packed >> 4
+            if value != actual:
+                different[i // 32, value, actual] += 1
+    print("Title index differences", different)
+    assert different == {(6, 13, 2): 20}
+
+
+if len(sys.argv) == 2:
+    check_title(Path(sys.argv[1]).read_bytes())
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    w = Path(tmp)
+    script = w / "capture.tcl"
+    script.write_text(f"set w {{{w}}}\n" + r"""
+set maxframeskip 0
+set minframeskip 0
+set throttle off
+set f [open "$w/frames" w]
+proc b {a} {debug read memory $a}
+proc sample {} {
+ global f
+ if {[b 0xe784]==1 && [debug read {VDP regs} 2]==95} {
+   set ink [binary encode hex [debug read_block {VDP palette} 0 32]]
+   set prompt [binary encode hex [debug read_block VRAM 81920 1024]]
+   puts $f "T [b 0xc049] $ink $prompt"
+ }
+ if {[b 0xe760]==1} {
+   set x [expr {[b 0xe762]+256*[b 0xe763]}]
+   set shift [expr {(([debug read {VDP regs} 18]+8)%16)-8}]
+   set sat [binary encode hex [debug read_block VRAM 7680 128]]
+   puts $f "G $x $shift $sat"
+ }
+ after frame sample
+}
+after time 4 sample
+after time 7.6 {keymatrixdown 8 129}
+after time 8.0 {keymatrixup 8 1}
+after time 21 {close $f; exit}
+""")
+    run_openmsx(w, rom, script, "ASCII8")
+    palettes = set()
+    prompts = set()
+    positions = []
+    hearts = []
+    for row in (w / "frames").read_text().splitlines():
+        kind, x, r, payload = row.split()
+        if kind == "T":
+            if 10 < int(x) < 170:
+                palettes.add(r)
+                prompts.add(any(bytes.fromhex(payload)))
+            continue
+        shift = int(r)
+        positions.append(int(x) + shift)
+        sat = bytes.fromhex(payload)
+        for i in range(0, 128, 4):
+            if sat[i] == 216:
+                break
+            if sat[i + 2] in (56, 57, 58, 59):
+                hearts.append(sat[i + 1] - shift)
+    travel = Counter(b - a for a, b in zip(positions, positions[1:]))
+    print(len(palettes), prompts, Counter(hearts), travel)
+    assert len(palettes) > 1 and prompts == {True, False}
+    assert len(positions) > 400 and max(positions) - min(positions) >= 64
+    assert max(map(abs, travel)) <= 2
+    assert len(hearts) > 100 and all(0 <= x <= 248 for x in hearts)

@@ -35,7 +35,12 @@ def corridor(rom, zone, width):
                     ]
                     # Keep the SMS lightning cycle on 15. Move grey to 2 so OR 1|2 gives armour on 3.
                     pixels = [
-                        0 if ink == 2 else 2 if ink == 3 else ink for ink in pixels
+                        (
+                            0
+                            if ink == 2 or (zone == 0 and ink == 13)
+                            else 2 if ink == 3 else ink
+                        )
+                        for ink in pixels
                     ]
                     rows[16 * j + 8 * (q // 2) + py].extend(
                         (a << 4) | b for a, b in zip(pixels[::2], pixels[1::2])

@@ -15,7 +15,11 @@ select_world:
     ld ($e77b),de
     ld hl,$a000
     ld de,$fc00
-    ld bc,$3c0
+    ld bc,$3e0
+    ldir
+    ld hl,helpers
+    ld de,$fba0
+    ld bc,helpers_end-helpers
     ldir
     jp $fc00
 normal_mirrors:
@@ -79,3 +83,66 @@ mirror_third:
     inc c
     djnz mirror_tile
     ret
+
+IFDEF BITMAP
+; After SAT and colour ID shadow. Limit displayed travel to
+; two pixels per refresh. Game simulation and page prediction stay independent.
+helpers:
+    phase $fba0
+    push af
+    ld hl,($e786)
+    ld a,($c05e)
+    sub l
+    cp 3
+    jr c,step
+    cp $fe
+    jr nc,step
+    rlca
+    sbc a,a
+    and $fc
+    add a,2
+step:
+    ld e,a
+    rlca
+    sbc a,a
+    ld d,a
+    add hl,de
+    ld ($e786),hl
+    pop af
+    ret
+    defs 32-($-$fba0)
+; Rebase even a queued SAT. Its full upload can fall after the page change.
+    ld a,($e736)
+    or a
+    ret z
+    ld c,a
+    rrca
+    rrca
+    ld b,a
+    ld a,($e764)
+    ld e,a
+    ld a,($e762)
+    sub e
+    ld e,a
+    ld hl,$fb01
+shift_x:
+    ld a,(hl)
+    add a,e
+    ld (hl),a
+    inc l
+    inc l
+    inc l
+    inc l
+    djnz shift_x
+    xor a
+    out ($99),a
+    ld a,$5e
+    out ($99),a
+    ld b,c
+    ld c,$98
+    ld l,0
+    otir
+    ret
+    dephase
+helpers_end:
+ENDIF

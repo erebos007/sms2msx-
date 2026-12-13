@@ -248,20 +248,8 @@ foundasset:
     call switch
     cp 30
     jr nz,normal_asset
-    push hl
-    ld hl,$8000
-    ld bc,640
-logo_names:
-    ld a,(hl)
-    call putbyte
-    inc hl
-    dec bc
-    ld a,b
-    or c
-    jr nz,logo_names
-    ld hl,$6860
-    ld (ptr),hl
-    pop hl
+    call $8000
+    jp asset_done
 normal_asset:
     ld (srcptr),hl
 tileloop:
@@ -375,6 +363,12 @@ write8:
 include "src/backend/msx2/vdp_address.inc"
 include "src/backend/msx2/native_input.inc"
 sms2msx_game_tick:
+IFDEF BITMAP
+    ; Publish the page and its signed X offset before the SMS SAT transfer.
+    ld a,($e760)
+    or a
+    call nz,$fc03
+ENDIF
     ; P (row 4 bit 5), equivalent to the SMS pause NMI on a new press.
     ld a,4
     call row
@@ -426,6 +420,13 @@ on_time:
     jp $03d2
 screen_enable:
     ld ($c035),a
+    bit 6,a
+    jr nz,title_kept
+    ld a,($e784)
+    or a
+    call nz,$fc03
+    ld a,($c035)
+title_kept:
 IFDEF BITMAP
     bit 6,a
     jr nz,keep_mode
@@ -442,11 +443,13 @@ ENDIF
     ld a,$81
     out ($99),a
     ret
-IFDEF BITMAP
 palette:
+    ld a,($e784)
+    or a
+    jp nz,$fc00
+IFDEF BITMAP
     jp $f843
 ELSE
-palette:
     ld hl,$c2c0
     ld de,$e750
     ld b,16
@@ -487,13 +490,16 @@ ENDIF
 sms2msx_game_present:
     ld hl,irqcount
     inc (hl)
+    ld a,($e784)
+    or a
+    ret nz
     ld a,(show)
     bit 6,a
     ret z
 IFDEF BITMAP
     ld a,($e760)
     or a
-    jp nz,$fc03
+    ret nz
 ENDIF
     ld a,($c03b)
     and 7
@@ -588,7 +594,20 @@ satloop:
     inc e
     inc hl
 IFDEF BITMAP
+    ; Reserve overscan only for the life column.
+    ld a,(hl)
+    cp 248
+    jr nz,plain_x
+    inc hl
+    ld a,(hl)
+    and $fc
+    cp $38
+    dec hl
+plain_x:
     ld a,($e777)
+    jr nz,regular_x
+    sub 8
+regular_x:
 ELSE
     ld a,($c037)
     and 7
@@ -769,7 +788,19 @@ dynloop:
     ld a,(hl)
     inc hl
     push af
+IFDEF BITMAP
+    ; A bright specular pixel (plane 1 without plane 2) survives a
+    ; mixed scanline instead of being swallowed by adjacent armour.
+    ld a,(hl)
+    cpl
+    dec hl
     and (hl)
+    inc hl
+    jr nz,light
+    or (hl)
+ELSE
+    and (hl)
+ENDIF
     jr z,light
     ld a,($e747)
     jr shade
