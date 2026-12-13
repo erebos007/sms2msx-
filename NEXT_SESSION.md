@@ -1,3 +1,7 @@
+## Ghouls v1.2 — Essais natifs du 13 décembre 2026
+
+Les commits 45fc2c2, ad83951 et ab95f69 ajoutent les routines partagées, le port SCREEN 4 et un essai SCREEN 5 en zone 0. Lire [les mesures et les commandes](games/GhoulsNGhosts/msx2/README.md) et les empreintes de docs/FRAMEWORK_LOTS.md. Les deux mappers passent les tests clavier et pause. Le suivi de 1984 révèle une divergence de position au 125e appel malgré la cadence améliorée. Comparer les fiches des ennemis et la première collision au fil des mises à jour. Réduire le retard de caméra, vérifier les transitions naturelles, puis évaluer la généralisation du bitmap. Les ROM et traces restent locales.
+
 ## Lot framework — Tutoriel et validation reproductible
 
 Le parcours d’installation et de portage se trouve dans docs/TUTORIEL_PORTAGE.md. Le guide docs/PORTAGE_AGENT.md donne la demande de départ et la fiche de validation. Le contrat d’entrée reste dans docs/FRAMEWORK_INPUTS.md.

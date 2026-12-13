@@ -11,3 +11,22 @@ Consigner les écarts et les optimisations dès leur découverte. Rassembler les
 | À qualifier sur le prochain jeu | Cadence, graphique et son sur des actifs indépendants | Compiler le nouveau port depuis ses propres entrées, reproduire une scène SMS et comparer les événements, les ticks et la VRAM en MSX2. |
 
 Référencer les commandes, les hashes et les résultats des lots livrés dans `NEXT_SESSION.md`.
+
+## 2026-12-13 — Ghouls v1.2, MSX2 natif et régulation du rendu
+
+Base e2b1d86, routines partagées 45fc2c2, SCREEN 4 ad83951, variantes adaptatives ab95f69. Protocole, commandes, carte mémoire et écarts dans [le rapport du portage](../games/GhoulsNGhosts/msx2/README.md).
+
+- make framework-check passe pour les tuiles synthétiques, les entrées ROM2 et les quatre profils de démo à 50/60 Hz. Le jeu sélectionne 60 Hz. Les autres jeux historiques n’ont pas été rejoués dans cette campagne.
+- Sur le témoin, 22 chargements injectés par mapper, 44 comparaisons de 2 336 octets sans différence. Les parcours naturels des variantes adaptatives couvrent démarrage, déplacement, saut, bouton 1 et pause. Quatre essais adaptatifs et 20 contrôles VRAM du mode bitmap réussis. Son contrôlé par registres AY. Pas de matériel réel.
+- Correctifs du retour d’interruption, de la décompression RAM, des entrées au clavier, de R5 et de R8. Accélération de la copie de colonne, cache des lignes de couleur, saut adaptatif mesuré sur 1984. Les transitions du jeu complet, la divergence au 125e appel et le retard de la caméra en mode bitmap restent ouverts.
+
+SHA-256 des fichiers locaux sous build/gng
+
+```
+51ccb0741038dec1c3e7171ad21606c1eb2115282da2df7a4671563b91b8c390  gng-ascii16-s4.rom
+736d05d33559a11472446a71a28fbfa3ba3e1e84950d29f8acd501cdf5ff3495  gng-ascii16-s5.rom
+8bf864ee4c983d6edd4e899a86d029d8ca4cf70b3b3cf45f946d5411c89f0cd4  gng-ascii16.rom
+d64d880eac360e71fc702365ad5efe40276a215c65689da6743feb0dddad1273  gng-ascii8-s4.rom
+991f525a21f5814bea2d70748aebf5b1c1af79758596992e91d53d06a8b60d83  gng-ascii8-s5.rom
+04f9b93a5ec85cd8f34b9b95350e94608349ccbbbd610a6a51088fa7f6bd9c94  gng-ascii8.rom
+```
