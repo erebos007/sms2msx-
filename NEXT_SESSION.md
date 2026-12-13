@@ -3386,3 +3386,7 @@ New test `tests/vdp/screen4_g3_megarom_mutable_gfx_readback_probe.c`, Tcl `tests
   quatorze demandes audio et le retour automatique au titre par EXIT.
   Le contrôle manette passe par le BIOS MSX. Les cinquante manches
   restent sélectionnables directement dans cette version de test.
+
+## Analyse SMS de Ghouls ’n Ghosts v1.2
+
+Base 18fe966. Depuis games/GhoulsNGhosts, suivre README.md pour générer les sources et ressources hors dépôt avec reproduce.py et la ROM privée. Le contrôle sur Python 3.12 confirme 262 144 octets identiques, 136 cas ciblés, 114 blocs et 4 224 sondages. Les 22 départs injectés sont distincts des trois parcours ordinaires. Voir PLAN.md et MOTEUR.md pour les limites. Aucun changement de cible MSX2. Le plugin générique est sous tools/sms-z80.
