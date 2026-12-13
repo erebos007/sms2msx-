@@ -274,32 +274,30 @@ stream:
     ; The VDP copies 240 pixels across. CPU fills a disjoint 16x32 edge.
     ld a,(current)
     push af
-    ; The high nibble of X identifies a 16-pixel strip.
-    ld hl,(column)
-    rept 4
-    add hl,hl
-    endr
-    ld a,h
-    ld b,35
-bank_index:
-    inc b
-    sub 10
-    jr nc,bank_index
-    add a,10
-    ld h,a
-    add a,a
-    add a,h
-    add a,a
-    or $80
-    ld h,a
-    ld l,0
-    ld a,b
+    ; Bank 33, B000 + 16 * strip + 2 * part. Each entry supplies
+    ; the bank and high address byte of a complete 16x32 block.
+    ld a,33
     call switch
+    ld hl,(column)
+    ld a,h
+    or $b0
+    ld h,a
+    ld a,l
+    and $f0
+    ld l,a
     ld a,(part)
     dec a
     ld b,a
-    add a,h
-    ld h,a
+    add a,a
+    or l
+    ld l,a
+    ld a,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,0
+    push bc
+    call switch
+    pop bc
     ld a,(front)
     xor 1
     add a,a

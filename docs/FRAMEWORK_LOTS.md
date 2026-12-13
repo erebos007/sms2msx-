@@ -61,3 +61,12 @@ Passage 0 → 1 au clavier en 1 678 appels sur les quatre cartouches. Les 234 pa
 fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
 736a324e88e8d2501d6b664e2077a985754e378c5f366ff3d9bc6c2af29e1f98  gng-ascii8-s5.rom
 ```
+
+## 13 décembre 2026 — Compactage depuis 57d2e77
+
+Construction ASCII8 par défaut avec build.py et la SMS v1.2. Comparatif complet avec --all. SCREEN 5 passe de 1 024 à 640 Kio par déduplication sans perte de 1 440 blocs. SCREEN 4 inchangé. Voir README MSX2 pour la cadence, les contrôles audio et les limites matérielles.
+
+```
+fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
+dc4ce70d0d2d68bcb94415d68fd9e6a811b239b2da7e0c85ea6108afe560f614  gng-ascii8-s5.rom
+```

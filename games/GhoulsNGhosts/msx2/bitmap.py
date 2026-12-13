@@ -48,11 +48,24 @@ def landscape(rom):
     second, right = corridor(rom, 1, 1536)
     strips = left + right
     assert len(strips) == 240 and all(len(s) == 1536 for s in strips)
-    # Ten whole 16x192 columns per bank, with no transfer across a boundary.
-    return (
-        first
-        + second
-        + b"".join(
-            b"".join(strips[i : i + 10]).ljust(16384, b"\0") for i in range(0, 240, 10)
-        )
+    # Six 256-byte transfers per strip. The unused tails of the initial
+    # images hold the index and overflow blocks beyond banks 36..39.
+    data = bytearray(first + second + bytes(65536))
+    slots = iter(
+        [(bank, i) for bank in range(36, 40) for i in range(64)]
+        + [(35, i) for i in range(32, 64)]
+        + [(33, i) for i in range(32, 48)]
     )
+    index = {}
+    for x, strip in enumerate(strips):
+        for part in range(6):
+            block = strip[256 * part : 256 * (part + 1)]
+            if block not in index:
+                bank, slot = next(slots)
+                start = (bank - 32) * 16384 + slot * 256
+                data[start : start + 256] = block
+                index[block] = bytes([bank, 128 + slot])
+            pos = 0x7000 + x * 16 + part * 2
+            data[pos : pos + 2] = index[block]
+    print("unique SCREEN 5 blocks", len(index))
+    return data

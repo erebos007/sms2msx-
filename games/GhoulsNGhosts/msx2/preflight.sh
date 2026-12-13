@@ -7,7 +7,10 @@ rom=${1:?v1.2 ROM}
 emu=${2:?local SMS Plus GX checkout}
 zones=${3:?reconstructed zones folder}
 make framework-check
-python3 "$d/build.py" "$rom"
+python3 "$d/build.py" "$rom" --all
+for mode in s4 s5; do
+    python3 "$d/audio_check.py" "$rom" "build/gng/gng-ascii8-$mode.rom"
+done
 bash "$d/reference.sh" "$emu" "$rom"
 python3 "$d/actors.py"
 python3 "$d/actors.py" --actions

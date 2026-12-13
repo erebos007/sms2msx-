@@ -6,14 +6,24 @@
 
 MSX2 avec 64 Kio de RAM et 128 Kio de VRAM. Spécifier le mapper correspondant au nom du fichier. Flèches pour se déplacer, Espace pour démarrer ou attaquer, N pour sauter, P pour la pause. La fréquence demandée au V9938 est 60 Hz.
 
+## Version compacte ASCII8
+
+La construction par défaut produit uniquement les deux variantes adaptatives ASCII8. Ajouter `--all` pour les témoins et les tests comparatifs ASCII16. Avec openMSX, imposer le mapper ASCII8. Si un programmateur exige une puissance de deux, compléter le fichier hybride en fin de ROM avec FF jusqu’à 1 Mio. SCREEN 4 utilise toujours la banque 31 et tient dans 512 Kio.
+
+Les 1 440 blocs correspondent octet par octet à ceux du lot 57d2e77. La marche de cinq secondes en SCREEN 5 donne 298 mises à jour sur les deux mappers. ASCII16 omet 121 publications de sprites et ASCII8 en omet 164. Cette différence justifie de conserver le premier pour les comparaisons. Les tests de transition, de boutique, de commandes injectées et de pause ont été rejoués après compactage. Les essais de boss et de finale décrits plus bas datent du lot précédent.
+
+### Musique et bruitages
+
+audio_check.py exécute le pilote de chaque ROM ASCII8 sous SkoolKit et compare les octets reçus par la routine PSG avec les sorties du pilote SMS, trame par trame. Les 20 commandes musicales sont testées pendant 900 trames chacune et les 43 commandes d’effets pendant 180 trames chacune. Les 63 flux concordent. Les 20 musiques et 37 effets activent un volume AY. Les six entrées BA à BF commencent par F2 dans la SMS et restent silencieuses. Le bruit et la troisième voix partagent le canal C sur MSX2. Les tests ne mesurent ni la fidélité acoustique ni le déclenchement de chaque son en jeu.
+
 Depuis la racine du dépôt avec le DevLab et les dépendances Python de GhoulsNGhosts installés, remplacer les chemins par ceux de la [reproduction SMS](../README.md).
 
     . tools/env.sh
-    python3 games/GhoulsNGhosts/msx2/build.py /chemin/GNG-v1.2.sms
+    python3 games/GhoulsNGhosts/msx2/build.py /chemin/GNG-v1.2.sms --all
     python3 games/GhoulsNGhosts/msx2/verify.py
     python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII16
     python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII8
-    openmsx -cart build/gng/gng-ascii16.rom -romtype ASCII16
+    openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
 
 Les ROM, maps et captures sont locales sous build/gng. Pour le jeu et les ressources privées, ne distribuer que les scripts.
 
@@ -60,11 +70,11 @@ Une fois les phases alignées, C303, C304 et C317 pouvaient encore diverger. La 
 
 Le contrôle compare C049 et les 1 152 octets C300–C77F au début de chacun des 300 appels en 1984. Les deux départs, les deux mappers et les deux modes adaptatifs concordent octet par octet. Ce résultat porte sur le parcours Droite maintenue dans le premier niveau. Les autres commandes, la VRAM et le son font l’objet de contrôles distincts.
 
-La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour vertical est déjà passé, elle consomme l’entrée échantillonnée et omet la publication de la table des sprites ainsi que l’attente supplémentaire. Après trois omissions consécutives elle impose une présentation. Elle recale le calendrier après une longue interruption. Les menus gardent leur synchronisation. E772 et E773 sont des compteurs modulo 256 des présentations omises et demandées. En SCREEN 5, 119 et 164 publications sont omises respectivement en ASCII16 et ASCII8 sur ce parcours. L’audio reste piloté par interruption.
+La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour vertical est déjà passé, elle consomme l’entrée échantillonnée et omet la publication de la table des sprites ainsi que l’attente supplémentaire. Après trois omissions consécutives elle impose une présentation. Elle recale le calendrier après une longue interruption. Les menus gardent leur synchronisation. E772 et E773 sont des compteurs modulo 256 des présentations omises et demandées. En SCREEN 5, 121 et 164 publications sont omises respectivement en ASCII16 et ASCII8 sur ce parcours. L’audio reste piloté par interruption.
 
 ### Périmètre du mode bitmap
 
-La variante hybride de 1 Mio précompose les décors des zones 0 et 1 à hauteur fixe, sur 2 304 et 1 536 pixels. Les banques 32 à 35 contiennent les deux vues initiales. Les banques 36 à 59 stockent chacune dix bandes de 16 × 192 pixels, contre huit auparavant. Les 240 bandes tiennent dans 24 banques sans traverser une fenêtre de cartouche. La caméra reste bornée au décor de la zone. Le bitmap ne restitue pas les modifications dynamiques de la carte. Les vingt autres zones utilisent SCREEN 4. Le V9938 copie le chevauchement avec HMMM entre les pages 2 et 3. Le CPU alimente les bords par blocs de 16×32 pixels. Le sens de marche permet de préparer une page à l’avance et de conserver la précédente en cas de demi-tour. La page visible reste en place tant que CE est actif. Le décalage entre l’origine de la page et la caméra atteint 9 pixels avant compensation fine par R18. Les sprites matériels gardent leurs propres contraintes. Les noirs redondants du décor libèrent deux entrées pour l’armure et les cœurs.
+La variante hybride de 640 Kio précompose les décors des zones 0 et 1 à hauteur fixe, sur 2 304 et 1 536 pixels. Les deux vues initiales occupent 24 Kio chacune. La table en banque 33 à B000 indexe 1 440 transferts de 256 octets. Les 302 blocs distincts occupent les banques 36 à 39 et les fins libres des banques 35 et 33. La caméra reste bornée au décor de la zone. Le bitmap ne restitue pas les modifications dynamiques de la carte. Les vingt autres zones utilisent SCREEN 4. Le V9938 copie le chevauchement avec HMMM entre les pages 2 et 3. Le CPU alimente les bords par blocs de 16×32 pixels. Le sens de marche permet de préparer une page à l’avance et de conserver la précédente en cas de demi-tour. La page visible reste en place tant que CE est actif. Le décalage entre l’origine de la page et la caméra atteint 9 pixels avant compensation fine par R18. Les sprites matériels gardent leurs propres contraintes. Les noirs redondants du décor libèrent deux entrées pour l’armure et les cœurs.
 
 Le bit VR de R8 est indispensable pour séparer les deux moitiés des 128 Kio de VRAM. En pause, arrêter la copie en cours avant de repasser en SCREEN 4, puis reconstruire la page masquée à la reprise. Sur chaque mapper, les dix contrôles de 24 576 octets de la page visible concordent avec les bandes attendues, y compris après la pause. Ce contrôle porte sur le bitmap avant composition des sprites. Il ne compare pas une capture MSX2 à une capture SMS.
 

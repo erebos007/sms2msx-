@@ -9,9 +9,10 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent))
 from graphics import discover, decode
 
-if len(sys.argv) != 2 or not __debug__:
+full = sys.argv[2:] == ["--all"]
+if not __debug__ or (len(sys.argv) != 2 and not full):
     sys.exit(
-        "Usage: python3 games/GhoulsNGhosts/msx2/build.py GNG-v1.2.sms (without -O)"
+        "Usage: python3 games/GhoulsNGhosts/msx2/build.py GNG-v1.2.sms [--all] (without -O)"
     )
 rom = Path(sys.argv[1]).read_bytes()
 if (
@@ -266,6 +267,7 @@ for small, bitmap, adaptive in [
     (s, b, a)
     for b, a in [(False, False), (False, True), (True, True)]
     for s in (False, True)
+    if full or (s and a)
 ]:
     name = "gng-ascii8" if small else "gng-ascii16"
     mode = "defc BITMAP=1\n" if bitmap else ""
@@ -331,7 +333,7 @@ for small, bitmap, adaptive in [
         assert len(data5) <= 768
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5
         cart.extend(panorama)
-        cart.extend(bytes([255]) * (1048576 - len(cart)))
+        assert len(cart) == 640 * 1024
     path = asm.with_suffix(".rom")
     path.write_bytes(cart)
     print(path, hex(len(data)), hashlib.sha256(cart).hexdigest())
