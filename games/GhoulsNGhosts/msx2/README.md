@@ -134,3 +134,14 @@ Les contrôles suivants ciblent la cartouche ASCII8 hybride.
 - **Fin.** ending.py substitue l’état 8 à l’état 2 au départ. Les phases 0 à 8, dont douze cycles 4–5, se déroulent sans intervention. Le jeu revient au titre via l’état 6 vers 245,5 secondes de temps émulé depuis la mise sous tension. Ce test vérifie la progression du programme et le mode vidéo. La fidélité visuelle du générique reste à contrôler.
 
 Il reste à parcourir le jeu de bout en bout, à contrôler les décors mobiles, les changements d’équipement et les combats en situation réelle, puis à vérifier les cartouches sur MSX2 physique.
+
+## Essai de la planche argentée après 860257f
+
+    python3 games/GhoulsNGhosts/msx2/build.py GNG-v1.2.sms --arthur arthur_sprites_msx2.zip
+    python3 games/GhoulsNGhosts/msx2/export_arthur.py build/gng/gng-ascii8-s5.rom jeu-msx2.pal Arthur
+
+L’import cible spécifiquement les 82 BIN de cette archive. Les silhouettes ont été appariées par dimensions et recouvrement maximal puis remises dans l’ordre des descripteurs du jeu. Les coordonnées, le détourage et les trous des contours restent ceux de la SMS. Les teintes du ZIP sont projetées sur les encres MSX2. Le fichier SC5 et la palette séparée ne participent pas à la construction. Le mode sans archive conserve la conversion SMS. L’export attend la palette active de 32 octets et représente chaque pose avec ses couches disponibles hors saturation.
+
+Le décor des deux couloirs n’utilise jamais l’indice 3 après conversion. L’armure argentée libère donc cette entrée pour le bleu SMS 8. Les objets sélectionnent la couleur dominante locale sans reporter de dette sur la ligne suivante. Les détails sont soumis à la capacité de la table. Le partage temporel des entrées au-delà de seize cellules réserve les premières places au joueur. Il peut produire un scintillement. La limite de huit sprites par ligne subsiste.
+
+Les coffres AA–AD utilisent la file de noms C800 issue de 5E7C. Après la copie horizontale, chest.asm reproduit ces écritures sur la page courante et la page voisine. Le test actors.py --route exige les deux coffres complets à X=608 et X=1648 et compare intégralement les pages aux phases intermédiaires autorisées. Cette correction est limitée à ces motifs. Les autres transformations dynamiques de décor restent à examiner.

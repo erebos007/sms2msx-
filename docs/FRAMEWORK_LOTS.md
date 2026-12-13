@@ -121,3 +121,9 @@ Le défaut du texte venait de la réduction de couleurs après décodage. Le con
 Le contrôle par descripteur doit couvrir la table entière. Le relevé à la mise à jour 170 a révélé une lecture de la pose A56A en banque 7, après six descripteurs de grandes poses en banque 10. Les 82 poses sont désormais préparées et contrôlées dans les deux orientations. Les objets des deux premiers couloirs utilisent les mêmes principes de couche additionnelle et de conservation de la silhouette quand le V9938 sature. Voir pose.py, details.asm et video_features.py.
 
 Après accélération, divergence en C553 au 874e appel sur le trajet injecté. Le traitement de la file C800 à la fin des deux chemins du régulateur restaure les 4 341 résultats de contact. Vérifier la file de transferts et les états des acteurs à chaque optimisation, même si le nombre d’appels du joueur est satisfaisant.
+
+## 13 décembre 2026 — Motifs dynamiques et débordement de la table
+
+Distinguer un objet dessiné par écritures de noms d’un sprite matériel. Le coffre de Ghouls est émis par 5E7C. Une correction limitée à la table de sprites le laisse invisible. Contrôler les deux pages et les motifs complets après bascule. Sur le même trajet, la liste C200 contient jusqu’à 28 cellules. Le test synthétique de video_features.py demande de retrouver les vingt cellules hors joueur en quatre présentations avec huit cellules joueur préservées.
+
+Le relevé des indices par bandes de 32 lignes sur les deux couloirs montre que 3 et 13 sont absents du décor. Le rouge 13 appartient au HUD. Le port argenté réutilise 3 pour le bleu sans interruption de ligne. Un changement de palette par bande ne corrigerait pas la position des pixels à l’intérieur d’une ligne de sprite. Aucun changement de mode ni tramage temporel des couleurs dans cette version.

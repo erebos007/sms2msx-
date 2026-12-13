@@ -8,7 +8,7 @@ def reverse(data):
     return bytes(int(f"{v:08b}"[::-1], 2) for v in data)
 
 
-def convert_pose(raw, inks):
+def convert_pose(raw, inks, art=None):
     masks, colours, detail, accents = (bytearray() for _ in range(4))
     for pos in range(0, len(raw), 4):
         planes = raw[pos : pos + 4]
@@ -18,6 +18,8 @@ def convert_pose(raw, inks):
         ]
         # Keep outline holes. Separate highlights and the face from armour.
         row = [inks[p] if p > 1 else 0 for p in pixels]
+        if art and pos // 4 in art:
+            row = [c if p else 0 for p, c in zip(row, art[pos // 4])]
         votes = Counter(p for p in row if p)
         # On a tie keep the highlight instead of expanding a dark edge.
         base = max(votes, key=lambda k: (votes[k], k == 1, k == 3, k == 7), default=0)
@@ -37,18 +39,28 @@ def convert_pose(raw, inks):
     return result.ljust(len(raw), b"\0")
 
 
-def pack_poses(cart, rom, inks):
+def pack_poses(cart, rom, inks, archive=None):
+    from import_arthur import load, map_rows
+
+    art = load(archive, rom) if archive else None
     last = 0
-    starts = sorted(offset(rom[p + 2], word(rom, p)) for p in range(0x3D6D, 0x3EB5, 4))
+    starts = sorted(
+        (offset(rom[p + 2], word(rom, p)), n)
+        for n, p in enumerate(range(0x3D6D, 0x3EB5, 4))
+    )
     assert len(starts) == 82
-    for start in starts:
+    for start, n in starts:
         end = start + 2 + word(rom, start)
         assert start >= last and (
             0x18000 <= start < end <= 0x1BFEC
             or 0x1C200 <= start < end <= 0x1E6AC
             or 0x28000 <= start < end <= 0x2920C
         )
-        cart[start + 2 : end] = convert_pose(rom[start + 2 : end], inks)
+        cart[start + 2 : end] = convert_pose(
+            rom[start + 2 : end],
+            inks,
+            map_rows(art[n], rom[start + 2 : end]) if art else None,
+        )
         last = end
 
 

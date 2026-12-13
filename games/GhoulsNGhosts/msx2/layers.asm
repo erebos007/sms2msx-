@@ -106,12 +106,11 @@ emit:
     jp insert
     jp palette
     jp round_screen
+    jp chest
 insert:
     ld a,e
     or a
     ret z
-    cp 128
-    ret nc
     ld a,($e707)
     push af
     ld a,17
@@ -201,3 +200,14 @@ round_screen:
 not_round:
     pop af
     ret
+chest:
+    ld a,($e760)
+    or a
+    ret z
+    ld a,($e707)
+    push af
+    ld a,17
+    call switch
+    call $9d00
+    pop af
+    jp switch

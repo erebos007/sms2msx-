@@ -1,5 +1,8 @@
 ; Bank 17. All SAT entries arrive in pairs. Never displace a base sprite.
 org $8500
+    ld a,e
+    cp 128
+    jp z,overflow
     ld a,($e783)
     or a
     ret z
@@ -153,4 +156,115 @@ full:
     pop af
     pop hl
     scf
+    ret
+
+; The original orders Arthur first and cycles the actor groups. When
+; capacity is exhausted share the remaining entries with the SMS tail.
+overflow:
+    ld a,($c230)
+    cp $d0
+    ret z
+    ld hl,$e78a
+    inc (hl)
+    bit 0,(hl)
+    ret z
+    ld hl,$fb02
+keep_player:
+    ld a,(hl)
+    cp 28
+    jr nc,room
+    ld a,l
+    add a,8
+    ld l,a
+    cp 128
+    jr c,keep_player
+    ret
+room:
+    ld a,130
+    sub l
+    rrca
+    rrca
+    rrca
+    ld b,a
+    ; Alternate between the first and last overflow block.
+    ld hl,$c230
+    ld a,($e78a)
+    bit 1,a
+    jr z,copy_tail
+    ld c,0
+count_tail:
+    ld a,(hl)
+    cp $d0
+    jr z,back
+    inc c
+    inc l
+    inc l
+    inc l
+    ld a,l
+    cp 192
+    jr c,count_tail
+back:
+    ld a,b
+    cp c
+    jr c,rewind
+    ld hl,$c230
+    jr copy_tail
+rewind:
+    add a,b
+    add a,b
+    ld c,a
+    ld a,l
+    sub c
+    ld l,a
+copy_tail:
+    ld de,$fb78
+tail_cell:
+    ld a,(hl)
+    cp $d0
+    jr z,end_tail
+    ld (de),a
+    ld c,a
+    inc e
+    inc l
+    ld a,($e777)
+    add a,(hl)
+    push af
+    ld a,(hl)
+    inc l
+    cp 248
+    jr nz,plain
+    ld a,(hl)
+    and $fc
+    cp $38
+    jr nz,plain
+    pop af
+    sub 8
+    push af
+plain:
+    pop af
+    ld (de),a
+    push af
+    inc e
+    ld a,(hl)
+    and $fe
+    ld (de),a
+    inc e
+    inc e
+    ld a,c
+    add a,8
+    ld (de),a
+    inc e
+    pop af
+    ld (de),a
+    inc e
+    ld a,(hl)
+    or 1
+    ld (de),a
+    inc l
+    ld a,e
+    sub 14
+    ld e,a
+    djnz tail_cell
+end_tail:
+    ld de,$fb80
     ret

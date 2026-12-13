@@ -99,12 +99,17 @@ after time 55 {close $contacts; close $pages; close $f; exit}
                     cart = (out / (name + ".rom")).read_bytes()
                     assert len(raw) % 24582 == 0
                     positions = []
+                    opened = set()
                     for i in range(0, len(raw), 24582):
                         x = int.from_bytes(raw[i + 1 : i + 3], "little")
-                        check_page(
+                        chest = check_page(
                             cart, x, raw[i], raw[i + 3 : i + 6], raw[i + 6 : i + 24582]
                         )
+                        if chest and chest[1] and x <= chest[0]:
+                            opened.add(chest[0])
                         positions.append(x)
+                    if start == "route":
+                        assert opened == {608, 1648}, opened
                     assert len(positions) > 1 and max(positions) >= (256 if pad else 40)
                     print(
                         name,

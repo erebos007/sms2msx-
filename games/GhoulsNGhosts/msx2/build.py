@@ -9,10 +9,11 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parent))
 from graphics import discover, decode
 
+archive = sys.argv[3] if len(sys.argv) == 4 and sys.argv[2] == "--arthur" else None
 full = sys.argv[2:] == ["--all"]
-if not __debug__ or (len(sys.argv) != 2 and not full):
+if not __debug__ or (len(sys.argv) != 2 and not full and not archive):
     sys.exit(
-        "Usage: python3 games/GhoulsNGhosts/msx2/build.py GNG-v1.2.sms [--all] (without -O)"
+        "Usage: python3 games/GhoulsNGhosts/msx2/build.py GNG-v1.2.sms [--all | --arthur ZIP] (without -O)"
     )
 rom = Path(sys.argv[1]).read_bytes()
 if (
@@ -43,10 +44,8 @@ def block(offset):
 
 
 def game_tile(raw):
-    # A mode 2 sprite can show one ink per line. Carry the missed share
-    # of each ink into the next line, but only choose colours present there.
+    # Keep the dominant ink local to the row. The second mask preserves accents.
     tile = bytearray(convert(raw, sprite_map))
-    debt = Counter()
     for y in range(8):
         planes = raw[4 * y : 4 * y + 4]
         pixels = Counter(
@@ -55,13 +54,8 @@ def game_tile(raw):
         )
         pixels.pop(0, None)
         pixels.pop(1, None)
-        if not pixels:
-            debt.clear()
-            continue
-        debt.update(pixels)
-        ink = max(pixels, key=lambda k: (debt[k], pixels[k]))
-        tile[24 + y] = ink
-        debt[ink] -= sum(pixels.values())
+        if pixels:
+            tile[24 + y] = max(pixels, key=pixels.get)
     return tile
 
 
@@ -392,13 +386,19 @@ for small, bitmap, adaptive in [
                     cart[ink + k] = 2
             assert rom[pal + 13] == (0 if zone == 0 else 3)
             cart[ink + 5] = 13
+            cart[ink + 8] = 12
             cart[ink + 6 : ink + 8] = bytes([11, 3])
         from pose import pack_poses, static_layers
 
         pose_inks = cart[n + 0x1100 : n + 0x1110]
         # 2A0A exchanges the two armour shades after the initial palette upload.
         assert pose_inks[6:8] == bytes([11, 3])
-        pack_poses(cart, rom, pose_inks)
+        if archive:
+            for i in (0x1100, 0x1110):
+                cart[n + i + 7] = 2
+                cart[n + i + 8] = 3
+                cart[n + i + 15] = 11
+        pack_poses(cart, rom, pose_inks, archive)
         details = out / (name + "-details.asm")
         details.write_text((here / "details.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(details)], check=True)
@@ -410,6 +410,26 @@ for small, bitmap, adaptive in [
         bank17 = 17 * 16384
         cart[bank17 + 0x500 : bank17 + 0x500 + len(worker17)] = worker17
         cart[bank17 + 0x800 : bank17 + 0x800 + len(aux)] = aux
+        chest = out / (name + "-chest.asm")
+        chest.write_text((here / "chest.asm").read_text())
+        subprocess.run(["z88dk-z80asm", "-b", str(chest)], check=True)
+        chest_code = chest.with_suffix(".bin").read_bytes()
+        assert len(aux) <= 0x1500 and len(chest_code) <= 512
+        cart[bank17 + 0x1D00 : bank17 + 0x1D00 + len(chest_code)] = chest_code
+        tiles = block(0x10000)
+        pair = bytearray()
+        for top in (0, 2):
+            for y in range(8):
+                for tile in (top, top + 1):
+                    i = 32 * tile + 4 * y
+                    pixels = [
+                        (0, 0, 1, 8, 7)[
+                            sum(((tiles[i + j] >> x) & 1) << j for j in range(4))
+                        ]
+                        for x in range(7, -1, -1)
+                    ]
+                    pair.extend(16 * a + b for a, b in zip(pixels[::2], pixels[1::2]))
+        cart[bank17 + 0x1F00 : bank17 + 0x1F80] = pair
         layers = out / (name + "-layers.asm")
         layers.write_text(
             f"defc switch={sym['switch']}\ndefc unpacked={sym['unpacked']}\n"
@@ -425,6 +445,7 @@ for small, bitmap, adaptive in [
         worker = out / (name + "-bitmap.asm")
         worker.write_text(
             f"defc switch={sym['switch']}\ndefc current={sym['current']}\n"
+            + ("defc SILVER=1\n" if archive else "")
             + here.joinpath("bitmap.asm").read_text()
         )
         subprocess.run(["z88dk-z80asm", "-b", str(worker)], cwd=root, check=True)

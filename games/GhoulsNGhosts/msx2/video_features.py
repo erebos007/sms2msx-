@@ -40,6 +40,7 @@ def check_sat(cart):
                 pattern = 2 if k == 0 else 44
                 sat.extend([top, k, pattern, 0, (top + 8) % 256, k, pattern + 1, 0])
             m[0xFB00 : 0xFB00 + len(sat)] = sat
+            m[0xC230] = 0xD0
             m[0xE783] = 1
             regs[D], regs[E] = 0xFB, len(sat)
             m[0xDFF0:0xDFF2] = b"\xef\xbe"
@@ -53,6 +54,29 @@ def check_sat(cart):
                 sat[:0] = bytes([y, 0, 20, 0, (y + 8) % 256, 0, 21, 0])
             assert regs[D] == 0xFB and regs[E] == len(sat)
             assert m[0xFB00 : 0xFB00 + len(sat)] == sat
+
+    # Eight player cells, then twenty others. Four full presentations
+    # must cover the whole SMS list without displacing Arthur.
+    head = bytes(m[0xFB00:0xFB80])
+    head = bytearray(head)
+    for k in range(16):
+        head[8 * k + 2] = 2 * k if k < 8 else 32 + 2 * k
+    for k in range(16, 28):
+        m[0xC200 + 3 * k : 0xC203 + 3 * k] = bytes([80, 90, k * 2 + 32])
+    m[0xC200 + 3 * 28] = 0xD0
+    observed = set()
+    for _ in range(4):
+        m[0xFB00:0xFB80] = head
+        regs[D], regs[E] = 0xFB, 128
+        regs[SP], regs[PC] = 0xDFF0, 0xF840
+        for _ in range(2000):
+            if regs[PC] == 0xBEEF:
+                break
+            sim.opcodes[m[regs[PC]]]()
+        assert regs[PC] == 0xBEEF and regs[E] == 128
+        assert m[0xFB00:0xFB40] == head[:64]
+        observed.update(m[0xFB42:0xFB80:8])
+    assert observed == set(range(48, 88, 2)), observed
 
     # Run the overlay generator for all 82 pose descriptors in both directions.
     class Ports:

@@ -1,3 +1,12 @@
+## 13 décembre 2026 — Arthur argenté et coffres après 860257f
+
+Essai privé ASCII8 SCREEN 5 en 512 Kio. Commandes dans games/GhoulsNGhosts/msx2/README.md. Deux constructions identiques avec --arthur. L’archive fournie reste hors Git.
+
+ZIP 27cc93fc76490c4d660c32700df21237d7b2789ebc708adb9a21baef6322c39e
+ROM d1338b85fae6f67a0ebe8ced1b3fed462e19f25762a64b28e0f27f224dbbca14
+
+Rejeux séparés réussis sous openMSX et SkoolKit avec les références locales. actors.py aux deux départs, --actions et --route (1 800 mises à jour, 4 341 contacts, 117 pages et deux coffres), transition.py, verify.py -s5, cadence.py (300 appels sur cinq secondes contre 299 SMS, compteur de sauts 166), lifecycle.py, shops.py, audio_check.py, zones.py, bosses.py, ending.py, video_features.py et visual_replay.py. Les planches reconstruites présentent le détail maximal. Les couleurs de l’archive diffèrent volontairement des encres SMS. Contrôle physique, scènes saturées et décors après les deux couloirs à poursuivre.
+
 ## 13 décembre 2026 — SCREEN 5 ASCII8 après e93316e
 
 Seule la cartouche ASCII8 hybride est produite par défaut. Source GNG-v1.2.sms sans en-tête. Deux constructions identiques avec build.py. Les anciens profils sont en pause. Les deux premiers couloirs, le titre et ROUND utilisent SCREEN 5. Pause, boutiques et zones suivantes conservent le moteur de repli.

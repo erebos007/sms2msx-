@@ -179,6 +179,9 @@ advance:
 contiguous:
     call out_inc
     jr nz,contiguous
+IFDEF BITMAP
+    call $f849
+ENDIF
     jp $06be
 pairs:
     call out_inc

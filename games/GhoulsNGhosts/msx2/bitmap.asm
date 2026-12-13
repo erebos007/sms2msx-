@@ -502,11 +502,16 @@ sprite_inks:
     out ($99),a
     ld a,($c2c3)
     call emit_ink
+IFDEF SILVER
+    ; Silver armour frees index 3 for the SMS dark blue.
+    ld a,($c2d8)
+ELSE
     ld a,($c2d6)
     cp $36
     jr nz,armour
     ld a,($c2d7)
 armour:
+ENDIF
     call emit_ink
     ld a,13
     out ($99),a
