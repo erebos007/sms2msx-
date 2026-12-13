@@ -1,4 +1,4 @@
-; Zone 0, fixed Y. Code replaces the unused mirror LUT for this zone.
+; Zones 0 and 1, fixed Y. Code replaces the unused mirror LUT for this zone.
 org $fc00
     jp enter5
     jp present5
@@ -41,7 +41,7 @@ enter5:
     ld ($e76f),a
     inc a
     ld (front),a
-    ld hl,8
+    ld hl,($e779)
     ld (last_x),hl
     ld (origin),hl
     ld a,6
@@ -58,12 +58,13 @@ enter5:
     out ($99),a
     ld a,$40
     out ($99),a
-    ld a,32
+    ld a,($e77d)
     call switch
     ld hl,$8000
     ld d,64
     call send_image
-    ld a,33
+    ld a,($e77d)
+    inc a
     call switch
     ld hl,$8000
     ld d,32
@@ -203,9 +204,11 @@ request:
     cp $fc
     jp c,adjust
 advance_right:
-    ld a,d
-    cp 9
-    jp nc,adjust
+    ld hl,($e77b)
+    or a
+    sbc hl,de
+    jp z,adjust
+    jp c,adjust
     ld hl,16
     add hl,de
     ld (target_x),hl
@@ -226,6 +229,10 @@ leftward:
     cp 5
     jp nc,adjust
 advance_left:
+    ld hl,($e779)
+    or a
+    sbc hl,de
+    jp nc,adjust
     ld hl,-16
     add hl,de
     jp nc,adjust
@@ -267,20 +274,27 @@ stream:
     ; The VDP copies 240 pixels across. CPU fills a disjoint 16x32 edge.
     ld a,(current)
     push af
+    ; The high nibble of X identifies a 16-pixel strip.
     ld hl,(column)
-    ld de,-8
-    add hl,de
+    rept 4
     add hl,hl
+    endr
     ld a,h
-    add a,34
-    call switch
-    ld a,l
-    rrca
-    rrca
-    and $38
+    ld b,35
+bank_index:
+    inc b
+    sub 10
+    jr nc,bank_index
+    add a,10
+    ld h,a
+    add a,a
+    add a,h
+    add a,a
     or $80
     ld h,a
     ld l,0
+    ld a,b
+    call switch
     ld a,(part)
     dec a
     ld b,a

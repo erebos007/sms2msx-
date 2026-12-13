@@ -13,6 +13,10 @@ python3 "$d/actors.py"
 python3 "$d/actors.py" --actions
 python3 "$d/cadence.py" build/gng/ref-130.log
 python3 "$d/lifecycle.py"
+python3 "$d/transition.py"
+python3 "$d/shops.py"
+python3 "$d/bosses.py"
+python3 "$d/ending.py"
 for suffix in -s4 -s5; do
     python3 "$d/verify.py" "$suffix"
     for mapper in ASCII16 ASCII8; do

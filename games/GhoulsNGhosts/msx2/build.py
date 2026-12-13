@@ -197,8 +197,10 @@ def apply(image, sym):
     for o in [0x269, 0x341, 0x41D, 0x432]:
         patch(o, b"\xc9")
     if bitmap:
-        assert rom[0x7035:0x7038] == bytes.fromhex("cd0806")
-        patch(0x7035, bytes.fromhex("cd66fa"))
+        # Restore the cached page after pause or either equipment menu.
+        for site in (0x7035, 0x66B7):
+            assert rom[site : site + 3] == bytes.fromhex("cd0806")
+            patch(site, bytes.fromhex("cd66fa"))
     if adaptive:
         assert rom[0xB7A:0xB7D] == bytes.fromhex("cd6f76")
         assert rom[0xBB3:0xBB7] == bytes.fromhex("efcd8c0c")
@@ -312,12 +314,12 @@ for small, bitmap, adaptive in [
         cart[n + 0x1260 : n + 0x1260 + len(pace)] = pace
     if bitmap:
         # Reclaim two duplicate blacks for the armour and hearts.
-        record = word(rom, 0x4593)
-        pal = offset(rom[record + 4], word(rom, record + 9))
-        assert rom[pal] == rom[pal + 2] == rom[pal + 15] == 0
-        cart[n + 0x1100 + 5] = 15
-        cart[n + 0x1100 + 6] = 2
-        cart[n + 0x1100 + 7] = 2
+        for zone in (0, 1):
+            record = word(rom, 0x4593 + 2 * zone)
+            pal = offset(rom[record + 4], word(rom, record + 9))
+            assert rom[pal] == rom[pal + 2] == rom[pal + 15] == 0
+            ink = n + 0x1100 + 16 * zone
+            cart[ink + 5 : ink + 8] = bytes([15, 2, 2])
         assert cursor <= extra + 0x2000
         worker = out / (name + "-bitmap.asm")
         worker.write_text(

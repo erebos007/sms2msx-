@@ -53,5 +53,5 @@ after time 13 {
 
         result = (w / "result").read_text().strip()
         print(zone, "2336 bytes OK", result, flush=True)
-        expected_mode = 6 if zone == 0 and suffix == "-s5" else 4
+        expected_mode = 6 if zone in (0, 1) and suffix == "-s5" else 4
         assert result == f"{zone} 0 96 {expected_mode}"

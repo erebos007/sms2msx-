@@ -1,3 +1,14 @@
+## 13 décembre 2026 — Deux couloirs SCREEN 5 et retour des boutiques
+
+Passage 0 → 1 au clavier en 1 678 appels sur les quatre cartouches. Les 234 pages contrôlées sur ce trajet concordent. Les deux menus retrouvent le mode de jeu après le choix. Les entrées des boutiques, les huit zones de boss et la fin sont forcées dans les tests. Voir preflight.sh et le README MSX2. Suite à vérifier en partie continue, dont le passage au premier boss et les portes, puis sur matériel.
+
+```
+3492f62f0840fc3f59a6c89175a2a99746d8b1902b6862f97ca17124d325c0ee  gng-ascii16-s4.rom
+4392e3b8155f81ce76df89a47429531545533612ef33df28c9afe34e3a242a34  gng-ascii16-s5.rom
+fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
+736a324e88e8d2501d6b664e2077a985754e378c5f366ff3d9bc6c2af29e1f98  gng-ascii8-s5.rom
+```
+
 ## 13 décembre 2026 — Préversion contrôlée
 
 Tests a93a3cc sur les binaires inchangés de 6b7494d. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Les quatre variantes passent le parcours injecté de 600 mises à jour et le retour naturel au titre suivi d’une seconde partie. 88 contrôles de chargement et 100 contrôles du bitmap réussis. Les empreintes restent celles du lot synchronisé. Priorité suivante, valider le passage naturel de la zone 0 à la zone 1 et les boutiques. Aucune validation physique.
