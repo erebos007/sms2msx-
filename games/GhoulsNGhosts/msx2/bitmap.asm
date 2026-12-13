@@ -15,6 +15,10 @@ defc part=$e769
 defc flips=$e76a
 defc busy=$e76b
 defc calls=$e76c
+defc direction=$e775
+defc last_x=$e776
+defc cached=$e778
+defc correction=$e777
 defc backlog=$e76d
 enter5:
     ld a,$28
@@ -27,12 +31,18 @@ enter5:
     ld (busy),a
     ld (calls),a
     ld (backlog),a
+    ld (correction),a
+    ld (cached),a
+    inc a
+    ld (direction),a
+    dec a
     inc a
     ld (enabled),a
     ld ($e76f),a
     inc a
     ld (front),a
     ld hl,8
+    ld (last_x),hl
     ld (origin),hl
     ld a,6
     out ($99),a
@@ -94,6 +104,15 @@ leave5:
     ret
 ; One bounded step per IRQ. Never wait for CE, never replay a stale camera queue.
 present5:
+    ; Predict one adjacent page. Keep direction through stationary ticks.
+    ld a,(last_x)
+    ld b,a
+    ld a,($c05e)
+    ld (last_x),a
+    sub b
+    jr z,same_direction
+    ld (direction),a
+same_direction:
     ld hl,calls
     inc (hl)
     ld a,(part)
@@ -119,6 +138,40 @@ present5:
     inc (hl)
     jp adjust
 swap:
+    ; Hold a predicted page until R18 can absorb the 16-pixel transition.
+    ld hl,($c05e)
+    ld de,(origin)
+    or a
+    sbc hl,de
+    ld a,(edge)
+    or a
+    jr z,check_left
+    ld a,(direction)
+    bit 7,a
+    jr nz,reverse
+    bit 7,h
+    jp nz,adjust
+    ld a,l
+    cp 8
+    jp c,adjust
+    jr commit_page
+check_left:
+    ld a,(direction)
+    bit 7,a
+    jr z,reverse
+    bit 7,h
+    jp z,adjust
+    ld a,l
+    cp $f8
+    jp nc,adjust
+    jr commit_page
+reverse:
+    xor a
+    ld (part),a
+    jr request
+commit_page:
+    ld a,(origin)
+    ld (cached),a
     ld hl,(target_x)
     ld (origin),hl
     ld a,(front)
@@ -140,57 +193,63 @@ request:
     ld de,(origin)
     or a
     sbc hl,de
-    bit 7,h
+    ld a,(direction)
+    bit 7,a
     jr nz,leftward
+    ; Keep the previous page available for an immediate reversal.
+    bit 7,h
+    jr z,advance_right
     ld a,l
-    or h
-    jp z,adjust
-    ld a,h
-    or a
-    jr nz,rightward
-    ld a,l
-    cp 4
+    cp $fc
     jp c,adjust
-rightward:
-    ld a,l
-    cp 7
-    ld hl,8
-    jr c,narrow
-    ld l,16
-narrow:
-    ld a,l
-    ld (command),a
-    neg
-    ld (edge),a
-    ld (command+8),a
+advance_right:
+    ld a,d
+    cp 9
+    jp nc,adjust
+    ld hl,16
     add hl,de
     ld (target_x),hl
     ld hl,256
     add hl,de
     ld (column),hl
+    ld a,240
+    ld (edge),a
+    ld a,16
+    ld (command),a
     xor a
     ld (command+4),a
     jr copy
 leftward:
-    ld a,h
-    cp $ff
-    jr nz,go_left
+    bit 7,h
+    jr nz,advance_left
     ld a,l
-    cp $fc
+    cp 5
     jp nc,adjust
-go_left:
-    ld a,248
-    ld (command+8),a
-    ld hl,-8
+advance_left:
+    ld hl,-16
     add hl,de
+    jp nc,adjust
     ld (target_x),hl
     ld (column),hl
     xor a
     ld (edge),a
     ld (command),a
-    ld a,8
+    ld a,16
     ld (command+4),a
 copy:
+    ; Neighbour origins differ by 32 so their low bytes distinguish them.
+    ; Zero is invalid because the strip grid starts at 8 mod 16.
+    ld a,(cached)
+    ld b,a
+    ld a,(target_x)
+    cp b
+    jr nz,copy_new
+    ld a,7
+    ld (part),a
+    jp adjust
+copy_new:
+    xor a
+    ld (cached),a
     ld a,(front)
     ld (command+3),a
     xor 1
@@ -205,10 +264,12 @@ copy:
     ld a,1
     ld (part),a
 stream:
-    ; The VDP copies 240 or 248 pixels across. CPU fills a disjoint 8x32 edge.
+    ; The VDP copies 240 pixels across. CPU fills a disjoint 16x32 edge.
     ld a,(current)
     push af
     ld hl,(column)
+    ld de,-8
+    add hl,de
     add hl,hl
     ld a,h
     add a,34
@@ -216,22 +277,15 @@ stream:
     ld a,l
     rrca
     rrca
-    and $3c
+    and $38
     or $80
     ld h,a
     ld l,0
     ld a,(part)
     dec a
     ld b,a
-    rrca
-    and 3
-    ld l,0
     add a,h
     ld h,a
-    bit 0,b
-    jr z,even_part
-    ld l,128
-even_part:
     ld a,(front)
     xor 1
     add a,a
@@ -251,13 +305,13 @@ lower:
     ld a,(edge)
     srl a
     ld e,a
-    ld bc,$8098
+    ld bc,$0098
 edge_row:
     ld a,e
     out ($99),a
     ld a,d
     out ($99),a
-    rept 4
+    rept 8
     outi
     endr
     ld a,e
@@ -275,19 +329,6 @@ no_carry:
     call switch
     ld hl,part
     inc (hl)
-    ld a,(hl)
-    cp 7
-    jr nz,adjust
-    ld a,(edge)
-    cp 240
-    jr nz,adjust
-    ld (hl),1
-    ld a,248
-    ld (edge),a
-    ld hl,(column)
-    ld de,8
-    add hl,de
-    ld (column),hl
 adjust:
     ld a,(origin)
     ld b,a
@@ -303,13 +344,14 @@ adjust:
     sbc a,a
     xor 7
 adjust_ok:
+    ld (correction),a
     and 15
     out ($99),a
     ld a,$92
     out ($99),a
     ret
 command:
-    defw 8,512,0,768,248,192
+    defw 16,512,0,768,240,192
     defb 0,0,$d0
 
 resume5:

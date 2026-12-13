@@ -38,10 +38,10 @@ def landscape(rom):
                     rows[16 * j + 8 * (q // 2) + py].extend(
                         (a << 4) | b for a, b in zip(pixels[::2], pixels[1::2])
                     )
-    # Display starts at X=8. One aligned KiB per subsequent 8x192 strip.
+    # Display starts at X=8. Two KiB per 16x192 strip aligned to that same origin.
     initial = b"".join(r[4:132] for r in rows).ljust(32768, b"\0")
     strips = b"".join(
-        b"".join(r[i : i + 4] for r in rows).ljust(1024, b"\0")
-        for i in range(0, 1280, 4)
+        b"".join(r[i : i + 8].ljust(8, b"\0") for r in rows).ljust(2048, b"\0")
+        for i in range(4, 1280, 8)
     )
     return initial + strips

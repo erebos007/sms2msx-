@@ -502,6 +502,9 @@ ENDIF
     out ($99),a
     ld a,($c037)
     and 7
+IFDEF BITMAP
+    ld ($e777),a
+ENDIF
     out ($99),a
     ld a,$92
     out ($99),a
@@ -584,8 +587,12 @@ satloop:
     ld c,a
     inc e
     inc hl
+IFDEF BITMAP
+    ld a,($e777)
+ELSE
     ld a,($c037)
     and 7
+ENDIF
     add a,(hl)
     push af
     ld (de),a

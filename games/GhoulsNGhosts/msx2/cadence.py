@@ -51,6 +51,9 @@ after time 18.5 {close $f; exit}
             if suffix == "-s5"
             else None
         )
+        if suffix == "-s5":
+            assert delta <= 12 and len(steps) >= 290, (name, delta, len(steps))
+            assert int(steps[-1][9]) > 0, "No page swap observed"
         identical = next(
             (i for i, (r, t) in enumerate(zip(steps, reference)) if r[1:7] != t[1:]),
             min(len(steps), len(reference)),

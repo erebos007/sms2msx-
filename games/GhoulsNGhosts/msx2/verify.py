@@ -24,13 +24,14 @@ set speed 600
 set shift [expr {[string match *-s5 $dest] ? 1 : 0}]
 set f [open "$dest/check.txt" w]
 set poses 0
+set capture [info exists ::env(GNG_CAPTURE)]
 debug set_bp 0x1984 {[debug read memory 0] == 195 && $poses<4} {
  incr poses
- if {$poses==4} {after frame {screenshot -raw "$dest/start.png"}}
+ if {$capture && $poses==4} {after frame {screenshot -raw "$dest/start.png"}}
 }
 proc b {a} { debug read memory $a }
 proc snap {t} {
- global f dest shift
+ global f dest shift capture
  if {$shift && $t>=11.5} {
   set page [b 0xe761]
   set v [open "$dest/$t.bin" wb]
@@ -42,7 +43,7 @@ proc snap {t} {
  set regs [binary encode hex [debug read_block "PSG regs" 0 11]]
  puts $f "$t [b 0xc06b] [b 0xc129] [b 0xc300] [b 0xc306] [b 0xc309] [b 0xc13f] [b 0xe73b] [b 0xe748] [b 0xe749] [debug read {VDP regs} 1] [debug read VRAM 0x1e00] $regs"
  flush $f
- if {$t in {6 8 12 12.3 13 14 16}} { screenshot -raw "$dest/$t.png" }
+ if {$capture && $t in {6 8 12 12.3 13 14 16}} { screenshot -raw "$dest/$t.png" }
 }
 foreach t {6 6.4 8 11.5 12 12.3 12.6 13 13.4 14 14.5 15 16 17 18} {
  after time [expr {$t>=11.5 ? $t+$shift : $t}] [list snap $t]
@@ -78,10 +79,11 @@ after time 19.2 {close $f; exit}
                 assert r[20] == 4
                 continue
             assert len(r) == 24599 and r[20] == 6 and r[22] == ((r[1] << 5) | 31)
+            assert x % 16 == 8 and x <= 2296
             expected = b"".join(
-                atlas[1024 * i + 4 * y : 1024 * i + 4 * y + 4]
+                atlas[2048 * i + 8 * y : 2048 * i + 8 * y + 8]
                 for y in range(192)
-                for i in range(x // 8, x // 8 + 32)
+                for i in range(x // 16, x // 16 + 16)
             )
             diff = sum(a != b for a, b in zip(expected, r[23:]))
             print(name, t, x, diff, flush=True)

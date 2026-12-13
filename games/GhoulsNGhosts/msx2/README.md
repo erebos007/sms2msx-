@@ -23,7 +23,7 @@ Le répertoire des blocs compressés est en banque 17. Les tuiles sont convertie
 
 Le test naturel sous openMSX avec C-BIOS MSX2 64K mesure les entrées, le saut, la pause, les déplacements, les registres PSG et le premier sprite. E73B compte les présentations appelées, E748 les ressources manquantes et E749 les interruptions où le prochain retour vertical est déjà arrivé. Ce dernier compteur ne mesure pas la durée de la zone de suppression verticale. Le témoin sans suffixe conserve le rendu SCREEN 4 sans saut adaptatif.
 
-Le test de zones écrit une seule fois C06B à 4414, puis compare à 448D les 2 336 octets de métatuiles, propriétés et palettes à la reconstruction de chaque zone. Une capture suit à 13 s. Vérifier les apparitions naturelles, boutiques, transitions et fins de jeu séparément.
+Le test de zones écrit une seule fois C06B à 4414, puis compare à 448D les 2 336 octets de métatuiles, propriétés et palettes à la reconstruction de chaque zone. Le test de zones prend une capture à 13 s. Le test verify.py produit uniquement des mesures par défaut. Définir GNG_CAPTURE=1 pour ses captures. Vérifier les apparitions naturelles, boutiques, transitions et fins de jeu séparément.
 
 Limites connues du prototype : deux couleurs par huit pixels de décor, réduction des palettes, motifs retournés partiels, 16 cellules SMS de 8×16 au maximum, sprites simplifiés, certaines priorités et animations non reproduites. La voie C de l’AY est partagée avec le bruit, dont les périodes sont approchées. Le son a été contrôlé par registres. Aucune validation physique ni partie complète.
 
@@ -42,16 +42,30 @@ Pour la référence SMS, reprendre SMS Plus GX instrumenté par tests/replay.sh.
 |---|---:|---:|
 | SCREEN 4 témoin | 195 | 177 |
 | SCREEN 4 adaptatif | 294 | 297 |
-| SCREEN 5 adaptatif | 293 | 294 |
+| SCREEN 5 optimisé | 298 | 298 |
 
 La SMS donne 299 appels. Les 124 premiers enregistrements concordent sur X, Y, commandes maintenues, fronts, banque de carte et profil du personnage. Au 125e, la SMS passe à (209,3036) et le MSX2 reste à (210,3040). L’origine de cet écart reste à isoler. Ces mesures ne sont pas un nombre d’images par seconde.
 
-La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour vertical est déjà passé, elle consomme l’entrée échantillonnée et omet la publication de la table des sprites ainsi que l’attente supplémentaire. Après trois omissions consécutives elle impose une présentation. Elle recale le calendrier après une longue interruption. Les menus gardent leur synchronisation. E772 et E773 sont des compteurs modulo 256 des présentations omises et demandées. En SCREEN 5, 111 et 161 publications sont omises respectivement en ASCII16 et ASCII8 sur ce parcours. L’audio reste piloté par interruption.
+La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour vertical est déjà passé, elle consomme l’entrée échantillonnée et omet la publication de la table des sprites ainsi que l’attente supplémentaire. Après trois omissions consécutives elle impose une présentation. Elle recale le calendrier après une longue interruption. Les menus gardent leur synchronisation. E772 et E773 sont des compteurs modulo 256 des présentations omises et demandées. En SCREEN 5, 120 et 164 publications sont omises respectivement en ASCII16 et ASCII8 sur ce parcours. L’audio reste piloté par interruption.
 
 ### Périmètre du mode bitmap
 
-Le prototype de 1 Mio utilise les motifs et métatuiles de la zone 0 à sa hauteur initiale. Il précompose hors ligne une bande horizontale de 2 560 pixels. Il ne restitue pas les changements dynamiques de cette carte. Les autres zones restent en SCREEN 4. Le V9938 copie le chevauchement avec HMMM entre les pages 2 et 3. Le CPU alimente les bords par blocs de 8×32 pixels. Il peut traiter deux colonnes lorsque la caméra prend de l’avance. La page visible reste en place tant que CE est actif. Le décalage entre l’origine de la page et la caméra atteint 22 pixels avant compensation fine par R18. Les sprites matériels gardent leurs propres contraintes. Les noirs redondants du décor libèrent deux entrées pour l’armure et les cœurs.
+Le prototype de 1 Mio utilise les motifs et métatuiles de la zone 0 à sa hauteur initiale. Il précompose hors ligne une bande horizontale de 2 560 pixels. Il ne restitue pas les changements dynamiques de cette carte. Les autres zones restent en SCREEN 4. Le V9938 copie le chevauchement avec HMMM entre les pages 2 et 3. Le CPU alimente les bords par blocs de 16×32 pixels. Le sens de marche permet de préparer une page à l’avance et de conserver la précédente en cas de demi-tour. La page visible reste en place tant que CE est actif. Le décalage entre l’origine de la page et la caméra atteint 9 pixels avant compensation fine par R18. Les sprites matériels gardent leurs propres contraintes. Les noirs redondants du décor libèrent deux entrées pour l’armure et les cœurs.
 
 Le bit VR de R8 est indispensable pour séparer les deux moitiés des 128 Kio de VRAM. En pause, arrêter la copie en cours avant de repasser en SCREEN 4, puis reconstruire la page masquée à la reprise. Sur chaque mapper, les dix contrôles de 24 576 octets de la page visible concordent avec les bandes attendues, y compris après la pause. Ce contrôle porte sur le bitmap avant composition des sprites. Il ne compare pas une capture MSX2 à une capture SMS.
 
-La variante ASCII8 SCREEN 5 ne laisse que trois octets avant la table des couleurs de sprites à EF00. Le constructeur refuse le dépassement. Déplacer du code en banque avant d’étendre le noyau.
+La variante ASCII8 SCREEN 5 ne laisse que deux octets avant la table des couleurs de sprites à EF00. Le constructeur refuse le dépassement. Déplacer du code en banque avant d’étendre le noyau.
+
+## Optimisations du défilement et pistes V9938
+
+Sur la marche de cinq secondes, le premier essai SCREEN 5 atteignait 293/294 appels en ASCII16/ASCII8, avec un écart maximal de 22 pixels. La nouvelle version atteint 298/298 et 9 pixels. En ASCII16, 9 échantillons sortent de la plage de correction de R18 (−8 à +7), contre 96 auparavant. Ces écarts sont mesurés à l’entrée de 1984, avant compensation fine. Le compteur de mises à jour ne mesure ni les images distinctes ni la latence perçue. Le nombre de publications de sprites omises augmente légèrement.
+
+Une commande HMMM copie 240×192 pixels entre les pages. Pendant ce temps, le CPU écrit les 16 colonnes disjointes en six lots de 256 octets. Les bandes ROM de 2 Kio commencent à X = 8 modulo 16. Le moteur prépare la page voisine, vérifie la fin de commande via CE et attend le seuil de R18 avant de basculer. Il conserve la page précédente près du seuil pour éviter une nouvelle copie en cas de demi-tour. Le décalage signé de la dernière présentation sert aussi aux sprites. Le test compare la page visible entière à la bande attendue sur dix points par mapper, hors pause.
+
+### Essais suivants par ordre de priorité
+
+1. **Palette**. Animer les éclairs, l’eau ou les torches par rotation d’entrées via R16 et le port 9A. Deux octets de données par couleur suffisent. Recenser d’abord tous les utilisateurs de l’index, sprites compris. Une couleur partagée ferait clignoter des objets étrangers à l’effet. Le prototype exploite déjà deux noirs redondants pour les cœurs et l’armure.
+2. **Commandes VDP**. Comparer les six transferts CPU à une bande en cache sur la page 1, copiée par HMMM. Le V9938 ne traite qu’une commande à la fois. Une seconde copie pourrait coûter davantage que le travail CPU actuellement masqué. Mesurer CE, sauts de présentation et écart caméra sur un aller-retour. HMMV convient aux aplats rectangulaires. LMMM transparent convient à de petits éléments multicolores si le fond est restauré.
+3. **Sprites**. Tester une seconde couche limitée au héros. Réserver les motifs d’armure, compter les dépassements des huit sprites par ligne, puis comparer avec un héros dessiné dans le bitmap. Le bitmap impose une restauration propre avant de réutiliser la page comme source de défilement.
+4. **Rupture de ligne**. Tester en premier une palette différente sous une ligne déclenchée par R19. Un passage SCREEN 4/5 requiert de synchroniser le mode, les tables et les interruptions. Le risque de ligne instable est élevé avec les transferts actuels. Réserver ce test à un bandeau horizontal fixe. La jauge verticale du jeu traverse plusieurs bandes et en profiterait peu.
+5. **MSX2+**. Évaluer R26/R27 pour un défilement horizontal matériel sur V9958 dans un profil séparé. Ces registres ne sont pas disponibles sur la cible V9938.
