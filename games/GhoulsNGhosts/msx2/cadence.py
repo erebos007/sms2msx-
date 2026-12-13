@@ -33,8 +33,12 @@ proc w {a} {expr {[b $a]+256*[b [expr {$a+1}]]}}
 debug set_bp 0x1984 {[b 0] == 195 && [b 0xc300]<10} {
  puts $f "[machine_info time] [w 0xc306] [w 0xc309] [b 0xc12f] [b 0xc130] [b 0xc06c] [b 0xc318] [w 0xc05e] [w 0xe762] [b 0xe76a] [b 0xe76b] [b 0xe76d] [b 0xe749] [b 0xe772] [b 0xe773]"
 }
-after time 6.2 {keymatrixdown 8 129}
-after time 6.6 {keymatrixup 8 1}
+set started 0
+debug set_bp 0xb7a9 {!$started && [b 0xe707]==9 && [b 0xc049]==90} {
+ set started 1
+ keymatrixdown 8 129
+ after time 0.4 {keymatrixup 8 1}
+}
 after time 18.5 {close $f; exit}
 """
             )
@@ -58,6 +62,8 @@ after time 18.5 {close $f; exit}
             (i for i, (r, t) in enumerate(zip(steps, reference)) if r[1:7] != t[1:]),
             min(len(steps), len(reference)),
         )
+        if reference and suffix:
+            assert identical == len(steps), (name, identical, "use ref-130.log")
         print(
             name,
             "updates",

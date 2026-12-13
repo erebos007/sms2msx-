@@ -203,6 +203,8 @@ def apply(image, sym):
         assert rom[0xB7A:0xB7D] == bytes.fromhex("cd6f76")
         assert rom[0xBB3:0xBB7] == bytes.fromhex("efcd8c0c")
         patch(0xB7A, bytes.fromhex("cd60fa"))
+        assert rom[0x29A1:0x29A6] == bytes.fromhex("3a35c1b7c0")
+        patch(0x29A1, jp(0xFAE0))
         assert rom[0xBB2] == 0xD7
         patch(0xBB2, bytes(1))
         patch(0xBB3, bytes.fromhex("cd63fa00"))

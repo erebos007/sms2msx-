@@ -7,8 +7,11 @@ void video(const void*p,unsigned x,unsigned y,size_t z){ }
 void poll(void){}
 size_t audio(const int16_t*d,size_t n){return n;}
 #ifdef SMS_WALK
+#ifndef WALK_FROM
+#define WALK_FROM 0
+#endif
 int16_t inputcb(unsigned p,unsigned d,unsigned i,unsigned k){
-    return !p && (k==7 || (k==0 && f<70));
+    return !p && (k==7 || (k==0 && f>=WALK_FROM && f<WALK_FROM+70));
 }
 #else
 int16_t inputcb(unsigned p,unsigned d,unsigned i,unsigned k){return active && !p && (((f<300||active==1)&&k==7) || (k==0 && f%20<8)||(k==8 && f%59<12));}

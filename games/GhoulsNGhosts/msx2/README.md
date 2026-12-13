@@ -36,17 +36,31 @@ Choisir le mapper indiqué dans le nom. Le fichier sans suffixe conserve le tém
     python3 games/GhoulsNGhosts/msx2/cadence.py
     openmsx -cart build/gng/gng-ascii16-s5.rom -romtype ASCII16
 
-Pour la référence SMS, reprendre SMS Plus GX instrumenté par tests/replay.sh. Depuis le répertoire emu obtenu, compiler tests/replay.c avec les mêmes arguments et ajouter -DSMS_WALK. Lancer le binaire avec trois arguments quelconques et la v1.2 sur l’entrée standard. Passer le journal stderr comme argument à cadence.py. Les deux machines entrent dans le jeu par une commande de départ puis maintiennent Droite. Le comptage démarre au premier passage en 1984, sur 300 trames SMS ou cinq secondes de temps émulé MSX2.
+Pour reproduire les deux phases de départ, utiliser un dépôt local SMS Plus GX contenant le commit ebb3fe1. Après construction des ROM, lancer depuis la racine avec GCC, make et patch disponibles
+
+    bash games/GhoulsNGhosts/msx2/reference.sh /chemin/smsplus-gx /chemin/GNG-v1.2.sms
+    python3 games/GhoulsNGhosts/msx2/actors.py
+    python3 games/GhoulsNGhosts/msx2/cadence.py build/gng/ref-130.log
+
+Le script exporte le commit dans un répertoire temporaire sous build/gng. Sur la SMS, il maintient Droite et envoie le bouton de départ dès la trame 0 ou 130. Sous openMSX, il appuie sur les touches au passage en B7A9 quand C049 vaut 0 ou 90. Les deux tests utilisent les entrées de la machine sans écrire dans la RAM du jeu. Le test de cadence utilise le second départ. Le comptage démarre au premier passage en 1984, sur 300 trames SMS ou cinq secondes de temps émulé MSX2.
 
 | Appels de la routine joueur 1984 | ASCII16 | ASCII8 |
 |---|---:|---:|
 | SCREEN 4 témoin | 195 | 177 |
-| SCREEN 4 adaptatif | 294 | 297 |
+| SCREEN 4 adaptatif | 294 | 298 |
 | SCREEN 5 optimisé | 298 | 298 |
 
-La SMS donne 299 appels. Les 124 premiers enregistrements concordent sur X, Y, commandes maintenues, fronts, banque de carte et profil du personnage. Au 125e, la SMS passe à (209,3036) et le MSX2 reste à (210,3040). L’origine de cet écart reste à isoler. Ces mesures ne sont pas un nombre d’images par seconde.
+La SMS donne 299 appels. Ces mesures comptent les mises à jour du joueur, indépendamment du nombre d’images affichées.
 
-La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour vertical est déjà passé, elle consomme l’entrée échantillonnée et omet la publication de la table des sprites ainsi que l’attente supplémentaire. Après trois omissions consécutives elle impose une présentation. Elle recale le calendrier après une longue interruption. Les menus gardent leur synchronisation. E772 et E773 sont des compteurs modulo 256 des présentations omises et demandées. En SCREEN 5, 120 et 164 publications sont omises respectivement en ASCII16 et ASCII8 sur ce parcours. L’audio reste piloté par interruption.
+### Écart au 125e appel résolu
+
+Le premier protocole comparait deux moments de départ différents. En BAB6, le jeu incrémente C049 à chaque tour du titre, puis en 0B15 pendant le jeu. Au premier passage en 1984, la SMS avait 35 et le MSX2 avait 125. En banque 03, le test de signe en 9457 choisit une vitesse de 0100 ou 0080, orientée ensuite en 9461. Avec 112 contre 202, l’ennemi en C4C0 prend une vitesse de FF00 contre FF80. La différence devient visible en C4CB à l’appel 78, puis sur la position du joueur à l’appel 125. Conserver cette variation selon le départ fait partie du comportement original.
+
+Une fois les phases alignées, C303, C304 et C317 pouvaient encore diverger. La requête de motifs de la pose précédente restait en C135 après une présentation omise. Le détour de 29A1 remplace uniquement une requête à destination de 4000 par la pose la plus récente. Les autres transferts restent prioritaires.
+
+Le contrôle compare C049 et les 1 152 octets C300–C77F au début de chacun des 300 appels en 1984. Les deux départs, les deux mappers et les deux modes adaptatifs concordent octet par octet. Ce résultat porte sur le parcours Droite maintenue dans le premier niveau. Les autres commandes, la VRAM et le son font l’objet de contrôles distincts.
+
+La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour vertical est déjà passé, elle consomme l’entrée échantillonnée et omet la publication de la table des sprites ainsi que l’attente supplémentaire. Après trois omissions consécutives elle impose une présentation. Elle recale le calendrier après une longue interruption. Les menus gardent leur synchronisation. E772 et E773 sont des compteurs modulo 256 des présentations omises et demandées. En SCREEN 5, 119 et 164 publications sont omises respectivement en ASCII16 et ASCII8 sur ce parcours. L’audio reste piloté par interruption.
 
 ### Périmètre du mode bitmap
 

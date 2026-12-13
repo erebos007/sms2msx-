@@ -36,7 +36,7 @@ index 468c38d..5e207ce 100644
  }
  
  /***************************************************************
-@@ -3541,7 +3548,14 @@ int32_t z80_execute(int32_t cycles)
+@@ -3541,7 +3548,21 @@ int32_t z80_execute(int32_t cycles)
  		Z80.after_ei = 0;
  		Z80.after_ldair = 0;
  
@@ -44,6 +44,13 @@ index 468c38d..5e207ce 100644
 +        if(PC==0x7df || PC==0x91a || PC==0x19de || PC==0x4841 || PC==0x8387 || PC==0x1b78 || PC==0x2b12 || PC==0x1c43 || PC==0x2efd)
 +           fprintf(stderr,"EV %04x %02x %04x %04x %04x %02x %02x %02x\n",PC,A,IX,HL,DE,cpu_readmem16(0xc13d),cpu_readmem16(IX),cpu_readmem16(0xc06c));
 +        if(PC==0x1984) fprintf(stderr,"POS %u %u %u %u %u %u\n",cpu_readmem16(0xc306)+256*cpu_readmem16(0xc307),cpu_readmem16(0xc309)+256*cpu_readmem16(0xc30a),cpu_readmem16(0xc12f),cpu_readmem16(0xc130),cpu_readmem16(0xc06c),cpu_readmem16(0xc318));
++        if(PC==0x1984 && getenv("SMS_ACTORS")){
++            static FILE *actors;
++            if(!actors) actors=fopen(getenv("SMS_ACTORS"),"wb");
++            if(!actors) abort();
++            fputc(cpu_readmem16(0xc049),actors);
++            for(int j=0xc300;j<0xc780;++j) fputc(cpu_readmem16(j),actors);
++        }
 +        if(PC==0x4414){static int once=0;const char *zone=getenv("SMS_TEST_ZONE");if(!once++ && zone && atoi(zone)>=0 && atoi(zone)<22){cpu_writemem16(0xc06b,atoi(zone));fprintf(stderr,"ZONE %d\n",atoi(zone));}}
 +        if(PC==0x238) fprintf(stderr,"STATE %d\n", A);
  		PRVPC = PCD;

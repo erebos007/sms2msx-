@@ -1,5 +1,6 @@
 ; Executed from the free tail of the zone colour map bank in RAM.
 org $fa60
+pace_start:
 defc frame_clock=$c141
 defc frame_stamp=$e770
 defc frame_streak=$e771
@@ -43,3 +44,19 @@ resume_mode:
     or a
     call nz,$fc09
     jp $0608
+
+; A skipped presentation may leave a player upload pending. Replace it
+; with the newest pose, but never displace a different sprite transfer.
+    defs 128-($-pace_start)
+queue_player:
+    ld a,($c135)
+    or a
+    jp z,$29a6
+    ld hl,($c136)
+    ld a,h
+    cp $40
+    ret nz
+    ld a,l
+    or a
+    ret nz
+    jp $29a6
