@@ -30,6 +30,10 @@ finish_tick:
     ld ($c143),a
     ld hl,frame_stamp
     inc (hl)
+    ; Drain a queued tile update before its busy flag delays game logic.
+    di
+    call $06a0
+    ei
     call $00c2
     jp $0c8c
 normal_wait:

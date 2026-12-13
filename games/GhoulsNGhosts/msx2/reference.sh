@@ -19,3 +19,4 @@ for start in 0 130; do
 done
 python3 "$tests/../msx2/actions.py"
 SMS_PAD_STREAM="$out/actions.pad" SMS_ACTORS="$out/ref-actions.bin" ./walk a b c <"$rom" 2>"$out/ref-actions.log"
+SMS_PAD_STREAM="$out/route.pad" SMS_ACTORS="$out/ref-route.bin" ./walk a b <"$rom" 2>"$out/ref-route.log"

@@ -1,3 +1,14 @@
+## 13 décembre 2026 — Depuis 305099d, compression et contacts
+
+ROM hybride de 576 Kio. Les 1 440 blocs restent identiques. Le correctif de C800 rétablit les 4 341 résultats de 2F46 sur 1 800 appels joueur. Campagne preflight.sh complète réussie avec les deux mappers. Voir games/GhoulsNGhosts/msx2/README.md et docs/VDP_PROBE.md. Essais de palette, cache, sprites OR et changement de mode séparés du jeu. Raccord instable et validation physique en attente.
+
+```
+b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.rom
+3f972cd1d7608be3bf5e60669ffbb6801ac3d8a17e88cd9bcdb5aec6330f7ba7  gng-ascii8-s5.rom
+21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
+6cb2dc4f23f8fee6306125ebc43d06b15b700076bd75767af671a039e0eef576  gng-ascii16-s5.rom
+```
+
 ## 13 décembre 2026 — Compactage depuis 57d2e77
 
 Construction ASCII8 par défaut avec build.py et la SMS v1.2. Comparatif complet avec --all. SCREEN 5 passe de 1 024 à 640 Kio par déduplication sans perte de 1 440 blocs. SCREEN 4 inchangé. Voir README MSX2 pour la cadence, les contrôles audio et les limites matérielles.

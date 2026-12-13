@@ -48,24 +48,42 @@ def landscape(rom):
     second, right = corridor(rom, 1, 1536)
     strips = left + right
     assert len(strips) == 240 and all(len(s) == 1536 for s in strips)
-    # Six 256-byte transfers per strip. The unused tails of the initial
-    # images hold the index and overflow blocks beyond banks 36..39.
-    data = bytearray(first + second + bytes(65536))
-    slots = iter(
-        [(bank, i) for bank in range(36, 40) for i in range(64)]
-        + [(35, i) for i in range(32, 64)]
-        + [(33, i) for i in range(32, 48)]
-    )
+    return first, second, strips
+
+
+def pack(cart, panorama, gaps):
+    """Reuse only declared free ranges, never infer holes from byte values."""
+    first, second, strips = panorama
+    assert len(cart) == 32 * 16384
+    cart.extend(first + second)
+    # Reserve B000..BFFF of bank 33 for the existing transfer index.
+    gaps = gaps + [
+        (33 * 16384 + 8192, 33 * 16384 + 12288),
+        (35 * 16384 + 8192, 36 * 16384),
+    ]
+    slots = [
+        p for start, end in gaps for p in range((start + 255) & ~255, end - 255, 256)
+    ]
+    assert len(slots) == len(set(slots))
     index = {}
     for x, strip in enumerate(strips):
         for part in range(6):
-            block = strip[256 * part : 256 * (part + 1)]
+            block = strip[part * 256 : part * 256 + 256]
             if block not in index:
-                bank, slot = next(slots)
-                start = (bank - 32) * 16384 + slot * 256
-                data[start : start + 256] = block
+                assert slots, "No free 256-byte transfer slot"
+                start = slots.pop()
+                if start < 32 * 16384:
+                    assert cart[start : start + 256] == bytes([255]) * 256
+                cart[start : start + 256] = block
+                bank, slot = divmod(start // 256, 64)
                 index[block] = bytes([bank, 128 + slot])
-            pos = 0x7000 + x * 16 + part * 2
-            data[pos : pos + 2] = index[block]
-    print("unique SCREEN 5 blocks", len(index))
-    return data
+            pos = 33 * 16384 + 0x3000 + x * 16 + part * 2
+            cart[pos : pos + 2] = index[block]
+    # Read back every entry using the Z80 addressing convention.
+    for x, strip in enumerate(strips):
+        for part in range(6):
+            pos = 33 * 16384 + 0x3000 + x * 16 + part * 2
+            bank, high = cart[pos : pos + 2]
+            start = bank * 16384 + (high - 128) * 256
+            assert cart[start : start + 256] == strip[part * 256 : part * 256 + 256]
+    print("unique SCREEN 5 blocks", len(index), "free slots", len(slots))

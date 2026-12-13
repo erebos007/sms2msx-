@@ -36,13 +36,17 @@ index 468c38d..5e207ce 100644
  }
  
  /***************************************************************
-@@ -3541,7 +3548,30 @@ int32_t z80_execute(int32_t cycles)
+@@ -3541,7 +3548,34 @@ int32_t z80_execute(int32_t cycles)
  		Z80.after_ei = 0;
  		Z80.after_ldair = 0;
  
 +        {static int first=1;if(first){atexit(dump_counts);first=0;}}
 +        if(PC==0x7df || PC==0x91a || PC==0x19de || PC==0x4841 || PC==0x8387 || PC==0x1b78 || PC==0x2b12 || PC==0x1c43 || PC==0x2efd)
 +           fprintf(stderr,"EV %04x %02x %04x %04x %04x %02x %02x %02x\n",PC,A,IX,HL,DE,cpu_readmem16(0xc13d),cpu_readmem16(IX),cpu_readmem16(0xc06c));
++        static int update;
++        if(PC==0x1984) ++update;
++        if(update && (PC==0x2f7a || (!(F&1) && (PC==0x2f5f || PC==0x2f67 || PC==0x2f72))))
++            fprintf(stderr,"CONTACT %d %d %d %d\n",update,PC,IX,F&1);
 +        if(PC==0x1984 && getenv("SMS_PAD_STREAM")){
 +            static FILE *pad; static int prev=8;
 +            if(!pad) pad=fopen(getenv("SMS_PAD_STREAM"),"rb");

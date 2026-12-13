@@ -11,10 +11,12 @@ from openmsx_session import run_openmsx
 out = root / "build/gng"
 stride = 1 + 0x480
 cases = [("actions", 90)] if "--actions" in sys.argv else [(0, 0), (130, 90)]
+if "--route" in sys.argv:
+    cases = [("route", 90)]
 for start, delay in cases:
-    count = 600 if start == "actions" else 300
-    pad = (out / "actions.pad").read_bytes() if start == "actions" else b""
-    assert len(pad) == (count if start == "actions" else 0)
+    count = {"actions": 600, "route": 1800}.get(start, 300)
+    pad = (out / f"{start}.pad").read_bytes() if isinstance(start, str) else b""
+    assert len(pad) == (count if isinstance(start, str) else 0)
     reference = (out / f"ref-{start}.bin").read_bytes()
     for mapper in ("ASCII16", "ASCII8"):
         for mode in ("s5", "s4"):
@@ -24,6 +26,7 @@ for start, delay in cases:
                 pages = Path(work) / "pages.bin"
                 script = Path(work) / "actors.tcl"
                 script.write_text(
+                    f"set contacts [open {{{Path(work)/'contacts'}}} w]\n"
                     f"set pages [open {{{pages}}} wb]\nset count {count}\nset pad {{{pad.hex()}}}\nset delay "
                     + str(delay)
                     + "\nset f [open {"
@@ -39,6 +42,13 @@ debug set_bp 0xb7a9 {!$started && [debug read memory 0xe707]==9 && [debug read m
  set started 1
  keymatrixdown 8 129
  after time 0.4 {keymatrixup 8 1}
+}
+if {$count==1800} {
+ foreach addr {0x2f5f 0x2f67 0x2f72 0x2f7a} {
+  debug set_bp $addr {$ticks>0 && ([reg PC]==0x2f7a || !([reg F]&1))} {
+   puts $contacts "CONTACT $ticks [reg PC] [reg IX] [expr {[reg F]&1}]"
+  }
+ }
 }
 debug set_bp 0x1984 {$started && [debug read memory 0]==195} {
  if {$pad ne ""} {
@@ -56,12 +66,34 @@ debug set_bp 0x1984 {$started && [debug read memory 0]==195} {
  }
  puts -nonewline $f [debug read_block memory 0xc049 1]
  puts -nonewline $f [debug read_block memory 0xc300 1152]
- if {[incr ticks]==$count} {close $pages; close $f; exit}
+ if {[incr ticks]==$count} {close $contacts; close $pages; close $f; exit}
 }
-after time 32 {close $pages; close $f; exit}
+after time 55 {close $contacts; close $pages; close $f; exit}
 """
                 )
                 run_openmsx(Path(work), out / (name + ".rom"), script, mapper)
+                if start == "route":
+                    contacts = (Path(work) / "contacts").read_text().splitlines()
+                    with (out / "ref-route.log").open() as source:
+                        expected = [
+                            r.strip()
+                            for r in source
+                            if r.startswith("CONTACT ") and int(r.split()[1]) < count
+                        ]
+                    print(
+                        name,
+                        "contacts",
+                        len(contacts),
+                        len(expected),
+                        "hits",
+                        sum(r.endswith(" 1") for r in contacts),
+                        flush=True,
+                    )
+                    (out / (name + ".contacts")).write_text("\n".join(contacts) + "\n")
+                    assert contacts and contacts == expected, (
+                        contacts[:2],
+                        expected[:2],
+                    )
                 raw = pages.read_bytes()
                 if mode == "s5":
                     cart = (out / (name + ".rom")).read_bytes()

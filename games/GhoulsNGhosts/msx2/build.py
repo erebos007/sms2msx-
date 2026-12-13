@@ -73,6 +73,7 @@ target = bytearray([255]) * 524288
 target[16384 : len(rom)] = rom[16384:]
 target[16 * 16384 : 17 * 16384] = rom[:16384]
 logo = title()
+gaps = []
 pos = 18 * 16384
 for j, (o, end, items) in enumerate(discover(rom)):
     raw = decode(rom, items)
@@ -89,7 +90,8 @@ for j, (o, end, items) in enumerate(discover(rom)):
         )
         continue
     if pos % 16384 + len(raw) > 16384:
-        pos = (pos + 16383) & ~16383
+        gaps.append((pos, (pos + 16383) & ~16383))
+        pos = gaps[-1][1]
     assert pos + len(raw) <= len(target)
     struct.pack_into(
         "<BHBHH",
@@ -106,6 +108,14 @@ for j, (o, end, items) in enumerate(discover(rom)):
     )
     pos += len(raw)
 assert pos <= 30 * 16384
+# Preserve the FF sentinel after the last 8-byte directory entry.
+gaps.extend(
+    [
+        (17 * 16384 + 8 * (j + 1) + 1, 18 * 16384),
+        (pos, 30 * 16384),
+        (30 * 16384 + len(logo), 31 * 16384),
+    ]
+)
 target[30 * 16384 : 30 * 16384 + len(logo)] = logo
 print("asset end", hex(pos))
 
@@ -260,7 +270,7 @@ def apply(image, sym):
     return image
 
 
-from bitmap import landscape
+from bitmap import landscape, pack
 
 panorama = landscape(rom)
 for small, bitmap, adaptive in [
@@ -332,8 +342,19 @@ for small, bitmap, adaptive in [
         data5 = worker.with_suffix(".bin").read_bytes()
         assert len(data5) <= 768
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5
-        cart.extend(panorama)
-        assert len(cart) == 640 * 1024
+        # The bootstrap copies 1300h bytes following blob. Only its tail
+        # beyond the copy is available once bank 0 is mapped at 8000h.
+        pack(
+            cart,
+            panorama,
+            gaps
+            + [
+                (n + 0x1300, 16384),
+                (cursor, extra + 8192),
+                (extra + 8192 + 768, 32 * 16384),
+            ],
+        )
+        assert len(cart) == 576 * 1024
     path = asm.with_suffix(".rom")
     path.write_bytes(cart)
     print(path, hex(len(data)), hashlib.sha256(cart).hexdigest())
