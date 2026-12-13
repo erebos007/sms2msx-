@@ -4,15 +4,50 @@ org $9d00
     ld a,($c803)
     cp 4
     ret nz
+    ld a,($c06b)
+    or a
+    ret nz
     ld a,($c805)
     cp 9
-    ret nz
+    jr nz,restore
     ld a,($c804)
     sub $aa
-    cp 4
+    cp 8
     ret nc
     and 1
     ret nz
+    ld a,($c804)
+    sub $aa
+    rrca
+    rrca
+    rrca
+    ld h,$9f
+    jr selected
+restore:
+    ; 561C emits the two names from the original terrain (5F74/5F77).
+    cp 1
+    ret nz
+    ld a,($c807)
+    cp 1
+    ret nz
+    ld a,($c804)
+    ld hl,$c806
+    cp (hl)
+    ret nz
+    ld h,$9e
+    or a
+    jr z,selected
+    cp $11
+    jr nz,grass
+    ld a,64
+    jr selected
+grass:
+    cp $38
+    ret nz
+    ld a,128
+selected:
+    ld l,a
+    ld ($e78b),hl
     ld a,($c801)
     and $3e
     add a,a
@@ -75,13 +110,7 @@ lower:
     ld a,$8e
     out ($99),a
     ex de,hl
-    ld a,($c804)
-    sub $aa
-    rrca
-    rrca
-    rrca
-    ld l,a
-    ld h,$9f
+    ld hl,($e78b)
     ld c,$98
     ld b,8
 line:

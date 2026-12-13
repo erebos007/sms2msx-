@@ -64,7 +64,7 @@ def pack_poses(cart, rom, inks, archive=None):
         last = end
 
 
-def static_layers(rom, tile_converter, inks):
+def static_layers(rom, tile_converter, cart, addresses, inks):
     """Compile the two SMS object lists into bank 17, indexed by even SMS ID."""
     from graphics import decode, parse
 
@@ -114,6 +114,11 @@ def static_layers(rom, tile_converter, inks):
                                 for x, k in enumerate(mapped)
                             )
                         )
+                if pattern >= 60:
+                    base, masks, colours = coherent_pair(raw[i : i + 64], inks[zone])
+                    start = addresses[location] + i
+                    cart[start + 24 : start + 32] = base[:8]
+                    cart[start + 56 : start + 64] = base[8:]
                 if not any(masks):
                     continue
                 entry = bytes(masks + colours)
@@ -124,3 +129,44 @@ def static_layers(rom, tile_converter, inks):
                 lut[pos : pos + 2] = seen[entry].to_bytes(2, "little")
     assert len(data) <= 0x1600
     return lut + data
+
+
+def coherent_pair(raw, inks):
+    """Minimize false horizontal edges across both halves of a mode 2 cell."""
+    paths = {(0, 0, (0,) * 8): (0, [])}
+    previous = [0] * 8
+    for i in range(0, 64, 4):
+        pixels = [
+            sum(((p >> x) & 1) << j for j, p in enumerate(raw[i : i + 4]))
+            for x in range(7, -1, -1)
+        ]
+        row = [inks[p] if p > 1 else 0 for p in pixels]
+        ids = {inks[p]: p for p in pixels if p > 1}
+        shared = [x for x, v in enumerate(row) if v and v == previous[x]]
+        new = {}
+        for base in ids or [0]:
+            for accent in ids.keys() - {base} or [0]:
+                shown = tuple(v if v in (0, accent) else base for v in row)
+                # Account for the single-colour fallback under SAT pressure.
+                error = sum((v != base) + 3 * (v != s) for v, s in zip(row, shown) if v)
+                cost, path = min(
+                    (
+                        cost
+                        + error
+                        + sum(
+                            2 * (base != old) + 5 * (shown[x] != last[x])
+                            for x in shared
+                        ),
+                        path,
+                    )
+                    for (old, _, last), (cost, path) in paths.items()
+                )
+                mask = sum(
+                    (v == accent and v != 0) << (7 - x) for x, v in enumerate(row)
+                )
+                new[base, accent, shown] = (
+                    cost,
+                    path + [(ids.get(base, 0), mask, accent)],
+                )
+        paths, previous = new, row
+    return tuple(map(bytes, zip(*min(paths.values())[1])))

@@ -17,6 +17,7 @@ python3 "$d/cadence.py" build/gng/ref-130.log
 python3 "$d/lifecycle.py"
 python3 "$d/video_features.py" "$rom"
 python3 "$d/visual_replay.py"
+python3 "$d/chest_check.py"
 python3 "$d/transition.py"
 python3 "$d/shops.py"
 python3 "$d/bosses.py"

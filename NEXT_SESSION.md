@@ -1,3 +1,7 @@
+## 13 décembre 2026 — Coffres et stries après 8a8d769
+
+Même construction ASCII8 avec --arthur et l’archive privée du lot précédent. SHA-256 reproductible 751fe3af80d61daa226d20fb9e33f879c967aa713015c4e4d48f6b4f54a52476. Palette de jeu inchangée. Les tests précédents passent séparément sur ce lot, dont 4 341 contacts, 117 pages et 300 appels en cinq secondes. Le nouveau test chest_check.py vérifie le coffre fermé puis ouvert et 35 mises à jour après effacement par impacts injectés. Voir docs/FRAMEWORK_LOTS.md pour les mesures sur les motifs et les limites.
+
 ## 13 décembre 2026 — Arthur argenté et coffres après 860257f
 
 Essai privé ASCII8 SCREEN 5 en 512 Kio. Commandes dans games/GhoulsNGhosts/msx2/README.md. Deux constructions identiques avec --arthur. L’archive fournie reste hors Git.

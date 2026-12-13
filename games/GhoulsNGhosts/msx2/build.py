@@ -120,6 +120,7 @@ target[16384 : len(rom)] = rom[16384:]
 target[16 * 16384 : 17 * 16384] = rom[:16384]
 logo = title()
 gaps = []
+addresses = {}
 pos = 18 * 16384
 for j, (o, end, items) in enumerate(discover(rom)):
     raw = decode(rom, items)
@@ -149,6 +150,7 @@ for j, (o, end, items) in enumerate(discover(rom)):
         32768 + pos % 16384,
         len(items),
     )
+    addresses[o] = pos
     target[pos : pos + len(raw)] = b"".join(
         game_tile(raw[i : i + 32]) for i in range(0, len(raw), 32)
     )
@@ -405,7 +407,11 @@ for small, bitmap, adaptive in [
         worker17 = details.with_suffix(".bin").read_bytes()
         assert len(worker17) <= 0x300
         aux = static_layers(
-            rom, game_tile, [cart[n + i : n + i + 16] for i in (0x1100, 0x1110)]
+            rom,
+            game_tile,
+            cart,
+            addresses,
+            [cart[n + i : n + i + 16] for i in (0x1100, 0x1110)],
         )
         bank17 = 17 * 16384
         cart[bank17 + 0x500 : bank17 + 0x500 + len(worker17)] = worker17
@@ -414,11 +420,11 @@ for small, bitmap, adaptive in [
         chest.write_text((here / "chest.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(chest)], check=True)
         chest_code = chest.with_suffix(".bin").read_bytes()
-        assert len(aux) <= 0x1500 and len(chest_code) <= 512
+        assert len(aux) <= 0x1500 and len(chest_code) <= 256
         cart[bank17 + 0x1D00 : bank17 + 0x1D00 + len(chest_code)] = chest_code
         tiles = block(0x10000)
         pair = bytearray()
-        for top in (0, 2):
+        for top in (0, 2, 4, 6):
             for y in range(8):
                 for tile in (top, top + 1):
                     i = 32 * tile + 4 * y
@@ -429,7 +435,21 @@ for small, bitmap, adaptive in [
                         for x in range(7, -1, -1)
                     ]
                     pair.extend(16 * a + b for a, b in zip(pixels[::2], pixels[1::2]))
-        cart[bank17 + 0x1F00 : bank17 + 0x1F80] = pair
+        cart[bank17 + 0x1F00 : bank17 + 0x2000] = pair
+        terrain = block(0x104FA)
+        restore = bytearray()
+        for tile in (0, 0x11, 0x38):
+            for y in range(8):
+                i = 32 * tile + 4 * y
+                pixels = [
+                    sum(((terrain[i + j] >> x) & 1) << j for j in range(4))
+                    for x in range(7, -1, -1)
+                ]
+                pixels = [{2: 0, 3: 2, 13: 0}.get(v, v) for v in pixels]
+                restore.extend(
+                    bytes(16 * a + b for a, b in zip(pixels[::2], pixels[1::2])) * 2
+                )
+        cart[bank17 + 0x1E00 : bank17 + 0x1EC0] = restore
         layers = out / (name + "-layers.asm")
         layers.write_text(
             f"defc switch={sym['switch']}\ndefc unpacked={sym['unpacked']}\n"
