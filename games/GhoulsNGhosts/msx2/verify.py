@@ -3,6 +3,7 @@
 import sys
 import tempfile
 from pathlib import Path
+from check_bitmap import check_page
 
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
@@ -70,7 +71,6 @@ after time 19.2 {close $f; exit}
     # VDP R1, sprite Y. Pressing N must never leak unrelated direction bits.
     if suffix == "-s5":
         cart = (out / (name + ".rom")).read_bytes()
-        atlas = cart[34 * 16384 :]
         snaps = 0
         for t in (11.5, 12, 12.3, 12.6, 13, 13.4, 14, 14.5, 15, 16, 17, 18):
             r = (folder / f"{t}.bin").read_bytes()
@@ -78,16 +78,8 @@ after time 19.2 {close $f; exit}
             if t in (14.5, 15):
                 assert r[20] == 4
                 continue
-            assert len(r) == 24599 and r[20] == 6 and r[22] == ((r[1] << 5) | 31)
-            assert x % 16 == 8 and x <= 2296
-            expected = b"".join(
-                atlas[2048 * i + 8 * y : 2048 * i + 8 * y + 8]
-                for y in range(192)
-                for i in range(x // 16, x // 16 + 16)
-            )
-            diff = sum(a != b for a, b in zip(expected, r[23:]))
-            print(name, t, x, diff, flush=True)
-            snaps += diff == 0
+            check_page(cart, x, r[1], r[20:23], r[23:])
+            snaps += 1
         assert snaps == 10
     assert d[6.4][1] == 16 and d[12][1] == 8
     assert d[12.3][1:3] == [40, 1] and d[12.6][4] < d[12][4]

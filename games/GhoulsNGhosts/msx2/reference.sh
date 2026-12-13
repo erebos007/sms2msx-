@@ -11,9 +11,11 @@ git -C "$emu" archive ebb3fe198834b655162aed6a58cba270ff3de508 | tar -xf - -C "$
 cd "$work"
 patch -p1 <"$tests/trace.patch"
 make -f Makefile.libretro -j4
-unset SMS_TEST_ZONE
+unset SMS_TEST_ZONE SMS_PAD_STREAM
 for start in 0 130; do
     gcc -DSMS_WALK -DWALK_FROM=$start -Isource/ports/libretro/libretro-common/include "$tests/replay.c" ./smsplus_libretro.so -o walk
     SMS_ACTORS="$out/ref-$start.bin" ./walk a b c <"$rom" 2>"$out/ref-$start.log"
     test -s "$out/ref-$start.bin"
 done
+python3 "$tests/../msx2/actions.py"
+SMS_PAD_STREAM="$out/actions.pad" SMS_ACTORS="$out/ref-actions.bin" ./walk a b c <"$rom" 2>"$out/ref-actions.log"

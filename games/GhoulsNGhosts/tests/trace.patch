@@ -36,13 +36,22 @@ index 468c38d..5e207ce 100644
  }
  
  /***************************************************************
-@@ -3541,7 +3548,21 @@ int32_t z80_execute(int32_t cycles)
+@@ -3541,7 +3548,30 @@ int32_t z80_execute(int32_t cycles)
  		Z80.after_ei = 0;
  		Z80.after_ldair = 0;
  
 +        {static int first=1;if(first){atexit(dump_counts);first=0;}}
 +        if(PC==0x7df || PC==0x91a || PC==0x19de || PC==0x4841 || PC==0x8387 || PC==0x1b78 || PC==0x2b12 || PC==0x1c43 || PC==0x2efd)
 +           fprintf(stderr,"EV %04x %02x %04x %04x %04x %02x %02x %02x\n",PC,A,IX,HL,DE,cpu_readmem16(0xc13d),cpu_readmem16(IX),cpu_readmem16(0xc06c));
++        if(PC==0x1984 && getenv("SMS_PAD_STREAM")){
++            static FILE *pad; static int prev=8;
++            if(!pad) pad=fopen(getenv("SMS_PAD_STREAM"),"rb");
++            if(!pad) abort();
++            int held=fgetc(pad);
++            if(held==EOF) held=0;
++            cpu_writemem16(0xc12f,held); cpu_writemem16(0xc130,held & ~prev);
++            prev=held;
++        }
 +        if(PC==0x1984) fprintf(stderr,"POS %u %u %u %u %u %u\n",cpu_readmem16(0xc306)+256*cpu_readmem16(0xc307),cpu_readmem16(0xc309)+256*cpu_readmem16(0xc30a),cpu_readmem16(0xc12f),cpu_readmem16(0xc130),cpu_readmem16(0xc06c),cpu_readmem16(0xc318));
 +        if(PC==0x1984 && getenv("SMS_ACTORS")){
 +            static FILE *actors;

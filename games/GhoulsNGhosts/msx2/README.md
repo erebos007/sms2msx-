@@ -23,7 +23,7 @@ Le répertoire des blocs compressés est en banque 17. Les tuiles sont convertie
 
 Le test naturel sous openMSX avec C-BIOS MSX2 64K mesure les entrées, le saut, la pause, les déplacements, les registres PSG et le premier sprite. E73B compte les présentations appelées, E748 les ressources manquantes et E749 les interruptions où le prochain retour vertical est déjà arrivé. Ce dernier compteur ne mesure pas la durée de la zone de suppression verticale. Le témoin sans suffixe conserve le rendu SCREEN 4 sans saut adaptatif.
 
-Le test de zones écrit une seule fois C06B à 4414, puis compare à 448D les 2 336 octets de métatuiles, propriétés et palettes à la reconstruction de chaque zone. Le test de zones prend une capture à 13 s. Le test verify.py produit uniquement des mesures par défaut. Définir GNG_CAPTURE=1 pour ses captures. Vérifier les apparitions naturelles, boutiques, transitions et fins de jeu séparément.
+Le test de zones écrit une seule fois C06B à 4414, puis compare à 448D les 2 336 octets de métatuiles, propriétés et palettes à la reconstruction de chaque zone. Le test vérifie la zone, le mode vidéo et le compteur de ressources manquantes à 13 s. Le test verify.py produit uniquement des mesures par défaut. Définir GNG_CAPTURE=1 pour ses captures. Vérifier les apparitions naturelles, boutiques, transitions et fins de jeu séparément.
 
 Limites connues du prototype : deux couleurs par huit pixels de décor, réduction des palettes, motifs retournés partiels, 16 cellules SMS de 8×16 au maximum, sprites simplifiés, certaines priorités et animations non reproduites. La voie C de l’AY est partagée avec le bruit, dont les périodes sont approchées. Le son a été contrôlé par registres. Aucune validation physique ni partie complète.
 
@@ -83,3 +83,17 @@ Une commande HMMM copie 240×192 pixels entre les pages. Pendant ce temps, le CP
 3. **Sprites**. Tester une seconde couche limitée au héros. Réserver les motifs d’armure, compter les dépassements des huit sprites par ligne, puis comparer avec un héros dessiné dans le bitmap. Le bitmap impose une restauration propre avant de réutiliser la page comme source de défilement.
 4. **Rupture de ligne**. Tester en premier une palette différente sous une ligne déclenchée par R19. Un passage SCREEN 4/5 requiert de synchroniser le mode, les tables et les interruptions. Le risque de ligne instable est élevé avec les transferts actuels. Réserver ce test à un bandeau horizontal fixe. La jauge verticale du jeu traverse plusieurs bandes et en profiterait peu.
 5. **MSX2+**. Évaluer R26/R27 pour un défilement horizontal matériel sur V9958 dans un profil séparé. Ces registres ne sont pas disponibles sur la cible V9938.
+
+## Préversion de test — campagne de validation
+
+La campagne complète se lance depuis la racine après chargement du DevLab.
+
+    bash games/GhoulsNGhosts/msx2/preflight.sh /chemin/GNG-v1.2.sms /chemin/smsplus-gx /chemin/zones
+
+Les images de cartouche restent identiques au lot de synchronisation 6b7494d. Les nouveaux contrôles portent sur les quatre variantes adaptatives. Trois types de preuves sont distingués.
+
+- **Clavier sous openMSX.** Deux réapparitions, fin de partie à la troisième perte, retour au titre puis redémarrage. Le test vérifie la suite des états en 0238 et le mode vidéo de la nouvelle partie après 50 passages en 1984. Les essais de pause et de reprise sont séparés.
+- **Commandes injectées.** actions.py produit les mêmes 600 masques pour les deux machines. Le simulateur écrit C12F et C130 avant 1984 pour tester les actions indépendamment des instants d’échantillonnage du clavier. Les quatre séries concordent avec SMS Plus GX sur C049 et C300–C77F, y compris les sauts, attaques et changements de sens. En SCREEN 5, 20 pages par mapper sont contrôlées dans ce parcours, jusqu’à X=280. La comparaison de la VRAM utilise les motifs convertis de la cartouche, pas une référence pixel à pixel de la SMS.
+- **Départs de zone injectés.** Les 88 combinaisons zone, mode et mapper chargent les 2 336 octets attendus. La variante hybride active SCREEN 5 en zone 0 et SCREEN 4 dans les 21 autres. La validation de chargement ne garantit pas la jouabilité complète.
+
+Pour un essai du jeu entier, privilégier SCREEN 4. La généralisation du bitmap aux cartes mobiles, la validation des passages naturels entre zones, les boutiques, la finale et les essais sur MSX2 physique restent ouverts.

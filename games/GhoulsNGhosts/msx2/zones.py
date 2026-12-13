@@ -9,7 +9,9 @@ from openmsx_session import run_openmsx
 
 out = root / "build/gng"
 mapper = sys.argv[2] if len(sys.argv) > 2 else "ASCII16"
-folder = out / ("zones-" + mapper)
+suffix = sys.argv[3] if len(sys.argv) > 3 else ""
+assert suffix in ("", "-s4", "-s5")
+folder = out / ("zones-" + mapper + suffix)
 folder.mkdir(exist_ok=True)
 for zone in range(22):
     with tempfile.TemporaryDirectory() as work:
@@ -32,23 +34,24 @@ debug set_bp 0x448d {$once && !$dumped} {
 }
 after time 6.2 {keymatrixdown 8 1}
 after time 6.6 {keymatrixup 8 1}
-after time 12.6 {set speed 200; set maxframeskip 0; set throttle on}
+
 after time 13 {
  set f [open "$w/result" w]
- puts $f "[debug read memory 0xc06b] [debug read memory 0xe748] [debug read {VDP regs} 1]"
+ puts $f "[debug read memory 0xc06b] [debug read memory 0xe748] [debug read {VDP regs} 1] [debug read {VDP regs} 0]"
  close $f
- screenshot -raw "$w/zone.png"
+
  exit
 }
 """)
-        run_openmsx(w, out / ("gng-" + mapper.lower() + ".rom"), tcl, mapper)
+        run_openmsx(w, out / ("gng-" + mapper.lower() + suffix + ".rom"), tcl, mapper)
         src = Path(sys.argv[1]) / f"{zone:02d}"
         expected = b"".join(
             (src / (name + ".bin")).read_bytes()
             for name in ["metatiles", "terrain", "palette"]
         )
         assert (w / "ram").read_bytes() == expected, zone
-        (folder / f"{zone}.png").write_bytes((w / "zone.png").read_bytes())
+
         result = (w / "result").read_text().strip()
         print(zone, "2336 bytes OK", result, flush=True)
-        assert result == f"{zone} 0 96"
+        expected_mode = 6 if zone == 0 and suffix == "-s5" else 4
+        assert result == f"{zone} 0 96 {expected_mode}"
