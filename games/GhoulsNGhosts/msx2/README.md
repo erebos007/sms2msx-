@@ -8,7 +8,11 @@ MSX2 avec 64 Kio de RAM et 128 Kio de VRAM. Spécifier le mapper correspondant a
 
 ## Version compacte ASCII8
 
-La construction par défaut produit uniquement les deux variantes adaptatives ASCII8. Ajouter `--all` pour les témoins et les tests comparatifs ASCII16. Avec openMSX, imposer le mapper ASCII8. Si un programmateur exige une puissance de deux, compléter le fichier hybride en fin de ROM avec FF jusqu’à 1 Mio. SCREEN 4 utilise toujours la banque 31 et tient dans 512 Kio.
+La cartouche hybride `gng-ascii8-s5.rom` est autonome et tient dans 512 Kio (524 288 octets). Utiliser le mapper ASCII8. La construction par défaut fournit aussi la variante SCREEN 4 séparée. Ajouter `--all` pour les témoins et les tests comparatifs ASCII16. Le profil de test est le MSX2 C-BIOS de 64 Kio avec 128 Kio de VRAM.
+
+    openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
+
+Sur la marche de référence en ASCII8, le premier appel joueur intervient 83,4 ms plus tard que dans la ROM de 576 Kio. Les vues de départ sont désormais assemblées au chargement de la zone. La cadence sur les cinq secondes de jeu suivantes est inchangée.
 
 Les trois changements graphiques concernent la ROM hybride en zones 0 et 1. La ROM SCREEN 4 de 512 Kio est inchangée. La marche de cinq secondes donne 299 mises à jour du joueur sur SMS et sur les deux variantes hybrides. En ASCII8, le moteur omet 179 publications de sprites au lieu de 164 sur le lot 25ffbd0. La cadence logique reste fidèle sur cet essai, mais les poses visibles peuvent être plus espacées.
 
@@ -88,9 +92,11 @@ La routine de jeu en 0B7A/0BB2 compare C141 au calendrier attendu. Si un retour 
 
 ### Périmètre du mode bitmap
 
-La variante hybride de 576 Kio précompose deux couloirs à hauteur fixe, sur 2 304 et 1 536 pixels. Les deux vues initiales occupent 24 Kio chacune. La caméra reste bornée au décor de la zone. Le bitmap ne restitue pas toutes les modifications dynamiques de la carte.
+La variante hybride de 512 Kio reconstitue deux couloirs à hauteur fixe, sur 2 304 et 1 536 pixels. La caméra reste bornée au décor de la zone. Le bitmap ne restitue pas toutes les modifications dynamiques de la carte. La transition naturelle et le retour depuis la pause utilisent les mêmes pages que dans la version de 576 Kio.
 
-La banque 33 à B000 contient 240 enregistrements de 16 octets. Les douze premiers octets donnent les six paires banque et adresse haute pour les transferts CPU. Les octets 12 et 13 donnent X dans le cache et le nombre de blocs de 32 lignes à copier, entre 0 et 5. Les paires remplacées par une copie en VRAM sont ignorées. Le constructeur vérifie les 1 440 blocs contre les motifs reconstruits, y compris les références au cache. Il stocke 298 blocs distincts dans les intervalles disponibles de la cartouche. Douze emplacements alignés de 256 octets restent libres.
+Les banques 32 à 35 de la version précédente disparaissent. La banque 17 contient à A000–BDFF une table de 240 colonnes de 32 octets chacune. Les 24 premiers octets de chaque enregistrement décrivent douze tuiles de 16 × 16 pixels. Chaque paire indique la banque de 16 Kio et la position en unités de 128 octets. Les octets 24 et 25 donnent X dans le cache et le nombre de blocs de 32 lignes à copier. Les six octets restants préservent un adressage simple par décalage. Le moteur traite toujours 32 lignes par étape, en enchaînant deux tuiles.
+
+Les 2 880 positions référencent 335 tuiles distinctes, soit 42 880 octets de motifs et 7 680 octets de table. Il reste 137 emplacements de 128 octets répartis dans les intervalles disponibles de la ROM. Le constructeur vérifie chaque tuile et les deux vues initiales. À l’entrée de zone, le Z80 dessine les seize premières colonnes sur la page 2 avec le cache désactivé. Il remplit ensuite le cache en page 1 avant de l’activer. Les deux vues complètes ne sont plus stockées en double dans la cartouche.
 
 Sur les 208 colonnes situées au-delà des vues initiales, 271 transferts sur 1 248 peuvent être remplacés par des copies VRAM, soit 69 376 octets sur un parcours théorique des deux décors. Le remplissage initial demande une copie de 20 Kio par zone en VRAM. Ces volumes ne mesurent pas le temps CPU économisé.
 

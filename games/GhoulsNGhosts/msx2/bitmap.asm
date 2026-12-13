@@ -38,11 +38,9 @@ enter5:
     inc a
     ld (direction),a
     dec a
-    inc a
     ld (enabled),a
-    ld ($e76f),a
     inc a
-    ld (front),a
+    ld ($e76f),a
     ld hl,($e779)
     ld (last_x),hl
     ld (origin),hl
@@ -54,25 +52,33 @@ enter5:
     out ($99),a
     ld a,$82
     out ($99),a
-    ld a,4
-    call set14
+    ; Reuse the edge uploader to reconstruct page 2 while blanked.
+    ; Cache references become valid only after the seed copy finishes.
+    ld hl,(origin)
+    ld (column),hl
+    ld a,3
+    ld (front),a
     xor a
-    out ($99),a
-    ld a,$40
-    out ($99),a
-    ld a,($e77d)
-    call switch
-    ld hl,$8000
-    ld d,64
-    call send_image
-    ld a,($e77d)
-    inc a
-    call switch
-    ld hl,$8000
-    ld d,32
-    call send_image
-    xor a
-    call set14
+initial_column:
+    ld (edge),a
+    ld a,1
+    ld (part),a
+initial_part:
+    call stream
+    ld a,(part)
+    cp 7
+    jr c,initial_part
+    ld hl,(column)
+    ld de,16
+    add hl,de
+    ld (column),hl
+    ld a,(edge)
+    add a,16
+    jr nz,initial_column
+    ld (part),a
+    ld (backlog),a
+    ld a,2
+    ld (front),a
     ld hl,seed
     call issue
     ; Only at level load, with display blanked.
@@ -85,15 +91,10 @@ seed_wait:
     ld ($e781),a
     ld ($e782),a
     ld ($e783),a
+    inc a
+    ld (enabled),a
     ld a,31
     jp switch
-send_image:
-    ld bc,$0098
-upload:
-    otir
-    dec d
-    jr nz,upload
-    ret
 set14:
     out ($99),a
     ld a,$8e
@@ -277,25 +278,28 @@ stream:
     ; The VDP copies 240 pixels across. CPU fills a disjoint 16x32 edge.
     ld a,(current)
     push af
-    ; Bank 33, B000 + 16 * strip + 2 * part. Each entry supplies
-    ; the bank and high address byte of a complete 16x32 block.
-    ld a,33
+    ; 32-byte records at A000 in bank 17, indexed by world X / 16.
+    ld a,17
     call switch
     ld hl,(column)
-    ld a,h
-    or $b0
-    ld h,a
     ld a,l
     and $f0
     ld l,a
+    add hl,hl
+    ld a,h
+    or $a0
+    ld h,a
     ld a,(part)
     dec a
     jr nz,select_part
+    ld a,(enabled)
+    or a
+    jr z,select_part
     ; A hit replaces one to five CPU transfers. Defer the second VDP command
     ; until the 240-pixel overlap copy has completed.
     push hl
     set 3,l
-    set 2,l
+    set 4,l
     ld a,(hl)
     ld (hit),a
     inc hl
@@ -316,15 +320,19 @@ stream:
 select_part:
     ld b,a
     add a,a
+    add a,a
     or l
     ld l,a
-    ld a,(hl)
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld c,(hl)
     inc hl
     ld h,(hl)
-    ld l,0
-    push bc
-    call switch
-    pop bc
+    ld l,c
+    push hl
+    push de
     ld a,(front)
     xor 1
     add a,a
@@ -344,7 +352,26 @@ lower:
     ld a,(edge)
     srl a
     ld e,a
-    ld bc,$0098
+    pop hl
+    call send_tile
+    pop hl
+    call send_tile
+    xor a
+    call set14
+    pop af
+    call switch
+    ld hl,part
+    inc (hl)
+    jp adjust
+send_tile:
+    ; L = bank, H = slot in 128-byte units. DE advances by 16 rows.
+    ld a,l
+    call switch
+    ld l,0
+    scf
+    rr h
+    rr l
+    ld bc,$8098
 edge_row:
     ld a,e
     out ($99),a
@@ -362,12 +389,7 @@ no_carry:
     ld a,b
     or a
     jr nz,edge_row
-    xor a
-    call set14
-    pop af
-    call switch
-    ld hl,part
-    inc (hl)
+    ret
 adjust:
     ld a,(origin)
     ld b,a

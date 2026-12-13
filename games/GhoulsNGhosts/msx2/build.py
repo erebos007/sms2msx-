@@ -369,7 +369,7 @@ for small, bitmap, adaptive in [
                 (extra + 8192 + 960, 32 * 16384),
             ],
         )
-        assert len(cart) == 576 * 1024
+        assert len(cart) == 512 * 1024
     path = asm.with_suffix(".rom")
     path.write_bytes(cart)
     print(path, hex(len(data)), hashlib.sha256(cart).hexdigest())

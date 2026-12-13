@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import tempfile, sys
+from check_bitmap import read_page
 
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
@@ -113,7 +114,7 @@ after time 6.6 {keymatrixup 8 1}
 after time 25 {close $f;exit}
 """)
         run_openmsx(w, rom, script, mapper)
-        assert (w / "cache").read_bytes() == rom.read_bytes()[524288 : 524288 + 20480]
+        assert (w / "cache").read_bytes() == read_page(rom.read_bytes(), 8)[:20480]
         raw = (w / "frames").read_bytes()
         assert len(raw) == 300 * 662
         flashes = set()

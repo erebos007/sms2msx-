@@ -40,7 +40,7 @@ def corridor(rom, zone, width):
                     rows[16 * j + 8 * (q // 2) + py].extend(
                         (a << 4) | b for a, b in zip(pixels[::2], pixels[1::2])
                     )
-    initial = b"".join(r[4:132] for r in rows).ljust(32768, b"\0")
+    initial = b"".join(r[4:132] for r in rows)
     strips = [b"".join(r[i : i + 8] for r in rows) for i in range(4, width // 2, 8)]
     return initial, strips
 
@@ -57,20 +57,20 @@ def pack(cart, panorama, gaps):
     """Reuse only declared free ranges, never infer holes from byte values."""
     first, second, strips = panorama
     assert len(cart) == 32 * 16384
-    cart.extend(first + second)
-    # Reserve B000..BFFF of bank 33 for the existing transfer index.
-    gaps = gaps + [
-        (33 * 16384 + 8192, 33 * 16384 + 12288),
-        (35 * 16384 + 8192, 36 * 16384),
-    ]
+    # Bank 17 contains the asset directory followed by the column index.
+    # Its A000-BDFF range is reserved even for the first two viewports.
+    table = 17 * 16384 + 8192
+    assert (table + 240 * 32) <= 18 * 16384
+    assert any(a <= table and b >= table + 240 * 32 for a, b in gaps)
     slots = [
-        p for start, end in gaps for p in range((start + 255) & ~255, end - 255, 256)
+        p
+        for a, b in gaps
+        for p in range((a + 127) & ~127, b - 127, 128)
+        if not table <= p < table + 240 * 32
     ]
     assert len(slots) == len(set(slots))
     index = {}
     for x, strip in enumerate(strips):
-        # Cache the first 160 rows of the initial viewport in VRAM page 1.
-        # Each column references the longest matching 32-line prefix.
         base = 0 if x < 144 else 144
         count, source = max(
             (k, i)
@@ -78,32 +78,35 @@ def pack(cart, panorama, gaps):
             for k in range(6)
             if strip[: 256 * k] == strips[base + i][: 256 * k]
         )
-        entry = 33 * 16384 + 0x3000 + x * 16
-        cart[entry + 12 : entry + 14] = bytes((source * 16, count))
-        for part in range(count, 6):
-            block = strip[part * 256 : part * 256 + 256]
+        entry = table + x * 32
+        cart[entry + 24 : entry + 26] = bytes((source * 16, count))
+        for part in range(12):
+            block = strip[part * 128 : part * 128 + 128]
             if block not in index:
-                assert slots, "No free 256-byte transfer slot"
+                assert slots, "No free 128-byte tile slot"
                 start = slots.pop()
-                if start < 32 * 16384:
-                    assert cart[start : start + 256] == bytes([255]) * 256
-                cart[start : start + 256] = block
-                bank, slot = divmod(start // 256, 64)
-                index[block] = bytes([bank, 128 + slot])
-            pos = 33 * 16384 + 0x3000 + x * 16 + part * 2
+                assert cart[start : start + 128] == bytes([255]) * 128
+                cart[start : start + 128] = block
+                bank, slot = divmod(start // 128, 128)
+                index[block] = bytes((bank, slot))
+            pos = entry + 2 * part
             cart[pos : pos + 2] = index[block]
-    # Verify both the cache references and CPU transfers.
+    # Check every tile, including cache-backed tiles and initial views.
     for x, strip in enumerate(strips):
-        entry = 33 * 16384 + 0x3000 + x * 16
-        source, count = cart[entry + 12 : entry + 14]
+        entry = table + x * 32
+        source, count = cart[entry + 24 : entry + 26]
         view = first if x < 144 else second
         assert strip[: count * 256] == b"".join(
             view[y * 128 + source // 2 : y * 128 + source // 2 + 8]
             for y in range(count * 32)
         )
-        for part in range(count, 6):
+        for part in range(12):
             pos = entry + 2 * part
-            bank, high = cart[pos : pos + 2]
-            start = bank * 16384 + (high - 128) * 256
-            assert cart[start : start + 256] == strip[part * 256 : part * 256 + 256]
-    print("unique SCREEN 5 blocks", len(index), "free slots", len(slots))
+            bank, slot = cart[pos : pos + 2]
+            start = bank * 16384 + slot * 128
+            assert cart[start : start + 128] == strip[part * 128 : part * 128 + 128]
+    from check_bitmap import read_page
+
+    assert read_page(cart, 8) == first
+    assert read_page(cart, 2312) == second
+    print("unique SCREEN 5 tiles", len(index), "free slots", len(slots))

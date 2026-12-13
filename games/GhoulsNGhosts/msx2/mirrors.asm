@@ -6,17 +6,13 @@ IFDEF BITMAP
     jr nc,normal_mirrors
     ld hl,8
     ld de,2040
-    ld b,32
     or a
     jr z,select_world
     ld hl,2312
     ld de,3576
-    ld b,34
 select_world:
     ld ($e779),hl
     ld ($e77b),de
-    ld a,b
-    ld ($e77d),a
     ld hl,$a000
     ld de,$fc00
     ld bc,$3c0

@@ -1,3 +1,16 @@
+## 13 décembre 2026 — Hybride SCREEN 5 en 512 Kio après 4c26c0c
+
+Construction avec build.py et --all sur GNG-v1.2.sms. Les six variantes sont construites et les quatre adaptatives sont reproductibles. Les 240 colonnes de décor et les références de cache sont identiques au lot 576 Kio. Les vues initiales utilisent les 335 mêmes tuiles que le défilement. En ASCII8, le premier appel en 1984 arrive 83,4 ms plus tard à départ identique (B7A9, C049 = 90). Ensuite, 299 appels et 179 présentations omises en cinq secondes, comme auparavant.
+
+Contrôles réussis avec les références SMS existantes via actors.py (deux départs, --actions et --route), cadence.py, transition.py, lifecycle.py, shops.py, bosses.py, ending.py, video_features.py et verify.py -s5. Les 22 chargements de zone passent sur les deux mappers hybrides. audio_check.py passe en ASCII8 hybride. La comparaison de 1 800 mises à jour retrouve les 4 341 résultats de contact. Le jeu reste en SCREEN 4 au-delà des deux couloirs. Validation physique et parcours intégral encore ouverts.
+
+```
+21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
+210f8e0abe0e37a7827d98854523a060fbe24286e1ca337e4184a8f99a9bb001  gng-ascii16-s5.rom
+b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.rom
+dbccac963eedc9cd4b5f9b3c77fccafef9ad99f599f169d74b02340054b2d84f  gng-ascii8-s5.rom
+```
+
 ## 13 décembre 2026 — Intégration V9938 après 97de943
 
 La variante hybride de 576 Kio utilise les éclairs de la SMS, un cache HMMM en page 1 et une couche OR sur la tuile 2 du joueur en zones 0 et 1. La ROM SCREEN 4 est inchangée. Le changement de mode en milieu d’image reste hors jeu. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Campagne complète réussie sur openMSX avec la réassemblée SMS v1.2 et SMS Plus GX ebb3fe1.
