@@ -1,4 +1,5 @@
 # Ghouls ’n Ghosts — Master System v1.2 (headerless)
+[Portage MSX2 et essais SCREEN 4 / SCREEN 5](msx2/README.md)
 
 Seule la v1.2 est incluse. Le projet reprend les scripts et annotations existants, avec une nouvelle trace SMS Plus GX et une nouvelle analyse des banques. La méthode de descente récursive et de couverture est inspirée du [kit de Portage_Opti](https://github.com/erebos007/Portage_Opti/tree/f5599fc41af0c6a320dca54a45c79da6ff9b5b80/kits/coleco2cpc-kit/template/tools).
 

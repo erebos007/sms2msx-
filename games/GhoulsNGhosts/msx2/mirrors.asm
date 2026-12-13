@@ -1,5 +1,18 @@
 ; Runs in bank 31 after the terrain decoder. No game RAM is rewritten.
 org $8000
+IFDEF BITMAP
+    ld a,($c06b)
+    or a
+    jr nz,normal_mirrors
+    ld hl,$a000
+    ld de,$fc00
+    ld bc,$300
+    ldir
+    jp $fc00
+normal_mirrors:
+    xor a
+    ld ($e76f),a
+ENDIF
     ld hl,$fc00
     ld de,$fc01
     ld bc,$02ff

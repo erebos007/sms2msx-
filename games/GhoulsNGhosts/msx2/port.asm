@@ -120,12 +120,14 @@ putbyte:
     jr z,advance
     push bc
     ld b,a
+IFNDEF BITMAP
     ld a,h
     and $3f
     cp $38
     jr c,nopnt
     cp $3f
     jr nc,nopnt
+ENDIF
     push hl
     ld a,b
     rrca
@@ -424,6 +426,15 @@ on_time:
     jp $03d2
 screen_enable:
     ld ($c035),a
+IFDEF BITMAP
+    bit 6,a
+    jr nz,keep_mode
+    ld a,($e760)
+    or a
+    call nz,$fc06
+    ld a,($c035)
+keep_mode:
+ENDIF
     and $40
     or $20
     ld (show),a
@@ -466,6 +477,11 @@ pal_loop:
     ld a,(de)
     out ($9a),a
     djnz pal_loop
+IFDEF BITMAP
+    ld a,($e760)
+    or a
+    jp nz,$fc0c
+ENDIF
     ret
 ; PNT scroll. Two adjacent copies of each row prevent horizontal wrap spills.
 sms2msx_game_present:
@@ -474,6 +490,11 @@ sms2msx_game_present:
     ld a,(show)
     bit 6,a
     ret z
+IFDEF BITMAP
+    ld a,($e760)
+    or a
+    jp nz,$fc03
+ENDIF
     ld a,($c03b)
     and 7
     out ($99),a

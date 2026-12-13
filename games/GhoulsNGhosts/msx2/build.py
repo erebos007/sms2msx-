@@ -196,6 +196,16 @@ def apply(image, sym):
     patch(0x20C, bytes(3))
     for o in [0x269, 0x341, 0x41D, 0x432]:
         patch(o, b"\xc9")
+    if bitmap:
+        assert rom[0x7035:0x7038] == bytes.fromhex("cd0806")
+        patch(0x7035, bytes.fromhex("cd66fa"))
+    if adaptive:
+        assert rom[0xB7A:0xB7D] == bytes.fromhex("cd6f76")
+        assert rom[0xBB3:0xBB7] == bytes.fromhex("efcd8c0c")
+        patch(0xB7A, bytes.fromhex("cd60fa"))
+        assert rom[0xBB2] == 0xD7
+        patch(0xBB2, bytes(1))
+        patch(0xBB3, bytes.fromhex("cd63fa00"))
     patch(0x37C, jp(0x399))
     patch(0x3A9, jp(0x3B0))
     for o in [0x3F01, 0x7A0]:
@@ -245,11 +255,23 @@ def apply(image, sym):
     return image
 
 
-for small in [False, True]:
+from bitmap import landscape
+
+panorama = landscape(rom)
+for small, bitmap, adaptive in [
+    (s, b, a)
+    for b, a in [(False, False), (False, True), (True, True)]
+    for s in (False, True)
+]:
     name = "gng-ascii8" if small else "gng-ascii16"
+    mode = "defc BITMAP=1\n" if bitmap else ""
+    if bitmap:
+        name += "-s5"
+    elif adaptive:
+        name += "-s4"
     asm = out / (name + ".asm")
     source = here.joinpath("port.asm").read_text()
-    asm.write_text(("defc SMALLBANK=1\n" if small else "") + source)
+    asm.write_text(mode + ("defc SMALLBANK=1\n" if small else "") + source)
     subprocess.run(["z88dk-z80asm", "-b", "-m", str(asm)], cwd=root, check=True)
     sym = {
         k: int(v, 16)
@@ -261,7 +283,9 @@ for small in [False, True]:
     cart = apply(target.copy(), sym)
     mirrors = out / (name + "-mirrors.asm")
     mirrors.write_text(
-        f"defc write8={sym['write8']}\n" + here.joinpath("mirrors.asm").read_text()
+        mode
+        + f"defc write8={sym['write8']}\n"
+        + here.joinpath("mirrors.asm").read_text()
     )
     subprocess.run(["z88dk-z80asm", "-b", str(mirrors)], cwd=root, check=True)
     code = mirrors.with_suffix(".bin").read_bytes()
@@ -277,6 +301,33 @@ for small in [False, True]:
         cart[table + 256 + i] = col[i >> 2 & 3]
     cart[n + 0x1100 : n + 0x1100 + len(ink_maps)] = ink_maps
     assert len(cart) == 524288 and cart[:2] == b"AB"
+    if adaptive:
+        pacing = out / (name + "-pacing.asm")
+        pacing.write_text(here.joinpath("pacing.asm").read_text())
+        subprocess.run(["z88dk-z80asm", "-b", str(pacing)], cwd=root, check=True)
+        pace = pacing.with_suffix(".bin").read_bytes()
+        assert len(pace) <= 160
+        cart[n + 0x1260 : n + 0x1260 + len(pace)] = pace
+    if bitmap:
+        # Reclaim two duplicate blacks for the armour and hearts.
+        record = word(rom, 0x4593)
+        pal = offset(rom[record + 4], word(rom, record + 9))
+        assert rom[pal] == rom[pal + 2] == rom[pal + 15] == 0
+        cart[n + 0x1100 + 5] = 15
+        cart[n + 0x1100 + 6] = 2
+        cart[n + 0x1100 + 7] = 2
+        assert cursor <= extra + 0x2000
+        worker = out / (name + "-bitmap.asm")
+        worker.write_text(
+            f"defc switch={sym['switch']}\ndefc current={sym['current']}\n"
+            + here.joinpath("bitmap.asm").read_text()
+        )
+        subprocess.run(["z88dk-z80asm", "-b", str(worker)], cwd=root, check=True)
+        data5 = worker.with_suffix(".bin").read_bytes()
+        assert len(data5) <= 768
+        cart[extra + 8192 : extra + 8192 + len(data5)] = data5
+        cart.extend(panorama)
+        cart.extend(bytes([255]) * (1048576 - len(cart)))
     path = asm.with_suffix(".rom")
     path.write_bytes(cart)
     print(path, hex(len(data)), hashlib.sha256(cart).hexdigest())

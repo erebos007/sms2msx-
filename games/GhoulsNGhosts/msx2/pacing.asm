@@ -1,0 +1,45 @@
+; Executed from the free tail of the zone colour map bank in RAM.
+org $fa60
+defc frame_clock=$c141
+defc frame_stamp=$e770
+defc frame_streak=$e771
+defc frame_skips=$e772
+defc frame_renders=$e773
+    jp begin_tick
+    jp finish_tick
+    jp resume_mode
+include "src/backend/msx2/adaptive.inc"
+begin_tick:
+    push af
+    ld a,(frame_clock)
+    push hl
+    ld hl,frame_stamp
+    sub (hl)
+    cp 6
+    call nc,frame_begin
+    pop hl
+    pop af
+    jp $766f
+finish_tick:
+    call frame_late
+    jr z,normal_wait
+    ; A VBlank already sampled the pad and advanced audio during the tick.
+    ; Avoid publishing an incomplete SAT while C200 is being repopulated.
+    xor a
+    ld ($c143),a
+    ld hl,frame_stamp
+    inc (hl)
+    call $00c2
+    jp $0c8c
+normal_wait:
+    rst $10
+    rst $28
+    ld hl,frame_stamp
+    inc (hl)
+    jp $0c8c
+
+resume_mode:
+    ld a,($e76f)
+    or a
+    call nz,$fc09
+    jp $0608
