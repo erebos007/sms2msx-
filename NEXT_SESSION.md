@@ -1,3 +1,7 @@
+## 13 décembre 2026 — Préversion contrôlée
+
+Tests a93a3cc sur les binaires inchangés de 6b7494d. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Les quatre variantes passent le parcours injecté de 600 mises à jour et le retour naturel au titre suivi d’une seconde partie. 88 contrôles de chargement et 100 contrôles du bitmap réussis. Les empreintes restent celles du lot synchronisé. Priorité suivante, valider le passage naturel de la zone 0 à la zone 1 et les boutiques. Aucune validation physique.
+
 ## 13 décembre 2026 — Synchronisation de la marche
 
 L’écart au 125e appel est résolu. Base 6883037. Le test actors.py aligne le départ par C049 et les huit parcours de 300 appels passent après correction du transfert 29A1. Voir games/GhoulsNGhosts/msx2/README.md pour le protocole. Prolonger la comparaison aux actions et aux transitions. Les anciens diagnostics du 125e appel sont historiques.

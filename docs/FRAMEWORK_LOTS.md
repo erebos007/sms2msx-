@@ -46,3 +46,7 @@ Les quatre parcours verify.py passent avec les contrôles clavier et pause, dont
     5b6c8430382aad921e79ae0aab12d1b6f7c74a4ed4b46b9f1eb8d2945daa75ed  gng-ascii16-s5.rom
     fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
     a0e2af6f331c1ea077b4aa6c8ccfcbc7cbdb508429121df332e2a224d349f30f  gng-ascii8-s5.rom
+## 13 décembre 2026 — Préversion contrôlée
+
+Tests a93a3cc sur les binaires inchangés de 6b7494d. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Les quatre variantes passent le parcours injecté de 600 mises à jour et le retour naturel au titre suivi d’une seconde partie. 88 contrôles de chargement et 100 contrôles du bitmap réussis. Les empreintes restent celles du lot synchronisé. Priorité suivante, valider le passage naturel de la zone 0 à la zone 1 et les boutiques. Aucune validation physique.
+
