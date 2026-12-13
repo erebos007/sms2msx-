@@ -30,3 +30,10 @@ d64d880eac360e71fc702365ad5efe40276a215c65689da6743feb0dddad1273  gng-ascii8-s4.
 991f525a21f5814bea2d70748aebf5b1c1af79758596992e91d53d06a8b60d83  gng-ascii8-s5.rom
 04f9b93a5ec85cd8f34b9b95350e94608349ccbbbd610a6a51088fa7f6bd9c94  gng-ascii8.rom
 ```
+
+## 2026-12-13 — Défilement prédictif SCREEN 5
+
+Base 9b8f1a7. Rejouer build.py, cadence.py avec la référence SMS_WALK et verify.py -s5 selon games/GhoulsNGhosts/msx2/README.md. Sur les deux mappers, 298 appels contre 299 SMS, écart maximal avant R18 de 9 pixels contre 22, 20 pages vérifiées sans différence. Premier écart de simulation au 125e appel. Test limité au couloir initial. Captures optionnelles.
+
+4ae1c5b5e025abbd561b5b4ec210f64dfb1c269a581ee1c39dfe70e968572461  gng-ascii16-s5.rom
+6fa1131569a74dc0557d9947564d0a3915795b3ac6fdc4b78acfbf9383fe47f4  gng-ascii8-s5.rom

@@ -1,3 +1,7 @@
+## Mise à jour du défilement SCREEN 5
+
+La prélecture des bandes de 16 pixels et la réutilisation de page ramènent l’écart maximal à 9 pixels sur la marche de référence. Voir games/GhoulsNGhosts/msx2/README.md pour les pistes V9938 et les mesures. Les captures de verify.py sont désormais facultatives.
+
 ## Ghouls v1.2 — Essais natifs du 13 décembre 2026
 
 Les commits 45fc2c2, ad83951 et ab95f69 ajoutent les routines partagées, le port SCREEN 4 et un essai SCREEN 5 en zone 0. Lire [les mesures et les commandes](games/GhoulsNGhosts/msx2/README.md) et les empreintes de docs/FRAMEWORK_LOTS.md. Les deux mappers passent les tests clavier et pause. Le suivi de 1984 révèle une divergence de position au 125e appel malgré la cadence améliorée. Comparer les fiches des ennemis et la première collision au fil des mises à jour. Réduire le retard de caméra, vérifier les transitions naturelles, puis évaluer la généralisation du bitmap. Les ROM et traces restent locales.
