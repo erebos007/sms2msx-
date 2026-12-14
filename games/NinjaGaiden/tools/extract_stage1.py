@@ -213,6 +213,22 @@ def main() -> None:
     col_data = bytes(b4[0x8000 + i] for i in range(120))
     write_asm_bytes(os.path.join(args.out, "stage1_collision.asm"), "rodata_compiler", "ng_stage1_collision", col_data)
 
+    # 6. HUD nametable (64 octets = 32x2 tuiles depuis banque 1 dat_528C, indices $9C..$BF -> 0..35)
+    hud_map = bytes((b1[0x528C + i] - 0x9C) & 0xFF for i in range(64))
+    write_asm_bytes(os.path.join(args.out, "stage1_hud.asm"), "rodata_compiler", "ng_stage1_hud_map", hud_map)
+
+    # 7. Tuiles HUD (36 tuiles depuis VRAM $3380..$37FF -> 1152 octets SCREEN 5)
+    hud_tiles_s5 = bytearray()
+    for tid in range(36):
+        hud_tiles_s5.extend(sms_tile_to_screen5(vram, 0x3380 + tid * 32))
+    write_asm_bytes(os.path.join(args.out, "stage1_hud_tiles_s5.asm"), "PAGE_1", "ng_stage1_hud_tiles_s5", bytes(hud_tiles_s5))
+
+    # 8. Tuiles Sprites communs / Ryu (80 tuiles depuis VRAM $0180..$0B7F -> 2560 octets SCREEN 5)
+    ryu_tiles_s5 = bytearray()
+    for tid in range(80):
+        ryu_tiles_s5.extend(sms_tile_to_screen5(vram, 0x0180 + tid * 32))
+    write_asm_bytes(os.path.join(args.out, "stage1_ryu_tiles_s5.asm"), "PAGE_2", "ng_stage1_ryu_tiles_s5", bytes(ryu_tiles_s5))
+
     manifest = {
         "stage": 1,
         "acts": [2, 3],
