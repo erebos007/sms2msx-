@@ -1,16 +1,22 @@
 name: Ninja Gaiden ROM Build
 
 # Declenche a la main ou par un push sur les fichiers du port (jamais sur ci-logs).
-# Les sources SMS sont telechargees depuis l'asset de release SMSrom (SHA-256 verifie).
-# Le journal de build et la taille/SHA-256 de la ROM sont commites dans
-# games/NinjaGaiden/ci-logs/ pour relecture ; la ROM reste un artefact (7 jours), jamais dans Git.
+# Sources SMS : asset de release SMSrom (SHA-256 verifie), jamais commitees.
+# Rapport (journal + taille/SHA-256 de la ROM) commite dans games/NinjaGaiden/ci-logs/ ;
+# la ROM reste un artefact (7 jours), jamais dans Git.
+#
+# Economie de minutes :
+#  - z88dk (compile depuis les sources) est mis en cache SITOT apres son installation,
+#    meme si la suite du job echoue (actions/cache classique ne sauvegarde qu'en cas de succes).
+#  - les dependances de compilation lourdes ne sont installees que si le cache z88dk manque.
+#  - openMSX et ses bibliotheques ne sont installes que si le test est demande.
 on:
   workflow_dispatch:
     inputs:
       run_openmsx:
-        description: "Lancer le test openMSX (captures) apres la compilation"
+        description: "Lancer aussi le test openMSX (installe openMSX, plus long)"
         type: boolean
-        default: true
+        default: false
   push:
     branches: [main]
     paths:
@@ -29,43 +35,48 @@ concurrency:
 env:
   NG_SRC_DEFAULT_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
   NG_SRC_DEFAULT_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+  RUN_OPENMSX: ${{ github.event_name == 'workflow_dispatch' && inputs.run_openmsx }}
 
 jobs:
   build:
-    name: Extract assets, compile ASCII8 ROM, test openMSX
+    name: Extract assets, compile ASCII8 ROM
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install system dependencies
-        run: sudo sh environment/install-dependencies.sh
-
-      - name: Cache z88dk 2.5
+      - name: Restore z88dk 2.5 cache
         id: z88dk-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: .tools/z88dk-2.5
           key: sms2msx-z88dk-2.5-linux-v1
 
-      - name: Install z88dk 2.5
+      - name: Install build dependencies (only if z88dk must be compiled)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        run: sudo sh environment/install-dependencies.sh
+
+      - name: Compile z88dk 2.5 (only on cache miss)
         if: steps.z88dk-cache.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh environment/install-z88dk.sh
 
-      - name: Cache openMSX 22.0
-        id: openmsx-cache
-        uses: actions/cache@v4
+      - name: Save z88dk cache immediately
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
         with:
-          path: .tools/openmsx-22.0
-          key: sms2msx-openmsx-22.0-linux-v1
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
 
-      - name: Install openMSX 22.0
-        if: steps.openmsx-cache.outputs.cache-hit != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: sh environment/install-openmsx.sh
+      - name: Check z88dk runtime libraries (cache hit only)
+        if: steps.z88dk-cache.outputs.cache-hit == 'true'
+        run: |
+          . tools/env.sh
+          if ldd "$Z88DK_HOME/bin/zcc" | grep -q 'not found'; then
+            echo "Bibliotheques manquantes pour z88dk, installation des dependances"
+            sudo sh environment/install-dependencies.sh
+          fi
 
       - name: Fetch SMS sources
         env:
@@ -88,7 +99,6 @@ jobs:
           if [ -n "$CHECK_SHA" ]; then
             echo "$CHECK_SHA  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
           fi
-          # L'archive peut etre un tar simple malgre l'extension .tgz : tar detecte la compression seul.
           file "$RUNNER_TEMP/ng_src.tgz" || true
           tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
           first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
@@ -116,12 +126,38 @@ jobs:
           fi
           cp ci-logs/build.log ci-artifacts/ 2>/dev/null || true
 
+      - name: Restore openMSX 22.0 cache
+        if: ${{ env.RUN_OPENMSX == 'true' && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
+        id: openmsx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Install openMSX 22.0 and runtime libraries
+        if: ${{ env.RUN_OPENMSX == 'true' && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libsdl2-2.0-0 libsdl2-ttf-2.0-0 libglew2.2 libpng16-16 libtheora0 libvorbis0a libogg0 libtcl8.6 libfreetype6 libfontconfig1
+          if [ "${{ steps.openmsx-cache.outputs.cache-hit }}" != "true" ]; then
+            sh environment/install-openmsx.sh
+          fi
+
+      - name: Save openMSX cache
+        if: ${{ env.RUN_OPENMSX == 'true' && steps.openmsx-cache.outputs.cache-hit != 'true' && hashFiles('.tools/openmsx-22.0/bin/openmsx') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
       - name: openMSX smoke test and screenshots
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.run_openmsx) && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
+        if: ${{ env.RUN_OPENMSX == 'true' && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
         continue-on-error: true
         run: |
           . tools/env.sh
-          sudo apt-get install -y xvfb >/dev/null
           xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K \
             -cart build/ninja-gaiden/ninja_gaiden_stage1.rom -romtype ASCII8 \
             -script games/NinjaGaiden/tools/test_openmsx.tcl 2>&1 | tee ci-artifacts/openmsx.log
