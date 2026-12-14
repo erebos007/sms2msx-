@@ -1,0 +1,134 @@
+name: Ninja Gaiden Prototype ROM (shim)
+
+# Reconstruit le prototype jouable du stage 1 (code SMS d'origine + shim MSX2, ROM Konami 512 Kio)
+# a partir de deux assets de la release SMSrom :
+#   - NinjaGaiden_src.tgz                           : sources ASM desassemblees (SHA-256 verifie)
+#   - sms2msx_codex-local-continuation.bundle       : commits locaux du port (branche codex/local-continuation)
+# Aucune ROM ni source SMS n'est commitee. La ROM est un artefact (7 jours), eventuellement une release brouillon.
+# Rapport commite dans games/ninja-gaiden-port-ci/ (hors des fichiers du port).
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Creer une release en brouillon avec la ROM du prototype"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-prototype
+  cancel-in-progress: true
+
+env:
+  NG_SRC_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+  NG_BUNDLE_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/sms2msx_codex-local-continuation.bundle
+  NG_BUNDLE_BRANCH: codex/local-continuation
+  NG_EXPECTED_SHA256: 21cc0e79ca3724d6fa0268f93acd5e943fdd0967ddef9831fc2002cb6a9231f4
+
+jobs:
+  build:
+    name: Rebuild prototype ROM (pasmo + python)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pasmo
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pasmo
+          pasmo --version 2>&1 | head -n 1 || true
+
+      - name: Fetch SMS sources and port bundle
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/src_raw" "$RUNNER_TEMP/proto" ci-artifacts
+          curl -fsSL "$NG_SRC_URL" -o "$RUNNER_TEMP/src.tgz"
+          echo "$NG_SRC_SHA256  $RUNNER_TEMP/src.tgz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/src.tgz" -C "$RUNNER_TEMP/src_raw"
+          first=$(find "$RUNNER_TEMP/src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+          curl -fsSL "$NG_BUNDLE_URL" -o "$RUNNER_TEMP/port.bundle"
+          git bundle verify "$RUNNER_TEMP/port.bundle"
+          git fetch -q "$RUNNER_TEMP/port.bundle" "$NG_BUNDLE_BRANCH:ng-proto"
+          git archive ng-proto games/ninja-gaiden-port | tar -x -C "$RUNNER_TEMP/proto"
+          ls "$RUNNER_TEMP/proto/games/ninja-gaiden-port"
+          git log -1 --format='bundle head: %H %s' ng-proto | tee ci-artifacts/build.log
+
+      - name: Build prototype ROM
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/proto/games/ninja-gaiden-port"
+          sh build.sh 2>&1 | tee -a "$GITHUB_WORKSPACE/ci-artifacts/build.log"
+          cp build/ng_msx2.rom "$GITHUB_WORKSPACE/ci-artifacts/ninja_gaiden_proto_konami512.rom"
+
+      - name: Record size, SHA-256 and reproducibility
+        if: always()
+        run: |
+          if [ -f ci-artifacts/ninja_gaiden_proto_konami512.rom ]; then
+            SHA=$(sha256sum ci-artifacts/ninja_gaiden_proto_konami512.rom | awk '{print $1}')
+            {
+              ls -l ci-artifacts/ninja_gaiden_proto_konami512.rom
+              echo "sha256: $SHA"
+              echo "attendu (rapport du lot): $NG_EXPECTED_SHA256"
+              if [ "$SHA" = "$NG_EXPECTED_SHA256" ]; then echo "reproductible: OUI"; else echo "reproductible: NON"; fi
+              echo "lancement: openmsx -machine <MSX2> -cart ninja_gaiden_proto_konami512.rom -romtype Konami"
+            } | tee ci-artifacts/rom-info.txt
+          else
+            echo "Aucune ROM produite" | tee ci-artifacts/rom-info.txt
+          fi
+
+      - name: Create DRAFT release
+        if: ${{ success() && inputs.publish_release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TAG="ng-proto-run${GITHUB_RUN_NUMBER}"
+          {
+            echo "Ninja Gaiden SMS vers MSX2 - prototype jouable stage 1 (shim, brouillon)"
+            echo
+            echo "- Build : sh games/ninja-gaiden-port/build.sh (pasmo, patch_sources.py, pack_rom.py)"
+            echo "- Profil : MSX2, SCREEN 5, mapper Konami sans SCC, 512 Kio"
+            echo "- SHA-256 : $(sha256sum ci-artifacts/ninja_gaiden_proto_konami512.rom | awk '{print $1}')"
+            echo "- Limites : environ 10 images/s, Ryu en gris, pas de son, boss non joue (voir le rapport du lot)"
+          } > release-notes.md
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Ninja Gaiden MSX2 prototype - $TAG" \
+            --notes-file release-notes.md ci-artifacts/ninja_gaiden_proto_konami512.rom ci-artifacts/rom-info.txt
+
+      - name: Publish artifacts (7 days)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-gaiden-proto-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: ci-artifacts/
+
+      - name: Commit report (size/SHA/log only)
+        if: ${{ !cancelled() }}
+        run: |
+          set -eu
+          REP="$RUNNER_TEMP/report"
+          mkdir -p "$REP"
+          { echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"; cat ci-artifacts/rom-info.txt 2>/dev/null || true; } > "$REP/last-proto-info.txt"
+          tail -n 120 ci-artifacts/build.log > "$REP/last-proto-build.log" 2>/dev/null || echo "pas de journal" > "$REP/last-proto-build.log"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -B ci-report origin/main
+            mkdir -p games/ninja-gaiden-port-ci
+            cp "$REP"/* games/ninja-gaiden-port-ci/
+            git add games/ninja-gaiden-port-ci
+            git commit -q -m "CI prototype Ninja Gaiden : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin ci-report:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
