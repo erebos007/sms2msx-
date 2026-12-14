@@ -1,9 +1,9 @@
 name: Ninja Gaiden ROM Build
 
-# Manuel uniquement, comme les autres workflows (quota Actions).
-# Les sources SMS sont telechargees depuis l'asset de release SMSrom (SHA-256 verifie),
-# jamais commitees. Secret optionnel NG_SMS_SRC_URL pour remplacer l'URL,
-# NG_SMS_SRC_TOKEN pour un asset prive.
+# Declenche a la main ou par un push sur les fichiers du port (jamais sur ci-logs).
+# Les sources SMS sont telechargees depuis l'asset de release SMSrom (SHA-256 verifie).
+# Le journal de build et la taille/SHA-256 de la ROM sont commites dans
+# games/NinjaGaiden/ci-logs/ pour relecture ; la ROM reste un artefact (7 jours), jamais dans Git.
 on:
   workflow_dispatch:
     inputs:
@@ -11,9 +11,16 @@ on:
         description: "Lancer le test openMSX (captures) apres la compilation"
         type: boolean
         default: true
+  push:
+    branches: [main]
+    paths:
+      - 'games/NinjaGaiden/runtime/**'
+      - 'games/NinjaGaiden/tools/**'
+      - 'games/NinjaGaiden/build.sh'
+      - '.github/workflows/ninja-gaiden-build.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ninja-gaiden-build-${{ github.ref }}
@@ -108,7 +115,7 @@ jobs:
           cp ci-logs/build.log ci-artifacts/ 2>/dev/null || true
 
       - name: openMSX smoke test and screenshots
-        if: ${{ inputs.run_openmsx && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.run_openmsx) && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
         continue-on-error: true
         run: |
           . tools/env.sh
@@ -126,3 +133,21 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
           path: ci-artifacts/
+
+      - name: Commit build report (log + ROM size/SHA only)
+        if: always()
+        run: |
+          set -eu
+          mkdir -p games/NinjaGaiden/ci-logs
+          {
+            echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
+            cat ci-artifacts/rom-info.txt 2>/dev/null || true
+          } > games/NinjaGaiden/ci-logs/last-build-info.txt
+          tail -n 300 ci-logs/build.log > games/NinjaGaiden/ci-logs/last-build.log 2>/dev/null || echo "pas de journal" > games/NinjaGaiden/ci-logs/last-build.log
+          tail -n 100 ci-artifacts/openmsx.log > games/NinjaGaiden/ci-logs/last-openmsx.log 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games/NinjaGaiden/ci-logs
+          git commit -m "CI Ninja Gaiden : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
