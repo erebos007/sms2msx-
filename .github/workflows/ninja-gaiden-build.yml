@@ -210,7 +210,7 @@ jobs:
             "$ROM" ci-artifacts/rom-info.txt
 
       - name: Publish artifacts (7 days)
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: ninja-gaiden-stage1-${{ github.run_number }}
@@ -218,21 +218,33 @@ jobs:
           retention-days: 7
           path: ci-artifacts/
 
+      # Un run annule (remplace par un push plus recent) ne publie pas de rapport :
+      # il ecraserait celui du run le plus recent. Le rapport est reconstruit sur
+      # origin/main (pas de rebase), avec 3 tentatives en cas de course.
       - name: Commit build report (logs + ROM size/SHA only)
-        if: ${{ always() && github.ref_type == 'branch' }}
+        if: ${{ !cancelled() && github.ref_type == 'branch' }}
         run: |
           set -eu
-          mkdir -p games/NinjaGaiden/ci-logs
+          REP="$RUNNER_TEMP/report"
+          mkdir -p "$REP"
           {
             echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
             cat ci-artifacts/rom-info.txt 2>/dev/null || true
-          } > games/NinjaGaiden/ci-logs/last-build-info.txt
-          tail -n 300 ci-logs/build.log > games/NinjaGaiden/ci-logs/last-build.log 2>/dev/null || echo "pas de journal de build" > games/NinjaGaiden/ci-logs/last-build.log
-          tail -n 150 ci-logs/setup.log > games/NinjaGaiden/ci-logs/last-setup.log 2>/dev/null || echo "pas de journal de preparation" > games/NinjaGaiden/ci-logs/last-setup.log
-          tail -n 100 ci-artifacts/openmsx.log > games/NinjaGaiden/ci-logs/last-openmsx.log 2>/dev/null || true
+          } > "$REP/last-build-info.txt"
+          tail -n 300 ci-logs/build.log > "$REP/last-build.log" 2>/dev/null || echo "pas de journal de build" > "$REP/last-build.log"
+          tail -n 150 ci-logs/setup.log > "$REP/last-setup.log" 2>/dev/null || echo "pas de journal de preparation" > "$REP/last-setup.log"
+          tail -n 100 ci-artifacts/openmsx.log > "$REP/last-openmsx.log" 2>/dev/null || : > "$REP/last-openmsx.log"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add games/NinjaGaiden/ci-logs
-          git commit -m "CI Ninja Gaiden : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
-          git pull --rebase origin main
-          git push origin HEAD:main
+          for i in 1 2 3; do
+            git fetch -q origin main
+            git checkout -q -B ci-report origin/main
+            mkdir -p games/NinjaGaiden/ci-logs
+            cp "$REP"/* games/NinjaGaiden/ci-logs/
+            git add games/NinjaGaiden/ci-logs
+            git commit -q -m "CI Ninja Gaiden : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin ci-report:main; then exit 0; fi
+            sleep 3
+          done
+          echo "Impossible de pousser le rapport apres 3 tentatives"
+          exit 1
