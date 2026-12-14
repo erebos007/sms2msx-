@@ -1,20 +1,22 @@
 name: Ninja Gaiden ROM Build
 
-# Declenche a la main ou par un push sur les fichiers du port (jamais sur ci-logs).
+# Declenche a la main, par un push sur les fichiers du port, ou par un tag ng-lot-*.
 # Sources SMS : asset de release SMSrom (SHA-256 verifie), jamais commitees.
-# Rapport (journal + taille/SHA-256 de la ROM) commite dans games/NinjaGaiden/ci-logs/ ;
-# la ROM reste un artefact (7 jours), jamais dans Git.
+# Rapport (journaux + taille/SHA-256 de la ROM) commite dans games/NinjaGaiden/ci-logs/.
+# La ROM reste un artefact (7 jours) et, sur demande, une release EN BROUILLON (draft) :
+# visible uniquement des utilisateurs ayant acces en ecriture, jamais dans Git.
 #
-# Economie de minutes :
-#  - z88dk (compile depuis les sources) est mis en cache SITOT apres son installation,
-#    meme si la suite du job echoue (actions/cache classique ne sauvegarde qu'en cas de succes).
-#  - les dependances de compilation lourdes ne sont installees que si le cache z88dk manque.
-#  - openMSX et ses bibliotheques ne sont installes que si le test est demande.
+# Economie de minutes : z88dk est mis en cache des son installation (meme si la suite echoue),
+# les dependances lourdes ne sont installees que sur cache manquant, openMSX est optionnel.
 on:
   workflow_dispatch:
     inputs:
       run_openmsx:
         description: "Lancer aussi le test openMSX (installe openMSX, plus long)"
+        type: boolean
+        default: false
+      publish_release:
+        description: "Creer une release en brouillon avec la ROM si elle differe de la derniere"
         type: boolean
         default: false
   push:
@@ -24,6 +26,8 @@ on:
       - 'games/NinjaGaiden/tools/**'
       - 'games/NinjaGaiden/build.sh'
       - '.github/workflows/ninja-gaiden-build.yml'
+    tags:
+      - 'ng-lot-*'
 
 permissions:
   contents: write
@@ -36,6 +40,7 @@ env:
   NG_SRC_DEFAULT_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
   NG_SRC_DEFAULT_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
   RUN_OPENMSX: ${{ github.event_name == 'workflow_dispatch' && inputs.run_openmsx }}
+  WANT_RELEASE: ${{ startsWith(github.ref, 'refs/tags/ng-lot-') || (github.event_name == 'workflow_dispatch' && inputs.publish_release) }}
 
 jobs:
   build:
@@ -44,6 +49,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Prepare log folders
+        run: mkdir -p ci-logs ci-artifacts
 
       - name: Restore z88dk 2.5 cache
         id: z88dk-cache
@@ -54,13 +62,17 @@ jobs:
 
       - name: Install build dependencies (only if z88dk must be compiled)
         if: steps.z88dk-cache.outputs.cache-hit != 'true'
-        run: sudo sh environment/install-dependencies.sh
+        run: |
+          set -o pipefail
+          sudo sh environment/install-dependencies.sh 2>&1 | tail -n 40 | tee -a ci-logs/setup.log
 
       - name: Compile z88dk 2.5 (only on cache miss)
         if: steps.z88dk-cache.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: sh environment/install-z88dk.sh
+        run: |
+          set -o pipefail
+          sh environment/install-z88dk.sh 2>&1 | tail -n 80 | tee -a ci-logs/setup.log
 
       - name: Save z88dk cache immediately
         if: steps.z88dk-cache.outputs.cache-hit != 'true'
@@ -84,38 +96,39 @@ jobs:
           SRC_TOKEN: ${{ secrets.NG_SMS_SRC_TOKEN }}
         run: |
           set -eu
-          if [ -z "${SRC_URL:-}" ]; then
-            SRC_URL="$NG_SRC_DEFAULT_URL"
-            CHECK_SHA="$NG_SRC_DEFAULT_SHA256"
-          else
-            CHECK_SHA=""
-          fi
-          mkdir -p "$RUNNER_TEMP/ng_src_raw"
-          if [ -n "${SRC_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $SRC_TOKEN" -H "Accept: application/octet-stream" "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
-          else
-            curl -fsSL "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
-          fi
-          if [ -n "$CHECK_SHA" ]; then
-            echo "$CHECK_SHA  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
-          fi
-          file "$RUNNER_TEMP/ng_src.tgz" || true
-          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
-          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
-          test -n "$first"
-          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+          {
+            if [ -z "${SRC_URL:-}" ]; then
+              SRC_URL="$NG_SRC_DEFAULT_URL"
+              CHECK_SHA="$NG_SRC_DEFAULT_SHA256"
+            else
+              CHECK_SHA=""
+            fi
+            mkdir -p "$RUNNER_TEMP/ng_src_raw"
+            if [ -n "${SRC_TOKEN:-}" ]; then
+              curl -fsSL -H "Authorization: Bearer $SRC_TOKEN" -H "Accept: application/octet-stream" "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+            else
+              curl -fsSL "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+            fi
+            if [ -n "$CHECK_SHA" ]; then
+              echo "$CHECK_SHA  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+            fi
+            file "$RUNNER_TEMP/ng_src.tgz" || true
+            tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+            first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+            test -n "$first"
+            echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+            echo "sources: $(dirname "$first")"
+          } 2>&1 | tee -a ci-logs/setup.log
 
       - name: Extract assets and build ROM
         run: |
           set -o pipefail
           . tools/env.sh
-          mkdir -p ci-logs
           sh games/NinjaGaiden/build.sh 2>&1 | tee ci-logs/build.log
 
       - name: Record ROM size and SHA-256
         if: always()
         run: |
-          mkdir -p ci-artifacts
           if [ -f build/ninja-gaiden/ninja_gaiden_stage1.rom ]; then
             cp build/ninja-gaiden/ninja_gaiden_stage1.rom ci-artifacts/
             cp build/ninja-gaiden/*.map ci-artifacts/ 2>/dev/null || true
@@ -124,7 +137,7 @@ jobs:
           else
             echo "Aucune ROM produite" | tee ci-artifacts/rom-info.txt
           fi
-          cp ci-logs/build.log ci-artifacts/ 2>/dev/null || true
+          cp ci-logs/*.log ci-artifacts/ 2>/dev/null || true
 
       - name: Restore openMSX 22.0 cache
         if: ${{ env.RUN_OPENMSX == 'true' && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
@@ -163,6 +176,39 @@ jobs:
             -script games/NinjaGaiden/tools/test_openmsx.tcl 2>&1 | tee ci-artifacts/openmsx.log
           cp /tmp/ng_s1_*.png ci-artifacts/ 2>/dev/null || true
 
+      - name: Create DRAFT release (only if ROM differs from previous releases)
+        if: ${{ success() && env.WANT_RELEASE == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ROM=ci-artifacts/ninja_gaiden_stage1.rom
+          test -f "$ROM"
+          SHA=$(sha256sum "$ROM" | awk '{print $1}')
+          SIZE=$(stat -c %s "$ROM")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="ng-lot-run${GITHUB_RUN_NUMBER}"; fi
+          for t in $(gh release list --limit 100 --json tagName -q '.[].tagName' | grep '^ng-lot-' || true); do
+            if gh release view "$t" --json body -q .body | grep -q "$SHA"; then
+              echo "ROM identique deja publiee dans la release $t : aucune nouvelle release."
+              exit 0
+            fi
+          done
+          {
+            echo "Ninja Gaiden SMS vers MSX2 - lot Stage 1 (brouillon, jamais publie automatiquement)"
+            echo
+            echo "- Commit : ${GITHUB_SHA}"
+            echo "- Build : sh games/NinjaGaiden/build.sh (z88dk 2.5, tools/build-framework-rom.sh)"
+            echo "- Profil : MSX2, SCREEN 5, PAL 50 Hz"
+            echo "- Mapper : ASCII8"
+            echo "- Taille : ${SIZE} octets"
+            echo "- SHA-256 : ${SHA}"
+            echo "- Test openMSX : ${RUN_OPENMSX}"
+            echo "- Parcours valides et limites : voir games/NinjaGaiden/LOT_STATUS.md"
+          } > release-notes.md
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+            --title "Ninja Gaiden MSX2 - ${TAG}" --notes-file release-notes.md \
+            "$ROM" ci-artifacts/rom-info.txt
+
       - name: Publish artifacts (7 days)
         if: always()
         uses: actions/upload-artifact@v4
@@ -172,8 +218,8 @@ jobs:
           retention-days: 7
           path: ci-artifacts/
 
-      - name: Commit build report (log + ROM size/SHA only)
-        if: always()
+      - name: Commit build report (logs + ROM size/SHA only)
+        if: ${{ always() && github.ref_type == 'branch' }}
         run: |
           set -eu
           mkdir -p games/NinjaGaiden/ci-logs
@@ -181,7 +227,8 @@ jobs:
             echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
             cat ci-artifacts/rom-info.txt 2>/dev/null || true
           } > games/NinjaGaiden/ci-logs/last-build-info.txt
-          tail -n 300 ci-logs/build.log > games/NinjaGaiden/ci-logs/last-build.log 2>/dev/null || echo "pas de journal" > games/NinjaGaiden/ci-logs/last-build.log
+          tail -n 300 ci-logs/build.log > games/NinjaGaiden/ci-logs/last-build.log 2>/dev/null || echo "pas de journal de build" > games/NinjaGaiden/ci-logs/last-build.log
+          tail -n 150 ci-logs/setup.log > games/NinjaGaiden/ci-logs/last-setup.log 2>/dev/null || echo "pas de journal de preparation" > games/NinjaGaiden/ci-logs/last-setup.log
           tail -n 100 ci-artifacts/openmsx.log > games/NinjaGaiden/ci-logs/last-openmsx.log 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
