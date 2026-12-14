@@ -1,8 +1,9 @@
 [1/3] Extraction des assets Stage 1 depuis /home/runner/work/_temp/ng_src_raw...
 Extraction terminée : 13 écrans uniques, 4096 octets de tuiles S5, 75 métatuiles.
 [2/3] Compilation de la MegaROM ASCII8 (SCREEN 5, PAL 50 Hz)...
-Program requires cartridge with 1 16k ROM banks
-Notice: Available RAM space is 16119 bytes ignoring the stack
-Adding main bank 0x00 (13951 bytes free)
-[3/3] ROM générée : /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
--rw-r--r-- 1 runner runner 16384 Dec 14 22:00 /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
+Adding bank 0x01 
+Program requires cartridge with 2 16k ROM banks
+Notice: Available RAM space is 16129 bytes ignoring the stack
+Adding main banks 0x00,0x01 (30928 bytes free)
+[3/3] ROM generee : /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
+-rw-r--r-- 1 runner runner 32768 Dec 14 22:54 /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
