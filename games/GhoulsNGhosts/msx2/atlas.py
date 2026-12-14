@@ -31,3 +31,18 @@ def atlas(rom):
             row=lambda k:data[y*128+(k-120)*2:y*128+(k-120)*2+4].hex()
             assert row(a)==row(b)[::-1]
     return data[:2048]+b"".join(data[i:i+16] for i in range(2048,4096,128))
+
+def hud(rom):
+    from graphics import decode,parse
+    # F plus 5 charge states and 2 health states, one row in the hidden atlas.
+    glyph=bytes.fromhex("007e7e7e60607c7c7c60606060606000")
+    out=bytearray(512)
+    data=b''.join(decode(rom,parse(rom,a)[1]) for a in (0x2b78a,0x2b73b))
+    for j in range(8):
+        for y in range(16):
+            p=((j-1)*16+y)*4
+            for x in range(8):
+                idx=sum(((v>>(7-x))&1)<<i for i,v in enumerate(data[p:p+4]))
+                ink=[0,12,1,8,7,13,11][idx] if j else (11 if glyph[y]&(128>>x) else 0)
+                out[y*32+4*j+x//2]|=ink<<(4 if not x%2 else 0)
+    return bytes(out)

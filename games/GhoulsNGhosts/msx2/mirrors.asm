@@ -88,15 +88,25 @@ IFDEF BITMAP
 ; After SAT and colour ID shadow. Limit displayed travel to
 ; two pixels per refresh. Game simulation and page prediction stay independent.
 helpers:
+    ; Smooth 1..3 px of camera error. Catch up at 2 px beyond that.
+    ; Rebase follows at FBC9. Neither routine writes SMS world coordinates.
     phase $fba0
     push af
     ld hl,($e786)
     ld a,($c05e)
     sub l
-    cp 3
-    jr c,step
-    cp $fe
-    jr nc,step
+    cp 4
+    jr c,slow
+    cp $fd
+    jr c,fast
+slow:
+    or a
+    jr z,step
+    rlca
+    sbc a,a
+    or 1
+    jr step
+fast:
     rlca
     sbc a,a
     and $fc
@@ -110,7 +120,7 @@ step:
     ld ($e786),hl
     pop af
     ret
-    defs 32-($-$fba0)
+    defs 41-($-$fba0)
 ; Rebase even a queued SAT. Its full upload can fall after the page change.
     ld a,($e736)
     or a
@@ -143,11 +153,12 @@ shift_x:
     ld l,0
 ; Entries are always pairs of 4-byte attributes.
 sat_burst:
-    rept 8
+    rept 4
     outi
     endr
     jr nz,sat_burst
     ret
     dephase
 helpers_end:
+    assert helpers_end-helpers <= 96
 ENDIF

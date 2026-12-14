@@ -1,6 +1,6 @@
 """Reach the second corridor using keyboard input alone."""
 
-from check_bitmap import check_page
+from check_bitmap import CAPTURE_SIZE, check_capture
 from pathlib import Path
 import tempfile, sys
 
@@ -46,6 +46,9 @@ debug set_bp 0x1984 {[b 0]==195} {
   puts -nonewline $pages [debug read_block memory 0xe761 3]
   puts -nonewline $pages [debug read_block {VDP regs} 0 3]
   puts -nonewline $pages [debug read_block VRAM [expr {32768*[b 0xe761]}] 24576]
+  puts -nonewline $pages [debug read_block memory 0xe790 64]
+  puts -nonewline $pages [debug read_block VRAM 129024 2048]
+  puts -nonewline $pages [debug read_block VRAM 20480 10240]
  }
  if {[incr t]==1800} {
   puts $f "end $z [w 0xc306] [w 0xc061] [b 0xe748] [debug read {VDP regs} 0]"
@@ -70,7 +73,7 @@ after time 55 {close $f; close $pages; exit}
             run_openmsx(w, rom, script, mapper)
             rows = (w / "states").read_text().splitlines()
             raw = (w / "pages").read_bytes()
-            size = 24582
+            size = CAPTURE_SIZE
             print(name, rows, len(raw) // size, flush=True)
             assert [int(r.split()[2]) for r in rows[:-1]] == [0, 2, 3, 4]
             assert rows[-2] == "S 1678 4 1"
@@ -88,7 +91,7 @@ after time 55 {close $f; close $pages; exit}
                 block = raw[pos : pos + size]
                 origin = int.from_bytes(block[1:3], "little")
                 origins.append(origin)
-                check_page(cart, origin, block[0], block[3:6], block[6:])
+                check_capture(cart, block)
             if mode == "s5":
                 assert len(origins) == 117 and 2312 in origins and max(origins) > 2312
             else:

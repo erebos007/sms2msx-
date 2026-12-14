@@ -45,13 +45,13 @@ def check_sat(cart):
             regs[D], regs[E] = 0xFB, len(sat)
             m[0xDFF0:0xDFF2] = b"\xef\xbe"
             regs[SP], regs[PC] = 0xDFF0, 0xF840
-            for _ in range(1500):
+            for _ in range(8000):
                 if regs[PC] == 0xBEEF:
                     break
                 sim.opcodes[m[regs[PC]]]()
             assert regs[PC] == 0xBEEF
             if allowed:
-                sat[:0] = bytes([y, 0, 20, 0, (y + 8) % 256, 0, 21, 0])
+                sat[:0] = bytes([y, 0, 46, 0, (y + 8) % 256, 0, 47, 0])
             assert regs[D] == 0xFB and regs[E] == len(sat)
             assert m[0xFB00 : 0xFB00 + len(sat)] == sat
 
@@ -90,23 +90,37 @@ def check_sat(cart):
         m[0xC06B] = zone
         tested = 0
         for pattern in range(28, 256, 2):
-            addr = 0x8800 + zone * 256 + pattern
-            record = int.from_bytes(m[addr : addr + 2], "little")
-            if not record:
+            if 44 <= pattern < 60:  # Player overlays, never static cells
                 continue
+            slot = m[0x8800 + zone * 128 + pattern // 2]
+            if not slot:
+                continue
+            record = 0x8A00 + (slot - 1) * 32
             assert 0x8A00 <= record <= 0x9FE0
             ports.pixels = bytearray()
             cell = bytes([40, 90, pattern, 0, 48, 90, pattern + 1, 0])
             m[0xFB00:0xFB08] = cell
             regs[D], regs[E] = 0xFB, 8
             regs[SP], regs[PC] = 0xDFF0, 0xF840
-            for _ in range(1500):
+            for _ in range(8000):
                 if regs[PC] == 0xBEEF:
                     break
                 sim.opcodes[m[regs[PC]]]()
-            assert regs[PC] == 0xBEEF and regs[E] == 16
+            assert regs[PC] == 0xBEEF and regs[E] == 16, (
+                zone,
+                pattern,
+                regs[E],
+                regs[PC],
+            )
             assert m[0xFB00:0xFB10] == bytes([40, 90, 22, 0, 48, 90, 23, 0]) + cell
-            assert ports.pixels == m[record : record + 16]
+            assert ports.pixels == m[record : record + 16], (
+                zone,
+                pattern,
+                slot,
+                hex(record),
+                ports.pixels.hex(),
+                hex(m.find(ports.pixels, 0x8000)),
+            )
             assert m[0xEFB0:0xEFC0] == m[record + 16 : record + 32]
             tested += 1
         print("Static layers tested", zone, tested)
@@ -124,8 +138,8 @@ def check_sat(cart):
         n = int.from_bytes(m[start : start + 2], "little") // 4
         data = m[start + 2 : start + 2 + 4 * n]
         base = data[:n]
-        detail = data[3 * n : 3 * n + 16]
-        assert all(not (d & ~b) for b, d in zip(base[16:32], detail))
+        detail = data[3 * n : 3 * n + min(128, n)]
+        m[0xE760] = 1
         if source:
             raw = source[
                 bank * 16384
@@ -145,8 +159,8 @@ def check_sat(cart):
                     ink = sum((raw[4 * y + j] >> x & 1) << j for j in range(4))
                     if ink <= 1:
                         continue
-                    active = n <= 160 and 16 <= y < 32 and detail[y - 16] >> x & 1
-                    colour = data[3 * n + 32 + y - 16] if active else data[2 * n + y]
+                    active = y < len(detail) and detail[y] >> x & 1
+                    colour = data[2 * n + y] >> 4 if active else data[2 * n + y] & 15
                     assert 0 < colour < 16
                     counts[0] += 1
                     counts[1] += colour == cart[blob + 0x1100 + ink]
@@ -154,18 +168,16 @@ def check_sat(cart):
             ports.pixels = bytearray()
             m[0xC02F] = bank | mirror
             regs[SP], regs[PC] = 0xDFF0, 0xF740
-            for _ in range(1500):
+            for _ in range(8000):
                 if regs[PC] == 0xBEEF:
                     break
                 sim.opcodes[m[regs[PC]]]()
-            expected = base + detail if n <= 160 else base
+            expected = base + detail
             if mirror:
                 expected = bytes(int(f"{byte:08b}"[::-1], 2) for byte in expected)
             assert regs[PC] == 0xBEEF and ports.pixels == expected, (ptr, mirror)
             assert m[0xEF00 : 0xEF00 + n] == data[2 * n : 3 * n]
-            assert m[0xE783] == int(n <= 160)
-            if n <= 160:
-                assert m[0xEFA0:0xEFB0] == data[3 * n + 32 : 3 * n + 48]
+            assert m[0xE783] == min(n, 128)
     if source:
         print("Pose pixels and matching mapped inks", counts)
 
@@ -192,7 +204,7 @@ debug set_bp 0x1984 {[debug read memory 0]==195} {
  puts -nonewline $f [debug read_block VRAM 0x1e00 128]
  puts -nonewline $f [debug read_block VRAM 0x1c00 512]
  puts -nonewline $f [debug read_block VRAM 0x3810 16]
- puts -nonewline $f [debug read_block VRAM 0x38a0 16]
+ puts -nonewline $f [debug read_block VRAM 0x3970 16]
  if {$t==300} {close $f; exit}
 }
 after time 6.2 {keymatrixdown 8 129}
@@ -219,18 +231,15 @@ after time 25 {close $f;exit}
                     assert sat[i : i + 2] == sat[i + 8 : i + 10]
                     assert sat[i + 4 : i + 6] == sat[i + 12 : i + 14]
                     objects.add(sat[i + 10])
-                if sat[i + 2] != 20:
+                if sat[i + 2] != 46:
                     continue
                 assert sat[i : i + 2] == sat[i + 8 : i + 10] and sat[i + 10] == 2
                 assert sat[i + 4 : i + 6] == sat[i + 12 : i + 14] and sat[i + 14] == 3
-                assert sat[i + 6] == 21
+                assert sat[i + 6] == 47
                 assert max(colour[4 * i : 4 * i + 8]) < 16
                 base, overlay = frame[646:662], frame[662:]
-                assert all(not (b & ~a) for a, b in zip(base, overlay)), (
-                    pos // 678,
-                    base.hex(),
-                    overlay.hex(),
-                )
+                # Silhouette and outline can occupy disjoint bits.
+                assert any(a or b for a, b in zip(base, overlay))
                 layers += 1
                 mixed += int(any(b and b != a for a, b in zip(base, overlay)))
         print(

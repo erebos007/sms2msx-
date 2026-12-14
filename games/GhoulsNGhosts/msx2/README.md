@@ -145,3 +145,15 @@ L’import cible spécifiquement les 82 BIN de cette archive. Les silhouettes on
 Le décor des deux couloirs n’utilise jamais l’indice 3 après conversion. L’armure argentée libère donc cette entrée pour le bleu SMS 8. Les objets sélectionnent la couleur dominante locale sans reporter de dette sur la ligne suivante. Les détails sont soumis à la capacité de la table. Le partage temporel des entrées au-delà de seize cellules réserve les premières places au joueur. Il peut produire un scintillement. La limite de huit sprites par ligne subsiste.
 
 Les coffres AA–AD utilisent la file de noms C800 issue de 5E7C. Après la copie horizontale, chest.asm reproduit ces écritures sur la page courante et la page voisine. Le test actors.py --route exige les deux coffres complets à X=608 et X=1648 et compare intégralement les pages aux phases intermédiaires autorisées. Cette correction est limitée à ces motifs. Les autres transformations dynamiques de décor restent à examiner.
+
+## Sorts et cadence des deux premiers couloirs
+
+Le tir chargé se déclenche au relâchement après 64 mises à jour de charge. Le Z80 choisit la pose selon C045 et anime les couleurs en RAM dans C2D0–C2DF. La pose 75 conserve les flammes validées. Les poses 76, 77, 79 et 80 conservent leurs indices SMS dans la banque 17. La pose 78 garde la palette de l’armure. Les nuances sont limitées par les deux couches, la palette commune et les huit sprites matériels par ligne.
+
+Le convertisseur garde un octet par ligne de motif, avec l’encre principale dans les quatre bits bas et le détail dans les quatre bits hauts. Les 128 premières lignes peuvent recevoir une seconde couche. Dans les autres zones, le transfert supprime les bits hauts pour éviter de les interpréter comme des attributs V9938.
+
+Les deux tables d’objets utilisent chacune 128 entrées. Le numéro de motif pair divisé par deux donne un indice. Chaque entrée non nulle désigne un bloc de 32 octets à partir de 8A00, numéroté à partir de 1. Les emplacements 44 à 59 sont réservés aux détails d’Arthur. Les coordonnées et collisions restent gérées par la logique SMS.
+
+Le compteur de présentations pilote uniquement les sélecteurs de palette cycliques des poses 75, 76 et 79. Cela évite de toujours échantillonner la même couleur lors d’un saut d’image sur deux. Les sorts 77 et 80 utilisent temporairement le cyan sur l’entrée 3, absente du décor des deux couloirs. Un autre sprite employant cette entrée peut virer au cyan pendant le sort.
+
+Le test spells.py sélectionne chaque magie en RAM et maintient puis relâche le bouton de tir dans openMSX. Il vérifie la charge, la pose, les variations réellement écrites dans les tables du V9938, la durée et le retour au bleu. Le test visual_replay.py échantillonne la jauge et les cœurs sur la page affichée. Les tests de terrain reconstituent le fond sous les rectangles sauvegardés par le moteur avant de comparer les pages.

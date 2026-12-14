@@ -2,6 +2,7 @@
 
 from collections import Counter
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import sys, subprocess, hashlib, struct, re
 
 root = Path(__file__).resolve().parents[3]
@@ -269,6 +270,13 @@ def apply(image, sym):
         assert rom[0xBB2] == 0xD7
         patch(0xBB2, bytes(1))
         patch(0xBB3, bytes.fromhex("cd63fa00"))
+        # Apply the same deadline to the casting loop. Only the palette
+        # selectors read the presentation counter. IX+10 still times the spell.
+        for site in (0x35FF, 0x362D, 0x36E8):
+            assert rom[site:site+3] == bytes.fromhex("dd7e10")
+            patch(site, struct.pack("<BH", 0xCD, 0xFADA if site == 0x35FF else 0xFAF7))
+        assert rom[0xBD1:0xBD6] == bytes.fromhex("d7efcd8c0c")
+        patch(0xBD1, bytes.fromhex("cd63fa0000"))
     patch(0x37C, jp(0x399))
     patch(0x3A9, jp(0x3B0))
     for o in [0x3F01, 0x7A0]:
@@ -374,11 +382,11 @@ for small, bitmap, adaptive in [
         assert len(pace) <= 160
         cart[n + 0x1260 : n + 0x1260 + len(pace)] = pace
     if bitmap:
-        # Large poses occupy the overlay slots and bypass the extra layer.
+        # Reserve a maximum of 28 base patterns per player upload.
         for ptr in range(0x3D6D, 0x3EB5, 4):
             addr = offset(rom[ptr + 2], word(rom, ptr))
             assert word(rom, addr) <= 28 * 32
-        # Reserve index 3 for armour and keep the original flash at 15.
+        # Reserve index 3 for sprite blue and keep the original flash at 15.
         for zone in (0, 1):
             record = word(rom, 0x4593 + 2 * zone)
             pal = offset(rom[record + 4], word(rom, record + 9))
@@ -396,12 +404,13 @@ for small, bitmap, adaptive in [
         pose_inks = cart[n + 0x1100 : n + 0x1110]
         # 2A0A exchanges the two armour shades after the initial palette upload.
         assert pose_inks[6:8] == bytes([11, 3])
-        if archive:
-            for i in (0x1100, 0x1110):
-                cart[n + i + 7] = 2
-                cart[n + i + 8] = 3
-                cart[n + i + 15] = 11
-        pack_poses(cart, rom, pose_inks, archive)
+        # Keep the same sprite palette with or without the optional crops.
+        pose_inks[7] = 2
+        for i in (0x1100, 0x1110):
+            cart[n + i + 7] = 2
+            cart[n + i + 8] = 3
+            cart[n + i + 15] = 11
+        spells = pack_poses(cart, rom, pose_inks, archive)
         # Source outline 1 is masked out. Reuse its lookup slot for opaque contours.
         for i in (0x1100, 0x1110):
             cart[n + i + 1] = 14
@@ -424,7 +433,21 @@ for small, bitmap, adaptive in [
         chest.write_text((here / "chest.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(chest)], check=True)
         chest_code = chest.with_suffix(".bin").read_bytes()
-        assert len(aux) <= 0x1500 and len(chest_code) <= 256
+        assert len(chest_code) <= 256
+        assert len(aux) <= 0x1440, hex(len(aux))
+        assert 8 * (j + 1) < 0x3A0  # keep the directory sentinel
+        for address, rows in spells.items():
+            pos17 = bank17 + address
+            cart[pos17:pos17 + len(rows)] = rows
+        # SMS BBGGRR -> stable sprite inks. Leave index 15 to lightning.
+        spell_map = bytearray([12] * 64)
+        for colour, ink in {
+            1: 7, 2: 7, 3: 13, 5: 7, 6: 7, 11: 6, 15: 5, 16: 3,
+            27: 8, 32: 3, 42: 2, 47: 8, 48: 3, 53: 11, 54: 11,
+            56: 3, 58: 4, 60: 3, 61: 4, 63: 1,
+        }.items():
+            spell_map[colour] = ink
+        cart[bank17+0x9C0:bank17+0xA00] = spell_map
         cart[bank17 + 0x1D00 : bank17 + 0x1D00 + len(chest_code)] = chest_code
         tiles = block(0x10000)
         pair = bytearray()
@@ -469,7 +492,6 @@ for small, bitmap, adaptive in [
         worker = out / (name + "-bitmap.asm")
         worker.write_text(
             f"defc switch={sym['switch']}\ndefc current={sym['current']}\n"
-            + ("defc SILVER=1\n" if archive else "")
             + here.joinpath("bitmap.asm").read_text()
         )
         subprocess.run(["z88dk-z80asm", "-b", str(worker)], cwd=root, check=True)
@@ -478,14 +500,14 @@ for small, bitmap, adaptive in [
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5
         # The bootstrap copies 1300h bytes following blob. Only its tail
         # beyond the copy is available once bank 0 is mapped at 8000h.
-        from atlas import atlas
+        from atlas import atlas, hud
         painter=out/'paint.asm'
         painter.write_text((here/'paint.asm').read_text())
         subprocess.run(['z88dk-z80asm','-b',str(painter)],check=True)
         code=painter.with_suffix('.bin').read_bytes()
-        assert len(code)<=640
+        assert len(code)<=1024
         cart[extra+0x2400:extra+0x2400+len(code)]=code
-        cart[extra+0x2680:extra+0x2f80]=atlas(rom)
+        cart[extra+0x2800:extra+0x3300]=atlas(rom)+hud(rom)
         pack(
             cart,
             panorama,
@@ -493,10 +515,14 @@ for small, bitmap, adaptive in [
             + [
                 (n + 0x1300, 16384),
                 (cursor, extra + 8192),
-                (extra + 0x2f80, 32 * 16384),
+                (extra + 0x3300, 32 * 16384),
             ],
         )
         assert len(cart) == 512 * 1024
     path = asm.with_suffix(".rom")
-    path.write_bytes(cart)
+    # openMSX may still have the previous cartridge memory-mapped.
+    with TemporaryDirectory(dir=path.parent) as stage:
+        candidate = Path(stage) / path.name
+        candidate.write_bytes(cart)
+        candidate.replace(path)
     print(path, hex(len(data)), hashlib.sha256(cart).hexdigest())

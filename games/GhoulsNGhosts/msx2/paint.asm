@@ -1,5 +1,5 @@
 org $a400
-    jp erase
+    jp hud_scroll
     jp draw
 defc used=$e790
 defc loaded=$e791
@@ -90,9 +90,6 @@ back:
     djnz back
     jp wait_ce
 draw:
-    ld a,($c06b)
-    or a
-    ret nz
     call erase
     ld a,2
     out ($99),a
@@ -104,7 +101,7 @@ draw:
     out ($99),a
     ld a,$8f
     out ($99),a
-    ret c
+    jp c,filter_only
     ld a,(loaded)
     or a
     jr nz,start
@@ -118,7 +115,7 @@ draw:
     out ($99),a
     ld a,$60
     out ($99),a
-    ld hl,$a680
+    ld hl,$a800
     ld c,$98
     ld d,8
     ld b,0
@@ -142,6 +139,28 @@ extra_row:
     ld a,d
     cp $70
     jr c,extra_row
+    ld de,$6810
+upload_hud:
+    ld a,e
+    out ($99),a
+    ld a,d
+    out ($99),a
+    ld b,32
+    otir
+    ld a,e
+    xor $80
+    ld e,a
+    jr nz,upload_hud_next
+upload_hud_next:
+    bit 7,e
+    jr nz,upload_hud
+    inc d
+    ld a,d
+    cp $70
+    jr c,upload_hud
+    xor a
+    ld (hud_live),a
+    ld (copied),a
     xor a
     out ($99),a
     ld a,$8e
@@ -149,6 +168,14 @@ extra_row:
     ld a,1
     ld (loaded),a
 start:
+    call hud_prepare
+    ld a,($c06b)
+    ld (fallback),a
+    jr scan_all
+filter_only:
+    ld a,2
+    ld (fallback),a
+scan_all:
     ld a,($e761)
     ld (owner),a
     ld hl,$c200
@@ -168,11 +195,18 @@ loop:
     ld a,(hl)
     dec hl
     dec hl
+    cp $2c
+    jp c,keep
+    cp $3c
+    jp c,hud_cell
     cp $78
     jp c,keep
     cp $c0
     jp nc,keep
     ld b,a
+    ld a,(fallback)
+    or a
+    jp nz,keep
     ; R18 compensation can move the leftmost cell to a negative X.
     ; Clip the source pixels, never wrap a new enemy to the right edge.
     xor a
@@ -274,3 +308,223 @@ done:
     ld a,$d0
     ld (de),a
     ret
+
+defc hud_live=$e7a5
+defc copied=$e7a6
+defc fallback=$e7a7
+defc hud_ids=$e7a8
+; Blank page 0 below the sprite tables. Back up the two vertical strips.
+hud_prepare:
+    ld a,(hud_live)
+    or a
+    ret nz
+    call init
+    ld hl,hud_ids
+    ld b,6
+clear_ids:
+    ld (hl),0
+    inc hl
+    djnz clear_ids
+    ld a,($e761)
+prepare_page:
+    ld (cmd+3),a
+    ld a,1
+    ld (hud_live),a
+    ld (cmd+2),a
+    ld hl,160
+    ld (cmd+6),hl
+    ld a,16
+    ld (cmd),a
+    call backup_x
+    ld (cmd+4),a
+    ld a,80
+    ld (cmd+10),a
+    ld a,$d0
+    call send
+    ld a,65
+    ld (cmd+2),a
+    ld a,240
+    ld (cmd),a
+    call backup_x
+    ld (cmd+4),a
+    ld a,16
+    ld (cmd+10),a
+    ld a,$d0
+    call send
+    jp init
+hud_scroll:
+    call erase
+    ld a,(loaded)
+    or a
+    ret z
+    ld a,(hud_live)
+    or a
+    ret z
+    ld a,($e769)
+    cp 7
+    jr z,commit_hud
+    ld a,1
+    ld (copied),a
+    ret
+backup_x:
+    ld b,a
+    ld a,(cmd+3)
+    rrca
+    and 128
+    xor b
+    ret
+commit_hud:
+    call init
+    ld a,(copied)
+    or a
+    jr z,clean
+    ld a,($e761)
+    xor 1
+    ld (cmd+7),a
+    ld a,($e768)
+    or a
+    ld c,16
+    jr z,to_back
+    ld c,-16
+to_back:
+    call restore_strips
+clean:
+    xor a
+    ld (copied),a
+    call init
+    ld a,($e761)
+    xor 1
+    ld (owner),a
+    call prepare_page
+    ld hl,hud_ids
+    ld de,$0601
+replay:
+    ld b,(hl)
+    inc hl
+    ld a,b
+    or a
+    jr z,advance_hud
+    push hl
+    push de
+    ld c,16
+    ld a,d
+    cp 1
+    jr nz,charge
+    ld c,240
+    ld e,65
+charge:
+    ld a,e
+    call draw_cell
+    pop de
+    pop hl
+advance_hud:
+    ld a,e
+    add a,16
+    ld e,a
+    dec d
+    jr nz,replay
+    call init
+    ld a,($e761)
+    ld (cmd+7),a
+    ld c,0
+    call restore_strips
+    jp wait_ce
+restore_x:
+    ld b,a
+    ld a,($e761)
+    rrca
+    and 128
+    xor b
+    ld (cmd),a
+    ld a,b
+    ret
+restore_strips:
+    ld a,160
+    ld (cmd+2),a
+    ld a,1
+    ld (cmd+6),a
+    ld a,16
+    call restore_x
+    add a,c
+    ld (cmd+4),a
+    ld a,80
+    ld (cmd+10),a
+    push bc
+    ld a,$d0
+    call send
+    pop bc
+    ld a,240
+    call restore_x
+    add a,c
+    ret z
+    ld (cmd+4),a
+    ld a,65
+    ld (cmd+6),a
+    ld a,16
+    ld (cmd+10),a
+    ld a,$d0
+    jp send
+hud_cell:
+    ld b,a
+    inc hl
+    ld a,(hl)
+    dec hl
+    cp 24
+    jr z,bar
+    cp 248
+    jp nz,keep
+    ld c,240
+    ld a,5
+    jr got_id
+bar:
+    ld c,16
+    ld a,(hl)
+    rrca
+    rrca
+    rrca
+    rrca
+    and 15
+    cp 5
+    jp nc,keep
+got_id:
+    push hl
+    ld l,a
+    ld a,(fallback)
+    cp 2
+    jr z,unchanged
+    ld a,l
+    add a,$a8
+    ld l,a
+    ld h,$e7
+    ld a,(hl)
+    cp b
+    jr z,unchanged
+    ld (hl),b
+    pop hl
+    push hl
+    push de
+    ld a,(hl)
+    inc a
+    call draw_cell
+    pop de
+unchanged:
+    pop hl
+    jp hidden
+draw_cell:
+    ld (cmd+6),a
+    ld a,(owner)
+    ld (cmd+7),a
+    ld a,c
+    ld (cmd+4),a
+    ld hl,976
+    ld (cmd+2),hl
+    ld a,b
+    sub $2c
+    add a,a
+    add a,a
+    add a,32
+    ld (cmd),a
+    ld a,8
+    ld (cmd+8),a
+    ld a,$98
+    jp send

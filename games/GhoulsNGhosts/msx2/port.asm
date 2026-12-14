@@ -708,8 +708,8 @@ sat_full:
     ld de,$5c00
     ld c,$80
 satcolor:
-    ; The last 32 IDs are adjacent to the SAT shadow. The player slots
-    ; are streamed, and must be refreshed even when their ID is stable.
+    ; Cache 32 IDs beside the SAT shadow. Bank 17 invalidates them on
+    ; pose and spell updates. Slots 22..43 can change every presentation.
     push hl
     ld a,(hl)
     ld l,c
@@ -718,8 +718,14 @@ satcolor:
     ld (hl),a
     pop hl
     jr nz,send_color
-    cp 32
-    jr nc,skip_color
+    cp 22
+    jr c,player_ink
+    cp 44
+    jr c,send_color
+player_ink:
+    ld a,($e783)
+    or a
+    jr nz,skip_color
 send_color:
     push bc
     ld a,e
@@ -772,8 +778,7 @@ dynamic:
 IFDEF BITMAP
     ; The packer only rewrites pose streams in banks 6 and 7.
     jp $f740
-unpacked:
-    ld a,($c02f)
+unpacked:  ; A supplied by other_transfer
     bit 5,a
     ld a,direct-reverse_mask
     jr z,set_path

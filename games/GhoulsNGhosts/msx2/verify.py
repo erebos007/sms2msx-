@@ -3,7 +3,7 @@
 import sys
 import tempfile
 from pathlib import Path
-from check_bitmap import check_page
+from check_bitmap import check_capture
 
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
@@ -39,6 +39,9 @@ proc snap {t} {
   puts -nonewline $v [debug read_block memory 0xe760 20]
   puts -nonewline $v [debug read_block "VDP regs" 0 3]
   puts -nonewline $v [debug read_block VRAM [expr {32768*$page}] 24576]
+  puts -nonewline $v [debug read_block memory 0xe790 64]
+  puts -nonewline $v [debug read_block VRAM 129024 2048]
+  puts -nonewline $v [debug read_block VRAM 20480 10240]
   close $v
  }
  set regs [binary encode hex [debug read_block "PSG regs" 0 11]]
@@ -78,7 +81,7 @@ after time 19.2 {close $f; exit}
             if t in (14.5, 15):
                 assert r[20] == 4
                 continue
-            check_page(cart, x, r[1], r[20:23], r[23:])
+            check_capture(cart, r[1:4] + r[20:])
             snaps += 1
         assert snaps == 10
     assert d[6.4][1] == 16 and d[12][1] == 8

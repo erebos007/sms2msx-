@@ -45,3 +45,31 @@ def read_page(cart, x):
     return b"".join(
         cart[k : k + 8] for y in range(192) for i in range(16) for k in (address(i, y),)
     )
+
+
+CAPTURE_SIZE = 36934
+
+
+def check_capture(cart, block):
+    """Restore the background under recorded blits, then compare every byte."""
+    assert len(block) == CAPTURE_SIZE
+    page = block[0]
+    origin = int.from_bytes(block[1:3], "little")
+    pixels = bytearray(block[6:24582])
+    state = block[24582:24646]
+    backup = block[24646:26694]
+    saved = block[26694:]
+    assert state[0] <= 16
+    for j in reversed(range(state[0])):
+        dx, dy = state[32 + 2 * j : 34 + 2 * j]
+        for y in range(16):
+            at = (dy + y) * 128 + dx // 2
+            src = y * 128 + 8 * j
+            pixels[at : at + 5] = backup[src : src + 5]
+    if state[0x15]:
+        for xbyte, top, height in [(8, 1, 80), (120, 65, 16)]:
+            for row in range(height):
+                off = 128 * row + (xbyte ^ (64 if page == 3 else 0))
+                start = 128 * (top + row) + xbyte
+                pixels[start : start + 4] = saved[off : off + 4]
+    return check_page(cart, origin, page, block[3:6], pixels)

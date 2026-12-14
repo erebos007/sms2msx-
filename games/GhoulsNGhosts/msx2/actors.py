@@ -1,7 +1,7 @@
 """Compare the original player and actor records, with optional injected pad stream."""
 
 from pathlib import Path
-from check_bitmap import check_page
+from check_bitmap import CAPTURE_SIZE, check_capture
 import tempfile, sys
 
 root = Path(__file__).resolve().parents[3]
@@ -67,6 +67,7 @@ debug set_bp 0x1984 {$started && [debug read memory 0]==195} {
   puts -nonewline $pages [debug read_block VRAM [expr {32768*$page}] 24576]
  puts -nonewline $pages [debug read_block memory 0xe790 64]
  puts -nonewline $pages [debug read_block VRAM 129024 2048]
+ puts -nonewline $pages [debug read_block VRAM 20480 10240]
  }
  puts -nonewline $f [debug read_block memory 0xc049 1]
  puts -nonewline $f [debug read_block memory 0xc300 1152]
@@ -101,25 +102,12 @@ after time 115 {close $contacts; close $pages; close $f; exit}
                 raw = pages.read_bytes()
                 if mode == "s5":
                     cart = (out / (name + ".rom")).read_bytes()
-                    assert len(raw) % 26694 == 0
+                    assert len(raw) % CAPTURE_SIZE == 0
                     positions = []
                     opened = set()
-                    for i in range(0, len(raw), 26694):
+                    for i in range(0, len(raw), CAPTURE_SIZE):
                         x = int.from_bytes(raw[i + 1 : i + 3], "little")
-                        # Undo only the blits actually recorded by the V9938 worker.
-                        pixels = bytearray(raw[i+6:i+24582])
-                        state = raw[i+24582:i+24646]
-                        backup = raw[i+24646:i+26694]
-                        assert state[0] <= 16
-                        for j in reversed(range(state[0])):
-                            dx,dy=state[32+2*j:34+2*j]
-                            for y in range(16):
-                                at=(dy+y)*128+dx//2
-                                src=y*128+8*j
-                                pixels[at:at+5]=backup[src:src+5]
-                        chest = check_page(
-                            cart, x, raw[i], raw[i + 3 : i + 6], pixels
-                        )
+                        chest = check_capture(cart, raw[i:i+CAPTURE_SIZE])
                         if chest and chest[1] and x <= chest[0]:
                             opened.add(chest[0])
                         positions.append(x)

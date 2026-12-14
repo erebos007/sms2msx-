@@ -57,6 +57,13 @@ resume_mode:
 
 ; A skipped presentation may leave a player upload pending. Replace it
 ; with the newest pose, but never displace a different sprite transfer.
+    ; Index the four-phase colour ramp by presentations so a 2:1 skip
+    ; cannot sample the same two middle shades indefinitely.
+    defs 122-($-pace_start)
+spell_phase4:
+    ld a,(frame_renders)
+    and 3
+    ret
     defs 128-($-pace_start)
 queue_player:
     ld a,($c135)
@@ -70,7 +77,10 @@ queue_player:
     or a
     ret nz
     jp $29a6
-    ld a,($c143)
-    or a
-    jp nz,$fc03
-    jp $e7f6
+    ; Keep the display cursor running even when there is no new SAT.
+    jp $fc03
+    defs 151-($-pace_start)
+spell_phase2:
+    ld a,(frame_renders)
+    and 1
+    ret

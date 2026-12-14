@@ -1,5 +1,5 @@
 ; Sample a free-running 8-bit IRQ counter on entry to the simulation.
-; Return Z when it is on time. Never skip more than three presentations.
+; Return Z when it is on time. Cap skipped presentations at six for GNG_DUO and three elsewhere.
 frame_begin:
     ld a,(frame_clock)
     ld (frame_stamp),a
@@ -12,7 +12,7 @@ frame_late:
     ld hl,frame_streak
     ld a,(hl)
 IFDEF GNG_DUO
-    cp 4
+    cp 6
 ELSE
     cp 3
 ENDIF

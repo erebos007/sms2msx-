@@ -13,6 +13,9 @@ bash "$d/reference.sh" "$emu" "$rom"
 python3 "$d/actors.py"
 python3 "$d/actors.py" --actions
 python3 "$d/actors.py" --route
+python3 "$d/actors.py" --ladder
+python3 "$d/spells.py"
+python3 "$d/facing.py"
 python3 "$d/cadence.py" build/gng/ref-130.log
 python3 "$d/lifecycle.py"
 python3 "$d/video_features.py" "$rom"

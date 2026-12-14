@@ -1,4 +1,5 @@
 import os
+
 """Pack only SMS pose payloads. Keep bank, address, byte count and pose order."""
 
 from collections import Counter
@@ -9,8 +10,48 @@ def reverse(data):
     return bytes(int(f"{v:08b}"[::-1], 2) for v in data)
 
 
-def convert_pose(raw, inks, art=None):
-    masks, colours, detail, accents = (bytearray() for _ in range(4))
+def fire_rows(rom, pose, raw):
+    """Trace the border in pose coordinates, including adjacent tiles."""
+    assert pose == 75
+    p = word(rom, 0x3A7B + 2 * pose)
+    q = word(rom, p)
+    loc, grid = {}, {}
+    for j in range(rom[q]):
+        x, y = (v - 256 if v >= 128 else v for v in rom[q + 1 + 2 * j : q + 3 + 2 * j])
+        for r in range(16):
+            row = 8 * rom[p + 2 + j] + r
+            loc[row] = (x, y + r)
+            planes = raw[4 * row : 4 * row + 4]
+            for k in range(8):
+                grid[x + k, y + r] = sum(
+                    ((v >> (7 - k)) & 1) << i for i, v in enumerate(planes)
+                )
+
+    def ink(x, y):
+        v = grid[x, y]
+        if v < 8:
+            return (0, 0, 5, 6, 7, 13, 6, 7)[v]
+        if any(
+            grid.get((x + dx, y + dy), 0) < 8
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        ):
+            return 13
+        hot = v in (10, 11)
+        return 5 if hot else 13
+
+    return {r: [ink(x + k, y) for k in range(8)] for r, (x, y) in loc.items()}
+
+
+def convert_pose(raw, inks, art=None, pose=None):
+    # These forms reuse the SMS armour indices with different palettes.
+    if pose in range(64, 70):
+        inks = (0, 0, 1, 8, 7, 13, 2, 7)
+        art = None
+    elif pose in range(71, 75):
+        inks = (0, 0, 1, 8, 7, 13, 2, 14)
+        art = None
+    fire = pose == 75
+    masks, colours, accents = bytearray(), bytearray(), bytearray()
     for pos in range(0, len(raw), 4):
         planes = raw[pos : pos + 4]
         pixels = [
@@ -21,26 +62,39 @@ def convert_pose(raw, inks, art=None):
         row = [inks[p] if p > 1 else 0 for p in pixels]
         if art and pos // 4 in art:
             row = [c if p else 0 for p, c in zip(row, art[pos // 4])]
+        if art and not fire and any(p in (6, 7) for p in pixels):
+            row = [
+                (11 if p == 7 else 1 if p == 2 else 2 if p == 6 else v)
+                for p, v in zip(pixels, row)
+            ]
+        if fire and pos // 4 in art:
+            row = art[pos // 4]
+        # Keep the complete fill in the base sprite if the SAT drops a layer.
+        # The higher-priority layer carries highlights or coloured shadows.
         votes = Counter(p for p in row if p)
-        # On a tie keep the highlight instead of expanding a dark edge.
-        base = max(votes, key=lambda k: (votes[k], k == 1, k == 3, k == 7), default=0)
+        base = max(votes, key=lambda k: (votes[k], k in (1, 7)), default=0)
         votes.pop(base, None)
-        extra = max(
-            votes, key=lambda p: votes[p] * (2 if p in (1, 7, 13) else 1), default=0
-        )
+        accent = max(votes, key=lambda k: (votes[k], k in (11, 1)), default=0)
         masks.append(sum(bool(p) << (7 - x) for x, p in enumerate(row)))
-        colours.append(base)
-        if 64 <= pos < 128:
-            detail.append(
-                sum((p == extra and p != 0) << (7 - x) for x, p in enumerate(row))
-            )
-            accents.append(extra)
-    result = masks + reverse(masks) + colours + detail + reverse(detail) + accents
-    assert len(result) <= len(raw) and len(detail) == 16
-    return result.ljust(len(raw), b"\0")
+        if accent:
+            mask = sum((p == accent) << (7 - x) for x, p in enumerate(row))
+        else:
+            mask = sum((p == 1) << (7 - x) for x, p in enumerate(pixels))
+            accent = (1 if pose in SPELL_ROWS else 7 if fire else 14) if mask else 0
+        accents.append(mask)
+        colours.append(base | ((accent << 4) if pos < 512 else 0))
+    result = masks + reverse(masks) + colours + accents
+    assert len(result) == len(raw)
+    return result
+
+
+# ROM offsets in bank 17, followed by the number of visible pattern rows.
+# The spell payload can include unused cells beyond the last SAT reference.
+SPELL_ROWS = {76: (0x3A0, 160), 77: (0x440, 192), 79: (0x1C40, 192), 80: (0x900, 160)}
 
 
 def pack_poses(cart, rom, inks, archive=None):
+    templates = {}
     from import_arthur import load, map_rows
 
     art = load(archive, rom) if archive else None
@@ -57,19 +111,41 @@ def pack_poses(cart, rom, inks, archive=None):
             or 0x1C200 <= start < end <= 0x1E6AC
             or 0x28000 <= start < end <= 0x2920C
         )
-        cart[start + 2 : end] = convert_pose(
-            rom[start + 2 : end],
-            inks,
-            map_rows(art[n], rom[start + 2 : end]) if art else None,
-        )
+        raw = rom[start + 2 : end]
+        if n in SPELL_ROWS:
+            # Select the two inks on original indices so colour changes
+            # never merge distinct parts of a spell into a single mask.
+            encoded = convert_pose(raw, range(16), pose=n)
+            rows = len(raw) // 4
+            ptr = word(rom, 0x3A7B + 2 * n)
+            cells = rom[word(rom, ptr)]
+            addr, count = SPELL_ROWS[n]
+            assert 8 * (max(rom[ptr + 2 : ptr + 2 + cells]) + 2) <= count <= rows
+            # Outline-only rows carry ink 14 in the generic MSX converter.
+            # SMS index 1 is their true colour, while 14 is a valid spell ink.
+            templates[addr] = encoded[2 * rows : 2 * rows + count]
+            # Safe first display before the SMS animation sets CRAM.
+            fallback = (0, 12, 1, 8, 7, 13, 2, 11, 3, 6, 5, 1, 4, 5, 3, 11)
+            for i in range(2 * rows, 3 * rows):
+                c = encoded[i]
+                encoded[i] = fallback[c & 15] | (fallback[c >> 4] << 4)
+        else:
+            overlay = (
+                fire_rows(rom, n, raw)
+                if n == 75
+                else (map_rows(art[n], raw) if art else None)
+            )
+            encoded = convert_pose(raw, inks, overlay, pose=n)
+        cart[start + 2 : end] = encoded
         last = end
+    return templates
 
 
 def static_layers(rom, tile_converter, cart, addresses, inks):
     """Compile the two SMS object lists into bank 17, indexed by even SMS ID."""
     from graphics import decode, parse
 
-    lut = bytearray(512)
+    lut = bytearray(512)  # second half reserved for spell data
     data = bytearray()
     seen = {}
     for zone in (0, 1):
@@ -90,8 +166,8 @@ def static_layers(rom, tile_converter, cart, addresses, inks):
             assert len(raw) % 64 == 0 and first + len(raw) // 32 <= 256
             for i in range(0, len(raw), 64):
                 pattern = first + i // 32
-                if pattern == 44:
-                    continue  # dynamic counter at 4580
+                if 44 <= pattern < 60:
+                    continue  # Bitmap HUD, hardware slots reserved for Arthur
                 masks = bytearray()
                 colours = bytearray()
                 for j in (i, i + 32):
@@ -121,27 +197,46 @@ def static_layers(rom, tile_converter, cart, addresses, inks):
                     target = bytearray(live)
                     target[6:9] = bytes([2, 3, 3])
                     target[15] = 3
-                    cell = raw[i:i+64]
+                    cell = raw[i : i + 64]
                     # While a scrolling transfer owns the VDP, leave holes for dark
                     # contours instead of merging them into the dominant row ink.
-                    base,masks,colours = coherent_pair(cell,target)
+                    base, masks, colours = coherent_pair(cell, target)
                     base = bytes(live.index(target[k]) for k in base)
-                    if os.getenv("STUDY") and not zone and 0xb6 <= pattern <= 0xbc:
+                    if os.getenv("STUDY") and not zone and 0xB6 <= pattern <= 0xBC:
                         from study import rows
-                        table = {None:0,(0,0,0):0,(36,0,0):0,(146,73,73):7,
-                                 (182,73,36):7,(109,36,36):7,(219,182,109):8,
-                                 (182,182,182):2,(255,255,219):1}
-                        base,masks,colours = bytearray(),bytearray(),bytearray()
-                        for y,line in enumerate(rows(f'zone0/{pattern:02X}.png')):
-                            line=[table[p] for p in line]
-                            votes=Counter(k for k in line if k)
-                            primary=max(votes,key=lambda k:(k!=14,votes[k]),default=0)
-                            votes.pop(primary,None)
-                            secondary=next(iter(votes),0)
+
+                        table = {
+                            None: 0,
+                            (0, 0, 0): 0,
+                            (36, 0, 0): 0,
+                            (146, 73, 73): 7,
+                            (182, 73, 36): 7,
+                            (109, 36, 36): 7,
+                            (219, 182, 109): 8,
+                            (182, 182, 182): 2,
+                            (255, 255, 219): 1,
+                        }
+                        base, masks, colours = bytearray(), bytearray(), bytearray()
+                        for y, line in enumerate(rows(f"zone0/{pattern:02X}.png")):
+                            line = [table[p] for p in line]
+                            votes = Counter(k for k in line if k)
+                            primary = max(
+                                votes, key=lambda k: (k != 14, votes[k]), default=0
+                            )
+                            votes.pop(primary, None)
+                            secondary = next(iter(votes), 0)
                             base.append(live.index(primary))
                             colours.append(secondary)
-                            masks.append(sum(128>>x for x,v in enumerate(line) if v and v==secondary))
-                            cart[addresses[location]+i+32*(y//8)+16+y%8]=sum(128>>x for x,v in enumerate(line) if v)
+                            masks.append(
+                                sum(
+                                    128 >> x
+                                    for x, v in enumerate(line)
+                                    if v and v == secondary
+                                )
+                            )
+                            cart[
+                                addresses[location] + i + 32 * (y // 8) + 16 + y % 8
+                            ] = sum(128 >> x for x, v in enumerate(line) if v)
                     assert not ({9, 10, 15} & (set(colours) | {live[k] for k in base}))
                     start = addresses[location] + i
                     cart[start + 24 : start + 32] = base[:8]
@@ -150,10 +245,10 @@ def static_layers(rom, tile_converter, cart, addresses, inks):
                     continue
                 entry = bytes(masks + colours)
                 if entry not in seen:
-                    seen[entry] = 0x8A00 + len(data)
+                    seen[entry] = 1 + len(data) // 32
                     data.extend(entry)
-                pos = zone * 256 + pattern
-                lut[pos : pos + 2] = seen[entry].to_bytes(2, "little")
+                assert pattern % 2 == 0
+                lut[zone * 128 + pattern // 2] = seen[entry]
     assert len(data) <= 0x1600
     return lut + data
 

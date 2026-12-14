@@ -46,7 +46,7 @@ after time 28 {exit}
 """)
     run_openmsx(w,rom,script,'ASCII8')
     data=(w/'pixels').read_bytes().hex()
-    table=rom.read_bytes()[0x7e680:][:2048].hex()
+    table=rom.read_bytes()[0x7e800:][:2048].hex()
     count=0
     for x,k in [(40,120),(48,122),(96,140),(104,142),(-3,120),(160,132),(168,134),(200,144),(208,146)]:
         for y in range(16):

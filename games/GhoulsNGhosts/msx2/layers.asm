@@ -55,29 +55,39 @@ colour:
     ld de,$ef00
     ldir
     ld a,e
-    cp 161
-    jp nc,large_pose
-    ld a,160
-    out ($99),a
-    ld a,$78
-    out ($99),a
-    ld a,($c02f)
-    and 32
-    rrca
-    ld e,a
-    ld d,0
-    add hl,de
-    ld bc,$1098
-    otir
-    ld a,16
-    sub e
-    ld e,a
-    add hl,de
-    ld de,$efa0
-    ld bc,16
-    ldir
-    ld a,1
+    cp 129
+    jr c,fit_inks
+    ld e,128
+fit_inks:
+    ; Slots 44..59 are available once the HUD lives in the bitmap.
+    ld a,($e760)
+    or a
+    jp z,large_pose
+    ld a,e
+    ld b,a
     ld ($e783),a
+    ld a,96
+    out ($99),a
+    ld a,$79
+    out ($99),a
+    ld c,$98
+    ld a,($c02f)
+    bit 5,a
+    jr nz,mirror_rim
+    otir
+    jr ready
+mirror_rim:
+    ld d,(hl)
+    inc hl
+    ld e,8
+reverse_one:
+    rr d
+    rla
+    dec e
+    jr nz,reverse_one
+    out ($98),a
+    djnz mirror_rim
+ready:
     xor a
     ld ($c135),a
     ret
@@ -155,10 +165,18 @@ loop:
     ret
 
 large_pose:
+    ; Outside bitmap gameplay only the base layer is uploaded. Remove the
+    ; accent nibble before it can set EC, CC or IC on the hardware sprite.
+    ld b,e
+base_only:
+    dec e
+    ld a,(de)
+    and 15
+    ld (de),a
+    djnz base_only
     xor a
     ld ($e783),a
-    ld ($c135),a
-    ret
+    jp ready
 raw_transfer:
     xor a
     ld ($e783),a

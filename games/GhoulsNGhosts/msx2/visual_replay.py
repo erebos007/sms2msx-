@@ -88,8 +88,16 @@ proc sample {} {
  if {[b 0xe760]==1} {
    set x [expr {[b 0xe762]+256*[b 0xe763]}]
    set shift [expr {(([debug read {VDP regs} 18]+8)%16)-8}]
-   set sat [binary encode hex [debug read_block VRAM 7680 128]]
-   puts $f "G $x $shift $sat"
+   # IDs 56..59 now belong to Arthur overlays. Read both bitmap strips
+   # on the page actually selected by R2, including mid-swap samples.
+   set base [expr {32768*(([debug read {VDP regs} 2]>>5)&3)}]
+   set payload ""
+   foreach {y dx} {1 8 65 120} {
+     for {set r 0} {$r<16} {incr r} {
+       append payload [binary encode hex [debug read_block VRAM [expr {$base+128*($r+$y)+$dx}] 4]]
+     }
+   }
+   puts $f "G $x $shift $payload"
  }
  after frame sample
 }
@@ -112,6 +120,7 @@ after time 21 {close $f; exit}
     prompts = set()
     positions = []
     hearts = []
+    gauge = 0
     for row in (w / "frames").read_text().splitlines():
         kind, x, r, payload = row.split()
         if kind == "T":
@@ -121,15 +130,14 @@ after time 21 {close $f; exit}
             continue
         shift = int(r)
         positions.append(int(x) + shift)
-        sat = bytes.fromhex(payload)
-        for i in range(0, 128, 4):
-            if sat[i] == 216:
-                break
-            if sat[i + 2] in (56, 57, 58, 59):
-                hearts.append(sat[i + 1] - shift)
+        hud = bytes.fromhex(payload)
+        if hud[:64].hex().count("b") >= 20:
+            gauge += 1
+        if hud[64:].hex().count("d") >= 8:
+            hearts.append(240 - shift)
     travel = Counter(b - a for a, b in zip(positions, positions[1:]))
-    print(len(palettes), prompts, Counter(hearts), travel)
+    print(len(palettes), prompts, len(hearts), gauge, travel)
     assert len(palettes) > 1 and prompts == {True, False}
     assert len(positions) > 400 and max(positions) - min(positions) >= 64
     assert max(map(abs, travel)) <= 2
-    assert len(hearts) > 100 and all(0 <= x <= 248 for x in hearts)
+    assert gauge > 100 and len(hearts) > 100 and all(0 <= x <= 248 for x in hearts)
