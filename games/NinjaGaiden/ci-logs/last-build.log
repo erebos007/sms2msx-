@@ -6,4 +6,4 @@ Program requires cartridge with 2 16k ROM banks
 Notice: Available RAM space is 16129 bytes ignoring the stack
 Adding main banks 0x00,0x01 (30928 bytes free)
 [3/3] ROM generee : /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
--rw-r--r-- 1 runner runner 32768 Dec 14 22:59 /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
+-rw-r--r-- 1 runner runner 32768 Dec 14 23:04 /home/runner/work/sms2msx-/sms2msx-/build/ninja-gaiden/ninja_gaiden_stage1.rom
