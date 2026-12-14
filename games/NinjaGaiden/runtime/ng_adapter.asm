@@ -1,5 +1,7 @@
 ; ============================================================================
 ; Ninja Gaiden (SMS -> MSX2 SCREEN 5, ASCII8) - Adaptateur natif Stage 1
+; Code fixe. Le rendu et les assets sont dans la banque logique 1 (CODE_1/RODATA_1)
+; et sont appeles par banked_call (z88dk : 2 segments ASCII8 de 8 Kio apparies en $8000-$BFFF).
 ; ============================================================================
 SECTION code_compiler
 
@@ -10,12 +12,9 @@ PUBLIC ng_cam_x, ng_cam_screen, ng_player_x, ng_player_y
 PUBLIC ng_player_vy, ng_player_dir, ng_player_anim, ng_attack_timer
 PUBLIC ng_pad_held, ng_pad_edges, ng_frame_count
 
-EXTERN ng_stage1_palette
-EXTERN ng_stage1_metatiles
-EXTERN ng_stage1_act2_order
-EXTERN ng_stage1_collision
-EXTERN ng_video_init
-EXTERN ng_video_present
+EXTERN banked_call
+EXTERN ng_video_init_b1
+EXTERN ng_video_present_b1
 
 IFNDEF SMS2MSX_DISPLAY_HZ
 defc SMS2MSX_DISPLAY_HZ = 50
@@ -48,7 +47,10 @@ sms2msx_game_init:
     ld a,NG_GROUND_Y
     ld (ng_player_y),a
 
-    call ng_video_init
+    ld a,5
+    call $005F                      ; BIOS CHGMOD : SCREEN 5
+    call banked_call
+    defw ng_video_init_b1, 1
 
     ld b,SMS2MSX_DISPLAY_HZ
     ld c,SMS2MSX_LOGIC_HZ
@@ -186,7 +188,9 @@ sms2msx_game_present:
     ld (ng_frame_count),hl
     xor a
     ld (ng_dirty_bg),a
-    jp ng_video_present
+    call banked_call
+    defw ng_video_present_b1, 1
+    ret
 
 SECTION bss_compiler
 ng_cam_x:        defb 0

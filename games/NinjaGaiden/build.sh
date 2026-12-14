@@ -16,9 +16,13 @@ if [ -n "$NG_SMS_SRC" ]; then
     python3 "$SCRIPT_DIR/tools/extract_stage1.py" --src "$NG_SMS_SRC" --out "$ASSETS_DIR"
 elif [ ! -f "$ASSETS_DIR/stage1_tiles_s5.asm" ]; then
     echo "ERREUR : $ASSETS_DIR/stage1_tiles_s5.asm introuvable."
-    echo "Définissez NG_SMS_SRC=/chemin/vers/ninja_gaiden_desasm/src pour extraire les assets."
+    echo "Definissez NG_SMS_SRC=/chemin/vers/ninja_gaiden_desasm/src pour extraire les assets."
     exit 1
 fi
+
+# Les gros assets vont dans la banque logique 1 (RODATA_1, fenetre $8000-$BFFF) ;
+# les sections PAGE_1/PAGE_2 n'existent pas dans la carte memoire z88dk et etaient ignorees.
+sed -i 's/^SECTION PAGE_[12]$/SECTION RODATA_1/' "$ASSETS_DIR"/stage1_*.asm
 
 echo "[2/3] Compilation de la MegaROM ASCII8 (SCREEN 5, PAL 50 Hz)..."
 SMS2MSX_CARTRIDGE=ASCII8 SMS2MSX_DISPLAY_HZ=50 \
@@ -36,5 +40,5 @@ sh "$ROOT_DIR/tools/build-framework-rom.sh" "$BUILD_DIR/ninja_gaiden_stage1" \
     "$ASSETS_DIR/stage1_hud_tiles_s5.asm" \
     "$ASSETS_DIR/stage1_ryu_tiles_s5.asm"
 
-echo "[3/3] ROM générée : $BUILD_DIR/ninja_gaiden_stage1.rom"
+echo "[3/3] ROM generee : $BUILD_DIR/ninja_gaiden_stage1.rom"
 ls -la "$BUILD_DIR/ninja_gaiden_stage1.rom"
