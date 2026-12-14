@@ -143,20 +143,7 @@ jobs:
         if: always()
         run: |
           if [ -f ci-artifacts/ninja_gaiden_stage1.rom ]; then
-            python3 - <<'PY' 2>&1 | head -n 90 | tee -a ci-artifacts/rom-info.txt
-          import glob, re
-          d = open('ci-artifacts/ninja_gaiden_stage1.rom', 'rb').read()
-          n = len(d) // 16384
-          print('banques de 16 Ko :', n)
-          for i in range(n):
-              b = d[i * 16384:(i + 1) * 16384]
-              print('banque', i, ': octets non FF =', len(b) - b.count(0xFF), ', octets non 00 =', len(b) - b.count(0))
-          for f in glob.glob('build/ninja-gaiden/*.map'):
-              print('map', f)
-              for l in open(f, errors='replace'):
-                  if re.search(r'ng_stage1|ng_video|ng_blit|sms2msx_game|banked_call|__CODE_1|__RODATA_1|CODE_1|RODATA_1', l):
-                      print(l.rstrip())
-          PY
+            python3 games/NinjaGaiden/tools/rom_report.py ci-artifacts/ninja_gaiden_stage1.rom 2>&1 | tee -a ci-artifacts/rom-info.txt
           fi
 
       - name: Restore openMSX 22.0 cache
