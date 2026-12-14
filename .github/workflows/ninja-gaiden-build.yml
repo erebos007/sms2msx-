@@ -2,9 +2,9 @@ name: Ninja Gaiden ROM Build
 
 # Declenche a la main, par un push sur les fichiers du port, ou par un tag ng-lot-*.
 # Sources SMS : asset de release SMSrom (SHA-256 verifie), jamais commitees.
-# Rapport (journaux + taille/SHA-256 de la ROM) commite dans games/NinjaGaiden/ci-logs/.
-# La ROM reste un artefact (7 jours) et, sur demande, une release EN BROUILLON (draft) :
-# visible uniquement des utilisateurs ayant acces en ecriture, jamais dans Git.
+# Rapport (journaux + taille/SHA-256 de la ROM + occupation des banques) commite dans
+# games/NinjaGaiden/ci-logs/. La ROM reste un artefact (7 jours) et, sur demande, une release
+# EN BROUILLON (draft) : visible uniquement des utilisateurs ayant acces en ecriture, jamais dans Git.
 #
 # Economie de minutes : z88dk est mis en cache des son installation (meme si la suite echoue),
 # les dependances lourdes ne sont installees que sur cache manquant, openMSX est optionnel.
@@ -139,6 +139,26 @@ jobs:
           fi
           cp ci-logs/*.log ci-artifacts/ 2>/dev/null || true
 
+      - name: Analyse ROM banks and linker map
+        if: always()
+        run: |
+          if [ -f ci-artifacts/ninja_gaiden_stage1.rom ]; then
+            python3 - <<'PY' 2>&1 | head -n 90 | tee -a ci-artifacts/rom-info.txt
+          import glob, re
+          d = open('ci-artifacts/ninja_gaiden_stage1.rom', 'rb').read()
+          n = len(d) // 16384
+          print('banques de 16 Ko :', n)
+          for i in range(n):
+              b = d[i * 16384:(i + 1) * 16384]
+              print('banque', i, ': octets non FF =', len(b) - b.count(0xFF), ', octets non 00 =', len(b) - b.count(0))
+          for f in glob.glob('build/ninja-gaiden/*.map'):
+              print('map', f)
+              for l in open(f, errors='replace'):
+                  if re.search(r'ng_stage1|ng_video|ng_blit|sms2msx_game|banked_call|__CODE_1|__RODATA_1|CODE_1|RODATA_1', l):
+                      print(l.rstrip())
+          PY
+          fi
+
       - name: Restore openMSX 22.0 cache
         if: ${{ env.RUN_OPENMSX == 'true' && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
         id: openmsx-cache
@@ -218,10 +238,7 @@ jobs:
           retention-days: 7
           path: ci-artifacts/
 
-      # Un run annule (remplace par un push plus recent) ne publie pas de rapport :
-      # il ecraserait celui du run le plus recent. Le rapport est reconstruit sur
-      # origin/main (pas de rebase), avec 3 tentatives en cas de course.
-      - name: Commit build report (logs + ROM size/SHA only)
+      - name: Commit build report (logs + ROM size/SHA/banks only)
         if: ${{ !cancelled() && github.ref_type == 'branch' }}
         run: |
           set -eu
