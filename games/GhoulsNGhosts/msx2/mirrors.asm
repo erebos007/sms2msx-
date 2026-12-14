@@ -23,6 +23,16 @@ select_world:
     ldir
     jp $fc00
 normal_mirrors:
+IFDEF WIDE
+    cp 22
+    jr nc,no_world
+    ld ($e74b),a
+    ld ($e76f),a
+    xor a
+    ld ($e74c),a
+    ret
+no_world:
+ENDIF
     xor a
     ld ($e76f),a
 ENDIF

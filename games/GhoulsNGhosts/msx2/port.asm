@@ -36,17 +36,20 @@ paint_sat:
 paint_bank:
     ld a,(current)
     push af
+IFDEF WIDE
+    ld a,33
+ELSE
     ld a,31
+ENDIF
     call switch
     call paint_jump
     pop af
     jp switch
 paint_jump:
     jp (hl)
-    ld a,($e769)
-    cp 0
-    ret z
-    jp $fc03
+IFDEF WIDE
+    jp resume_dispatch
+ENDIF
 dephase
 blob:
 phase $e800
@@ -150,6 +153,24 @@ putbyte:
     ld hl,(ptr)
     bit 0,l
     jr z,write_id
+IFDEF WIDE
+    push af
+    ld a,($e74b)
+    or a
+    jr z,old_flags
+    pop af
+    push bc
+    ld b,a
+    ld a,($e74a)
+    ld c,a
+    ld a,b
+    or $80
+    ld ($e74e),a
+    ld a,c
+    jr write_id_inner
+old_flags:
+    pop af
+ENDIF
     and 6
     jr z,advance
     push bc
@@ -176,6 +197,11 @@ ENDIF
     jr write_id_inner
 write_id:
     ld ($e74a),a
+IFDEF WIDE
+    ld a,$81
+    ld ($e74e),a
+    ld a,($e74a)
+ENDIF
     push bc
 write_id_inner:
     ld b,a
@@ -198,7 +224,17 @@ write_id_inner:
     ld l,a
     ld (hl),b
     set 5,l
+IFDEF WIDE
+    ld a,($e74b)
+    or a
+    ld a,($e74e)
+    jr nz,put_attr
+    ld a,b
+put_attr:
+    ld (hl),a
+ELSE
     ld (hl),b
+ENDIF
     pop hl
     ld a,1
     ld (dirty),a
@@ -471,6 +507,9 @@ IFDEF BITMAP
     ld a,($e760)
     or a
     call nz,$fc06
+IFDEF WIDE
+    call wide_leave
+ENDIF
     ld a,($c035)
 keep_mode:
     call $f846
@@ -540,6 +579,77 @@ IFDEF BITMAP
     or a
     ret nz
 ENDIF
+IFDEF WIDE
+    ld a,(current)
+    push af
+    ld a,32
+    call switch
+    call $8000
+    pop af
+    jp switch
+wide_column:
+    ld a,(de)
+    ld (hl),a
+    inc de
+    ld a,(de)
+    or $80
+    set 5,l
+    ld (hl),a
+    jp world_done
+wide_leave:
+    ld a,($e74b)
+    or a
+    ret z
+    xor a
+    ld ($e74b),a
+    ld a,4
+    out ($99),a
+    ld a,$80
+    out ($99),a
+    ld a,6
+    out ($99),a
+    ld a,$82
+    out ($99),a
+    ret
+resume_dispatch:
+    cp 1
+    jp z,$fc09
+    ld ($e74b),a
+    xor a
+    ld ($e74c),a
+    ret
+load_mirrors:
+    push af
+    push bc
+    push de
+    push hl
+    ld a,(current)
+    push af
+    ld a,31
+    call switch
+    call $8000
+    pop af
+    call switch
+    pop hl
+    pop de
+    pop bc
+    pop af
+    jp $46f3
+sat_dispatch:
+    ld a,(current)
+    push af
+    ld a,32
+    call switch
+    call $8400
+    pop af
+    call switch
+    ld a,($e78e)
+    or a
+    ret nz
+    ld hl,$c200
+    jp sat_old
+    defs $ec48-$
+ELSE
     ld a,($c03b)
     and 7
     out ($99),a
@@ -616,6 +726,7 @@ rownext:
     dec a
     jr nz,pntrow
     ret
+ENDIF
 ; Two 8x8 hardware sprites per SMS 8x16 cell.
 IFDEF BITMAP
 ENDIF
@@ -624,7 +735,12 @@ IFDEF BITMAP
     call paint_sat
 no_paint:
 ENDIF
+IFDEF WIDE
+    jp sat_dispatch
+sat_old:
+ELSE
     ld hl,$c200
+ENDIF
     ld de,SatBuf
     ld b,16
 satloop:
@@ -1065,6 +1181,11 @@ world_column:
     ld de,$c070
     ld b,28
 world_next:
+IFDEF WIDE
+    ld a,($e74b)
+    or a
+    jp nz,wide_column
+ENDIF
     ld a,(de)
     ld c,a
     inc de
@@ -1086,6 +1207,7 @@ no_mirror:
     ld (hl),a
     set 5,l
     ld (hl),a
+world_done:
     inc de
     ld a,l
     add a,32
@@ -1099,6 +1221,7 @@ no_mirror:
 world_same:
     djnz world_next
     ret
+IFNDEF WIDE
 load_mirrors:
     push af
     push bc
@@ -1116,6 +1239,7 @@ load_mirrors:
     pop bc
     pop af
     jp $46f3
+ENDIF
 pal_lut equ $f700
     dephase
 blob_end:

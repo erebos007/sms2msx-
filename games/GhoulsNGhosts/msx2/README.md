@@ -6,11 +6,24 @@
 
 MSX2 avec 64 Kio de RAM et 128 Kio de VRAM. Spécifier le mapper correspondant au nom du fichier. Flèches pour se déplacer, Espace pour démarrer ou attaquer, N pour sauter, P pour la pause. La fréquence demandée au V9938 est 60 Hz.
 
-## Version compacte ASCII8
+## Version ASCII8 SCREEN 5
 
-La construction par défaut et la campagne active ciblent uniquement `gng-ascii8-s5.rom` en ASCII8, 512 Kio (524 288 octets). Le profil de test est le MSX2 C-BIOS de 64 Kio avec 128 Kio de VRAM. Les variantes historiques restent accessibles via --all.
+La construction par défaut et la campagne active ciblent uniquement `gng-ascii8-s5.rom` en ASCII8, 1 Mio (1 048 576 octets). Le profil de test est le MSX2 C-BIOS de 64 Kio avec 128 Kio de VRAM. Les variantes historiques restent accessibles via --all.
 
     openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
+
+### Extension à 22 zones
+
+Les banques 0 à 31 conservent le moteur des deux premiers couloirs. La banque 32 contient le rendu SCREEN 5 des autres zones et la construction de la SAT. La banque 33 fournit deux atlas d’ennemis et le HUD. Les banques 34 à 53 contiennent les motifs des zones 2 à 21. Les poses commencent en banque 54.
+
+En jeu, R#1 vaut 0x62 et R#6 vaut 8. Les motifs 16×16 commencent en VRAM à 0x4000. Arthur occupe deux bandes verticales de 16 pixels pour une pose de 32 pixels de haut. Chaque bande utilise jusqu’à deux couches par tranche de 16 pixels de large. Les poses larges ou décalées nécessitent des entrées supplémentaires. Les menus et les séquences de magie à palette animée conservent le chemin 8×8. Les cellules SMS isolées sont étendues en 16×16 avec une moitié droite vide.
+
+Avec les relevés SMS et les fichiers de commandes dans build/gng, lancer depuis la racine du dépôt les deux contrôles suivants.
+
+    python games/GhoulsNGhosts/msx2/actors.py --route --sat16
+    python games/GhoulsNGhosts/msx2/actors.py --ladder --sat16
+
+Le contrôle compare les motifs et les couleurs d’Arthur en VRAM aux poses précalculées. Il rapproche les cellules d’ennemis et de projectiles des positions de copie bitmap ou de la SAT, en isolant les cellules entièrement hors champ. Il ne détecte pas toutes les occultations liées à la limite de huit sprites par ligne. Le test zones.py contrôle les données de départ et les registres vidéo, sans parcourir intégralement chaque niveau.
 
 ### Préparation du titre et du premier niveau
 

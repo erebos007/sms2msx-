@@ -101,7 +101,17 @@ draw:
     out ($99),a
     ld a,$8f
     out ($99),a
+IFDEF WIDE
+    jr nc,ready
+    ; A busy overlap transfer must not force a full SMS SAT into 16 cells.
+    ld a,($c230)
+    cp $d0
+    jp z,filter_only
+    call wait_ce
+ready:
+ELSE
     jp c,filter_only
+ENDIF
     ld a,(loaded)
     or a
     jr nz,start
@@ -115,14 +125,30 @@ draw:
     out ($99),a
     ld a,$60
     out ($99),a
+IFDEF WIDE
+    ld hl,$8000
+    ld a,($c06b)
+    or a
+    jr z,upload_start
+    ld hl,$9200
+upload_start:
+ELSE
     ld hl,$a800
+ENDIF
     ld c,$98
+IFDEF WIDE
+    ld d,16
+ELSE
     ld d,8
+ENDIF
     ld b,0
 upload:
     otir
     dec d
     jr nz,upload
+IFDEF WIDE
+    ld de,$7010
+ELSE
     ld de,$6800
 extra_row:
     ld a,e
@@ -140,6 +166,7 @@ extra_row:
     cp $70
     jr c,extra_row
     ld de,$6810
+ENDIF
 upload_hud:
     ld a,e
     out ($99),a
@@ -150,13 +177,19 @@ upload_hud:
     ld a,e
     xor $80
     ld e,a
+IFNDEF WIDE
     jr nz,upload_hud_next
 upload_hud_next:
+ENDIF
     bit 7,e
     jr nz,upload_hud
     inc d
     ld a,d
+IFDEF WIDE
+    cp $78
+ELSE
     cp $70
+ENDIF
     jr c,upload_hud
     xor a
     ld (hud_live),a
@@ -169,7 +202,11 @@ upload_hud_next:
     ld (loaded),a
 start:
     call hud_prepare
+IFDEF WIDE
+    xor a
+ELSE
     ld a,($c06b)
+ENDIF
     ld (fallback),a
     jr scan_all
 filter_only:
@@ -201,8 +238,22 @@ loop:
     jp c,hud_cell
     cp $78
     jp c,keep
+IFDEF WIDE
+    cp $f8
+ELSE
     cp $c0
+ENDIF
     jp nc,keep
+IFDEF WIDE
+    ld b,a
+    ld a,($c06b)
+    or a
+    ld a,b
+    jr z,first_zone
+    cp 210
+    jp nc,keep
+first_zone:
+ENDIF
     ld b,a
     ld a,(fallback)
     or a
@@ -516,7 +567,11 @@ draw_cell:
     ld (cmd+7),a
     ld a,c
     ld (cmd+4),a
+IFDEF WIDE
+    ld hl,992
+ELSE
     ld hl,976
+ENDIF
     ld (cmd+2),hl
     ld a,b
     sub $2c

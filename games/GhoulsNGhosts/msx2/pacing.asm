@@ -52,7 +52,11 @@ normal_wait:
 resume_mode:
     ld a,($e76f)
     or a
+IFDEF WIDE
+    call nz,$e7f6
+ELSE
     call nz,$fc09
+ENDIF
     jp $0608
 
 ; A skipped presentation may leave a player upload pending. Replace it

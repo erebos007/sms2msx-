@@ -1,0 +1,167 @@
+"""Pack the extra ASCII8 windows for the general SCREEN 5 renderer."""
+
+import struct
+import subprocess
+from pathlib import Path
+from graphics import decode, parse
+from levels import offset, word
+from atlas import atlas, hud
+
+
+def packed(raw):
+    for i in range(0, len(raw), 4):
+        planes = raw[i : i + 4]
+        pixels = [
+            sum(((p >> bit) & 1) << k for k, p in enumerate(planes))
+            for bit in range(7, -1, -1)
+        ]
+        yield from ((a << 4) | b for a, b in zip(pixels[::2], pixels[1::2]))
+
+
+def patterns(rom, zone):
+    vram = bytearray(16384)
+
+    def load(pos, bank, ptr):
+        raw = decode(rom, parse(rom, offset(bank, ptr))[1])
+        assert pos + len(raw) <= len(vram)
+        vram[pos : pos + len(raw)] = raw
+        return pos + len(raw)
+
+    record = word(rom, 0x4593 + 2 * zone)
+    load(8192, rom[record + 11], word(rom, record + 12))
+    for directory in (0xD70, 0xDC8):
+        dest, ptr = struct.unpack_from("<HH", rom, directory + 4 * zone)
+        dest &= 16383
+        for index in rom[ptr : rom.index(255, ptr)]:
+            dest = load(dest, *struct.unpack_from("<BH", rom, 0xEDB + 3 * index))
+    return vram
+
+
+def assemble(out, name, source=None):
+    src = out / (name + ".asm")
+    prefix = "defc WIDE=1\n" if source else ""
+    src.write_text(
+        prefix + Path(__file__).with_name((source or name) + ".asm").read_text()
+    )
+    subprocess.run(["z88dk-z80asm", "-b", "-m", str(src)], check=True)
+    return src.with_suffix(".bin").read_bytes()
+
+
+def extend(cart, rom, out, ink_maps):
+    assert len(cart) == 524288
+    cart.extend(b"\xff" * 524288)
+
+    def put(bank, addr, data):
+        assert 0x8000 <= addr <= 0xC000 - len(data)
+        start = bank * 16384 + addr - 0x8000
+        cart[start : start + len(data)] = data
+
+    code = assemble(out, "wide")
+    assert len(code) <= 0x400
+    engine = assemble(out, "sprites16")
+    assert len(engine) <= 0x200
+    put(32, 0x8600, ink_maps)
+    put(32, 0x8400, engine)
+    pack_players(cart, rom, put)
+    put(32, 0x8000, code)
+    put(32, 0x9000, bytes(range(256)))
+    for zone in range(2, 22):
+        lut = ink_maps[zone * 16 : zone * 16 + 16]
+        put(
+            32,
+            0x9000 + zone * 256,
+            bytes((lut[i >> 4] << 4) | lut[i & 15] for i in range(256)),
+        )
+        put(32 + zone, 0x8000, bytes(packed(patterns(rom, zone))))
+    painter = assemble(out, "paint_wide", "paint")
+    assert len(painter) <= 0x800
+    put(33, 0xA400, painter)
+    for zone in (0, 1):
+        put(33, 0x8000 + zone * 0x1200, atlas(rom, zone) + hud(rom))
+
+
+def player_record(cart, rom, pose, mirror, native):
+    """Compose the SMS cells before splitting them into V9938 colour planes."""
+    t = 0x3D6D + 4 * pose
+    start = offset(rom[t + 2], word(rom, t))
+    size = word(rom, start) // 4
+    data = cart[start + 2 : start + 2 + 4 * size]
+    p = word(rom, 0x3A7B + 2 * pose)
+    q = word(rom, p)
+    pixels = {}
+    first = None
+    for j in reversed(range(rom[q])):
+        x, y = struct.unpack_from("bb", rom, q + 1 + 2 * j)
+        tile = rom[p + 2 + j]
+        if first is None:
+            first = (x if not mirror else -8 - x, y, tile)
+        for r in range(16):
+            i = tile * 8 + r
+            assert i < size
+            ink = data[2 * size + i]
+            for k in range(8):
+                bit = 128 >> k
+                c = ink & 15 if data[i] & bit else 0
+                if data[3 * size + i] & bit and ink >> 4:
+                    c = ink >> 4
+                if native:
+                    c = sum(
+                        ((rom[start + 2 + i * 4 + n] & bit) != 0) << n for n in range(4)
+                    )
+                if c:
+                    pixels.setdefault((-1 - x - k if mirror else x + k, y + r), c)
+    if not pixels:
+        return b""
+    attrs, masks, colours = bytearray(), bytearray(), bytearray()
+    # Stack the main body vertically. Retain the extremities of wide poses.
+    for top in sorted({y // 16 * 16 for x, y in pixels}, key=lambda y: abs(y + 24)):
+        xs = [x for x, y in pixels if top <= y < top + 16]
+        while xs:
+            left = min(xs)
+            xs = [x for x in xs if x >= left + 16]
+            rows = [
+                [pixels.get((left + x, top + y), 0) for x in range(16)]
+                for y in range(16)
+            ]
+            inks = [
+                sorted(set(row) - {0}, key=lambda c: (-row.count(c), c)) for row in rows
+            ]
+            # At most two inks per half on a line. Each additional
+            # 16-pixel strip costs two SAT slots even on transparent lines.
+            for layer in range(min(2, max(map(len, inks)))):
+                attrs.extend(((top - first[1]) % 256, (left - first[0]) % 256))
+                lines = []
+                for row, palette in zip(rows, inks):
+                    c = palette[layer] if layer < len(palette) else 0
+                    colours.append(c)
+                    lines.append(
+                        sum(
+                            32768 >> x
+                            for x, v in enumerate(row)
+                            if v and (v == c or (layer == 0 and v not in palette[:2]))
+                        )
+                    )
+                masks.extend(v >> 8 for v in lines)
+                masks.extend(v & 255 for v in lines)
+    count = len(attrs) // 2
+    assert 0 < count <= 16, (pose, count)
+    return bytes([first[2], count]) + attrs + masks + colours
+
+
+def pack_players(cart, rom, put):
+    directory = bytearray(2048)
+    bank, addr = 108, 0xA000
+    for key in range(512):
+        pose = key & 127
+        if pose >= 82 or pose in (76, 77, 79, 80):
+            continue
+        record = player_record(cart, rom, pose, key & 128, key >= 256)
+        if not record:
+            continue
+        if addr + len(record) > 0xC000:
+            bank, addr = bank + 1, 0xA000
+        assert bank < 128
+        put(bank // 2, addr - 8192 * (1 - bank % 2), record)
+        struct.pack_into("<BH", directory, key * 4, bank, addr)
+        addr += len(record)
+    put(32, 0x8800, directory)

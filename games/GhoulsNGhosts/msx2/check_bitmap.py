@@ -34,7 +34,7 @@ def check_page(cart, x, page, registers, pixels):
 
 def read_page(cart, x):
     """Reconstruct independently of the cache and its transfer decisions."""
-    assert len(cart) == 512 * 1024
+    assert len(cart) in (512 * 1024, 1024 * 1024)
 
     def address(i, y):
         entry = 17 * 16384 + 8192 + (x // 16 + i) * 32 + 2 * (y // 16)

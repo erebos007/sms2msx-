@@ -76,7 +76,17 @@ debug set_bp 0x1984 {$started && [debug read memory 0]==195} {
 after time 115 {close $contacts; close $pages; close $f; exit}
 """
                 )
+                trace_sat = "--sat16" in sys.argv
+                if trace_sat:
+                    from check_sat16 import CAPTURE, audit
+
+                    log = out / f"{name}-{start}.sat"
+                    with script.open("a") as tcl:
+                        tcl.write(f"set satlog [open {{{log}}} wb]\n")
+                        tcl.write(CAPTURE)
                 run_openmsx(Path(work), out / (name + ".rom"), script, mapper)
+                if trace_sat:
+                    audit(log.read_bytes(), (out / (name + ".rom")).read_bytes())
                 if start == "route":
                     contacts = (Path(work) / "contacts").read_text().splitlines()
                     with (out / "ref-route.log").open() as source:

@@ -338,6 +338,8 @@ for small, bitmap, adaptive in [
     name = "gng-ascii8" if small else "gng-ascii16"
     mode = "defc BITMAP=1\n" if bitmap else ""
     if bitmap:
+        if small:
+            mode += "defc WIDE=1\n"
         name += "-s5"
     elif adaptive:
         name += "-s4"
@@ -376,7 +378,7 @@ for small, bitmap, adaptive in [
     assert len(cart) == 524288 and cart[:2] == b"AB"
     if adaptive:
         pacing = out / (name + "-pacing.asm")
-        pacing.write_text(here.joinpath("pacing.asm").read_text())
+        pacing.write_text(mode + here.joinpath("pacing.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(pacing)], cwd=root, check=True)
         pace = pacing.with_suffix(".bin").read_bytes()
         assert len(pace) <= 160
@@ -519,6 +521,9 @@ for small, bitmap, adaptive in [
             ],
         )
         assert len(cart) == 512 * 1024
+    if bitmap and small:
+        from wide import extend
+        extend(cart, rom, out, ink_maps)
     path = asm.with_suffix(".rom")
     # openMSX may still have the previous cartridge memory-mapped.
     with TemporaryDirectory(dir=path.parent) as stage:
