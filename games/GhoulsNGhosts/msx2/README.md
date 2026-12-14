@@ -23,7 +23,9 @@ Avec les relevés SMS et les fichiers de commandes dans build/gng, lancer depuis
     python games/GhoulsNGhosts/msx2/actors.py --route --sat16
     python games/GhoulsNGhosts/msx2/actors.py --ladder --sat16
 
-Le contrôle compare les motifs et les couleurs d’Arthur en VRAM aux poses précalculées. Il rapproche les cellules d’ennemis et de projectiles des positions de copie bitmap ou de la SAT, en isolant les cellules entièrement hors champ. Il ne détecte pas toutes les occultations liées à la limite de huit sprites par ligne. Le test zones.py contrôle les données de départ et les registres vidéo, sans parcourir intégralement chaque niveau.
+Le contrôle compare les motifs et les couleurs d’Arthur en VRAM aux poses précalculées. Il rapproche les cellules d’ennemis et de projectiles des positions de copie bitmap ou de la SAT, en isolant les cellules entièrement hors champ. Il ne détecte pas toutes les occultations liées à la limite de huit sprites par ligne. Le test zones.py contrôle les données de départ et les registres vidéo. Dans les zones 2 à 21, il reconstruit les 32 × 25 tuiles depuis la table de noms en RAM et les motifs de la cartouche. Il compare les 25 600 octets à la page sélectionnée par R#2 au moment de sa publication. Cette vérification couvre les retournements et la seconde palette. Elle ne compare pas les graphismes à une capture SMS indépendante.
+
+Les pages 2 et 3 nécessitent R#8.VR à 1 avant le premier transfert. Les tables de conversion de palette identiques sont mutualisées dans la fenêtre fixe 8000–9FFF de la banque 32. Le changement de motifs dans la fenêtre A000–BFFF laisse ainsi les couleurs intactes.
 
 ### Préparation du titre et du premier niveau
 
@@ -58,6 +60,7 @@ Depuis la racine du dépôt avec le DevLab et les dépendances Python de GhoulsN
     python3 games/GhoulsNGhosts/msx2/build.py /chemin/GNG-v1.2.sms
     python3 games/GhoulsNGhosts/msx2/verify.py
     python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII8 -s5
+    python3 games/GhoulsNGhosts/msx2/zones.py /chemin/zones ASCII8 -s5 --scroll
     openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
 
 Les ROM, maps et captures sont locales sous build/gng. Pour le jeu et les ressources privées, ne distribuer que les scripts.

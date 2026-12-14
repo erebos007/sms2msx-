@@ -88,6 +88,12 @@ vertical:
     ld (force),a
     jr render
 first:
+    ; Select 64K DRAM chips before uploading the first hidden page.
+    ; R8.VR=0 aliases the bitmap with the SAT and sprite patterns.
+    ld a,$28
+    out ($99),a
+    ld a,$88
+    out ($99),a
     ld a,2
     ld (target),a
 redraw:
@@ -297,7 +303,10 @@ slow_line:
     push de
     push hl
     ld a,(zone)
-    add a,$90
+    add a,$60
+    ld e,a
+    ld d,$87
+    ld a,(de)
     bit 3,c
     jr nz,alt
     ld a,$90

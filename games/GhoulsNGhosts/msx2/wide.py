@@ -65,11 +65,17 @@ def extend(cart, rom, out, ink_maps):
     pack_players(cart, rom, put)
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
+    # The upper ASCII8 window changes with the tile bank. Keep every
+    # palette translation in the fixed 8000-9FFF window.
+    pages = {}
     for zone in range(2, 22):
         lut = ink_maps[zone * 16 : zone * 16 + 16]
+        page = pages.setdefault(bytes(lut), 0x91 + len(pages))
+        assert page < 0xA0
+        put(32, 0x8760 + zone, bytes([page]))
         put(
             32,
-            0x9000 + zone * 256,
+            page * 256,
             bytes((lut[i >> 4] << 4) | lut[i & 15] for i in range(256)),
         )
         put(32 + zone, 0x8000, bytes(packed(patterns(rom, zone))))
