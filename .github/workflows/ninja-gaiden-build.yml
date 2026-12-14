@@ -88,7 +88,9 @@ jobs:
           if [ -n "$CHECK_SHA" ]; then
             echo "$CHECK_SHA  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
           fi
-          tar -xzf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+          # L'archive peut etre un tar simple malgre l'extension .tgz : tar detecte la compression seul.
+          file "$RUNNER_TEMP/ng_src.tgz" || true
+          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
           first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
           test -n "$first"
           echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
