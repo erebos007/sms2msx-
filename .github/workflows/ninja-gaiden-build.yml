@@ -1,0 +1,120 @@
+name: Ninja Gaiden ROM Build
+
+# Manuel uniquement, comme les autres workflows (quota Actions).
+# Les sources SMS et la ROM ne sont jamais commitees. Les sources sont telechargees
+# depuis une archive privee .tar.gz (secret NG_SMS_SRC_URL) contenant les fichiers
+# banque00.asm .. banque15.asm, fixe.asm, *.inc a la racine ou dans un sous-dossier src/.
+# Secret optionnel NG_SMS_SRC_TOKEN : jeton envoye en en-tete Authorization (asset de release prive).
+on:
+  workflow_dispatch:
+    inputs:
+      run_openmsx:
+        description: "Lancer le test openMSX (captures) apres la compilation"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ninja-gaiden-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Extract assets, compile ASCII8 ROM, test openMSX
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: sudo sh environment/install-dependencies.sh
+
+      - name: Cache z88dk 2.5
+        id: z88dk-cache
+        uses: actions/cache@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Install z88dk 2.5
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh environment/install-z88dk.sh
+
+      - name: Cache openMSX 22.0
+        id: openmsx-cache
+        uses: actions/cache@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Install openMSX 22.0
+        if: steps.openmsx-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: sh environment/install-openmsx.sh
+
+      - name: Fetch private SMS sources
+        env:
+          SRC_URL: ${{ secrets.NG_SMS_SRC_URL }}
+          SRC_TOKEN: ${{ secrets.NG_SMS_SRC_TOKEN }}
+        run: |
+          set -eu
+          if [ -z "${SRC_URL:-}" ]; then
+            echo "::error::Secret NG_SMS_SRC_URL absent : fournir l'URL d'une archive privee .tar.gz des sources SMS."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/ng_src_raw" "$RUNNER_TEMP/ng_src"
+          if [ -n "${SRC_TOKEN:-}" ]; then
+            curl -fsSL -H "Authorization: Bearer $SRC_TOKEN" -H "Accept: application/octet-stream" "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tar.gz"
+          else
+            curl -fsSL "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tar.gz"
+          fi
+          tar -xzf "$RUNNER_TEMP/ng_src.tar.gz" -C "$RUNNER_TEMP/ng_src_raw"
+          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+
+      - name: Extract assets and build ROM
+        run: |
+          set -o pipefail
+          . tools/env.sh
+          mkdir -p ci-logs
+          sh games/NinjaGaiden/build.sh 2>&1 | tee ci-logs/build.log
+
+      - name: Record ROM size and SHA-256
+        if: always()
+        run: |
+          mkdir -p ci-artifacts
+          if [ -f build/ninja-gaiden/ninja_gaiden_stage1.rom ]; then
+            cp build/ninja-gaiden/ninja_gaiden_stage1.rom ci-artifacts/
+            cp build/ninja-gaiden/*.map ci-artifacts/ 2>/dev/null || true
+            ls -l ci-artifacts/ninja_gaiden_stage1.rom | tee ci-artifacts/rom-info.txt
+            sha256sum ci-artifacts/ninja_gaiden_stage1.rom | tee -a ci-artifacts/rom-info.txt
+          else
+            echo "Aucune ROM produite" | tee ci-artifacts/rom-info.txt
+          fi
+          cp ci-logs/build.log ci-artifacts/ 2>/dev/null || true
+
+      - name: openMSX smoke test and screenshots
+        if: ${{ inputs.run_openmsx && hashFiles('build/ninja-gaiden/ninja_gaiden_stage1.rom') != '' }}
+        continue-on-error: true
+        run: |
+          . tools/env.sh
+          sudo apt-get install -y xvfb >/dev/null
+          xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K \
+            -cart build/ninja-gaiden/ninja_gaiden_stage1.rom -romtype ASCII8 \
+            -script games/NinjaGaiden/tools/test_openmsx.tcl 2>&1 | tee ci-artifacts/openmsx.log
+          cp /tmp/ng_s1_*.png ci-artifacts/ 2>/dev/null || true
+
+      - name: Publish artifacts (private, 7 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-gaiden-stage1-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: ci-artifacts/
