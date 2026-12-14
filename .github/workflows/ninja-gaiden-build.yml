@@ -1,10 +1,9 @@
 name: Ninja Gaiden ROM Build
 
 # Manuel uniquement, comme les autres workflows (quota Actions).
-# Les sources SMS et la ROM ne sont jamais commitees. Les sources sont telechargees
-# depuis une archive privee .tar.gz (secret NG_SMS_SRC_URL) contenant les fichiers
-# banque00.asm .. banque15.asm, fixe.asm, *.inc a la racine ou dans un sous-dossier src/.
-# Secret optionnel NG_SMS_SRC_TOKEN : jeton envoye en en-tete Authorization (asset de release prive).
+# Les sources SMS sont telechargees depuis l'asset de release SMSrom (SHA-256 verifie),
+# jamais commitees. Secret optionnel NG_SMS_SRC_URL pour remplacer l'URL,
+# NG_SMS_SRC_TOKEN pour un asset prive.
 on:
   workflow_dispatch:
     inputs:
@@ -19,6 +18,10 @@ permissions:
 concurrency:
   group: ninja-gaiden-build-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  NG_SRC_DEFAULT_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_DEFAULT_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
 
 jobs:
   build:
@@ -57,23 +60,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: sh environment/install-openmsx.sh
 
-      - name: Fetch private SMS sources
+      - name: Fetch SMS sources
         env:
           SRC_URL: ${{ secrets.NG_SMS_SRC_URL }}
           SRC_TOKEN: ${{ secrets.NG_SMS_SRC_TOKEN }}
         run: |
           set -eu
           if [ -z "${SRC_URL:-}" ]; then
-            echo "::error::Secret NG_SMS_SRC_URL absent : fournir l'URL d'une archive privee .tar.gz des sources SMS."
-            exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/ng_src_raw" "$RUNNER_TEMP/ng_src"
-          if [ -n "${SRC_TOKEN:-}" ]; then
-            curl -fsSL -H "Authorization: Bearer $SRC_TOKEN" -H "Accept: application/octet-stream" "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tar.gz"
+            SRC_URL="$NG_SRC_DEFAULT_URL"
+            CHECK_SHA="$NG_SRC_DEFAULT_SHA256"
           else
-            curl -fsSL "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tar.gz"
+            CHECK_SHA=""
           fi
-          tar -xzf "$RUNNER_TEMP/ng_src.tar.gz" -C "$RUNNER_TEMP/ng_src_raw"
+          mkdir -p "$RUNNER_TEMP/ng_src_raw"
+          if [ -n "${SRC_TOKEN:-}" ]; then
+            curl -fsSL -H "Authorization: Bearer $SRC_TOKEN" -H "Accept: application/octet-stream" "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          else
+            curl -fsSL "$SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          fi
+          if [ -n "$CHECK_SHA" ]; then
+            echo "$CHECK_SHA  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+          fi
+          tar -xzf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
           first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
           test -n "$first"
           echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
@@ -110,7 +118,7 @@ jobs:
             -script games/NinjaGaiden/tools/test_openmsx.tcl 2>&1 | tee ci-artifacts/openmsx.log
           cp /tmp/ng_s1_*.png ci-artifacts/ 2>/dev/null || true
 
-      - name: Publish artifacts (private, 7 days)
+      - name: Publish artifacts (7 days)
         if: always()
         uses: actions/upload-artifact@v4
         with:
