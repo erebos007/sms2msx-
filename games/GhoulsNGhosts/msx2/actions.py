@@ -57,3 +57,9 @@ if __name__ == "__main__":
     Path(__file__).resolve().parents[3].joinpath("build/gng/route.pad").write_bytes(
         route
     )
+    # Turn back after passing the ladder, jump up the step and align at X=720.
+    ladder = bytearray(route[:550])
+    for held, ticks in [(5, 40), (37, 2), (5, 10), (1, 28), (8, 16), (1, 134)]:
+        ladder.extend([held] * ticks)
+    ladder.extend(bytes(1800 - len(ladder)))
+    Path(__file__).resolve().parents[3].joinpath("build/gng/second.pad").write_bytes(ladder)

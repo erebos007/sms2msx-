@@ -23,7 +23,7 @@ def load(path, rom):
         # The ZIP's bright entries include the white matte. SMS outline
         # and transparency are authoritative. Map silver to the level greys.
         assert pal[24:26] == bytes([0x44, 4])
-        colours = [1] * 11 + [8, 2, 7, 14, 14]
+        colours = [1] * 11 + [8, 4, 7, 11, 2]
         for n, index in enumerate(order):
             rec = records[index]
             assert int(rec["id"]) == index

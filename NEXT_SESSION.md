@@ -1,3 +1,19 @@
+## 14 décembre 2026 — Ghouls Duo, base 91507d8
+
+SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.
+Dans games/GhoulsNGhosts/msx2, atlas.py et paint.asm traitent les cellules 78 à BE de la première zone. Le V9938 sauvegarde le décor par HMMM et dessine par LMMM transparent. Quand le VDP est occupé, les sprites matériels prennent le relais. Les couleurs peuvent alors varier. Les poses d’Arthur restent matérielles.
+
+Depuis la racine avec le DevLab actif, fournir les entrées privées hors Git. STUDY désigne ghouls_n_ghosts_sms_enemies_study.zip. Sans cette variable les oiseaux viennent de la SMS.
+
+    d=games/GhoulsNGhosts/msx2
+    STUDY="$ENEMIES_ZIP" python3 "$d/build.py" "$SMS" --arthur "$ARTHUR_ZIP"
+    bash "$d/reference.sh" "$SMSPLUS" "$SMS"
+    python3 "$d/actors.py" --route
+    python3 "$d/actors.py" --ladder
+    for test in facing visual_replay chest_check cadence; do python3 "$d/$test.py"; done
+
+Sous openMSX, deux parcours de 1 800 pas, 4 341 contacts sur le premier, 748 pixels opaques vérifiés dans les deux sens et 298 mises à jour logiques en cinq secondes. Le scintillement en charge et le matériel réel restent à contrôler.
+
 ## 13 décembre 2026 — Coffres et stries après 8a8d769
 
 Même construction ASCII8 avec --arthur et l’archive privée du lot précédent. SHA-256 reproductible 751fe3af80d61daa226d20fb9e33f879c967aa713015c4e4d48f6b4f54a52476. Palette de jeu inchangée. Les tests précédents passent séparément sur ce lot, dont 4 341 contacts, 117 pages et 300 appels en cinq secondes. Le nouveau test chest_check.py vérifie le coffre fermé puis ouvert et 35 mises à jour après effacement par impacts injectés. Voir docs/FRAMEWORK_LOTS.md pour les mesures sur les motifs et les limites.

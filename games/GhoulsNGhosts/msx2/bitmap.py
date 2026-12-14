@@ -38,7 +38,7 @@ def corridor(rom, zone, width):
                         (
                             0
                             if ink == 2 or (zone == 0 and ink == 13)
-                            else 2 if ink == 3 else ink
+                            else 2 if ink == 3 else 1 if ink == 4 else ink
                         )
                         for ink in pixels
                     ]

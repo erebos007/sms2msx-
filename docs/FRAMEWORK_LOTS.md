@@ -1,3 +1,19 @@
+## 14 décembre 2026 — Ghouls Duo, base 91507d8
+
+SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.
+Dans games/GhoulsNGhosts/msx2, atlas.py et paint.asm traitent les cellules 78 à BE de la première zone. Le V9938 sauvegarde le décor par HMMM et dessine par LMMM transparent. Quand le VDP est occupé, les sprites matériels prennent le relais. Les couleurs peuvent alors varier. Les poses d’Arthur restent matérielles.
+
+Depuis la racine avec le DevLab actif, fournir les entrées privées hors Git. STUDY désigne ghouls_n_ghosts_sms_enemies_study.zip. Sans cette variable les oiseaux viennent de la SMS.
+
+    d=games/GhoulsNGhosts/msx2
+    STUDY="$ENEMIES_ZIP" python3 "$d/build.py" "$SMS" --arthur "$ARTHUR_ZIP"
+    bash "$d/reference.sh" "$SMSPLUS" "$SMS"
+    python3 "$d/actors.py" --route
+    python3 "$d/actors.py" --ladder
+    for test in facing visual_replay chest_check cadence; do python3 "$d/$test.py"; done
+
+Sous openMSX, deux parcours de 1 800 pas, 4 341 contacts sur le premier, 748 pixels opaques vérifiés dans les deux sens et 298 mises à jour logiques en cinq secondes. Le scintillement en charge et le matériel réel restent à contrôler.
+
 # Lots de consolidation SMS2MSX
 
 Consigner les écarts et les optimisations dès leur découverte. Rassembler les changements liés avant de compiler le candidat de validation. Livrer une ROM par lot, au profil demandé. Une compilation isolée convient à un changement seul ou bloquant. Associer chaque entrée à une preuve et à un critère de validation.

@@ -121,7 +121,7 @@ step:
     ld b,a
     ld a,($e764)
     ld e,a
-    ld a,($e762)
+    ld a,($e778)
     sub e
     ld e,a
     ld hl,$fb01
@@ -141,7 +141,12 @@ shift_x:
     ld b,c
     ld c,$98
     ld l,0
-    otir
+; Entries are always pairs of 4-byte attributes.
+sat_burst:
+    rept 8
+    outi
+    endr
+    jr nz,sat_burst
     ret
     dephase
 helpers_end:

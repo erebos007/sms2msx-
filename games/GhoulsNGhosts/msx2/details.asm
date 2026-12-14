@@ -164,6 +164,39 @@ overflow:
     ld a,($c230)
     cp $d0
     ret z
+    ; Repack the complete HUD tail when the last entries overflow.
+    ld hl,$c202
+hud_search:
+    dec l
+    ld a,(hl)
+    inc l
+    cp 248
+    jr z,hud_id
+    cp 24
+    jr nz,hud_next
+hud_id:
+    ld a,(hl)
+    cp $2c
+    jr c,hud_next
+    cp $3c
+    jr c,hud_tail
+hud_next:
+    inc l
+    ld a,l
+    cp 192
+    jr nc,no_hud
+    ld a,(hl)
+    cp $d0
+    jr z,no_hud
+    inc l
+    inc l
+    jr hud_search
+hud_tail:
+    dec hl
+    dec hl
+    ld b,6
+    jp copy_tail
+no_hud:
     ld hl,$e78a
     inc (hl)
     bit 0,(hl)
@@ -226,21 +259,12 @@ tail_cell:
     ld c,a
     inc e
     inc l
+    ; VDP SMS R0 = 2Eh in play. Bit 3 shifts all sprites left.
     ld a,($e777)
+    sub 8
     add a,(hl)
     push af
-    ld a,(hl)
     inc l
-    cp 248
-    jr nz,plain
-    ld a,(hl)
-    and $fc
-    cp $38
-    jr nz,plain
-    pop af
-    sub 8
-    push af
-plain:
     pop af
     ld (de),a
     push af

@@ -22,6 +22,9 @@ defc visual=$e786
 defc correction=$e777
 defc backlog=$e76d
 enter5:
+    xor a
+    ld ($e790),a
+    ld ($e791),a
     ld a,$ff
     ld ($e750),a
     ld a,$28
@@ -184,9 +187,10 @@ reverse:
     ld (part),a
     jr request
 commit_page:
-    call $fbc0
+    call $e7d8
     ld a,(origin)
     ld (cached),a
+    call $fbc0
     ld hl,(target_x)
     ld (origin),hl
     ld a,(front)
@@ -199,6 +203,7 @@ commit_page:
     out ($99),a
     ld a,$82
     out ($99),a
+    call adjust
     ld hl,flips
     inc (hl)
     xor a
@@ -219,9 +224,8 @@ request:
     jp c,adjust
 advance_right:
     ld hl,($e77b)
-    or a
+    scf
     sbc hl,de
-    jp z,adjust
     jp c,adjust
     ld hl,16
     add hl,de
@@ -269,6 +273,7 @@ copy:
     ld (part),a
     jp adjust
 copy_new:
+    call $e7d8
     xor a
     ld (cached),a
     ld a,(front)
@@ -513,10 +518,16 @@ ELSE
 armour:
 ENDIF
     call emit_ink
-    ld a,13
+    ld a,$47
+    out ($9a),a
+    ld a,4
+    out ($9a),a
+    ld a,12
     out ($99),a
     ld a,$90
     out ($99),a
+    xor a
+    call emit_ink
     ld a,($c2d5)
 emit_ink:
     and $3f

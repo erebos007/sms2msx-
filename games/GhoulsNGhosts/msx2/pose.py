@@ -1,3 +1,4 @@
+import os
 """Pack only SMS pose payloads. Keep bank, address, byte count and pose order."""
 
 from collections import Counter
@@ -115,7 +116,33 @@ def static_layers(rom, tile_converter, cart, addresses, inks):
                             )
                         )
                 if pattern >= 60:
-                    base, masks, colours = coherent_pair(raw[i : i + 64], inks[zone])
+                    # Static enemies use SMS inks, independent of silver armour overrides.
+                    live = inks[zone]
+                    target = bytearray(live)
+                    target[6:9] = bytes([2, 3, 3])
+                    target[15] = 3
+                    cell = raw[i:i+64]
+                    # While a scrolling transfer owns the VDP, leave holes for dark
+                    # contours instead of merging them into the dominant row ink.
+                    base,masks,colours = coherent_pair(cell,target)
+                    base = bytes(live.index(target[k]) for k in base)
+                    if os.getenv("STUDY") and not zone and 0xb6 <= pattern <= 0xbc:
+                        from study import rows
+                        table = {None:0,(0,0,0):0,(36,0,0):0,(146,73,73):7,
+                                 (182,73,36):7,(109,36,36):7,(219,182,109):8,
+                                 (182,182,182):2,(255,255,219):1}
+                        base,masks,colours = bytearray(),bytearray(),bytearray()
+                        for y,line in enumerate(rows(f'zone0/{pattern:02X}.png')):
+                            line=[table[p] for p in line]
+                            votes=Counter(k for k in line if k)
+                            primary=max(votes,key=lambda k:(k!=14,votes[k]),default=0)
+                            votes.pop(primary,None)
+                            secondary=next(iter(votes),0)
+                            base.append(live.index(primary))
+                            colours.append(secondary)
+                            masks.append(sum(128>>x for x,v in enumerate(line) if v and v==secondary))
+                            cart[addresses[location]+i+32*(y//8)+16+y%8]=sum(128>>x for x,v in enumerate(line) if v)
+                    assert not ({9, 10, 15} & (set(colours) | {live[k] for k in base}))
                     start = addresses[location] + i
                     cart[start + 24 : start + 32] = base[:8]
                     cart[start + 56 : start + 64] = base[8:]
@@ -131,7 +158,7 @@ def static_layers(rom, tile_converter, cart, addresses, inks):
     return lut + data
 
 
-def coherent_pair(raw, inks):
+def coherent_pair(raw, inks, outline=False):
     """Minimize false horizontal edges across both halves of a mode 2 cell."""
     paths = {(0, 0, (0,) * 8): (0, [])}
     previous = [0] * 8
@@ -140,8 +167,8 @@ def coherent_pair(raw, inks):
             sum(((p >> x) & 1) << j for j, p in enumerate(raw[i : i + 4]))
             for x in range(7, -1, -1)
         ]
-        row = [inks[p] if p > 1 else 0 for p in pixels]
-        ids = {inks[p]: p for p in pixels if p > 1}
+        row = [inks[p] if p > (0 if outline else 1) else 0 for p in pixels]
+        ids = {inks[p]: p for p in pixels if p > (0 if outline else 1)}
         shared = [x for x, v in enumerate(row) if v and v == previous[x]]
         new = {}
         for base in ids or [0]:

@@ -356,6 +356,7 @@ for small, bitmap, adaptive in [
     assert len(code) <= 256
     cart[extra : extra + len(code)] = code
     n = sym["blob"] - 16384
+    assert sym["erase_now"] == 0xe7d8 and sym["paint_jump"] == 0xe7f5 and sym["blob"] - sym["paint_src"] <= 48
     assert len(data) - n <= 0x700
     cart[: len(data)] = data
     table = n + 0xF00
@@ -401,6 +402,9 @@ for small, bitmap, adaptive in [
                 cart[n + i + 8] = 3
                 cart[n + i + 15] = 11
         pack_poses(cart, rom, pose_inks, archive)
+        # Source outline 1 is masked out. Reuse its lookup slot for opaque contours.
+        for i in (0x1100, 0x1110):
+            cart[n + i + 1] = 14
         details = out / (name + "-details.asm")
         details.write_text((here / "details.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(details)], check=True)
@@ -474,6 +478,14 @@ for small, bitmap, adaptive in [
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5
         # The bootstrap copies 1300h bytes following blob. Only its tail
         # beyond the copy is available once bank 0 is mapped at 8000h.
+        from atlas import atlas
+        painter=out/'paint.asm'
+        painter.write_text((here/'paint.asm').read_text())
+        subprocess.run(['z88dk-z80asm','-b',str(painter)],check=True)
+        code=painter.with_suffix('.bin').read_bytes()
+        assert len(code)<=640
+        cart[extra+0x2400:extra+0x2400+len(code)]=code
+        cart[extra+0x2680:extra+0x2f80]=atlas(rom)
         pack(
             cart,
             panorama,
@@ -481,7 +493,7 @@ for small, bitmap, adaptive in [
             + [
                 (n + 0x1300, 16384),
                 (cursor, extra + 8192),
-                (extra + 8192 + 992, 32 * 16384),
+                (extra + 0x2f80, 32 * 16384),
             ],
         )
         assert len(cart) == 512 * 1024

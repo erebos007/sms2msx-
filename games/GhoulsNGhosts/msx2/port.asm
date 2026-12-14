@@ -12,8 +12,42 @@ boot:
     ld de,$e800
     ld bc,$1300
     ldir
+    ld hl,paint_src
+    ld de,$e7d0
+    ld bc,blob-paint_src
+    ldir
     jp $e800
 include "src/backend/msx2/native_slot.asm"
+paint_src:
+phase $e7d0
+paint_tick:
+    ld a,($e760)
+    or a
+    ret z
+    jp $faf4
+erase_now:
+    ld hl,$a400
+    jr paint_bank
+paint_sat:
+    ld a,($e760)
+    or a
+    ret z
+    ld hl,$a403
+paint_bank:
+    ld a,(current)
+    push af
+    ld a,31
+    call switch
+    call paint_jump
+    pop af
+    jp switch
+paint_jump:
+    jp (hl)
+    ld a,($e769)
+    cp 0
+    ret z
+    jp $fc03
+dephase
 blob:
 phase $e800
 defc ptr=$e700
@@ -52,7 +86,7 @@ ELSE
 ENDIF
     ld hl,$e000
     ld de,$e001
-    ld bc,$7ff
+    ld bc,$7cf
     ld (hl),0
     ldir
     ld a,$ff
@@ -368,9 +402,8 @@ include "src/backend/msx2/native_input.inc"
 sms2msx_game_tick:
 IFDEF BITMAP
     ; Publish the page and its signed X offset before the SMS SAT transfer.
-    ld a,($e760)
-    or a
-    call nz,$fc03
+    call paint_tick
+skip_paint:
 ENDIF
     ; P (row 4 bit 5), equivalent to the SMS pause NMI on a new press.
     ld a,4
@@ -417,6 +450,8 @@ int_end:
     jr z,on_time
     ld hl,$e749
     inc (hl)
+    ld hl,$e770
+    dec (hl)
 on_time:
     pop iy
     pop ix
@@ -582,7 +617,13 @@ rownext:
     jr nz,pntrow
     ret
 ; Two 8x8 hardware sprites per SMS 8x16 cell.
+IFDEF BITMAP
+ENDIF
 sprites:
+IFDEF BITMAP
+    call paint_sat
+no_paint:
+ENDIF
     ld hl,$c200
     ld de,SatBuf
     ld b,16
@@ -598,18 +639,10 @@ satloop:
     inc e
     inc hl
 IFDEF BITMAP
-    ; Reserve overscan only for the life column.
-    ld a,(hl)
-    cp 248
-    jr nz,plain_x
-    inc hl
-    ld a,(hl)
-    and $fc
-    cp $38
-    dec hl
-plain_x:
+    ld a,($e760)
+    or a
     ld a,($e777)
-    jr nz,regular_x
+    jr z,regular_x
     sub 8
 regular_x:
 ELSE

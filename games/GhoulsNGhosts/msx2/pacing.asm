@@ -9,6 +9,7 @@ defc frame_renders=$e773
     jp begin_tick
     jp finish_tick
     jp resume_mode
+defc GNG_DUO=1
 include "src/backend/msx2/adaptive.inc"
 begin_tick:
     push af
@@ -69,3 +70,7 @@ queue_player:
     or a
     ret nz
     jp $29a6
+    ld a,($c143)
+    or a
+    jp nz,$fc03
+    jp $e7f6
