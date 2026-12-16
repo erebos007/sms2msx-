@@ -7,7 +7,9 @@ These changes do **not** assert gameplay equivalence or a reconstructed original
 ## Decision tree (executed 2026-12-16)
 
 1. Search for GNG04-REPRISE-COMPLETE.zip and original SMS v1.2 locally and in ChatGPT Library:
-   **BLOCKED** (archive and original SMS ROM unavailable in this run). Existing DevEnv-v1.1.zip was
+   **BLOCKED** (both are **listed** under /SMS2MSX in Library, but authorized raw-byte
+   materialization and ZIP read failed; none was available in the active runtime).
+   This distinguishes discoverability from actual binary access. Existing DevEnv-v1.1.zip was
    unpacked, verified and its built-in z80asm/openMSX/Gearsystem smoke tests passed.
    Skip the full-game checksum comparison; do not invent a reference build.
 2. Independent hardware branch: modify sprite SAT dispatch to accept poses
