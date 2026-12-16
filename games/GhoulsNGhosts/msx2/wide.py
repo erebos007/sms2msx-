@@ -49,7 +49,7 @@ def assemble(out, name, source=None):
     return src.with_suffix(".bin").read_bytes()
 
 
-def extend(cart, rom, out, ink_maps):
+def extend(cart, rom, out, ink_maps, arthur=None):
     assert len(cart) == 524288
     cart.extend(b"\xff" * 524288)
 
@@ -68,7 +68,7 @@ def extend(cart, rom, out, ink_maps):
     fire = assemble(out, "fire_inks")
     assert len(fire) <= 0x100
     put(32, 0x9f00, fire)
-    pack_players(cart, rom, put)
+    pack_players(cart, rom, put, arthur)
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
     # The upper ASCII8 window changes with the tile bank. Keep every
@@ -198,14 +198,17 @@ def player_record(cart, rom, pose, mirror, native):
     return bytes([first[2], count]) + attrs + masks + colours
 
 
-def pack_players(cart, rom, put):
+def pack_players(cart, rom, put, arthur=None):
     directory = bytearray(2048)
     bank, addr = 108, 0xA000
     for key in range(512):
         pose = key & 127
         if pose >= 82:
             continue
-        record = player_record(cart, rom, pose, key & 128, key >= 256 or pose in (76, 77, 79, 80))
+        if arthur is not None and key < 256 and pose in arthur.mapping:
+            record = arthur.record(pose, key & 128)
+        else:
+            record = player_record(cart, rom, pose, key & 128, key >= 256 or pose in (76, 77, 79, 80))
         if not record:
             continue
         if addr + len(record) > 0xC000:
