@@ -9,7 +9,12 @@ defc temp=$fb80
     jr z,check_zone
     ld a,($c031)
     dec a
-    jr z,legacy_sat
+    jr nz,normal_mode
+    ld a,($c317)
+    and 127
+    cp 75
+    jr nz,legacy_sat
+normal_mode:
     ld a,($e78f)
     or a
     jr nz,legacy_sat
@@ -99,7 +104,25 @@ coordinates:
     ld b,a
     ld a,(cached)
     cp b
-    call nz,upload
+    jr nz,refresh_player
+    ld a,b
+    and 127
+    cp 75
+    jr nz,player_ready
+    ; Cached pose: skip pattern payload, refresh only animated line colours.
+    push de
+    ld d,0
+    ex de,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,de
+    pop de
+    call upload_colours
+    jr player_ready
+refresh_player:
+    call upload
+player_ready:
     ld hl,$c200
 skip_player:
     ld a,(hl)
@@ -203,6 +226,7 @@ write_block:
     otir
     sub 4
     jr nz,write_block
+upload_colours:
     xor a
     call page
     xor a
@@ -216,6 +240,10 @@ write_block:
     ld a,($e760)
     or a
     jr z,zone_inks
+    ld a,($c317)
+    and 127
+    cp 75
+    jp z,$9f00
     otir
     ret
 zone_inks:

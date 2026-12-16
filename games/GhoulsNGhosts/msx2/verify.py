@@ -45,7 +45,7 @@ proc snap {t} {
   close $v
  }
  set regs [binary encode hex [debug read_block "PSG regs" 0 11]]
- puts $f "$t [b 0xc06b] [b 0xc129] [b 0xc300] [b 0xc306] [b 0xc309] [b 0xc13f] [b 0xe73b] [b 0xe748] [b 0xe749] [debug read {VDP regs} 1] [debug read VRAM 0x1e00] $regs"
+ puts $f "$t [b 0xc06b] [b 0xc129] [b 0xc300] [b 0xc306] [b 0xc309] [b 0xc13f] [b 0xe73b] [b 0xe748] [b 0xe749] [debug read {VDP regs} 1] [debug read VRAM 0x1e00] [debug read {VDP regs} 6] [b 0xe78e] $regs"
  flush $f
  if {$capture && $t in {6 8 12 12.3 13 14 16}} { screenshot -raw "$dest/$t.png" }
 }
@@ -71,7 +71,8 @@ after time 19.2 {close $f; exit}
     rows = [line.split() for line in (folder / "check.txt").read_text().splitlines()]
     d = {float(t): list(map(int, values[:-1])) for t, *values in rows}
     # zone, held, state, X, Y, pause, IRQ, directory misses, extra VBlanks,
-    # VDP R1, sprite Y. Pressing N must never leak unrelated direction bits.
+    # VDP R1, sprite Y, R6, renderer mode flag. Pressing N must never
+    # leak unrelated direction bits.
     if suffix == "-s5":
         cart = (out / (name + ".rom")).read_bytes()
         snaps = 0
@@ -89,7 +90,17 @@ after time 19.2 {close $f; exit}
     assert d[13][1] == 24 and d[14][3] > d[12][3]
     assert d[14.5][5] == d[15][5] == 128 and d[16][5] == 0
     assert d[14.5][3:5] == d[15][3:5]
-    assert all(v[0] == v[7] == 0 and v[9] == 96 for v in d.values())
+    assert all(v[0] == v[7] == 0 for v in d.values())
+    # R1.SI selects 16x16 sprites. The legacy renderer uses 8x8 sprites,
+    # while the native path uses R6=8 (VRAM 4000h), SI=1. Validate both
+    # instead of requiring the legacy value during gameplay.
+    assert all(v[9] in (0x60, 0x62) for v in d.values()), d
+    for t, v in d.items():
+        if v[9] == 0x62:
+            assert v[11] == 8 and v[12] == 1, (t, v)
+        elif v[11] == 8:
+            # Pause/resume may change SI before the next SAT publication.
+            assert t in (14.5, 15, 16), (t, v)
     assert d[12][10] != 216 and d[18][1] == 0
     assert len({row[-1] for row in rows}) > 5
     ticks = (d[14][6] - d[12][6]) % 256

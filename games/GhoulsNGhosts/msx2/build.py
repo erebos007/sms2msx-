@@ -3,7 +3,7 @@
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import sys, subprocess, hashlib, struct, re
+import sys, subprocess, hashlib, struct, re, os
 
 root = Path(__file__).resolve().parents[3]
 here = Path(__file__).resolve().parent
@@ -378,7 +378,10 @@ for small, bitmap, adaptive in [
     assert len(cart) == 524288 and cart[:2] == b"AB"
     if adaptive:
         pacing = out / (name + "-pacing.asm")
-        pacing.write_text(mode + here.joinpath("pacing.asm").read_text())
+        cap = int(os.environ.get("GNG_PRESENT_CAP", "6"))
+        assert 0 <= cap <= 6
+        pacing.write_text(mode + (f"defc GNG_PRESENT_CAP={cap}\n" if cap != 6 else "")
+                          + here.joinpath("pacing.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(pacing)], cwd=root, check=True)
         pace = pacing.with_suffix(".bin").read_bytes()
         assert len(pace) <= 160
@@ -492,11 +495,16 @@ for small, bitmap, adaptive in [
         cart[table + 320 : table + 64 + len(layer_code)] = layer_code[256:]
         assert cursor <= extra + 0x2000
         worker = out / (name + "-bitmap.asm")
+        stripe = int(os.environ.get("GNG_SCROLL_STRIPE", "0")) if small else 0
+        assert stripe in (0, 8, 16, 32, 48, 64, 96)
+        overlap = stripe and os.environ.get("GNG_SCROLL_OVERLAP") == "1"
         worker.write_text(
-            f"defc switch={sym['switch']}\ndefc current={sym['current']}\n"
+            (f"defc GNG_SCROLL_STRIPE={stripe}\n" if stripe else "")
+            + (f"defc GNG_SCROLL_OVERLAP=1\ndefc paint_bank={sym['paint_bank']}\n" if overlap else "")
+            + f"defc switch={sym['switch']}\ndefc current={sym['current']}\n"
             + here.joinpath("bitmap.asm").read_text()
         )
-        subprocess.run(["z88dk-z80asm", "-b", str(worker)], cwd=root, check=True)
+        subprocess.run(["z88dk-z80asm", "-b", "-m", str(worker)], cwd=root, check=True)
         data5 = worker.with_suffix(".bin").read_bytes()
         assert len(data5) <= 992
         cart[extra + 8192 : extra + 8192 + len(data5)] = data5

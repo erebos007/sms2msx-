@@ -144,8 +144,21 @@ same_direction:
     ld a,(part)
     or a
     jp z,request
+IFDEF GNG_SCROLL_OVERLAP
+    call stripe_dispatch
+    ld a,(part)
+ELSE
+IFDEF GNG_SCROLL_STRIPE
+    jp m,stripe_dispatch
+ENDIF
+ENDIF
     cp 7
     jp c,stream
+IFDEF GNG_SCROLL_OVERLAP
+    ld a,(command+2)
+    cp 192
+    jp c,adjust
+ENDIF
     call ce_status
     jr z,swap
     ld hl,busy
@@ -274,6 +287,24 @@ copy:
     ld (part),a
     jp adjust
 copy_new:
+IFDEF GNG_SCROLL_OVERLAP
+    call stripe_dispatch
+    jr stream
+stripe_dispatch:
+    ld hl,$a800
+    jp paint_bank
+ELSE
+IFDEF GNG_SCROLL_STRIPE
+stripe_dispatch:
+    ld a,(current)
+    push af
+    ld a,33
+    call switch
+    call $a800
+    pop af
+    call switch
+    jp adjust
+ELSE
     call $e7d8
     xor a
     ld (cached),a
@@ -285,6 +316,8 @@ copy_new:
     call issue
     ld a,1
     ld (part),a
+ENDIF
+ENDIF
 stream:
     ; Publish R18 before the 256-byte transfer can cross a frame boundary.
     call adjust

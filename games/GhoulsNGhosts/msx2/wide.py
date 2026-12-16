@@ -1,6 +1,8 @@
 """Pack the extra ASCII8 windows for the general SCREEN 5 renderer."""
 
 import struct
+import os
+import re
 import subprocess
 from pathlib import Path
 from graphics import decode, parse
@@ -62,6 +64,9 @@ def extend(cart, rom, out, ink_maps):
     assert len(engine) <= 0x200
     put(32, 0x8600, ink_maps)
     put(32, 0x8400, engine)
+    fire = assemble(out, "fire_inks")
+    assert len(fire) <= 0x100
+    put(32, 0x9f00, fire)
     pack_players(cart, rom, put)
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
@@ -82,6 +87,22 @@ def extend(cart, rom, out, ink_maps):
     painter = assemble(out, "paint_wide", "paint")
     assert len(painter) <= 0x800
     put(33, 0xA400, painter)
+    stripe = int(os.environ.get("GNG_SCROLL_STRIPE", "0"))
+    if stripe:
+        assert stripe in (8, 16, 32, 48, 64, 96)
+        assert len(painter) <= 0x400, "painter overlaps stripe worker"
+        symbols = dict(re.findall(r"^(\w+)\s*= \$([0-9A-Fa-f]+)",
+            (out / "gng-ascii8-s5-bitmap.map").read_text(), re.M))
+        names = ("part", "cached", "front", "command", "ce_status", "issue")
+        src = out / "scroll_stripes.asm"
+        src.write_text(f"defc STRIPE={stripe}\n" +
+            ("defc GNG_SCROLL_OVERLAP=1\n" if os.environ.get("GNG_SCROLL_OVERLAP") == "1" else "") + "".join(
+            f"defc {name}=${symbols[name]}\n" for name in names)
+            + Path(__file__).with_name("scroll_stripes.asm").read_text())
+        subprocess.run(["z88dk-z80asm", "-b", "-m", str(src)], check=True)
+        code = src.with_suffix(".bin").read_bytes()
+        assert len(code) <= 0x800
+        put(33, 0xA800, code)
     for zone in (0, 1):
         put(33, 0x8000 + zone * 0x1200, atlas(rom, zone) + hud(rom))
 
