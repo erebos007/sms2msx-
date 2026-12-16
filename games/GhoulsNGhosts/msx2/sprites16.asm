@@ -12,8 +12,9 @@ defc temp=$fb80
     jr nz,normal_mode
     ld a,($c317)
     and 127
-    cp 75
-    jr nz,legacy_sat
+    sub 75
+    cp 6
+    jr nc,legacy_sat
 normal_mode:
     ld a,($e78f)
     or a
@@ -107,9 +108,10 @@ coordinates:
     jr nz,refresh_player
     ld a,b
     and 127
-    cp 75
-    jr nz,player_ready
-    ; Cached pose: skip pattern payload, refresh only animated line colours.
+    sub 75
+    cp 6
+    jr nc,player_ready
+    ; Six spell poses share the cached pattern, but colours may animate.
     push de
     ld d,0
     ex de,hl
@@ -242,8 +244,9 @@ upload_colours:
     jr z,zone_inks
     ld a,($c317)
     and 127
-    cp 75
-    jp z,$9f00
+    sub 75
+    cp 6
+    jp c,$9f00
     otir
     ret
 zone_inks:
