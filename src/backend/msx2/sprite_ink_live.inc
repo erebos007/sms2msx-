@@ -1,12 +1,14 @@
 ; SMS2MSX reusable V9938 sprite-mode-2 line-colour writer.
-; Configure four constants before inclusion. Both arrays must remain
-; within one 256-byte page, to avoid carry from their low-byte addresses.
-; SMS2MSX_LIVE_CRAM_HI, SMS2MSX_LIVE_CRAM_LO: live SMS CRAM[16]
-; SMS2MSX_LIVE_INK_HI, SMS2MSX_LIVE_INK_LO: CRAM[64] -> V9938 ink
-; In: HL = SMS colour index per scanline; B = number of scanlines
-; (0 = 256); VDP SCT write address already programmed.
-; Out: one ink per scanline to port $98. HL advanced, B=0.
-; Clobbers A/flags; preserves DE and C. Zero masks remain transparent.
+; Compile-time configuration (both arrays must stay within one 256B page):
+;   SMS2MSX_LIVE_CRAM_HI: page of the live 16-byte SMS CRAM array
+;   SMS2MSX_LIVE_CRAM_LO: low address of CRAM[0] (<= $f0)
+;   SMS2MSX_LIVE_INK_HI:  page of the 64-byte CRAM-to-V9938 lookup
+;   SMS2MSX_LIVE_INK_LO: low address of lookup[0] (<= $c0)
+; Entry: HL = one-byte source pixel-index per line; B = line count
+; (B=0 means 256 lines, like DJNZ). VDP already set to write SCT.
+; Out: one byte/line at VDP data port $98; HL += B_initial; B=0.
+; Clobbers A/flags; preserves DE and C. Index 0 on empty lines still
+; emits an ink; the corresponding zero mask makes that line transparent.
 sms2msx_sprite_ink_live_rows:
     ld a,(hl)
     inc hl

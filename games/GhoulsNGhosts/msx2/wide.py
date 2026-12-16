@@ -63,10 +63,8 @@ def extend(cart, rom, out, ink_maps):
     engine = assemble(out, "sprites16")
     assert len(engine) <= 0x200
     put(32, 0x8600, ink_maps)
-    # Fixed-bank live CRAM->V9938 palette lookup, $8780..$87bf.
-    # Bank17 $9c0/$9ff is populated by build.py before this extension.
-    put(32, 0x8780, cart[17*16384+0x9c0 : 17*16384+0xa00])
     put(32, 0x8400, engine)
+    put(32, 0x8780, cart[17*16384+0x9c0:17*16384+0xa00])
     fire = assemble(out, "fire_inks")
     assert len(fire) <= 0x100
     put(32, 0x9f00, fire)
@@ -79,7 +77,7 @@ def extend(cart, rom, out, ink_maps):
     for zone in range(2, 22):
         lut = ink_maps[zone * 16 : zone * 16 + 16]
         page = pages.setdefault(bytes(lut), 0x91 + len(pages))
-        assert page < 0xA0
+        assert page < 0x9F
         put(32, 0x8760 + zone, bytes([page]))
         put(
             32,
@@ -185,10 +183,7 @@ def pack_players(cart, rom, put):
         pose = key & 127
         if pose >= 82:
             continue
-        # All six magic poses use the hardware 16x16 renderer. Four
-        # animated forms preserve original SMS indices for live CRAM.
-        original_inks = key >= 256 or pose in (76, 77, 79, 80)
-        record = player_record(cart, rom, pose, key & 128, original_inks)
+        record = player_record(cart, rom, pose, key & 128, key >= 256 or pose in (76, 77, 79, 80))
         if not record:
             continue
         if addr + len(record) > 0xC000:

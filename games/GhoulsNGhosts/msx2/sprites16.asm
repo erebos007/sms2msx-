@@ -16,9 +16,7 @@ defc temp=$fb80
     cp 6
     jr nc,legacy_sat
 normal_mode:
-    ld a,($e78f)
-    or a
-    jr nz,legacy_sat
+    call $9f80
     jr game_sat
 check_zone:
     ld a,($e74b)

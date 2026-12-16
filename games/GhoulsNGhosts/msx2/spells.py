@@ -32,7 +32,7 @@ debug set_bp 0x1984 {[b 0]==195} {
     }
 }
 debug set_bp 0x0bba {$tick>0 && [b 0]==195} {
-    puts $f "cast [machine_info time] [b 0xc316] [binary encode hex [debug read_block VRAM 0x1e00 128]] [binary encode hex [debug read_block VRAM 0x1c00 512]] [binary encode hex [debug read_block {VDP palette} 6 2]]"
+    puts $f "cast [machine_info time] [b 0xc316] [b 0xe78e] [binary encode hex [debug read_block VRAM 0x1e00 128]] [binary encode hex [debug read_block VRAM 0x1c00 512]] [binary encode hex [debug read_block {VDP palette} 6 2]]"
 }
 after time 6.2 {keymatrixdown 8 129}
 after time 6.6 {keymatrixup 8 1}
@@ -55,7 +55,8 @@ def check(spell):
     duration = float(frames[-1][1]) - float(frames[0][1])
     assert abs(duration * 60 - (len(frames) - 1)) < 5, (spell, duration)
     phases = set()
-    for _, _, _, attrs, colours, blue in frames[4:]:
+    for _, _, _, active, attrs, colours, blue in frames[4:]:
+        assert active == "1", (spell, active)
         sat, sct = bytes.fromhex(attrs), bytes.fromhex(colours)
         rows = {}
         for j in range(32):
@@ -63,7 +64,7 @@ def check(spell):
                 break
             pattern = sat[4 * j + 2]
             if pattern < 16 or 44 <= pattern < 60:
-                rows[pattern] = sct[j * 16 : j * 16 + 8]
+                rows[pattern] = sct[j * 16 : j * 16 + 16]
         if rows:
             phases.add(tuple(sorted(rows.items())))
     assert len(phases) >= (3, 2, 3, 1, 2, 3)[spell], (spell, len(phases))
