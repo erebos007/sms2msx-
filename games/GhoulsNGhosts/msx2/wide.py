@@ -120,10 +120,13 @@ def player_record(cart, rom, pose, mirror, native):
     # First directory stores target inks; keep the existing special-form
     # palette policy but map original pixels before any row reduction.
     special = None
+    # Corridor palette slot 12 is explicitly set to black by sprite_inks
+    # (bitmap.asm). Unlike slot 0, it is opaque in sprite mode 2.
+    opaque_corridor = not native and pose < 75
     if not native and 64 <= pose <= 69:
-        special = (0, 14, 1, 8, 7, 13, 2, 7)
+        special = (0, 12, 1, 8, 7, 13, 2, 7)
     elif not native and 71 <= pose <= 74:
-        special = (0, 14, 1, 8, 7, 13, 2, 14)
+        special = (0, 12, 1, 8, 7, 13, 2, 14)
     first = None
     for j in reversed(range(rom[q])):
         x, y = struct.unpack_from("bb", rom, q + 1 + 2 * j)
@@ -139,13 +142,22 @@ def player_record(cart, rom, pose, mirror, native):
                 c = ink & 15 if data[i] & bit else 0
                 if data[3 * size + i] & bit and ink >> 4:
                     c = ink >> 4
-                if native or special is not None:
-                    c = sum(
+                if native or opaque_corridor:
+                    source_ink = sum(
                         ((rom[start + 2 + i * 4 + n] & bit) != 0) << n for n in range(4)
                     )
-                    if special is not None:
-                        assert c < len(special), (pose, c)
-                        c = special[c]
+                    if native:
+                        c = source_ink
+                    else:
+                        # Coverage belongs to the original SMS planes, not
+                        # to the reduced target masks. Only index 0 is clear.
+                        if not source_ink:
+                            continue
+                        if special is not None:
+                            assert source_ink < len(special), (pose, source_ink)
+                            c = special[source_ink]
+                        if source_ink == 1 or not c:
+                            c = 12
                 if c:
                     pixels.setdefault((-1 - x - k if mirror else x + k, y + r), c)
     if not pixels:
