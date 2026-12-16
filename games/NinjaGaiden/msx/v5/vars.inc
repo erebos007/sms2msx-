@@ -25,6 +25,7 @@ ES_Y       equ $F0B8
 FRAMECTR   equ $F00B
 LASTCTR    equ $F00C
 LUT2_SRC   equ $FF00
+LUTP       equ $F0E0
 LUTS       equ $F050
 LUTS_S     equ $F0C0
 NAMES      equ $F100
@@ -48,6 +49,9 @@ SN_R7      equ $F086
 SN_SX      equ $F081
 SN_SY      equ $F082
 SPRIDX     equ $F00F
+SRBUF      equ $FA80
+SR_CH      equ $F0D0
+SR_CNT     equ $F0D1
 TDIRTY     equ $F980
 TILEBUF    equ $F040
 USEDT      equ $FD00
