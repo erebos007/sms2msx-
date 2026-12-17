@@ -1,7 +1,8 @@
 # Rejeu openMSX de la ROM Ninja Gaiden v6 (ASCII8) : cadence de jeu, presentations, progression des modes de jeu.
 # Variables d'environnement : PROBE_OUT (fichier de sortie), NG_SCENARIO (walk ou intro), SHOT_PREFIX (captures).
 # walk  : fleche droite maintenue de l'image 500 a 1500 (ROM a demarrage direct dans le stage 1) ; une capture brute
-#         par image video entre les images 1000 et 1299 (shot_walk_f<N>.png), analysees par analyze_frames.py.
+#         par image video entre les images 800 et 1499 (shot_walk_f<N>.png) et une ligne `image R#2 EPAGE ticks` par image
+#         dans shot_walk_frames.txt, analysees par analyze_frames.py.
 # intro : ROM NG_KEEP_INTRO=1. Espace par impulsions des l'image 300 (intro, ecrans de titre), puis a partir de
 #         l'image 1500 fleche droite maintenue et impulsions sur N. A partir de l'image 2700, balayage des 32 couples
 #         stage/acte : poke de $DFD0/$DFD1 et de $DFF4 (mode suivant = 7), 200 images chacun, avec journal et capture.
@@ -26,6 +27,8 @@ set prev_t -1
 set prev_e -1
 set prev_state ""
 set nshots 0
+set fr ""
+if {$scenario eq "walk"} { set fr [open ${prefix}_frames.txt w] }
 set t800 0
 set fl800 0
 set tick_base 0
@@ -41,7 +44,8 @@ proc cram_sum {} {
 }
 
 proc finish {} {
-    global out total ticks flips scenario t800 fl800
+    global out total ticks flips scenario t800 fl800 fr
+    if {$fr ne ""} { close $fr }
     set pal 0
     catch { set pal [expr {([vdpreg 9] & 2) != 0}] }
     set hz [expr {$pal ? 50.0 : 60.0}]
@@ -58,7 +62,7 @@ proc finish {} {
 }
 
 proc step {} {
-    global f out total scenario prefix ticks flips prev_t prev_e prev_state nshots t800 fl800 sweep0 sweeplen tick_base
+    global f out total scenario prefix ticks flips prev_t prev_e prev_state nshots t800 fl800 sweep0 sweeplen tick_base fr
     incr f
     set t [peek 0xdff9]
     set e [peek 0xf00d]
@@ -69,7 +73,10 @@ proc step {} {
     set prev_t $t
     set prev_e $e
     if {$f == 800} { set t800 $ticks ; set fl800 $flips }
-    if {$scenario eq "walk" && $f >= 1000 && $f < 1300} { screenshot -raw ${prefix}_f$f.png }
+    if {$scenario eq "walk" && $f >= 800 && $f < 1500} {
+        screenshot -raw ${prefix}_f$f.png
+        puts $fr "$f [vdpreg 2] $e $t"
+    }
     if {$scenario eq "walk"} {
         if {$f == 500} { keymatrixdown 8 0x80 }
         if {$f == 1500} { keymatrixup 8 0x80 }
