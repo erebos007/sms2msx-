@@ -1,6 +1,6 @@
-name: Ninja Gaiden v6 (shim) - build et rejeu openMSX
+name: Ninja Gaiden v7 (shim) - build et rejeu openMSX
 
-# Reconstruit la ROM v6 (build-shim-v6.sh, SHA-256 verifie), puis la rejoue sous openMSX 22.0 (C-BIOS MSX2, ASCII8)
+# Reconstruit la ROM v7 = v5 + couleurs de Ryu par stage (build-shim-v7.sh, SHA-256 verifie), puis la rejoue sous openMSX 22.0 (C-BIOS MSX2, ASCII8)
 # avec tools/openmsx_replay.tcl : mesure des images de jeu / images ecran et captures.
 # Declenche par un push sur la branche de travail ou a la main. Le rapport (texte seulement) est commite dans
 # games/NinjaGaiden/ci-logs/v6-openmsx-last.txt sur la meme branche ; ROM et captures restent des artefacts (7 jours).
@@ -78,24 +78,24 @@ jobs:
           test -n "$first"
           echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
 
-      - name: Build ROM v6 (demarrage direct stage 1)
+      - name: Build ROM v7 (demarrage direct stage 1)
         continue-on-error: true
         run: |
           set -o pipefail
           . tools/env.sh
           export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
-          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v6.sh 2>&1 | tee ci-logs/build-v6.log
-          cp games/NinjaGaiden/build-v6/ng_msx2.rom ci-artifacts/ng_v6_stage1.rom
+          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v7.sh 2>&1 | tee ci-logs/build-v6.log
+          cp games/NinjaGaiden/build-v7/ng_msx2.rom ci-artifacts/ng_v6_stage1.rom
 
-      - name: Build ROM v6 avec intro (NG_KEEP_INTRO=1)
+      - name: Build ROM v7 avec intro (NG_KEEP_INTRO=1)
         continue-on-error: true
         run: |
           set -o pipefail
           . tools/env.sh
           export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
-          NG_KEEP_INTRO=1 NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v6.sh 2>&1 | tee ci-logs/build-v6-intro.log || true
-          test -f games/NinjaGaiden/build-v6/ng_msx2.rom
-          cp games/NinjaGaiden/build-v6/ng_msx2.rom ci-artifacts/ng_v6_intro.rom
+          NG_KEEP_INTRO=1 NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v7.sh 2>&1 | tee ci-logs/build-v6-intro.log || true
+          test -f games/NinjaGaiden/build-v7/ng_msx2.rom
+          cp games/NinjaGaiden/build-v7/ng_msx2.rom ci-artifacts/ng_v6_intro.rom
 
       - name: Restore openMSX 22.0 cache
         id: openmsx-cache
