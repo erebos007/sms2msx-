@@ -3,12 +3,17 @@
 # walk  : fleche droite maintenue de l'image 500 a 1500 (ROM a demarrage direct dans le stage 1) ; une capture brute
 #         par image video entre les images 800 et 1499 (shot_walk_f<N>.png) et une ligne `image R#2 EPAGE ticks` par image
 #         dans shot_walk_frames.txt, analysees par analyze_frames.py.
+#         A partir de l'image 1000, impulsions sur Espace (saut) toutes les 90 images pendant 25 images.
+#         Des points d'arret sur les ecritures des ports 0x99 (registre 2 = page affichee) et 0x9A (palette) comptent celles qui
+#         tombent hors du retour de balayage vertical (bit VR du registre d'etat 2) a partir de l'image 800.
 # intro : ROM NG_KEEP_INTRO=1. Espace par impulsions des l'image 300 (intro, ecrans de titre), puis a partir de
 #         l'image 1500 fleche droite maintenue et impulsions sur N. A partir de l'image 2700, balayage des 32 couples
 #         stage/acte : poke de $DFD0/$DFD1 et de $DFF4 (mode suivant = 7), 200 images chacun, avec journal et capture.
 # Cadence stable : ticks et presentations comptes entre l'image 800 et la fin (le boot du BIOS et le fondu initial
 # sont exclus). Le mode de jeu ($DFF2), le stage ($DFD0) et l'acte ($DFD1) sont journalises a chaque changement.
 set throttle off
+set maxframeskip 0
+set minframeskip 0
 if {[info commands peek] eq ""} { proc peek {a} { debug read memory $a } }
 if {[info commands poke] eq ""} { proc poke {a v} { debug write memory $a $v } }
 set scenario walk
@@ -31,6 +36,32 @@ set fr ""
 if {$scenario eq "walk"} { set fr [open ${prefix}_frames.txt w] }
 set t800 0
 set fl800 0
+set r2n 0
+set r2out 0
+set paln 0
+set palout 0
+set prev99 -1
+proc vr_now {} {
+    set vr 1
+    catch { set vr [expr {([debug read "VDP status regs" 2] & 0x40) != 0}] }
+    return $vr
+}
+proc ng_w99 {} {
+    global prev99 r2n r2out
+    set v $::wp_last_value
+    if {$v == 0x82 && ($prev99 == 0x1f || $prev99 == 0x3f || $prev99 == 0x5f || $prev99 == 0x7f)} {
+        incr r2n
+        if {![vr_now]} { incr r2out }
+    }
+    set prev99 $v
+}
+proc ng_w9a {} {
+    global paln palout
+    incr paln
+    if {![vr_now]} { incr palout }
+}
+catch { debug set_watchpoint write_io 0x99 {} {ng_w99} }
+catch { debug set_watchpoint write_io 0x9a {} {ng_w9a} }
 set tick_base 0
 
 proc game_state {} {
@@ -44,7 +75,7 @@ proc cram_sum {} {
 }
 
 proc finish {} {
-    global out total ticks flips scenario t800 fl800 fr
+    global out total ticks flips scenario t800 fl800 fr r2n r2out paln palout
     if {$fr ne ""} { close $fr }
     set pal 0
     catch { set pal [expr {([vdpreg 9] & 2) != 0}] }
@@ -57,12 +88,13 @@ proc finish {} {
     puts $out "stable (images 800 a $total) : ticks_jeu=$dt presentations=$df"
     puts $out [format "images_jeu_par_s=%.2f images_ecran_par_s=%.2f" [expr {$dt / $sec}] [expr {$df / $sec}]]
     puts $out "etat_final: [game_state]"
+    puts $out "bascules_R2=$r2n dont_hors_VR=$r2out ecritures_palette=$paln dont_hors_VR=$palout (images 800 a la fin)"
     close $out
     exit
 }
 
 proc step {} {
-    global f out total scenario prefix ticks flips prev_t prev_e prev_state nshots t800 fl800 sweep0 sweeplen tick_base fr
+    global f out total scenario prefix ticks flips prev_t prev_e prev_state nshots t800 fl800 sweep0 sweeplen tick_base fr r2n r2out paln palout
     incr f
     set t [peek 0xdff9]
     set e [peek 0xf00d]
@@ -72,7 +104,7 @@ proc step {} {
     }
     set prev_t $t
     set prev_e $e
-    if {$f == 800} { set t800 $ticks ; set fl800 $flips }
+    if {$f == 800} { set t800 $ticks ; set fl800 $flips ; set r2n 0 ; set r2out 0 ; set paln 0 ; set palout 0 }
     if {$scenario eq "walk" && $f >= 800 && $f < 1500} {
         screenshot -raw ${prefix}_f$f.png
         puts $fr "$f [vdpreg 2] $e $t"
@@ -80,6 +112,8 @@ proc step {} {
     if {$scenario eq "walk"} {
         if {$f == 500} { keymatrixdown 8 0x80 }
         if {$f == 1500} { keymatrixup 8 0x80 }
+        if {$f >= 1000 && ($f % 90) == 0} { keymatrixdown 8 0x01 }
+        if {$f >= 1000 && ($f % 90) == 25} { keymatrixup 8 0x01 }
     } else {
         if {$f < $sweep0} {
             if {$f > 300 && ($f % 100) == 0} { keymatrixdown 8 0x01 }
