@@ -1,4 +1,4 @@
-run: 15  commit: eec36652d0a79700fd2402def78f04a1d70f747a
+run: 16  commit: 56c1463d633afdd0c6db99501e9807a69bb8d373
 ng_v6_stage1 : 524288 octets  sha256 e15d6dd966826833172f3f12a3d811e030de687051afec3be7e96365f1869d73
 ng_v6_intro : 524288 octets  sha256 b0468941fbc9692a6ecf199b432c9873bd1393f18341c599ea0f491fd0c38108
 --- fin du journal de build (stage 1)
@@ -17,7 +17,7 @@ couleurs de Ryu par stage : routine de 191 octets en banque 51 ($A760), saut pat
 SHA-256 : b0468941fbc9692a6ecf199b432c9873bd1393f18341c599ea0f491fd0c38108
 ECART par rapport a la v7 directe (normal pour la variante avec intro)
 --- analyse des captures (walk, images 1000 a 1299)
-carte des differences, image 806 decalage dominant -24
+carte des differences, image 815 decalage dominant -24
   ................
   ...x############
   ...xxx###xxxx###
@@ -31,91 +31,89 @@ carte des differences, image 806 decalage dominant -24
   ...xxx#x#xx#x#x#
   ...x###########x
   ................
-carte des differences, image 1073 decalage dominant 0
+carte des differences, image 895 decalage dominant 0
+  ................
+  ................
+  ..x#x#...x#x#xx.
+  ..x#x#..xx#x#xxx
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..#####x########
+  ..##############
+  ..##############
+  ................
+carte des differences, image 1087 decalage dominant 0
   ................
   ...xxxxxxxxxxxxx
   ..x#x..xxx#xxxxx
-  ..x#.....x#..x..
-  ..x#xxxxxx#xxxxx
-  ..x######x###x##
-  ..x######x###x##
-  ..x######x###x##
-  ..x######x###x##
-  ..x#xxxxxx#xxxxx
-  ..x#xxxxxx#xxxxx
+  ..x#.....x#..xx.
+  ..x###x##x##xxx#
+  ..x######x######
+  ..x######x######
+  ..x######x######
+  ..x######x######
+  ..x#xxxxxx#xxx#x
+  ..x#xxxxxx#x###x
   ..########xx####
   ................
-carte des differences, image 1094 decalage dominant 0
+carte des differences, image 1123 decalage dominant 0
   ................
   ...xxxxxxxxxxxxx
-  ...xx..xxxxxxxxx
-  ..xx.....xx...x.
-  ..xx##x##xx#xxx#
-  ..xx#####xx##x##
-  ..xx#####xx##x##
-  ..xx#####xx##x##
-  ..xx#####xx##x##
+  ...xx..xxxx.xxxx
+  ...x......x.....
+  ...xxxxxx.xxxxxx
+  ...x#####.xx#x##
+  ...x#####.x##x##
+  ...xx####.x##x##
+  ...x#####.x##x##
+  ...xxxxxx.xxxxxx
   ..xxxxxxxxxxxxxx
-  ..xxxxxxxxxxxxxx
-  ..xxxxxxxxxxxxxx
+  ..xxxxxxxxxxxxx.
   ................
-carte des differences, image 1118 decalage dominant 0
+carte des differences, image 1137 decalage dominant -10
   ................
-  ....xxxxxxxxxxxx
-  ....x....x..xxxx
+  ....xxxxxxxx.xxx
+  ....xx...xx..xxx
+  .......x......x.
+  ..xxxx.xxxxxx.xx
+  ..x##x.x####x.x#
+  ..x##x.x####x.x#
+  ..x##x.x####x.x#
+  ..x##x.x####x.x#
+  ...x#x.xxxxxx.xx
+  ...x#xxxxxxxxxxx
+  ......xxxxxxxxxx
   ................
-  ....xxxxx..xx.xx
-  ....x#x#x..xxxxx
-  ....x#x#x..xxxxx
-  ....x#x#x..xxxxx
-  ....x#x#x..xxxxx
-  .....xxx....x.x.
-  ..xxxxxxxx..xxx.
-  ..........xx....
+carte des differences, image 1174 decalage dominant -24
   ................
-carte des differences, image 1154 decalage dominant -22
+  ....xxxxxxxxx#xx
+  ...xxxxxxxxxxxx#
+  ......xxx....xxx
+  ..xx#x#x######x#
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..x####x#x##x#x#
+  ..x###########x#
+  ...x############
   ................
-  ....xxxxxxxxxxxx
-  .....xx.xxxxxxxx
-  ......x.x....x.x
-  ...x#xx.##x##x.#
-  ...###x.#####x.#
-  ...###x.#####x.#
-  ...###x.#####x.#
-  ...###x.#####x.#
-  ...xx#x.#xxxxx.#
-  ...xx#xx#xxxxxxx
-  ...xxxxxxxxxxxxx
-  ................
-carte des differences, image 1174 decalage dominant 0
-  ................
-  ...xxxxxxxxxxxxx
-  ...xxx#xxxxxx#xx
-  .....x#.....x#..
-  ..xxxx#xxxxxx#xx
-  ..###x######x###
-  ..###x######x###
-  ..###x######x###
-  ..###x######x###
-  ..x##x#xxxxxx#xx
-  ..x##x#xxxxxx#xx
-  ..###########xx#
-  ................
-paires analysees : 699 {'fixe': 686, 'uniforme': 7, 'dechire': 0, 'inconnu': 6} | uniformes vers l avant : 7 | en arriere : 0
+paires analysees : 699 {'fixe': 688, 'uniforme': 3, 'dechire': 0, 'inconnu': 8} | uniformes vers l avant : 3 | en arriere : 0
 images avec changement de R#2 : [807, 820, 843, 859, 873, 886, 895, 904, 911, 919, 931, 941, 951, 961, 971, 981, 991, 1001, 1007, 1014, 1019, 1024, 1029, 1034, 1037, 1042, 1046, 1048, 1052, 1056, 1058, 1062, 1066, 1068, 1072, 1074, 1078, 1112, 1121, 1125] (total 75)
-(806, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.43, 0.79, 0.55], 'R2 change en [807]')
-(841, 'uniforme', [-20, -20, -20, -20, -20, -20, -20, -20], [1.0, 0.98, 0.92, 0.91, 0.92, 0.91, 0.93, 0.94], 'sans bascule R2 proche')
-(876, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.98, 0.91, 0.89, 0.88, 0.88, 0.88, 0.94], 'sans bascule R2 proche')
-(893, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.94, 0.94, 0.93, 0.93, 0.93, 0.95], 'sans bascule R2 proche')
-(1073, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.52, 0.81, 0.56], 'R2 change en [1072, 1074]')
-(1094, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
-(1118, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [1.0, 0.99, 0.84, 0.78, 0.8, 0.83, 0.99, 0.93], 'sans bascule R2 proche')
-(1154, 'inconnu', [-22, -22, -22, -22, -22, -22, -22, -22], [0.97, 0.87, 0.47, 0.49, 0.48, 0.51, 0.83, 0.74], 'R2 change en [1153]')
-(1174, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.47, 0.76, 0.56], 'sans bascule R2 proche')
-(1293, 'uniforme', [-6, -6, -6, -6, -6, -6, -6, -6], [1.0, 1.0, 0.98, 0.98, 0.98, 0.96, 0.94, 0.98], 'sans bascule R2 proche')
-(1328, 'uniforme', [-10, -10, -10, -10, -10, -10, -10, -10], [1.0, 0.99, 0.96, 0.95, 0.96, 0.95, 0.93, 0.96], 'sans bascule R2 proche')
-(1362, 'uniforme', [-18, -18, -18, -18, -18, -18, -18, -18], [1.0, 0.98, 0.89, 0.87, 0.86, 0.86, 0.88, 0.93], 'R2 change en [1362]')
-(1379, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.94, 0.94, 0.93, 0.93, 0.93, 0.95], 'sans bascule R2 proche')
+(815, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.43, 0.79, 0.55], 'sans bascule R2 proche')
+(869, 'uniforme', [-20, -20, -20, -20, -20, -20, -20, -20], [1.0, 0.98, 0.92, 0.91, 0.92, 0.91, 0.93, 0.94], 'sans bascule R2 proche')
+(895, 'inconnu', [-24, -12, -21, -21, -21, -21, -12, -12], [0.79, 0.65, 0.32, 0.33, 0.32, 0.34, 0.67, 0.79], 'R2 change en [895]')
+(1087, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.84, 0.72, 0.35, 0.35, 0.35, 0.39, 0.71, 0.51], 'sans bascule R2 proche')
+(1123, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.99, 0.96, 0.66, 0.63, 0.65, 0.69, 0.96, 0.8], 'sans bascule R2 proche')
+(1137, 'inconnu', [-10, -10, -10, -10, -10, -10, -10, -22], [1.0, 0.96, 0.63, 0.63, 0.61, 0.65, 0.92, 0.87], 'R2 change en [1137]')
+(1174, 'inconnu', [-24, -17, 0, 0, 0, 0, 0, -16], [0.9, 0.75, 0.3, 0.31, 0.3, 0.35, 0.7, 0.51], 'sans bascule R2 proche')
+(1200, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.95, 0.93, 0.76, 0.71, 0.69, 0.73, 0.87, 0.84], 'sans bascule R2 proche')
+(1301, 'uniforme', [-6, -6, -6, -6, -6, -6, -6, -6], [1.0, 1.0, 0.98, 0.98, 0.98, 0.96, 0.94, 0.98], 'sans bascule R2 proche')
+(1354, 'uniforme', [-10, -10, -10, -10, -10, -10, -10, -10], [1.0, 0.99, 0.96, 0.95, 0.96, 0.95, 0.93, 0.96], 'sans bascule R2 proche')
+(1380, 'inconnu', [-10, -16, 0, -23, -23, 16, -16, -16], [0.75, 0.65, 0.27, 0.28, 0.27, 0.32, 0.68, 0.78], 'sans bascule R2 proche')
 --- openMSX walk
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
@@ -141,6 +139,8 @@ intervalles : 7 13 23 16 14 13 9 9 7 8 12 10 10 10 10 10 10 10 6 7 5 5 5 5 3 5 4
 duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:385 2:172 3:36 4:5 20:1 23:1
 cpu_par_zone (echantillons : nombre, total=13082) : moteur_autre:3104 jeu_0000_7fff:2170 jeu_8000_bfff:956 moteur_lecture_statut:948 etage2_E6:933 etage2_E0:877 etage2_EB:849 etage2_E7:556 etage2_E3:409 moteur_attente_vdp:402 moteur_vdp_cmd:352 etage2_EA:324 moteur_vdp_busy:271 etage2_E8:258 etage2_E2:250 etage2_E4:186 etage2_E5:172 etage2_E1:65
 cpu_ecran_eteint (echantillons : nombre, total=649, tranches de 16 octets pour l'etage 2) : etage2_E20x:93 etage2_E6Cx:64 etage2_E70x:57 jeu_0000_7fff:55 etage2_E6Bx:52 moteur_autre:41 etage2_E71x:40 etage2_E6Ex:35 etage2_E44x:33 etage2_E6Fx:33 etage2_E43x:31 etage2_E6Ax:18 etage2_E72x:17 jeu_8000_bfff:11 etage2_E76x:7 etage2_E04x:6 etage2_E4Ax:5 etage2_E36x:5 etage2_E35x:5 etage2_E4Cx:3 etage2_E30x:3 etage2_E03x:3 etage2_E05x:2 etage2_E49x:2 moteur_vdp_busy:2
+appelants_rst0_ecran_eteint (total=3256, tous ecrans=9140 ; adresse de la tranche de 16 octets, bN_ = banque en slot 2) : 14F0:2816 6B0:272 5080:52 10:48 5170:20 5180:20 A30:6 A40:6 AF0:4 5070:4 2A0:4 290:2 b7_8490:2
+gestionnaires_rst0_ecran_eteint (octet d'index : nombre) : 4:2952 32:156 8:76 28:24 24:24 0:8 72:6 56:6 44:2 40:2
 images_ecran_eteint (R1 bit 6 a 0) : n=44 premieres=1079 1080 1081 1082 1083 1084 1085 1086 1087 1088 1089 1090 1091 1092 1093 1094 1095 1096 1097 1098 1099 1100 1101 1569 1570 1571 1572 1573 1574 1575 1576 1577 1578 1579 1580 1581 1582 1583 1584 1585
 --- journal openMSX walk
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_f1486.png
