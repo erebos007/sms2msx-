@@ -46,8 +46,12 @@ def audit(data, cart):
         )
         pose, cached = frame[-2:]
         if cached != 255 and frame[195] != 208:
-            assert pose == cached
-            entry = 0x80800 + 4 * pose
+            npose = pose & 127
+            keys = {pose}
+            if npose < 22 or npose == 81:
+                keys.add(pose + (82 if npose < 22 else 23))
+            assert cached in keys
+            entry = 0x80800 + 4 * cached
             bank, lo, hi = cart[entry : entry + 3]
             off = bank * 8192 + (hi - 160) * 256 + lo
             n = cart[off + 1]
@@ -70,8 +74,11 @@ def audit(data, cart):
                 break
             mask = 1027 + pattern * 8
             ink = 515 + 16 * i
-            if any(frame[mask + r] and frame[ink + r] & 15 for r in range(16)):
-                slots[y, x] += 1
+            # A compact 16x16 slot can carry two source 8x16 cells.
+            for half in (0, 1):
+                if any(frame[mask + half*16 + r] and frame[ink + r] & 15
+                       for r in range(16)):
+                    slots[y, (x + 8*half) % 256] += 1
         for y, x, k in cells(frame[3:195]):
             if k < 28 or 44 <= k < 60 or y >= 191:
                 continue

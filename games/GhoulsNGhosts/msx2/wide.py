@@ -49,7 +49,7 @@ def assemble(out, name, source=None):
     return src.with_suffix(".bin").read_bytes()
 
 
-def extend(cart, rom, out, ink_maps):
+def extend(cart, rom, out, ink_maps, arthur=None):
     assert len(cart) == 524288
     cart.extend(b"\xff" * 524288)
 
@@ -59,15 +59,34 @@ def extend(cart, rom, out, ink_maps):
         cart[start : start + len(data)] = data
 
     code = assemble(out, "wide")
-    assert len(code) <= 0x400
+    assert len(code) <= 0x381, "wide worker overlaps lance pair helper"
     engine = assemble(out, "sprites16")
     assert len(engine) <= 0x200
+    # These entry points are used by the separately assembled pair helper.
+    symbols = dict(re.findall(r"^(\w+)\s*= \$([0-9A-Fa-f]+)",
+                              (out / "sprites16.map").read_text(), re.M))
+    assert all(int(symbols[k], 16) == a for k, a in
+               (("patterns", 0x85a2), ("page", 0x85a4), ("cell", 0x85ab)))
+    pair = assemble(out, "lance_pair")
+    assert len(pair) <= 0x7f
+    put(32, 0x8381, pair)
     put(32, 0x8600, ink_maps)
     put(32, 0x8400, engine)
+    put(32, 0x8780, cart[17*16384+0x9c0:17*16384+0xa00])
     fire = assemble(out, "fire_inks")
-    assert len(fire) <= 0x100
+    assert len(fire) <= 0xc2, "fire dispatcher overlaps lance compatibility check"
     put(32, 0x9f00, fire)
-    pack_players(cart, rom, put)
+    compat = assemble(out, "lance_compat")
+    assert len(compat) <= 0x3e
+    put(32, 0x9fc2, compat)
+    if arthur is not None:
+        charge = assemble(out, "charge_pose")
+        assert len(charge) <= 0x40
+        put(32, 0x87c0, charge)
+    else:
+        # Same call site, no private-art alternate records.
+        put(32, 0x87c0, bytes.fromhex("3a17c3c9"))
+    pack_players(cart, rom, put, arthur)
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
     # The upper ASCII8 window changes with the tile bank. Keep every
@@ -76,7 +95,7 @@ def extend(cart, rom, out, ink_maps):
     for zone in range(2, 22):
         lut = ink_maps[zone * 16 : zone * 16 + 16]
         page = pages.setdefault(bytes(lut), 0x91 + len(pages))
-        assert page < 0xA0
+        assert page < 0x9F
         put(32, 0x8760 + zone, bytes([page]))
         put(
             32,
@@ -116,6 +135,16 @@ def player_record(cart, rom, pose, mirror, native):
     p = word(rom, 0x3A7B + 2 * pose)
     q = word(rom, p)
     pixels = {}
+    # First directory stores target inks; keep the existing special-form
+    # palette policy but map original pixels before any row reduction.
+    special = None
+    # Corridor palette slot 12 is explicitly set to black by sprite_inks
+    # (bitmap.asm). Unlike slot 0, it is opaque in sprite mode 2.
+    opaque_corridor = not native and pose < 75
+    if not native and 64 <= pose <= 69:
+        special = (0, 12, 1, 8, 7, 13, 2, 7)
+    elif not native and 71 <= pose <= 74:
+        special = (0, 12, 1, 8, 7, 13, 2, 14)
     first = None
     for j in reversed(range(rom[q])):
         x, y = struct.unpack_from("bb", rom, q + 1 + 2 * j)
@@ -131,10 +160,22 @@ def player_record(cart, rom, pose, mirror, native):
                 c = ink & 15 if data[i] & bit else 0
                 if data[3 * size + i] & bit and ink >> 4:
                     c = ink >> 4
-                if native:
-                    c = sum(
+                if native or opaque_corridor:
+                    source_ink = sum(
                         ((rom[start + 2 + i * 4 + n] & bit) != 0) << n for n in range(4)
                     )
+                    if native:
+                        c = source_ink
+                    else:
+                        # Coverage belongs to the original SMS planes, not
+                        # to the reduced target masks. Only index 0 is clear.
+                        if not source_ink:
+                            continue
+                        if special is not None:
+                            assert source_ink < len(special), (pose, source_ink)
+                            c = special[source_ink]
+                        if source_ink == 1 or not c:
+                            c = 12
                 if c:
                     pixels.setdefault((-1 - x - k if mirror else x + k, y + r), c)
     if not pixels:
@@ -175,20 +216,32 @@ def player_record(cart, rom, pose, mirror, native):
     return bytes([first[2], count]) + attrs + masks + colours
 
 
-def pack_players(cart, rom, put):
+def pack_players(cart, rom, put, arthur=None):
     directory = bytearray(2048)
     bank, addr = 108, 0xA000
     for key in range(512):
         pose = key & 127
-        if pose >= 82 or pose in (76, 77, 79, 80):
+        flash = key < 256 and 82 <= pose <= 104 and arthur is not None
+        if flash:
+            pose = pose - 82 if pose < 104 else 81
+            record = arthur.record(pose, key & 128, flash=True)
+        elif pose >= 82:
             continue
-        record = player_record(cart, rom, pose, key & 128, key >= 256)
+        elif arthur is not None and key < 256 and pose in arthur.mapping:
+            record = arthur.record(pose, key & 128)
+        else:
+            record = player_record(cart, rom, pose, key & 128, key >= 256 or pose in (76, 77, 79, 80))
         if not record:
             continue
         if addr + len(record) > 0xC000:
             bank, addr = bank + 1, 0xA000
         assert bank < 128
         put(bank // 2, addr - 8192 * (1 - bank % 2), record)
-        struct.pack_into("<BH", directory, key * 4, bank, addr)
+        # Only the original descriptor cells belong to the composite.
+        # Other SMS actors may also use patterns <28 (e.g. spell effects).
+        ptr = word(rom, 0x3A7B + 2 * pose)
+        cells = rom[word(rom, ptr)]
+        assert 0 < cells <= 28
+        struct.pack_into("<BHB", directory, key * 4, bank, addr, cells)
         addr += len(record)
     put(32, 0x8800, directory)

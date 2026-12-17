@@ -415,7 +415,8 @@ for small, bitmap, adaptive in [
             cart[n + i + 7] = 2
             cart[n + i + 8] = 3
             cart[n + i + 15] = 11
-        spells = pack_poses(cart, rom, pose_inks, archive)
+        spells = pack_poses(cart, rom, pose_inks,
+                            None if os.environ.get("GNG_SPRITE_CONVERTER") else archive)
         # Source outline 1 is masked out. Reuse its lookup slot for opaque contours.
         for i in (0x1100, 0x1110):
             cart[n + i + 1] = 14
@@ -531,7 +532,13 @@ for small, bitmap, adaptive in [
         assert len(cart) == 512 * 1024
     if bitmap and small:
         from wide import extend
-        extend(cart, rom, out, ink_maps)
+        arthur = None
+        converter = os.environ.get("GNG_SPRITE_CONVERTER")
+        if converter:
+            assert archive, "GNG_SPRITE_CONVERTER requires --arthur ZIP"
+            from arthur_rgb import ArthurRGB
+            arthur = ArthurRGB(rom, archive, converter)
+        extend(cart, rom, out, ink_maps, arthur)
     path = asm.with_suffix(".rom")
     # openMSX may still have the previous cartridge memory-mapped.
     with TemporaryDirectory(dir=path.parent) as stage:

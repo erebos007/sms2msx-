@@ -11,10 +11,14 @@ frame_late:
     jr z,render_now
     ld hl,frame_streak
     ld a,(hl)
+IFDEF GNG_PRESENT_CAP
+    cp GNG_PRESENT_CAP
+ELSE
 IFDEF GNG_DUO
     cp 6
 ELSE
     cp 3
+ENDIF
 ENDIF
     jr nc,render_now
     inc (hl)

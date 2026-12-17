@@ -12,12 +12,11 @@ defc temp=$fb80
     jr nz,normal_mode
     ld a,($c317)
     and 127
-    cp 75
-    jr nz,legacy_sat
+    sub 75
+    cp 6
+    jr nc,legacy_sat
 normal_mode:
-    ld a,($e78f)
-    or a
-    jr nz,legacy_sat
+    call $9f80
     jr game_sat
 check_zone:
     ld a,($e74b)
@@ -39,7 +38,7 @@ game_sat:
     ld a,(hl)
     cp $d0
     jp z,finish
-    ld a,($c317)
+    call $87c0
     ld l,a
     ld h,0
     add hl,hl
@@ -58,11 +57,15 @@ dir_ready:
     inc hl
     ld a,(hl)
     inc hl
-    ld h,(hl)
+    ld c,(hl)
+    inc hl
+    ld b,(hl)
+    ld h,c
     ld l,a
     ld a,($c202)
     cp (hl)
     jr nz,no_player
+    push bc ; SMS descriptor cell count in B, saved across uploads
     inc hl
     ld b,(hl)
     inc hl
@@ -100,16 +103,17 @@ coordinates:
     push af
     jr nz,coordinates
     pop af
-    ld a,($c317)
+    call $87c0
     ld b,a
     ld a,(cached)
     cp b
     jr nz,refresh_player
     ld a,b
     and 127
-    cp 75
-    jr nz,player_ready
-    ; Cached pose: skip pattern payload, refresh only animated line colours.
+    sub 75
+    cp 6
+    jr nc,player_ready
+    ; Six spell poses share the cached pattern, but colours may animate.
     push de
     ld d,0
     ex de,hl
@@ -123,6 +127,7 @@ coordinates:
 refresh_player:
     call upload
 player_ready:
+    pop bc
     ld hl,$c200
 skip_player:
     ld a,(hl)
@@ -131,10 +136,12 @@ skip_player:
     inc hl
     inc hl
     ld a,(hl)
-    inc hl
     cp 28
-    jr c,skip_player
-    dec hl
+    jr nc,first_object
+    inc hl
+    djnz skip_player
+    jr objects
+first_object:
     dec hl
     dec hl
     jr objects
@@ -162,11 +169,11 @@ objects:
     ld (de),a
     ld a,(hl)
     inc hl
-    push hl
-    dec e
-    dec e
-    call cell
-    pop hl
+    call $8381 ; compact compatible lance cells, otherwise ordinary live cell
+    nop
+    nop
+    nop
+    nop
     ld a,e
     add a,4
     ld e,a
@@ -242,8 +249,9 @@ upload_colours:
     jr z,zone_inks
     ld a,($c317)
     and 127
-    cp 75
-    jp z,$9f00
+    sub 75
+    cp 6
+    jp c,$9f00
     otir
     ret
 zone_inks:
