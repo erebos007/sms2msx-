@@ -437,6 +437,10 @@ no_carry:
     jr nz,edge_row
     ret
 adjust:
+    ; R18 must never change while a VDP command is active.
+    ; Keep the published correction (and its sprite transform) on a miss.
+    call ce_status
+    ret nz
     ld a,(origin)
     ld b,a
     ld a,(visual)
@@ -530,9 +534,9 @@ cache_copy:
     ld a,(front)
     xor 1
     ld (hit+7),a
+    call adjust
     ld hl,hit
-    call issue
-    jp adjust
+    jp issue
 
 sprite_inks:
     ld a,2

@@ -34,6 +34,8 @@ continue_copy:
     call $e7d8
     pop af
     ld (part),a
+    ; Publish the fine offset in the idle window before launching HMMM.
+    call adjust
     ld hl,command
     call issue
     ld a,(command+2)
@@ -62,6 +64,8 @@ ELSE
     ld (part),a
 submit:
     call $e7d8
+    ; Publish the fine offset in the idle window before launching HMMM.
+    call adjust
     ld hl,command
     call issue
     ld a,(command+2)

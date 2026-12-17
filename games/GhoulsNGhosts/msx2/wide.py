@@ -124,7 +124,7 @@ def extend(cart, rom, out, ink_maps, arthur=None):
         assert len(painter) <= 0x400, "painter overlaps stripe worker"
         symbols = dict(re.findall(r"^(\w+)\s*= \$([0-9A-Fa-f]+)",
             (out / "gng-ascii8-s5-bitmap.map").read_text(), re.M))
-        names = ("part", "cached", "front", "command", "ce_status", "issue")
+        names = ("part", "cached", "front", "command", "ce_status", "issue", "adjust")
         src = out / "scroll_stripes.asm"
         src.write_text(f"defc STRIPE={stripe}\n" +
             ("defc GNG_SCROLL_OVERLAP=1\n" if os.environ.get("GNG_SCROLL_OVERLAP") == "1" else "") + "".join(

@@ -83,7 +83,7 @@ debug set_bp 0x06be {$t>0 && [debug read memory 0]==195 && [debug read memory 0x
  close $fd
 }
 
-debug set_bp 0xec28 {$t in {901 903 913 915 943 945 972 975} && [debug read memory 0xe760]} {
+debug set_bp 0xec28 {$t in {901 903 913 915 943 945 972 974 975} && [debug read memory 0xe760]} {
  set fd [open "$::env(LOG)-persist-$t.bin" wb]
  puts -nonewline $fd [debug read_block memory 0xe761 24]
  puts -nonewline $fd [debug read_block memory 0xc03b 1]

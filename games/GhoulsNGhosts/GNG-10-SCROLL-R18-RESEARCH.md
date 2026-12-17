@@ -21,3 +21,7 @@ Critères A/B : delta d'origine visuelle par VBlank (incluant R18 réellement pu
 
 ## Ordre
 GNG08B charge/projectiles reste la priorité; GNG09 acteurs ensuite. GNG10 traiter inversion + sécurité R18/CE; GNG11 comparer les masques et optimiser seulement si gain démontré. Si risque matériel P1 démontré avant, ouvrir un correctif isolé au premier lot vidéo. Aucune Action ni ROM publiée.
+
+## Résultat expérimental GNG10A
+
+Voir [GNG-10A-VALIDATION.md](GNG-10A-VALIDATION.md). Chemin corridor : 494 changements R18 avec CE=1 au témoin, zéro après garde et publication avant HMMM; 54/54 pages et simulation échantillonnée identique. Compromis démontré de cadence selon tailles de tranches. Ce n'est ni une reproduction de corruption physique ni un gain de fluidité. Maintenir une distinction entre état demandé et correction publiée, instrumenter l'état CE au point d'écriture. La preuve se limite au renderer et aux routes testés. La note générique est dans main/docs/FRAMEWORK_SCROLLING.md; runtime et preuves GNG restent sur branche, jusqu'à qualification indépendante.
