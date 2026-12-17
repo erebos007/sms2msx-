@@ -6,6 +6,8 @@
 #         A partir de l'image 1000, impulsions sur Espace (saut) toutes les 90 images pendant 25 images.
 #         Des points d'arret sur les ecritures des ports 0x99 (registre 2 = page affichee) et 0x9A (palette) comptent celles qui
 #         tombent hors du retour de balayage vertical (bit VR du registre d'etat 2) a partir de l'image 800.
+# balayage : la fleche droite est relachee au debut du balayage (Ryu reste immobile) ; chaque ligne `balayage` donne aussi
+#         la CRAM SMS complete (32 octets en hexadecimal : 16 couleurs de decor puis 16 de sprites).
 # intro : ROM NG_KEEP_INTRO=1. Espace par impulsions des l'image 300 (intro, ecrans de titre), puis a partir de
 #         l'image 1500 fleche droite maintenue et impulsions sur N. A partir de l'image 2700, balayage des 32 couples
 #         stage/acte : poke de $DFD0/$DFD1 et de $DFF4 (mode suivant = 7), 200 images chacun, avec journal et capture.
@@ -66,6 +68,12 @@ set tick_base 0
 
 proc game_state {} {
     return "mode=[peek 0xdff2] stage=[peek 0xdfd0] act=[peek 0xdfd1]"
+}
+
+proc cram_hex {} {
+    set s ""
+    for {set i 0} {$i < 32} {incr i} { append s [format "%02x" [peek [expr {0xf020 + $i}]]] }
+    return $s
 }
 
 proc cram_sum {} {
@@ -130,11 +138,12 @@ proc step {} {
                 poke 0xdfd0 $st
                 poke 0xdfd1 $ac
                 poke 0xdff4 7
+                keymatrixup 8 0x80
                 set tick_base $ticks
             }
             if {$r == $sweeplen - 10} { screenshot ${prefix}_s${st}a${ac}.png }
             if {$r == $sweeplen - 1} {
-                puts $out "balayage stage=$st acte=$ac ticks=[expr {$ticks - $tick_base}] [game_state] palette=[cram_sum]"
+                puts $out "balayage stage=$st acte=$ac ticks=[expr {$ticks - $tick_base}] [game_state] palette=[cram_sum] cram=[cram_hex]"
                 flush $out
             }
         }
