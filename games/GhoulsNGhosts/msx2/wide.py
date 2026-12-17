@@ -68,6 +68,13 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     fire = assemble(out, "fire_inks")
     assert len(fire) <= 0x100
     put(32, 0x9f00, fire)
+    if arthur is not None:
+        charge = assemble(out, "charge_pose")
+        assert len(charge) <= 0x40
+        put(32, 0x87c0, charge)
+    else:
+        # Same call site, no private-art alternate records.
+        put(32, 0x87c0, bytes.fromhex("3a17c3c9"))
     pack_players(cart, rom, put, arthur)
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
@@ -203,9 +210,13 @@ def pack_players(cart, rom, put, arthur=None):
     bank, addr = 108, 0xA000
     for key in range(512):
         pose = key & 127
-        if pose >= 82:
+        flash = key < 256 and 82 <= pose <= 104 and arthur is not None
+        if flash:
+            pose = pose - 82 if pose < 104 else 81
+            record = arthur.record(pose, key & 128, flash=True)
+        elif pose >= 82:
             continue
-        if arthur is not None and key < 256 and pose in arthur.mapping:
+        elif arthur is not None and key < 256 and pose in arthur.mapping:
             record = arthur.record(pose, key & 128)
         else:
             record = player_record(cart, rom, pose, key & 128, key >= 256 or pose in (76, 77, 79, 80))

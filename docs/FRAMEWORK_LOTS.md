@@ -1,3 +1,7 @@
+## 17 décembre 2026 — GNG08B, contrat réutilisable des sprites
+
+Charge : 46 variantes précalculées, aucune mutation de palette commune; preuves Gearsystem/openMSX, limites et reproduction dans [GNG08B](../games/GhoulsNGhosts/GNG-08B-VALIDATION.md). Le [contrat de présentation](FRAMEWORK_SPRITE_PRESENTATION.md) capitalise l'opacité source, la propriété des cellules, les clés de cache, l'animation de palette et les budgets SAT. Qualification partielle, pas de promotion de code spécifique au cœur. Piste de scrolling fin, sécurité R18/CE et masques dans [GNG10/11](../games/GhoulsNGhosts/GNG-10-SCROLL-R18-RESEARCH.md).
+
 ## 14 décembre 2026 — Ghouls Duo, base 91507d8
 
 SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.

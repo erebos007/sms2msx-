@@ -38,7 +38,7 @@ game_sat:
     ld a,(hl)
     cp $d0
     jp z,finish
-    ld a,($c317)
+    call $87c0
     ld l,a
     ld h,0
     add hl,hl
@@ -103,7 +103,7 @@ coordinates:
     push af
     jr nz,coordinates
     pop af
-    ld a,($c317)
+    call $87c0
     ld b,a
     ld a,(cached)
     cp b

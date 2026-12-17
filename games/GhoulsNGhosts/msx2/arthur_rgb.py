@@ -126,12 +126,20 @@ class ArthurRGB:
                    for p in self.palettes)
 
     @lru_cache(maxsize=None)
-    def fit(self, pose, row, limit):
+    def fit(self, pose, row, limit, flash=False):
         counts = Counter(v for v in row if v)
         if not counts:
             return (), (0,) * 16, 0
         mapped = self.mapping[pose]
         colours = self.desired[pose]
+        if flash:
+            # SMS CRAM entries 6/7 become white at full charge.
+            mapped = dict(mapped)
+            colours = dict(colours)
+            for v in (6, 7):
+                if v in mapped:
+                    mapped[v] = 1
+                    colours[v] = (255, 255, 255)
         choices = sorted({mapped[v] for v in counts})
         if len(choices) <= limit:
             candidates = [tuple(choices)]
@@ -149,7 +157,7 @@ class ArthurRGB:
         pixels = tuple(nearest(v, palette) if v else 0 for v in row)
         return palette, pixels, cost(palette)
 
-    def record(self, pose, mirror):
+    def record(self, pose, mirror, flash=False):
         first, pixels = sms_pixels(self.rom, pose, mirror)
         if not pixels:
             return b''
@@ -168,7 +176,7 @@ class ArthurRGB:
                 strips.append((left, rows))
             opts = []
             for budgets in product(range(1, 4), repeat=len(strips)):
-                fitted = [[self.fit(pose, row, n) for row in rows]
+                fitted = [[self.fit(pose, row, n, flash) for row in rows]
                           for (_, rows), n in zip(strips, budgets)]
                 slots = sum(max(len(p) for p, _, _ in f) for f in fitted)
                 if slots <= 6:

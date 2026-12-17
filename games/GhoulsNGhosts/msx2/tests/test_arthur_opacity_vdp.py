@@ -37,6 +37,7 @@ def main():
         bank = 64 * 8192
         image[bank + 0x400:bank + 0x400 + len(worker)] = worker
         image[bank + 0x1f00:bank + 0x1f00 + len(inks)] = inks
+        image[bank + 0x7c0:bank + 0x7c4] = bytes.fromhex("3a17c3c9")
         image[bank + 0x800:bank + 0x804] = bytes([108, 0, 0xa0, 1])
         image[108 * 8192:108 * 8192 + len(record)] = record
         path = work / 'opacity.rom'

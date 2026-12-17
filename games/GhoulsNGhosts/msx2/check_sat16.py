@@ -46,8 +46,12 @@ def audit(data, cart):
         )
         pose, cached = frame[-2:]
         if cached != 255 and frame[195] != 208:
-            assert pose == cached
-            entry = 0x80800 + 4 * pose
+            npose = pose & 127
+            keys = {pose}
+            if npose < 22 or npose == 81:
+                keys.add(pose + (82 if npose < 22 else 23))
+            assert cached in keys
+            entry = 0x80800 + 4 * cached
             bank, lo, hi = cart[entry : entry + 3]
             off = bank * 8192 + (hi - 160) * 256 + lo
             n = cart[off + 1]

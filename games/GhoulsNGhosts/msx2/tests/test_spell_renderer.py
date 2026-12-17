@@ -72,6 +72,7 @@ def main():
         bank = 64 * 8192
         second[bank+0x0400:bank+0x0400+len(sprite)] = sprite
         second[bank+0x0780:bank+0x0780+64] = lookup
+        second[bank+0x07c0:bank+0x07c4] = bytes.fromhex("3a17c3c9")
         second[bank+0x1f00:bank+0x1f00+len(ink_writer)] = ink_writer
         for pose in range(75, 81):
             p = bank + 0x0800 + 4*pose
