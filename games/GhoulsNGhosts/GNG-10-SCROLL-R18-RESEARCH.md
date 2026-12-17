@@ -25,3 +25,7 @@ GNG08B charge/projectiles reste la priorité; GNG09 acteurs ensuite. GNG10 trait
 ## Résultat expérimental GNG10A
 
 Voir [GNG-10A-VALIDATION.md](GNG-10A-VALIDATION.md). Chemin corridor : 494 changements R18 avec CE=1 au témoin, zéro après garde et publication avant HMMM; 54/54 pages et simulation échantillonnée identique. Compromis démontré de cadence selon tailles de tranches. Ce n'est ni une reproduction de corruption physique ni un gain de fluidité. Maintenir une distinction entre état demandé et correction publiée, instrumenter l'état CE au point d'écriture. La preuve se limite au renderer et aux routes testés. La note générique est dans main/docs/FRAMEWORK_SCROLLING.md; runtime et preuves GNG restent sur branche, jusqu'à qualification indépendante.
+
+## Résultat expérimental GNG10B
+
+[Qualification GNG10B](GNG-10B-VALIDATION.md) : profil non uniforme optionnel, (16,48)x3 sélectionné parmi 15 partitions. Garde CE conservée, 53 flips et six inversions de page à gauche, 54/54 pages vérifiées, sauts >2 px 83->53 et répétitions 282->219, retard max 7->9 px. Le choix reste spécifique à la route; pas de généralisation du runtime ni de garantie physique. Le paramétrage du scheduler et les critères de mesure sont réutilisables.

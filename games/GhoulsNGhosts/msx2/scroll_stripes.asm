@@ -16,8 +16,10 @@ IFDEF GNG_SCROLL_OVERLAP
     ld (command+3),a
     xor 1
     ld (command+7),a
+IFNDEF GNG_SCROLL_PROFILE
     ld a,STRIPE
     ld (command+10),a
+ENDIF
     ld a,1
     ld (part),a
 continue_copy:
@@ -36,10 +38,26 @@ continue_copy:
     ld (part),a
     ; Publish the fine offset in the idle window before launching HMMM.
     call adjust
+IFDEF GNG_SCROLL_PROFILE
+    ; Table keyed by starting row; build validates a complete partition.
+    ld a,(command+2)
+    ld l,a
+    ld h,0
+    ld de,stripe_sizes
+    add hl,de
+    ld a,(hl)
+    ld (command+10),a
+    ld hl,command
+    call issue
+    ld a,(command+10)
+    ld hl,command+2
+    add a,(hl)
+ELSE
     ld hl,command
     call issue
     ld a,(command+2)
     add a,STRIPE
+ENDIF
     ld (command+2),a
     ld (command+6),a
     ret
