@@ -20,12 +20,13 @@ debug set_bp $::env(READY) {!$finished && [b 0xc100]==165 && [b 0x4000]==65 && [
  if {!$inited} {
   set inited 1
   set seed [readbin "$folder/terrain.bin"]
+  if {[info exists ::env(NPAGE)] && $::env(NPAGE)==3} {debug write_block VRAM 32768 $seed}
   debug write_block VRAM 65536 $seed
   debug write_block VRAM 98304 $seed
   debug write_block VRAM [expr {960*128}] [readbin "$folder/atlas.bin"]
  }
  lassign [lindex $jobs $i] j t pg old o fine ncmd nrow size chunks
- if {$j!=$i || $pg==[b 0xc110] || [ce]} {fail "invalid job"}
+ if {$j!=$i || ($pg==[b 0xc110] && ($ncmd!=0 || $nrow!=0)) || [ce]} {fail "invalid job"}
  set front [b 0xc110]
  set saved [debug read_block VRAM [expr {$front*32768}] 24576]
  debug write_block memory 0xc400 [readbin "$folder/$i.plan"]

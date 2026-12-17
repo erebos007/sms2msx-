@@ -141,7 +141,11 @@ def plan(rom, page, origin, hud, actors, atlas, gap=None):
 
 
 def run(rom, capture, gap=None):
-    pages=None;front=0;counts=Counter();worst=[];atlas_hash=None
+    npage=int(os.environ.get("NPAGE","2"))
+    assert npage in (2,3)
+    available=list(range(4-npage,4))
+    ideal=[int(x) for x in Path(os.environ["PAGE_POLICY"]).read_text().splitlines()] if "PAGE_POLICY" in os.environ else None
+    pages=None;front=2;counts=Counter();worst=[];atlas_hash=None
     out=[]
     for t,pg,o,ce,n,used,owner,r18,ids,cmds,v,s in load(capture):
         clean=bytearray(v[pg*32768:pg*32768+24576])
@@ -168,10 +172,20 @@ def run(rom, capture, gap=None):
         for desc in hud+actors:blit(independent,v,*desc)
         assert independent==v[pg*32768:pg*32768+24576],(t,'independent composition mismatch')
         if pages is None:
-            pages=[Page(o,bytearray(read_page(rom,o)),[],[]) for _ in range(2)]
-        target=front^1;old_origin=pages[target].origin
+            pages={pg:Page(o,bytearray(read_page(rom,o)),[],[]) for pg in available}
+        if ideal:
+            target=ideal[len(out)]
+        elif os.environ.get("FRONT_REUSE")=="1" and (pages[front].origin,pages[front].hud,pages[front].actors)==(o,hud,actors):
+            target=front
+        else:
+            target=min((pg for pg in available if pg!=front),key=lambda p:(abs(pages[p].origin-o),pages[p].hud!=hud,pages[p].actors!=actors,p))
+        old_origin=pages[target].origin
         old_front=bytes(pages[front].bitmap)
-        ops=plan(rom,pages[target],o,hud,actors,v,gap)
+        if target==front:
+            assert pages[target].origin==o and pages[target].bitmap==v[pg*32768:pg*32768+24576]
+            ops=[]
+        else:
+            ops=plan(rom,pages[target],o,hud,actors,v,gap)
         assert pages[target].bitmap==v[pg*32768:pg*32768+24576],(t,'dirty plan mismatch')
         assert pages[front].bitmap==old_front
         counts['publications']+=1;counts['exact_bytes']+=24576
@@ -195,7 +209,7 @@ def export(rom,capture,folder,gap=None):
     (folder/'atlas.bin').write_bytes(jobs[0][6])
     meta=[]
     for i,(t,target,old,o,ops,expected,atlas,r18) in enumerate(jobs):
-        pg=2+target
+        pg=target
         records=[];ncmd=nrow=0
         for kind,d,data in ops:
             if kind=='upload':
@@ -255,7 +269,8 @@ def main(romfile,capture,out,audit_only=False):
         symbols=dict(re.findall(r'^(\w+)\s*= \$([0-9A-Fa-f]+)',asm.with_suffix('.map').read_text(),re.M))
         env=dict(os.environ)
         env.update({k:'0x'+symbols[v] for k,v in dict(READY='ready_job',DONE='job_done',ISSUE='vdpq_issue',UPLOAD='upload',REFILL='refill').items()})
-    for name,gap in [('plans',None),('plans-8',8)]:
+    variants=[('plans',None)] if 'NPAGE' in os.environ else [('plans',None),('plans-8',8)]
+    for name,gap in variants:
         folder=out/name;result=out/(name+'.log')
         export(rom,capture,folder,gap)
         if not audit_only:
@@ -263,7 +278,7 @@ def main(romfile,capture,out,audit_only=False):
             with (out/(name+'.console')).open('w') as log:
                 subprocess.run(['xvfb-run','-a','openmsx','-machine','C-BIOS_MSX2','-cart',str(asm.with_suffix('.bin')),'-romtype','Normal','-script',str(HERE/'dirty_replay.tcl')],env=env,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=90)
         audit(folder,result)
-    print('PASS: 338 real VDP bitmap commits, previous front unchanged at each commit; not gameplay cadence.')
+    print(f'PASS: {169*len(variants)} real VDP bitmap commits, previous front unchanged at each commit; not gameplay cadence.')
 
 if __name__=='__main__':
     main(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve(),Path(sys.argv[3]).resolve(),'--audit-only' in sys.argv[4:])
