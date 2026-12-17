@@ -380,7 +380,10 @@ for small, bitmap, adaptive in [
         pacing = out / (name + "-pacing.asm")
         cap = int(os.environ.get("GNG_PRESENT_CAP", "6"))
         assert 0 <= cap <= 6
+        debt = int(os.environ.get("GNG_FRAME_DEBT", "6"))
+        assert 1 <= debt <= 16
         pacing.write_text(mode + (f"defc GNG_PRESENT_CAP={cap}\n" if cap != 6 else "")
+                          + (f"defc GNG_FRAME_DEBT={debt}\n" if debt != 6 else "")
                           + here.joinpath("pacing.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(pacing)], cwd=root, check=True)
         pace = pacing.with_suffix(".bin").read_bytes()

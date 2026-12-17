@@ -117,6 +117,18 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     assert int(painter_symbols["wait_ce"], 16) == 0xA406
     assert int(painter_symbols["erase"], 16) == 0xA469
     assert len(painter) <= 0x800
+    residency = os.environ.get("GNG_BITMAP_RESIDENCY", "0")
+    assert residency in ("0", "1")
+    if residency == "1":
+        assert len(painter) <= 0x500, "painter overlaps residency helper"
+        assert int(painter_symbols["draw"], 16) == 0xA4B6
+        assert int(painter_symbols["filter_only"], 16) == 0xA544
+        helper = assemble(out, "bitmap_residency")
+        assert len(helper) <= 0x100, "residency worker exceeds A900 slot"
+        painter = bytearray(painter)
+        assert painter[0xB6:0xB9] == bytes.fromhex("cd69a4")
+        painter[0xB6:0xB9] = bytes.fromhex("c300a9")
+        put(33, 0xA900, helper)
     put(33, 0xA400, painter)
     stripe = int(os.environ.get("GNG_SCROLL_STRIPE", "0"))
     profile = os.environ.get("GNG_SCROLL_PROFILE", "")
@@ -150,7 +162,7 @@ def extend(cart, rom, out, ink_maps, arthur=None):
             + ("\nstripe_sizes:\n    defb " + ",".join(map(str, sizes)) + "\n" if profile else ""))
         subprocess.run(["z88dk-z80asm", "-b", "-m", str(src)], check=True)
         code = src.with_suffix(".bin").read_bytes()
-        assert len(code) <= 0x800
+        assert len(code) <= (0x100 if residency == "1" else 0x800)
         put(33, 0xA800, code)
     for zone in (0, 1):
         put(33, 0x8000 + zone * 0x1200, atlas(rom, zone) + hud(rom))

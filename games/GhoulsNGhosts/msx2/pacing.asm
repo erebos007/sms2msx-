@@ -17,7 +17,11 @@ begin_tick:
     push hl
     ld hl,frame_stamp
     sub (hl)
+IFDEF GNG_FRAME_DEBT
+    cp GNG_FRAME_DEBT
+ELSE
     cp 6
+ENDIF
     call nc,frame_begin
     pop hl
     pop af
