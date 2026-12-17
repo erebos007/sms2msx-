@@ -87,6 +87,10 @@ def extend(cart, rom, out, ink_maps, arthur=None):
         # Same call site, no private-art alternate records.
         put(32, 0x87c0, bytes.fromhex("3a17c3c9"))
     pack_players(cart, rom, put, arthur)
+    admission = assemble(out, "actor_admission")
+    assert len(admission) <= 0x100
+    put(33, 0xB000, admission)
+    put(33, 0xB100, actor_bounds(cart))
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
     # The upper ASCII8 window changes with the tile bank. Keep every
@@ -245,3 +249,34 @@ def pack_players(cart, rom, put, arthur=None):
         struct.pack_into("<BHB", directory, key * 4, bank, addr, cells)
         addr += len(record)
     put(32, 0x8800, directory)
+
+
+def actor_bounds(cart):
+    """Worst geometric player occupancy over all presentation variants."""
+    table = bytearray(1024)
+    def record(key):
+        bank, lo, hi, cells = cart[0x80800+4*key:0x80804+4*key]
+        if not bank:
+            return None
+        p = bank*8192+(hi-160)*256+lo
+        first, slots = cart[p:p+2]
+        ys = cart[p+2:p+2+2*slots:2]
+        peak = max(sum((y-r)%256 < 16 for r in ys) for y in range(256))
+        return cells, first, slots, peak
+    for key in range(256):
+        pose = key & 127
+        if pose >= 82:
+            continue
+        normal = record(key)
+        if normal is None:
+            continue
+        variants = [normal]
+        if pose < 22 or pose == 81:
+            flash = record(key + (82 if pose < 22 else 23))
+            if flash is not None:
+                variants.append(flash)
+        if any(v[:2] != normal[:2] for v in variants):
+            continue
+        table[4*key:4*key+4] = bytes((*normal[:2], max(v[2] for v in variants),
+                                    max(v[3] for v in variants)))
+    return bytes(table)

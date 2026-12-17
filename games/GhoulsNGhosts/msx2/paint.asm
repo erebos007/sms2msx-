@@ -203,7 +203,7 @@ ENDIF
 start:
     call hud_prepare
 IFDEF WIDE
-    xor a
+    call $b000 ; hardware-only when conservative admission proves safe
 ELSE
     ld a,($c06b)
 ENDIF
