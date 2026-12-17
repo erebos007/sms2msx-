@@ -1,17 +1,42 @@
-# Ninja Gaiden MSX2 : couleurs de Ryu, profil et sprites materiels (v6), base v5
+# Ninja Gaiden MSX2 : couleurs de Ryu, profil, maquette complete (v6), base v5
 
 Branche unique : `work/ninja-gaiden`. Base : v5 (SHA-256 6bff9d7954922d9b09a8bf8c3541ea02f50b2338f9a1da3c893438df85a35bda).
-Outils : `tools/measure_emu.py` + `tools/msxemu.c` + `tools/harness.py` (voir l'en-tete de `measure_emu.py`).
-Scenario de mesure : 500 images de boot, puis fleche droite maintenue, emulateur msxemu (ASCII8, PAL 50 Hz). Aucun essai sur materiel reel.
+Outils : `tools/measure_emu.py` + `tools/msxemu.c` + `tools/harness.py` (emulateur maison), `tools/openmsx_replay.tcl` (openMSX 22.0 en CI),
+workflow `.github/workflows/ninja-gaiden-v6-openmsx.yml` (build + rejeu a chaque push sur `games/NinjaGaiden/{msx,tools}/**`).
+Aucun essai sur materiel reel.
 
 ## Lot v6a : couleurs fixes de Ryu (variante a)
-- Build : `NG_SRC=<sources SMS> sh games/NinjaGaiden/build-shim-v6.sh` ; ROM 524288 octets, SHA-256 627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6, mapper ASCII8.
-- `tools/mk_stage2_v6.py` derive `stage2.asm` v6 de la v5 : le code (`ryu_fix`) et la table (`ryu_tab`) occupent des zones d'octets nuls (E1E3, E2EE, E3E7, fin EBE3) ; aucune adresse existante ne change ; l'etage 2 finit en EBFB (< $EC00, tampons du moteur).
-- Principe : en fin de `pal_changed`, pour chaque ligne de la table (couleur SMS de sprite, case MSX, octets R/B et G), `LUTS[indice de sprite]` pointe vers la case et la palette MSX de la case recoit la couleur fixe. Condition : CRAM[7] = $1B (palette de la foret a pleine intensite) ; sinon rendu v5 (fondus, autres palettes).
-- Couleurs : peau (255,182,72) en case 7 (deja presente), brun-rouge (182,72,72) en case 12, bleu clair (182,182,255) en case 14, bleu (72,72,255) en case 10. Erreur moyenne par pixel de Ryu (L1, max 765) : v5 46,8 ; v6 16,1.
-- Mesure (24 s) : v5 33,25 images de jeu/s, 6,5 images ecran/s ; v6 33,4 et 6,4 ; commandes VDP 14,7 % dans les deux cas. Le code ajoute environ 0,005 % de temps CPU.
-- Effets de bord vus sur une image : environ 92 pixels de decor (0,17 %) teintes (cases 10, 12, 14) ; d'autres sprites qui utilisent le bleu clair du jeu passent du gris au bleu clair.
-- Limites : seule la palette de la foret est couverte ; les autres actes sont a ajouter dans `ryu_tab`.
+- Build : `NG_SRC=<sources SMS> sh games/NinjaGaiden/build-shim-v6.sh` ; ROM 524288 octets, mapper ASCII8, SHA-256 attendu dans le script
+  (60457ec2273a01fcf69f21ea72dba65e37a7a544de38740e0ad70dfd8271e97d). La CI reconstruit la meme ROM avec z88dk 2.5 du depot.
+- `tools/mk_stage2_v6.py` derive `stage2.asm` v6 de la v5 : code `ryu_fix` et table `ryu_tab` dans des zones d'octets nuls (E1E3, E2EE, E3E7, fin EBE3),
+  sans deplacer d'adresse ; l'etage 2 finit en EBFB (< $EC00, tampons du moteur).
+- Principe : en fin de `pal_changed`, pour chaque ligne de la table (couleur SMS de sprite, case MSX, octets R/B et G), `LUTS[indice de sprite]` pointe
+  vers la case et la palette MSX de la case recoit la couleur fixe. Les fondus (CRAM differente) gardent le rendu v5.
+- Garde : CRAM[12] = $2F, valeur propre a la palette de la foret parmi les 9 palettes de decor releves (stage 0). La garde precedente (CRAM[7] = $1B) etait
+  aussi vraie au stage 3 : corrigee.
+- Couleurs : peau (255,182,72) case 7, brun-rouge (182,72,72) case 12, bleu clair (182,182,255) case 14, bleu (72,72,255) case 10. Erreur moyenne par pixel
+  de Ryu (L1, max 765) : v5 46,8 ; v6 16,1. Environ 92 pixels de decor (0,17 %) teintes dans la scene testee.
+- Verifie sous emulateur : foret (stage 0) LUTS[3..6] = 7, 12, 14, 10 avec les octets de palette de la table ; stage 3 et stage 1 : aucune modification.
+
+## Palettes relevees (stages et actes numerotes de 0, 32 couples, chargement force par poke de $DFD0, $DFD1, $DFF4 = 7)
+- Palette de sprites : identique pour 31 couples sur 32 (indices 2 a 6 = $3F, $2B, $16, $3A, $35) ; seule la scene sombre du stage 3 acte 1 differe.
+  Les couleurs de Ryu sont donc constantes : seule la palette de decor change.
+- Palettes de decor distinctes : 9 (stage 0 commune aux 4 actes ; stages 1, 2, 4, 5, 6, 7 : une par stage ; stage 3 : deux).
+- Les 32 couples demarrent, font avancer le compteur de ticks et affichent du contenu pendant 700 images (emulateur maison). Seul le stage 0 a la table fixe de Ryu.
+
+## Maquette complete (ROM avec intro, `NG_KEEP_INTRO=1`)
+- openMSX (CI, C-BIOS MSX2, PAL) : le jeu complet passe de l'intro (mode 1) aux modes 2, 4/5, 6 puis 7 (jeu, stage 0 acte 2) vers l'image 2150 avec
+  seulement des appuis sur Espace, puis tourne sans blocage jusqu'a l'image 4000 (fleche droite maintenue, impulsions sur N). Le compteur de ticks
+  s'arrete quelques centaines d'images au debut du mode 7 (attente du debut de manche), puis reprend.
+- Le script balaye ensuite les 32 couples stage/acte (200 images chacun) et journalise ticks, etat et somme de controle de la palette.
+
+## Cadence mesuree
+| Mesure (parcours marche a droite, PAL) | Images de jeu/s | Images ecran/s |
+|---|---|---|
+| Emulateur maison, v5 | 33,25 | 6,5 |
+| Emulateur maison, v6 | 33,4 | 6,4 |
+| openMSX 22.0 (CI), images 800 a 1600 | environ 34 | environ 6,2 |
+| openMSX 22.0, parcours complet (mode 7, images 2600 a 4000) | environ 32 | environ 4,8 |
 
 ## Profil du temps CPU (v6, 1000 images de marche, % du temps total)
 | Zone | % |
@@ -20,18 +45,18 @@ Scenario de mesure : 500 images de boot, puis fleche droite maintenue, emulateur
 | Moteur de copie (banque 51) | 25,0 |
 | Etage 2 (emulation VDP/E/S, conversion, SAT, palette) | 51,5 |
 
-Etage 2, regroupement des routines principales (cumul des routines listees, % du temps total) :
-- Conversion des tuiles et noms : sh_row 6,5 ; nm_row 2,7 ; autres routines associees (sh_try, calc_off, mark_tdirty, ptb/ptc) : environ 1,7.
-- Chargement de la SAT : su_r2 2,6 ; su_fwd 2,0 ; su_r1 1,3 ; ob_sl 1,1 ; ob_fast 0,3.
-- Emulation des ports VDP : vset_w 2,2 ; vram_load 2,1 ; vdata 1,6 ; vs_a 0,9 ; shim_rst0 1,0 ; vram_store 0,4 ; rx 0,7 ; do_in_stat 0,7.
-- Commandes et attente VDP : vdp_cmd 3,1 ; vdp_busy 2,0 ; dans le moteur, eng_vdp_status 5,3.
-- Palette (nearest + LUT + recoloriage + CRAM) : pl_i/pd1/pd2/pl_n/pl_dist 3,8 ; l2c_l 1,8 ; vd_cram 1,7 ; sr_c/sr_l 2,1 (total environ 9,4). Les palettes ne changent que par rafales (18 images sur 600, tous les 5 images pendant des fondus/eclairs), donc ce cout est concentre dans ces moments.
-- Changement de banque (L_EA0C, L_EA2F, msx_bank_a, L_EBDD, msx_wfc) : environ 4,0.
+Etage 2 : conversion des tuiles et noms environ 10,9 % ; chargement de la SAT environ 7,6 % ; emulation des ports VDP environ 9,6 % ;
+commandes et attente VDP 5,1 % (etage 2) + 5,3 % (moteur) ; palette environ 9,4 % en moyenne (par rafales, environ 187 000 cycles par changement de CRAM) ;
+changements de banque environ 4,0 %. Le jeu SMS ne prend que 23,5 % du temps pour 33 images/s : le surcout est dans le shim et le moteur.
 
-Le jeu SMS lui-meme n'utilise que 23,5 % du temps pour 33 images/s : l'essentiel du budget est dans le shim et le moteur, pas dans la logique du jeu.
+## Defilement : pistes (hypotheses a valider sous openMSX)
+- SCREEN 4 (tuiles) ecarte : 70 % des lignes de 8 pixels des tuiles du decor ont plus de 2 couleurs.
+- R#18 + anneau de 16 px avec bascule de page (copie de 1/16 d'ecran par pas), pas pairs pour garder HMMM aligne, zone de HUD fixe par interruption de ligne.
+- Camera a zone morte ; parallaxe a cadences differentes.
+- Penguin Land : frameskip adaptatif (`SMS2MSX_FAST_GAME=auto`) : la simulation tourne a chaque tick, le rendu est saute au plus 3 fois de suite.
+  Ici le surcout fixe par tick (environ 30 ms pour 20 ms disponibles en PAL) empeche ce gain.
 
-## Pistes (hypotheses a mesurer, non implementees)
-1. Palette : ne pas relancer toute la chaine (nearest + LUT2 + recoloriage) a chaque etape d'un fondu.
-2. SAT : eviter le recopiage complet quand la SAT SMS n'a pas change.
-3. Changement de banque : regrouper les appels au moteur.
-4. Sprites materiels de Ryu : au plus 0,8 image ecran/s (environ 12 %) d'apres l'exclusion de Ryu du moteur ; a faire apres les points 1 a 3.
+## Suite
+1. Maquette : jouer les 4 actes du stage 0 puis les autres stages ; consigner ce qui s'affiche mal (palettes, sprites, son).
+2. Table `ryu_tab` par palette (9 palettes) : demande de deplacer la table dans la banque 51 (la RAM de l'etage 2 est pleine).
+3. Prototype de defilement R#18 sous openMSX ; puis SAT et attente VDP seulement si elles bloquent la maquette.

@@ -3,11 +3,12 @@
 Usage : mk_stage2_v6.py <stage2_v5.asm> <stage2_v6.asm>
 Les 4 zones d'octets nuls de la v5 (E1E3, E2EE, E3E7, fin EBE3) accueillent le code et la table :
 aucune adresse existante ne bouge. La table ryu_tab (couleur SMS de sprite, case MSX, octet R/B, octet G)
-n'est appliquee que si CRAM[7] = $1B (palette de la foret a pleine intensite)."""
+n'est appliquee que si CRAM[12] = $2F (valeur propre a la palette de la foret a pleine intensite parmi les 9 palettes
+du jeu releves ; CRAM[7] = $1B existe aussi au stage d'indice 3, d'ou ce choix)."""
 import sys
 P1 = """ryu_fix:
-    ld a,(CRAM+7)
-    cp $1B
+    ld a,(CRAM+12)
+    cp $2F
     jp nz,L_E2AE
     ld ix,ryu_tab
 ryu_nx:
