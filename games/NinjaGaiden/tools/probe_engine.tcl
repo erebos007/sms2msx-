@@ -10,10 +10,11 @@ set pe_pc [dict create]
 set pe_tprev -1
 set pe_tlast 800
 set pe_tgap [dict create]
+set pe_blank {}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
 catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -43,6 +44,7 @@ proc pe_report {} {
         foreach p $pl { lappend s [join $p :] }
         puts $o "cpu_par_zone (echantillons : nombre, total=$tot) : [join $s { }]"
     }
+    puts $o "images_ecran_eteint (R1 bit 6 a 0) : n=[llength $pe_blank] premieres=[lrange $pe_blank 0 39]"
     close $o
 }
 proc pe_sample {} {
@@ -50,7 +52,17 @@ proc pe_sample {} {
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
-            set k moteur
+            if {$pc >= 0xa03a && $pc <= 0xa04a} {
+                set k moteur_attente_vdp
+            } elseif {$pc >= 0xa051 && $pc <= 0xa064} {
+                set k moteur_lecture_statut
+            } elseif {$pc >= 0xe9dd && $pc <= 0xe9f2} {
+                set k moteur_vdp_busy
+            } elseif {$pc >= 0xe9f3 && $pc <= 0xea03} {
+                set k moteur_vdp_cmd
+            } else {
+                set k moteur_autre
+            }
         } elseif {$pc >= 0xe000} {
             set k "etage2_[format {%X} [expr {$pc >> 8}]]"
         } elseif {$pc >= 0xc000} {
@@ -65,12 +77,13 @@ proc pe_sample {} {
     after time 0.00137 pe_sample
 }
 proc pe_step {} {
-    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap
+    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank
     incr pe_f
     set e [peek 0xf00d]
     set t [peek 0xdff9]
     if {$pe_f >= 800} {
         dict incr pe_hist [peek 0xf00e]
+        if {([vdpreg 1] & 0x40) == 0} { lappend pe_blank $pe_f }
         if {$pe_prev >= 0 && $e != $pe_prev} {
             lappend pe_gaps [expr {$pe_f - $pe_last}]
             set pe_last $pe_f
