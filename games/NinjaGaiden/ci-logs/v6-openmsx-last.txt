@@ -1,19 +1,19 @@
-run: 4  commit: 12d0c5aa7b25bb32e50dbe314999d1bdf5db0575
-ng_v6_stage1 : 524288 octets  sha256 627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6
-ng_v6_intro : 524288 octets  sha256 2739dea859951e4059173e39b22312beec8e8e077763e0a2358e857db6ba6732
+run: 5  commit: 19c9d919d086e5aaf1252137735862622a77ea3e
+ng_v6_stage1 : 524288 octets  sha256 60457ec2273a01fcf69f21ea72dba65e37a7a544de38740e0ad70dfd8271e97d
+ng_v6_intro : 524288 octets  sha256 d52dbaba5e4dc657849434c0f8bd3cc70572c54f001cfcd452f522d6c14e3685
 --- fin du journal de build (stage 1)
 écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
-524288 670f72840712af8528a493ef3033cbb736ae9b5bed33ef10f5f818a65e80e453
+524288 5f57fe58b26c14936febf9416c911a9ea7f885968b6a64485746dd353c52ff64
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
 banque 51 : 1885 octets
-SHA-256 : 627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6
+SHA-256 : 60457ec2273a01fcf69f21ea72dba65e37a7a544de38740e0ad70dfd8271e97d
 OK : identique a la v6 attendue
 --- fin du journal de build (intro)
 écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
-524288 dbba886d3e25c9e9822e8bb40cb057563b26b7599c21b5a32d7c791a4f71fe7c
+524288 0195536bc832294f40005a77e5f7cbcc9df118c371950f11637e36fb110012f1
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
 banque 51 : 1885 octets
-SHA-256 : 2739dea859951e4059173e39b22312beec8e8e077763e0a2358e857db6ba6732
+SHA-256 : d52dbaba5e4dc657849434c0f8bd3cc70572c54f001cfcd452f522d6c14e3685
 ECART par rapport a la v6
 --- openMSX walk
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
@@ -28,9 +28,9 @@ frame=1000 ticks=252 presentations=24 compteur=251 epage=1 mode=1 stage=0 act=2
 frame=1200 ticks=376 presentations=56 compteur=119 epage=1 mode=1 stage=0 act=2
 frame=1400 ticks=517 presentations=73 compteur=4 epage=0 mode=1 stage=0 act=2
 frame=1600 ticks=650 presentations=106 compteur=137 epage=1 mode=1 stage=0 act=2
-scenario=walk video=PAL premier_tick=16 frames_totales=1700
-frames_mesurees=1684 ticks_jeu=722 presentations=117
-images_jeu_par_s=21.44 images_ecran_par_s=3.47
+scenario=walk video=PAL frames_totales=1700
+stable (images 800 a 1700) : ticks_jeu=619 presentations=111
+images_jeu_par_s=34.39 images_ecran_par_s=6.17
 etat_final: mode=1 stage=0 act=2
 --- journal openMSX walk
 ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
@@ -43,7 +43,6 @@ info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_800.png
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_1200.png
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_1600.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_1699.png
 --- openMSX intro
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
@@ -67,30 +66,55 @@ frame=2154 mode=7 stage=0 act=2 ticks=780 presentations=116
 frame=2200 ticks=781 presentations=116 compteur=12 epage=1 mode=7 stage=0 act=2
 frame=2400 ticks=784 presentations=116 compteur=15 epage=1 mode=7 stage=0 act=2
 frame=2600 ticks=903 presentations=122 compteur=134 epage=1 mode=7 stage=0 act=2
-frame=2800 ticks=1057 presentations=144 compteur=32 epage=1 mode=7 stage=0 act=2
-frame=3000 ticks=1176 presentations=176 compteur=151 epage=1 mode=7 stage=0 act=2
-frame=3200 ticks=1317 presentations=191 compteur=36 epage=0 mode=7 stage=0 act=2
-frame=3400 ticks=1447 presentations=225 compteur=166 epage=0 mode=7 stage=0 act=2
-frame=3600 ticks=1570 presentations=238 compteur=33 epage=1 mode=7 stage=0 act=2
-frame=3800 ticks=1682 presentations=248 compteur=145 epage=1 mode=7 stage=0 act=2
-frame=4000 ticks=1792 presentations=256 compteur=255 epage=1 mode=7 stage=0 act=2
-scenario=intro video=PAL premier_tick=16 frames_totales=4000
-frames_mesurees=3984 ticks_jeu=1792 presentations=256
-images_jeu_par_s=22.49 images_ecran_par_s=3.21
-etat_final: mode=7 stage=0 act=2
+balayage stage=0 acte=0 ticks=133 mode=7 stage=0 act=0 palette=3e64
+balayage stage=0 acte=1 ticks=130 mode=7 stage=0 act=1 palette=a106
+balayage stage=0 acte=2 ticks=143 mode=7 stage=0 act=2 palette=0000
+balayage stage=0 acte=3 ticks=126 mode=7 stage=0 act=3 palette=a106
+balayage stage=1 acte=0 ticks=153 mode=7 stage=1 act=0 palette=e8e6
+balayage stage=1 acte=1 ticks=103 mode=7 stage=1 act=1 palette=20a1
+balayage stage=1 acte=2 ticks=142 mode=7 stage=1 act=2 palette=20a1
+balayage stage=1 acte=3 ticks=101 mode=9 stage=1 act=3 palette=cace
+balayage stage=2 acte=0 ticks=175 mode=9 stage=2 act=0 palette=a04c
+balayage stage=2 acte=1 ticks=199 mode=9 stage=2 act=1 palette=a04c
+balayage stage=2 acte=2 ticks=199 mode=9 stage=2 act=2 palette=a04c
+balayage stage=2 acte=3 ticks=199 mode=9 stage=2 act=3 palette=a04c
+balayage stage=3 acte=0 ticks=199 mode=9 stage=3 act=0 palette=a04c
+balayage stage=3 acte=1 ticks=132 mode=9 stage=3 act=1 palette=a04c
+balayage stage=3 acte=2 ticks=123 mode=1 stage=3 act=2 palette=0000
+balayage stage=3 acte=3 ticks=51 mode=1 stage=3 act=3 palette=2542
+balayage stage=4 acte=0 ticks=169 mode=1 stage=4 act=0 palette=2542
+balayage stage=4 acte=1 ticks=192 mode=1 stage=4 act=1 palette=2542
+balayage stage=4 acte=2 ticks=192 mode=1 stage=4 act=2 palette=2542
+balayage stage=4 acte=3 ticks=192 mode=1 stage=4 act=3 palette=2542
+balayage stage=5 acte=0 ticks=197 mode=1 stage=5 act=0 palette=2542
+balayage stage=5 acte=1 ticks=169 mode=1 stage=5 act=1 palette=2542
+balayage stage=5 acte=2 ticks=175 mode=1 stage=5 act=2 palette=0000
+balayage stage=5 acte=3 ticks=73 mode=1 stage=5 act=3 palette=6220
+balayage stage=6 acte=0 ticks=193 mode=1 stage=6 act=0 palette=6220
+balayage stage=6 acte=1 ticks=197 mode=1 stage=6 act=1 palette=6220
+balayage stage=6 acte=2 ticks=118 mode=1 stage=6 act=2 palette=0000
+balayage stage=6 acte=3 ticks=170 mode=1 stage=6 act=3 palette=28a3
+balayage stage=7 acte=0 ticks=199 mode=1 stage=7 act=0 palette=28a3
+balayage stage=7 acte=1 ticks=199 mode=1 stage=7 act=1 palette=28a3
+balayage stage=7 acte=2 ticks=199 mode=1 stage=7 act=2 palette=28a3
+balayage stage=7 acte=3 ticks=199 mode=1 stage=7 act=3 palette=28a3
+scenario=intro video=PAL frames_totales=9100
+stable (images 800 a 9100) : ticks_jeu=5938 presentations=2696
+images_jeu_par_s=35.77 images_ecran_par_s=16.24
+etat_final: mode=1 stage=8 act=0
 --- journal openMSX intro
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_800.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_etat938.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_1200.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_etat1259.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_etat1261.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_1600.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_etat1617.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_2000.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_etat2154.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_2400.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_2800.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_3200.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_3600.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_3999.png
-info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_4000.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s4a1.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s4a2.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s4a3.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s5a0.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s5a1.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s5a2.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s5a3.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s6a0.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s6a1.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s6a2.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s6a3.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s7a0.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s7a1.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s7a2.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s7a3.png
