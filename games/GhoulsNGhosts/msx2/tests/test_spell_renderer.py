@@ -75,7 +75,7 @@ def main():
         second[bank+0x1f00:bank+0x1f00+len(ink_writer)] = ink_writer
         for pose in range(75, 81):
             p = bank + 0x0800 + 4*pose
-            second[p:p+4] = bytes([108, 0, 0xa0, 0])
+            second[p:p+4] = bytes([108, 0, 0xa0, 1])
         record = (bytes([4, 1, 0, 0]) + bytes([255]*16 + [0]*16)
                   + bytes([1, 2]*8))
         second[108*8192:108*8192+len(record)] = record

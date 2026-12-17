@@ -215,6 +215,11 @@ def pack_players(cart, rom, put, arthur=None):
             bank, addr = bank + 1, 0xA000
         assert bank < 128
         put(bank // 2, addr - 8192 * (1 - bank % 2), record)
-        struct.pack_into("<BH", directory, key * 4, bank, addr)
+        # Only the original descriptor cells belong to the composite.
+        # Other SMS actors may also use patterns <28 (e.g. spell effects).
+        ptr = word(rom, 0x3A7B + 2 * pose)
+        cells = rom[word(rom, ptr)]
+        assert 0 < cells <= 28
+        struct.pack_into("<BHB", directory, key * 4, bank, addr, cells)
         addr += len(record)
     put(32, 0x8800, directory)

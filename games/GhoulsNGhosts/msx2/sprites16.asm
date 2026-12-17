@@ -57,11 +57,15 @@ dir_ready:
     inc hl
     ld a,(hl)
     inc hl
-    ld h,(hl)
+    ld c,(hl)
+    inc hl
+    ld b,(hl)
+    ld h,c
     ld l,a
     ld a,($c202)
     cp (hl)
     jr nz,no_player
+    push bc ; SMS descriptor cell count in B, saved across uploads
     inc hl
     ld b,(hl)
     inc hl
@@ -123,6 +127,7 @@ coordinates:
 refresh_player:
     call upload
 player_ready:
+    pop bc
     ld hl,$c200
 skip_player:
     ld a,(hl)
@@ -131,10 +136,12 @@ skip_player:
     inc hl
     inc hl
     ld a,(hl)
-    inc hl
     cp 28
-    jr c,skip_player
-    dec hl
+    jr nc,first_object
+    inc hl
+    djnz skip_player
+    jr objects
+first_object:
     dec hl
     dec hl
     jr objects
