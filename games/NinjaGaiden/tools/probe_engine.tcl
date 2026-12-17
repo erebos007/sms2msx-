@@ -11,10 +11,11 @@ set pe_tprev -1
 set pe_tlast 800
 set pe_tgap [dict create]
 set pe_blank {}
+set pe_pcb [dict create]
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
 catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -44,11 +45,21 @@ proc pe_report {} {
         foreach p $pl { lappend s [join $p :] }
         puts $o "cpu_par_zone (echantillons : nombre, total=$tot) : [join $s { }]"
     }
+    set tb 0
+    dict for {k v} $pe_pcb { incr tb $v }
+    if {$tb > 0} {
+        set pl {}
+        dict for {k v} $pe_pcb { lappend pl [list $k $v] }
+        set pl [lsort -integer -decreasing -index 1 $pl]
+        set s {}
+        foreach p [lrange $pl 0 24] { lappend s [join $p :] }
+        puts $o "cpu_ecran_eteint (echantillons : nombre, total=$tb, tranches de 16 octets pour l'etage 2) : [join $s { }]"
+    }
     puts $o "images_ecran_eteint (R1 bit 6 a 0) : n=[llength $pe_blank] premieres=[lrange $pe_blank 0 39]"
     close $o
 }
 proc pe_sample {} {
-    global pe_f pe_eng pe_pc
+    global pe_f pe_eng pe_pc pe_pcb
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
@@ -73,6 +84,14 @@ proc pe_sample {} {
             set k jeu_0000_7fff
         }
         dict incr pe_pc $k
+        if {([vdpreg 1] & 0x40) == 0} {
+            if {$pc >= 0xe000 && !$pe_eng} {
+                set kb "etage2_[format {%X} [expr {$pc >> 4}]]x"
+            } else {
+                set kb $k
+            }
+            dict incr pe_pcb $kb
+        }
     }
     after time 0.00137 pe_sample
 }
