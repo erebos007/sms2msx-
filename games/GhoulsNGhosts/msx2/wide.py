@@ -59,15 +59,26 @@ def extend(cart, rom, out, ink_maps, arthur=None):
         cart[start : start + len(data)] = data
 
     code = assemble(out, "wide")
-    assert len(code) <= 0x400
+    assert len(code) <= 0x381, "wide worker overlaps lance pair helper"
     engine = assemble(out, "sprites16")
     assert len(engine) <= 0x200
+    # These entry points are used by the separately assembled pair helper.
+    symbols = dict(re.findall(r"^(\w+)\s*= \$([0-9A-Fa-f]+)",
+                              (out / "sprites16.map").read_text(), re.M))
+    assert all(int(symbols[k], 16) == a for k, a in
+               (("patterns", 0x85a2), ("page", 0x85a4), ("cell", 0x85ab)))
+    pair = assemble(out, "lance_pair")
+    assert len(pair) <= 0x7f
+    put(32, 0x8381, pair)
     put(32, 0x8600, ink_maps)
     put(32, 0x8400, engine)
     put(32, 0x8780, cart[17*16384+0x9c0:17*16384+0xa00])
     fire = assemble(out, "fire_inks")
-    assert len(fire) <= 0x100
+    assert len(fire) <= 0xc2, "fire dispatcher overlaps lance compatibility check"
     put(32, 0x9f00, fire)
+    compat = assemble(out, "lance_compat")
+    assert len(compat) <= 0x3e
+    put(32, 0x9fc2, compat)
     if arthur is not None:
         charge = assemble(out, "charge_pose")
         assert len(charge) <= 0x40

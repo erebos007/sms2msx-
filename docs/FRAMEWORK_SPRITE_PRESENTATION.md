@@ -30,3 +30,10 @@ Voir [GNG-10-SCROLL-R18-RESEARCH](../games/GhoulsNGhosts/GNG-10-SCROLL-R18-RESEA
 ## Critères de promotion
 
 Un second adaptateur réel ou une fixture indépendante sans données GNG doit démontrer l'intérêt du contrat générique. Extraire seulement les primitives indépendantes du jeu, paramétrer les allocations de banque et les palettes; couvrir clipping, cache, changement de mode, saturation, PAL/NTSC et machine réelle. Conserver les anciens replays en non-régression. Référencer les commandes, traces et hashes dans les rapports de lot.
+
+## Compaction de cellules et admission SAT — GNG08C
+
+La conversion SMS 8x16 vers MSX2 16x16 ne nécessite pas systématiquement une entrée SAT par cellule. Fusionner deux cellules adjacentes uniquement lorsque la ligne de couleur commune préserve tous les pixels opaques **et** transparents. Pour des masques live, vérifier les encres sur les lignes non vides avant de fusionner; une différence d'encre sur une ligne vide est sans effet. Préserver la priorité, les positions, le clipping et les flags SCT. Un refus retourne au chemin standard. Le helper GNG est spécifique au couple 32/30, C041=0 et aux corridors: ce n'est pas une API commune. `lance_pair.asm` et `lance_compat.asm` montrent le contrat, avec sept tests synthétiques du vrai worker.
+
+`tests/framework/sprite_scanline.py` est une primitive hôte indépendante du jeu pour estimer les huit entrées admises par scanline, en comptant les lignes géométriques même si leur masque est vide. Elle ne modélise ni l'occlusion pixel, ni EC/CC, ni toutes les conditions matérielles. Utiliser une liste SAT arrêtée au terminateur, vérifier mode/taille/magnification et hauteur active. Capturer la SAT/SCT/patterns au retour exact du renderer, et filtrer le breakpoint par banque réellement mappée; un PC seul ne suffit pas en MegaROM. Comparer les publications à source SAT identique avant d'interpréter les écarts de cadence. GNG08C: 336 -> 228 lignes potentiellement rejetées pour 172 cellules, aucun changement de masque/encre. La validation visuelle et physique reste à faire. Voir [rapport GNG08C](../games/GhoulsNGhosts/GNG-08C-VALIDATION.md).
+

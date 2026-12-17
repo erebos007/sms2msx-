@@ -1,3 +1,7 @@
+## 17 décembre 2026 — GNG08C, compaction sans perte et budget SAT
+
+[Qualification GNG08C](../games/GhoulsNGhosts/GNG-08C-VALIDATION.md) : lance 3 -> 2 slots, 336 -> 228 lignes potentiellement rejetées à source identique, 7 tests synthétiques PASS, référence Gearsystem et non-régression. Primitive hôte générique `tests/framework/sprite_scanline.py`, contrat de compaction et capture bancarisée dans [FRAMEWORK_SPRITE_PRESENTATION.md](FRAMEWORK_SPRITE_PRESENTATION.md). Fusion spécialisée, saturation simultanée et matériel réel encore ouverts.
+
 ## 17 décembre 2026 — GNG08B, contrat réutilisable des sprites
 
 Charge : 46 variantes précalculées, aucune mutation de palette commune; preuves Gearsystem/openMSX, limites et reproduction dans [GNG08B](../games/GhoulsNGhosts/GNG-08B-VALIDATION.md). Le [contrat de présentation](FRAMEWORK_SPRITE_PRESENTATION.md) capitalise l'opacité source, la propriété des cellules, les clés de cache, l'animation de palette et les budgets SAT. Qualification partielle, pas de promotion de code spécifique au cœur. Piste de scrolling fin, sécurité R18/CE et masques dans [GNG10/11](../games/GhoulsNGhosts/GNG-10-SCROLL-R18-RESEARCH.md).

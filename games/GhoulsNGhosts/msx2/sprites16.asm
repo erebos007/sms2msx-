@@ -169,11 +169,11 @@ objects:
     ld (de),a
     ld a,(hl)
     inc hl
-    push hl
-    dec e
-    dec e
-    call cell
-    pop hl
+    call $8381 ; compact compatible lance cells, otherwise ordinary live cell
+    nop
+    nop
+    nop
+    nop
     ld a,e
     add a,4
     ld e,a
