@@ -1,6 +1,7 @@
 # Rejeu openMSX de la ROM Ninja Gaiden v6 (ASCII8) : cadence de jeu, presentations, progression des modes de jeu.
 # Variables d'environnement : PROBE_OUT (fichier de sortie), NG_SCENARIO (walk ou intro), SHOT_PREFIX (captures).
-# walk  : fleche droite maintenue de l'image 500 a 1500 (ROM a demarrage direct dans le stage 1).
+# walk  : fleche droite maintenue de l'image 500 a 1500 (ROM a demarrage direct dans le stage 1) ; une capture brute
+#         par image video entre les images 1000 et 1299 (shot_walk_f<N>.png), analysees par analyze_frames.py.
 # intro : ROM NG_KEEP_INTRO=1. Espace par impulsions des l'image 300 (intro, ecrans de titre), puis a partir de
 #         l'image 1500 fleche droite maintenue et impulsions sur N. A partir de l'image 2700, balayage des 32 couples
 #         stage/acte : poke de $DFD0/$DFD1 et de $DFF4 (mode suivant = 7), 200 images chacun, avec journal et capture.
@@ -68,6 +69,7 @@ proc step {} {
     set prev_t $t
     set prev_e $e
     if {$f == 800} { set t800 $ticks ; set fl800 $flips }
+    if {$scenario eq "walk" && $f >= 1000 && $f < 1300} { screenshot -raw ${prefix}_f$f.png }
     if {$scenario eq "walk"} {
         if {$f == 500} { keymatrixdown 8 0x80 }
         if {$f == 1500} { keymatrixup 8 0x80 }

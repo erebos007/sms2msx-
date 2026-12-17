@@ -142,6 +142,11 @@ jobs:
               -script games/NinjaGaiden/tools/openmsx_replay.tcl 2>&1 | tail -n 40 | tee ci-artifacts/openmsx-$sc.log
           done
 
+      - name: Analyse des captures (defilement, dechirures, retours en arriere)
+        continue-on-error: true
+        run: |
+          python3 games/NinjaGaiden/tools/analyze_frames.py ci-artifacts 'shot_walk_f*.png' 2>&1 | tee ci-artifacts/tearing.txt
+
       - name: Publish artifacts (7 days)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -165,6 +170,7 @@ jobs:
             done
             echo "--- fin du journal de build (stage 1)"; tail -n 12 ci-logs/build-v6.log 2>/dev/null || true
             echo "--- fin du journal de build (intro)"; tail -n 6 ci-logs/build-v6-intro.log 2>/dev/null || true
+            echo "--- analyse des captures (walk, images 1000 a 1299)"; cat ci-artifacts/tearing.txt 2>/dev/null || echo "pas d'analyse"
             for sc in walk intro; do echo "--- openMSX $sc"; cat ci-artifacts/probe-$sc.txt 2>/dev/null || echo "pas de sortie"; echo "--- journal openMSX $sc"; tail -n 15 ci-artifacts/openmsx-$sc.log 2>/dev/null || echo "pas de journal"; done
           } > "$REP"
           git config user.name "github-actions[bot]"
