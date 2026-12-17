@@ -139,7 +139,7 @@ jobs:
             [ -f "$rom" ] || { echo "ROM absente pour $sc" > ci-artifacts/probe-$sc.txt; continue; }
             PROBE_OUT="$PWD/ci-artifacts/probe-$sc.txt" NG_SCENARIO=$sc SHOT_PREFIX="$PWD/ci-artifacts/shot_$sc" \
               timeout 600 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K -cart "$rom" -romtype ASCII8 \
-              -script games/NinjaGaiden/tools/openmsx_replay.tcl 2>&1 | tail -n 40 | tee ci-artifacts/openmsx-$sc.log
+              -script games/NinjaGaiden/tools/openmsx_replay.tcl -script games/NinjaGaiden/tools/probe_engine.tcl 2>&1 | tail -n 40 | tee ci-artifacts/openmsx-$sc.log
           done
 
       - name: Analyse des captures (defilement, dechirures, retours en arriere)
@@ -184,7 +184,7 @@ jobs:
             echo "--- fin du journal de build (stage 1)"; tail -n 12 ci-logs/build-v6.log 2>/dev/null || true
             echo "--- fin du journal de build (intro)"; tail -n 6 ci-logs/build-v6-intro.log 2>/dev/null || true
             echo "--- analyse des captures (walk, images 1000 a 1299)"; cat ci-artifacts/tearing.txt 2>/dev/null || echo "pas d'analyse"
-            for sc in walk intro; do echo "--- openMSX $sc"; cat ci-artifacts/probe-$sc.txt 2>/dev/null || echo "pas de sortie"; echo "--- journal openMSX $sc"; tail -n 15 ci-artifacts/openmsx-$sc.log 2>/dev/null || echo "pas de journal"; done
+            for sc in walk intro; do echo "--- openMSX $sc"; cat ci-artifacts/probe-$sc.txt 2>/dev/null || echo "pas de sortie"; cat ci-artifacts/probe-$sc.txt.engine 2>/dev/null || true; echo "--- journal openMSX $sc"; tail -n 15 ci-artifacts/openmsx-$sc.log 2>/dev/null || echo "pas de journal"; done
           } > "$REP"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
