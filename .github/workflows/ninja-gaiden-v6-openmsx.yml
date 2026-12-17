@@ -125,6 +125,14 @@ jobs:
         continue-on-error: true
         run: |
           . tools/env.sh
+          mkdir -p "$OPENMSX_USER_DATA/machines" "$OPENMSX_USER_DATA/systemroms"
+          cp tests/openmsx/machines/C-BIOS_MSX2_64K.xml "$OPENMSX_USER_DATA/machines/"
+          for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
+            src=$(find "$OPENMSX_HOME" -type f -name "$rom" -print -quit)
+            test -n "$src" || { echo "C-BIOS introuvable : $rom" >&2; exit 3; }
+            cp "$src" "$OPENMSX_USER_DATA/systemroms/"
+          done
+          export SDL_AUDIODRIVER=dummy
           for sc in walk intro; do
             rom=ci-artifacts/ng_v6_stage1.rom
             [ "$sc" = intro ] && rom=ci-artifacts/ng_v6_intro.rom
