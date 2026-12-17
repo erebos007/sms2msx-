@@ -1,4 +1,4 @@
-run: 2  commit: 4a61e907f6d6f9c11da6045d1e6b92e30a6e9db0
+run: 3  commit: 8f5d22560f19ce64b28a1769fbefd603cfe878e6
 ng_v6_stage1 : 524288 octets  sha256 627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6
 ng_v6_intro : 524288 octets  sha256 2739dea859951e4059173e39b22312beec8e8e077763e0a2358e857db6ba6732
 --- fin du journal de build (stage 1)
@@ -16,10 +16,71 @@ banque 51 : 1885 octets
 SHA-256 : 2739dea859951e4059173e39b22312beec8e8e077763e0a2358e857db6ba6732
 ECART par rapport a la v6
 --- openMSX walk
-pas de sortie
+frame=100 ticks=0 presentations=0 compteur=0 epage=255
+frame=200 ticks=0 presentations=0 compteur=0 epage=255
+frame=300 ticks=0 presentations=0 compteur=0 epage=1
+frame=400 ticks=0 presentations=0 compteur=1 epage=1
+frame=500 ticks=0 presentations=0 compteur=2 epage=1
+frame=600 ticks=0 presentations=0 compteur=2 epage=1
+frame=700 ticks=51 presentations=0 compteur=53 epage=1
+frame=800 ticks=100 presentations=4 compteur=102 epage=1
+frame=900 ticks=169 presentations=11 compteur=171 epage=0
+frame=1000 ticks=249 presentations=22 compteur=251 epage=1
+frame=1100 ticks=305 presentations=41 compteur=51 epage=0
+frame=1200 ticks=373 presentations=54 compteur=119 epage=1
+frame=1300 ticks=436 presentations=60 compteur=182 epage=1
+frame=1400 ticks=514 presentations=71 compteur=4 epage=0
+frame=1500 ticks=590 presentations=88 compteur=80 epage=1
+frame=1600 ticks=647 presentations=104 compteur=137 epage=1
+frame=1700 ticks=719 presentations=115 compteur=209 epage=0
+scenario=walk video=PAL frames_mesurees=1200
+ticks_jeu=719 presentations=115
+images_jeu_par_s=29.96 images_ecran_par_s=4.79
 --- journal openMSX walk
-Fatal error: Error in "C-BIOS_MSX2_64K" machine: Couldn't find machines/C-BIOS_MSX2_64K.xml in any of: /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-user, /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+error: Could not open sequencer: No such file or directory
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_400.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_800.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_1200.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_1600.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_1699.png
 --- openMSX intro
-pas de sortie
+frame=100 ticks=0 presentations=0 compteur=0 epage=255
+frame=200 ticks=0 presentations=0 compteur=0 epage=255
+frame=300 ticks=0 presentations=0 compteur=0 epage=1
+frame=400 ticks=0 presentations=0 compteur=1 epage=1
+frame=500 ticks=0 presentations=0 compteur=3 epage=1
+frame=600 ticks=31 presentations=0 compteur=34 epage=1
+frame=700 ticks=105 presentations=6 compteur=108 epage=1
+frame=800 ticks=202 presentations=23 compteur=205 epage=0
+frame=900 ticks=300 presentations=40 compteur=47 epage=1
+frame=1000 ticks=330 presentations=45 compteur=77 epage=0
+frame=1100 ticks=330 presentations=45 compteur=77 epage=0
+frame=1200 ticks=378 presentations=54 compteur=125 epage=1
+frame=1300 ticks=408 presentations=59 compteur=155 epage=0
+frame=1400 ticks=408 presentations=59 compteur=155 epage=0
+frame=1500 ticks=433 presentations=60 compteur=180 epage=1
+frame=1600 ticks=496 presentations=65 compteur=243 epage=0
+frame=1700 ticks=581 presentations=134 compteur=72 epage=1
+frame=1800 ticks=610 presentations=147 compteur=101 epage=0
+frame=1900 ticks=611 presentations=148 compteur=102 epage=1
+frame=2000 ticks=614 presentations=148 compteur=105 epage=1
+frame=2100 ticks=688 presentations=155 compteur=179 epage=0
+frame=2200 ticks=783 presentations=171 compteur=18 epage=0
+frame=2300 ticks=877 presentations=187 compteur=112 epage=0
+frame=2400 ticks=976 presentations=203 compteur=211 epage=0
+frame=2500 ticks=1035 presentations=211 compteur=14 epage=0
+frame=2600 ticks=1035 presentations=211 compteur=14 epage=0
+scenario=intro video=PAL frames_mesurees=2100
+ticks_jeu=1035 presentations=211
+images_jeu_par_s=24.64 images_ecran_par_s=5.02
 --- journal openMSX intro
-Fatal error: Error in "C-BIOS_MSX2_64K" machine: Couldn't find machines/C-BIOS_MSX2_64K.xml in any of: /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-user, /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+error: Could not open sequencer: No such file or directory
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_400.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_800.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_1200.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_1600.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_2000.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_2400.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_2599.png
