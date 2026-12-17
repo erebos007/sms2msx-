@@ -33,3 +33,7 @@ Voir [GNG-10A-VALIDATION.md](GNG-10A-VALIDATION.md). Chemin corridor : 494 chang
 ## Résultat expérimental GNG10C
 
 [Qualification GNG10C](GNG-10C-VALIDATION.md) : sélection adaptative 16/48 lignes selon distance caméra/page, seuil 6. 539 descripteurs HMMM vérifiés; 53 flips, 54/54 pages conformes, CE=0, simulation identique; sauts >2 px 53->20, répétitions 219->142, retard maximum 9->11 px, VBlanks supplémentaires 20->21. La politique de décision est une heuristique de proximité de page, non un prédicteur temporel. Les captures de persistance sont désormais indexées par origine publiée plutôt que par tick : recette applicable aux autres tests de scheduling. Le contrat générique de conception est dans main/docs/FRAMEWORK_SCROLLING.md, qualification indépendante et matériel encore requis avant promotion runtime.
+
+## Résultat expérimental GNG11A
+
+[Qualification GNG11A](GNG-11A-QUALIFICATION.md) : fixture autonome 50/60 Hz, 96 captures conformes, masques sprites efficaces en géométrie, bitmap seul insuffisant. Modèle d'admission sur 519 publications GNG10C : 434 affectées et 12884 lignes de sprites centrales non vides supplémentaires potentiellement rejetées par les masques prioritaires. Pas d'intégration runtime : ROM inchangée. Le test autonome est proposé séparément à main.
