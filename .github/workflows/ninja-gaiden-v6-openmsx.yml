@@ -147,6 +147,19 @@ jobs:
         run: |
           python3 games/NinjaGaiden/tools/analyze_frames.py ci-artifacts 'shot_walk_f*.png' 2>&1 | tee ci-artifacts/tearing.txt
 
+      - name: Images des evenements dechires (base 64)
+        continue-on-error: true
+        run: |
+          mkdir -p ci-logs
+          : > ci-logs/frames-b64.txt
+          for id in $(grep -o "^([0-9]*, 'dechire'" ci-artifacts/tearing.txt | grep -o '[0-9]*' | head -n 4); do
+            for f in $((id - 1)) $id; do
+              p=ci-artifacts/shot_walk_f$f.png
+              if [ -f "$p" ]; then { echo "== image $f"; base64 -w0 "$p"; echo; } >> ci-logs/frames-b64.txt; fi
+            done
+          done
+          wc -c ci-logs/frames-b64.txt
+
       - name: Publish artifacts (7 days)
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -180,7 +193,8 @@ jobs:
             git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
             mkdir -p games/NinjaGaiden/ci-logs
             cp "$REP" games/NinjaGaiden/ci-logs/v6-openmsx-last.txt
-            git add games/NinjaGaiden/ci-logs/v6-openmsx-last.txt
+            if [ -s ci-logs/frames-b64.txt ]; then cp ci-logs/frames-b64.txt games/NinjaGaiden/ci-logs/frames-b64.txt; fi
+            git add -A games/NinjaGaiden/ci-logs
             git commit -q -m "CI Ninja Gaiden v6 : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
             sleep 3
