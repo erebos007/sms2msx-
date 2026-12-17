@@ -120,6 +120,11 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     put(33, 0xA400, painter)
     stripe = int(os.environ.get("GNG_SCROLL_STRIPE", "0"))
     profile = os.environ.get("GNG_SCROLL_PROFILE", "")
+    adapt = os.environ.get("GNG_SCROLL_ADAPT", "")
+    if adapt:
+        assert stripe and os.environ.get("GNG_SCROLL_OVERLAP") == "1" and not profile, "adapt requires overlap and excludes profile"
+        threshold, short, long = map(int, adapt.split(","))
+        assert 1 <= threshold <= 127 and 8 <= short < long <= 96 and short % 8 == long % 8 == 0
     if profile:
         assert stripe and os.environ.get("GNG_SCROLL_OVERLAP") == "1", "profile requires overlap"
         heights = [int(n) for n in profile.split(",")]
@@ -140,6 +145,7 @@ def extend(cart, rom, out, ink_maps, arthur=None):
             ("defc GNG_SCROLL_OVERLAP=1\n" if os.environ.get("GNG_SCROLL_OVERLAP") == "1" else "") + "".join(
             f"defc {name}=${symbols[name]}\n" for name in names)
             + ("defc GNG_SCROLL_PROFILE=1\n" if profile else "")
+            + (f"defc GNG_SCROLL_ADAPT=1\ndefc ADAPT_THRESHOLD={threshold}\ndefc ADAPT_SHORT={short}\ndefc ADAPT_LONG={long}\n" if adapt else "")
             + Path(__file__).with_name("scroll_stripes.asm").read_text()
             + ("\nstripe_sizes:\n    defb " + ",".join(map(str, sizes)) + "\n" if profile else ""))
         subprocess.run(["z88dk-z80asm", "-b", "-m", str(src)], check=True)

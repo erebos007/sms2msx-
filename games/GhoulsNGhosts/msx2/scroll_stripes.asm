@@ -17,8 +17,10 @@ IFDEF GNG_SCROLL_OVERLAP
     xor 1
     ld (command+7),a
 IFNDEF GNG_SCROLL_PROFILE
+IFNDEF GNG_SCROLL_ADAPT
     ld a,STRIPE
     ld (command+10),a
+ENDIF
 ENDIF
     ld a,1
     ld (part),a
@@ -38,6 +40,37 @@ continue_copy:
     ld (part),a
     ; Publish the fine offset in the idle window before launching HMMM.
     call adjust
+IFDEF GNG_SCROLL_ADAPT
+    ; Camera urgency heuristic: signed low-byte distance from page origin.
+    ; A short stripe leaves earlier idle windows; near the commit threshold
+    ; prefer a longer stripe. Clamp NY to the remaining rectangle.
+    ld a,($e762)
+    ld b,a
+    ld a,($c05e)
+    sub b
+    jp p,positive
+    neg
+positive:
+    cp ADAPT_THRESHOLD
+    ld b,ADAPT_SHORT
+    jr c,chosen
+    ld b,ADAPT_LONG
+chosen:
+    ld a,(command+2)
+    ld c,a
+    ld a,192
+    sub c
+    cp b
+    jr c,tail
+    ld a,b
+tail:
+    ld (command+10),a
+    ld hl,command
+    call issue
+    ld a,(command+10)
+    ld hl,command+2
+    add a,(hl)
+ELSE
 IFDEF GNG_SCROLL_PROFILE
     ; Table keyed by starting row; build validates a complete partition.
     ld a,(command+2)
@@ -57,6 +90,7 @@ ELSE
     call issue
     ld a,(command+2)
     add a,STRIPE
+ENDIF
 ENDIF
     ld (command+2),a
     ld (command+6),a

@@ -29,3 +29,7 @@ Voir [GNG-10A-VALIDATION.md](GNG-10A-VALIDATION.md). Chemin corridor : 494 chang
 ## Résultat expérimental GNG10B
 
 [Qualification GNG10B](GNG-10B-VALIDATION.md) : profil non uniforme optionnel, (16,48)x3 sélectionné parmi 15 partitions. Garde CE conservée, 53 flips et six inversions de page à gauche, 54/54 pages vérifiées, sauts >2 px 83->53 et répétitions 282->219, retard max 7->9 px. Le choix reste spécifique à la route; pas de généralisation du runtime ni de garantie physique. Le paramétrage du scheduler et les critères de mesure sont réutilisables.
+
+## Résultat expérimental GNG10C
+
+[Qualification GNG10C](GNG-10C-VALIDATION.md) : sélection adaptative 16/48 lignes selon distance caméra/page, seuil 6. 539 descripteurs HMMM vérifiés; 53 flips, 54/54 pages conformes, CE=0, simulation identique; sauts >2 px 53->20, répétitions 219->142, retard maximum 9->11 px, VBlanks supplémentaires 20->21. La politique de décision est une heuristique de proximité de page, non un prédicteur temporel. Les captures de persistance sont désormais indexées par origine publiée plutôt que par tick : recette applicable aux autres tests de scheduling. Le contrat générique de conception est dans main/docs/FRAMEWORK_SCROLLING.md, qualification indépendante et matériel encore requis avant promotion runtime.
