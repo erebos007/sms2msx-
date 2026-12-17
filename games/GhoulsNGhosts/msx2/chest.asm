@@ -1,6 +1,19 @@
 ; Called after the original horizontal SMS name transfer. Bank 17.
 ; Both the HMMM source and its destination must reflect the change.
 org $9d00
+IFDEF WIDE
+    ; Zone 0 plants use background name rows, not sprite cells.
+    ld a,($c06b)
+    or a
+    jr nz,old_chest
+    ld a,($c804)
+    sub $93
+    cp $17
+    jr nc,old_chest
+    ld hl,$b500
+    jp $e7e5
+old_chest:
+ENDIF
     ld a,($c803)
     cp 4
     ret nz

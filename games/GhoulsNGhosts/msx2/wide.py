@@ -91,6 +91,10 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     assert len(admission) <= 0x100
     put(33, 0xB000, admission)
     put(33, 0xB100, actor_bounds(cart))
+    plant = assemble(out, "plant_rows")
+    assert len(plant) <= 0x200
+    put(33, 0xB500, plant)
+    put(33, 0xB700, plant_tiles(rom))
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
     # The upper ASCII8 window changes with the tile bank. Keep every
@@ -108,6 +112,10 @@ def extend(cart, rom, out, ink_maps, arthur=None):
         )
         put(32 + zone, 0x8000, bytes(packed(patterns(rom, zone))))
     painter = assemble(out, "paint_wide", "paint")
+    painter_symbols = dict(re.findall(r"^(\w+)\s*= \$([0-9A-Fa-f]+)",
+        (out / "paint_wide.map").read_text(), re.M))
+    assert int(painter_symbols["wait_ce"], 16) == 0xA406
+    assert int(painter_symbols["erase"], 16) == 0xA469
     assert len(painter) <= 0x800
     put(33, 0xA400, painter)
     stripe = int(os.environ.get("GNG_SCROLL_STRIPE", "0"))
@@ -280,3 +288,12 @@ def actor_bounds(cart):
         table[4*key:4*key+4] = bytes((*normal[:2], max(v[2] for v in variants),
                                     max(v[3] for v in variants)))
     return bytes(table)
+
+
+def plant_tiles(rom):
+    """Zone 0 background names 93..A9, attribute 01 (palette 0)."""
+    vram = patterns(rom, 0)
+    raw = vram[0x93*32:0xaa*32]
+    # Same ink policy as bitmap.corridor for zone 0.
+    lut = [0, 1, 0, 2, 1, 5, 6, 7, 8, 9, 10, 11, 12, 0, 14, 15]
+    return bytes((lut[v >> 4] << 4) | lut[v & 15] for v in packed(raw))

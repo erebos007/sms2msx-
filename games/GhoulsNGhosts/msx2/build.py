@@ -435,8 +435,10 @@ for small, bitmap, adaptive in [
         bank17 = 17 * 16384
         cart[bank17 + 0x500 : bank17 + 0x500 + len(worker17)] = worker17
         cart[bank17 + 0x800 : bank17 + 0x800 + len(aux)] = aux
+        if small:
+            assert sym["paint_bank"] == 0xE7E5
         chest = out / (name + "-chest.asm")
-        chest.write_text((here / "chest.asm").read_text())
+        chest.write_text(("defc WIDE=1\n" if small else "") + (here / "chest.asm").read_text())
         subprocess.run(["z88dk-z80asm", "-b", str(chest)], check=True)
         chest_code = chest.with_suffix(".bin").read_bytes()
         assert len(chest_code) <= 256
