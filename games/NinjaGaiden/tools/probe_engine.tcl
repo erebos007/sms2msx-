@@ -12,10 +12,30 @@ set pe_tlast 800
 set pe_tgap [dict create]
 set pe_blank {}
 set pe_pcb [dict create]
+set pe_rst [dict create]
+set pe_rsti [dict create]
+set pe_rstn 0
+set pe_rsta 0
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
 catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
+proc pe_on_rst {} {
+    global pe_f pe_rst pe_rsti pe_rstn pe_rsta
+    if {$pe_f < 800} { return }
+    incr pe_rsta
+    if {([vdpreg 1] & 0x40) != 0} { return }
+    set sp [reg SP]
+    set ra [expr {[peek $sp] | ([peek [expr {$sp + 1}]] << 8)}]
+    incr pe_rstn
+    set a [format {%X} [expr {($ra >> 4) << 4}]]
+    if {$ra >= 0x8000 && $ra < 0xc000} { set a "b[peek 0xe114]_$a" }
+    dict incr pe_rst $a
+    dict incr pe_rsti [peek $ra]
+}
+if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
+    catch { debug set_bp 0xe200 {} {pe_on_rst} }
+}
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -54,6 +74,20 @@ proc pe_report {} {
         set s {}
         foreach p [lrange $pl 0 24] { lappend s [join $p :] }
         puts $o "cpu_ecran_eteint (echantillons : nombre, total=$tb, tranches de 16 octets pour l'etage 2) : [join $s { }]"
+    }
+    if {$pe_rstn > 0} {
+        set pl {}
+        dict for {k v} $pe_rst { lappend pl [list $k $v] }
+        set pl [lsort -integer -decreasing -index 1 $pl]
+        set s {}
+        foreach p [lrange $pl 0 24] { lappend s [join $p :] }
+        puts $o "appelants_rst0_ecran_eteint (total=$pe_rstn, tous ecrans=$pe_rsta ; adresse de la tranche de 16 octets, bN_ = banque en slot 2) : [join $s { }]"
+        set pl {}
+        dict for {k v} $pe_rsti { lappend pl [list $k $v] }
+        set pl [lsort -integer -decreasing -index 1 $pl]
+        set s {}
+        foreach p [lrange $pl 0 14] { lappend s [join $p :] }
+        puts $o "gestionnaires_rst0_ecran_eteint (octet d'index : nombre) : [join $s { }]"
     }
     puts $o "images_ecran_eteint (R1 bit 6 a 0) : n=[llength $pe_blank] premieres=[lrange $pe_blank 0 39]"
     close $o
