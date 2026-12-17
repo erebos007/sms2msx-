@@ -1,21 +1,25 @@
-run: 1  commit: dabbf645a0f6e220361b401628cbe93efa8ff614
-ng_v6_stage1 : ROM absente
-ng_v6_intro : 524288 octets  sha256 dbba886d3e25c9e9822e8bb40cb057563b26b7599c21b5a32d7c791a4f71fe7c
+run: 2  commit: 4a61e907f6d6f9c11da6045d1e6b92e30a6e9db0
+ng_v6_stage1 : 524288 octets  sha256 627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6
+ng_v6_intro : 524288 octets  sha256 2739dea859951e4059173e39b22312beec8e8e077763e0a2358e857db6ba6732
 --- fin du journal de build (stage 1)
 écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
 524288 670f72840712af8528a493ef3033cbb736ae9b5bed33ef10f5f818a65e80e453
-Traceback (most recent call last):
-  File "/home/runner/work/sms2msx-/sms2msx-/games/NinjaGaiden/tools/preconv.py", line 8, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
+banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
+banque 51 : 1885 octets
+SHA-256 : 627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6
+OK : identique a la v6 attendue
 --- fin du journal de build (intro)
 écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
 524288 dbba886d3e25c9e9822e8bb40cb057563b26b7599c21b5a32d7c791a4f71fe7c
-Traceback (most recent call last):
-  File "/home/runner/work/sms2msx-/sms2msx-/games/NinjaGaiden/tools/preconv.py", line 8, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
+banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
+banque 51 : 1885 octets
+SHA-256 : 2739dea859951e4059173e39b22312beec8e8e077763e0a2358e857db6ba6732
+ECART par rapport a la v6
 --- openMSX walk
-ROM absente pour walk
+pas de sortie
+--- journal openMSX walk
+Fatal error: Error in "C-BIOS_MSX2_64K" machine: Couldn't find machines/C-BIOS_MSX2_64K.xml in any of: /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-user, /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share
 --- openMSX intro
 pas de sortie
+--- journal openMSX intro
+Fatal error: Error in "C-BIOS_MSX2_64K" machine: Couldn't find machines/C-BIOS_MSX2_64K.xml in any of: /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-user, /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share
