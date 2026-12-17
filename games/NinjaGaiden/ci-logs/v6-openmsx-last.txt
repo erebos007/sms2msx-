@@ -1,0 +1,21 @@
+run: 1  commit: dabbf645a0f6e220361b401628cbe93efa8ff614
+ng_v6_stage1 : ROM absente
+ng_v6_intro : 524288 octets  sha256 dbba886d3e25c9e9822e8bb40cb057563b26b7599c21b5a32d7c791a4f71fe7c
+--- fin du journal de build (stage 1)
+écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
+524288 670f72840712af8528a493ef3033cbb736ae9b5bed33ef10f5f818a65e80e453
+Traceback (most recent call last):
+  File "/home/runner/work/sms2msx-/sms2msx-/games/NinjaGaiden/tools/preconv.py", line 8, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+--- fin du journal de build (intro)
+écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
+524288 dbba886d3e25c9e9822e8bb40cb057563b26b7599c21b5a32d7c791a4f71fe7c
+Traceback (most recent call last):
+  File "/home/runner/work/sms2msx-/sms2msx-/games/NinjaGaiden/tools/preconv.py", line 8, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+--- openMSX walk
+ROM absente pour walk
+--- openMSX intro
+pas de sortie
