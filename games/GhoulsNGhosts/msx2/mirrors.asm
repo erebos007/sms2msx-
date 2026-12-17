@@ -98,35 +98,32 @@ IFDEF BITMAP
 ; After SAT and colour ID shadow. Limit displayed travel to
 ; two pixels per refresh. Game simulation and page prediction stay independent.
 helpers:
-    ; Smooth 1..3 px of camera error. Catch up at 2 px beyond that.
-    ; Rebase follows at FBC9. Neither routine writes SMS world coordinates.
+    ; Start from the actually published page + signed R18 correction.
+    ; CE misses must not accumulate unshown steps. Keep the 1/2 px policy.
     phase $fba0
     push af
-    ld hl,($e786)
-    ld a,($c05e)
-    sub l
-    cp 4
-    jr c,slow
-    cp $fd
-    jr c,fast
-slow:
-    or a
-    jr z,step
-    rlca
-    sbc a,a
-    or 1
-    jr step
-fast:
-    rlca
-    sbc a,a
-    and $fc
-    add a,2
-step:
+    ld hl,($e762)
+    ld a,($e777)
     ld e,a
-    rlca
+    add a,a
     sbc a,a
     ld d,a
     add hl,de
+    ld a,($c05e)
+    sub l
+    jr z,store_visual
+    jp m,move_left
+    inc hl
+    cp 4
+    jr c,store_visual
+    inc hl
+    jr store_visual
+move_left:
+    dec hl
+    cp $fd
+    jr nc,store_visual
+    dec hl
+store_visual:
     ld ($e786),hl
     pop af
     ret

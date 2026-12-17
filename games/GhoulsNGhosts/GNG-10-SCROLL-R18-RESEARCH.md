@@ -37,3 +37,7 @@ Voir [GNG-10A-VALIDATION.md](GNG-10A-VALIDATION.md). Chemin corridor : 494 chang
 ## Résultat expérimental GNG11A
 
 [Qualification GNG11A](GNG-11A-QUALIFICATION.md) : fixture autonome 50/60 Hz, 96 captures conformes, masques sprites efficaces en géométrie, bitmap seul insuffisant. Modèle d'admission sur 519 publications GNG10C : 434 affectées et 12884 lignes de sprites centrales non vides supplémentaires potentiellement rejetées par les masques prioritaires. Pas d'intégration runtime : ROM inchangée. Le test autonome est proposé séparément à main.
+
+## Résultat expérimental GNG11B
+
+[Qualification GNG11B](GNG-11B-VALIDATION.md) : le lissage FBA0 est recalculé depuis origine réellement affichée + correction signée publiée, plutôt que depuis le curseur souhaité accumulé pendant CE occupé. Deux routes 800 ticks : 22->0 sauts >2 px, 79/79 pages, 77 rebases SAT et 890 slots conformes, simulation identique, aucune écriture R18 CE=1. Quatre wraps X déjà présents au témoin restent à qualifier. Le principe d'un état publié distinct de la proposition est réutilisable; l'implémentation GNG et les adresses ne sont pas encore une primitive commune qualifiée.
