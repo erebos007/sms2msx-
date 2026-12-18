@@ -1,3 +1,7 @@
+## 18 décembre 2026 — GnG GNG14B, dernier candidat
+
+ROM locale `GNG14B-test.rom`, ASCII8 1 Mio SHA-256 `b82b0ce207eb5121bdaa6050b1ada68f21259022d117810e002d43aaaa96a4ec`. Profil GNG13K + `GNG_LANCE_DIRECT=1`. [Rapport GNG14B](games/GhoulsNGhosts/GNG-14B-LANCE-SAT.md). Coût SAT zone1 6.058→5.527 ms, publications 13.460→14.151/s, ticks stables; états visibles échantillonnés mixtes. Naturel, plantes, sorts et fixture lance PASS, pilote audio inchangé. Conserver GNG13K comme témoin. Prochain chantier: mesurer les mises à jour des poses/SAT et les fenêtres CE sur un parcours naturel plus long.
+
 ## 18 décembre 2026 — GnG GNG13K, candidat jouable
 
 Dernier candidat local `GNG13K-test.rom`, SCREEN5 ASCII8 1 Mio, SHA-256 `bc56ffa2558caf308dbb9d36f0523db22820ef545c88aa07c4e97c849ef81c62`. Rebuild complet à partir de la source avec `GNG_BITMAP_PAIR=1` (profil GNG13H) byte-identique au prototype. [Rapport GNG13K et commandes de reprise](games/GhoulsNGhosts/GNG-13K-BITMAP-PAIR.md). Qualification des paires/singles, pages, simulation, plantes, parcours naturel, sorts et pilote audio terminée; gain modeste en cadence, plus net dans le deuxième couloir. L'option reste explicite. Le prochain lot doit reprendre les sauvegardes indépendantes du renderer asynchrone GNG13I en rendant les descripteurs de transaction compatibles avec les rectangles groupés de GNG13K, contrôler simultanément géométrie, propriété des pools, mutations et échéances. Comparer à GNG13K et conserver GNG13H historique.

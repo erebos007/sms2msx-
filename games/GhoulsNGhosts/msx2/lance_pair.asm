@@ -43,10 +43,19 @@ merge_lance:
     dec e
     inc hl
     push hl
+IFDEF GNG_LANCE_DIRECT
+    call upload_pair
+pair_uploaded:
+    pop hl
+    ret
+ELSE
     ld a,30
     call $85ab
     ; Cell uploaded left mask, zero right half and line inks of 30.
     ; Copy the live source 32 mask to its right half.
+    ; lance_compat saved the checked right mask in the second half of the
+    ; 32-byte scratch area in the fast profile; cell only uses FB80..FB8F.
+IFNDEF GNG_LANCE_FAST
     xor a
     out ($99),a
     ld a,$39
@@ -54,6 +63,7 @@ merge_lance:
     ld hl,$fb80
     ld bc,$1098
     inir
+ENDIF
     call $85a2
     ld l,e
     ld h,0
@@ -66,13 +76,18 @@ merge_lance:
     ld a,h
     or $40
     out ($99),a
+IFDEF GNG_LANCE_FAST
+    ld hl,$fb90
+ELSE
     ld hl,$fb80
+ENDIF
     ld b,16
     otir
     xor a
     call $85a4
     pop hl
     ret
+ENDIF
 wrap_cell:
     inc e
 rewind_cell:
@@ -87,3 +102,34 @@ single_cell:
     call $85ab
     pop hl
     ret
+IFDEF GNG_LANCE_DIRECT
+; FB90 already holds the compatibility-checked right mask. Read the left
+; into FB80, write both halves consecutively and reuse cell's SCT tail.
+upload_pair:
+    ld hl,$eff0
+    push hl
+    ld a,$f0
+    out ($99),a
+    ld a,$38
+    out ($99),a
+    ld hl,$fb80
+    ld bc,$1098
+    inir
+    call $85a2
+    ld l,e
+    ld h,0
+    add hl,hl
+    add hl,hl
+    push hl
+    add hl,hl
+    ld a,l
+    out ($99),a
+    ld a,h
+    or $40
+    out ($99),a
+    ld hl,$fb80
+    ld b,32
+    otir
+    xor a
+    jp $85e8                 ; restore R14, upload left SCT, unwind pointers
+ENDIF

@@ -35,7 +35,7 @@ def audit_commands(prefix):
 
 def main(base, candidate, directory, profile):
     for zone in (0, 1):
-        paired_reference = profile.startswith('hiddenpair')
+        paired_reference = profile.startswith(('hiddenpair','lance'))
         ref = directory / f'{"bitmappair" if paired_reference else "base"}-{zone}'
         trial = directory / f'{profile}-{zone}'
         witness = Path(str(ref) + '.trace').read_bytes()
