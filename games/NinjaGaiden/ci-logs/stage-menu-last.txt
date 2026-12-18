@@ -1,4 +1,4 @@
-run: 7  commit: aff86d80fdfdbc5a7887e52237a1465448b6d0c2
+run: 8  commit: 2933f4458cf5aa37d83282a07ab26fcb5c199f49
 rom : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
@@ -33,6 +33,7 @@ cpu_par_zone (echantillons : nombre, total=5814) : etage2_E8:1292 jeu_0000_7fff:
 cpu_etage2_par_routine (echantillons : nombre, total=2128) : cr_byte:605 emit_row:427 msx_outi32:386 vset_w:189 vdata:85 wait_loop:70 calc_off:53 shim_rst0:50 msx_bank_a:32 vctrl:29 read_pad:27 handlers:27 tramp_ea2f:26 mark_tdirty:25 sat_upload:24 engine_glue:16 msx_wfc:13 vram_load:10 h_irq:8 tables:8 vprefetch:7 vread:3 sh_try:3 do_inc:2 vram_store:1 used_upd:1 do_outc:1
 images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
 
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1337, surface=673856 px, duree VDP estimee=1471 ms (24.5 % du temps) ; par code:LxH : D0:8x8=1081 98:8x8=232 D0:256x16=12 D0:256x176=12
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
 cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
@@ -59,6 +60,7 @@ cpu_etage2_par_routine (echantillons : nombre, total=1208) : vdata:274 wait_loop
 cpu_ecran_eteint (echantillons : nombre, total=1360, tranches de 16 octets pour l'etage 2) : jeu_0000_7fff:161 moteur_A0:118 jeu_8000_bfff:108 moteur_lecture_statut:66 moteur_vdp_busy:47 moteur_A5:46 moteur_vdp_cmd:45 moteur_A6:44 etage2_E6Ex:41 etage2_E71x:38 etage2_E70x:37 etage2_E6Cx:36 moteur_A4:34 etage2_E38x:32 etage2_E8Dx:28 etage2_E6Bx:27 etage2_E75x:27 moteur_A1:23 moteur_A7:21 etage2_E20x:20 etage2_EA1x:20 moteur_attente_vdp:20 etage2_E72x:20 etage2_E74x:19 etage2_E35x:19
 images_ecran_eteint (R1 bit 6 a 0) : n=94 premieres=800 801 802 803 804 805 806 807 808 809 810 811 812 813 814 815 816 817 818 819 820 821 822 823 824 825 826 827 828 829 830 831 832 833 834 835 836 837 838 839
 
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2466, surface=359262 px, duree VDP estimee=900 ms (15.0 % du temps) ; par code:LxH : D0:8x8=1578 98:8x8=453 D0:10x8=403 98:8x1=10 D0:10x1=8 D0:256x192=4 98:8x2=4 D0:10x2=4 98:8x7=1 D0:10x7=1
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
 cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
@@ -84,4 +86,5 @@ cpu_par_zone (echantillons : nombre, total=4361) : jeu_0000_7fff:918 jeu_8000_bf
 cpu_etage2_par_routine (echantillons : nombre, total=686) : msx_outi32:114 vdata:92 wait_loop:66 shim_rst0:59 calc_off:54 sat_upload:53 msx_bank_a:34 vctrl:32 tramp_ea2f:31 handlers:30 read_pad:30 mark_tdirty:30 engine_glue:23 msx_wfc:15 h_irq:9 tables:5 sh_try:4 do_outc:3 vram_store:2
 images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
 
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2472, surface=260608 px, duree VDP estimee=659 ms (11.0 % du temps) ; par code:LxH : D0:8x8=1908 98:8x8=288 D0:10x8=272 D0:256x16=2 D0:256x176=2
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
