@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 SRC=${NG_SRC:?NG_SRC doit pointer vers les sources SMS}
 Z=${NG_Z80ASM:-z88dk-z80asm}
 export NG_Z80ASM=$Z
-EXPECT=627c6305992a351653550ee5c8479e6f94619951892699e92219272eda0dc8d6
+EXPECT=60457ec2273a01fcf69f21ea72dba65e37a7a544de38740e0ad70dfd8271e97d
 rm -rf build-v6; mkdir -p build-v6/bin build-v6/msx
 python3 tools/patch_sources.py "$SRC" build-v6/src
 cp msx/v5/vars.inc msx/v5/engine.asm msx/v5/boot.asm build-v6/msx/

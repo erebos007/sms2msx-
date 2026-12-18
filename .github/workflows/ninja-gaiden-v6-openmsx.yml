@@ -1,6 +1,6 @@
-name: Ninja Gaiden v6 (shim) - build et rejeu openMSX
+name: Ninja Gaiden v8 (shim) - build et rejeu openMSX
 
-# Reconstruit la ROM v6 (build-shim-v6.sh, SHA-256 verifie), puis la rejoue sous openMSX 22.0 (C-BIOS MSX2, ASCII8)
+# Reconstruit la ROM v8 = v7 (couleurs de Ryu par stage) + recopie native de la table de noms (build-shim-v8.sh, SHA-256 verifie), puis la rejoue sous openMSX 22.0 (C-BIOS MSX2, ASCII8)
 # avec tools/openmsx_replay.tcl : mesure des images de jeu / images ecran et captures.
 # Declenche par un push sur la branche de travail ou a la main. Le rapport (texte seulement) est commite dans
 # games/NinjaGaiden/ci-logs/v6-openmsx-last.txt sur la meme branche ; ROM et captures restent des artefacts (7 jours).
@@ -78,24 +78,24 @@ jobs:
           test -n "$first"
           echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
 
-      - name: Build ROM v6 (demarrage direct stage 1)
+      - name: Build ROM v8 (demarrage direct stage 1)
         continue-on-error: true
         run: |
           set -o pipefail
           . tools/env.sh
           export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
-          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v6.sh 2>&1 | tee ci-logs/build-v6.log
-          cp games/NinjaGaiden/build-v6/ng_msx2.rom ci-artifacts/ng_v6_stage1.rom
+          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v8.sh 2>&1 | tee ci-logs/build-v6.log
+          cp games/NinjaGaiden/build-v8/ng_msx2.rom ci-artifacts/ng_v6_stage1.rom
 
-      - name: Build ROM v6 avec intro (NG_KEEP_INTRO=1)
+      - name: Build ROM v8 avec intro (NG_KEEP_INTRO=1)
         continue-on-error: true
         run: |
           set -o pipefail
           . tools/env.sh
           export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
-          NG_KEEP_INTRO=1 NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v6.sh 2>&1 | tee ci-logs/build-v6-intro.log || true
-          test -f games/NinjaGaiden/build-v6/ng_msx2.rom
-          cp games/NinjaGaiden/build-v6/ng_msx2.rom ci-artifacts/ng_v6_intro.rom
+          NG_KEEP_INTRO=1 NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v8.sh 2>&1 | tee ci-logs/build-v6-intro.log || true
+          test -f games/NinjaGaiden/build-v8/ng_msx2.rom
+          cp games/NinjaGaiden/build-v8/ng_msx2.rom ci-artifacts/ng_v6_intro.rom
 
       - name: Restore openMSX 22.0 cache
         id: openmsx-cache
@@ -139,8 +139,26 @@ jobs:
             [ -f "$rom" ] || { echo "ROM absente pour $sc" > ci-artifacts/probe-$sc.txt; continue; }
             PROBE_OUT="$PWD/ci-artifacts/probe-$sc.txt" NG_SCENARIO=$sc SHOT_PREFIX="$PWD/ci-artifacts/shot_$sc" \
               timeout 600 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K -cart "$rom" -romtype ASCII8 \
-              -script games/NinjaGaiden/tools/openmsx_replay.tcl 2>&1 | tail -n 40 | tee ci-artifacts/openmsx-$sc.log
+              -script games/NinjaGaiden/tools/openmsx_replay.tcl -script games/NinjaGaiden/tools/probe_engine.tcl 2>&1 | tail -n 40 | tee ci-artifacts/openmsx-$sc.log
           done
+
+      - name: Analyse des captures (defilement, dechirures, retours en arriere)
+        continue-on-error: true
+        run: |
+          python3 games/NinjaGaiden/tools/analyze_frames.py ci-artifacts 'shot_walk_f*.png' 2>&1 | tee ci-artifacts/tearing.txt
+
+      - name: Images des evenements dechires (base 64)
+        continue-on-error: true
+        run: |
+          mkdir -p ci-logs
+          : > ci-logs/frames-b64.txt
+          for id in $(grep -o "^([0-9]*, 'dechire'" ci-artifacts/tearing.txt | grep -o '[0-9]*' | head -n 4); do
+            for f in $((id - 1)) $id; do
+              p=ci-artifacts/shot_walk_f$f.png
+              if [ -f "$p" ]; then { echo "== image $f"; base64 -w0 "$p"; echo; } >> ci-logs/frames-b64.txt; fi
+            done
+          done
+          wc -c ci-logs/frames-b64.txt
 
       - name: Publish artifacts (7 days)
         if: ${{ !cancelled() }}
@@ -165,7 +183,8 @@ jobs:
             done
             echo "--- fin du journal de build (stage 1)"; tail -n 12 ci-logs/build-v6.log 2>/dev/null || true
             echo "--- fin du journal de build (intro)"; tail -n 6 ci-logs/build-v6-intro.log 2>/dev/null || true
-            for sc in walk intro; do echo "--- openMSX $sc"; cat ci-artifacts/probe-$sc.txt 2>/dev/null || echo "pas de sortie"; echo "--- journal openMSX $sc"; tail -n 15 ci-artifacts/openmsx-$sc.log 2>/dev/null || echo "pas de journal"; done
+            echo "--- analyse des captures (walk, images 1000 a 1299)"; cat ci-artifacts/tearing.txt 2>/dev/null || echo "pas d'analyse"
+            for sc in walk intro; do echo "--- openMSX $sc"; cat ci-artifacts/probe-$sc.txt 2>/dev/null || echo "pas de sortie"; cat ci-artifacts/probe-$sc.txt.engine 2>/dev/null || true; echo "--- journal openMSX $sc"; tail -n 15 ci-artifacts/openmsx-$sc.log 2>/dev/null || echo "pas de journal"; done
           } > "$REP"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -174,7 +193,8 @@ jobs:
             git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
             mkdir -p games/NinjaGaiden/ci-logs
             cp "$REP" games/NinjaGaiden/ci-logs/v6-openmsx-last.txt
-            git add games/NinjaGaiden/ci-logs/v6-openmsx-last.txt
+            if [ -s ci-logs/frames-b64.txt ]; then cp ci-logs/frames-b64.txt games/NinjaGaiden/ci-logs/frames-b64.txt; fi
+            git add -A games/NinjaGaiden/ci-logs
             git commit -q -m "CI Ninja Gaiden v6 : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
             sleep 3
