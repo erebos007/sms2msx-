@@ -3,6 +3,8 @@
 # pendant ~900 images et conclut OK/ECHEC. Sorties : PROBE_OUT (texte), captures SHOT_PREFIX_*.png.
 # La sonde du moteur (probe_engine.tcl) tourne en parallele : sans aucune entree apres le choix du stage, elle mesure a l'arret les etats du moteur,
 # les intervalles entre presentations, la duree des ticks et la repartition du CPU (images 800 a ~1100). Son rapport est ajoute a PROBE_OUT en fin de test.
+# Un point d'arret sur vdp_cmd ($E9F3) compte les commandes VDP envoyees dans la meme fenetre (code en $F09E, largeur $F098, hauteur $F09A) et estime leur duree
+# avec les couts optimaux de l'article de Grauw : HMMM = hauteur * (64 + largeur/2 * 88) cycles VDP, LMMM = hauteur * (64 + largeur * 120), horloge VDP 21,477 MHz.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -28,6 +30,36 @@ puts $out "cible=valeur $raw (stage $exp_stage acte $exp_act) entree=$target tou
 flush $out
 catch { source [file join [file dirname [info script]] probe_engine.tcl] } perr
 if {$perr ne ""} { puts $out "sonde : $perr" ; flush $out }
+set cmd_n 0
+set cmd_hist [dict create]
+set cmd_cyc 0.0
+set cmd_pix 0
+proc on_cmd {} {
+    global f cmd_n cmd_hist cmd_cyc cmd_pix
+    if {$f < 800 || $f >= 1100} { return }
+    set op [peek 0xf09e]
+    set w [expr {[peek 0xf098] | ([peek 0xf099] << 8)}]
+    set h [expr {[peek 0xf09a] | ([peek 0xf09b] << 8)}]
+    incr cmd_n
+    dict incr cmd_hist [format {%02X:%dx%d} $op $w $h]
+    if {$op == 0xd0} {
+        set cmd_cyc [expr {$cmd_cyc + $h * (64 + ($w / 2) * 88)}]
+    } elseif {$op == 0x98} {
+        set cmd_cyc [expr {$cmd_cyc + $h * (64 + $w * 120)}]
+    }
+    incr cmd_pix [expr {$w * $h}]
+}
+catch { debug set_bp 0xe9f3 {} {on_cmd} }
+proc cmd_report {} {
+    global cmd_n cmd_hist cmd_cyc cmd_pix
+    set l {}
+    dict for {k v} $cmd_hist { lappend l [list $k $v] }
+    set l [lsort -integer -decreasing -index 1 $l]
+    set s {}
+    foreach p [lrange $l 0 14] { lappend s [join $p =] }
+    set ms [expr {$cmd_cyc / 21477.0}]
+    return [format "commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=%d, surface=%d px, duree VDP estimee=%.0f ms (%.1f %% du temps) ; par code:LxH : %s" $cmd_n $cmd_pix $ms [expr {$ms / 60.0}] [join $s { }]]
+}
 proc state {} { return "FF40=[peek 0xff40] FF41=[peek 0xff41] DFD0=[peek 0xdfd0] DFD1=[peek 0xdfd1] mode=[peek 0xdff2]" }
 proc step_body {} {
     global f ready keys fire_f out prefix target exp_stage exp_act
@@ -61,6 +93,7 @@ proc step_body {} {
                 puts $out [read $fh]
                 close $fh
             }
+            puts $out [cmd_report]
             puts $out "fin : [state] RESULTAT=$res"
             close $out
             exit
