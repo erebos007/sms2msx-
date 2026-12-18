@@ -1,4 +1,4 @@
-run: 12  commit: af26cb56cbb15e7c6d33932f686843b34b58c4ff
+run: 13  commit: 5a76db8e442759b457eacbcf94639d17f43ecacb
 rom : f00b11dc5ac09d63a75709ded9d8b2e7f3064acd0dbfa81d8e2d18d372d7915f
 --- fin du journal de build
 banque 51 : 1885 octets
@@ -24,6 +24,7 @@ cellules_terrain_redessinees : total=842, distinctes=423, restaurations_vers_pag
 envois_de_motifs_sh_try : n=660, emplacements_distincts=20, identiques_au_precedent=140 (21.2 %), premiers_vus=20
 lignes_motif_chemin_lent_emit_row : n=3936, identiques_a_la_VRAM=679 (17.3 %)
 recopies_completes_du_terrain (cache invalide) : n=12 ; raisons : drapeau_invalide(rects=56)=12
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 42 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:12 2:1 5:1 23:1
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 17
 cible=valeur 17 (stage 4 acte 1) entree=14 touches=1
@@ -40,6 +41,7 @@ cellules_terrain_redessinees : total=333, distinctes=64, restaurations_vers_page
 envois_de_motifs_sh_try : n=264, emplacements_distincts=8, identiques_au_precedent=224 (84.8 %), premiers_vus=8
 lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
 recopies_completes_du_terrain (cache invalide) : n=2 ; raisons : drapeau_invalide(rects=56)=2
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 23 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:9 14:1
 fin : FF40=4 FF41=1 DFD0=4 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 21
 cible=valeur 21 (stage 5 acte 1) entree=18 touches=5
@@ -56,6 +58,7 @@ cellules_terrain_redessinees : total=535, distinctes=74, restaurations_vers_page
 envois_de_motifs_sh_try : n=588, emplacements_distincts=18, identiques_au_precedent=140 (23.8 %), premiers_vus=18
 lignes_motif_chemin_lent_emit_row : n=3360, identiques_a_la_VRAM=1007 (30.0 %)
 recopies_completes_du_terrain (cache invalide) : n=2 ; raisons : drapeau_invalide(rects=56)=2
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 40 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:12 4:1 24:1
 fin : FF40=5 FF41=1 DFD0=5 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 25
 cible=valeur 25 (stage 6 acte 1) entree=22 touches=9
@@ -72,6 +75,7 @@ cellules_terrain_redessinees : total=543, distinctes=201, restaurations_vers_pag
 envois_de_motifs_sh_try : n=310, emplacements_distincts=17, identiques_au_precedent=205 (66.1 %), premiers_vus=17
 lignes_motif_chemin_lent_emit_row : n=624, identiques_a_la_VRAM=410 (65.7 %)
 recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 50 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:21 2:1 4:1 23:1
 fin : FF40=6 FF41=1 DFD0=6 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
 cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
@@ -88,6 +92,7 @@ cellules_terrain_redessinees : total=1020, distinctes=896, restaurations_vers_pa
 envois_de_motifs_sh_try : n=93, emplacements_distincts=8, identiques_au_precedent=49 (52.7 %), premiers_vus=8
 lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
 recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 38 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:10 2:2 24:1
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
 cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
@@ -104,4 +109,5 @@ cellules_terrain_redessinees : total=590, distinctes=76, restaurations_vers_page
 envois_de_motifs_sh_try : n=550, emplacements_distincts=18, identiques_au_precedent=203 (36.9 %), premiers_vus=18
 lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
 recopies_completes_du_terrain (cache invalide) : n=2 ; raisons : drapeau_invalide(rects=56)=2
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 51 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:26 2:1 23:1
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
