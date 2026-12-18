@@ -329,6 +329,12 @@ primary_mode:
 ENDIF
 IFDEF GNG_SOURCE_CACHE
     ld a,($e760)
+IFDEF GNG_RANGE_CACHE
+    or a
+    jr z,invalid_source
+    ld a,3
+invalid_source:
+ENDIF
     ld (source_valid),a
 ENDIF
     ld a,8
@@ -490,6 +496,19 @@ IFDEF GNG_SOURCE_CACHE
     ld a,(source_valid)
     or a
     jr z,cache_miss
+IFDEF GNG_RANGE_CACHE
+    bit 0,a
+    jr nz,cache_range_valid
+    ; Packed player writes touch only IDs 0..27 and 44..59.
+    ld a,c
+    cp 28
+    jr c,cache_miss
+    cp 44
+    jr c,cache_range_valid
+    cp 60
+    jr c,cache_miss
+cache_range_valid:
+ENDIF
     ld a,($e736)
     cp e
     jr c,cache_miss
