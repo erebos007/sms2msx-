@@ -323,7 +323,8 @@ def actor_bounds(cart):
 def plant_tiles(rom):
     """Zone 0 background names 93..A9, attribute 01 (palette 0)."""
     vram = patterns(rom, 0)
-    raw = vram[0x93*32:0xaa*32]
+    # SMS Mode 4 name attribute bit 0 is pattern index bit 8.
+    raw = vram[0x193*32:0x1aa*32]
     # Same ink policy as bitmap.corridor for zone 0.
     lut = [0, 1, 0, 2, 1, 5, 6, 7, 8, 9, 10, 11, 12, 0, 14, 15]
     return bytes((lut[v >> 4] << 4) | lut[v & 15] for v in packed(raw))

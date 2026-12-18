@@ -145,14 +145,24 @@ class ArthurRGB:
             candidates = [tuple(choices)]
         else:
             candidates = [p for p in combinations(choices, limit) if 1 not in counts or 12 in p]
+        def loss(v, ink):
+            # Preserve the semantic colour family through scanline reduction,
+            # not just the initial palette mapping. Black outline is separate
+            # from neutral fabric/metal; flash overrides remain neutral.
+            want_neutral = max(colours[v]) == min(colours[v])
+            rgb = self.palettes[0][ink]
+            got_neutral = max(rgb) == min(rgb)
+            wrong_family = ((v == 1) != (ink == 12) or
+                            want_neutral != got_neutral)
+            # A family error must outweigh every perceptual improvement in a
+            # 16-pixel row (and the joint sprite-band search).
+            return self.error(colours[v], ink) + 10**9 * wrong_family
         def nearest(v, palette):
             if v == 1:
                 return 12
-            # Avoid merging into contour black when another colour is available.
-            candidates = tuple(c for c in palette if c != 12) or palette
-            return min(candidates, key=lambda i: (self.error(colours[v], i), i))
+            return min(palette, key=lambda i: (loss(v, i), i))
         def cost(p):
-            return sum(n * self.error(colours[v], nearest(v, p)) for v, n in counts.items())
+            return sum(n * loss(v, nearest(v, p)) for v, n in counts.items())
         palette = min(candidates, key=lambda p: (cost(p), p))
         pixels = tuple(nearest(v, palette) if v else 0 for v in row)
         return palette, pixels, cost(palette)
@@ -182,7 +192,44 @@ class ArthurRGB:
                 if slots <= 6:
                     opts.append((sum(e for f in fitted for _, _, e in f), slots, budgets, fitted))
             assert opts, (pose, top)
-            _, _, _, fitted = min(opts, key=lambda o: o[:3])
+            loss, slots, _, fitted = min(opts, key=lambda o: o[:3])
+            if loss >= 10**9:
+                # Greedy 16px strips may place skin and fabric in a narrow
+                # third strip, exhausting the shared band budget. Try all
+                # contiguous column partitions without increasing occupancy.
+                columns = sorted({x for x, y in pixels if top <= y < top + 16})
+
+                @lru_cache(maxsize=None)
+                def partition(start, remaining):
+                    if start == len(columns):
+                        return 0, 0, ()
+                    if not remaining:
+                        return None
+                    left = columns[start]
+                    best = None
+                    for end in range(start + 1, len(columns) + 1):
+                        right = columns[end - 1]
+                        if right - left >= 16:
+                            break
+                        rows = tuple(tuple(pixels.get((left + x, top + y), 0)
+                                           if left + x <= right else 0
+                                           for x in range(16)) for y in range(16))
+                        for n in range(1, min(3, remaining) + 1):
+                            lines = tuple(self.fit(pose, row, n, flash) for row in rows)
+                            used = max(len(p) for p, _, _ in lines)
+                            tail = partition(end, remaining - used)
+                            if tail is None:
+                                continue
+                            candidate = (sum(e for _, _, e in lines) + tail[0],
+                                         used + tail[1], ((left, lines),) + tail[2])
+                            if best is None or candidate[:2] < best[:2]:
+                                best = candidate
+                    return best
+
+                alternative = partition(0, slots)
+                if alternative is not None and alternative[0] < loss:
+                    strips = [(left, None) for left, _ in alternative[2]]
+                    fitted = [lines for _, lines in alternative[2]]
             for (left, _), lines in zip(strips, fitted):
                 for layer in range(max(len(p) for p, _, _ in lines)):
                     attrs.extend(((top - first[1]) % 256, (left - first[0]) % 256))

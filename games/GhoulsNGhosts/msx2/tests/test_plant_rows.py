@@ -1,6 +1,8 @@
 """Check type 0B background-name updates and persistence on real game captures.
 Run plant_rows_route.tcl with ZONE=0 and LOG=prefix for both ROMs.
-Usage: test_plant_rows.py SMS baseline_prefix candidate_prefix
+Usage: test_plant_rows.py SMS known_bad_prefix candidate_prefix
+The full 9-bit Mode 4 name index is required; pre-GNG13H low-bank
+plant captures are historical negative controls, not golden images.
 """
 from pathlib import Path
 import hashlib
@@ -20,7 +22,8 @@ def expected_pixels(vram, event, scroll):
     x = (addr & 0x3e) * 4
     y = ((addr-0x7800)//64*8-scroll) % 224
     result = {}
-    for i, k in enumerate(names[::2]):
+    for i, (name, attr) in enumerate(zip(names[::2], names[1::2])):
+        k = name | ((attr & 1) << 8)
         for r in range(8):
             raw = vram[k*32+r*4:k*32+r*4+4]
             for col in range(8):
@@ -92,6 +95,6 @@ if __name__ == '__main__':
     b = audit(candidate,source)
     trace = Path(base+'.trace').read_bytes()
     assert len(trace) == 1153000 and trace == Path(candidate+'.trace').read_bytes()
-    assert a == (1528,2304,[413]*4), a
+    assert a[0] > 0 or any(a[2]), a
     assert b == (0,2304,[0]*4), b
     print('PASS: plant rows in both pages; persistent terrain at four origins; identical simulation',len(trace))
