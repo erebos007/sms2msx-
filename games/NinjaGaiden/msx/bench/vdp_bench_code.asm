@@ -1,6 +1,7 @@
 ; Banc d'essai VDP (v11 prototype 2) : defilement continu SCREEN 5 en bandes de 16 pixels + R#18, avec M sprites logiciels (LMMM TIMP) par image.
 ; Mesure sous openMSX si le lot de commandes d'une image tient dans l'image (drapeau F de S#0 deja leve a la fin du lot = debordement).
-; Resultats en RAM a $C000 (par phase : images, debordements, tours d'attente CE) ; marque $C100 = 'DONE' en fin de test.
+; Resultats en RAM a $C000 (par phase : debordements, tours d'attente CE) ; marque $C100 = 'DONE' en fin de test.
+; Toutes les variables sont en RAM ($C0F0-$C0FA) : la ROM ($4000-$7FFF) est en lecture seule.
 VDPD equ $98
 VDPC equ $99
 RES  equ $C000
@@ -9,6 +10,9 @@ OVR  equ $C0F2
 FRM  equ $C0F4
 VPG  equ $C0F6
 PPX  equ $C0F7
+nph  equ $C0F8
+spd  equ $C0F9
+msp  equ $C0FA
     org $4000
     db 'A','B'
     dw init
@@ -240,8 +244,5 @@ wc_d:
     add hl,bc
     ld (SPIN),hl
     ret
-nph: db 0
-spd: db 0
-msp: db 0
 vdp_regs:
     db $06,$40,$1F,$FF,$03,$FF,$0F,$00,$0A,$82,$00,$00
