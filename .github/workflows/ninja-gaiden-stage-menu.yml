@@ -1,7 +1,8 @@
 name: Ninja Gaiden - ROM de test avec menu de stages (v12)
 
-# Construit la ROM v12 (v10 + menu de choix du stage), la teste sous openMSX (navigation clavier simulee vers 3 lignes) et publie la ROM en artefact
+# Construit la ROM v12 (v10 + menu de choix du stage), la teste sous openMSX (navigation clavier simulee vers plusieurs lignes) et publie la ROM en artefact
 # (ninja-gaiden-stage-menu-<run>, 7 jours : ng_stage_menu.rom + captures). Rapport texte : games/NinjaGaiden/ci-logs/stage-menu-last.txt.
+# Lignes testees : 13 (stage 4-1), 17 (5-1), 21 (6-1), 25 (7-1), 31 (arene du dernier boss), 2 (stage 1, acte 3).
 on:
   workflow_dispatch:
   push:
@@ -10,6 +11,7 @@ on:
       - 'games/NinjaGaiden/msx/v12/**'
       - 'games/NinjaGaiden/tools/apply_v12.py'
       - 'games/NinjaGaiden/tools/stage_menu_test.tcl'
+      - 'games/NinjaGaiden/tools/probe_engine.tcl'
       - 'games/NinjaGaiden/build-shim-v12.sh'
       - '.github/workflows/ninja-gaiden-stage-menu.yml'
 
@@ -109,7 +111,7 @@ jobs:
           path: .tools/openmsx-22.0
           key: sms2msx-openmsx-22.0-linux-v1
 
-      - name: Test openMSX du menu (lignes 13, 31 et 2)
+      - name: Test openMSX du menu (lignes 13, 17, 21, 25, 31 et 2)
         continue-on-error: true
         run: |
           . tools/env.sh
@@ -121,7 +123,7 @@ jobs:
             cp "$src" "$OPENMSX_USER_DATA/systemroms/"
           done
           export SDL_AUDIODRIVER=dummy
-          for sel in 13 31 2; do
+          for sel in 13 17 21 25 31 2; do
             PROBE_OUT="$PWD/ci-artifacts/menu-$sel.txt" NG_MENU_SEL=$sel SHOT_PREFIX="$PWD/ci-artifacts/menu_$sel" \
               timeout 600 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K -cart ci-artifacts/ng_stage_menu.rom -romtype ASCII8 \
               -script games/NinjaGaiden/tools/stage_menu_test.tcl 2>&1 | tail -n 10 | tee ci-artifacts/openmsx-menu-$sel.log
@@ -147,7 +149,10 @@ jobs:
             echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
             echo "rom : $(sha256sum ci-artifacts/ng_stage_menu.rom 2>/dev/null | cut -d' ' -f1)"
             echo "--- fin du journal de build"; tail -n 8 ci-logs/build-v12.log 2>/dev/null || true
-            for sel in 13 31 2; do echo "--- ligne $sel"; cat ci-artifacts/menu-$sel.txt 2>/dev/null || echo "pas de sortie"; done
+            for sel in 13 17 21 25 31 2; do
+              echo "--- ligne $sel"
+              grep -v -E '^(cpu_|appelants_|gestionnaires_|images_ecran_eteint|valeurs_R18|intervalles :|\+[0-9]+ images)' ci-artifacts/menu-$sel.txt 2>/dev/null || echo "pas de sortie"
+            done
           } > "$REP"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

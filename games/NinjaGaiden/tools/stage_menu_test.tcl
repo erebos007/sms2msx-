@@ -7,7 +7,9 @@
 #  - vdp_cmd ($E9F3) : commandes VDP (code $F09E, largeur $F098, hauteur $F09A), duree estimee (couts optimaux de Grauw, VDP 21,477 MHz),
 #    cellules redessinees dans le terrain (HMMM depuis le stock de tuiles vers la page 2) et restaurations vers les pages d'affichage ;
 #  - sh_try ($034A) : envois de 32 octets de motif (source (OB_SRC), emplacement (CR_OFF)), compte ceux identiques au dernier envoi pour le meme emplacement ;
-#  - emit_row ($E7E6) : chemin lent, compare les 4 octets convertis a ceux deja presents en VRAM.
+#  - emit_row ($E7E6) : chemin lent, compare les 4 octets convertis a ceux deja presents en VRAM ;
+#  - L_A3D2 du moteur (banque 51 en $A000, octets 3A 81 F0) : le cache de restauration de la page est invalide, donc recopie complete du terrain ; on note la raison
+#    (drapeau d'invalidation, changement de SX, de SY, du bit 6 de R0, ou rectangle hors limites).
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -108,8 +110,38 @@ proc on_row {} {
     if {$same} { incr row_same }
 }
 catch { debug set_bp 0xe7e6 {} {on_row} }
+set inv_hist [dict create]
+set inv_n 0
+proc on_inv {} {
+    global f inv_hist inv_n
+    if {$f < 800 || $f >= 1100} { return }
+    if {[peek 0xa3d2] != 0x3a || [peek 0xa3d3] != 0x81 || [peek 0xa3d4] != 0xf0} { return }
+    set ix [reg IX]
+    set flag [peek $ix]
+    set cnt [peek [expr {$ix + 1}]]
+    set csx [peek [expr {$ix + 2}]]
+    set csy [peek [expr {$ix + 3}]]
+    set cr0 [peek [expr {$ix + 4}]]
+    set sx [peek 0xf081]
+    set sy [peek 0xf082]
+    set r0 [expr {[peek 0xf083] & 0x40}]
+    if {$flag != 0} {
+        set why "drapeau_invalide(rects=$cnt)"
+    } elseif {$sx != $csx} {
+        set why "SX:$csx->$sx"
+    } elseif {$sy != $csy} {
+        set why "SY:$csy->$sy"
+    } elseif {$r0 != $cr0} {
+        set why "R0"
+    } else {
+        set why "rect_hors_limites(rects=$cnt)"
+    }
+    incr inv_n
+    dict incr inv_hist $why
+}
+catch { debug set_bp 0xa3d2 {} {on_inv} }
 proc cmd_report {} {
-    global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same
+    global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same inv_hist inv_n
     set l {}
     dict for {k v} $cmd_hist { lappend l [list $k $v] }
     set l [lsort -integer -decreasing -index 1 $l]
@@ -129,6 +161,12 @@ proc cmd_report {} {
     set pr 0.0
     if {$row_n > 0} { set pr [expr {100.0 * $row_same / $row_n}] }
     append r [format "\nlignes_motif_chemin_lent_emit_row : n=%d, identiques_a_la_VRAM=%d (%.1f %%)" $row_n $row_same $pr]
+    set il {}
+    dict for {k v} $inv_hist { lappend il [list $k $v] }
+    set il [lsort -integer -decreasing -index 1 $il]
+    set is {}
+    foreach p [lrange $il 0 19] { lappend is [join $p =] }
+    append r "\nrecopies_completes_du_terrain (cache invalide) : n=$inv_n ; raisons : [join $is { }]"
     return $r
 }
 proc state {} { return "FF40=[peek 0xff40] FF41=[peek 0xff41] DFD0=[peek 0xdfd0] DFD1=[peek 0xdfd1] mode=[peek 0xdff2]" }
