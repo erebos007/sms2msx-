@@ -1,5 +1,7 @@
 ## 18 décembre 2026 — GnG GNG14B, dernier candidat
 
+Directive du propriétaire: distinguer le contrat logique de jeu, établi par l'ASM SMS, des choix de mise en œuvre imposés par l'architecture Sega. Étudier librement les architectures de rendu MSX2, réorganiser les données et le travail CPU/VDP selon les mesures, en préservant les comportements, collisions et la cadence du jeu. Cette précision prévaut pour les prochains lots.
+
 ROM locale `GNG14B-test.rom`, ASCII8 1 Mio SHA-256 `b82b0ce207eb5121bdaa6050b1ada68f21259022d117810e002d43aaaa96a4ec`. Profil GNG13K + `GNG_LANCE_DIRECT=1`. [Rapport GNG14B](games/GhoulsNGhosts/GNG-14B-LANCE-SAT.md). Coût SAT zone1 6.058→5.527 ms, publications 13.460→14.151/s, ticks stables; états visibles échantillonnés mixtes. Naturel, plantes, sorts et fixture lance PASS, pilote audio inchangé. Conserver GNG13K comme témoin. Prochain chantier: mesurer les mises à jour des poses/SAT et les fenêtres CE sur un parcours naturel plus long.
 
 ## 18 décembre 2026 — GnG GNG13K, candidat jouable
