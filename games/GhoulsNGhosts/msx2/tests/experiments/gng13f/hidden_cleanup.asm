@@ -13,6 +13,13 @@ defc cmd=$e792
 defc ce_status=$ff45
 defc issue=$ff5c
 defc init=$a45d
+IFDEF SNAPSHOT
+; GNG13I: a stripe owns its saved pixels, not the current front generation.
+; VRAM page 1 tail: F7E0..F7FF records, F800..FFFF alternate backups.
+; The original backup pool remains at 1F800..1FFFF.
+defc snapshot_pool=$e7ae
+defc live_pool=$e7af      ; bit 1 selects pool; bit 7 suppresses SAT this IRQ
+ENDIF
 scroll_entry:
 IFDEF ZONE1_ONLY
     ld a,($c06b)
@@ -24,7 +31,11 @@ async_scroll:
 ENDIF
     ld a,(state)
     or a
+IFDEF SNAPSHOT
+    jp nz,snapshot_service
+ELSE
     jp nz,clean_service
+ENDIF
     ld a,(part)
     or a
     jr nz,continue_copy
@@ -115,8 +126,16 @@ IFDEF HYBRID
     call $a469
 submit_stripe:
 ENDIF
+IFDEF SNAPSHOT
+    call snapshot_begin
+ENDIF
     ld hl,command
     call issue
+IFDEF SNAPSHOT_EMPTY
+    ld a,(snapshot_pool)
+    and $80
+    jr z,advance_stripe
+ENDIF
     ld a,(used)
     or a
     jr z,advance_stripe
@@ -145,6 +164,9 @@ clean_next:
     call init
     ld a,(state)
     dec a
+IFDEF SNAPSHOT
+    call snapshot_read_record
+ELSE
     ld l,a
     ld h,0
     add hl,hl
@@ -156,6 +178,7 @@ clean_next:
     inc hl
     ld a,(hl)
     ld b,a                 ; orig Y
+ENDIF
     ld a,(state)
     dec a
     rlca
@@ -235,7 +258,13 @@ top_ok:
     sub b
     add a,$f0
     ld (cmd+2),a           ; backup Y=1008+offset (03F0)
+IFDEF SNAPSHOT
+    ld a,(snapshot_pool)
+    and 2
+    xor 3
+ELSE
     ld a,3
+ENDIF
     ld (cmd+3),a
     ld a,(front)
     xor 1
@@ -274,6 +303,32 @@ clean_finish:
 ; Paint must not overwrite the backup list during cleanup. Keep previous
 ; bitmap and SAT as a coherent old generation; EC4B wrapper skips SAT too.
 draw_guard:
+IFDEF SNAPSHOT
+    ld hl,live_pool
+    res 7,(hl)
+    ld a,(state)
+    or a
+    jr z,draw_original
+    call ce_status
+    jr z,draw_original
+IFDEF SNAPSHOT_DEBT
+    ld a,(live_pool)
+    and $70
+    cp SNAPSHOT_DEBT*16
+    jr nc,snapshot_present_wait
+    ld a,(live_pool)
+    add a,$10
+    ld (live_pool),a
+ENDIF
+    ld hl,live_pool
+    set 7,(hl)
+    ret
+IFDEF SNAPSHOT_DEBT
+snapshot_present_wait:
+    call $a406
+    jr draw_original
+ENDIF
+ELSE
     ld a,(state)
     or a
     jr z,draw_original
@@ -285,7 +340,13 @@ IFDEF LAYERED
 ELSE
     ret nz
 ENDIF
+ENDIF
 draw_original:
+IFDEF SNAPSHOT
+    ld a,(live_pool)
+    and 2
+    ld (live_pool),a
+ENDIF
     jp $a900
 
 ; Plant mutation and any explicit erase need a synchronous conflict fence.
@@ -305,6 +366,10 @@ fence:
 erase_original:
     ld a,(used)
     jp $a46c
+
+IFDEF SNAPSHOT
+include "snapshot_helpers.inc"
+ENDIF
 
 IFDEF LAYERED
 ; The bitmap generation is retained. Publish only the hardware layer;

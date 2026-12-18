@@ -1,3 +1,9 @@
+## 18 décembre 2026 — GnG GNG13I, rendu asynchrone
+
+Branche active `development/gng05-spell16-cram`, référence jouable GNG13H (`44c405d`, SCREEN5 ASCII8 1 Mio, SHA-256 `8fd52bfba77267bf40994d7b0b54b5e2e8f91b33790614ee8dd7e2271301aac2`). Les comptes rendus GNG13E à H sont les références historiques immédiates. Reprise des sauvegardes indépendantes validée dans [GNG-13I-BACKUP-OWNERSHIP.md](games/GhoulsNGhosts/GNG-13I-BACKUP-OWNERSHIP.md), avec arbre de décision, résultats et commandes de reproduction. Aucun profil expérimental retenu en release; la cadence SAT et le retard caméra doivent encore être améliorés. Prochain chantier: éliminer les restaurations hors intersection puis mesurer la réutilisation des générations bitmap partiellement identiques.
+
+Local Windows: copie de travail `D:\Downloads\__Projets\SMS2MSX\gng-worktree`, ressources privées dans `!Portages\Ghoul's n' Ghosts` dont le témoin `GNG13H-test.rom` et la SMS headerless, DevEnv-v1.1.zip à la racine du dossier SMS2MSX. Dans Debian WSL, `~/sms2msx-gng-lab` contient DevEnv-v1.1, le témoin `base.rom`, les cartes, sorties des tests et ROM expérimentales. Les scripts sont suivis par Git; aucun actif privé requis pour rejouer l'oracle avec le témoin du propriétaire.
+
 ## 14 décembre 2026 — Ghouls Duo, base 91507d8
 
 SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.

@@ -20,6 +20,10 @@ proc b {a} {debug read memory $a}
 proc w {a} {expr {[b $a]+256*[b [expr {$a+1}]]}}
 proc status {} {expr {[debug read {VDP status regs} 2]&1}}
 proc r18 {} {debug read {VDP regs} 18}
+proc backup_addr {} {
+ if {[info exists ::env(GNG_SNAPSHOT)] && ([b 0xe7af]&2)} {return 63488}
+ return 129024
+}
 debug set_bp 0x4414 {!$inj && [b 0]==195} {set inj 1; debug write memory 0xc06b $::env(ZONE)}
 debug set_bp 0xb7a9 {!$started && [b 0xc049]==90} {set started 1; keymatrixdown 8 129; after time 0.4 {keymatrixup 8 1}}
 debug set_bp 0x1984 {$started && [b 0]==195} {
@@ -51,7 +55,7 @@ debug set_bp 0xeb4f {$t>0 && [b 0xe760]} {
   puts -nonewline $pages [debug read_block {VDP regs} 0 3]
   puts -nonewline $pages [debug read_block VRAM [expr {32768*[b 0xe761]}] 24576]
   puts -nonewline $pages [debug read_block memory 0xe790 64]
-  puts -nonewline $pages [debug read_block VRAM 129024 2048]
+  puts -nonewline $pages [debug read_block VRAM [backup_addr] 2048]
   puts -nonewline $pages [debug read_block VRAM 20480 10240]
  }
  puts $cam [list $t [machine_info time] [w 0xc05e] [w 0xe786] [w 0xe762] [r18] [b 0xe777] [b 0xe761] [b 0xe769] [b 0xe76a]]

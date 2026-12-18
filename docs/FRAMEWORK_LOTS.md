@@ -1,3 +1,8 @@
+## 18 décembre 2026 — GNG13I, propriété indépendante des sauvegardes
+
+- Verrou global des sauvegardes entraînant de longs intervalles de publication en GNG13F. Deux pools bitmap, coordonnées immuables par bande et renouvellements vérifiés pendant un nettoyage suspendu; restauration tronquée corrigée par initialisation du descripteur. Critère de release: traces logiques et pages exactes, mutations et pause conformes, gain de cadence graphique et aucun nouveau long intervalle. Résultats graphiques encore insuffisants. Dossier [GNG13I](../games/GhoulsNGhosts/GNG-13I-BACKUP-OWNERSHIP.md).
+- Suite: examiner les intersections de bandes avant effacement, puis mesurer les préfixes de descripteurs bitmap résidents. Intégrer au moteur une recette seulement après mesure et validation aux entrées réelles.
+
 ## 17 décembre 2026 — GNG08C, compaction sans perte et budget SAT
 
 [Qualification GNG08C](../games/GhoulsNGhosts/GNG-08C-VALIDATION.md) : lance 3 -> 2 slots, 336 -> 228 lignes potentiellement rejetées à source identique, 7 tests synthétiques PASS, référence Gearsystem et non-régression. Primitive hôte générique `tests/framework/sprite_scanline.py`, contrat de compaction et capture bancarisée dans [FRAMEWORK_SPRITE_PRESENTATION.md](FRAMEWORK_SPRITE_PRESENTATION.md). Fusion spécialisée, saturation simultanée et matériel réel encore ouverts.
