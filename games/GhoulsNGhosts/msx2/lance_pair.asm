@@ -88,7 +88,11 @@ ENDIF
 IFDEF GNG_LANCE_DIRECT
 IFDEF GNG_SOURCE_CACHE
     ld a,(pair_reuse)
+IFDEF GNG_PLAYER_STAGE
+    and 1
+ELSE
     or a
+ENDIF
     jr nz,pair_uploaded
 ENDIF
 IFDEF GNG_LANCE_SHARED
@@ -215,7 +219,12 @@ IFDEF GNG_SOURCE_CACHE
 ; Only a previously compatible pair in this source generation can bypass
 ; the mask/ink compatibility check and the complete 48-byte upload.
 pair_cache_check:
+IFDEF GNG_PLAYER_STAGE
+    ld a,(pair_reuse)
+    and $fe
+ELSE
     xor a
+ENDIF
     ld (pair_reuse),a
     ld a,(source_valid)
     or a
@@ -234,7 +243,14 @@ pair_cache_check:
     in a,($98)
     cp 1
     ret nz
+IFDEF GNG_PLAYER_STAGE
+    ld a,(pair_reuse)
+    or 1
     ld (pair_reuse),a
+    xor a
+ELSE
+    ld (pair_reuse),a
+ENDIF
     ret
 pair_cache_miss:
     inc a

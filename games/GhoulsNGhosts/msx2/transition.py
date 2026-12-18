@@ -2,13 +2,13 @@
 
 from check_bitmap import CAPTURE_SIZE, check_capture
 from pathlib import Path
-import tempfile, sys
+import tempfile, sys, os
 
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
 from openmsx_session import run_openmsx
 
-out = root / "build/gng"
+out = Path(os.environ.get("GNG_VERIFY_DIR", root / "build/gng"))
 for mapper in ("ASCII8",):
     for mode in ("s5",):
         name = f"gng-{mapper.lower()}-{mode}"
@@ -91,7 +91,7 @@ after time 55 {close $f; close $pages; exit}
                 block = raw[pos : pos + size]
                 origin = int.from_bytes(block[1:3], "little")
                 origins.append(origin)
-                check_capture(cart, block)
+                check_capture(cart, block, bitmap_pairs=os.environ.get("GNG_BITMAP_PAIR") == "1")
             if mode == "s5":
                 assert len(origins) == 117 and 2312 in origins and max(origins) > 2312
             else:

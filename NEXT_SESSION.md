@@ -1,3 +1,5 @@
+GNG14I: [préparation asynchrone des motifs du joueur, double cache](games/GhoulsNGhosts/GNG-14I-PREWARM.md), GNG14I-test.rom SHA 0695e9c54ff18aa4cfb20ebeb2f92731dd99c969b7b1c67d50029bfc0ecf34cf. Zone1 18,290 SAT/s, 3,060 ms, 55,993 ticks/s; gap visuel combiné 100,138 ms. Transition clavier atteinte, plantes vérifiées. Candidat optionnel; GNG14H témoin. Suite: préparation des descripteurs bitmap et réduction d'accès VRAM.
+
 GNG14H: [cache par plages, admission concurrente](games/GhoulsNGhosts/GNG-14H-RANGE-ASYNC.md), GNG14H-test.rom SHA 6245ce1f07b2a3d60bdb940d82625158531b0f944deb3ea17928c3e94a646a77. Zone1 coût SAT 3,605 ms, 56,331 ticks/s, 48,272 changements combinés/s. GNG14G témoin. Suite: préparation des motifs du joueur dans réserve indépendante pendant CE actif.
 
 GNG14G: [cache des motifs par génération](games/GhoulsNGhosts/GNG-14G-SOURCE-CACHE.md), ROM locale GNG14G-test.rom SHA c3d9439d84a2654c12e6994516206889dbeda662bba32596f08036d9543eafac. Zone1 17,016 SAT/s et 4,188 ms SAT, 55,268 ticks/s, plantes zone1 0/13056. Candidat optionnel, GNG14F témoin corrigé. Suite: invalidation par plages et ordonnancement CPU/VDP.

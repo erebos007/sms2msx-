@@ -28,6 +28,9 @@ defc active=$e78e
 defc cached=$e78d
 defc sat=$fb00
 defc temp=$fb80
+IFDEF GNG_PLAYER_STAGE
+defc player_stage=$e7a3
+ENDIF
     ld a,($e760)
     or a
     jr z,check_zone
@@ -59,6 +62,10 @@ check_zone:
     or a
     jr nz,game_sat
 legacy_sat:
+IFDEF GNG_PLAYER_STAGE
+    xor a
+    ld (player_stage),a
+ENDIF
 IFDEF GNG_SOURCE_CACHE
     xor a
     ld (source_valid),a
@@ -124,6 +131,9 @@ ENDIF
     inc hl
     ld b,(hl)
     inc hl
+IFDEF GNG_PLAYER_STAGE
+    call choose_player_bank
+ENDIF
     ld a,($c03b)
     and 7
     ld c,a
@@ -148,8 +158,15 @@ coordinates:
     ld (de),a
     inc hl
     inc e
+IFDEF GNG_PLAYER_STAGE
+    ld a,(player_stage)
+    and $c0
+    or e
+    and $fc
+ELSE
     ld a,e
     and $fc
+ENDIF
     ld (de),a
     inc e
 IFDEF GNG_SOURCE_CACHE
@@ -327,6 +344,15 @@ commit_primary:
     ld (stage_active),a
 primary_mode:
 ENDIF
+IFDEF GNG_PLAYER_STAGE
+    ld a,(player_stage)
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    and $f0
+ELSE
+    and $c0
+ENDIF
+    ld (player_stage),a
+ENDIF
 IFDEF GNG_SOURCE_CACHE
     ld a,($e760)
 IFDEF GNG_RANGE_CACHE
@@ -366,10 +392,47 @@ IFDEF GNG_SPRITE_STAGE
 ELSE
     ld (cached),a
 ENDIF
+IFDEF GNG_PLAYER_STAGE
+    ld a,(player_stage)
+    bit 1,a
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    jr nz,skip_player_masks
+    call player_mask_cached
+    jr nz,upload_player_masks
+skip_player_masks:
+ELSE
+    jr z,upload_player_masks
+ENDIF
+    ; The inactive patterns were filled before the painter. Only SCT
+    ; remains to upload now; skip exactly the staged mask payload.
+    push de
+    ld d,0
+    ex de,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,de
+    pop de
+    ld c,$98
+    jr upload_colours
+upload_player_masks:
+    call player_masks
+    jr upload_colours
+player_masks:
+ENDIF
     call patterns
     xor a
     out ($99),a
+IFDEF GNG_PLAYER_STAGE
+    ld a,(player_stage)
+    and $c0
+    rept 5
+    rrca
+    endr
+    or $40
+ELSE
     ld a,$40
+ENDIF
     out ($99),a
     ld a,e
     ld c,$98
@@ -384,6 +447,12 @@ ELSE
 ENDIF
     sub 4
     jr nz,write_block
+IFDEF GNG_PLAYER_STAGE
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    call remember_player_mask
+ENDIF
+    ret
+ENDIF
 upload_colours:
 IFDEF GNG_SPRITE_STAGE
     call colour_page
@@ -719,4 +788,231 @@ split_zero:
 ENDIF
 IFDEF GNG_SPRITE_BURSTS
 zero_mask: defs 16,0
+ENDIF
+IFDEF GNG_PLAYER_STAGE
+; The dedicated player banks start at pattern 128 and 192. Object cells
+; keep using patterns 0..127. R14 is reset to zero before the SAT read.
+read_player_bank:
+    xor a
+    call page
+    ld a,2
+    out ($99),a
+    ld a,$1e
+    out ($99),a
+    nop
+    nop
+    in a,($98)
+    and $c0
+    bit 7,a
+    ret nz
+    xor a
+    ret
+
+; The painter may use the SAT shadow as scratch, so inspect the actual
+; published pattern index rather than FB02. Preserve descriptor registers.
+choose_player_bank:
+    push bc
+    ld a,($e760)
+    or a
+    jr z,legacy_player_bank
+    ld a,(player_stage)
+    bit 1,a
+    jr nz,player_bank_ready
+    call $87c0
+    ld b,a
+    ld a,(player_stage)
+    and $c0
+    jr nz,known_player_bank
+    call read_player_bank
+    jr z,first_player_bank
+known_player_bank:
+    ld c,a
+    ld a,(cached)
+    cp b
+    ld a,c
+    jr z,set_player_bank
+    xor $40
+    jr set_player_bank
+first_player_bank:
+    ld a,$ff
+    ld (cached),a
+    ld a,$80
+    jr set_player_bank
+legacy_player_bank:
+    ld a,(player_stage)
+    and $c0
+    jr z,legacy_pattern_ready
+    ld a,$ff
+    ld (cached),a
+legacy_pattern_ready:
+    xor a
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    ld (player_stage),a
+    jr player_bank_ready
+ENDIF
+set_player_bank:
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    ld c,a
+    ld a,(player_stage)
+    and $30
+    or c
+ENDIF
+    ld (player_stage),a
+player_bank_ready:
+    pop bc
+    ret
+
+; Called while CE is active, before the painter (no SAT, colours, or
+; cached-key write). The raw player prefix and pose directory are the
+; same ones used by game_sat. Casting uses the ordinary upload path.
+prewarm_entry:
+    call prewarm_player
+    ; The wrapper lives in bank33's upper window. Restore that physical
+    ; bank after reading a pose payload, before returning to the wrapper.
+    ld a,67
+    ld ($7800),a
+    ret
+prewarm_player:
+    ld a,($c031)
+    dec a
+    ret z
+    ld a,($c200)
+    cp $d0
+    ret z
+    call $87c0
+    ld b,a
+    ld a,(cached)
+    cp b
+    ret z
+    ld l,b
+    ld h,0
+    add hl,hl
+    add hl,hl
+    ld de,$8800
+    add hl,de
+    ld a,(hl)
+    or a
+    ret z
+    ld ($7800),a
+    inc hl
+    ld a,(hl)
+    inc hl
+    ld h,(hl)
+    ld l,a
+    ld a,($c202)
+    cp (hl)
+    ret nz
+    inc hl
+    ld a,(hl)
+    or a
+    ret z
+    cp 17
+    ret nc
+    ld e,a
+    add a,a
+    ld c,a
+    ld b,0
+    inc hl
+    add hl,bc
+    sla e
+    sla e
+    ; Select the nonvisible player bank, leaving the active SAT intact.
+    ld a,(player_stage)
+    and $c0
+    jr nz,select_other_player
+    call read_player_bank
+    jr nz,select_other_player
+    ld a,$c0
+select_other_player:
+    xor $40
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    ld c,a
+    ld a,(player_stage)
+    and $30
+    or c
+ENDIF
+    ld (player_stage),a
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+    call player_mask_cached
+    jr z,prewarm_done
+ENDIF
+    call player_masks
+prewarm_done:
+    xor a
+    call page
+    ld a,(player_stage)
+    or 2
+    ld (player_stage),a
+    ret
+ENDIF
+IFDEF GNG_PLAYER_DOUBLE_CACHE
+; Each dedicated bank has at least two unused slots. Its final byte is a
+; pose key; bits 4/5 of player_stage validate those immutable ROM poses.
+; SCREEN5 entry and legacy rendering clear the validity bits.
+player_mask_cached:
+    push bc
+    ld a,(player_stage)
+    bit 7,a
+    jr z,player_mask_miss
+    bit 6,a
+    jr nz,check_second_marker
+    bit 4,a
+    jr z,player_mask_miss
+    jr read_player_marker
+check_second_marker:
+    bit 5,a
+    jr z,player_mask_miss
+read_player_marker:
+    call $87c0
+    ld b,a
+    call patterns
+    ld a,$ff
+    out ($99),a
+    ld a,(player_stage)
+    bit 6,a
+    ld a,5
+    jr z,read_marker_address
+    ld a,7
+read_marker_address:
+    out ($99),a
+    nop
+    nop
+    in a,($98)
+    cp b
+    pop bc
+    ret
+player_mask_miss:
+    ld a,1
+    or a
+    pop bc
+    ret
+
+remember_player_mask:
+    ld a,(player_stage)
+    bit 7,a
+    ret z
+    call $87c0
+    ld b,a
+    ld a,$ff
+    out ($99),a
+    ld a,(player_stage)
+    bit 6,a
+    jr nz,remember_second
+    ld a,$45
+    out ($99),a
+    ld a,b
+    out ($98),a
+    ld a,(player_stage)
+    or $10
+    jr set_marker_valid
+remember_second:
+    ld a,$47
+    out ($99),a
+    ld a,b
+    out ($98),a
+    ld a,(player_stage)
+    or $20
+set_marker_valid:
+    ld (player_stage),a
+    ret
 ENDIF

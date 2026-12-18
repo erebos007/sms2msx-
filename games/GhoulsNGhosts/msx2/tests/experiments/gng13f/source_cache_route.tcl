@@ -19,6 +19,8 @@ debug set_bp $miss_entry {$t>0 && [b 0xe760] && [b 0xe707]==32} {
  puts $cache_log [list $t [reg DE]]
 }
 
-debug set_bp 0x8452 {$t>0 && [b 0xe760] && [b 0xe707]==32} {
- puts $cache_log [list pair $t [b 0xe7a3]]
+set pair_return 0x8452
+if {[info exists ::env(PAIR_RETURN)]} {set pair_return $::env(PAIR_RETURN)}
+debug set_bp $pair_return {$t>0 && [b 0xe760] && [b 0xe707]==32} {
+ puts $cache_log [list pair $t [expr {[b 0xe7a3]&1}]]
 }

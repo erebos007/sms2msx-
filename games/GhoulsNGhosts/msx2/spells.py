@@ -63,6 +63,10 @@ def check(spell):
             if sat[4 * j] == 216:
                 break
             pattern = sat[4 * j + 2]
+            # The staged renderer selects either dedicated player bank.
+            # Compare the same player-relative pattern numbers as before.
+            if sat[2] in (128, 192) and pattern >= 128:
+                pattern &= 63
             if pattern < 16 or 44 <= pattern < 60:
                 rows[pattern] = sct[j * 16 : j * 16 + 16]
         if rows:
