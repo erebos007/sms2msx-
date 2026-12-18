@@ -12,9 +12,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from check_bitmap import read_page
 
 
-def bounds(old, new, dx, top, height):
+def bounds(old, new, dx, top, height, columns=15):
     dirty = []
-    for column in range(15):
+    for column in range(columns):
         left = dx // 2 + column * 8
         if any(old[y*128+left:y*128+left+8] != new[y*128+left:y*128+left+8]
                for y in range(top, top+height)):
