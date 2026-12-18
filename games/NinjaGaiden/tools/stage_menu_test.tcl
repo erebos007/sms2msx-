@@ -12,6 +12,9 @@
 #    (drapeau d'invalidation, changement de SX, de SY, du bit 6 de R0, ou rectangle hors limites).
 # A chaque limite d'image (fenetre 800-1100), on note si le moteur s'execute (pe_eng, pose par la sonde sur $EA34/$EA37) et si les interruptions sont coupees :
 # une serie de 2 images consecutives ou plus signifie que le moteur a depasse un VBlank (la simulation attend alors une image de plus).
+# Echantillonneur de latence d'IRQ (toutes les 1,37 ms de temps emule) : lit le drapeau F (bit 7) du registre d'etat S#0 sans l'acquitter ; F reste a 1 depuis le debut du VBlank
+# jusqu'a ce que le gestionnaire d'IRQ lise S#0. La longueur des series d'echantillons a F=1 est donc la latence de l'IRQ (1 echantillon = 1,37 ms) ;
+# on compte aussi les echantillons ou le moteur est actif. La duree de chaque appel du moteur ($EA34 -> $EA37) est mesuree dans la meme unite.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -147,6 +150,67 @@ set erun_hist [dict create]
 set eng_frames 0
 set iff_off 0
 set eng_n 0
+set samp 0
+set lat_run 0
+set lat_hist [dict create]
+set lat_f 0
+set lat_f_eng 0
+set lat_err 0
+set lat_total 0
+set eng_t0 -1
+set eng_dur [dict create]
+proc lat_sample {} {
+    global f samp lat_run lat_hist lat_f lat_f_eng lat_err lat_total
+    incr samp
+    if {$f >= 800 && $f < 1100} {
+        incr lat_total
+        if {[catch { debug read "VDP status regs" 0 } st]} {
+            incr lat_err
+            set st 0
+        }
+        if {$st & 0x80} {
+            incr lat_run
+            incr lat_f
+            if {$::pe_eng} { incr lat_f_eng }
+        } elseif {$lat_run > 0} {
+            dict incr lat_hist $lat_run
+            set lat_run 0
+        }
+    }
+    after time 0.00137 lat_sample
+}
+after time 0.00137 lat_sample
+proc eng_enter {} {
+    global f samp eng_t0
+    if {$f >= 800 && $f < 1100} { set eng_t0 $samp }
+}
+proc eng_leave {} {
+    global f samp eng_t0 eng_dur
+    if {$f >= 800 && $f < 1100 && $eng_t0 >= 0} {
+        dict incr eng_dur [expr {$samp - $eng_t0}]
+        set eng_t0 -1
+    }
+}
+catch { debug set_bp 0xea34 {} {eng_enter} }
+catch { debug set_bp 0xea37 {} {eng_leave} }
+proc lat_report {} {
+    global lat_hist lat_f lat_f_eng lat_err lat_total eng_dur
+    set l {}
+    dict for {k v} $lat_hist { lappend l [list $k $v] }
+    set l [lsort -integer -index 0 $l]
+    set s {}
+    foreach p $l { lappend s [join $p :] }
+    set d {}
+    dict for {k v} $eng_dur { lappend d [list $k $v] }
+    set d [lsort -integer -index 0 $d]
+    set ds {}
+    set dn 0
+    set dsum 0
+    foreach p $d { lappend ds [join $p :] ; incr dn [lindex $p 1] ; incr dsum [expr {[lindex $p 0] * [lindex $p 1]}] }
+    set mean 0.0
+    if {$dn > 0} { set mean [expr {1.37 * $dsum / $dn}] }
+    return [format "latence_irq_vblank (echantillons de 1,37 ms, %d echantillons dans la fenetre, %d erreurs de lecture) : echantillons_F=1 : %d dont moteur_actif=%d ; series (longueur:nombre) : %s\nappels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=%d, duree moyenne=%.1f ms ; %s" $lat_total $lat_err $lat_f $lat_f_eng [join $s { }] $dn $mean [join $ds { }]]
+}
 proc cmd_report {} {
     global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same inv_hist inv_n erun_hist eng_frames iff_off eng_n
     set l {}
@@ -228,6 +292,7 @@ proc step_body {} {
                 close $fh
             }
             puts $out [cmd_report]
+            catch { puts $out [lat_report] }
             puts $out "fin : [state] RESULTAT=$res"
             close $out
             exit
