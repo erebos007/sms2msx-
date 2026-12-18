@@ -1,3 +1,7 @@
+## 18 décembre 2026 — GnG GNG14B, dernier candidat
+
+ROM locale `GNG14B-test.rom`, ASCII8 1 Mio SHA-256 `b82b0ce207eb5121bdaa6050b1ada68f21259022d117810e002d43aaaa96a4ec`. Profil GNG13K + `GNG_LANCE_DIRECT=1`. [Rapport GNG14B](games/GhoulsNGhosts/GNG-14B-LANCE-SAT.md). Coût SAT zone1 6.058→5.527 ms, publications 13.460→14.151/s, ticks stables; états visibles échantillonnés mixtes. Naturel, plantes, sorts et fixture lance PASS, pilote audio inchangé. Conserver GNG13K comme témoin. Prochain chantier: mesurer les mises à jour des poses/SAT et les fenêtres CE sur un parcours naturel plus long.
+
 ## 18 décembre 2026 — GnG GNG13K, candidat jouable
 
 Dernier candidat local `GNG13K-test.rom`, SCREEN5 ASCII8 1 Mio, SHA-256 `bc56ffa2558caf308dbb9d36f0523db22820ef545c88aa07c4e97c849ef81c62`. Rebuild complet à partir de la source avec `GNG_BITMAP_PAIR=1` (profil GNG13H) byte-identique au prototype. [Rapport GNG13K et commandes de reprise](games/GhoulsNGhosts/GNG-13K-BITMAP-PAIR.md). Qualification des paires/singles, pages, simulation, plantes, parcours naturel, sorts et pilote audio terminée; gain modeste en cadence, plus net dans le deuxième couloir. L'option reste explicite. Le prochain lot doit reprendre les sauvegardes indépendantes du renderer asynchrone GNG13I en rendant les descripteurs de transaction compatibles avec les rectangles groupés de GNG13K, contrôler simultanément géométrie, propriété des pools, mutations et échéances. Comparer à GNG13K et conserver GNG13H historique.
@@ -5,6 +9,8 @@ Dernier candidat local `GNG13K-test.rom`, SCREEN5 ASCII8 1 Mio, SHA-256 `bc56ffa
 Local: ROM dans `D:\Downloads\__Projets\SMS2MSX\!Portages\Ghoul's n' Ghosts`, source et build dans `gng-worktree`, DevEnv-v1.1 + Python 3.13 (Pillow 13.0.0, SkoolKit 10.2) et preuves dans `~/sms2msx-gng-lab` sous WSL Debian. Reprise cloud par la branche active, le manifeste des entrées privées et la procédure du rapport.
 
 GNG13L: [concurrence des sauvegardes groupées](games/GhoulsNGhosts/GNG-13L-ASYNC-PAIRS.md). Les captures de paire/union, les deux pools et le service non bloquant sont qualifiés dans les routes. Les variantes deadline, dirty et foreground restent inférieures au candidat GNG13K en cadence graphique; aucune nouvelle release. La suite concrète consiste à examiner le HMMM en place de la page propre cachée (224px), la copie de 16px depuis le front et l'arête CPU. Précaution technique centrale: protéger les lignes source de la copie en place avant tout upload d'arête. La fixture direction/overlap et l'arbre de décision sont décrits dans le rapport. Le candidat privé et les preuves GNG13K sont archivés dans `GNG13K-candidat.zip`.
+
+GNG14A: [HMMM en place et garde des uploads CPU](games/GhoulsNGhosts/GNG-14A-INPLACE-SCROLL.md). Fixture générique sûre à 50/60 Hz, quatre contrôles de corruption volontaires; runtime zone1 qualifié sur 23 anciennes pages propres. Pas de gain robuste de cadence. Prochaine décision à partir du profilage CPU/CE/SAT du témoin GNG13K et du profil dirty+cache, sans réessayer les paramètres rejetés.
 
 ## 18 décembre 2026 — GnG GNG13I, rendu asynchrone
 

@@ -18,6 +18,14 @@
 - Masque immuable des paires avec coordonnées dans VRAM, deux pools indépendants, restauration groupée ou coopérative vérifiée par oracles de commandes, bandes et pages. Deadline réelle échantillonnée en IRQ, invalidation mutation et pause validées sur deux profils. Aucun gain stable des publications par rapport à GNG13K. [GNG13L](../games/GhoulsNGhosts/GNG-13L-ASYNC-PAIRS.md).
 - Prochain axe: copier principalement depuis la page cachée propre en place, avec une petite copie du front. Qualifier l'overlap DIX et protéger les régions encore source du HMMM contre les uploads CPU, avant intégration au jeu.
 
+## 18 décembre 2026 — GNG14A, HMMM en place et fence des arêtes
+
+- Fixture générique 50/60 Hz, DIX dans les deux sens, 65536 octets exacts sur routes protégées et 1536 incorrects par contrôle volontairement concurrent. Intégration expérimentale zone1: ancienne page propre et garde des lignes source validées; variante dirty+cache économise 100480 octets sur les copies en place mais cadence logique légèrement inférieure au témoin. [GNG14A](../games/GhoulsNGhosts/GNG-14A-INPLACE-SCROLL.md). Reprendre le profilage CPU/VDP avant nouvelle optimisation.
+
+## 18 décembre 2026 — GNG14B, motifs de lance
+
+- Réutiliser le masque vérifié de la moitié droite, lire la gauche dans 32 octets de scratch exclusifs et émettre les deux moitiés d'un sprite contigu en un OTIR. Évite lecture et remplissage redondants. Sept cas fixture, 295 sorties exactes, 77 octets de ROM modifiés. SAT moyenne zone1 −8.76%, naturel/plantes/sorts PASS. Option `GNG_LANCE_DIRECT=1`, candidat GNG14B. [Rapport](../games/GhoulsNGhosts/GNG-14B-LANCE-SAT.md).
+
 ## 17 décembre 2026 — GNG08C, compaction sans perte et budget SAT
 
 [Qualification GNG08C](../games/GhoulsNGhosts/GNG-08C-VALIDATION.md) : lance 3 -> 2 slots, 336 -> 228 lignes potentiellement rejetées à source identique, 7 tests synthétiques PASS, référence Gearsystem et non-régression. Primitive hôte générique `tests/framework/sprite_scanline.py`, contrat de compaction et capture bancarisée dans [FRAMEWORK_SPRITE_PRESENTATION.md](FRAMEWORK_SPRITE_PRESENTATION.md). Fusion spécialisée, saturation simultanée et matériel réel encore ouverts.

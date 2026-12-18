@@ -1,5 +1,6 @@
 """Exercise the actual pair helper, including incompatible live inputs."""
 from pathlib import Path
+import os
 import tempfile
 from test_spell_renderer import assemble, emulate, HERE, MSX2
 
@@ -15,7 +16,13 @@ def main():
                                   ('fire_inks', 0x1f00, 0xc2),
                                   ('lance_pair', 0x381, 0x7f),
                                   ('lance_compat', 0x1fc2, 0x3e)]:
-            code = assemble(work, MSX2 / (name + '.asm'))
+            defines = ()
+            if name in ('lance_pair','lance_compat'):
+                if os.environ.get('GNG_LANCE_FAST')=='1' or os.environ.get('GNG_LANCE_DIRECT')=='1':
+                    defines = ('-DGNG_LANCE_FAST=1',)
+                if os.environ.get('GNG_LANCE_DIRECT')=='1':
+                    defines += ('-DGNG_LANCE_DIRECT=1',)
+            code = assemble(work, MSX2 / (name + '.asm'), defines)
             assert len(code) <= limit
             image[bank+addr:bank+addr+len(code)] = code
         image[bank+0x800] = 0  # no composite player

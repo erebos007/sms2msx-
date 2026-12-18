@@ -40,13 +40,13 @@ def patterns(rom, zone):
     return vram
 
 
-def assemble(out, name, source=None):
+def assemble(out, name, source=None, defines=()):
     src = out / (name + ".asm")
     prefix = "defc WIDE=1\n" if source else ""
     src.write_text(
         prefix + Path(__file__).with_name((source or name) + ".asm").read_text()
     )
-    subprocess.run(["z88dk-z80asm", "-b", "-m", str(src)], check=True)
+    subprocess.run(["z88dk-z80asm", "-b", "-m", *defines, str(src)], check=True)
     return src.with_suffix(".bin").read_bytes()
 
 
@@ -68,7 +68,15 @@ def extend(cart, rom, out, ink_maps, arthur=None):
                               (out / "sprites16.map").read_text(), re.M))
     assert all(int(symbols[k], 16) == a for k, a in
                (("patterns", 0x85a2), ("page", 0x85a4), ("cell", 0x85ab)))
-    pair = assemble(out, "lance_pair")
+    lance_fast = os.environ.get("GNG_LANCE_FAST", "0")
+    assert lance_fast in ("0", "1")
+    lance_direct = os.environ.get("GNG_LANCE_DIRECT", "0")
+    assert lance_direct in ("0", "1")
+    lance_defines = ("-DGNG_LANCE_FAST=1",) if lance_fast == "1" or lance_direct == "1" else ()
+    if lance_direct == "1":
+        assert int(symbols["blank"], 16) == 0x85E4
+        lance_defines += ("-DGNG_LANCE_DIRECT=1",)
+    pair = assemble(out, "lance_pair", defines=lance_defines)
     assert len(pair) <= 0x7f
     put(32, 0x8381, pair)
     put(32, 0x8600, ink_maps)
@@ -77,7 +85,7 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     fire = assemble(out, "fire_inks")
     assert len(fire) <= 0xc2, "fire dispatcher overlaps lance compatibility check"
     put(32, 0x9f00, fire)
-    compat = assemble(out, "lance_compat")
+    compat = assemble(out, "lance_compat", defines=lance_defines)
     assert len(compat) <= 0x3e
     put(32, 0x9fc2, compat)
     if arthur is not None:

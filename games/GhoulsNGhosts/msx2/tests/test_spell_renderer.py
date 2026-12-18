@@ -17,10 +17,10 @@ HERE = Path(__file__).resolve().parent
 MSX2 = HERE.parent
 
 
-def assemble(work, source):
+def assemble(work, source, defines=()):
     path = work / (source.stem + '.asm')
     shutil.copyfile(source, path)
-    subprocess.run(['z88dk-z80asm', '-b', str(path)], cwd=ROOT, check=True)
+    subprocess.run(['z88dk-z80asm', '-b', *defines, str(path)], cwd=ROOT, check=True)
     return path.with_suffix('.bin').read_bytes()
 
 
