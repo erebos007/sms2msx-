@@ -19,7 +19,9 @@ debug set_bp 0xa41a {$wait_start>0 && [b 0xe707]==33} {
  puts $timing [list wait $t [expr {[machine_info time]-$wait_start}] $wait_context]
  set wait_start 0
 }
-debug set_bp 0x8400 {$t>0 && [b 0xe760] && [b 0xe707]==32} {set sat_start [machine_info time]}
+set sat_entry 0x8400
+if {[info exists ::env(GNG_SPRITE_STAGE)]} {set sat_entry 0x8000}
+debug set_bp $sat_entry {$t>0 && [b 0xe760] && [b 0xe707]==32} {set sat_start [machine_info time]}
 debug set_bp 0xec28 {$sat_start>0 && [b 0xe760]} {
  puts $timing [list sat $t [expr {[machine_info time]-$sat_start}]]
  set sat_start 0

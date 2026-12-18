@@ -1,4 +1,10 @@
 org $8381
+IFNDEF SPRITE_CELL
+defc SPRITE_CELL=$85ab
+defc SPRITE_PATTERNS=$85a2
+defc SPRITE_PAGE=$85a4
+defc SPRITE_COLOUR_TAIL=$85e8
+ENDIF
 ; Default lance: source patterns 32 and 30 share a row ink wherever both
 ; masks are nonzero. Right-first SMS order -> one 16x16 slot, left=30.
 ; All other patterns, weapons, zones, and non-adjacent cells use the old path.
@@ -50,7 +56,7 @@ pair_uploaded:
     ret
 ELSE
     ld a,30
-    call $85ab
+    call SPRITE_CELL
     ; Cell uploaded left mask, zero right half and line inks of 30.
     ; Copy the live source 32 mask to its right half.
     ; lance_compat saved the checked right mask in the second half of the
@@ -64,7 +70,7 @@ IFNDEF GNG_LANCE_FAST
     ld bc,$1098
     inir
 ENDIF
-    call $85a2
+    call SPRITE_PATTERNS
     ld l,e
     ld h,0
     add hl,hl
@@ -84,7 +90,7 @@ ENDIF
     ld b,16
     otir
     xor a
-    call $85a4
+    call SPRITE_PAGE
     pop hl
     ret
 ENDIF
@@ -99,7 +105,7 @@ single_cell:
     push hl
     dec e
     dec e
-    call $85ab
+    call SPRITE_CELL
     pop hl
     ret
 IFDEF GNG_LANCE_DIRECT
@@ -115,7 +121,7 @@ upload_pair:
     ld hl,$fb80
     ld bc,$1098
     inir
-    call $85a2
+    call SPRITE_PATTERNS
     ld l,e
     ld h,0
     add hl,hl
@@ -131,5 +137,5 @@ upload_pair:
     ld b,32
     otir
     xor a
-    jp $85e8                 ; restore R14, upload left SCT, unwind pointers
+    jp SPRITE_COLOUR_TAIL                 ; restore R14, upload left SCT, unwind pointers
 ENDIF

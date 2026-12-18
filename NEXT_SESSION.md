@@ -3545,3 +3545,5 @@ New test `tests/vdp/screen4_g3_megarom_mutable_gfx_readback_probe.c`, Tcl `tests
 ## Analyse SMS de Ghouls ’n Ghosts v1.2
 
 Base 18fe966. Depuis games/GhoulsNGhosts, suivre README.md pour générer les sources et ressources hors dépôt avec reproduce.py et la ROM privée. Le contrôle sur Python 3.12 confirme 262 144 octets identiques, 136 cas ciblés, 114 blocs et 4 224 sondages. Les 22 départs injectés sont distincts des trois parcours ordinaires. Voir PLAN.md et MOTEUR.md pour les limites. Aucun changement de cible MSX2. Le plugin générique est sous tools/sms-z80.
+
+GNG14D: double tampon SAT réel validé sur deux routes (376 publications, 245 commencées CE actif), mais débit zone1 en baisse (14,151→12,537 SAT/s). Témoin GNG14B conservé. Suite: profilage de la validité des motifs/couleurs live et des poses par slot, éliminer les transferts redondants. [Rapport et outils reproductibles](games/GhoulsNGhosts/GNG-14C-TARGET-ARCHITECTURE.md).

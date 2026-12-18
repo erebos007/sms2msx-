@@ -24,3 +24,11 @@ Décision: privilégier la concurrence CPU/VDP et des tables de sprites indépen
 ## Double tampon de sprites, banc autonome
 
 `tests/framework/test_vdp_sprite_stage.py`: PASS à 50 et 60 Hz. Pendant CE=1, transfert des 2048 octets de motifs, 512 octets de couleurs et 128 octets SAT en 17,505 ms. Tables visibles inchangées; après CE=0, publication R5/R6/R11 au VBlank, lecture VRAM exacte et comparaison des captures avant/après. La place en VRAM et le coût complet restent à vérifier dans le moteur.
+
+## Intégration expérimentale GNG14D
+
+`build_sprite_stage.py` applique au témoin GNG14B une seconde banque de motifs (C000), couleurs (DC00) et SAT (DE00), limite la réserve de cache à 128 lignes et sélectionne les tables par R5/R6/R11. SHA-256 `44b21119237ddd47edfb4ed42b76f635fc06b570eed3110603907775fea276d8`. Les binaires du profil GNG14B restent identiques. Le prototype publie à la fin de la routine SAT existante; la synchronisation stricte au VBlank reste à intégrer.
+
+`GNG_SPRITE_STAGE=1`, `sprite_stage_route.tcl` (ADJUST_OK=0xff09, ZONE=0/1), puis `PYTHONPATH=../.. python audit_sprite_stage.py BASE CANDIDAT DOSSIER`. PASS: 376 publications, données actives intégralement inchangées pendant la préparation, SAT exacte, 891 positions rebasées, 79 pages et deux traces de 922400 octets exactes. CE actif au début de 245 préparations et encore actif à 142 publications. Zone0: SAT/s 14,777→13,672; zone1 14,151→12,537, coût SAT 5,527→6,463 ms. Le double cache de pose, les sélections et la réduction du cache terrain ajoutent des coûts. GNG14B conservé.
+
+Suite: instrumenter les écritures de poses et cellules live, puis éviter les réécritures dont la génération source et le contenu du slot sont déjà valides. Partager la préparation avec le CE sans modifier l'admission des acteurs (le painter compacte C200 et utilise FB00 comme scratch).

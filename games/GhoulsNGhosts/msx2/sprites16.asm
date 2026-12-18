@@ -1,5 +1,11 @@
 ; Bank 32, lower window. R#1.SI applies to every entry in the SAT.
+IFDEF GNG_SPRITE_STAGE
+org $8000
+defc stage_active=$e7a1
+defc cached_alt=$e7a3
+ELSE
 org $8400
+ENDIF
 defc active=$e78e
 defc cached=$e78d
 defc sat=$fb00
@@ -7,6 +13,15 @@ defc temp=$fb80
     ld a,($e760)
     or a
     jr z,check_zone
+IFDEF GNG_SPRITE_STAGE
+    ld a,(stage_active)
+    bit 7,a
+    jr nz,stage_ready
+    ld a,$ff
+    ld (cached),a
+    ld (cached_alt),a
+stage_ready:
+ENDIF
     ld a,($c031)
     dec a
     jr nz,normal_mode
@@ -23,6 +38,9 @@ check_zone:
     or a
     jr nz,game_sat
 legacy_sat:
+IFDEF GNG_SPRITE_STAGE
+    call primary_tables
+ENDIF
     xor a
     ld (active),a
     dec a
@@ -105,7 +123,11 @@ coordinates:
     pop af
     call $87c0
     ld b,a
+IFDEF GNG_SPRITE_STAGE
+    call get_cached
+ELSE
     ld a,(cached)
+ENDIF
     cp b
     jr nz,refresh_player
     ld a,b
@@ -148,7 +170,11 @@ first_object:
 no_player:
     ld hl,$c200
     ld a,$ff
+IFDEF GNG_SPRITE_STAGE
+    call set_cached
+ELSE
     ld (cached),a
+ENDIF
 objects:
     ld a,(hl)
     cp $d0
@@ -189,6 +215,9 @@ finish:
     ld (de),a
     inc b
 full:
+IFDEF GNG_SPRITE_STAGE
+    call colour_page
+ENDIF
     xor a
     out ($99),a
     ld a,$5e
@@ -196,6 +225,36 @@ full:
     ld hl,sat
     ld c,$98
     otir
+IFDEF GNG_SPRITE_STAGE
+commit_tables:
+    xor a
+    call page
+    call stage_bank
+    or a
+publish_tables:
+    jr z,commit_primary
+    ld a,$81
+    ld (stage_active),a
+    ld a,$bf
+    out ($99),a
+    ld a,$85
+    out ($99),a
+    ld a,1
+    out ($99),a
+    ld a,$8b
+    out ($99),a
+    ld a,24
+    ld b,2
+    jr mode
+commit_primary:
+    call primary_tables
+    ld a,($e760)
+    or a
+    jr z,primary_mode
+    ld a,$80
+    ld (stage_active),a
+primary_mode:
+ENDIF
     ld a,8
     ld b,2
 mode:
@@ -220,7 +279,11 @@ add_x:
     ret
 upload:
     ld a,b
+IFDEF GNG_SPRITE_STAGE
+    call set_cached
+ELSE
     ld (cached),a
+ENDIF
     call patterns
     xor a
     out ($99),a
@@ -234,8 +297,12 @@ write_block:
     sub 4
     jr nz,write_block
 upload_colours:
+IFDEF GNG_SPRITE_STAGE
+    call colour_page
+ELSE
     xor a
     call page
+ENDIF
     xor a
     out ($99),a
     ld a,$5c
@@ -251,9 +318,20 @@ upload_colours:
     and 127
     sub 75
     cp 6
+IFDEF GNG_SPRITE_STAGE
+    jr nc,static_upload
+    call $9f00
+    jr source_page
+static_upload:
+ELSE
     jp c,$9f00
+ENDIF
     otir
+IFDEF GNG_SPRITE_STAGE
+    jr source_page
+ELSE
     ret
+ENDIF
 zone_inks:
     ; The second directory keeps SMS indices. Use this zone's sprite map.
     push de
@@ -279,9 +357,30 @@ line_ink:
     out ($98),a
     djnz line_ink
     pop de
+IFDEF GNG_SPRITE_STAGE
+    jr source_page
+ELSE
     ret
+ENDIF
 patterns:
+IFDEF GNG_SPRITE_STAGE
+    call stage_bank
+    or a
     ld a,1
+    jr z,page
+    ld a,3
+    jr page
+colour_page:
+    call stage_bank
+    or a
+    jr z,page
+    ld a,3
+    jr page
+source_page:
+    xor a
+ELSE
+    ld a,1
+ENDIF
 page:
     out ($99),a
     ld a,$8e
@@ -289,6 +388,11 @@ page:
     ret
 ; Expand a live 8x16 SMS object into the left column of one slot.
 cell:
+IFDEF GNG_SPRITE_STAGE
+    push af
+    call source_page
+    pop af
+ENDIF
     and $fe
     ld l,a
     ld h,0
@@ -326,7 +430,12 @@ cell:
 blank:
     out ($98),a
     djnz blank
+colour_tail:
+IFDEF GNG_SPRITE_STAGE
+    call colour_page
+ELSE
     call page
+ENDIF
     pop hl
     ld a,l
     out ($99),a
@@ -343,4 +452,52 @@ live_ink:
     and 15
     out ($98),a
     djnz live_ink
+IFDEF GNG_SPRITE_STAGE
+    jp source_page
+ELSE
     ret
+ENDIF
+
+IFDEF GNG_SPRITE_STAGE
+; Stage bank 0 uses the original tables; stage bank 1 uses C000/DC00.
+; Keep the active bank unchanged until the SAT and its dependent data are
+; complete. Each buffer has its own resident player-pose key.
+stage_bank:
+    ld a,($e760)
+    or a
+    ret z
+    ld a,(stage_active)
+    and 1
+    xor 1
+    ret
+get_cached:
+    call stage_bank
+    or a
+    ld a,(cached)
+    ret z
+    ld a,(cached_alt)
+    ret
+set_cached:
+    push af
+    call stage_bank
+    or a
+    jr nz,cache_alternate
+    pop af
+    ld (cached),a
+    ret
+cache_alternate:
+    pop af
+    ld (cached_alt),a
+    ret
+primary_tables:
+    xor a
+    ld (stage_active),a
+    out ($99),a
+    ld a,$8b
+    out ($99),a
+    ld a,$3f
+    out ($99),a
+    ld a,$85
+    out ($99),a
+    ret
+ENDIF

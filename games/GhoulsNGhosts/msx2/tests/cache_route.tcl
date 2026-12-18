@@ -20,6 +20,10 @@ proc b {a} {debug read memory $a}
 proc w {a} {expr {[b $a]+256*[b [expr {$a+1}]]}}
 proc status {} {expr {[debug read {VDP status regs} 2]&1}}
 proc r18 {} {debug read {VDP regs} 18}
+proc active_sat_addr {} {
+ if {[info exists ::env(GNG_SPRITE_STAGE)] && ([b 0xe7a1]&1)} {return 0xde00}
+ return 0x1e00
+}
 proc backup_addr {} {
  if {[info exists ::env(GNG_PAIRED_SNAPSHOT)]} {
   if {[b 0xe7a3]&32} {return 63488}
@@ -73,10 +77,10 @@ debug set_bp 0xff5c {$t>0 && [b 0xe760] && [reg HL]==0xff15} {
 # Capture the valid SAT shadow immediately before and after the page rebase.
 # Map addresses FBC9 (helper) and FD98 (return) are checked for these builds.
 debug set_bp 0xfbc9 {$t>0 && [b 0xe760]} {
- set rebase_before [list $t [b 0xe778] [w 0xe764] [w 0xe762] [b 0xe736] [binary encode hex [debug read_block memory 0xfb00 128]] [binary encode hex [debug read_block VRAM 0x1e00 128]]]
+ set rebase_before [list $t [b 0xe778] [w 0xe764] [w 0xe762] [b 0xe736] [binary encode hex [debug read_block memory 0xfb00 128]] [binary encode hex [debug read_block VRAM [active_sat_addr] 128]]]
 }
 debug set_bp 0xfd98 {$t>0 && [b 0xe760] && [info exists rebase_before]} {
- puts $rebase [concat $rebase_before [list [b 0xe736] [binary encode hex [debug read_block memory 0xfb00 128]] [binary encode hex [debug read_block VRAM 0x1e00 128]]]]
+ puts $rebase [concat $rebase_before [list [b 0xe736] [binary encode hex [debug read_block memory 0xfb00 128]] [binary encode hex [debug read_block VRAM [active_sat_addr] 128]]]]
  unset rebase_before
 }
 
