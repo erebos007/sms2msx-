@@ -3,8 +3,11 @@
 # pendant ~900 images et conclut OK/ECHEC. Sorties : PROBE_OUT (texte), captures SHOT_PREFIX_*.png.
 # La sonde du moteur (probe_engine.tcl) tourne en parallele : sans aucune entree apres le choix du stage, elle mesure a l'arret les etats du moteur,
 # les intervalles entre presentations, la duree des ticks et la repartition du CPU (images 800 a ~1100). Son rapport est ajoute a PROBE_OUT en fin de test.
-# Un point d'arret sur vdp_cmd ($E9F3) compte les commandes VDP envoyees dans la meme fenetre (code en $F09E, largeur $F098, hauteur $F09A) et estime leur duree
-# avec les couts optimaux de l'article de Grauw : HMMM = hauteur * (64 + largeur/2 * 88) cycles VDP, LMMM = hauteur * (64 + largeur * 120), horloge VDP 21,477 MHz.
+# Points d'arret (fenetre 800-1100) :
+#  - vdp_cmd ($E9F3) : commandes VDP (code $F09E, largeur $F098, hauteur $F09A), duree estimee (couts optimaux de Grauw, VDP 21,477 MHz),
+#    cellules redessinees dans le terrain (HMMM depuis le stock de tuiles vers la page 2) et restaurations vers les pages d'affichage ;
+#  - sh_try ($034A) : envois de 32 octets de motif (source (OB_SRC), emplacement (CR_OFF)), compte ceux identiques au dernier envoi pour le meme emplacement ;
+#  - emit_row ($E7E6) : chemin lent, compare les 4 octets convertis a ceux deja presents en VRAM.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -34,31 +37,99 @@ set cmd_n 0
 set cmd_hist [dict create]
 set cmd_cyc 0.0
 set cmd_pix 0
+set cell_hist [dict create]
+set cell_n 0
+set rest_n 0
+set rest_other 0
 proc on_cmd {} {
-    global f cmd_n cmd_hist cmd_cyc cmd_pix
+    global f cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other
     if {$f < 800 || $f >= 1100} { return }
     set op [peek 0xf09e]
     set w [expr {[peek 0xf098] | ([peek 0xf099] << 8)}]
     set h [expr {[peek 0xf09a] | ([peek 0xf09b] << 8)}]
+    set dx [expr {[peek 0xf094] | ([peek 0xf095] << 8)}]
+    set dy [expr {[peek 0xf096] | ([peek 0xf097] << 8)}]
+    set sy [expr {[peek 0xf092] | ([peek 0xf093] << 8)}]
     incr cmd_n
     dict incr cmd_hist [format {%02X:%dx%d} $op $w $h]
     if {$op == 0xd0} {
         set cmd_cyc [expr {$cmd_cyc + $h * (64 + ($w / 2) * 88)}]
+        if {$dy >= 512 && $dy < 736 && $sy >= 768} {
+            incr cell_n
+            dict incr cell_hist "[expr {$dx / 8}],[expr {($dy - 512) / 8}]"
+        } elseif {$dy < 512 || ($dy >= 512 && $dy < 1024 && $sy < 768)} {
+            incr rest_n
+        } else {
+            incr rest_other
+        }
     } elseif {$op == 0x98} {
         set cmd_cyc [expr {$cmd_cyc + $h * (64 + $w * 120)}]
     }
     incr cmd_pix [expr {$w * $h}]
 }
 catch { debug set_bp 0xe9f3 {} {on_cmd} }
+set up_n 0
+set up_same 0
+set up_first 0
+set up_last [dict create]
+set up_slots [dict create]
+proc on_up {} {
+    global f up_n up_same up_first up_last up_slots
+    if {$f < 800 || $f >= 1100} { return }
+    set slot [expr {[peek 0xf0a0] | ([peek 0xf0a1] << 8)}]
+    set src [expr {[peek 0xf0f0] | ([peek 0xf0f1] << 8)}]
+    set s {}
+    for {set i 0} {$i < 32} {incr i} { append s [format {%02x} [peek [expr {$src + $i}]]] }
+    incr up_n
+    dict incr up_slots $slot
+    if {[dict exists $up_last $slot]} {
+        if {[dict get $up_last $slot] eq $s} { incr up_same }
+    } else {
+        incr up_first
+    }
+    dict set up_last $slot $s
+}
+catch { debug set_bp 0x034a {} {on_up} }
+set row_n 0
+set row_same 0
+proc on_row {} {
+    global f row_n row_same
+    if {$f < 800 || $f >= 1100} { return }
+    set pd [reg D] ; set pe [reg E] ; set pb [reg B] ; set pc [reg C]
+    set off [expr {[peek 0xf0a0] | ([peek 0xf0a1] << 8)}]
+    set same 1
+    for {set k 0} {$k < 4} {incr k} {
+        set s0 [expr {7 - 2 * $k}]
+        set s1 [expr {6 - 2 * $k}]
+        set v [expr {((($pc >> $s0) & 1) << 7) | ((($pb >> $s0) & 1) << 6) | ((($pe >> $s0) & 1) << 5) | ((($pd >> $s0) & 1) << 4) | ((($pc >> $s1) & 1) << 3) | ((($pb >> $s1) & 1) << 2) | ((($pe >> $s1) & 1) << 1) | (($pd >> $s1) & 1)}]
+        if {[vpeek [expr {0x18000 + $off + $k}]] != $v} { set same 0 }
+    }
+    incr row_n
+    if {$same} { incr row_same }
+}
+catch { debug set_bp 0xe7e6 {} {on_row} }
 proc cmd_report {} {
-    global cmd_n cmd_hist cmd_cyc cmd_pix
+    global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same
     set l {}
     dict for {k v} $cmd_hist { lappend l [list $k $v] }
     set l [lsort -integer -decreasing -index 1 $l]
     set s {}
     foreach p [lrange $l 0 14] { lappend s [join $p =] }
     set ms [expr {$cmd_cyc / 21477.0}]
-    return [format "commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=%d, surface=%d px, duree VDP estimee=%.0f ms (%.1f %% du temps) ; par code:LxH : %s" $cmd_n $cmd_pix $ms [expr {$ms / 60.0}] [join $s { }]]
+    set r [format "commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=%d, surface=%d px, duree VDP estimee=%.0f ms (%.1f %% du temps) ; par code:LxH : %s" $cmd_n $cmd_pix $ms [expr {$ms / 60.0}] [join $s { }]]
+    set cl {}
+    dict for {k v} $cell_hist { lappend cl [list $k $v] }
+    set cl [lsort -integer -decreasing -index 1 $cl]
+    set cs {}
+    foreach p [lrange $cl 0 29] { lappend cs [join $p =] }
+    append r "\ncellules_terrain_redessinees : total=$cell_n, distinctes=[llength $cl], restaurations_vers_pages=$rest_n, autres_HMMM=$rest_other ; top (colonne,ligne=nombre) : [join $cs { }]"
+    set pct 0.0
+    if {$up_n > 0} { set pct [expr {100.0 * $up_same / $up_n}] }
+    append r [format "\nenvois_de_motifs_sh_try : n=%d, emplacements_distincts=%d, identiques_au_precedent=%d (%.1f %%), premiers_vus=%d" $up_n [dict size $up_slots] $up_same $pct $up_first]
+    set pr 0.0
+    if {$row_n > 0} { set pr [expr {100.0 * $row_same / $row_n}] }
+    append r [format "\nlignes_motif_chemin_lent_emit_row : n=%d, identiques_a_la_VRAM=%d (%.1f %%)" $row_n $row_same $pr]
+    return $r
 }
 proc state {} { return "FF40=[peek 0xff40] FF41=[peek 0xff41] DFD0=[peek 0xdfd0] DFD1=[peek 0xdfd1] mode=[peek 0xdff2]" }
 proc step_body {} {
