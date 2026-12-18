@@ -12,6 +12,8 @@ La construction par défaut et la campagne active ciblent uniquement `gng-ascii8
 
     openmsx -cart build/gng/gng-ascii8-s5.rom -romtype ASCII8
 
+Le candidat GNG13K active `GNG_BITMAP_PAIR=1` avec le profil de cadence GNG13H (`GNG_SCROLL_STRIPE=48`, `GNG_SCROLL_OVERLAP=1`, `GNG_SCROLL_ADAPT=6,16,48`, `GNG_PRESENT_CAP=6`, `GNG_FRAME_DEBT=12`, `GNG_BITMAP_RESIDENCY=1`). Il regroupe les sauvegardes et blits de deux cellules bitmap contiguës lorsque leur source et leur destination respectent le même ordre. Utiliser aussi `GNG_BITMAP_PAIR=1` avec `verify.py` et l'oracle des plantes pour décoder les sauvegardes groupées. L'option reste explicite pour les builds de qualification; voir [GNG13K](../GNG-13K-BITMAP-PAIR.md).
+
 ### Extension à 22 zones
 
 Les banques 0 à 31 conservent le moteur des deux premiers couloirs. La banque 32 contient le rendu SCREEN 5 des autres zones et la construction de la SAT. La banque 33 fournit deux atlas d’ennemis et le HUD. Les banques 34 à 53 contiennent les motifs des zones 2 à 21. Les poses commencent en banque 54.

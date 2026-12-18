@@ -1,5 +1,6 @@
 """Rejeu naturel avec le profil C-BIOS du framework, sans écriture mémoire."""
 
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -82,7 +83,7 @@ after time 19.2 {close $f; exit}
             if t in (14.5, 15):
                 assert r[20] == 4
                 continue
-            check_capture(cart, r[1:4] + r[20:])
+            check_capture(cart, r[1:4] + r[20:], bitmap_pairs=os.environ.get('GNG_BITMAP_PAIR') == '1')
             snaps += 1
         assert snaps == 10
     assert d[6.4][1] == 16 and d[12][1] == 8

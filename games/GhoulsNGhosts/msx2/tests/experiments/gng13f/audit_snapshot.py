@@ -17,7 +17,7 @@ def rows(prefix, ext):
     return [line.split() for line in Path(str(prefix) + ext).read_text().splitlines()]
 
 
-def audit_route(cart, prefix):
+def audit_route(cart, prefix, page_oracle=check_capture):
     events = rows(prefix, '.cache')
     ticks = [row for row in events if row[0] != 'present']
     times = [float(row[1]) for row in ticks]
@@ -35,7 +35,7 @@ def audit_route(cart, prefix):
     pages = Path(str(prefix) + '.pages').read_bytes()
     assert len(pages) == (flips + 1) * CAPTURE_SIZE
     for offset in range(0, len(pages), CAPTURE_SIZE):
-        check_capture(cart, pages[offset:offset + CAPTURE_SIZE])
+        page_oracle(cart, pages[offset:offset + CAPTURE_SIZE])
     span = times[-1] - times[0]
     print(prefix.name, 'ticks/s', round(799 / span, 3), 'SAT/s', round(len(presents) / span, 3),
           'max SAT gap ms', round(1000 * max(b-a for a, b in zip(presents, presents[1:])), 3),

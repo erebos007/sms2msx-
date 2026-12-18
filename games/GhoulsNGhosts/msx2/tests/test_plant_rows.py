@@ -6,11 +6,13 @@ plant captures are historical negative controls, not golden images.
 """
 from pathlib import Path
 import hashlib
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from wide import patterns
+from check_bitmap import normalize_pair_backups
 
 
 def expected_pixels(vram, event, scroll):
@@ -38,7 +40,7 @@ def read_pixel(vram, page, x, y):
     return (v >> (4 if x % 2 == 0 else 0)) & 15
 
 
-def audit(prefix, source):
+def audit(prefix, source, bitmap_pairs=False):
     path = Path(prefix)
     files = sorted(path.parent.glob(path.name+'-row-*.bin'))
     assert len(files) == 6
@@ -68,6 +70,8 @@ def audit(prefix, source):
         data = f.read_bytes()
         assert len(data) == 67705
         state, overlays, backup = data[:24],data[57:121],data[121:2169]
+        if bitmap_pairs:
+            backup = normalize_pair_backups(overlays, backup)
         vram = bytearray(data[2169:])
         page, origin = state[0], int.from_bytes(state[1:3],'little')
         # Undo saved overlays in reverse order, independently of the plant writer.
@@ -92,7 +96,7 @@ if __name__ == '__main__':
     assert hashlib.sha256(rom).hexdigest() == '19b2d692a9a57aac3ab465a352c5e7d7f4b0f08a7ffaa27cc716c644876c58fb'
     source = patterns(rom,0)
     a = audit(base,source)
-    b = audit(candidate,source)
+    b = audit(candidate,source,bitmap_pairs=os.environ.get('GNG_BITMAP_PAIR')=='1')
     trace = Path(base+'.trace').read_bytes()
     assert len(trace) == 1153000 and trace == Path(candidate+'.trace').read_bytes()
     assert a[0] > 0 or any(a[2]), a
