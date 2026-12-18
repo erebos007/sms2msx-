@@ -2,18 +2,18 @@
 # Ecrit dans PROBE_OUT les compteurs par phase et des captures dans PROBE_SHOT_*.png.
 catch { set throttle off }
 catch { set mute on }
-proc rd32 {a} { expr {[peek $a] | ([peek [expr {$a+1}]] << 8) | ([peek [expr {$a+2}]] << 16) | ([peek [expr {$a+3}]] << 24)} }
+proc demo_rd32 {a} { expr {[peek $a] | ([peek [expr {$a+1}]] << 8) | ([peek [expr {$a+2}]] << 16) | ([peek [expr {$a+3}]] << 24)} }
 set names {vbl ticks pres full idle vwait fwait rest}
-proc snap {} { global names; set r {}; set i 0; foreach n $names { lappend r [rd32 [expr {0xC000 + 4*$i}]]; incr i }; return $r }
+proc demo_snap {} { global names; set r {}; set i 0; foreach n $names { lappend r [demo_rd32 [expr {0xC000 + 4*$i}]]; incr i }; return $r }
 set phases {{arret 300 0x00} {droite 300 0x80} {droite_sauts 300 0x81} {gauche 200 0x10}}
 set f 0; set ready 0; set ph 0; set pf 0; set prev {}; set out {}
-proc step {} {
+proc demo_step {} {
     global f ready ph pf prev out phases names
     incr f
     if {!$ready} {
-        if {[peek 0xC0FF] == 0xA5 && $f > 60} { set ready 1; set prev [snap]; set pf 0 }
-        if {$f > 3000} { finish "ECHEC : demo pas prete" }
-        after frame step; return
+        if {[peek 0xC0FF] == 0xA5 && $f > 60} { set ready 1; set prev [demo_snap]; set pf 0 }
+        if {$f > 3000} { demo_finish "ECHEC : demo pas prete" }
+        after frame demo_step; return
     }
     set p [lindex $phases $ph]; set keys [lindex $p 2]
     incr pf
@@ -22,15 +22,15 @@ proc step {} {
     if {$keys & 0x01} { if {($pf % 40) < 3} { keymatrixdown 8 0x01 } else { keymatrixup 8 0x01 } }
     if {$pf == 150} { screenshot "$::env(PROBE_SHOT)_[lindex $p 0].png" }
     if {$pf >= [lindex $p 1]} {
-        set now [snap]; set d {}
+        set now [demo_snap]; set d {}
         foreach a $now b $prev { lappend d [expr {$a - $b}] }
         lappend out [list [lindex $p 0] $d]
         set prev $now; set pf 0; incr ph
-        if {$ph >= [llength $phases]} { finish OK; return }
+        if {$ph >= [llength $phases]} { demo_finish OK; return }
     }
-    after frame step
+    after frame demo_step
 }
-proc finish {st} {
+proc demo_finish {st} {
     global out names
     set hz [expr {([vdpreg 9] & 2) ? 50 : 60}]
     set fc [expr {3579545.0 / $hz}]
@@ -49,4 +49,4 @@ proc finish {st} {
     close $o
     exit
 }
-after frame step
+after frame demo_step
