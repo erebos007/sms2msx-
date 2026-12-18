@@ -1,4 +1,4 @@
-run: 4  commit: fcba2e29b8a30a6f6c8922121eb674a7e9f14ac9
+run: 5  commit: f0539341dc8d8dfab2e0f7d2e663f7204ff2f8fd
 rom : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
@@ -21,6 +21,7 @@ SEL_avant_espace=10 (attendu 10)
 +600 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +700 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 couleurs_par_rangee (tuiles non vides=343, rangees=2744) : 1 couleur=12.1% 2=34.5% 3=28.9% 4+=24.5% ; tuiles dont toutes les rangees ont <=2 couleurs=59/343
+screen4_pondere (cases=896, rangees=7168) : <=2 couleurs=51.2% 3=36.2% 4+=12.6% ; pixels a recolorer=10.1% ; ecart moyen par pixel recolore=2.67 (echelle 0-9)
 +800 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +900 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
@@ -36,6 +37,7 @@ SEL_avant_espace=26 (attendu 26)
 +600 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +700 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 couleurs_par_rangee (tuiles non vides=8, rangees=64) : 1 couleur=14.1% 2=20.3% 3=34.4% 4+=31.2% ; tuiles dont toutes les rangees ont <=2 couleurs=0/8
+screen4_pondere (cases=896, rangees=5208) : <=2 couleurs=100.0% 3=0.0% 4+=0.0% ; pixels a recolorer=0.0% ; ecart moyen par pixel recolore=0.00 (echelle 0-9)
 +800 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +900 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
@@ -51,6 +53,7 @@ SEL_avant_espace=0 (attendu 0)
 +600 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +700 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 couleurs_par_rangee (tuiles non vides=353, rangees=2824) : 1 couleur=10.4% 2=29.8% 3=27.6% 4+=32.2% ; tuiles dont toutes les rangees ont <=2 couleurs=57/353
+screen4_pondere (cases=896, rangees=7168) : <=2 couleurs=40.6% 3=26.7% 4+=32.7% ; pixels a recolorer=16.5% ; ecart moyen par pixel recolore=2.14 (echelle 0-9)
 +800 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +900 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
