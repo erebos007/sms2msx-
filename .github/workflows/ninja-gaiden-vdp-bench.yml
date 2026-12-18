@@ -1,0 +1,144 @@
+name: Ninja Gaiden - banc d'essai VDP (defilement continu)
+
+# Prototype 2 : assemble msx/bench (generateur + code), rejoue sous openMSX 22.0 (C-BIOS MSX2) et commite le rapport texte
+# dans games/NinjaGaiden/ci-logs/vdp-bench-last.txt. Ne depend pas du jeu.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/ninja-gaiden]
+    paths:
+      - 'games/NinjaGaiden/msx/bench/**'
+      - 'games/NinjaGaiden/tools/vdp_bench.tcl'
+      - '.github/workflows/ninja-gaiden-vdp-bench.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-vdp-bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: Banc d'essai VDP sous openMSX
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dossiers de sortie
+        run: mkdir -p ci-logs ci-artifacts
+
+      - name: Restore z88dk 2.5 cache
+        id: z88dk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Install build dependencies (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          sudo sh environment/install-dependencies.sh 2>&1 | tail -n 40 | tee -a ci-logs/setup.log
+
+      - name: Compile z88dk 2.5 (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          sh environment/install-z88dk.sh 2>&1 | tail -n 80 | tee -a ci-logs/setup.log
+
+      - name: Save z88dk cache
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Assemble le banc d'essai
+        run: |
+          set -eu
+          . tools/env.sh
+          cd games/NinjaGaiden/msx/bench
+          python3 gen_vdp_bench.py > vdp_bench.asm
+          "$Z88DK_HOME/bin/z88dk-z80asm" -b -m vdp_bench.asm
+          head -c 16384 vdp_bench.bin > "$GITHUB_WORKSPACE/ci-artifacts/vdp_bench.rom"
+          head -c 2 "$GITHUB_WORKSPACE/ci-artifacts/vdp_bench.rom" | od -An -c
+          sha256sum "$GITHUB_WORKSPACE/ci-artifacts/vdp_bench.rom"
+
+      - name: Restore openMSX 22.0 cache
+        id: openmsx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Install openMSX 22.0 and runtime libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libsdl2-2.0-0 libsdl2-ttf-2.0-0 libglew2.2 libpng16-16 libtheora0 libvorbis0a libogg0 libtcl8.6 libfreetype6 libfontconfig1
+          if [ "${{ steps.openmsx-cache.outputs.cache-hit }}" != "true" ]; then
+            sh environment/install-openmsx.sh
+          fi
+
+      - name: Save openMSX cache
+        if: steps.openmsx-cache.outputs.cache-hit != 'true' && hashFiles('.tools/openmsx-22.0/bin/openmsx') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Rejeu openMSX
+        continue-on-error: true
+        run: |
+          . tools/env.sh
+          mkdir -p "$OPENMSX_USER_DATA/machines" "$OPENMSX_USER_DATA/systemroms"
+          cp tests/openmsx/machines/C-BIOS_MSX2_64K.xml "$OPENMSX_USER_DATA/machines/"
+          for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
+            src=$(find "$OPENMSX_HOME" -type f -name "$rom" -print -quit)
+            test -n "$src" || { echo "C-BIOS introuvable : $rom" >&2; exit 3; }
+            cp "$src" "$OPENMSX_USER_DATA/systemroms/"
+          done
+          export SDL_AUDIODRIVER=dummy
+          PROBE_OUT="$PWD/ci-artifacts/bench.txt" timeout 600 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K -cart ci-artifacts/vdp_bench.rom \
+            -script games/NinjaGaiden/tools/vdp_bench.tcl 2>&1 | tail -n 40 | tee ci-artifacts/openmsx-bench.log
+
+      - name: Publish artifacts (7 days)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-gaiden-vdp-bench-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            ci-artifacts/
+            ci-logs/
+
+      - name: Commit report (text only)
+        if: ${{ !cancelled() && github.ref_type == 'branch' }}
+        run: |
+          set -eu
+          REP="$RUNNER_TEMP/bench-report.txt"
+          {
+            echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
+            echo "rom : $(sha256sum ci-artifacts/vdp_bench.rom 2>/dev/null | cut -d' ' -f1)"
+            echo "--- resultats"; cat ci-artifacts/bench.txt 2>/dev/null || echo "pas de resultat"
+            echo "--- journal openMSX"; tail -n 15 ci-artifacts/openmsx-bench.log 2>/dev/null || echo "pas de journal"
+          } > "$REP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
+            mkdir -p games/NinjaGaiden/ci-logs
+            cp "$REP" games/NinjaGaiden/ci-logs/vdp-bench-last.txt
+            git add -A games/NinjaGaiden/ci-logs
+            git commit -q -m "CI banc d'essai VDP : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 3
+          done
+          exit 1

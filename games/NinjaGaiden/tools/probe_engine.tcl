@@ -17,6 +17,9 @@ set pe_rsti [dict create]
 set pe_rstn 0
 set pe_rsta 0
 set pe_rt [dict create]
+set pe_r18 [dict create]
+set pe_r18chg 0
+set pe_r18prev -1
 set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
 set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
@@ -38,12 +41,18 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
     puts $o "sonde moteur : images 800 a $pe_f"
     puts $o "images_par_etat_moteur (ESTATE) : [lsort $hs]"
+    set rl {}
+    dict for {k v} $pe_r18 { lappend rl [list $k $v] }
+    set rl [lsort -integer -index 0 $rl]
+    set s {}
+    foreach p $rl { lappend s [join $p :] }
+    puts $o "valeurs_R18 (valeur : images ; changements=$pe_r18chg) : [join $s { }]"
     if {[llength $pe_gaps] > 1} {
         set sorted [lsort -integer $pe_gaps]
         set sum 0
@@ -118,6 +127,22 @@ proc pe_sample {} {
                 set k moteur_vdp_busy
             } elseif {$pc >= 0xe9f3 && $pc <= 0xea03} {
                 set k moteur_vdp_cmd
+            } elseif {$pc >= 0xe2bf && $pc <= 0xe2f0} {
+                set k moteur_l2c
+            } elseif {$pc >= 0xe396 && $pc <= 0xe3b4} {
+                set k moteur_palcmp
+            } elseif {$pc >= 0xe908 && $pc <= 0xe943} {
+                set k moteur_pal_convert
+            } elseif {$pc >= 0xe944 && $pc <= 0xe9dc} {
+                set k moteur_pal_nearest
+            } elseif {$pc >= 0xea48 && $pc <= 0xeac4} {
+                set k moteur_ptb
+            } elseif {$pc >= 0xeac5 && $pc <= 0xeb86} {
+                set k moteur_remap
+            } elseif {$pc >= 0xa940 && $pc < 0xa9a0} {
+                set k moteur_ajust_r18
+            } elseif {$pc >= 0xa000 && $pc < 0xc000} {
+                set k "moteur_[format {%X} [expr {$pc >> 8}]]"
             } else {
                 set k moteur_autre
             }
@@ -127,6 +152,10 @@ proc pe_sample {} {
             set k ram_c000_dfff
         } elseif {$pc >= 0x8000} {
             set k jeu_8000_bfff
+        } elseif {$pc >= 0x34a && $pc < 0x56a} {
+            set k v9_sh_try
+        } elseif {$pc >= 0x38c1 && $pc < 0x3915} {
+            set k v9_nm20
         } else {
             set k jeu_0000_7fff
         }
@@ -147,12 +176,16 @@ proc pe_sample {} {
     after time 0.00137 pe_sample
 }
 proc pe_step {} {
-    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank
+    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev
     incr pe_f
     set e [peek 0xf00d]
     set t [peek 0xdff9]
     if {$pe_f >= 800} {
         dict incr pe_hist [peek 0xf00e]
+        set r18 [vdpreg 18]
+        dict incr pe_r18 $r18
+        if {$pe_r18prev >= 0 && $r18 != $pe_r18prev} { incr pe_r18chg }
+        set pe_r18prev $r18
         if {([vdpreg 1] & 0x40) == 0} { lappend pe_blank $pe_f }
         if {$pe_prev >= 0 && $e != $pe_prev} {
             lappend pe_gaps [expr {$pe_f - $pe_last}]

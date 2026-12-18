@@ -1,0 +1,52 @@
+# Sonde de la demo moteur : 4 phases (arret, marche a droite, marche + sauts, marche a gauche).
+# Ecrit dans PROBE_OUT les compteurs par phase et des captures dans PROBE_SHOT_*.png.
+catch { set throttle off }
+catch { set mute on }
+proc rd32 {a} { expr {[peek $a] | ([peek [expr {$a+1}]] << 8) | ([peek [expr {$a+2}]] << 16) | ([peek [expr {$a+3}]] << 24)} }
+set names {vbl ticks pres full idle vwait fwait rest}
+proc snap {} { global names; set r {}; set i 0; foreach n $names { lappend r [rd32 [expr {0xC000 + 4*$i}]]; incr i }; return $r }
+set phases {{arret 300 0x00} {droite 300 0x80} {droite_sauts 300 0x81} {gauche 200 0x10}}
+set f 0; set ready 0; set ph 0; set pf 0; set prev {}; set out {}
+proc step {} {
+    global f ready ph pf prev out phases names
+    incr f
+    if {!$ready} {
+        if {[peek 0xC0FF] == 0xA5 && $f > 60} { set ready 1; set prev [snap]; set pf 0 }
+        if {$f > 3000} { finish "ECHEC : demo pas prete" }
+        after frame step; return
+    }
+    set p [lindex $phases $ph]; set keys [lindex $p 2]
+    incr pf
+    if {$keys & 0x80} { keymatrixdown 8 0x80 } else { keymatrixup 8 0x80 }
+    if {$keys & 0x10} { keymatrixdown 8 0x10 } else { keymatrixup 8 0x10 }
+    if {$keys & 0x01} { if {($pf % 40) < 3} { keymatrixdown 8 0x01 } else { keymatrixup 8 0x01 } }
+    if {$pf == 150} { screenshot "$::env(PROBE_SHOT)_[lindex $p 0].png" }
+    if {$pf >= [lindex $p 1]} {
+        set now [snap]; set d {}
+        foreach a $now b $prev { lappend d [expr {$a - $b}] }
+        lappend out [list [lindex $p 0] $d]
+        set prev $now; set pf 0; incr ph
+        if {$ph >= [llength $phases]} { finish OK; return }
+    }
+    after frame step
+}
+proc finish {st} {
+    global out names
+    set hz [expr {([vdpreg 9] & 2) ? 50 : 60}]
+    set fc [expr {3579545.0 / $hz}]
+    set o [open $::env(PROBE_OUT) w]
+    puts $o "demo moteur : $st ; frequence=${hz}Hz R1=[format %02X [vdpreg 1]] R8=[format %02X [vdpreg 8]] R9=[format %02X [vdpreg 9]]"
+    puts $o "cycles estimes par tour de boucle : attente_rien=103 attente_VDP(CE)=190 attente_bascule=86"
+    foreach e $out {
+        lassign [lindex $e 1] vbl ticks pres full idle vwait fwait rest
+        if {$vbl == 0} { set vbl 1 }
+        set tot [expr {$vbl * $fc}]
+        puts $o [format "phase %-13s VBlank=%d ticks=%d presentations=%d (%.1f/s) recopies_decor=%d restaurations=%d | temps : rien_a_faire=%.0f%% attente_VDP=%.0f%% attente_bascule=%.0f%% reste(CPU logique+glue+BIOS)=%.0f%%" \
+            [lindex $e 0] $vbl $ticks $pres [expr {$pres * $hz / double($vbl)}] $full $rest \
+            [expr {100*$idle*103/$tot}] [expr {100*$vwait*190/$tot}] [expr {100*$fwait*86/$tot}] \
+            [expr {100 - 100*($idle*103 + $vwait*190 + $fwait*86)/$tot}]]
+    }
+    close $o
+    exit
+}
+after frame step
