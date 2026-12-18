@@ -28,6 +28,11 @@ def build(base, output, banked, suffix, area):
     cart = bytearray(base.read_bytes())
     assert hashlib.sha256(cart).hexdigest() == '8fd52bfba77267bf40994d7b0b54b5e2e8f91b33790614ee8dd7e2271301aac2'
     name = 'dirty_overlap'
+    for filename in (name+'.asm', 'dirty_bounds.inc', 'selective_prefix.inc'):
+        source = Path(__file__).resolve().with_name(filename)
+        local = Path(filename)
+        if local.resolve() != source:
+            local.write_bytes(source.read_bytes())
     options = ['-DBANKED_TABLES=1'] if banked else []
     if suffix:
         assert banked

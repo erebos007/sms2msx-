@@ -54,7 +54,7 @@ debug set_bp 0xa421 {$t>0 && [b 0xe760] && [b 0xe707]==33} {
   if {$op==0xd0} {
    set rowbytes 9
    set expected [read_rect [expr {$sx&254}] $sy $rowbytes]
-   if {$dy==1008} {set kind backup} elseif {$sy==1008} {set kind restore} else {error "unexpected pair HMMM"}
+   if {$dy in {496 1008}} {set kind backup} elseif {$sy in {496 1008}} {set kind restore} else {error "unexpected pair HMMM"}
   } else {
    set kind blit
    set rowbytes [expr {(16+($dx&1)+1)/2}]

@@ -35,14 +35,21 @@ def audit_commands(prefix):
 
 def main(base, candidate, directory, profile):
     for zone in (0, 1):
-        ref = directory / f'base-{zone}'
+        paired_reference = profile.startswith('hiddenpair')
+        ref = directory / f'{"bitmappair" if paired_reference else "base"}-{zone}'
         trial = directory / f'{profile}-{zone}'
         witness = Path(str(ref) + '.trace').read_bytes()
         assert len(witness) == 800*1153 and witness == Path(str(trial) + '.trace').read_bytes()
-        audit_route(base, ref)
+        audit_route(base, ref, page_oracle=pair_page if paired_reference else check_capture)
         audit_route(candidate, trial, page_oracle=pair_page)
         audit_commands(trial)
         if profile == 'pairdirty' and zone == 1:
+            from audit_dirty_candidate import verify_decisions
+            verify_decisions(candidate, trial)
+        if profile.startswith('hiddenpair'):
+            from audit_snapshot import audit_snapshot
+            audit_snapshot(trial, require_concurrency=False)
+        if profile == 'hiddenpair-dirty' and zone == 1:
             from audit_dirty_candidate import verify_decisions
             verify_decisions(candidate, trial)
 

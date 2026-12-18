@@ -13,6 +13,11 @@
 - Recette V9938: deux cellules 8x16 adjacentes, mêmes Y et progression contiguë de source/destination, autorisent une sauvegarde HMMM de l'union 18x16 et un LMMM 16x16 transparent. Le descripteur de restauration doit encoder la paire, consommer deux slots et garder l'ordre inverse; tester singles intercalés, chevauchement, bords et limite de slots. 188 paires vérifiées en parcours et fixture 16 cellules exacte. Gain zone1: 55.151 ticks/s et 13.460 publications SAT/s. Option du build `GNG_BITMAP_PAIR=1` et un candidat ASCII8 1 Mio GNG13K, reconstruction complète bit-identique, mutations, naturel, sorts et pilote audio validés. [Rapport](../games/GhoulsNGhosts/GNG-13K-BITMAP-PAIR.md).
 - Intégration future au scheduler asynchrone: propriété immuable de l'union sauvegardée et de son masque pendant la préparation de page; adapter le clipping et la restauration des transactions avant toute promotion commune.
 
+## 18 décembre 2026 — GNG13L, transactions des sauvegardes groupées
+
+- Masque immuable des paires avec coordonnées dans VRAM, deux pools indépendants, restauration groupée ou coopérative vérifiée par oracles de commandes, bandes et pages. Deadline réelle échantillonnée en IRQ, invalidation mutation et pause validées sur deux profils. Aucun gain stable des publications par rapport à GNG13K. [GNG13L](../games/GhoulsNGhosts/GNG-13L-ASYNC-PAIRS.md).
+- Prochain axe: copier principalement depuis la page cachée propre en place, avec une petite copie du front. Qualifier l'overlap DIX et protéger les régions encore source du HMMM contre les uploads CPU, avant intégration au jeu.
+
 ## 17 décembre 2026 — GNG08C, compaction sans perte et budget SAT
 
 [Qualification GNG08C](../games/GhoulsNGhosts/GNG-08C-VALIDATION.md) : lance 3 -> 2 slots, 336 -> 228 lignes potentiellement rejetées à source identique, 7 tests synthétiques PASS, référence Gearsystem et non-régression. Primitive hôte générique `tests/framework/sprite_scanline.py`, contrat de compaction et capture bancarisée dans [FRAMEWORK_SPRITE_PRESENTATION.md](FRAMEWORK_SPRITE_PRESENTATION.md). Fusion spécialisée, saturation simultanée et matériel réel encore ouverts.

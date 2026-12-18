@@ -42,7 +42,7 @@ def audit_route(cart, prefix, page_oracle=check_capture):
           'lag mean/max', round(mean(lag), 3), max(lag), 'pages', flips+1)
 
 
-def audit_snapshot(prefix):
+def audit_snapshot(prefix, require_concurrency=True):
     events = rows(prefix, '.snapshot')
     counts = Counter()
     pending = False
@@ -70,7 +70,8 @@ def audit_snapshot(prefix):
         else:
             raise AssertionError((kind, data))
     assert counts['finish'] > 0
-    assert counts['paint_during_completed_stripe'] > 0
+    if require_concurrency:
+        assert counts['paint_during_completed_stripe'] > 0
     print(prefix.name, dict(counts), 'unfinished at route end', pending)
 
 

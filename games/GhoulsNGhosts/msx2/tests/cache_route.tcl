@@ -21,6 +21,10 @@ proc w {a} {expr {[b $a]+256*[b [expr {$a+1}]]}}
 proc status {} {expr {[debug read {VDP status regs} 2]&1}}
 proc r18 {} {debug read {VDP regs} 18}
 proc backup_addr {} {
+ if {[info exists ::env(GNG_PAIRED_SNAPSHOT)]} {
+  if {[b 0xe7a3]&32} {return 63488}
+  return 129024
+ }
  if {[info exists ::env(GNG_SNAPSHOT)] && ([b 0xe7af]&2)} {return 63488}
  return 129024
 }

@@ -129,7 +129,11 @@ draw_pair:
     rlca
     rlca
     ld (cmd+4),a
+IFDEF PAIR_POOL_ADDR
+    call PAIR_POOL_ADDR
+ELSE
     ld hl,1008
+ENDIF
     ld (cmd+6),hl
     ld a,18
     ld (cmd+8),a
@@ -263,7 +267,11 @@ restore_count:
     ld (cmd+6),a
     ld a,($e761)
     ld (cmd+7),a
+IFDEF PAIR_POOL_ADDR
+    call PAIR_POOL_ADDR
+ELSE
     ld hl,1008
+ENDIF
     ld (cmd+2),hl
     ld a,b
     sub c

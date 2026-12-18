@@ -9,9 +9,14 @@ set triggered 0
 set f [open $::env(LOG) w]
 proc b {a} {debug read memory $a}
 proc ce {} {expr {[debug read {VDP status regs} 2]&1}}
+proc pending_count {} {
+ set state [b 0xe7a3]
+ if {[info exists ::env(GNG_PAIRED_SNAPSHOT)]} {return [expr {$state&31}]}
+ return $state
+}
 proc sample {label} {
  global f t
- puts $f [list $label $t [machine_info time] [b 0xc13f] [b 0xe760] [b 0xe7a3] [ce] [b 0xe769] [debug read {VDP regs} 0] [debug read {VDP regs} 2] [b 0xc306] [b 0xc309]]
+ puts $f [list $label $t [machine_info time] [b 0xc13f] [b 0xe760] [pending_count] [ce] [b 0xe769] [debug read {VDP regs} 0] [debug read {VDP regs} 2] [b 0xc306] [b 0xc309]]
  flush $f
 }
 debug set_bp 0x4414 {!$inj && [b 0]==195} {set inj 1;debug write memory 0xc06b 1}
@@ -24,7 +29,7 @@ debug set_bp 0x1984 {$started && [b 0]==195} {
  debug write memory 0xc12f $held
  debug write memory 0xc130 [expr {$held & ~$prev}]
  set prev $held
- if {!$triggered && [b 0xe760] && [b 0xe7a3] && [ce]} {
+ if {!$triggered && [b 0xe760] && [pending_count] && [ce]} {
   set triggered 1
   sample trigger
   keymatrixdown 4 32
