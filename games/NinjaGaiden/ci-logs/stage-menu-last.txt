@@ -1,5 +1,5 @@
-run: 1  commit: 8c57037ba6da9080b7490f78c0bfc0dbe191f14b
-rom : 9f2dad7e1b7cf911e2bf0ca5f71803a6bb0940d2cbf4f0e40e126cebeddbe66b
+run: 3  commit: 84e531fb3295e431f9a770e3ced1298006dfa6e5
+rom : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
 banque 51 : 1885 octets
@@ -7,12 +7,12 @@ couleurs de Ryu par stage : routine de 191 octets en banque 51 ($A760), saut pat
 recopie native de la table de noms : routine de 243 octets en banque 51 ($A840), passerelle en $E3E7
 v9 : table de sprites conditionnelle ($E2EE), lecture native des noms (84 octets en $38C1), sh_try (543 octets en $034A)
 v10 : l2c_build rapide (45 octets, ancien : 47) en $E2BF
-v12 : menu de stages (496 octets en $4C40), routine SMS en $0569, boot detourne
-SHA-256 : 9f2dad7e1b7cf911e2bf0ca5f71803a6bb0940d2cbf4f0e40e126cebeddbe66b
+v12 : menu de stages (620 octets en $4C40), routine SMS en $0569, boot detourne
+SHA-256 : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- ligne 13
-cible=13 (stage 3 acte 1) touches=11
-menu_pret_image=240 SEL=2
-SEL_avant_espace=13
+cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
+menu_pret_image=239 SEL=0
+SEL_avant_espace=10 (attendu 10)
 +100 images : FF40=3 FF41=1 DFD0=0 DFD1=0 mode=0
 +200 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +300 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
@@ -22,11 +22,11 @@ SEL_avant_espace=13
 +700 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +800 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +900 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
-fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
-cible=31 (stage 7 acte 3) touches=14
-menu_pret_image=240 SEL=2
-SEL_avant_espace=31
+cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
+menu_pret_image=239 SEL=0
+SEL_avant_espace=26 (attendu 26)
 +100 images : FF40=7 FF41=3 DFD0=0 DFD1=0 mode=0
 +200 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +300 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
@@ -36,11 +36,11 @@ SEL_avant_espace=31
 +700 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +800 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +900 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
-fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
+fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
-cible=2 (stage 0 acte 2) touches=0
-menu_pret_image=240 SEL=2
-SEL_avant_espace=2
+cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
+menu_pret_image=239 SEL=0
+SEL_avant_espace=0 (attendu 0)
 +100 images : FF40=0 FF41=2 DFD0=0 DFD1=0 mode=0
 +200 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +300 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
@@ -50,4 +50,4 @@ SEL_avant_espace=2
 +700 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +800 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +900 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
-fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
+fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
