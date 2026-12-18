@@ -1,0 +1,21 @@
+run: 1  commit: 32840d25ea53e77ae42c322173f805a78bc8a05f
+rom : 6f1be142e2653f2de3b5b09e4d985dffdc21133c4944e10f4d4bcf6e6a241c69
+--- resultats
+demo moteur : OK ; frequence=60Hz R1=60 R8=0A R9=80
+cycles estimes par tour de boucle : attente_rien=103 attente_VDP(CE)=190 attente_bascule=86
+phase arret         VBlank=300 ticks=300 presentations=203 (40.6/s) recopies_decor=2 restaurations=609 | temps : rien_a_faire=0% attente_VDP=55% attente_bascule=28% reste(CPU logique+glue+BIOS)=17%
+phase droite        VBlank=300 ticks=299 presentations=144 (28.8/s) recopies_decor=530 restaurations=414 | temps : rien_a_faire=0% attente_VDP=72% attente_bascule=12% reste(CPU logique+glue+BIOS)=16%
+phase droite_sauts  VBlank=300 ticks=300 presentations=150 (30.0/s) recopies_decor=600 restaurations=433 | temps : rien_a_faire=0% attente_VDP=79% attente_bascule=5% reste(CPU logique+glue+BIOS)=16%
+phase gauche        VBlank=200 ticks=199 presentations=82 (24.6/s) recopies_decor=354 restaurations=226 | temps : rien_a_faire=0% attente_VDP=65% attente_bascule=20% reste(CPU logique+glue+BIOS)=15%
+octets_non_nuls_echantillon page0=253/403
+octets_non_nuls_echantillon page1=244/403
+octets_non_nuls_echantillon page2=252/403
+octets_non_nuls_echantillon page3=8/403
+palette(8 premiers octets)=00 00 27 02 70 05 77 07  rom_8000=00 rom_A000=00 ROM_bg_debut=00
+--- journal openMSX
+ALSA lib seq_hw.c:528:(snd_seq_hw_open) open /dev/snd/seq failed: No such file or directory
+error: Could not open sequencer: No such file or directory
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/demo-strips_arret.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/demo-strips_droite.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/demo-strips_droite_sauts.png
+info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/demo-strips_gauche.png
