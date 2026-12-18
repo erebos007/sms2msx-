@@ -1,4 +1,4 @@
-run: 8  commit: 2933f4458cf5aa37d83282a07ab26fcb5c199f49
+run: 9  commit: a09c0499e4fdefafd8f913c2495ee06bb3e5454f
 rom : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
@@ -24,16 +24,19 @@ SEL_avant_espace=10 (attendu 10)
 +800 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +900 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 sonde moteur : images 800 a 1200
-images_par_etat_moteur (ESTATE) : etat0=61 etat1=125 etat2=30 etat3=136 etat4=11 etat5=26 etat6=12
+images_par_etat_moteur (ESTATE) : etat0=65 etat1=131 etat2=28 etat3=128 etat4=10 etat5=27 etat6=12
 valeurs_R18 (valeur : images ; changements=0) : 0:401
-intervalle_entre_presentations (images video) : n=20 min=12 median=17 moyenne=19.9 max=51
-intervalles : 51 12 14 14 49 15 18 18 16 18 20 15 17 17 19 18 18 16 17 17
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:132 2:35 3:45 4:7 5:2 24:1
-cpu_par_zone (echantillons : nombre, total=5814) : etage2_E8:1292 jeu_0000_7fff:1142 jeu_8000_bfff:446 etage2_E7:393 moteur_lecture_statut:347 moteur_remap:338 moteur_A1:262 moteur_A0:173 v9_sh_try:172 moteur_attente_vdp:149 moteur_vdp_cmd:130 moteur_A5:120 etage2_E6:115 etage2_EA:109 moteur_A4:81 moteur_vdp_busy:71 moteur_A6:69 v9_nm20:66 etage2_E5:66 etage2_E2:54 etage2_EB:40 etage2_E1:32 moteur_A7:30 moteur_ptb:25 moteur_autre:20 etage2_E4:19 moteur_pal_nearest:19 moteur_A3:14 moteur_palcmp:6 etage2_E3:5 moteur_l2c:3 etage2_E0:3 moteur_A2:2 moteur_pal_convert:1
-cpu_etage2_par_routine (echantillons : nombre, total=2128) : cr_byte:605 emit_row:427 msx_outi32:386 vset_w:189 vdata:85 wait_loop:70 calc_off:53 shim_rst0:50 msx_bank_a:32 vctrl:29 read_pad:27 handlers:27 tramp_ea2f:26 mark_tdirty:25 sat_upload:24 engine_glue:16 msx_wfc:13 vram_load:10 h_irq:8 tables:8 vprefetch:7 vread:3 sh_try:3 do_inc:2 vram_store:1 used_upd:1 do_outc:1
+intervalle_entre_presentations (images video) : n=20 min=12 median=18 moyenne=19.9 max=51
+intervalles : 51 12 14 14 49 15 18 15 19 18 20 15 17 17 18 15 18 15 19 18
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:130 2:35 3:47 4:6 5:2 24:1
+cpu_par_zone (echantillons : nombre, total=5814) : etage2_E8:1288 jeu_0000_7fff:1150 jeu_8000_bfff:456 etage2_E7:408 moteur_remap:336 moteur_lecture_statut:334 moteur_A1:262 moteur_A0:183 v9_sh_try:156 moteur_attente_vdp:146 moteur_vdp_cmd:143 moteur_A5:115 etage2_E6:114 etage2_EA:91 moteur_A4:85 moteur_A6:77 moteur_vdp_busy:76 etage2_E5:68 v9_nm20:66 etage2_E2:54 etage2_EB:35 moteur_A7:33 etage2_E1:31 moteur_ptb:29 moteur_pal_nearest:19 moteur_autre:16 moteur_A3:11 etage2_E4:10 moteur_palcmp:5 etage2_E0:5 etage2_E3:4 moteur_A2:4 moteur_l2c:3 moteur_pal_convert:1
+cpu_etage2_par_routine (echantillons : nombre, total=2108) : cr_byte:602 emit_row:430 msx_outi32:381 vset_w:193 vdata:91 wait_loop:61 calc_off:54 shim_rst0:53 mark_tdirty:34 msx_bank_a:31 read_pad:28 vctrl:24 sat_upload:24 handlers:23 tramp_ea2f:22 engine_glue:11 h_irq:9 msx_wfc:8 vprefetch:5 vram_load:5 vread:5 sh_try:5 tables:5 vram_store:2 do_inc:1 mark_cell:1
 images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
 
-commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1337, surface=673856 px, duree VDP estimee=1471 ms (24.5 % du temps) ; par code:LxH : D0:8x8=1081 98:8x8=232 D0:256x16=12 D0:256x176=12
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1345, surface=674368 px, duree VDP estimee=1472 ms (24.5 % du temps) ; par code:LxH : D0:8x8=1089 98:8x8=232 D0:256x16=12 D0:256x176=12
+cellules_terrain_redessinees : total=756, distinctes=467, restaurations_vers_pages=106, autres_HMMM=251 ; top (colonne,ligne=nombre) : 0,0=16 1,0=16 24,10=16 25,10=16 26,10=16 27,10=16 28,10=16 29,10=16 30,10=16 2,0=15 3,0=15 4,0=15 5,0=15 31,10=15 0,11=15 1,11=15 6,0=14 7,0=14 22,10=14 23,10=14 15,1=4 14,1=2 25,15=1 26,15=1 27,15=1 28,15=1 29,15=1 30,15=1 31,15=1 0,16=1
+envois_de_motifs_sh_try : n=640, emplacements_distincts=20, identiques_au_precedent=133 (20.8 %), premiers_vus=20
+lignes_motif_chemin_lent_emit_row : n=3840, identiques_a_la_VRAM=660 (17.2 %)
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
 cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
@@ -61,6 +64,9 @@ cpu_ecran_eteint (echantillons : nombre, total=1360, tranches de 16 octets pour 
 images_ecran_eteint (R1 bit 6 a 0) : n=94 premieres=800 801 802 803 804 805 806 807 808 809 810 811 812 813 814 815 816 817 818 819 820 821 822 823 824 825 826 827 828 829 830 831 832 833 834 835 836 837 838 839
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2466, surface=359262 px, duree VDP estimee=900 ms (15.0 % du temps) ; par code:LxH : D0:8x8=1578 98:8x8=453 D0:10x8=403 98:8x1=10 D0:10x1=8 D0:256x192=4 98:8x2=4 D0:10x2=4 98:8x7=1 D0:10x7=1
+cellules_terrain_redessinees : total=1020, distinctes=896, restaurations_vers_pages=503, autres_HMMM=475 ; top (colonne,ligne=nombre) : 0,0=9 1,0=9 2,0=9 3,0=9 4,0=8 5,0=7 6,0=6 7,0=6 15,1=4 21,0=3 22,0=3 23,0=3 24,0=3 25,0=3 26,0=3 27,0=3 28,0=3 29,0=3 30,0=3 14,1=3 8,0=2 9,0=2 10,0=2 11,0=2 12,0=2 13,0=2 14,0=2 15,0=2 16,0=2 17,0=2
+envois_de_motifs_sh_try : n=93, emplacements_distincts=8, identiques_au_precedent=49 (52.7 %), premiers_vus=8
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
 cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
@@ -87,4 +93,7 @@ cpu_etage2_par_routine (echantillons : nombre, total=686) : msx_outi32:114 vdata
 images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2472, surface=260608 px, duree VDP estimee=659 ms (11.0 % du temps) ; par code:LxH : D0:8x8=1908 98:8x8=288 D0:10x8=272 D0:256x16=2 D0:256x176=2
+cellules_terrain_redessinees : total=600, distinctes=74, restaurations_vers_pages=1296, autres_HMMM=288 ; top (colonne,ligne=nombre) : 0,0=30 1,0=30 2,0=30 3,0=30 4,0=30 5,0=30 6,0=30 7,0=30 23,10=30 24,10=30 25,10=30 26,10=30 27,10=30 28,10=30 29,10=30 30,10=30 31,10=30 0,11=30 15,1=5 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1 17,0=1 18,0=1
+envois_de_motifs_sh_try : n=559, emplacements_distincts=18, identiques_au_precedent=210 (37.6 %), premiers_vus=18
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
