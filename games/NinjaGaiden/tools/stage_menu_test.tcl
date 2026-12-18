@@ -10,6 +10,8 @@
 #  - emit_row ($E7E6) : chemin lent, compare les 4 octets convertis a ceux deja presents en VRAM ;
 #  - L_A3D2 du moteur (banque 51 en $A000, octets 3A 81 F0) : le cache de restauration de la page est invalide, donc recopie complete du terrain ; on note la raison
 #    (drapeau d'invalidation, changement de SX, de SY, du bit 6 de R0, ou rectangle hors limites).
+# A chaque limite d'image (fenetre 800-1100), on note si le moteur s'execute (pe_eng, pose par la sonde sur $EA34/$EA37) et si les interruptions sont coupees :
+# une serie de 2 images consecutives ou plus signifie que le moteur a depasse un VBlank (la simulation attend alors une image de plus).
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -140,8 +142,13 @@ proc on_inv {} {
     dict incr inv_hist $why
 }
 catch { debug set_bp 0xa3d2 {} {on_inv} }
+set erun 0
+set erun_hist [dict create]
+set eng_frames 0
+set iff_off 0
+set eng_n 0
 proc cmd_report {} {
-    global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same inv_hist inv_n
+    global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same inv_hist inv_n erun_hist eng_frames iff_off eng_n
     set l {}
     dict for {k v} $cmd_hist { lappend l [list $k $v] }
     set l [lsort -integer -decreasing -index 1 $l]
@@ -167,6 +174,12 @@ proc cmd_report {} {
     set is {}
     foreach p [lrange $il 0 19] { lappend is [join $p =] }
     append r "\nrecopies_completes_du_terrain (cache invalide) : n=$inv_n ; raisons : [join $is { }]"
+    set rl {}
+    dict for {k v} $erun_hist { lappend rl [list $k $v] }
+    set rl [lsort -integer -index 0 $rl]
+    set rs {}
+    foreach p $rl { lappend rs [join $p :] }
+    append r "\nmoteur_actif_aux_limites_d_image (images 800 a 1100) : $eng_frames sur $eng_n images, interruptions coupees dans $iff_off ; series_consecutives (longueur:nombre) : [join $rs { }]"
     return $r
 }
 proc state {} { return "FF40=[peek 0xff40] FF41=[peek 0xff41] DFD0=[peek 0xdfd0] DFD1=[peek 0xdfd1] mode=[peek 0xdff2]" }
@@ -174,6 +187,18 @@ proc step_body {} {
     global f ready keys fire_f out prefix target exp_stage exp_act
     incr f
     if {$f > 8000} { puts $out "ECHEC : delai depasse (images=$f)" ; close $out ; exit }
+    if {$f >= 800 && $f < 1100} {
+        global pe_eng erun erun_hist eng_frames iff_off eng_n
+        incr eng_n
+        if {$pe_eng} {
+            incr erun
+            incr eng_frames
+            if {[catch { reg IFF1 } iff] == 0 && $iff == 0} { incr iff_off }
+        } elseif {$erun > 0} {
+            dict incr erun_hist $erun
+            set erun 0
+        }
+    }
     if {$ready < 0} {
         if {[peek 0xd003] == 0x5a && $f > 100} { set ready $f ; puts $out "menu_pret_image=$f SEL=[peek 0xd000]" ; screenshot ${prefix}_menu.png }
         if {$f > 3000} { puts $out "ECHEC : menu jamais affiche (images=$f)" ; close $out ; exit }
