@@ -1,6 +1,6 @@
-run: 19  commit: 8de92130639a6c2628b84c40d30fe9e93abce85e
-ng_v6_stage1 : 524288 octets  sha256 291382136c248443004e46195f81245f4ef44d15fb3cfc69175d1efd484c37fa
-ng_v6_intro : 524288 octets  sha256 a9d1aba5f5f49ada5abcf7c7cf117a45fdd74c63d7517df64cd57998302b2af3
+run: 20  commit: c79ceab90f2bb0c846f9eb5f043bab3eb2a865f3
+ng_v6_stage1 : 524288 octets  sha256 425b4daf3140892e07ed250efc7ba6076ef12c4fb74af5c700449347d6049ed9
+ng_v6_intro : 524288 octets  sha256 1c29701208f30491d0b4397a45e611a5d8dac14fb0c1eaeae9b8988d36c33cb9
 --- fin du journal de build (stage 1)
 écritures de banque remplacées : 31 ; E/S remplacées : 251 ; taille SAT_Upload : 567
 524288 4861380091c6d151754890633d3d14a2784f8419578159cef73c9e02027d6809
@@ -9,31 +9,32 @@ banque 51 : 1885 octets
 couleurs de Ryu par stage : routine de 191 octets en banque 51 ($A760), saut patche a $E9A5
 recopie native de la table de noms : routine de 243 octets en banque 51 ($A840), passerelle en $E3E7
 v9 : table de sprites conditionnelle ($E2EE), lecture native des noms (84 octets en $38C1), sh_try (543 octets en $034A)
-SHA-256 : 291382136c248443004e46195f81245f4ef44d15fb3cfc69175d1efd484c37fa
-OK : identique a la v9 attendue
+v10 : l2c_build rapide (45 octets, ancien : 47) en $E2BF
+SHA-256 : 425b4daf3140892e07ed250efc7ba6076ef12c4fb74af5c700449347d6049ed9
+OK : identique a la v10 attendue
 --- fin du journal de build (intro)
-banque 51 : 1885 octets
 couleurs de Ryu par stage : routine de 191 octets en banque 51 ($A760), saut patche a $E9A5
 recopie native de la table de noms : routine de 243 octets en banque 51 ($A840), passerelle en $E3E7
 v9 : table de sprites conditionnelle ($E2EE), lecture native des noms (84 octets en $38C1), sh_try (543 octets en $034A)
-SHA-256 : a9d1aba5f5f49ada5abcf7c7cf117a45fdd74c63d7517df64cd57998302b2af3
-ECART par rapport a la v9 directe (normal pour la variante avec intro)
+v10 : l2c_build rapide (45 octets, ancien : 47) en $E2BF
+SHA-256 : 1c29701208f30491d0b4397a45e611a5d8dac14fb0c1eaeae9b8988d36c33cb9
+ECART par rapport a la v10 directe (normal pour la variante avec intro)
 --- analyse des captures (walk, images 1000 a 1299)
-carte des differences, image 834 decalage dominant 0
+carte des differences, image 808 decalage dominant -24
   ................
-  ...xxxxxxxxxxxxx
-  ...xxx.xxxxxxxxx
-  ...xxx....xxx.xx
-  ..x#x##x###x#xxx
-  ..##x######x####
-  ..##x######x####
-  ..##x######x####
-  ..##x######x####
-  ..x#x#xxxx#x#xxx
-  ..x#x#xxxx#x#x##
-  ..##########x###
+  ....xxxxxxxxxxxx
+  .....xxxxxxxxxx#
+  ......xxx....xxx
+  ...x#x#x##x###x#
+  ...####x######x#
+  ...####x######x#
+  ...####x######x#
+  ...####x######x#
+  ...xxx#x#xx#x#x#
+  ...xxx#x#xx#x#x#
+  ...x###########x
   ................
-carte des differences, image 1004 decalage dominant 0
+carte des differences, image 1001 decalage dominant 0
   ................
   ...xxxxxxxxxxxxx
   ..x#x..xxx#xxxxx
@@ -43,8 +44,8 @@ carte des differences, image 1004 decalage dominant 0
   ..x######x###x##
   ..x######x###x##
   ..x######x###x##
-  ..x#xxxxxx#xxxxx
-  ..x#xxxxxx#xx#xx
+  ..x#xxxxxx#xx##x
+  ..x#xxxxxx#xx##x
   ..########xx####
   ................
 carte des differences, image 1027 decalage dominant 0
@@ -61,93 +62,92 @@ carte des differences, image 1027 decalage dominant 0
   ..xxxxxxxxxxxxxx
   ..xxxxxxxxxxxxxx
   ................
-carte des differences, image 1055 decalage dominant 1
+carte des differences, image 1058 decalage dominant 0
   ................
-  ...xxxxxxxxxxxxx
-  ...xx....x..xxxx
+  ....xxxxxxxxxxxx
+  ....x....x..xxxx
   ................
   ....xxxxx..xx.xx
   ....x#x#x..xxxxx
   ....x#x#x..xxxxx
-  ....xxx#x..xxxxx
   ....x#x#x..xxxxx
-  .....xxx....xxx.
+  ....x#x#x..xxxxx
+  .....xxx....x.x.
   ..xxxxxxxx..xxx.
   ..........xx....
   ................
-carte des differences, image 1090 decalage dominant -24
+carte des differences, image 1094 decalage dominant -24
   ................
   ....xxxxxxxxxxxx
-  ...xxxxxxxxxxxx#
+  .....xxxxxxxxxx#
   ......xxx....xxx
-  ...x###x##x###x#
+  ...x#x#x##x###x#
   ...####x######x#
   ...####x######x#
-  ...###########x#
-  ...###########x#
+  ...####x######x#
+  ...####x######x#
   ...xx##x#xxxx#x#
   ...xx##x#xxxx#x#
   ...x###########x
   ................
-carte des differences, image 1108 decalage dominant 0
+carte des differences, image 1222 decalage dominant 0
   ................
-  ...xxxxxxxxxxxxx
-  ...xx.xxxxxxxxxx
-  .....xx.....xx..
-  ..xxxxxxxxxxxxxx
-  ..x#xxxx#x#xxxxx
-  ..x#xxxx#x#xxxxx
-  ..x#xxxx#x#xxxxx
-  ..x#xxxx#x#xxxxx
-  ...#xxx.xxx.xx.x
-  ..xxxxxxxxxxxx.x
-  ..xxxxxxxxxxxxxx
   ................
-paires analysees : 699 {'fixe': 685, 'uniforme': 3, 'dechire': 1, 'inconnu': 10} | uniformes vers l avant : 3 | en arriere : 0
-images avec changement de R#2 : [815, 830, 843, 853, 861, 869, 875, 885, 895, 905, 915, 925, 935, 945, 951, 956, 961, 965, 968, 972, 974, 978, 982, 984, 988, 992, 994, 998, 1002, 1004, 1008, 1029, 1038, 1042, 1046, 1048, 1052, 1056, 1058, 1062] (total 99)
-(834, 'inconnu', [-19, -24, -24, -24, -24, -24, -24, -24], [0.86, 0.75, 0.4, 0.4, 0.4, 0.44, 0.75, 0.56], 'sans bascule R2 proche')
-(852, 'uniforme', [-24, -24, -24, -24, -24, -24, -24, -24], [1.0, 0.98, 0.91, 0.91, 0.9, 0.9, 0.94, 0.91], 'R2 change en [853]')
-(1004, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.79, 0.56], 'R2 change en [1004]')
+  ..x#xxx..x#xxxx.
+  ..x#xxx..x#xxxxx
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..#####x########
+  ..##############
+  ..##############
+  ................
+paires analysees : 699 {'fixe': 686, 'uniforme': 4, 'dechire': 0, 'inconnu': 9} | uniformes vers l avant : 4 | en arriere : 0
+images avec changement de R#2 : [801, 817, 832, 844, 853, 860, 866, 872, 882, 891, 902, 912, 922, 932, 942, 952, 958, 963, 967, 970, 974, 978, 982, 986, 990, 994, 998, 1002, 1022, 1031, 1035, 1039, 1043, 1047, 1052, 1056, 1062, 1070, 1079, 1088] (total 89)
+(808, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.43, 0.79, 0.55], 'sans bascule R2 proche')
+(829, 'uniforme', [-24, -24, -24, -24, -24, -24, -24, -24], [1.0, 0.98, 0.9, 0.89, 0.9, 0.89, 0.93, 0.93], 'sans bascule R2 proche')
+(850, 'uniforme', [-22, -22, -22, -22, -22, -22, -22, -22], [1.0, 0.98, 0.91, 0.91, 0.91, 0.9, 0.92, 0.94], 'sans bascule R2 proche')
+(872, 'uniforme', [-2, -2, -2, -2, -2, -2, -2, -2], [1.0, 1.0, 0.99, 0.99, 0.99, 0.99, 0.96, 0.98], 'R2 change en [872]')
+(1001, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.78, 0.56], 'R2 change en [1002]')
 (1027, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
-(1055, 'dechire', [0, 1, -1, 1, 1, 1, 0, 1], [1.0, 0.99, 0.85, 0.82, 0.83, 0.86, 0.99, 0.94], 'R2 change en [1056]')
-(1090, 'inconnu', [-24, -24, -23, -23, -24, -24, -24, -24], [0.9, 0.78, 0.38, 0.37, 0.36, 0.41, 0.75, 0.55], 'R2 change en [1089]')
-(1108, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.95, 0.93, 0.76, 0.71, 0.69, 0.73, 0.87, 0.84], 'R2 change en [1108]')
-(1201, 'uniforme', [-6, -6, -6, -6, -6, -6, -6, -6], [1.0, 1.0, 0.98, 0.98, 0.98, 0.96, 0.93, 0.98], 'sans bascule R2 proche')
-(1220, 'uniforme', [-16, -16, -16, -16, -16, -16, -16, -16], [1.0, 0.99, 0.93, 0.93, 0.93, 0.93, 0.93, 0.96], 'R2 change en [1221]')
-(1257, 'inconnu', [-24, -24, -24, -24, -24, -24, -10, -10], [0.82, 0.67, 0.36, 0.35, 0.36, 0.37, 0.67, 0.78], 'R2 change en [1256]')
-(1407, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.8, 0.56], 'sans bascule R2 proche')
-(1431, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
-(1456, 'inconnu', [0, 13, -2, 2, -1, 2, 0, 2], [0.99, 0.96, 0.67, 0.65, 0.66, 0.7, 0.96, 0.82], 'R2 change en [1456]')
-(1491, 'inconnu', [-24, -24, -23, -23, -24, -24, -24, -24], [0.9, 0.78, 0.38, 0.37, 0.36, 0.41, 0.75, 0.55], 'sans bascule R2 proche')
+(1058, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [1.0, 0.99, 0.84, 0.78, 0.8, 0.83, 0.99, 0.93], 'sans bascule R2 proche')
+(1094, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.42, 0.75, 0.55], 'sans bascule R2 proche')
+(1201, 'uniforme', [-12, -12, -12, -12, -12, -12, -12, -12], [1.0, 0.99, 0.96, 0.96, 0.96, 0.94, 0.94, 0.96], 'R2 change en [1200]')
+(1222, 'inconnu', [-14, -20, 12, -4, 12, 12, -20, -20], [0.76, 0.65, 0.26, 0.26, 0.25, 0.31, 0.68, 0.78], 'sans bascule R2 proche')
+(1371, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.79, 0.56], 'R2 change en [1371]')
+(1396, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
+(1468, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.42, 0.75, 0.55], 'sans bascule R2 proche')
 --- openMSX walk
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
 frame=200 ticks=1 presentations=0 compteur=0 epage=255 mode=0 stage=51 act=51
 frame=236 mode=0 stage=0 act=0 ticks=1 presentations=0
-frame=397 mode=1 stage=0 act=2 ticks=2 presentations=2
+frame=396 mode=1 stage=0 act=2 ticks=2 presentations=2
 frame=400 ticks=2 presentations=2 compteur=1 epage=1 mode=1 stage=0 act=2
 frame=600 ticks=3 presentations=2 compteur=2 epage=1 mode=1 stage=0 act=2
-frame=800 ticks=120 presentations=8 compteur=119 epage=1 mode=1 stage=0 act=2
-frame=1000 ticks=299 presentations=36 compteur=42 epage=1 mode=1 stage=0 act=2
-frame=1200 ticks=448 presentations=62 compteur=191 epage=1 mode=1 stage=0 act=2
-frame=1400 ticks=629 presentations=91 compteur=116 epage=0 mode=1 stage=0 act=2
-frame=1600 ticks=789 presentations=118 compteur=20 epage=1 mode=1 stage=0 act=2
+frame=800 ticks=118 presentations=8 compteur=117 epage=1 mode=1 stage=0 act=2
+frame=1000 ticks=302 presentations=35 compteur=45 epage=0 mode=1 stage=0 act=2
+frame=1200 ticks=459 presentations=57 compteur=202 epage=0 mode=1 stage=0 act=2
+frame=1400 ticks=641 presentations=84 compteur=128 epage=1 mode=1 stage=0 act=2
+frame=1600 ticks=812 presentations=108 compteur=43 epage=1 mode=1 stage=0 act=2
 scenario=walk video=PAL frames_totales=1700
-stable (images 800 a 1700) : ticks_jeu=760 presentations=122
-images_jeu_par_s=42.22 images_ecran_par_s=6.78
+stable (images 800 a 1700) : ticks_jeu=784 presentations=112
+images_jeu_par_s=43.56 images_ecran_par_s=6.22
 etat_final: mode=1 stage=0 act=2
-bascules_R2=122 dont_hors_VR=0 ecritures_palette=3904 dont_hors_VR=0 (images 800 a la fin)
+bascules_R2=112 dont_hors_VR=0 ecritures_palette=3584 dont_hors_VR=0 (images 800 a la fin)
 sonde moteur : images 800 a 1700
-images_par_etat_moteur (ESTATE) : etat0=205 etat1=149 etat2=131 etat3=133 etat4=8 etat5=55 etat6=220
-intervalle_entre_presentations (images video) : n=122 min=2 median=8 moyenne=7.4 max=21
-intervalles : 15 15 13 10 8 8 6 10 10 10 10 10 10 10 6 5 5 4 3 4 2 4 4 2 4 4 2 4 4 2 4 21 9 4 4 2 4 4 2 4 2 3 8 7 7 8 11 11 10 9 10 10 14 13 19 17 15 11 9 7
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:590 2:85 3:35 4:4 8:1 10:1
-cpu_par_zone (echantillons : nombre, total=13082) : jeu_0000_7fff:3883 moteur_autre:3600 jeu_8000_bfff:1132 moteur_lecture_statut:1021 etage2_E6:517 moteur_vdp_cmd:496 moteur_vdp_busy:415 moteur_attente_vdp:380 etage2_EA:333 etage2_E8:332 etage2_E2:218 etage2_EB:196 etage2_E7:168 etage2_E5:149 etage2_E4:113 etage2_E1:94 etage2_E3:26 etage2_E0:9
-cpu_etage2_par_routine (echantillons : nombre, total=2155) : vdata:437 msx_outi32:332 wait_loop:216 shim_rst0:211 sat_upload:154 handlers:112 msx_bank_a:94 vctrl:84 tramp_ea2f:77 calc_off:67 read_pad:63 mark_tdirty:59 vram_store:52 engine_glue:42 msx_wfc:40 do_outc:21 tables:18 h_irq:18 used_upd:15 vram_load:12 mark_cell:11 sh_try:9 vprefetch:8 vread:2 do_inc:1
-cpu_ecran_eteint (echantillons : nombre, total=270, tranches de 16 octets pour l'etage 2) : jeu_8000_bfff:71 jeu_0000_7fff:47 moteur_autre:38 etage2_E20x:14 etage2_E6Bx:10 etage2_E70x:9 etage2_E6Cx:9 etage2_E6Ex:8 etage2_E6Fx:7 etage2_E44x:6 etage2_E75x:5 etage2_E49x:5 etage2_E72x:5 etage2_E35x:4 etage2_E4Ax:3 etage2_E71x:3 etage2_E38x:3 etage2_E40x:2 etage2_E10x:2 etage2_E74x:2 etage2_E4Cx:2 etage2_E6Ax:2 moteur_lecture_statut:2 etage2_E8Dx:2 etage2_E5Ex:1
-appelants_rst0_ecran_eteint (total=444, tous ecrans=6815 ; adresse de la tranche de 16 octets, bN_ = banque en slot 2) : 6B0:272 5080:52 10:48 5170:20 5180:20 A30:8 A40:8 AF0:4 5070:4 2A0:4 290:2 b7_8490:2
+images_par_etat_moteur (ESTATE) : etat0=199 etat1=156 etat2=130 etat3=149 etat4=12 etat5=60 etat6=195
+intervalle_entre_presentations (images video) : n=112 min=1 median=8 moyenne=8.0 max=22
+intervalles : 1 16 15 12 9 7 6 6 10 9 11 10 10 10 10 10 6 5 4 3 4 4 4 4 4 4 4 4 20 9 4 4 4 4 5 4 6 8 9 9 9 10 10 9 10 12 14 22 16 13 11 8 6 7 10 10 10 10 10 10
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:587 2:90 3:37 11:2
+cpu_par_zone (echantillons : nombre, total=13082) : jeu_0000_7fff:4007 moteur_autre:3395 jeu_8000_bfff:1186 moteur_lecture_statut:963 moteur_vdp_cmd:488 etage2_E6:483 moteur_vdp_busy:438 etage2_E8:415 moteur_attente_vdp:389 etage2_EA:346 etage2_EB:193 etage2_E2:189 etage2_E5:182 etage2_E7:150 etage2_E4:117 etage2_E1:112 etage2_E3:24 etage2_E0:5
+cpu_etage2_par_routine (echantillons : nombre, total=2216) : msx_outi32:415 vdata:410 wait_loop:206 shim_rst0:182 sat_upload:156 handlers:125 msx_bank_a:112 tramp_ea2f:88 vctrl:83 read_pad:72 calc_off:65 vram_store:57 msx_wfc:52 mark_tdirty:44 engine_glue:37 h_irq:23 do_outc:22 used_upd:18 tables:13 vprefetch:8 mark_cell:8 vram_load:8 vread:7 sh_try:5
+cpu_ecran_eteint (echantillons : nombre, total=300, tranches de 16 octets pour l'etage 2) : jeu_8000_bfff:71 moteur_autre:69 jeu_0000_7fff:42 etage2_E6Cx:13 etage2_E70x:10 etage2_E6Bx:9 etage2_E20x:8 etage2_E71x:8 etage2_E6Ex:7 etage2_E40x:5 etage2_E35x:5 etage2_E6Ax:4 etage2_E75x:4 etage2_E38x:4 etage2_E6Dx:4 etage2_E43x:3 etage2_E6Fx:3 etage2_E39x:2 etage2_E49x:2 etage2_E41x:2 etage2_E5Ex:2 moteur_vdp_cmd:2 etage2_E7Bx:2 etage2_E44x:2 etage2_E72x:2
+appelants_rst0_ecran_eteint (total=444, tous ecrans=6972 ; adresse de la tranche de 16 octets, bN_ = banque en slot 2) : 6B0:272 5080:52 10:48 5170:20 5180:20 A30:8 A40:8 AF0:4 5070:4 2A0:4 290:2 b7_8490:2
 gestionnaires_rst0_ecran_eteint (octet d'index : nombre) : 32:156 4:136 8:76 28:24 24:24 0:8 72:8 56:8 44:2 40:2
-images_ecran_eteint (R1 bit 6 a 0) : n=18 premieres=1009 1010 1011 1012 1013 1014 1015 1016 1017 1018 1415 1416 1417 1418 1419 1420 1421 1422
+images_ecran_eteint (R1 bit 6 a 0) : n=20 premieres=1003 1004 1005 1006 1007 1008 1009 1010 1011 1012 1372 1373 1374 1375 1376 1377 1378 1379 1380 1381
 --- journal openMSX walk
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_f1486.png
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_walk_f1487.png
@@ -169,70 +169,70 @@ frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
 frame=200 ticks=1 presentations=0 compteur=0 epage=255 mode=0 stage=51 act=51
 frame=236 mode=0 stage=0 act=0 ticks=1 presentations=0
-frame=397 mode=1 stage=0 act=0 ticks=2 presentations=2
+frame=396 mode=1 stage=0 act=0 ticks=2 presentations=2
 frame=400 ticks=2 presentations=2 compteur=1 epage=1 mode=1 stage=0 act=0
-frame=600 ticks=36 presentations=2 compteur=35 epage=1 mode=1 stage=0 act=0
-frame=800 ticks=210 presentations=27 compteur=209 epage=0 mode=1 stage=0 act=0
-frame=1000 ticks=407 presentations=61 compteur=150 epage=0 mode=1 stage=0 act=0
-frame=1137 mode=2 stage=0 act=0 ticks=533 presentations=83
-frame=1200 ticks=534 presentations=83 compteur=21 epage=0 mode=2 stage=0 act=0
-frame=1400 ticks=589 presentations=89 compteur=76 epage=0 mode=2 stage=0 act=0
-frame=1460 mode=4 stage=0 act=0 ticks=617 presentations=95
-frame=1462 mode=5 stage=0 act=0 ticks=617 presentations=95
-frame=1600 ticks=618 presentations=95 compteur=105 epage=0 mode=5 stage=0 act=0
-frame=1800 ticks=707 presentations=102 compteur=194 epage=1 mode=5 stage=0 act=0
-frame=1907 mode=6 stage=0 act=0 ticks=762 presentations=129
-frame=2000 ticks=764 presentations=130 compteur=251 epage=1 mode=6 stage=0 act=0
-frame=2200 ticks=819 presentations=134 compteur=50 epage=1 mode=6 stage=0 act=0
-frame=2400 ticks=994 presentations=163 compteur=225 epage=0 mode=6 stage=0 act=0
-frame=2437 mode=7 stage=0 act=2 ticks=1023 presentations=168
-frame=2600 ticks=1024 presentations=168 compteur=255 epage=1 mode=7 stage=0 act=2
-balayage stage=0 acte=0 ticks=161 mode=7 stage=0 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=0 acte=1 ticks=178 mode=7 stage=0 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=0 acte=2 ticks=178 mode=7 stage=0 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=0 acte=3 ticks=178 mode=7 stage=0 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=1 acte=0 ticks=180 mode=7 stage=1 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=1 acte=1 ticks=172 mode=7 stage=1 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=1 acte=2 ticks=178 mode=7 stage=1 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=1 acte=3 ticks=179 mode=7 stage=1 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=2 acte=0 ticks=176 mode=7 stage=2 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=2 acte=1 ticks=174 mode=7 stage=2 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=2 acte=2 ticks=180 mode=7 stage=2 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=2 acte=3 ticks=175 mode=7 stage=2 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=3 acte=0 ticks=179 mode=7 stage=3 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=3 acte=1 ticks=176 mode=7 stage=3 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=3 acte=2 ticks=179 mode=7 stage=3 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=3 acte=3 ticks=178 mode=7 stage=3 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=4 acte=0 ticks=177 mode=7 stage=4 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=4 acte=1 ticks=179 mode=7 stage=4 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=4 acte=2 ticks=183 mode=7 stage=4 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=4 acte=3 ticks=181 mode=7 stage=4 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=5 acte=0 ticks=180 mode=7 stage=5 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=5 acte=1 ticks=177 mode=7 stage=5 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=5 acte=2 ticks=177 mode=7 stage=5 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=5 acte=3 ticks=175 mode=7 stage=5 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=6 acte=0 ticks=180 mode=7 stage=6 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=6 acte=1 ticks=179 mode=7 stage=6 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=6 acte=2 ticks=172 mode=7 stage=6 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=6 acte=3 ticks=175 mode=7 stage=6 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=7 acte=0 ticks=174 mode=7 stage=7 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=7 acte=1 ticks=179 mode=7 stage=7 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=7 acte=2 ticks=179 mode=7 stage=7 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
-balayage stage=7 acte=3 ticks=178 mode=7 stage=7 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
+frame=600 ticks=37 presentations=2 compteur=36 epage=1 mode=1 stage=0 act=0
+frame=800 ticks=212 presentations=27 compteur=211 epage=0 mode=1 stage=0 act=0
+frame=1000 ticks=408 presentations=60 compteur=151 epage=1 mode=1 stage=0 act=0
+frame=1035 mode=2 stage=0 act=0 ticks=438 presentations=65
+frame=1200 ticks=441 presentations=65 compteur=184 epage=0 mode=2 stage=0 act=0
+frame=1400 ticks=562 presentations=101 compteur=49 epage=0 mode=2 stage=0 act=0
+frame=1440 mode=4 stage=0 act=0 ticks=591 presentations=110
+frame=1442 mode=5 stage=0 act=0 ticks=591 presentations=110
+frame=1600 ticks=597 presentations=110 compteur=84 epage=1 mode=5 stage=0 act=0
+frame=1790 mode=6 stage=0 act=0 ticks=695 presentations=123
+frame=1800 ticks=695 presentations=123 compteur=182 epage=0 mode=6 stage=0 act=0
+frame=2000 ticks=697 presentations=123 compteur=184 epage=0 mode=6 stage=0 act=0
+frame=2151 mode=7 stage=0 act=2 ticks=796 presentations=133
+frame=2200 ticks=797 presentations=133 compteur=28 epage=0 mode=7 stage=0 act=2
+frame=2400 ticks=800 presentations=134 compteur=31 epage=1 mode=7 stage=0 act=2
+frame=2600 ticks=940 presentations=141 compteur=171 epage=0 mode=7 stage=0 act=2
+balayage stage=0 acte=0 ticks=163 mode=7 stage=0 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
+balayage stage=0 acte=1 ticks=168 mode=7 stage=0 act=1 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
+balayage stage=0 acte=2 ticks=169 mode=7 stage=0 act=2 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
+balayage stage=0 acte=3 ticks=159 mode=7 stage=0 act=3 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
+balayage stage=1 acte=0 ticks=166 mode=7 stage=1 act=0 palette=a106 cram=002a15002e19041b060129142f0b3e3f00003f2b163a350f03020c080b072a15
+balayage stage=1 acte=1 ticks=172 mode=7 stage=1 act=1 palette=4ae5 cram=39003d29153c2814303411110105192000003c281438340c0000281408040000
+balayage stage=1 acte=2 ticks=163 mode=7 stage=1 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=1 acte=3 ticks=187 mode=7 stage=1 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=2 acte=0 ticks=179 mode=7 stage=2 act=0 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=2 acte=1 ticks=184 mode=7 stage=2 act=1 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=2 acte=2 ticks=177 mode=7 stage=2 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=2 acte=3 ticks=182 mode=7 stage=2 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=3 acte=0 ticks=185 mode=7 stage=3 act=0 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=3 acte=1 ticks=181 mode=7 stage=3 act=1 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=3 acte=2 ticks=183 mode=7 stage=3 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=3 acte=3 ticks=173 mode=7 stage=3 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=4 acte=0 ticks=184 mode=7 stage=4 act=0 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=4 acte=1 ticks=178 mode=7 stage=4 act=1 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=4 acte=2 ticks=188 mode=7 stage=4 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=4 acte=3 ticks=179 mode=7 stage=4 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=5 acte=0 ticks=178 mode=7 stage=5 act=0 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=5 acte=1 ticks=181 mode=7 stage=5 act=1 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=5 acte=2 ticks=180 mode=7 stage=5 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=5 acte=3 ticks=184 mode=7 stage=5 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=6 acte=0 ticks=178 mode=7 stage=6 act=0 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=6 acte=1 ticks=180 mode=7 stage=6 act=1 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=6 acte=2 ticks=182 mode=7 stage=6 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=6 acte=3 ticks=179 mode=7 stage=6 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=7 acte=0 ticks=181 mode=7 stage=7 act=0 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=7 acte=1 ticks=182 mode=7 stage=7 act=1 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=7 acte=2 ticks=182 mode=7 stage=7 act=2 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
+balayage stage=7 acte=3 ticks=176 mode=7 stage=7 act=3 palette=20a1 cram=39003f2a153c28143034131201061b2000003f2b163a350f03022a150b060000
 scenario=intro video=PAL frames_totales=9100
-stable (images 800 a 9100) : ticks_jeu=6525 presentations=936
-images_jeu_par_s=39.31 images_ecran_par_s=5.64
+stable (images 800 a 9100) : ticks_jeu=6502 presentations=865
+images_jeu_par_s=39.17 images_ecran_par_s=5.21
 etat_final: mode=7 stage=8 act=0
-bascules_R2=936 dont_hors_VR=4 ecritures_palette=29952 dont_hors_VR=128 (images 800 a la fin)
+bascules_R2=865 dont_hors_VR=0 ecritures_palette=27680 dont_hors_VR=0 (images 800 a la fin)
 sonde moteur : images 800 a 9100
-images_par_etat_moteur (ESTATE) : etat0=1388 etat1=1850 etat2=11 etat3=1321 etat4=278 etat5=703 etat6=2750
-intervalle_entre_presentations (images video) : n=936 min=1 median=8 moyenne=8.9 max=247
-intervalles : 3 6 5 6 6 5 6 5 6 6 6 5 5 6 6 6 6 6 7 8 7 5 6 5 6 6 6 5 5 6 6 5 6 6 6 6 9 7 5 6 6 6 6 6 5 5 5 6 6 6 6 6 6 8 8 8 213 13 5 3
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:4805 2:1114 3:61 4:23 5:3 7:1 8:1 11:1 13:1 15:1 16:1 17:1 24:2 25:2 26:2 35:1 132:1 161:1 188:1 224:1
-cpu_par_zone (echantillons : nombre, total=120639) : jeu_0000_7fff:34995 moteur_autre:32890 jeu_8000_bfff:9831 etage2_E6:5988 moteur_vdp_cmd:5841 moteur_vdp_busy:5352 etage2_E7:4800 etage2_E8:4277 moteur_lecture_statut:3644 etage2_EA:3587 etage2_E2:2478 etage2_EB:1608 etage2_E5:1499 etage2_E4:1390 etage2_E1:864 moteur_attente_vdp:660 etage2_E3:528 etage2_E9:220 etage2_E0:187
-cpu_etage2_par_routine (echantillons : nombre, total=27426) : vdata:4769 msx_outi32:3087 vram_store:2740 shim_rst0:2396 wait_loop:2318 handlers:1438 calc_off:1145 sat_upload:1072 mark_tdirty:908 tramp_ea2f:875 msx_bank_a:864 cr_byte:808 vctrl:681 read_pad:626 emit_row:565 engine_glue:536 used_upd:420 msx_wfc:394 mark_cell:287 conv_row:275 vset_w:260 vdp_busy:220 h_irq:199 tables:190 do_outc:166 msx_vclear:138 sh_try:49
-cpu_ecran_eteint (echantillons : nombre, total=9014, tranches de 16 octets pour l'etage 2) : jeu_0000_7fff:1901 etage2_E20x:650 etage2_E73x:497 etage2_E6Cx:494 etage2_E70x:381 etage2_E6Ex:360 etage2_E6Bx:340 etage2_E83x:337 etage2_E6Fx:318 etage2_E43x:298 etage2_E84x:216 etage2_E74x:200 etage2_E9Dx:190 etage2_E6Ax:190 etage2_E44x:181 etage2_E82x:173 etage2_E76x:171 etage2_E77x:133 etage2_E7Ax:132 etage2_E7Cx:130 etage2_E7Bx:114 etage2_E7Dx:110 moteur_autre:109 etage2_E78x:99 etage2_E81x:97
-images_ecran_eteint (R1 bit 6 a 0) : n=619 premieres=1137 1138 1139 1140 1141 1142 1143 1144 1145 1146 1147 1148 1149 1150 1151 1152 1153 1154 1155 1156 1157 1158 1159 1160 1161 1162 1163 1164 1165 1166 1167 1168 1169 1170 1171 1172 1173 1174 1175 1176
+images_par_etat_moteur (ESTATE) : etat0=1403 etat1=1783 etat2=238 etat3=1638 etat4=93 etat5=662 etat6=2484
+intervalle_entre_presentations (images video) : n=865 min=1 median=8 moyenne=9.6 max=277
+intervalles : 2 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 7 8 7 6 6 6 6 6 6 5 6 6 6 6 6 6 5 7 7 7 172 33 9 1 24 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:4866 2:1045 3:91 4:20 5:4 7:1 10:2 13:2 14:2 16:1 17:1 24:3 25:2 41:1 138:1 151:1 181:1 223:1
+cpu_par_zone (echantillons : nombre, total=120641) : jeu_0000_7fff:37790 moteur_autre:30040 jeu_8000_bfff:9291 etage2_E6:6059 moteur_vdp_cmd:5353 etage2_E7:4933 moteur_vdp_busy:4540 moteur_lecture_statut:4503 etage2_E8:4288 etage2_EA:3185 etage2_E2:2707 etage2_E5:1702 etage2_E4:1683 etage2_EB:1565 moteur_attente_vdp:1199 etage2_E1:845 etage2_E3:550 etage2_E9:220 etage2_E0:188
+cpu_etage2_par_routine (echantillons : nombre, total=27925) : vdata:4726 msx_outi32:3104 vram_store:2860 shim_rst0:2620 wait_loop:2059 handlers:1672 calc_off:1176 sat_upload:1119 msx_bank_a:845 mark_tdirty:823 cr_byte:802 vctrl:790 tramp_ea2f:760 read_pad:672 emit_row:566 used_upd:448 engine_glue:446 msx_wfc:365 mark_cell:352 conv_row:283 vset_w:275 do_outc:246 vdp_busy:220 h_irq:194 tables:189 msx_vclear:132 sh_try:56 vram_load:56 vprefetch:48 vread:14
+cpu_ecran_eteint (echantillons : nombre, total=9227, tranches de 16 octets pour l'etage 2) : jeu_0000_7fff:1946 etage2_E20x:679 etage2_E73x:500 etage2_E6Cx:492 etage2_E6Bx:366 etage2_E70x:365 etage2_E6Ex:355 etage2_E83x:338 etage2_E6Fx:322 etage2_E43x:295 etage2_E74x:223 etage2_E9Dx:202 etage2_E84x:201 moteur_autre:195 etage2_E82x:186 etage2_E76x:185 etage2_E44x:184 etage2_E6Ax:176 etage2_E77x:135 etage2_E7Cx:122 etage2_E7Bx:117 etage2_E7Ax:117 etage2_E7Dx:114 jeu_8000_bfff:108 etage2_E78x:104
+images_ecran_eteint (R1 bit 6 a 0) : n=634 premieres=1035 1036 1037 1038 1039 1040 1041 1042 1043 1044 1045 1046 1047 1048 1049 1050 1051 1052 1053 1054 1055 1056 1057 1058 1059 1060 1061 1062 1063 1064 1065 1066 1067 1068 1069 1070 1071 1072 1073 1074
 --- journal openMSX intro
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s4a1.png
 info: Screen saved to /home/runner/work/sms2msx-/sms2msx-/ci-artifacts/shot_intro_s4a2.png
