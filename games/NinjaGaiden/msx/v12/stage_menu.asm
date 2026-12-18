@@ -1,5 +1,6 @@
-; v12 : menu de choix du stage (ROM MSX2 de test). Lance au boot, avant l'etage 2, avec le BIOS encore present.
-; Le boot ($4000) saute ici au lieu de $E000. 32 lignes = 8 stages x 4 actes (stage = ligne / 4, acte = ligne mod 4, valeurs brutes de $DFD0 / $DFD1).
+; v12b : menu de choix du stage (ROM MSX2 de test). Lance au boot, avant l'etage 2, avec le BIOS encore present.
+; Le boot ($4000) saute ici au lieu de $E000. 27 lignes = les couples (stage, acte) que le jeu charge reellement (table $1BFD : 0 = acte absent, saute) :
+;   stages 0 et 7 : actes 2 et 3 ; stage 1 : actes 1 a 3 ; stages 2 a 6 : actes 0 a 3. Acte 3 = routine differente ($16A2) et musique $8D/$8C : combat de fin de stage.
 ; Commandes : curseurs ou joystick (haut/bas dans une colonne, gauche/droite change de colonne), ESPACE ou bouton = jouer.
 ; Le choix est depose en $FF40 (stage) et $FF41 (acte), hors des zones effacees par l'etage 2 ; une routine du ROM SMS ($0569) les recopie
 ; dans $DFD0 / $DFD1 juste avant Mode_Stage ($1507). Ligne par defaut : stage 0 acte 2 (demarrage direct habituel).
@@ -18,6 +19,7 @@ SEL    equ $D000
 LASTD  equ $D001
 HELD   equ $D002
 READY  equ $D003
+NENT   equ 27
     org $4C40
 menu:
     di
@@ -30,9 +32,8 @@ menu:
     ld (LINL40),a
     xor a
     call CHGMOD
-    ld a,2
-    ld (SEL),a
     xor a
+    ld (SEL),a
     ld (LASTD),a
     ld (HELD),a
     call draw_all
@@ -49,12 +50,12 @@ ml:
     jr nz,newdir
     ld a,b
     or a
-    jr z,chk_fire
+    jp z,chk_fire
     ld hl,HELD
     inc (hl)
     ld a,(hl)
     cp 12
-    jr c,chk_fire
+    jp c,chk_fire
     ld (hl),8
     jr apply
 newdir:
@@ -64,7 +65,7 @@ newdir:
     ld (HELD),a
     ld a,b
     or a
-    jr z,chk_fire
+    jp z,chk_fire
 apply:
     ld a,(SEL)
     ld c,a
@@ -74,36 +75,59 @@ apply:
     cp 5
     jr z,down
     cp 3
-    jr z,right
+    jr z,side
     cp 7
-    jr z,right
-    jr chk_fire
+    jr z,side
+    jp chk_fire
 up:
     ld a,c
-    and $0F
-    jr nz,up1
-    ld a,c
-    or $0F
-    jr moved
-up1:
-    ld a,c
+    cp 14
+    jr c,up_c0
+    cp 14
+    jr z,up_w1
     dec a
+    jr moved
+up_w1:
+    ld a,NENT-1
+    jr moved
+up_c0:
+    or a
+    jr z,up_w0
+    dec a
+    jr moved
+up_w0:
+    ld a,13
     jr moved
 down:
     ld a,c
-    and $0F
-    cp 15
-    jr z,dn1
-    ld a,c
+    cp 14
+    jr c,dn_c0
+    cp NENT-1
+    jr z,dn_w1
     inc a
     jr moved
-dn1:
-    ld a,c
-    and $F0
+dn_w1:
+    ld a,14
     jr moved
-right:
+dn_c0:
+    cp 13
+    jr z,dn_w0
+    inc a
+    jr moved
+dn_w0:
+    xor a
+    jr moved
+side:
     ld a,c
-    xor $10
+    cp 14
+    jr c,sd_r
+    sub 14
+    jr moved
+sd_r:
+    add a,14
+    cp NENT
+    jr c,moved
+    ld a,NENT-1
 moved:
     ld (SEL),a
     ld a,c
@@ -115,9 +139,10 @@ moved:
 chk_fire:
     call getfire
     or a
-    jr z,ml
+    jp z,ml
     di
     ld a,(SEL)
+    call entry_val
     ld c,a
     rrca
     rrca
@@ -127,6 +152,18 @@ chk_fire:
     and 3
     ld ($FF41),a
     jp $E000
+entry_val:
+    push hl
+    push de
+    ld e,a
+    ld d,0
+    ld hl,entries
+    add hl,de
+    add hl,de
+    ld a,(hl)
+    pop de
+    pop hl
+    ret
 getdir:
     xor a
     call GTSTCK
@@ -157,14 +194,12 @@ mark:
     push bc
     push de
     push hl
-    ld c,a
-    and $10
     ld h,2
-    jr z,mk1
+    cp 14
+    jr c,mk1
     ld h,22
+    sub 14
 mk1:
-    ld a,c
-    and $0F
     add a,5
     ld l,a
     push de
@@ -197,7 +232,7 @@ da_l:
     pop bc
     inc b
     ld a,b
-    cp 32
+    cp NENT
     jr nz,da_l
     ld a,(SEL)
     ld d,'>'
@@ -223,40 +258,36 @@ putc:
     ret
 draw_entry:
     ld c,a
-    and $10
     ld h,4
-    jr z,de1
+    cp 14
+    jr c,de1
     ld h,24
+    sub 14
 de1:
-    ld a,c
-    and $0F
     add a,5
     ld l,a
     push bc
     call POSIT
     pop bc
     ld a,c
-    rrca
-    rrca
-    and 7
-    add a,'1'
-    call putc
-    ld a,'-'
-    call putc
-    ld a,c
-    and 3
-    add a,'1'
-    call putc
-    ld a,' '
-    call putc
-    call putc
+    ld e,a
+    ld d,0
+    ld hl,entries
+    add hl,de
+    add hl,de
+    ld a,(hl)
+    inc hl
+    ld b,(hl)
+    ld c,a
     ld a,'S'
     call putc
+    ld a,'T'
+    call putc
     ld a,c
     rrca
     rrca
     and 7
-    add a,'0'
+    add a,'1'
     call putc
     ld a,' '
     call putc
@@ -266,8 +297,49 @@ de1:
     and 3
     add a,'0'
     call putc
-    ret
+    ld a,' '
+    call putc
+    ld a,b
+    or a
+    ret z
+    ld hl,txt_debut
+    dec a
+    jr z,puts
+    ld hl,txt_boss
+    jr puts
 txt_title:
     db "NINJA GAIDEN MSX2 - CHOIX DU STAGE",0
 txt_help:
     db "CURSEURS/JOYSTICK : CHOISIR  ESPACE/FEU : JOUER",0
+txt_debut:
+    db "DEBUT",0
+txt_boss:
+    db "BOSS?",0
+entries:
+    db 2,1
+    db 3,2
+    db 5,1
+    db 6,0
+    db 7,2
+    db 8,1
+    db 9,0
+    db 10,0
+    db 11,2
+    db 12,1
+    db 13,0
+    db 14,0
+    db 15,2
+    db 16,1
+    db 17,0
+    db 18,0
+    db 19,2
+    db 20,1
+    db 21,0
+    db 22,0
+    db 23,2
+    db 24,1
+    db 25,0
+    db 26,0
+    db 27,2
+    db 30,1
+    db 31,2
