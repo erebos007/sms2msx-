@@ -1,3 +1,19 @@
+## 18 décembre 2026 — GnG GNG13K, candidat jouable
+
+Dernier candidat local `GNG13K-test.rom`, SCREEN5 ASCII8 1 Mio, SHA-256 `bc56ffa2558caf308dbb9d36f0523db22820ef545c88aa07c4e97c849ef81c62`. Rebuild complet à partir de la source avec `GNG_BITMAP_PAIR=1` (profil GNG13H) byte-identique au prototype. [Rapport GNG13K et commandes de reprise](games/GhoulsNGhosts/GNG-13K-BITMAP-PAIR.md). Qualification des paires/singles, pages, simulation, plantes, parcours naturel, sorts et pilote audio terminée; gain modeste en cadence, plus net dans le deuxième couloir. L'option reste explicite. Le prochain lot doit reprendre les sauvegardes indépendantes du renderer asynchrone GNG13I en rendant les descripteurs de transaction compatibles avec les rectangles groupés de GNG13K, contrôler simultanément géométrie, propriété des pools, mutations et échéances. Comparer à GNG13K et conserver GNG13H historique.
+
+Local: ROM dans `D:\Downloads\__Projets\SMS2MSX\!Portages\Ghoul's n' Ghosts`, source et build dans `gng-worktree`, DevEnv-v1.1 + Python 3.13 (Pillow 13.0.0, SkoolKit 10.2) et preuves dans `~/sms2msx-gng-lab` sous WSL Debian. Reprise cloud par la branche active, le manifeste des entrées privées et la procédure du rapport.
+
+GNG13L: [concurrence des sauvegardes groupées](games/GhoulsNGhosts/GNG-13L-ASYNC-PAIRS.md). Les captures de paire/union, les deux pools et le service non bloquant sont qualifiés dans les routes. Les variantes deadline, dirty et foreground restent inférieures au candidat GNG13K en cadence graphique; aucune nouvelle release. La suite concrète consiste à examiner le HMMM en place de la page propre cachée (224px), la copie de 16px depuis le front et l'arête CPU. Précaution technique centrale: protéger les lignes source de la copie en place avant tout upload d'arête. La fixture direction/overlap et l'arbre de décision sont décrits dans le rapport. Le candidat privé et les preuves GNG13K sont archivés dans `GNG13K-candidat.zip`.
+
+## 18 décembre 2026 — GnG GNG13I, rendu asynchrone
+
+Branche active `development/gng05-spell16-cram`, référence jouable GNG13H (`44c405d`, SCREEN5 ASCII8 1 Mio, SHA-256 `8fd52bfba77267bf40994d7b0b54b5e2e8f91b33790614ee8dd7e2271301aac2`). Les comptes rendus GNG13E à H sont les références historiques immédiates. Reprise des sauvegardes indépendantes validée dans [GNG-13I-BACKUP-OWNERSHIP.md](games/GhoulsNGhosts/GNG-13I-BACKUP-OWNERSHIP.md), avec arbre de décision, résultats et commandes de reproduction. Aucun profil expérimental retenu en release; la cadence SAT et le retard caméra doivent encore être améliorés. Prochain chantier: éliminer les restaurations hors intersection puis mesurer la réutilisation des générations bitmap partiellement identiques.
+
+Local Windows: copie de travail `D:\Downloads\__Projets\SMS2MSX\gng-worktree`, ressources privées dans `!Portages\Ghoul's n' Ghosts` dont le témoin `GNG13H-test.rom` et la SMS headerless, DevEnv-v1.1.zip à la racine du dossier SMS2MSX. Dans Debian WSL, `~/sms2msx-gng-lab` contient DevEnv-v1.1, le témoin `base.rom`, les cartes, sorties des tests et ROM expérimentales. Les scripts sont suivis par Git; aucun actif privé requis pour rejouer l'oracle avec le témoin du propriétaire.
+
+GNG13J: [effacement sélectif, dirty HMMM, mesures d'état visible](games/GhoulsNGhosts/GNG-13J-DIRTY-SCROLL.md). Le préfixe conservé lors d'un HMMM est validé; les générations bitmap successives ne fournissent aucun préfixe exact réutilisable dans le corpus. Dirty zone1 améliore légèrement SAT/s et les transitions de l'état visible sans gain important de simulation. Le profil de production reste GNG13H. La prochaine mesure est le regroupement des cellules bitmap horizontales physiquement contiguës (ordre, atlas, sauvegardes, restauration), avant qualification de la cadence.
+
 ## 14 décembre 2026 — Ghouls Duo, base 91507d8
 
 SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.

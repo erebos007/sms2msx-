@@ -93,7 +93,10 @@ debug set_bp 0xec28 {$t>=877 && [debug read memory 0xe760]} {
  puts -nonewline $fd [debug read_block memory 0xc03b 1]
  puts -nonewline $fd [debug read_block {VDP palette} 0 32]
  puts -nonewline $fd [debug read_block memory 0xe790 64]
- puts -nonewline $fd [debug read_block VRAM 129024 2048]
+ set pool 129024
+ if {[info exists ::env(GNG_PAIRED_SNAPSHOT)] && ([debug read memory 0xe7a3]&32)} {set pool 63488}
+ if {[info exists ::env(GNG_SNAPSHOT)] && ([debug read memory 0xe7af]&2)} {set pool 63488}
+ puts -nonewline $fd [debug read_block VRAM $pool 2048]
  puts -nonewline $fd [debug read_block VRAM 65536 65536]
  close $fd
 }

@@ -50,7 +50,30 @@ def read_page(cart, x):
 CAPTURE_SIZE = 36934
 
 
-def check_capture(cart, block):
+def normalize_pair_backups(state, backup):
+    """Expand a merged 18x16 saved rectangle into its two original slots."""
+    used = state[0]
+    mask = int.from_bytes(state[30:32], 'little')
+    if not used:
+        return backup
+    assert mask >> used == 0 and not mask & 1 and not mask & (mask << 1)
+    normalized = bytearray(backup)
+    for second in range(1, used):
+        if not mask & (1 << second):
+            continue
+        first = second - 1
+        rx, ry = state[32+2*first:34+2*first]
+        lx, ly = state[32+2*second:34+2*second]
+        assert rx == lx+8 and ry == ly
+        for y in range(16):
+            src = y*128+8*first
+            dst = y*128+8*second
+            normalized[src:src+5] = backup[src+4:src+9]
+            normalized[dst:dst+5] = backup[src:src+5]
+    return normalized
+
+
+def check_capture(cart, block, bitmap_pairs=False):
     """Restore the background under recorded blits, then compare every byte."""
     assert len(block) == CAPTURE_SIZE
     page = block[0]
@@ -58,6 +81,8 @@ def check_capture(cart, block):
     pixels = bytearray(block[6:24582])
     state = block[24582:24646]
     backup = block[24646:26694]
+    if bitmap_pairs:
+        backup = normalize_pair_backups(state, backup)
     saved = block[26694:]
     assert state[0] <= 16
     for j in reversed(range(state[0])):

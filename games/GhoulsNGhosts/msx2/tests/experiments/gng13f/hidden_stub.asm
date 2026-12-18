@@ -1,5 +1,11 @@
 org $eeec
 sat_guard:
+IFDEF SNAPSHOT
+    ld a,($e7af)
+    rlca
+    ret c
+    jp $ec1c
+ELSE
 IFDEF LAYERED
     jp $ec1c
     defs 5
@@ -8,6 +14,7 @@ ELSE
     or a
     ret nz
     jp $ec1c
+ENDIF
 ENDIF
 reset_leave:
     ld ($e769),a

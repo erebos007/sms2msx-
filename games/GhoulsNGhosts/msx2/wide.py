@@ -8,6 +8,7 @@ from pathlib import Path
 from graphics import decode, parse
 from levels import offset, word
 from atlas import atlas, hud
+from bitmap_pair_patch import patch_painter
 
 
 def packed(raw):
@@ -119,6 +120,8 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     assert len(painter) <= 0x800
     residency = os.environ.get("GNG_BITMAP_RESIDENCY", "0")
     assert residency in ("0", "1")
+    pair = os.environ.get("GNG_BITMAP_PAIR", "0")
+    assert pair in ("0", "1")
     if residency == "1":
         assert len(painter) <= 0x500, "painter overlaps residency helper"
         assert int(painter_symbols["draw"], 16) == 0xA4B6
@@ -129,6 +132,20 @@ def extend(cart, rom, out, ink_maps, arthur=None):
         assert painter[0xB6:0xB9] == bytes.fromhex("cd69a4")
         painter[0xB6:0xB9] = bytes.fromhex("c300a9")
         put(33, 0xA900, helper)
+    if pair == "1":
+        # The worker is linked against this painter ABI. Keep the optional
+        # profile explicit until every mode has been requalified.
+        expected = {"visible": 0xA5B3, "advance": 0xA640, "send": 0xA41B,
+                    "init": 0xA45D, "erase": 0xA469, "wait_ce": 0xA406}
+        assert all(int(painter_symbols[key], 16) == addr for key, addr in expected.items())
+        assert len(painter) <= 0x600, "painter overlaps bitmap pair worker"
+        helper = assemble(out, "bitmap_pair")
+        assert len(helper) <= 0x600
+        pair_symbols = dict(re.findall(r"^(\w+)\s*= \$([0-9A-Fa-f]+)",
+            (out / "bitmap_pair.map").read_text(), re.M))
+        painter = patch_painter(painter, int(pair_symbols["pair_entry"], 16),
+                                int(pair_symbols["erase_entry"], 16))
+        put(33, 0xAA00, helper)
     put(33, 0xA400, painter)
     stripe = int(os.environ.get("GNG_SCROLL_STRIPE", "0"))
     profile = os.environ.get("GNG_SCROLL_PROFILE", "")
@@ -162,7 +179,7 @@ def extend(cart, rom, out, ink_maps, arthur=None):
             + ("\nstripe_sizes:\n    defb " + ",".join(map(str, sizes)) + "\n" if profile else ""))
         subprocess.run(["z88dk-z80asm", "-b", "-m", str(src)], check=True)
         code = src.with_suffix(".bin").read_bytes()
-        assert len(code) <= (0x100 if residency == "1" else 0x800)
+        assert len(code) <= (0x100 if residency == "1" else 0x200 if pair == "1" else 0x800)
         put(33, 0xA800, code)
     for zone in (0, 1):
         put(33, 0x8000 + zone * 0x1200, atlas(rom, zone) + hud(rom))
