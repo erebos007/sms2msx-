@@ -1,6 +1,7 @@
-name: Ninja Gaiden - ROM de test avec menu de stages (v12)
+name: Ninja Gaiden - ROM de test avec menu de stages (v13)
 
-# Construit la ROM v12 (v10 + menu de choix du stage), la teste sous openMSX (navigation clavier simulee vers plusieurs lignes) et publie la ROM en artefact
+# Construit la ROM v13 (v12 = v10 + menu de stages, plus dedoublonnage de la liste de rectangles de restauration du moteur), la teste sous openMSX
+# (navigation clavier simulee vers plusieurs lignes, sans entree apres le choix du stage) et publie la ROM en artefact
 # (ninja-gaiden-stage-menu-<run>, 7 jours : ng_stage_menu.rom + captures). Rapport texte : games/NinjaGaiden/ci-logs/stage-menu-last.txt.
 # Lignes testees : 13 (stage 4-1), 17 (5-1), 21 (6-1), 25 (7-1), 31 (arene du dernier boss), 2 (stage 1, acte 3).
 on:
@@ -9,10 +10,13 @@ on:
     branches: [work/ninja-gaiden]
     paths:
       - 'games/NinjaGaiden/msx/v12/**'
+      - 'games/NinjaGaiden/msx/v13/**'
       - 'games/NinjaGaiden/tools/apply_v12.py'
+      - 'games/NinjaGaiden/tools/apply_v13.py'
       - 'games/NinjaGaiden/tools/stage_menu_test.tcl'
       - 'games/NinjaGaiden/tools/probe_engine.tcl'
       - 'games/NinjaGaiden/build-shim-v12.sh'
+      - 'games/NinjaGaiden/build-shim-v13.sh'
       - '.github/workflows/ninja-gaiden-stage-menu.yml'
 
 permissions:
@@ -28,7 +32,7 @@ env:
 
 jobs:
   menu:
-    name: Build ROM v12 et test du menu
+    name: Build ROM v13 et test du menu
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -79,13 +83,13 @@ jobs:
           test -n "$first"
           echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
 
-      - name: Build ROM v12 (menu de stages)
+      - name: Build ROM v13 (menu de stages + dedoublonnage)
         run: |
           set -o pipefail
           . tools/env.sh
           export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
-          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v12.sh 2>&1 | tee ci-logs/build-v12.log
-          cp games/NinjaGaiden/build-v12/ng_msx2.rom ci-artifacts/ng_stage_menu.rom
+          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v13.sh 2>&1 | tee ci-logs/build-v13.log
+          cp games/NinjaGaiden/build-v13/ng_msx2.rom ci-artifacts/ng_stage_menu.rom
 
       - name: Restore openMSX 22.0 cache
         id: openmsx-cache
@@ -148,7 +152,7 @@ jobs:
           {
             echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
             echo "rom : $(sha256sum ci-artifacts/ng_stage_menu.rom 2>/dev/null | cut -d' ' -f1)"
-            echo "--- fin du journal de build"; tail -n 8 ci-logs/build-v12.log 2>/dev/null || true
+            echo "--- fin du journal de build"; tail -n 8 ci-logs/build-v13.log 2>/dev/null || true
             for sel in 13 17 21 25 31 2; do
               echo "--- ligne $sel"
               grep -v -E '^(cpu_|appelants_|gestionnaires_|images_ecran_eteint|valeurs_R18|intervalles :|\+[0-9]+ images)' ci-artifacts/menu-$sel.txt 2>/dev/null || echo "pas de sortie"
