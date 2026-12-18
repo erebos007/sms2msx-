@@ -23,7 +23,7 @@ def cases():
                     continue
                 target=origin+delta
                 cached=target%256 if mode==0 and delta else 0
-                y=(0,120,128,184)[(i+k)%4]
+                y=(0,120,125,127,128,184,185,191,-3)[(i+k)%9]
                 yield 2+i%2,origin,camera,world,y,count,mode,cached,target
 
 
@@ -66,6 +66,8 @@ def main(worker,w):
                         assert x%8==0 and x+8<=256
                         stats['tiles']+=1
                         for r in range(8):
+                            if not 0<=y+r<192:
+                                continue
                             a=page*32768+(y+r)*128+x//2
                             want[a:a+4]=tile(k)[r*4:r*4+4]
             actual=f.read(131072)

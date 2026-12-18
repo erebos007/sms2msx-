@@ -2,14 +2,22 @@
 ; Both the HMMM source and its destination must reflect the change.
 org $9d00
 IFDEF WIDE
-    ; Zone 0 plants use background name rows, not sprite cells.
+    ; Both bitmap corridors use background name rows for plants.
     ld a,($c06b)
-    or a
-    jr nz,old_chest
+    cp 2
+    jr nc,old_chest
     ld a,($c804)
     sub $93
     cp $17
+    jr c,plant_row
+    ld a,($c804)
+    sub $30
+    cp 4
+    jr c,plant_row
+    sub 9
+    cp 3
     jr nc,old_chest
+plant_row:
     ld hl,$b500
     jp $e7e5
 old_chest:

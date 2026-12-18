@@ -103,7 +103,8 @@ def extend(cart, rom, out, ink_maps, arthur=None):
     plant = assemble(out, "plant_rows")
     assert len(plant) <= 0x200
     put(33, 0xB500, plant)
-    put(33, 0xB700, plant_tiles(rom))
+    put(33, 0xB700, plant_tiles(rom, 0))
+    put(33, 0xBB00, plant_tiles(rom, 1))
     put(32, 0x8000, code)
     put(32, 0x9000, bytes(range(256)))
     # The upper ASCII8 window changes with the tile bank. Keep every
@@ -345,11 +346,12 @@ def actor_bounds(cart):
     return bytes(table)
 
 
-def plant_tiles(rom):
-    """Zone 0 background names 93..A9, attribute 01 (palette 0)."""
-    vram = patterns(rom, 0)
+def plant_tiles(rom, zone=0):
+    """Standing and death/terrain plant names for each bitmap corridor."""
+    vram = patterns(rom, zone)
     # SMS Mode 4 name attribute bit 0 is pattern index bit 8.
-    raw = vram[0x193*32:0x1aa*32]
-    # Same ink policy as bitmap.corridor for zone 0.
-    lut = [0, 1, 0, 2, 1, 5, 6, 7, 8, 9, 10, 11, 12, 0, 14, 15]
+    raw = (vram[0x193*32:0x1aa*32] + vram[0x130*32:0x134*32]
+           + vram[0x139*32:0x13c*32])
+    # Same ink policy as bitmap.corridor.
+    lut = [0, 1, 0, 2, 1, 5, 6, 7, 8, 9, 10, 11, 12, 0 if zone == 0 else 13, 14, 15]
     return bytes((lut[v >> 4] << 4) | lut[v & 15] for v in packed(raw))

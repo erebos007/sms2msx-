@@ -1,3 +1,5 @@
+GNG14F: [correction plantes des deux couloirs](games/GhoulsNGhosts/GNG-14F-PLANT-CORRIDORS.md). ROM locale GNG14F-test.rom, SHA 6ed50f09457c599584e877620db4be00cb10d7265a7d58afb9c1483d0712fa15. Zone1 8462→0 pixels erronés/13056, zone0 0/2304, traces identiques. Prochain chantier cache par génération.
+
 GNG14E: [profilage/cache et transferts SAT](games/GhoulsNGhosts/GNG-14E-SPRITE-PROFILES.md). 617/831 cellules déjà identiques. Les rafales CPU baissent le coût SAT Z1 de 5,527 à 5,040 ms, mais les changements combinés échantillonnés baissent de 46,510 à 42,205/s. GNG14B reste le candidat. Prochaine décision: cache par génération source, instrumenter précisément les producteurs de masques/encres.
 
 ## 18 décembre 2026 — GnG GNG14B, dernier candidat

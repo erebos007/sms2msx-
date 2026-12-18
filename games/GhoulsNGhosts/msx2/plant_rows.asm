@@ -1,4 +1,4 @@
-; Zone 0: exact SMS plant name row, 2 or 4 tiles with attribute 01.
+; Bitmap corridors: exact SMS plant name row, 2 or 4 tiles with attribute 01.
 ; Bank33 B500, data B700. Called via paint_bank, VDP owned by IRQ.
 ; GNG13G: clip individual 8x8 tiles against each physical page.
 ; Resolve the circular PNT X against the tile-aligned logical camera,
@@ -17,11 +17,11 @@ valid_length:
     ld hl,$c804
 check:
     ld a,(hl)
-    sub $93
-    cp $17
-    ret nc
+    call tile_index
+    ret c
     inc hl
     ld a,(hl)
+    and $fd
     cp 1
     ret nz
     inc hl
@@ -47,14 +47,11 @@ check:
     jr nc,positive
     sub 32
 positive:
-    cp 185
-    ret nc
-    bit 0,a
-    ret nz
-    bit 1,a
-    ret nz
-    bit 2,a
-    ret nz
+    cp 192
+    jr c,visible_y
+    cp 217
+    ret c
+visible_y:
     ld ($e78b),a
     ld a,($c801)
     and $3e
@@ -63,6 +60,7 @@ positive:
     ld ($e78c),a
     ; Never update under a still-running HMMM or a saved bitmap overlay.
     push ix
+    push iy
     call $a406
     call $a469
     ld bc,($e762)
@@ -98,6 +96,7 @@ back_page:
     xor 1
     call page
 finished:
+    pop iy
     pop ix
     ret
 page:
@@ -118,17 +117,10 @@ page:
     sbc hl,bc
     ld a,l
     and 7
-    jr nz,outside
+    jp nz,outside
     pop af
     add a,a
-    ld c,a
-    ld a,($e78b)
-    rlca
-    and 1
-    or c
-    out ($99),a
-    ld a,$8e
-    out ($99),a
+    ld iyl,a
     ld ix,$c804
     ld a,($c803)
     srl a
@@ -138,41 +130,110 @@ tile:
     ; Retain signed X through each write and advance even on a miss.
     ld a,h
     or a
-    jr nz,skip_tile
+    jp nz,skip_tile
     push bc
     push hl
     ld a,l
     srl a
     ld e,a
     ld a,($e78b)
+    cp 192
+    jr c,start_y
+    xor a
+start_y:
+    ld d,a
+    rlca
+    and 1
+    or iyl
+    out ($99),a
+    ld a,$8e
+    out ($99),a
+    ld a,d
     and 127
     srl a
+    jr nc,even_y
+    set 7,e
+even_y:
     or $40
     ld d,a
     ld a,(ix+0)
-    sub $93
+    call tile_index
     ld l,a
     ld h,0
     rept 5
     add hl,hl
     endr
     ld bc,$b700
+    ld a,($c06b)
+    or a
+    jr z,plant_palette
+    ld bc,$bb00
+plant_palette:
     add hl,bc
     ld bc,$0898
+    ld a,($e78b)
+    cp 185
+    jr c,row
+    cp 192
+    jr nc,top_clip
+    neg
+    add a,192
+    ld b,a
+    jr row
+top_clip:
+    sub 216
+    ld b,a
+    ld a,8
+    sub b
+    add a,a
+    add a,a
+    push de
+    ld e,a
+    ld d,0
+    add hl,de
+    pop de
 row:
     ld a,e
     out ($99),a
     ld a,d
     out ($99),a
     push bc
+    bit 1,(ix+1)
+    jr nz,flipped_row
     ld b,4
     otir
+    jr row_sent
+flipped_row:
+    inc hl
+    inc hl
+    inc hl
+    ld b,4
+flip_byte:
+    ld a,(hl)
+    rept 4
+    rlca
+    endr
+    out ($98),a
+    dec hl
+    djnz flip_byte
+    ld bc,5
+    add hl,bc
+row_sent:
     pop bc
     ld a,e
     add a,128
     ld e,a
     jr nc,next_row
     inc d
+    ld a,d
+    cp $80
+    jr nz,next_row
+    ld d,$40
+    ld a,iyl
+    inc a
+    out ($99),a
+    ld a,$8e
+    out ($99),a
 next_row:
     djnz row
     pop hl
@@ -182,7 +243,8 @@ skip_tile:
     add hl,de
     inc ix
     inc ix
-    djnz tile
+    dec b
+    jp nz,tile
     xor a
     out ($99),a
     ld a,$8e
@@ -190,4 +252,26 @@ skip_tile:
     ret
 outside:
     pop af
+    ret
+
+; Dense atlas: standing plant names 93..A9, then the seven terrain/death
+; names 30..33 and 39..3B emitted by the original type 0B handler.
+tile_index:
+    sub $93
+    cp $17
+    jr c,valid_index
+    add a,$63
+    cp 4
+    jr c,death_index
+    sub 9
+    cp 3
+    jr nc,invalid_index
+    add a,4
+death_index:
+    add a,$17
+valid_index:
+    or a
+    ret
+invalid_index:
+    scf
     ret

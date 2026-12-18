@@ -18,8 +18,10 @@ debug set_bp $::env(START) {[debug read memory 0xc100]==165} {
  debug write memory 0xe769 $part
  debug write memory 0xe778 $cached
  word 0xc05e $camera
- debug write memory 0xc03b 0
- word 0xc801 [expr {0x7800+($y/8)*64+(($world&255)/8)*2}]
+ debug write memory 0xc06b 0
+ set yy [expr {(($y+224)%224)/8*8}]
+ debug write memory 0xc03b [expr {($yy-$y+224)%224}]
+ word 0xc801 [expr {0x7800+($yy/8)*64+(($world&255)/8)*2}]
  debug write memory 0xc803 [expr {$count*2}]
  for {set j 0} {$j<$count} {incr j} {
   debug write memory [expr {0xc804+$j*2}] [expr {0x93+$j}]

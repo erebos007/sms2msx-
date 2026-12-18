@@ -24,6 +24,11 @@ set before 0
 set inj 0
 set zone $::env(ZONE)
 set prev 8
+set source_actor 0
+set plant_pending 0
+set plant_serial 0
+set ticks 1000
+if {[info exists ::env(TICKS)]} {set ticks $::env(TICKS)}
 set trace [open "$::env(LOG).trace" wb]
 set jump {0 50 100 177 227 286 336 377 436 477 536 550 600 677 736 777 827 877 918 968 1000 1059 1127 1150 1209 1277 1327 1377 1409 1459 1500 1577 1600 1650}
 debug set_bp 0x4414 {!$inj && [debug read memory 0]==195} {set inj 1; debug write memory 0xc06b $zone}
@@ -32,6 +37,10 @@ debug set_bp 0x1984 {$started && [debug read memory 0]==195} {
  incr t
  if {$t%60==0} {puts $f [list $t [machine_info time] [debug read memory 0xc06b] [debug read memory 0xc306] [debug read memory 0xc307] [debug read memory 0xc309] [debug read memory 0xe772] [debug read memory 0xe773] $n]; flush $f}
  set held 8
+ if {[info exists ::env(JUMP_PERIOD)]} {
+  if {($t%$::env(JUMP_PERIOD))<4} {set held [expr {$held|32}]}
+  if {($t%12)<3} {set held [expr {$held|16}]}
+ }
  if {($t-1) in $jump} {set held [expr {$held|32}]}
  if {($t-1)>=1609 && ($t-1)<1670 && (($t-1)-1609)%12==0} {set held [expr {$held|16}]}
  debug write memory 0xc12f $held
@@ -39,7 +48,7 @@ debug set_bp 0x1984 {$started && [debug read memory 0]==195} {
  set prev $held
  puts -nonewline $trace [debug read_block memory 0xc049 1]
  puts -nonewline $trace [debug read_block memory 0xc300 1152]
- if {$t==1000} {close $events;close $slots;close $frames;close $audit;close $f;close $h;close $trace;exit}
+ if {$t==$ticks} {close $events;close $slots;close $frames;close $audit;close $f;close $h;close $trace;exit}
 }
 debug set_bp 0xec48 {$t>0 && [debug read memory 0xe760]} {
  set before [machine_info time]
@@ -68,9 +77,11 @@ after time 115 {close $events;close $slots;close $frames;close $audit;close $f;c
 
 debug set_bp 0x5e7c {$t>0 && [debug read memory 0]==195} {
  set ix [reg IX]
+ set source_actor [debug read memory $ix]
  puts $events [list SRC $t $ix [binary encode hex [debug read_block memory $ix 32]]]
 }
 debug set_bp 0x9d00 {$t>0 && [debug read memory 0xe707]==17 && [debug read memory 0xe760]} {
+ set plant_pending [expr {$source_actor==11}]
  puts $events [list ROW $t [debug read memory 0xc06b] [binary encode hex [debug read_block memory 0xc800 20]] [binary encode hex [debug read_block memory 0xe761 17]] [binary encode hex [debug read_block memory 0xc03b 1]]]
 }
 
@@ -92,4 +103,19 @@ debug set_bp 0xec28 {$t in {901 903 913 915 943 945 972 974 975} && [debug read 
  puts -nonewline $fd [debug read_block VRAM 129024 2048]
  puts -nonewline $fd [debug read_block VRAM 65536 65536]
  close $fd
+}
+
+# Full source-actor trace, including death/restore rows and clipped pages.
+if {[info exists ::env(GNG_PLANT_AUDIT)]} {
+ debug set_bp 0x06be {$plant_pending && [debug read memory 0xe760]} {
+  set plant_pending 0
+  set fd [open "$::env(LOG)-plant-[incr plant_serial].bin" wb]
+  puts -nonewline $fd [debug read_block memory 0xc800 12]
+  puts -nonewline $fd [debug read_block memory 0xe761 24]
+  puts -nonewline $fd [debug read_block memory 0xc03b 1]
+  puts -nonewline $fd [debug read_block memory 0xc05e 2]
+  puts -nonewline $fd [debug read_block memory 0xc06b 1]
+  puts -nonewline $fd [debug read_block VRAM 65536 65536]
+  close $fd
+ }
 }
