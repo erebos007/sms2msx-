@@ -16,6 +16,9 @@ set pe_rst [dict create]
 set pe_rsti [dict create]
 set pe_rstn 0
 set pe_rsta 0
+set pe_rt [dict create]
+set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
+set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
 catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
 proc pe_on_rst {} {
@@ -35,7 +38,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -65,6 +68,16 @@ proc pe_report {} {
         foreach p $pl { lappend s [join $p :] }
         puts $o "cpu_par_zone (echantillons : nombre, total=$tot) : [join $s { }]"
     }
+    set tr 0
+    dict for {k v} $pe_rt { incr tr $v }
+    if {$tr > 0} {
+        set pl {}
+        dict for {k v} $pe_rt { lappend pl [list $k $v] }
+        set pl [lsort -integer -decreasing -index 1 $pl]
+        set s {}
+        foreach p [lrange $pl 0 29] { lappend s [join $p :] }
+        puts $o "cpu_etage2_par_routine (echantillons : nombre, total=$tr) : [join $s { }]"
+    }
     set tb 0
     dict for {k v} $pe_pcb { incr tb $v }
     if {$tb > 0} {
@@ -93,7 +106,7 @@ proc pe_report {} {
     close $o
 }
 proc pe_sample {} {
-    global pe_f pe_eng pe_pc pe_pcb
+    global pe_f pe_eng pe_pc pe_pcb pe_rt
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
@@ -118,6 +131,10 @@ proc pe_sample {} {
             set k jeu_0000_7fff
         }
         dict incr pe_pc $k
+        if {$pc >= 0xe000 && !$pe_eng} {
+            global pe_rt_starts pe_rt_names
+            dict incr pe_rt [lindex $pe_rt_names [lsearch -integer -bisect $pe_rt_starts $pc]]
+        }
         if {([vdpreg 1] & 0x40) == 0} {
             if {$pc >= 0xe000 && !$pe_eng} {
                 set kb "etage2_[format {%X} [expr {$pc >> 4}]]x"
