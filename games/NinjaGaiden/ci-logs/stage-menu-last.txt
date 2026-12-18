@@ -1,4 +1,4 @@
-run: 6  commit: 0c6f3c222c1a41b959f9517e161090384b4458a3
+run: 7  commit: aff86d80fdfdbc5a7887e52237a1465448b6d0c2
 rom : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
@@ -11,6 +11,7 @@ v12 : menu de stages (620 octets en $4C40), routine SMS en $0569, boot detourne
 SHA-256 : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- ligne 13
 cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
+sonde : after#6
 menu_pret_image=239 SEL=0
 SEL_avant_espace=10 (attendu 10)
 +100 images : FF40=3 FF41=1 DFD0=0 DFD1=0 mode=0
@@ -20,13 +21,22 @@ SEL_avant_espace=10 (attendu 10)
 +500 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +600 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +700 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
-couleurs_par_rangee (tuiles non vides=343, rangees=2744) : 1 couleur=12.1% 2=34.5% 3=28.9% 4+=24.5% ; tuiles dont toutes les rangees ont <=2 couleurs=59/343
-screen4_pondere (cases=896, rangees=7168) : <=2 couleurs=51.2% 3=36.2% 4+=12.6% ; pixels a recolorer=10.1% ; ecart moyen par pixel recolore=2.67 (echelle 0-9)
 +800 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +900 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
+sonde moteur : images 800 a 1200
+images_par_etat_moteur (ESTATE) : etat0=61 etat1=125 etat2=30 etat3=136 etat4=11 etat5=26 etat6=12
+valeurs_R18 (valeur : images ; changements=0) : 0:401
+intervalle_entre_presentations (images video) : n=20 min=12 median=17 moyenne=19.9 max=51
+intervalles : 51 12 14 14 49 15 18 18 16 18 20 15 17 17 19 18 18 16 17 17
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:132 2:35 3:45 4:7 5:2 24:1
+cpu_par_zone (echantillons : nombre, total=5814) : etage2_E8:1292 jeu_0000_7fff:1142 jeu_8000_bfff:446 etage2_E7:393 moteur_lecture_statut:347 moteur_remap:338 moteur_A1:262 moteur_A0:173 v9_sh_try:172 moteur_attente_vdp:149 moteur_vdp_cmd:130 moteur_A5:120 etage2_E6:115 etage2_EA:109 moteur_A4:81 moteur_vdp_busy:71 moteur_A6:69 v9_nm20:66 etage2_E5:66 etage2_E2:54 etage2_EB:40 etage2_E1:32 moteur_A7:30 moteur_ptb:25 moteur_autre:20 etage2_E4:19 moteur_pal_nearest:19 moteur_A3:14 moteur_palcmp:6 etage2_E3:5 moteur_l2c:3 etage2_E0:3 moteur_A2:2 moteur_pal_convert:1
+cpu_etage2_par_routine (echantillons : nombre, total=2128) : cr_byte:605 emit_row:427 msx_outi32:386 vset_w:189 vdata:85 wait_loop:70 calc_off:53 shim_rst0:50 msx_bank_a:32 vctrl:29 read_pad:27 handlers:27 tramp_ea2f:26 mark_tdirty:25 sat_upload:24 engine_glue:16 msx_wfc:13 vram_load:10 h_irq:8 tables:8 vprefetch:7 vread:3 sh_try:3 do_inc:2 vram_store:1 used_upd:1 do_outc:1
+images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
+
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
 cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
+sonde : after#6
 menu_pret_image=239 SEL=0
 SEL_avant_espace=26 (attendu 26)
 +100 images : FF40=7 FF41=3 DFD0=0 DFD1=0 mode=0
@@ -36,13 +46,23 @@ SEL_avant_espace=26 (attendu 26)
 +500 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +600 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +700 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
-couleurs_par_rangee (tuiles non vides=8, rangees=64) : 1 couleur=14.1% 2=20.3% 3=34.4% 4+=31.2% ; tuiles dont toutes les rangees ont <=2 couleurs=0/8
-screen4_pondere (cases=896, rangees=5208) : <=2 couleurs=100.0% 3=0.0% 4+=0.0% ; pixels a recolorer=0.0% ; ecart moyen par pixel recolore=0.00 (echelle 0-9)
 +800 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +900 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
+sonde moteur : images 800 a 1200
+images_par_etat_moteur (ESTATE) : etat0=111 etat1=64 etat2=2 etat3=119 etat5=43 etat6=62
+valeurs_R18 (valeur : images ; changements=0) : 0:401
+intervalle_entre_presentations (images video) : n=72 min=0 median=3 moyenne=5.5 max=53
+intervalles : 0 3 3 4 3 3 3 3 4 3 3 3 3 3 3 3 3 3 3 3 34 53 12 8 7 50 11 6 5 4 3 5 4 3 3 4 4 3 3 3 3 3 3 3 3 3 3 3 3 3 3 4 4 4 4 4 4 4 4 4
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:287 2:18 3:6 25:1 32:1
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1034 jeu_8000_bfff:465 moteur_A0:423 moteur_A1:367 moteur_remap:349 moteur_lecture_statut:335 etage2_E6:324 moteur_vdp_cmd:269 moteur_A5:224 etage2_EA:224 moteur_A4:215 moteur_vdp_busy:183 etage2_E7:159 moteur_A6:151 moteur_pal_nearest:151 etage2_EB:115 etage2_E8:106 moteur_attente_vdp:105 etage2_E3:91 moteur_A7:73 etage2_E2:64 etage2_E5:63 v9_sh_try:61 v9_nm20:58 moteur_A3:50 etage2_E4:40 moteur_autre:38 etage2_E1:22 moteur_l2c:22 moteur_palcmp:17 moteur_ptb:12 moteur_pal_convert:4
+cpu_etage2_par_routine (echantillons : nombre, total=1208) : vdata:274 wait_loop:144 vram_store:133 msx_outi32:106 sat_upload:96 used_upd:89 shim_rst0:59 mark_cell:58 tramp_ea2f:57 vctrl:37 handlers:34 read_pad:26 msx_wfc:23 msx_bank_a:22 engine_glue:19 do_outc:11 h_irq:7 tables:7 mark_tdirty:5 calc_off:1
+cpu_ecran_eteint (echantillons : nombre, total=1360, tranches de 16 octets pour l'etage 2) : jeu_0000_7fff:161 moteur_A0:118 jeu_8000_bfff:108 moteur_lecture_statut:66 moteur_vdp_busy:47 moteur_A5:46 moteur_vdp_cmd:45 moteur_A6:44 etage2_E6Ex:41 etage2_E71x:38 etage2_E70x:37 etage2_E6Cx:36 moteur_A4:34 etage2_E38x:32 etage2_E8Dx:28 etage2_E6Bx:27 etage2_E75x:27 moteur_A1:23 moteur_A7:21 etage2_E20x:20 etage2_EA1x:20 moteur_attente_vdp:20 etage2_E72x:20 etage2_E74x:19 etage2_E35x:19
+images_ecran_eteint (R1 bit 6 a 0) : n=94 premieres=800 801 802 803 804 805 806 807 808 809 810 811 812 813 814 815 816 817 818 819 820 821 822 823 824 825 826 827 828 829 830 831 832 833 834 835 836 837 838 839
+
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
 cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
+sonde : after#6
 menu_pret_image=239 SEL=0
 SEL_avant_espace=0 (attendu 0)
 +100 images : FF40=0 FF41=2 DFD0=0 DFD1=0 mode=0
@@ -52,9 +72,16 @@ SEL_avant_espace=0 (attendu 0)
 +500 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +600 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +700 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
-couleurs_par_rangee (tuiles non vides=353, rangees=2824) : 1 couleur=10.4% 2=29.8% 3=27.6% 4+=32.2% ; tuiles dont toutes les rangees ont <=2 couleurs=57/353
-screen4_pondere (cases=896, rangees=7168) : <=2 couleurs=40.6% 3=26.7% 4+=32.7% ; pixels a recolorer=16.5% ; ecart moyen par pixel recolore=2.14 (echelle 0-9)
-DUMP_B64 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
 +800 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +900 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
+sonde moteur : images 800 a 1100
+images_par_etat_moteur (ESTATE) : etat0=58 etat1=59 etat2=2 etat3=52 etat5=24 etat6=106
+valeurs_R18 (valeur : images ; changements=0) : 0:301
+intervalle_entre_presentations (images video) : n=36 min=6 median=8 moyenne=8.3 max=32
+intervalles : 32 11 8 7 6 7 8 7 7 9 8 9 9 9 9 9 6 8 6 8 9 9 6 8 7 6 6 6 8 9 9 6 8 7 6 7
+duree_des_ticks (images video entre deux ticks : nombre) : 1:176 2:48 3:4 16:1
+cpu_par_zone (echantillons : nombre, total=4361) : jeu_0000_7fff:918 jeu_8000_bfff:371 v9_sh_try:368 moteur_A4:291 moteur_A1:239 moteur_remap:233 moteur_A0:209 moteur_vdp_busy:208 moteur_vdp_cmd:199 moteur_lecture_statut:164 etage2_E8:114 moteur_A5:113 etage2_EA:112 etage2_E6:98 etage2_E7:85 moteur_A3:81 etage2_E5:76 etage2_EB:76 v9_nm20:67 etage2_E2:62 moteur_A6:53 moteur_attente_vdp:52 moteur_ptb:44 etage2_E1:34 moteur_A7:27 moteur_autre:24 etage2_E4:23 moteur_palcmp:14 etage2_E0:4 etage2_E3:2
+cpu_etage2_par_routine (echantillons : nombre, total=686) : msx_outi32:114 vdata:92 wait_loop:66 shim_rst0:59 calc_off:54 sat_upload:53 msx_bank_a:34 vctrl:32 tramp_ea2f:31 handlers:30 read_pad:30 mark_tdirty:30 engine_glue:23 msx_wfc:15 h_irq:9 tables:5 sh_try:4 do_outc:3 vram_store:2
+images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
+
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
