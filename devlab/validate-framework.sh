@@ -5,6 +5,7 @@ cd "$ROOT"
 . "$ROOT/tools/env.sh"
 out=${1:-build/framework-check}
 mkdir -p "$out"
+python3 tests/framework/verify_mode4.py
 
 build() {
     sh tools/build-framework-rom.sh "$@"

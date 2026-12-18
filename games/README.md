@@ -16,3 +16,7 @@ A game module may depend on shared facilities but must not vendor or fork them w
 ## Current ports
 
 - [Penguin Land](PenguinLand/README.md) — pilot port used to derive and validate the shared framework.
+
+## SMS research
+
+- [Ghouls ’n Ghosts v1.2](GhoulsNGhosts/README.md) — reproducible Z80 analysis and validation with a locally supplied ROM. No MSX2 build target.

@@ -1,0 +1,73 @@
+diff --git a/source/cpu_cores/z80/z80.c b/source/cpu_cores/z80/z80.c
+index 468c38d..5e207ce 100644
+--- a/source/cpu_cores/z80/z80.c
++++ b/source/cpu_cores/z80/z80.c
+@@ -557,15 +557,21 @@ INLINE uint8_t in(uint16_t port)
+  ***************************************************************/
+ INLINE void out(uint16_t port, uint8_t value)
+ {
+-	cpu_writeport16(port, value);
++	if((port&255)==127)fprintf(stderr,"PSG %02x\n",value);
++ cpu_writeport16(port, value);
+ }
+ 
+ /***************************************************************
+  * Read a byte from given memory location
+  ***************************************************************/
++static unsigned counts[8192][2];
++static void dump_counts(void){
++ for(int i=0;i<8192;i++)fprintf(stderr,"RAM %04x %u %u\n",0xc000+i,counts[i][0],counts[i][1]);
++}
+ INLINE uint8_t rm(uint32_t addr)
+ {
+-	return (uint8_t)cpu_readmem16(addr);
++	if(addr>=0xc000 && addr<0xfffc)counts[addr&8191][0]++;
++ return (uint8_t)cpu_readmem16(addr);
+ }
+ 
+ /***************************************************************
+@@ -580,7 +586,8 @@ INLINE uint8_t rm(uint32_t addr)
+  ***************************************************************/
+ INLINE void wm(uint32_t addr, uint8_t value)
+ {
+-	cpu_writemem16(addr, value);
++	if(addr>=0xc000 && addr<0xfffc)counts[addr&8191][1]++;
++ cpu_writemem16(addr, value);
+ }
+ 
+ /***************************************************************
+@@ -3541,7 +3548,34 @@ int32_t z80_execute(int32_t cycles)
+ 		Z80.after_ei = 0;
+ 		Z80.after_ldair = 0;
+ 
++        {static int first=1;if(first){atexit(dump_counts);first=0;}}
++        if(PC==0x7df || PC==0x91a || PC==0x19de || PC==0x4841 || PC==0x8387 || PC==0x1b78 || PC==0x2b12 || PC==0x1c43 || PC==0x2efd)
++           fprintf(stderr,"EV %04x %02x %04x %04x %04x %02x %02x %02x\n",PC,A,IX,HL,DE,cpu_readmem16(0xc13d),cpu_readmem16(IX),cpu_readmem16(0xc06c));
++        static int update;
++        if(PC==0x1984) ++update;
++        if(update && (PC==0x2f7a || (!(F&1) && (PC==0x2f5f || PC==0x2f67 || PC==0x2f72))))
++            fprintf(stderr,"CONTACT %d %d %d %d\n",update,PC,IX,F&1);
++        if(PC==0x1984 && getenv("SMS_PAD_STREAM")){
++            static FILE *pad; static int prev=8;
++            if(!pad) pad=fopen(getenv("SMS_PAD_STREAM"),"rb");
++            if(!pad) abort();
++            int held=fgetc(pad);
++            if(held==EOF) held=0;
++            cpu_writemem16(0xc12f,held); cpu_writemem16(0xc130,held & ~prev);
++            prev=held;
++        }
++        if(PC==0x1984) fprintf(stderr,"POS %u %u %u %u %u %u\n",cpu_readmem16(0xc306)+256*cpu_readmem16(0xc307),cpu_readmem16(0xc309)+256*cpu_readmem16(0xc30a),cpu_readmem16(0xc12f),cpu_readmem16(0xc130),cpu_readmem16(0xc06c),cpu_readmem16(0xc318));
++        if(PC==0x1984 && getenv("SMS_ACTORS")){
++            static FILE *actors;
++            if(!actors) actors=fopen(getenv("SMS_ACTORS"),"wb");
++            if(!actors) abort();
++            fputc(cpu_readmem16(0xc049),actors);
++            for(int j=0xc300;j<0xc780;++j) fputc(cpu_readmem16(j),actors);
++        }
++        if(PC==0x4414){static int once=0;const char *zone=getenv("SMS_TEST_ZONE");if(!once++ && zone && atoi(zone)>=0 && atoi(zone)<22){cpu_writemem16(0xc06b,atoi(zone));fprintf(stderr,"ZONE %d\n",atoi(zone));}}
++        if(PC==0x238) fprintf(stderr,"STATE %d\n", A);
+ 		PRVPC = PCD;
++        { static unsigned char seen[262144]; long off = cpu_readmap[PC>>10]+(PC&1023)-cart.rom; if((unsigned long)off<262144 && !seen[off]) {seen[off]=1;fprintf(stderr,"TRACE %lx %x\n",off,PC);} }
+ 		Z80.r++;
+ 		uint8_t opcode = rop();
+ 		/* when in HALT state, the fetched opcode is not dispatched (aka a NOP) */

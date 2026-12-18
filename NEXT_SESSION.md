@@ -1,3 +1,132 @@
+## 14 décembre 2026 — Ghouls Duo, base 91507d8
+
+SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.
+Dans games/GhoulsNGhosts/msx2, atlas.py et paint.asm traitent les cellules 78 à BE de la première zone. Le V9938 sauvegarde le décor par HMMM et dessine par LMMM transparent. Quand le VDP est occupé, les sprites matériels prennent le relais. Les couleurs peuvent alors varier. Les poses d’Arthur restent matérielles.
+
+Depuis la racine avec le DevLab actif, fournir les entrées privées hors Git. STUDY désigne ghouls_n_ghosts_sms_enemies_study.zip. Sans cette variable les oiseaux viennent de la SMS.
+
+    d=games/GhoulsNGhosts/msx2
+    STUDY="$ENEMIES_ZIP" python3 "$d/build.py" "$SMS" --arthur "$ARTHUR_ZIP"
+    bash "$d/reference.sh" "$SMSPLUS" "$SMS"
+    python3 "$d/actors.py" --route
+    python3 "$d/actors.py" --ladder
+    for test in facing visual_replay chest_check cadence; do python3 "$d/$test.py"; done
+
+Sous openMSX, deux parcours de 1 800 pas, 4 341 contacts sur le premier, 748 pixels opaques vérifiés dans les deux sens et 298 mises à jour logiques en cinq secondes. Le scintillement en charge et le matériel réel restent à contrôler.
+
+## 13 décembre 2026 — Coffres et stries après 8a8d769
+
+Même construction ASCII8 avec --arthur et l’archive privée du lot précédent. SHA-256 reproductible 751fe3af80d61daa226d20fb9e33f879c967aa713015c4e4d48f6b4f54a52476. Palette de jeu inchangée. Les tests précédents passent séparément sur ce lot, dont 4 341 contacts, 117 pages et 300 appels en cinq secondes. Le nouveau test chest_check.py vérifie le coffre fermé puis ouvert et 35 mises à jour après effacement par impacts injectés. Voir docs/FRAMEWORK_LOTS.md pour les mesures sur les motifs et les limites.
+
+## 13 décembre 2026 — Arthur argenté et coffres après 860257f
+
+Essai privé ASCII8 SCREEN 5 en 512 Kio. Commandes dans games/GhoulsNGhosts/msx2/README.md. Deux constructions identiques avec --arthur. L’archive fournie reste hors Git.
+
+ZIP 27cc93fc76490c4d660c32700df21237d7b2789ebc708adb9a21baef6322c39e
+ROM d1338b85fae6f67a0ebe8ced1b3fed462e19f25762a64b28e0f27f224dbbca14
+
+Rejeux séparés réussis sous openMSX et SkoolKit avec les références locales. actors.py aux deux départs, --actions et --route (1 800 mises à jour, 4 341 contacts, 117 pages et deux coffres), transition.py, verify.py -s5, cadence.py (300 appels sur cinq secondes contre 299 SMS, compteur de sauts 166), lifecycle.py, shops.py, audio_check.py, zones.py, bosses.py, ending.py, video_features.py et visual_replay.py. Les planches reconstruites présentent le détail maximal. Les couleurs de l’archive diffèrent volontairement des encres SMS. Contrôle physique, scènes saturées et décors après les deux couloirs à poursuivre.
+
+## 13 décembre 2026 — SCREEN 5 ASCII8 après e93316e
+
+Seule la cartouche ASCII8 hybride est produite par défaut. Source GNG-v1.2.sms sans en-tête. Deux constructions identiques avec build.py. Les anciens profils sont en pause. Les deux premiers couloirs, le titre et ROUND utilisent SCREEN 5. Pause, boutiques et zones suivantes conservent le moteur de repli.
+
+Les tests du profil actif passent sous openMSX et SkoolKit. actors.py avec les deux départs, --actions et --route retrouve 1 800 états et 4 341 résultats de contact sur le trajet. cadence.py build/gng/ref-130.log donne 300 appels en cinq secondes contre 299 SMS, compteur de sauts à 166. transition.py retrouve 117 pages. verify.py -s5 mesure 120 IRQ sur deux secondes. Contrôles complémentaires réussis via shops.py, lifecycle.py, audio_check.py, zones.py (22 chargements), bosses.py et ending.py. Références locales préexistantes, tests lancés séparément.
+
+visual_replay.py build/gng/refgfx/logo build/gng/refgfx/v260 donne zéro écart RVB sur ROUND après quantification, vingt indices remappés sur le logo et un déplacement maximal de deux pixels sur 482 images. video_features.py avec le chemin SMS vérifie 82 poses, les deux orientations et 192 paires de motifs statiques réparties sur deux zones. Restent les contours, les grandes poses, la fidélité des couleurs, les écrans de repli et les essais sur matériel réel. Détails et protocole dans games/GhoulsNGhosts/msx2/README.md.
+
+cf752b83812586fb34c969f541f8b74b7ba651285ce24bff2926723afb015888  build/gng/gng-ascii8-s5.rom
+
+## 13 décembre 2026 — Titre, cœurs et synchronisation après aa30898
+
+Source unique GNG-v1.2.sms sans en-tête. Deux constructions identiques par build.py --all. Cartouche proposée en ASCII8 hybride de 512 Kio. Les autres variantes servent aux essais. Les données privées restent hors Git.
+
+visual_replay.py build/gng/refgfx/logo compare le titre au relevé initial SMS Plus GX puis mesure 510 images openMSX. Vingt indices du logo remappés sur 47 104 pixels hors message, vingt palettes observées et clignotement actif. Déplacement horizontal maximal réduit de quatre à deux pixels sur cet essai. Les cœurs restent visibles à X=235–243 quand leur motif est actif. Le score supérieur est précomposé. Conserver comme travaux ouverts la stabilité du HUD, le détail des sprites, les zones après les deux couloirs et la validation physique.
+
+Contrôles réussis avec cadence.py build/gng/ref-130.log (292 appels ASCII8 hybride sur cinq secondes contre 299 SMS, 169 omissions), actors.py (deux départs, --actions et --route avec 4 341 résultats de contact et 117 pages), transition.py, verify.py -s5, lifecycle.py, shops.py, audio_check.py, zones.py (22 zones sur les deux mappers hybrides), bosses.py, ending.py et video_features.py. Les scénarios injectés ne remplacent pas une partie complète.
+
+```
+ced40be99a4f133f5c1c849a11cb634117ecadc5ecdc0399ceb7f45e025898ce  build/gng/gng-ascii8.rom
+6dc93f81061bb16377eb9d46f19bfea4eabf3c9d06d9e29add903d2da6c6e436  build/gng/gng-ascii8-s4.rom
+4bc687fb4f017987988cd76900f76f774aea26f2b96450cf1e7287a266899b5c  build/gng/gng-ascii8-s5.rom
+e7d1a82e3c1d67f25294daea9399a885c56f1b71030792473f92530b9f4d9168  build/gng/gng-ascii16.rom
+bb047b501d09ad304476e03fe23ea2d17a86ddc4b80f75fac7b7dd83736bbf3b  build/gng/gng-ascii16-s4.rom
+a3b1f53f031990b761e7729fefd9a6661a39359fafa9fe7cdb40e812b19da2cb  build/gng/gng-ascii16-s5.rom
+```
+
+## 13 décembre 2026 — Hybride SCREEN 5 en 512 Kio après 4c26c0c
+
+Construction avec build.py et --all sur GNG-v1.2.sms. Les six variantes sont construites et les quatre adaptatives sont reproductibles. Les 240 colonnes de décor et les références de cache sont identiques au lot 576 Kio. Les vues initiales utilisent les 335 mêmes tuiles que le défilement. En ASCII8, le premier appel en 1984 arrive 83,4 ms plus tard à départ identique (B7A9, C049 = 90). Ensuite, 299 appels et 179 présentations omises en cinq secondes, comme auparavant.
+
+Contrôles réussis avec les références SMS existantes via actors.py (deux départs, --actions et --route), cadence.py, transition.py, lifecycle.py, shops.py, bosses.py, ending.py, video_features.py et verify.py -s5. Les 22 chargements de zone passent sur les deux mappers hybrides. audio_check.py passe en ASCII8 hybride. La comparaison de 1 800 mises à jour retrouve les 4 341 résultats de contact. Le jeu reste en SCREEN 4 au-delà des deux couloirs. Validation physique et parcours intégral encore ouverts.
+
+```
+21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
+210f8e0abe0e37a7827d98854523a060fbe24286e1ca337e4184a8f99a9bb001  gng-ascii16-s5.rom
+b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.rom
+dbccac963eedc9cd4b5f9b3c77fccafef9ad99f599f169d74b02340054b2d84f  gng-ascii8-s5.rom
+```
+
+## 13 décembre 2026 — Intégration V9938 après 97de943
+
+La variante hybride de 576 Kio utilise les éclairs de la SMS, un cache HMMM en page 1 et une couche OR sur la tuile 2 du joueur en zones 0 et 1. La ROM SCREEN 4 est inchangée. Le changement de mode en milieu d’image reste hors jeu. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Campagne complète réussie sur openMSX avec la réassemblée SMS v1.2 et SMS Plus GX ebb3fe1.
+
+Sur cinq secondes de marche, les deux hybrides atteignent 299 mises à jour comme la SMS. En ASCII8, 179 publications de sprites sont omises contre 164 auparavant. Les 4 341 résultats de contact concordent sur le rejeu de 1 800 mises à jour. Les 240 bandes du lot 25ffbd0 correspondent après normalisation des indices de gris et de flash. Vérifier la lisibilité et la fluidité sur MSX2 réel et poursuivre la partie au-delà du premier passage de zone.
+
+```
+b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.rom
+96d85303cf37bdbd2d41b9a691ee817f37a5b1f7d9434e7a590603840e755bbf  gng-ascii8-s5.rom
+21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
+5e1db3f42cd2c970ca0d1b02468991b728d4fae9a00d3a63e7d12d9bc7b7e58b  gng-ascii16-s5.rom
+```
+
+## 13 décembre 2026 — Depuis 305099d, compression et contacts
+
+ROM hybride de 576 Kio. Les 1 440 blocs restent identiques. Le correctif de C800 rétablit les 4 341 résultats de 2F46 sur 1 800 appels joueur. Campagne preflight.sh complète réussie avec les deux mappers. Voir games/GhoulsNGhosts/msx2/README.md et docs/VDP_PROBE.md. Essais de palette, cache, sprites OR et changement de mode séparés du jeu. Raccord instable et validation physique en attente.
+
+```
+b6cb0e1fcd5348ccf91e2892458cc5be273bba31ef5ca691cef7b33af438895f  gng-ascii8-s4.rom
+3f972cd1d7608be3bf5e60669ffbb6801ac3d8a17e88cd9bcdb5aec6330f7ba7  gng-ascii8-s5.rom
+21ec07cd2863d6557022719462549c324c42186031a5a31fa52de063380ca2e9  gng-ascii16-s4.rom
+6cb2dc4f23f8fee6306125ebc43d06b15b700076bd75767af671a039e0eef576  gng-ascii16-s5.rom
+```
+
+## 13 décembre 2026 — Compactage depuis 57d2e77
+
+Construction ASCII8 par défaut avec build.py et la SMS v1.2. Comparatif complet avec --all. SCREEN 5 passe de 1 024 à 640 Kio par déduplication sans perte de 1 440 blocs. SCREEN 4 inchangé. Voir README MSX2 pour la cadence, les contrôles audio et les limites matérielles.
+
+```
+fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
+dc4ce70d0d2d68bcb94415d68fd9e6a811b239b2da7e0c85ea6108afe560f614  gng-ascii8-s5.rom
+```
+
+## 13 décembre 2026 — Deux couloirs SCREEN 5 et retour des boutiques
+
+Passage 0 → 1 au clavier en 1 678 appels sur les quatre cartouches. Les 234 pages contrôlées sur ce trajet concordent. Les deux menus retrouvent le mode de jeu après le choix. Les entrées des boutiques, les huit zones de boss et la fin sont forcées dans les tests. Voir preflight.sh et le README MSX2. Suite à vérifier en partie continue, dont le passage au premier boss et les portes, puis sur matériel.
+
+```
+3492f62f0840fc3f59a6c89175a2a99746d8b1902b6862f97ca17124d325c0ee  gng-ascii16-s4.rom
+4392e3b8155f81ce76df89a47429531545533612ef33df28c9afe34e3a242a34  gng-ascii16-s5.rom
+fa0e4c9552763cc6446841b193fb5485b720f11a124f9cd2ea4aa07728018cf6  gng-ascii8-s4.rom
+736a324e88e8d2501d6b664e2077a985754e378c5f366ff3d9bc6c2af29e1f98  gng-ascii8-s5.rom
+```
+
+## 13 décembre 2026 — Préversion contrôlée
+
+Tests a93a3cc sur les binaires inchangés de 6b7494d. Lancer preflight.sh selon games/GhoulsNGhosts/msx2/README.md. Les quatre variantes passent le parcours injecté de 600 mises à jour et le retour naturel au titre suivi d’une seconde partie. 88 contrôles de chargement et 100 contrôles du bitmap réussis. Les empreintes restent celles du lot synchronisé. Priorité suivante, valider le passage naturel de la zone 0 à la zone 1 et les boutiques. Aucune validation physique.
+
+## 13 décembre 2026 — Synchronisation de la marche
+
+L’écart au 125e appel est résolu. Base 6883037. Le test actors.py aligne le départ par C049 et les huit parcours de 300 appels passent après correction du transfert 29A1. Voir games/GhoulsNGhosts/msx2/README.md pour le protocole. Prolonger la comparaison aux actions et aux transitions. Les anciens diagnostics du 125e appel sont historiques.
+
+## Mise à jour du défilement SCREEN 5
+
+La prélecture des bandes de 16 pixels et la réutilisation de page ramènent l’écart maximal à 9 pixels sur la marche de référence. Voir games/GhoulsNGhosts/msx2/README.md pour les pistes V9938 et les mesures. Les captures de verify.py sont désormais facultatives.
+
+## Ghouls v1.2 — Essais natifs du 13 décembre 2026
+
+Les commits 45fc2c2, ad83951 et ab95f69 ajoutent les routines partagées, le port SCREEN 4 et un essai SCREEN 5 en zone 0. Lire [les mesures et les commandes](games/GhoulsNGhosts/msx2/README.md) et les empreintes de docs/FRAMEWORK_LOTS.md. Les deux mappers passent les tests clavier et pause. Le suivi de 1984 révèle une divergence de position au 125e appel malgré la cadence améliorée. Comparer les fiches des ennemis et la première collision au fil des mises à jour. Réduire le retard de caméra, vérifier les transitions naturelles, puis évaluer la généralisation du bitmap. Les ROM et traces restent locales.
+
 ## Lot framework — Tutoriel et validation reproductible
 
 Le parcours d’installation et de portage se trouve dans docs/TUTORIEL_PORTAGE.md. Le guide docs/PORTAGE_AGENT.md donne la demande de départ et la fiche de validation. Le contrat d’entrée reste dans docs/FRAMEWORK_INPUTS.md.
@@ -3386,3 +3515,7 @@ New test `tests/vdp/screen4_g3_megarom_mutable_gfx_readback_probe.c`, Tcl `tests
   quatorze demandes audio et le retour automatique au titre par EXIT.
   Le contrôle manette passe par le BIOS MSX. Les cinquante manches
   restent sélectionnables directement dans cette version de test.
+
+## Analyse SMS de Ghouls ’n Ghosts v1.2
+
+Base 18fe966. Depuis games/GhoulsNGhosts, suivre README.md pour générer les sources et ressources hors dépôt avec reproduce.py et la ROM privée. Le contrôle sur Python 3.12 confirme 262 144 octets identiques, 136 cas ciblés, 114 blocs et 4 224 sondages. Les 22 départs injectés sont distincts des trois parcours ordinaires. Voir PLAN.md et MOTEUR.md pour les limites. Aucun changement de cible MSX2. Le plugin générique est sous tools/sms-z80.
