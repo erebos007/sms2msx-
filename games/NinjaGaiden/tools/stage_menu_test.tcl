@@ -1,8 +1,9 @@
 # Test du menu de stages sous openMSX : attend l'affichage du menu (marqueur $5A en $D003), navigue jusqu'a l'entree dont la valeur brute (stage*4 + acte)
 # vaut NG_MENU_SEL (la liste a 27 entrees du menu est reproduite ci-dessous), appuie sur Espace, puis journalise $FF40/$FF41, $DFD0/$DFD1 et le mode de jeu ($DFF2)
 # pendant ~900 images et conclut OK/ECHEC. Sorties : PROBE_OUT (texte), captures SHOT_PREFIX_*.png.
-# A +700 images, statistiques des couleurs distinctes par rangee de 8 pixels des 448 tuiles de la page de motifs bruts (VRAM $18000, indices de palette SMS) :
-# un mode a tuiles type SCREEN 4 n'admet que 2 couleurs par rangee de 8 pixels.
+# A +700 images : statistiques des couleurs distinctes par rangee de 8 pixels des 448 tuiles de la page de motifs bruts (VRAM $18000, indices de palette SMS).
+# A +720 images : meme mesure ponderee par l'usage reel des tuiles dans la table de noms emulee (NAMES, $F100) = ce qui est a l'ecran, avec la part de pixels
+# a recolorer et l'ecart de couleur moyen si l'on ne garde que les 2 couleurs les plus frequentes de chaque rangee (mode a tuiles type SCREEN 4).
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -62,6 +63,62 @@ proc color_stats {} {
     if {$rows == 0} { return "couleurs_par_rangee : aucune tuile non vide" }
     return [format "couleurs_par_rangee (tuiles non vides=%d, rangees=%d) : 1 couleur=%.1f%% 2=%.1f%% 3=%.1f%% 4+=%.1f%% ; tuiles dont toutes les rangees ont <=2 couleurs=%d/%d" $nonempty $rows [expr {100.0 * $h1 / $rows}] [expr {100.0 * $h2 / $rows}] [expr {100.0 * $h3 / $rows}] [expr {100.0 * $h4 / $rows}] $tiles_ok2 $nonempty]
 }
+proc cdist {pal a b} {
+    set ca [lindex $pal $a]
+    set cb [lindex $pal $b]
+    return [expr {abs(($ca & 3) - ($cb & 3)) + abs((($ca >> 2) & 3) - (($cb >> 2) & 3)) + abs((($ca >> 4) & 3) - (($cb >> 4) & 3))}]
+}
+proc screen_stats {} {
+    set cnt [dict create]
+    for {set i 0} {$i < 896} {incr i} {
+        set lo [peek [expr {0xf100 + 2 * $i}]]
+        set hi [peek [expr {0xf101 + 2 * $i}]]
+        dict incr cnt [expr {$lo | (($hi & 1) << 8)}]
+    }
+    set pal {}
+    for {set c 0} {$c < 16} {incr c} { lappend pal [peek [expr {0xf020 + $c}]] }
+    set rows 0 ; set r12 0 ; set r3 0 ; set r4 0 ; set pix 0 ; set mism 0 ; set dsum 0 ; set cells 0
+    dict for {t n} $cnt {
+        incr cells $n
+        set tx [expr {$t & 31}]
+        set ty [expr {$t >> 5}]
+        if {$ty >= 14} { continue }
+        for {set r 0} {$r < 8} {incr r} {
+            set a [expr {0x18000 + ($ty * 8 + $r) * 128 + $tx * 4}]
+            set h [lrepeat 16 0]
+            for {set b 0} {$b < 4} {incr b} {
+                set v [vpeek [expr {$a + $b}]]
+                set hi [expr {$v >> 4}] ; set lo [expr {$v & 15}]
+                lset h $hi [expr {[lindex $h $hi] + 1}]
+                lset h $lo [expr {[lindex $h $lo] + 1}]
+            }
+            set k 0 ; set c1 -1 ; set c2 -1 ; set n1 0 ; set n2 0
+            for {set c 0} {$c < 16} {incr c} {
+                set x [lindex $h $c]
+                if {$x > 0} { incr k }
+                if {$x > $n1} { set c2 $c1 ; set n2 $n1 ; set c1 $c ; set n1 $x } elseif {$x > $n2} { set c2 $c ; set n2 $x }
+            }
+            incr rows $n
+            incr pix [expr {8 * $n}]
+            if {$k <= 2} { incr r12 $n } elseif {$k == 3} { incr r3 $n } else { incr r4 $n }
+            if {$k > 2} {
+                for {set c 0} {$c < 16} {incr c} {
+                    set x [lindex $h $c]
+                    if {$x == 0 || $c == $c1 || $c == $c2} { continue }
+                    set d1 [cdist $pal $c $c1]
+                    set d2 [expr {$c2 >= 0 ? [cdist $pal $c $c2] : 99}]
+                    set d [expr {$d1 < $d2 ? $d1 : $d2}]
+                    incr mism [expr {$x * $n}]
+                    incr dsum [expr {$x * $n * $d}]
+                }
+            }
+        }
+    }
+    if {$rows == 0} { return "screen4_pondere : aucune case" }
+    set avg 0.0
+    if {$mism > 0} { set avg [expr {double($dsum) / $mism}] }
+    return [format "screen4_pondere (cases=%d, rangees=%d) : <=2 couleurs=%.1f%% 3=%.1f%% 4+=%.1f%% ; pixels a recolorer=%.1f%% ; ecart moyen par pixel recolore=%.2f (echelle 0-9)" $cells $rows [expr {100.0 * $r12 / $rows}] [expr {100.0 * $r3 / $rows}] [expr {100.0 * $r4 / $rows}] [expr {100.0 * $mism / $pix}] $avg]
+}
 proc step_body {} {
     global f ready keys fire_f out prefix target exp_stage exp_act
     incr f
@@ -87,6 +144,7 @@ proc step_body {} {
         }
         if {$fire_f > 0 && ($f - $fire_f) == 600} { screenshot ${prefix}_jeu.png }
         if {$fire_f > 0 && ($f - $fire_f) == 700} { puts $out [color_stats] ; flush $out }
+        if {$fire_f > 0 && ($f - $fire_f) == 720} { puts $out [screen_stats] ; flush $out }
         if {$fire_f > 0 && ($f - $fire_f) >= 900} {
             set res ECHEC
             if {[peek 0xdfd0] == $exp_stage && [peek 0xdfd1] == $exp_act} { set res OK }
