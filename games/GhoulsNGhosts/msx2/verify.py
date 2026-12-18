@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
 from openmsx_session import run_openmsx
 
-out = root / "build/gng"
+out = Path(os.environ.get("GNG_VERIFY_DIR", root / "build/gng"))
 suffix = sys.argv[1] if len(sys.argv) > 1 else "-s5"
 assert suffix in ("-s5",)
 for mapper in ("ASCII8",):

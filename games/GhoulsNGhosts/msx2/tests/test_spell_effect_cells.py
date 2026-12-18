@@ -25,7 +25,9 @@ debug set_bp 0x1984 {[b 0]==195} {
  if {$tick==94} {keymatrixup 8 1}
  if {$tick==115} {close $f; exit}
 }
-debug set_bp 0x8400 {$tick>0 && [b 0xe760]} {
+set sprite_entry 0x8400
+if {[info exists ::env(GNG_SPRITE_BURSTS)]} {set sprite_entry 0x8000}
+debug set_bp $sprite_entry {$tick>0 && [b 0xe760] && ($sprite_entry==0x8400 || ([b 0xe707]==32 && [b $sprite_entry]==0x3a && [b [expr {$sprite_entry+1}]]==0x60))} {
  set pending 1
  set raw [binary encode hex [debug read_block memory 0xc200 192]]
  set dx [expr {[b 0xe777]-8}]

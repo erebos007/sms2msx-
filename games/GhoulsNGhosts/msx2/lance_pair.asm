@@ -1,4 +1,9 @@
+IFDEF GNG_LANCE_SHARED
+org $8400
+defc pair_cached=$e7a3
+ELSE
 org $8381
+ENDIF
 IFNDEF SPRITE_CELL
 defc SPRITE_CELL=$85ab
 defc SPRITE_PATTERNS=$85a2
@@ -39,8 +44,16 @@ merge_lance:
     ld a,(hl)
     cp 30
     jr nz,rewind_cell
+IFDEF GNG_LANCE_SHARED
+    ld a,(pair_cached)
+    cp $ff
+    jr nz,compatible
+ENDIF
     call $9fc2
     jr nz,rewind_cell
+IFDEF GNG_LANCE_SHARED
+compatible:
+ENDIF
     dec e
     ld a,(de)
     sub 8
@@ -50,6 +63,16 @@ merge_lance:
     inc hl
     push hl
 IFDEF GNG_LANCE_DIRECT
+IFDEF GNG_LANCE_SHARED
+    ld a,(pair_cached)
+    cp $ff
+    jr z,first_pair
+    call reuse_pair
+    jr pair_uploaded
+first_pair:
+    ld a,e
+    ld (pair_cached),a
+ENDIF
     call upload_pair
 pair_uploaded:
     pop hl
@@ -138,4 +161,24 @@ upload_pair:
     otir
     xor a
     jp SPRITE_COLOUR_TAIL                 ; restore R14, upload left SCT, unwind pointers
+ENDIF
+
+IFDEF GNG_LANCE_SHARED
+; All merged default-lance cells share source masks during this DI-owned
+; publication. Reuse its first validated pattern, retaining per-SAT inks.
+reuse_pair:
+    inc e
+    inc e
+    ld (de),a
+    dec e
+    dec e
+    ld hl,$eff0
+    push hl
+    ld l,e
+    ld h,0
+    add hl,hl
+    add hl,hl
+    push hl
+    xor a
+    jp SPRITE_COLOUR_TAIL
 ENDIF

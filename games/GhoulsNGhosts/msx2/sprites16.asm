@@ -4,7 +4,20 @@ org $8000
 defc stage_active=$e7a1
 defc cached_alt=$e7a3
 ELSE
+IFDEF GNG_CELL_SPLIT
+org $8000
+defc split_ready=$e7a1
+ELSE
+IFDEF GNG_LANCE_SHARED
+org $8000
+ELSE
+IFDEF GNG_SPRITE_BURSTS
+org $8000
+ELSE
 org $8400
+ENDIF
+ENDIF
+ENDIF
 ENDIF
 defc active=$e78e
 defc cached=$e78d
@@ -31,6 +44,9 @@ ENDIF
     cp 6
     jr nc,legacy_sat
 normal_mode:
+IFDEF GNG_CELL_SPLIT
+    call split_init
+ENDIF
     call $9f80
     jr game_sat
 check_zone:
@@ -49,6 +65,10 @@ ENDIF
     ld b,0
     jp mode
 game_sat:
+IFDEF GNG_LANCE_SHARED
+    ld a,$ff
+    ld ($e7a3),a
+ENDIF
     ld a,1
     ld (active),a
     ld de,sat
@@ -195,7 +215,11 @@ objects:
     ld (de),a
     ld a,(hl)
     inc hl
+IFDEF GNG_LANCE_SHARED
+    call $8400
+ELSE
     call $8381 ; compact compatible lance cells, otherwise ordinary live cell
+ENDIF
     nop
     nop
     nop
@@ -224,7 +248,30 @@ ENDIF
     out ($99),a
     ld hl,sat
     ld c,$98
+IFDEF GNG_SPRITE_BURSTS
+    ld a,b
+    and 3
+    jr z,sat_full_burst
+    dec b
+    jr z,sat_terminator
+sat_short_burst:
+    rept 4
+    outi
+    endr
+    jr nz,sat_short_burst
+sat_terminator:
+    ld a,(hl)
+    out ($98),a
+    jr sat_sent
+sat_full_burst:
+    rept 4
+    outi
+    endr
+    jr nz,sat_full_burst
+sat_sent:
+ELSE
     otir
+ENDIF
 IFDEF GNG_SPRITE_STAGE
 commit_tables:
     xor a
@@ -293,7 +340,13 @@ ENDIF
     ld c,$98
 write_block:
     ld b,32
+IFDEF GNG_SPRITE_BURSTS
+    rept 32
+    outi
+    endr
+ELSE
     otir
+ENDIF
     sub 4
     jr nz,write_block
 upload_colours:
@@ -409,7 +462,13 @@ ENDIF
     push hl
     ld hl,temp
     ld bc,$1098
+IFDEF GNG_SPRITE_BURSTS
+    rept 16
+    ini
+    endr
+ELSE
     inir
+ENDIF
     call patterns
     ld l,e
     ld h,0
@@ -420,16 +479,56 @@ ENDIF
     ld a,l
     out ($99),a
     ld a,h
+IFDEF GNG_CELL_SPLIT
+    push af
+    ld a,($e760)
+    or a
+    jr z,cell_legacy
+    inc e
+    inc e
+    ld a,(de)
+    or $80
+    ld (de),a
+    dec e
+    dec e
+    pop af
+    or 4
+    jr cell_address
+cell_legacy:
+    pop af
+cell_address:
+ENDIF
     or $40
     out ($99),a
     ld hl,temp
     ld b,16
+IFDEF GNG_SPRITE_BURSTS
+    rept 16
+    outi
+    endr
+ELSE
     otir
+ENDIF
+IFDEF GNG_CELL_SPLIT
+    ld a,($e760)
+    or a
+    jr z,blank_cell
+    xor a
+    jr colour_tail
+blank_cell:
+ENDIF
     xor a
     ld b,16
 blank:
+IFDEF GNG_SPRITE_BURSTS
+    ld hl,zero_mask
+    rept 16
+    outi
+    endr
+ELSE
     out ($98),a
     djnz blank
+ENDIF
 colour_tail:
 IFDEF GNG_SPRITE_STAGE
     call colour_page
@@ -445,6 +544,15 @@ ENDIF
     pop hl
     ; A clipped player can use the live-cell fallback. Strip accent
     ; nibbles so they cannot enable EC or CC on the V9938.
+IFDEF GNG_SPRITE_BURSTS
+live_ink:
+    rept 16
+    ld a,(hl)
+    inc l
+    and 15
+    out ($98),a
+    endr
+ELSE
     ld b,16
 live_ink:
     ld a,(hl)
@@ -452,6 +560,7 @@ live_ink:
     and 15
     out ($98),a
     djnz live_ink
+ENDIF
 IFDEF GNG_SPRITE_STAGE
     jp source_page
 ELSE
@@ -500,4 +609,35 @@ primary_tables:
     ld a,$85
     out ($99),a
     ret
+ENDIF
+
+IFDEF GNG_CELL_SPLIT
+; Upper 32 slots are reserved for single-column cells. Their right halves
+; are initialized once per SCREEN5 entry; player and merged lance keep
+; using the original lower 32 slots.
+split_init:
+    ld a,(split_ready)
+    or a
+    ret nz
+    call patterns
+    xor a
+    out ($99),a
+    ld a,$44
+    out ($99),a
+    ld hl,$0400
+    xor a
+split_zero:
+    out ($98),a
+    dec hl
+    ld a,h
+    or l
+    ld a,0
+    jr nz,split_zero
+    call page
+    inc a
+    ld (split_ready),a
+    ret
+ENDIF
+IFDEF GNG_SPRITE_BURSTS
+zero_mask: defs 16,0
 ENDIF

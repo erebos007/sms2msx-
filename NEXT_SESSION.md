@@ -1,3 +1,5 @@
+GNG14E: [profilage/cache et transferts SAT](games/GhoulsNGhosts/GNG-14E-SPRITE-PROFILES.md). 617/831 cellules déjà identiques. Les rafales CPU baissent le coût SAT Z1 de 5,527 à 5,040 ms, mais les changements combinés échantillonnés baissent de 46,510 à 42,205/s. GNG14B reste le candidat. Prochaine décision: cache par génération source, instrumenter précisément les producteurs de masques/encres.
+
 ## 18 décembre 2026 — GnG GNG14B, dernier candidat
 
 Directive du propriétaire: distinguer le contrat logique de jeu, établi par l'ASM SMS, des choix de mise en œuvre imposés par l'architecture Sega. Étudier librement les architectures de rendu MSX2, réorganiser les données et le travail CPU/VDP selon les mesures, en préservant les comportements, collisions et la cadence du jeu. Cette précision prévaut pour les prochains lots.
