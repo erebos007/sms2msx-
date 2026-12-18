@@ -1,4 +1,4 @@
-run: 3  commit: 84e531fb3295e431f9a770e3ced1298006dfa6e5
+run: 4  commit: fcba2e29b8a30a6f6c8922121eb674a7e9f14ac9
 rom : 3bf7b113fabf3bf0fcad296f1939bab2a159c4fa8906a9a6685b842c29440562
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
@@ -20,6 +20,7 @@ SEL_avant_espace=10 (attendu 10)
 +500 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +600 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +700 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
+couleurs_par_rangee (tuiles non vides=343, rangees=2744) : 1 couleur=12.1% 2=34.5% 3=28.9% 4+=24.5% ; tuiles dont toutes les rangees ont <=2 couleurs=59/343
 +800 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 +900 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
@@ -34,6 +35,7 @@ SEL_avant_espace=26 (attendu 26)
 +500 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +600 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +700 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
+couleurs_par_rangee (tuiles non vides=8, rangees=64) : 1 couleur=14.1% 2=20.3% 3=34.4% 4+=31.2% ; tuiles dont toutes les rangees ont <=2 couleurs=0/8
 +800 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 +900 images : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
@@ -48,6 +50,7 @@ SEL_avant_espace=0 (attendu 0)
 +500 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +600 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +700 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
+couleurs_par_rangee (tuiles non vides=353, rangees=2824) : 1 couleur=10.4% 2=29.8% 3=27.6% 4+=32.2% ; tuiles dont toutes les rangees ont <=2 couleurs=57/353
 +800 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 +900 images : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
