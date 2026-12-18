@@ -1,0 +1,20 @@
+run: 1  commit: 572aa46136e3287e2097367d866eb1e74795d348
+rom : 55708df273b96bb75b0bc458bc59dca98930cb6b24918f91f955474ffe7b4dfa
+--- resultats
+pas de resultat
+--- journal openMSX
+    invoked from within
+"source /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share/scripts/_disasm.tcl"
+    (in namespace eval "::" script line 1)
+    invoked from within
+"namespace eval :: [list source [data_file scripts/$script]]"
+warning: Error executing delayed command: can't import command "step": already exists
+    while executing
+"namespace import disasm::*"
+    (file "/home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share/scripts/_disasm.tcl" line 406)
+    invoked from within
+"source /home/runner/work/sms2msx-/sms2msx-/.tools/openmsx-22.0/share/scripts/_disasm.tcl"
+    (in namespace eval "::" script line 1)
+    invoked from within
+"namespace eval :: [list source [data_file scripts/$script]]"
+X connection to :99 broken (explicit kill or server shutdown).
