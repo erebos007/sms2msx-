@@ -14,7 +14,12 @@ ELSE
 IFDEF GNG_SPRITE_BURSTS
 org $8000
 ELSE
+IFDEF GNG_SOURCE_CACHE
+org $8000
+defc source_valid=$e7a1
+ELSE
 org $8400
+ENDIF
 ENDIF
 ENDIF
 ENDIF
@@ -54,6 +59,10 @@ check_zone:
     or a
     jr nz,game_sat
 legacy_sat:
+IFDEF GNG_SOURCE_CACHE
+    xor a
+    ld (source_valid),a
+ENDIF
 IFDEF GNG_SPRITE_STAGE
     call primary_tables
 ENDIF
@@ -90,7 +99,11 @@ dir_ready:
     add hl,bc
     ld a,(hl)
     or a
+IFDEF GNG_SOURCE_CACHE
+    jp z,no_player
+ELSE
     jr z,no_player
+ENDIF
     ld ($7800),a
     inc hl
     ld a,(hl)
@@ -102,7 +115,11 @@ dir_ready:
     ld l,a
     ld a,($c202)
     cp (hl)
+IFDEF GNG_SOURCE_CACHE
+    jp nz,no_player
+ELSE
     jr nz,no_player
+ENDIF
     push bc ; SMS descriptor cell count in B, saved across uploads
     inc hl
     ld b,(hl)
@@ -135,6 +152,10 @@ coordinates:
     and $fc
     ld (de),a
     inc e
+IFDEF GNG_SOURCE_CACHE
+    ld a,$ff
+    ld (de),a
+ENDIF
     inc e
     pop af
     dec a
@@ -218,7 +239,11 @@ objects:
 IFDEF GNG_LANCE_SHARED
     call $8400
 ELSE
+IFDEF GNG_SOURCE_CACHE
+    call $8400
+ELSE
     call $8381 ; compact compatible lance cells, otherwise ordinary live cell
+ENDIF
 ENDIF
     nop
     nop
@@ -301,6 +326,10 @@ commit_primary:
     ld a,$80
     ld (stage_active),a
 primary_mode:
+ENDIF
+IFDEF GNG_SOURCE_CACHE
+    ld a,($e760)
+    ld (source_valid),a
 ENDIF
     ld a,8
     ld b,2
@@ -447,6 +476,37 @@ IFDEF GNG_SPRITE_STAGE
     pop af
 ENDIF
     and $fe
+IFDEF GNG_SOURCE_CACHE
+    ; Mode 2 ignores the fourth SAT byte. Store the source cell ID there.
+    ; Reuse only slots present in the last SAT of the same source generation.
+    ld c,a
+    inc e
+    inc e
+    inc e
+    ld (de),a
+    dec e
+    dec e
+    dec e
+    ld a,(source_valid)
+    or a
+    jr z,cache_miss
+    ld a,($e736)
+    cp e
+    jr c,cache_miss
+    jr z,cache_miss
+    ld a,e
+    add a,3
+    out ($99),a
+    ld a,$1e
+    out ($99),a
+    nop
+    nop
+    in a,($98)
+    cp c
+    ret z
+cache_miss:
+    ld a,c
+ENDIF
     ld l,a
     ld h,0
     add hl,hl

@@ -2,7 +2,13 @@ IFDEF GNG_LANCE_SHARED
 org $8400
 defc pair_cached=$e7a3
 ELSE
+IFDEF GNG_SOURCE_CACHE
+org $8400
+defc source_valid=$e7a1
+defc pair_reuse=$e7a3
+ELSE
 org $8381
+ENDIF
 ENDIF
 IFNDEF SPRITE_CELL
 defc SPRITE_CELL=$85ab
@@ -49,8 +55,15 @@ IFDEF GNG_LANCE_SHARED
     cp $ff
     jr nz,compatible
 ENDIF
+IFDEF GNG_SOURCE_CACHE
+    call pair_cache_check
+    jr z,source_compatible
+ENDIF
     call $9fc2
     jr nz,rewind_cell
+IFDEF GNG_SOURCE_CACHE
+source_compatible:
+ENDIF
 IFDEF GNG_LANCE_SHARED
 compatible:
 ENDIF
@@ -60,9 +73,24 @@ ENDIF
     jr c,wrap_cell
     ld (de),a
     dec e
+IFDEF GNG_SOURCE_CACHE
+    inc e
+    inc e
+    inc e
+    ld a,1
+    ld (de),a
+    dec e
+    dec e
+    dec e
+ENDIF
     inc hl
     push hl
 IFDEF GNG_LANCE_DIRECT
+IFDEF GNG_SOURCE_CACHE
+    ld a,(pair_reuse)
+    or a
+    jr nz,pair_uploaded
+ENDIF
 IFDEF GNG_LANCE_SHARED
     ld a,(pair_cached)
     cp $ff
@@ -181,4 +209,35 @@ reuse_pair:
     push hl
     xor a
     jp SPRITE_COLOUR_TAIL
+ENDIF
+IFDEF GNG_SOURCE_CACHE
+; A paired cell has odd metadata 1; regular cells have even source IDs.
+; Only a previously compatible pair in this source generation can bypass
+; the mask/ink compatibility check and the complete 48-byte upload.
+pair_cache_check:
+    xor a
+    ld (pair_reuse),a
+    ld a,(source_valid)
+    or a
+    jr z,pair_cache_miss
+    ld a,($e736)
+    cp e
+    jr c,pair_cache_miss
+    jr z,pair_cache_miss
+    ld a,e
+    inc a
+    out ($99),a
+    ld a,$1e
+    out ($99),a
+    nop
+    nop
+    in a,($98)
+    cp 1
+    ret nz
+    ld (pair_reuse),a
+    ret
+pair_cache_miss:
+    inc a
+    or a
+    ret
 ENDIF

@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
 from openmsx_session import run_openmsx
 
-ROM = root / "build/gng/gng-ascii8-s5.rom"
+ROM = Path(sys.argv[1]).resolve() if len(sys.argv)>1 else root / "build/gng/gng-ascii8-s5.rom"
 SCRIPT = r"""
 set throttle off
 set tick 0

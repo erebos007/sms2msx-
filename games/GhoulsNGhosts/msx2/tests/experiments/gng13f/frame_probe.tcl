@@ -17,7 +17,7 @@ proc sample_display {} {
    set y [lindex $cells $i]
    if {$y==216} break
    set pattern [expr {([lindex $cells [expr {$i+2}]] & 252)*8}]
-   append actors [string range $sat $i [expr {$i+3}]]
+   append actors [string range $sat $i [expr {$i+1}]]
    append actors [debug read_block VRAM [expr {0x4000+$pattern}] 32]
    append actors [debug read_block VRAM [expr {0x1c00+16*$s}] 16]
   }

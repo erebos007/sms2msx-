@@ -1,4 +1,9 @@
-source [file join [file dirname [info script]] timing_route.tcl]
+if {[info exists ::env(GNG_LONG_ROUTE)]} {
+ source [file join [file dirname [info script]] .. .. plant_rows_route.tcl]
+ proc b {a} {debug read memory $a}
+} else {
+ source [file join [file dirname [info script]] timing_route.tcl]
+}
 set split_log [open "$::env(LOG).split" w]
 set cells {}
 proc cell_expected {id slot pair} {

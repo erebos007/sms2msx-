@@ -20,7 +20,7 @@ debug set_bp 0xa41a {$wait_start>0 && [b 0xe707]==33} {
  set wait_start 0
 }
 set sat_entry 0x8400
-if {[info exists ::env(GNG_SPRITE_STAGE)] || [info exists ::env(GNG_CELL_SPLIT)] || [info exists ::env(GNG_LANCE_SHARED)] || [info exists ::env(GNG_SPRITE_BURSTS)]} {set sat_entry 0x8000}
+if {[info exists ::env(GNG_SPRITE_STAGE)] || [info exists ::env(GNG_CELL_SPLIT)] || [info exists ::env(GNG_LANCE_SHARED)] || [info exists ::env(GNG_SPRITE_BURSTS)] || [info exists ::env(GNG_SOURCE_CACHE)]} {set sat_entry 0x8000}
 debug set_bp $sat_entry {$t>0 && [b 0xe760] && [b 0xe707]==32} {set sat_start [machine_info time]}
 debug set_bp 0xec28 {$sat_start>0 && [b 0xe760]} {
  puts $timing [list sat $t [expr {[machine_info time]-$sat_start}]]
