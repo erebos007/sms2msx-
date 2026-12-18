@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ninja Gaiden SMS -> MSX2 : construit la ROM de test v13 = v12 (v10 + menu de stages) + dedoublonnage de la liste de rectangles de restauration. Affiche son SHA-256.
+# Ninja Gaiden SMS -> MSX2 : construit la ROM de test v13 = v12 (v10 + menu de stages) + traitement differe des tuiles sales. Affiche son SHA-256.
 # NG_SRC : sources SMS privees (banque00.asm ...). NG_Z80ASM : z88dk-z80asm. Demarrage direct requis (pas de NG_KEEP_INTRO).
 set -eu
 cd "$(dirname "$0")"
