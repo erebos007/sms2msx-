@@ -4,6 +4,8 @@ Branche active `development/gng05-spell16-cram`, référence jouable GNG13H (`44
 
 Local Windows: copie de travail `D:\Downloads\__Projets\SMS2MSX\gng-worktree`, ressources privées dans `!Portages\Ghoul's n' Ghosts` dont le témoin `GNG13H-test.rom` et la SMS headerless, DevEnv-v1.1.zip à la racine du dossier SMS2MSX. Dans Debian WSL, `~/sms2msx-gng-lab` contient DevEnv-v1.1, le témoin `base.rom`, les cartes, sorties des tests et ROM expérimentales. Les scripts sont suivis par Git; aucun actif privé requis pour rejouer l'oracle avec le témoin du propriétaire.
 
+GNG13J: [effacement sélectif, dirty HMMM, mesures d'état visible](games/GhoulsNGhosts/GNG-13J-DIRTY-SCROLL.md). Le préfixe conservé lors d'un HMMM est validé; les générations bitmap successives ne fournissent aucun préfixe exact réutilisable dans le corpus. Dirty zone1 améliore légèrement SAT/s et les transitions de l'état visible sans gain important de simulation. Le profil de production reste GNG13H. La prochaine mesure est le regroupement des cellules bitmap horizontales physiquement contiguës (ordre, atlas, sauvegardes, restauration), avant qualification de la cadence.
+
 ## 14 décembre 2026 — Ghouls Duo, base 91507d8
 
 SCREEN 5 ASCII8 512 Kio. SHA-256 c219d8b71982f69468f573c0c1166b4dd89ea92ec32cd94b7e7f66cd5408f8c3.
