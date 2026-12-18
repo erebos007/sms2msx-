@@ -4,6 +4,8 @@
 # A +700 images : statistiques des couleurs distinctes par rangee de 8 pixels des 448 tuiles de la page de motifs bruts (VRAM $18000, indices de palette SMS).
 # A +720 images : meme mesure ponderee par l'usage reel des tuiles dans la table de noms emulee (NAMES, $F100) = ce qui est a l'ecran, avec la part de pixels
 # a recolorer et l'ecart de couleur moyen si l'on ne garde que les 2 couleurs les plus frequentes de chaque rangee (mode a tuiles type SCREEN 4).
+# A +730 images, pour le stage 0 seulement : export compact (zlib + base64) de la palette CRAM, des 24 premieres lignes de noms et des motifs utilises,
+# pour reconstruire hors ligne une image avant/apres du decor.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -119,6 +121,31 @@ proc screen_stats {} {
     if {$mism > 0} { set avg [expr {double($dsum) / $mism}] }
     return [format "screen4_pondere (cases=%d, rangees=%d) : <=2 couleurs=%.1f%% 3=%.1f%% 4+=%.1f%% ; pixels a recolorer=%.1f%% ; ecart moyen par pixel recolore=%.2f (echelle 0-9)" $cells $rows [expr {100.0 * $r12 / $rows}] [expr {100.0 * $r3 / $rows}] [expr {100.0 * $r4 / $rows}] [expr {100.0 * $mism / $pix}] $avg]
 }
+# Export : 32 octets de CRAM, 768 noms (24 lignes x 32, 2 octets), puis par tuile utilisee : indice (2 octets, gros-boutiste) + 32 octets de motif brut.
+proc dump_blob {} {
+    set bytes {}
+    for {set c 0} {$c < 32} {incr c} { lappend bytes [peek [expr {0xf020 + $c}]] }
+    set used [dict create]
+    for {set i 0} {$i < 768} {incr i} {
+        set lo [peek [expr {0xf100 + 2 * $i}]]
+        set hi [peek [expr {0xf101 + 2 * $i}]]
+        lappend bytes $lo $hi
+        dict set used [expr {$lo | (($hi & 1) << 8)}] 1
+    }
+    set data [binary format c* $bytes]
+    foreach t [lsort -integer [dict keys $used]] {
+        set tx [expr {$t & 31}]
+        set ty [expr {$t >> 5}]
+        set tb [list [expr {$t >> 8}] [expr {$t & 255}]]
+        for {set r 0} {$r < 8} {incr r} {
+            set a [expr {0x18000 + ($ty * 8 + $r) * 128 + $tx * 4}]
+            for {set b 0} {$b < 4} {incr b} { lappend tb [vpeek [expr {$a + $b}]] }
+        }
+        append data [binary format c* $tb]
+    }
+    set z [zlib compress $data]
+    return "DUMP_B64 [binary encode base64 -maxlen 0 $z]"
+}
 proc step_body {} {
     global f ready keys fire_f out prefix target exp_stage exp_act
     incr f
@@ -145,6 +172,7 @@ proc step_body {} {
         if {$fire_f > 0 && ($f - $fire_f) == 600} { screenshot ${prefix}_jeu.png }
         if {$fire_f > 0 && ($f - $fire_f) == 700} { puts $out [color_stats] ; flush $out }
         if {$fire_f > 0 && ($f - $fire_f) == 720} { puts $out [screen_stats] ; flush $out }
+        if {$fire_f > 0 && ($f - $fire_f) == 730 && $exp_stage == 0} { puts $out [dump_blob] ; flush $out }
         if {$fire_f > 0 && ($f - $fire_f) >= 900} {
             set res ECHEC
             if {[peek 0xdfd0] == $exp_stage && [peek 0xdfd1] == $exp_act} { set res OK }
