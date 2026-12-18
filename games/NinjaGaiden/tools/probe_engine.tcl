@@ -118,6 +118,20 @@ proc pe_sample {} {
                 set k moteur_vdp_busy
             } elseif {$pc >= 0xe9f3 && $pc <= 0xea03} {
                 set k moteur_vdp_cmd
+            } elseif {$pc >= 0xe2bf && $pc <= 0xe2f0} {
+                set k moteur_l2c
+            } elseif {$pc >= 0xe396 && $pc <= 0xe3b4} {
+                set k moteur_palcmp
+            } elseif {$pc >= 0xe908 && $pc <= 0xe943} {
+                set k moteur_pal_convert
+            } elseif {$pc >= 0xe944 && $pc <= 0xe9dc} {
+                set k moteur_pal_nearest
+            } elseif {$pc >= 0xea48 && $pc <= 0xeac4} {
+                set k moteur_ptb
+            } elseif {$pc >= 0xeac5 && $pc <= 0xeb86} {
+                set k moteur_remap
+            } elseif {$pc >= 0xa000 && $pc < 0xc000} {
+                set k "moteur_[format {%X} [expr {$pc >> 8}]]"
             } else {
                 set k moteur_autre
             }
@@ -127,6 +141,10 @@ proc pe_sample {} {
             set k ram_c000_dfff
         } elseif {$pc >= 0x8000} {
             set k jeu_8000_bfff
+        } elseif {$pc >= 0x34a && $pc < 0x56a} {
+            set k v9_sh_try
+        } elseif {$pc >= 0x38c1 && $pc < 0x3915} {
+            set k v9_nm20
         } else {
             set k jeu_0000_7fff
         }
