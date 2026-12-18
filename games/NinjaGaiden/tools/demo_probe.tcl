@@ -46,6 +46,13 @@ proc demo_finish {st} {
             [expr {100*$idle*103/$tot}] [expr {100*$vwait*190/$tot}] [expr {100*$fwait*86/$tot}] \
             [expr {100 - 100*($idle*103 + $vwait*190 + $fwait*86)/$tot}]]
     }
+    foreach {nm base} {page0 0x00000 page1 0x08000 page2 0x10000 page3 0x18000} {
+        set nz 0
+        for {set i 0} {$i < 24576} {incr i 61} { if {[debug read VRAM [expr {$base + $i}]] != 0} { incr nz } }
+        puts $o "octets_non_nuls_echantillon $nm=$nz/403"
+    }
+    set pl {}; for {set i 0} {$i < 8} {incr i} { lappend pl [format %02X [debug read {VDP palette} $i]] }
+    puts $o "palette(8 premiers octets)=$pl  rom_8000=[format %02X [peek 0x8000]] rom_A000=[format %02X [peek 0xA000]] ROM_bg_debut=[format %02X [peek 0x4820]]"
     close $o
     exit
 }
