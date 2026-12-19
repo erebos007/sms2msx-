@@ -233,7 +233,7 @@ proc stock_report {} {
     }
     set avg 0.0
     if {$eng_n > 0} { set avg [expr {double($qsum) / $eng_n}] }
-    return [format "stock_de_tuiles_hors_animation : emplacements_animes=%d, octets_sommes=%d, somme=%d ; file_d_attente_v14 ($ED10) : max=%d moyenne=%.2f a_la_fin=%d" [dict size $up_slots] $cnt $sum $qmax $avg [peek 0xed10]]
+    return [format "stock_de_tuiles_hors_animation : emplacements_animes=%d, octets_sommes=%d, somme=%d ; file_d_attente_v14 (\$ED10) : max=%d moyenne=%.2f a_la_fin=%d" [dict size $up_slots] $cnt $sum $qmax $avg [peek 0xed10]]
 }
 proc cmd_report {} {
     global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same inv_hist inv_n erun_hist eng_frames iff_off eng_n
