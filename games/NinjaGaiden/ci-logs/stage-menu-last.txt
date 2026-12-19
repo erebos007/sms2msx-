@@ -1,4 +1,4 @@
-run: 18  commit: a968ff9d89b70806925b6d0046dc71ab7f340ca6
+run: 19  commit: 603320d5e505699443acbfc0b248a8d74b253e11
 rom : f00b11dc5ac09d63a75709ded9d8b2e7f3064acd0dbfa81d8e2d18d372d7915f
 --- fin du journal de build
 banque 51 : 1885 octets
@@ -28,6 +28,7 @@ moteur_actif_aux_limites_d_image (images 800 a 1100) : 41 sur 300 images, interr
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 1192 dont moteur_actif=512 ; series (longueur:nombre) : 1:57 2:15 3:1 15:12 16:14 17:12 18:2 21:1 29:1 73:1 335:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=992, duree moyenne=2.0 ms ; 0:779 1:52 2:2 4:24 5:33 6:45 7:28 8:5 9:5 10:10 11:6 34:1 76:1 338:1
 sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout) :  ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=20, octets_sommes=27392, somme=2140914 ; file_d_attente_v14 ($ED10) : max=255 moyenne=255.00 a_la_fin=255
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 17
@@ -49,6 +50,7 @@ moteur_actif_aux_limites_d_image (images 800 a 1100) : 23 sur 300 images, interr
 latence_irq_vblank (echantillons de 1,37 ms, 4360 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 341 dont moteur_actif=320 ; series (longueur:nombre) : 1:80 2:28 3:1 202:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=2258, duree moyenne=1.2 ms ; 0:1806 1:194 2:13 3:12 4:18 5:30 6:35 7:26 8:42 9:59 10:18 11:4 12:1
 sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout) :  ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=8, octets_sommes=28160, somme=2063023 ; file_d_attente_v14 ($ED10) : max=255 moyenne=255.00 a_la_fin=255
 fin : FF40=4 FF41=1 DFD0=4 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 21
@@ -70,6 +72,7 @@ moteur_actif_aux_limites_d_image (images 800 a 1100) : 40 sur 300 images, interr
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 1017 dont moteur_actif=506 ; series (longueur:nombre) : 1:68 2:27 3:3 4:1 10:6 11:15 12:14 13:5 14:2 59:1 337:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=1551, duree moyenne=1.6 ms ; 0:1272 1:119 2:5 3:5 4:9 5:10 6:10 7:21 8:25 9:28 10:24 11:18 12:1 13:1 14:1 63:1 345:1
 sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout) :  ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=2430041 ; file_d_attente_v14 ($ED10) : max=255 moyenne=255.00 a_la_fin=255
 fin : FF40=5 FF41=1 DFD0=5 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 25
@@ -91,6 +94,7 @@ moteur_actif_aux_limites_d_image (images 800 a 1100) : 53 sur 300 images, interr
 latence_irq_vblank (echantillons de 1,37 ms, 4360 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 596 dont moteur_actif=554 ; series (longueur:nombre) : 1:77 2:33 3:6 4:3 29:1 58:1 336:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=1921, duree moyenne=1.5 ms ; 0:1555 1:141 2:8 3:5 4:25 5:31 6:25 7:40 8:43 9:21 10:19 11:3 12:2 32:1 64:1 346:1
 sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout) :  ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=17, octets_sommes=27584, somme=1308369 ; file_d_attente_v14 ($ED10) : max=255 moyenne=255.00 a_la_fin=255
 fin : FF40=6 FF41=1 DFD0=6 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
@@ -112,6 +116,7 @@ moteur_actif_aux_limites_d_image (images 800 a 1100) : 38 sur 300 images, interr
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 893 dont moteur_actif=483 ; series (longueur:nombre) : 1:73 2:33 3:3 31:1 37:1 336:1 339:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=1883, duree moyenne=1.6 ms ; 0:1508 1:154 2:5 3:4 4:16 5:17 6:19 7:32 8:42 9:32 10:33 11:18 12:1 38:1 342:1
 sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout) :  ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=8, octets_sommes=28160, somme=0 ; file_d_attente_v14 ($ED10) : max=255 moyenne=255.00 a_la_fin=255
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
@@ -133,5 +138,6 @@ moteur_actif_aux_limites_d_image (images 800 a 1100) : 51 sur 300 images, interr
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 542 dont moteur_actif=515 ; series (longueur:nombre) : 1:93 2:42 3:6 4:3 335:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=1559, duree moyenne=1.8 ms ; 0:1207 1:104 2:13 3:36 4:33 5:23 6:28 7:25 8:25 9:31 10:21 11:8 12:4 341:1
 sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout) :  ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=1805238 ; file_d_attente_v14 ($ED10) : max=255 moyenne=255.00 a_la_fin=255
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
