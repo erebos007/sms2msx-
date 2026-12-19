@@ -20,6 +20,7 @@ La route Tcl locale dérive de `dev_boss_combat_route.tcl` et garde le menu clav
 | 07 | 20/32 (cibles originales) | absent | 07→00 T831 | Défaite, aucune victoire. |
 | 07 | 20/32 (cibles 50/51 seulement) | absent | 07→00 T633 | Défaite plus précoce, exclusion de la cible 32 inefficace. |
 | 07 | 20/8 (cibles originales) | absent | 07→00 T1754 | Survie prolongée, **aucune victoire**. |
+| 08 | 20/8 (cible originale) | absent | 08→00 T2045 | Survie jusqu'à trois événements d'état brut, **aucune victoire**. |
 
 Toutes les transitions sont observées, sans injection de PV, victoire ou phase. Les quatre chiffres des tests ci-dessus ne sont **pas** des métriques FPS. Les cycles RNG du menu et les effets de touches sont potentiellement différents de la ROM standard.
 
@@ -38,5 +39,9 @@ Le run zone07 (20/8) : X joueur dans [58,146] aux 29 échantillons ; acteur 4B j
 3. **Si les acteurs sont conformes mais le pilote meurt** : tester des trajectoires clavier différentes, ciblage des parties vulnérables et positionnement de saut. Ne pas modifier le moteur pour masquer la défaite du pilote.
 4. **Après victoire** : vérifier 4B, transition interlude puis zone suivante, sur DEV puis sur standard, et journaliser SHA des ROMs et traces.
 5. **Seulement après qualification de la logique** : profiler VDP, CPU, publications SAT/décor et cadence logique, puis tester une optimisation isolée avec oracle non-régression.
+
+Le run zone08 (20/8) se termine au tick 2045 en zone00, aucun acteur 4B, 34 échantillons X dans [3928,3998]. Log SHA-256 `4e5895480046f41b361ff04a21ec691ff79181f28574fc14d8aa0439e4ee4213`.
+
+Archive locale `GNG14M-cloud-diagnostics.zip` SHA-256 `52bb2f104e4218021f5709077e332147dae6febb0495cd59131cbb8b1a4d3f31`, contient ROM DEV **inchangée**, trois journaux de diagnostic, analyseur et manifeste SHA. Archive privée livrée dans la conversation, jamais dans Git.
 
 En attente : six boss 07/08/10/11/14/15, transitions avancées, CA20 transitoire T438, et qualification complète de l'environnement `zcc`. Aucun artefact privé publié dans GitHub.
