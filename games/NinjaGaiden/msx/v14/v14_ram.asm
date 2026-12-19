@@ -3,8 +3,6 @@
 ; Le jeu SMS envoie une tuile (msx_outi32, chemin rapide) : au lieu de convertir tout de suite (environ 3 300 cycles), on note (adresse SMS de la tuile,
 ; pointeur source en ROM, banque courante) et on rend la main (environ 400 cycles). La conversion (sh_try v9, $034A) est faite plus tard, une tuile par
 ; tour de la boucle d'attente d'image (msx_wfc), interruptions coupees, hors des fenetres ou le moteur lit les stocks de tuiles (L_EBC9).
-; Lissage (run 9 : 7 vidages forces a 32 = 2 images sans IRQ et un tick de 3-4 images) : quand la file contient 16 tuiles ou plus, wfc_step en convertit deux
-; par tour au lieu d'une ; le vidage force a 32 reste la securite.
 ; Ordre : toute ecriture de motif immediate (file pleine, source non eligible, conv_row) vide d'abord la file.
 ; L'activation des cellules sales (mark_tdirty) se fait au moment de la conversion, pas de l'envoi, pour que les cellules soient redessinees avec le contenu final.
 ; Les equates des etiquettes de l'etage 2 (mark_tdirty, calc_off, msx_bank_a, L_E114, L_E003, L_EBDD, L_EBC9, L_EBCA, L_EA0C) sont ajoutes en tete par apply_v14.py.
@@ -104,20 +102,20 @@ md_no:
     pop hl
     jp mark_tdirty
 
-; remplace `call mark_tdirty` de conv_row : vide la file d'abord (tf_all rend la main tout de suite si la file est vide)
+; remplace `call mark_tdirty` de conv_row : vide la file d'abord
 mt_flush:
+    ld a,(QCNT)
+    or a
+    jp z,mark_tdirty
     push hl
     call tf_all
     pop hl
     jp mark_tdirty
 
-; remplace `call L_EA0C` de msx_wfc : une tuile (deux si la file en contient 16 ou plus) puis le moteur
+; remplace `call L_EA0C` de msx_wfc : une tuile puis le moteur
 wfc_step:
     push hl
     call tf1
-    ld a,(QCNT)
-    cp 16
-    call nc,tf1
     pop hl
     jp L_EA0C
 
