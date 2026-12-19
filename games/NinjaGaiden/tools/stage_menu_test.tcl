@@ -6,12 +6,16 @@
 # Points d'arret (fenetre 800-1100) :
 #  - vdp_cmd ($E9F3) : commandes VDP (code $F09E, largeur $F098, hauteur $F09A), duree estimee (couts optimaux de Grauw, VDP 21,477 MHz),
 #    cellules redessinees dans le terrain (HMMM depuis le stock de tuiles vers la page 2) et restaurations vers les pages d'affichage ;
-#  - sh_try ($034A) : envois de 32 octets de motif (source (OB_SRC), emplacement (CR_OFF)), compte ceux identiques au dernier envoi pour le meme emplacement ;
+#  - sh_try ($034A) : conversions de 32 octets de motif (source (OB_SRC), emplacement (CR_OFF)), compte celles identiques a la derniere pour le meme emplacement
+#    (en v14 cet appel a lieu au moment de la conversion differee, pas de l'envoi par le jeu) ;
 #  - emit_row ($E7E6) : chemin lent, compare les 4 octets convertis a ceux deja presents en VRAM ;
 #  - L_A3D2 du moteur (banque 51 en $A000, octets 3A 81 F0) : le cache de restauration de la page est invalide, donc recopie complete du terrain ; on note la raison
 #    (drapeau d'invalidation, changement de SX, de SY, du bit 6 de R0, ou rectangle hors limites).
-# A chaque limite d'image (fenetre 800-1100), on note si le moteur s'execute (pe_eng, pose par la sonde sur $EA34/$EA37) et si les interruptions sont coupees :
-# une serie de 2 images consecutives ou plus signifie que le moteur a depasse un VBlank (la simulation attend alors une image de plus).
+# A chaque limite d'image (fenetre 800-1100), on note si le moteur s'execute (pe_eng, pose par la sonde sur $EA34/$EA37) et si les interruptions sont coupees.
+# Echantillonneur de latence d'IRQ (toutes les 1,37 ms de temps emule) : lit le drapeau F (bit 7) du registre d'etat S#0 sans l'acquitter ; la longueur des series
+# d'echantillons a F=1 est la latence de l'IRQ (1 echantillon = 1,37 ms). La duree de chaque appel du moteur ($EA34 -> $EA37) est mesuree dans la meme unite.
+# En fin de test : somme des octets des stocks de tuiles (page brute VRAM $18000 et page recoloree $1C000, 14 Kio chacune) hors emplacements animes (ceux vus par sh_try dans la fenetre),
+# pour comparer deux ROM, et file d'attente v14 ($ED10 = nombre de tuiles en attente ; sans objet avant v14).
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -147,6 +151,90 @@ set erun_hist [dict create]
 set eng_frames 0
 set iff_off 0
 set eng_n 0
+set samp 0
+set lat_run 0
+set lat_hist [dict create]
+set lat_f 0
+set lat_f_eng 0
+set lat_err 0
+set lat_total 0
+set eng_t0 -1
+set eng_dur [dict create]
+set qmax 0
+set qsum 0
+proc lat_sample {} {
+    global f samp lat_run lat_hist lat_f lat_f_eng lat_err lat_total
+    incr samp
+    if {$f >= 800 && $f < 1100} {
+        incr lat_total
+        if {[catch { debug read "VDP status regs" 0 } st]} {
+            incr lat_err
+            set st 0
+        }
+        if {$st & 0x80} {
+            incr lat_run
+            incr lat_f
+            if {$::pe_eng} { incr lat_f_eng }
+        } elseif {$lat_run > 0} {
+            dict incr lat_hist $lat_run
+            set lat_run 0
+        }
+    }
+    after time 0.00137 lat_sample
+}
+after time 0.00137 lat_sample
+proc eng_enter {} {
+    global f samp eng_t0
+    if {$f >= 800 && $f < 1100} { set eng_t0 $samp }
+}
+proc eng_leave {} {
+    global f samp eng_t0 eng_dur
+    if {$f >= 800 && $f < 1100 && $eng_t0 >= 0} {
+        dict incr eng_dur [expr {$samp - $eng_t0}]
+        set eng_t0 -1
+    }
+}
+catch { debug set_bp 0xea34 {} {eng_enter} }
+catch { debug set_bp 0xea37 {} {eng_leave} }
+proc lat_report {} {
+    global lat_hist lat_f lat_f_eng lat_err lat_total eng_dur
+    set l {}
+    dict for {k v} $lat_hist { lappend l [list $k $v] }
+    set l [lsort -integer -index 0 $l]
+    set s {}
+    foreach p $l { lappend s [join $p :] }
+    set d {}
+    dict for {k v} $eng_dur { lappend d [list $k $v] }
+    set d [lsort -integer -index 0 $d]
+    set ds {}
+    set dn 0
+    set dsum 0
+    foreach p $d { lappend ds [join $p :] ; incr dn [lindex $p 1] ; incr dsum [expr {[lindex $p 0] * [lindex $p 1]}] }
+    set mean 0.0
+    if {$dn > 0} { set mean [expr {1.37 * $dsum / $dn}] }
+    return [format "latence_irq_vblank (echantillons de 1,37 ms, %d echantillons dans la fenetre, %d erreurs de lecture) : echantillons_F=1 : %d dont moteur_actif=%d ; series (longueur:nombre) : %s\nappels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=%d, duree moyenne=%.1f ms ; %s" $lat_total $lat_err $lat_f $lat_f_eng [join $s { }] $dn $mean [join $ds { }]]
+}
+proc stock_report {} {
+    global up_slots qmax qsum eng_n
+    set excl [dict create]
+    dict for {off n} $up_slots {
+        for {set k 0} {$k < 8} {incr k} {
+            for {set b 0} {$b < 4} {incr b} { dict set excl [expr {$off + $k * 128 + $b}] 1 }
+        }
+    }
+    set sum 0
+    set cnt 0
+    foreach base {0x18000 0x1c000} {
+        for {set o 0} {$o < 0x3800} {incr o} {
+            if {[dict exists $excl $o]} { continue }
+            incr sum [vpeek [expr {$base + $o}]]
+            incr cnt
+        }
+    }
+    set avg 0.0
+    if {$eng_n > 0} { set avg [expr {double($qsum) / $eng_n}] }
+    return [format "stock_de_tuiles_hors_animation : emplacements_animes=%d, octets_sommes=%d, somme=%d ; file_d_attente_v14 (\$ED10) : max=%d moyenne=%.2f a_la_fin=%d" [dict size $up_slots] $cnt $sum $qmax $avg [peek 0xed10]]
+}
 proc cmd_report {} {
     global cmd_n cmd_hist cmd_cyc cmd_pix cell_hist cell_n rest_n rest_other up_n up_same up_first up_slots row_n row_same inv_hist inv_n erun_hist eng_frames iff_off eng_n
     set l {}
@@ -164,7 +252,7 @@ proc cmd_report {} {
     append r "\ncellules_terrain_redessinees : total=$cell_n, distinctes=[llength $cl], restaurations_vers_pages=$rest_n, autres_HMMM=$rest_other ; top (colonne,ligne=nombre) : [join $cs { }]"
     set pct 0.0
     if {$up_n > 0} { set pct [expr {100.0 * $up_same / $up_n}] }
-    append r [format "\nenvois_de_motifs_sh_try : n=%d, emplacements_distincts=%d, identiques_au_precedent=%d (%.1f %%), premiers_vus=%d" $up_n [dict size $up_slots] $up_same $pct $up_first]
+    append r [format "\nconversions_de_motifs_sh_try : n=%d, emplacements_distincts=%d, identiques_au_precedent=%d (%.1f %%), premiers_vus=%d" $up_n [dict size $up_slots] $up_same $pct $up_first]
     set pr 0.0
     if {$row_n > 0} { set pr [expr {100.0 * $row_same / $row_n}] }
     append r [format "\nlignes_motif_chemin_lent_emit_row : n=%d, identiques_a_la_VRAM=%d (%.1f %%)" $row_n $row_same $pr]
@@ -188,8 +276,11 @@ proc step_body {} {
     incr f
     if {$f > 8000} { puts $out "ECHEC : delai depasse (images=$f)" ; close $out ; exit }
     if {$f >= 800 && $f < 1100} {
-        global pe_eng erun erun_hist eng_frames iff_off eng_n
+        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum
         incr eng_n
+        set q [peek 0xed10]
+        if {$q > $qmax} { set qmax $q }
+        incr qsum $q
         if {$pe_eng} {
             incr erun
             incr eng_frames
@@ -228,6 +319,8 @@ proc step_body {} {
                 close $fh
             }
             puts $out [cmd_report]
+            catch { puts $out [lat_report] }
+            catch { puts $out [stock_report] }
             puts $out "fin : [state] RESULTAT=$res"
             close $out
             exit

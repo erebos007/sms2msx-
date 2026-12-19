@@ -1,0 +1,3 @@
+v14 : envois de motifs differes (voir v14_ram.asm et tools/apply_v14.py).
+Repartition : code RAM en $EE40-$EF5F (copie depuis la banque 51, $AB00 ; 284 octets, max 288), file d'attente en $EF60-$EFFF (32 entrees x 5 octets : adresse SMS, source ROM, banque),
+variables en $ED10-$ED18. Le workflow ninja-gaiden-v14 construit et mesure ; le rapport est dans games/NinjaGaiden/ci-logs/v14-last.txt.
