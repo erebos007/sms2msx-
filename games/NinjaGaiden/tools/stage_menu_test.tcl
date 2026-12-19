@@ -18,6 +18,7 @@
 # pour comparer deux ROM, et file d'attente v14 ($ED10 = nombre de tuiles en attente ; sans objet avant v14).
 # Sonde de la file v14 : les adresses de tf1, tf_all, wfc_step, tile_sh et L_EBC9 sont lues dans ci-logs/build-v14.log (ligne « v14 symboles : »), absentes pour les autres ROM.
 # Rafales : a chaque appel de tile_sh, DEFER ($ED12) vaut 1 si la tuile est enfilee, 0 si elle est convertie tout de suite ; comptes par image.
+# Trace par image : passages de wfc_step, tuiles converties par tf1 (file non vide et L_EBC9 nul), vidages forces (tf_all avec file a 32), taille de la file au debut de l'image.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -208,26 +209,36 @@ set q_syms absentes
 set q_ebc9 0
 set ts_enq [dict create]
 set ts_imm [dict create]
+set tr_wf [dict create]
+set tr_cv [dict create]
+set tr_fl [dict create]
+set tr_q [dict create]
 proc ng_wf_hit {} {
-    global f wf_n
+    global f wf_n tr_wf
     if {$f < 800 || $f >= 1100} { return }
     incr wf_n
+    dict incr tr_wf $f
 }
 proc ng_t1_hit {} {
-    global f t1_n t1_vide t1_refus q_ebc9
+    global f t1_n t1_vide t1_refus q_ebc9 tr_cv
     if {$f < 800 || $f >= 1100} { return }
     incr t1_n
     if {[peek 0xed10] == 0} {
         incr t1_vide
     } elseif {[peek $q_ebc9] != 0} {
         incr t1_refus
+    } else {
+        dict incr tr_cv $f
     }
 }
 proc ng_ta_hit {} {
-    global f ta_n ta_pleine
+    global f ta_n ta_pleine tr_fl
     if {$f < 800 || $f >= 1100} { return }
     incr ta_n
-    if {[peek 0xed10] >= 32} { incr ta_pleine }
+    if {[peek 0xed10] >= 32} {
+        incr ta_pleine
+        dict incr tr_fl $f
+    }
 }
 proc ng_ts_hit {} {
     global f ts_enq ts_imm
@@ -300,7 +311,64 @@ proc ts_report {} {
     if {$s >= 0} { lappend eps "${s}+[expr {$last - $s + 1}]:$sum" }
     set itot 0
     dict for {k v} $ts_imm { incr itot $v }
-    return [format "rafales_tuiles_v14 (images 800 a 1100) : enfilees=%d sur %d images, max_par_image=%d ; histogramme (tuiles_par_image:images) : %s ; episodes (debut+duree_en_images:tuiles, %d en tout) : %s ; envois_immediats=%d sur %d images" $tot [llength $fl] $mx [join $hs { }] [llength $eps] [join [lrange $eps 0 39] { }] $itot [dict size $ts_imm]]
+    return [format "rafales_tuiles_v14 (images 800 a 1100) : enfilees=%d sur %d images, max_par_image=%d ; histogramme (tuiles_par_image:images) : %s ; episodes (debut+duree_en_images:tuiles, %d en tout, 15 premiers) : %s ; envois_immediats=%d sur %d images" $tot [llength $fl] $mx [join $hs { }] [llength $eps] [join [lrange $eps 0 14] { }] $itot [dict size $ts_imm]]
+}
+proc ng_dget {d k} {
+    if {[dict exists $d $k]} { return [dict get $d $k] }
+    return 0
+}
+proc ng_hist_str {h} {
+    set l {}
+    dict for {k v} $h { lappend l [list $k $v] }
+    set l [lsort -integer -index 0 $l]
+    set s {}
+    foreach p $l { lappend s [join $p :] }
+    return [join $s { }]
+}
+proc tr_report {} {
+    global ts_enq tr_wf tr_cv tr_fl tr_q
+    set wh [dict create]
+    set ch [dict create]
+    set zeros 0
+    set zrun 0
+    set zmax 0
+    for {set fr 800} {$fr < 1100} {incr fr} {
+        set w [ng_dget $tr_wf $fr]
+        dict incr wh $w
+        dict incr ch [ng_dget $tr_cv $fr]
+        if {$w == 0} {
+            incr zeros
+            incr zrun
+            if {$zrun > $zmax} { set zmax $zrun }
+        } else {
+            set zrun 0
+        }
+    }
+    set bl {}
+    for {set b 800} {$b < 1100} {incr b 15} {
+        set se 0
+        set sw 0
+        set sc 0
+        set qm 0
+        for {set fr $b} {$fr < $b + 15} {incr fr} {
+            incr se [ng_dget $ts_enq $fr]
+            incr sw [ng_dget $tr_wf $fr]
+            incr sc [ng_dget $tr_cv $fr]
+            set q [ng_dget $tr_q $fr]
+            if {$q > $qm} { set qm $q }
+        }
+        lappend bl "${b}:$se/$sw/$sc/$qm"
+    }
+    set fl [lsort -integer [dict keys $tr_fl]]
+    set pf {}
+    foreach fr [lrange $fl 0 7] {
+        set seg {}
+        for {set g [expr {$fr - 6}]} {$g <= $fr} {incr g} {
+            lappend seg "${g}:[ng_dget $ts_enq $g]/[ng_dget $tr_wf $g]/[ng_dget $tr_cv $g]/[ng_dget $tr_q $g]"
+        }
+        lappend pf [join $seg ,]
+    }
+    return [format "trace_file_v14 (images 800 a 1100) : wfc_step_par_image (n:images) : %s ; images_sans_wfc_step=%d dont_plus_longue_serie=%d ; conversions_par_image (n:images) : %s ; blocs_de_15_images (debut:enfilees/wfc_step/converties/file_max) : %s ; images_avec_vidage_force=%s ; avant_chaque_vidage (image:enfilees/wfc_step/converties/file_au_debut) : %s" [ng_hist_str $wh] $zeros $zmax [ng_hist_str $ch] [join $bl { }] [join $fl { }] [join $pf { | }]]
 }
 proc lat_report {} {
     global lat_hist lat_f lat_f_eng lat_err lat_total eng_dur
@@ -382,9 +450,10 @@ proc step_body {} {
     incr f
     if {$f > 8000} { puts $out "ECHEC : delai depasse (images=$f)" ; close $out ; exit }
     if {$f >= 800 && $f < 1100} {
-        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum
+        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum tr_q
         incr eng_n
         set q [peek 0xed10]
+        dict set tr_q $f $q
         if {$q > $qmax} { set qmax $q }
         incr qsum $q
         if {$pe_eng} {
@@ -428,6 +497,7 @@ proc step_body {} {
             catch { puts $out [lat_report] }
             catch { puts $out [q_report] }
             catch { puts $out [ts_report] }
+            catch { puts $out [tr_report] }
             catch { puts $out [stock_report] }
             puts $out "fin : [state] RESULTAT=$res"
             close $out
