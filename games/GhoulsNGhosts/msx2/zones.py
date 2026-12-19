@@ -98,8 +98,12 @@ if {[info exists ::env(WIDE_QUEUE_OVERFLOW)]} {
   set overflow_trigger 1
   set x [expr {[debug read memory 0xe705]/8}]
   set y [expr {[debug read memory 0xe706]/8}]
-  for {set row 0} {$row<8} {incr row} {
-   for {set col 0} {$col<20} {incr col} {
+  set rows 8
+  set columns 20
+  if {[info exists ::env(WIDE_DIRTY_ROWS)]} {set rows $::env(WIDE_DIRTY_ROWS)}
+  if {[info exists ::env(WIDE_DIRTY_COLUMNS)]} {set columns $::env(WIDE_DIRTY_COLUMNS)}
+  for {set row 0} {$row<$rows} {incr row} {
+   for {set col 0} {$col<$columns} {incr col} {
     set addr [expr {0xe000+(($row+$y)%28)*64+($col+$x)%32+32}]
     debug write memory $addr [expr {[debug read memory $addr]|128}]
    }
@@ -107,11 +111,29 @@ if {[info exists ::env(WIDE_QUEUE_OVERFLOW)]} {
   if {[info exists timing]} {puts $timing [list overflow_test [machine_info time]]}
  }
 }
+if {[info exists ::env(WIDE_WINDOW_ENTRY)]} {
+ debug set_bp $::env(WIDE_WINDOW_ENTRY) {$zone>=2 && [debug read memory 0xe707]==32 && [debug read memory 0x8001]==0x4b} {
+  if {[info exists timing]} {puts $timing [list window [machine_info time] [debug read memory 0xe767] [debug read memory 0xe766] [debug read memory 0xe76a]]}
+ }
+}
 if {[info exists ::env(WIDE_QUEUE_DRAIN)]} {
  debug set_bp $::env(WIDE_QUEUE_DRAIN) {$zone>=2 && [debug read memory 0xe707]==32 && [debug read memory 0x8001]==0x4b} {
   if {$queue_snapshot ne "" && $queue_snapshot ne [debug read_block VRAM 0x8000 [expr {4*[debug read memory 0xe766]}]]} {error "deferred descriptor corruption"}
-  set queue_snapshot {}
-  if {[info exists timing]} {puts $timing [list drain [machine_info time] [debug read memory 0xe766]]}
+  if {[info exists ::env(WIDE_QUOTA)]} {
+   set cursor [debug read memory 0xe767]
+   set limit [debug read memory 0xe766]
+   set ce [expr {[debug read {VDP status regs} 2]&1}]
+   if {$ce} {error "dirty replay while HMMM is active"}
+   set remaining [expr {$limit-$cursor}]
+   set chunk [expr {$remaining<$::env(WIDE_QUOTA)?$remaining:$::env(WIDE_QUOTA)}]
+   if {$chunk<0} {error "invalid replay cursor"}
+   if {[info exists timing]} {puts $timing [list slice [machine_info time] $cursor $chunk $ce]}
+   if {$cursor+$chunk==$limit} {set queue_snapshot {}}
+   if {[info exists timing]} {puts $timing [list drain [machine_info time] $chunk]}
+  } else {
+   set queue_snapshot {}
+   if {[info exists timing]} {puts $timing [list drain [machine_info time] [debug read memory 0xe766]]}
+  }
  }
  debug set_bp 0xac80 {[debug read memory 0xe707]==33 && [debug read memory 0xe74b]} {
   set snapshot {}

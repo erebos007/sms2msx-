@@ -1,13 +1,13 @@
 """Exercise bank 0E boss dispatch in the eight documented encounters."""
 
 from pathlib import Path
-import sys, tempfile
+import os, sys, tempfile
 
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "tests/framework"))
 from openmsx_session import run_openmsx
 
-out = root / "build/gng"
+out = Path(os.environ.get("GNG_VERIFY_DIR", root / "build/gng"))
 
 expected = {
     2: {0x14, 0x16},

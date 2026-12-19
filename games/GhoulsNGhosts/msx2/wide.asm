@@ -212,8 +212,13 @@ all:
 walk:
     ld c,a
     ld b,32
-next_tile:
+IFDEF GNG_WIDE_WALK_FAST
     set 5,l
+ENDIF
+next_tile:
+IFNDEF GNG_WIDE_WALK_FAST
+    set 5,l
+ENDIF
     ld a,(hl)
     bit 7,a
     jr nz,paint
@@ -222,7 +227,15 @@ next_tile:
     ld a,c
     cp 254
     jr z,paint
+IFDEF GNG_WIDE_WALK_FAST
+    ld a,32
+    sub b
+    rlca
+    rlca
+    rlca
+ELSE
     ld a,(column)
+ENDIF
     cp c
     jr nz,skip
 paint:
@@ -231,16 +244,39 @@ paint:
     res 5,l
     push hl
     push bc
+IFDEF GNG_WIDE_WALK_FAST
+    push af
+    ld a,32
+    sub b
+    rlca
+    rlca
+    rlca
+    ld (column),a
+    pop af
+ENDIF
     call tile
     pop bc
     pop hl
+IFDEF GNG_WIDE_WALK_FAST
+    set 5,l
+ENDIF
 skip:
+IFDEF GNG_WIDE_WALK_FAST
+    inc l
+    bit 5,l
+    jr nz,walk_next
+    ld a,l
+    sub 32
+    ld l,a
+walk_next:
+ELSE
     res 5,l
     inc l
     res 5,l
     ld a,(column)
     add a,8
     ld (column),a
+ENDIF
     djnz next_tile
     pop hl
     ld a,l
@@ -257,7 +293,11 @@ no_wrap:
     add a,8
     ld (row),a
     cp 200
+IFDEF GNG_WIDE_WALK_FAST
+    jp nz,next_row
+ELSE
     jr nz,next_row
+ENDIF
     xor a
     call set14
     ld a,(page)
@@ -334,11 +374,24 @@ fast_line:
     rept 4
     outi
     endr
+IFDEF GNG_WIDE_TILE_PAIR_LINES
+    ; The two scanlines share their high address byte. E stays in the
+    ; lower half, avoiding a toggle and test on each transferred line.
+    ld a,e
+    or $80
+    out ($99),a
+    ld a,d
+    out ($99),a
+    rept 4
+    outi
+    endr
+ELSE
     ld a,e
     xor $80
     ld e,a
     bit 7,e
     jr nz,fast_line
+ENDIF
     inc d
     ld a,b
     or a
@@ -811,7 +864,15 @@ ENDIF
     call select_status2
     in a,($99)
     rra
+IFDEF GNG_WIDE_REPLAY_QUOTA
+    jr c,keep_pending
+    ld a,(queue_count)
+    or a
+    jr z,exposed_sync
+keep_pending:
+ELSE
     jr nc,exposed_sync
+ENDIF
     xor a
     out ($99),a
     ld a,$8f
@@ -873,6 +934,7 @@ IFDEF GNG_WIDE_DEFER
 ; HL points to the first name in the planned viewport. Exposed tiles
 ; already consumed their dirty flags. A dirty overlapping cell requires
 ; the synchronous fallback; no unrecorded write is published.
+IFNDEF GNG_WIDE_REPLAY_QUOTA
 has_dirty_interior:
     ld b,25
 dirty_row:
@@ -906,6 +968,7 @@ dirty_found:
     pop hl
     scf
     ret
+ENDIF
 select_status2:
     ld a,2
     out ($99),a
@@ -926,9 +989,18 @@ pending_service:
     jr nz,update_sprite_delta
     ; CE complete, the hidden page is the previously prepared snapshot.
 IFDEF GNG_WIDE_DIRTY_QUEUE
+IFDEF GNG_WIDE_REPLAY_QUOTA
+    call drain_dirty_slice
+    push af
+    xor a
+    call set14
+    pop af
+    jp nz,update_sprite_delta
+ELSE
     call drain_dirty_queue
     xor a
     call set14
+ENDIF
 ENDIF
     xor a
     ld (pending_copy),a
@@ -986,6 +1058,9 @@ plan_dirty_queue:
     push hl
     xor a
     ld (queue_count),a
+IFDEF GNG_WIDE_REPLAY_QUOTA
+    ld (queue_cursor),a
+ENDIF
     ld (row),a
     call generic_queue_page
     xor a
@@ -994,11 +1069,17 @@ plan_dirty_queue:
     out ($99),a
 plan_row:
     push hl
+IFDEF GNG_WIDE_PLAN_FAST
+    set 5,l
+ELSE
     xor a
     ld (column),a
+ENDIF
     ld c,32
 plan_column:
+IFNDEF GNG_WIDE_PLAN_FAST
     set 5,l
+ENDIF
     bit 7,(hl)
     jr z,plan_advance
     ld a,(queue_count)
@@ -1015,17 +1096,38 @@ plan_column:
     out ($98),a
     ld a,b
     out ($98),a
+IFDEF GNG_WIDE_PLAN_FAST
+    ; Remaining columns encode the destination X without maintaining a
+    ; second RAM counter for the much more common clean-cell path.
+    ld a,32
+    sub c
+    rlca
+    rlca
+    rlca
+    set 5,l
+ELSE
     ld a,(column)
+ENDIF
     out ($98),a
     ld a,(row)
     out ($98),a
 plan_advance:
+IFDEF GNG_WIDE_PLAN_FAST
+    inc l
+    bit 5,l
+    jr nz,plan_next
+    ld a,l
+    sub 32
+    ld l,a
+plan_next:
+ELSE
     res 5,l
     inc l
     res 5,l
     ld a,(column)
     add a,8
     ld (column),a
+ENDIF
     dec c
     jr nz,plan_column
     pop hl
@@ -1057,11 +1159,32 @@ queue_overflow:
 ; FB9F, which is scratch only during this callback. Tiles are written
 ; after CE completes; new dirty cells are not consumed by this replay.
 drain_dirty_queue:
+IFDEF GNG_WIDE_REPLAY_QUOTA
+    call drain_dirty_slice
+    jr nz,drain_dirty_queue
+    ret
+; Each invocation handles at most one chunk, keeping the cursor across
+; VBlank callbacks. The bank mapping is owned by individual callbacks.
+drain_dirty_slice:
+IF GNG_WIDE_REPLAY_QUOTA > 8
+    ; A larger per-callback budget may consume several eight-record
+    ; scratch chunks. Stop as soon as the immutable job is complete.
+    rept GNG_WIDE_REPLAY_QUOTA/8-1
+    call drain_chunk
+    ret z
+    endr
+drain_chunk:
+ENDIF
+ELSE
     ld a,(queue_count)
     or a
     ret z
     xor a
     ld (queue_cursor),a
+ENDIF
+IFDEF GNG_WIDE_REPLAY_QUOTA
+    xor a
+ENDIF
     ld (lastbank),a
     ld a,(zone)
     add a,a
@@ -1069,7 +1192,15 @@ drain_dirty_queue:
     ld (source),a
 defc VDPJ_COUNT=queue_count
 defc VDPJ_CURSOR=queue_cursor
+IFDEF GNG_WIDE_REPLAY_QUOTA
+IF GNG_WIDE_REPLAY_QUOTA > 8
 defc VDPJ_CHUNK=8
+ELSE
+defc VDPJ_CHUNK=GNG_WIDE_REPLAY_QUOTA
+ENDIF
+ELSE
+defc VDPJ_CHUNK=8
+ENDIF
 defc VDPJ_SET_PAGE=generic_queue_page
 defc VDPJ_SCRATCH=$fb80
 next_chunk:
@@ -1104,5 +1235,12 @@ replay_tile:
     endr
     pop bc
     djnz replay_tile
+IFDEF GNG_WIDE_REPLAY_QUOTA
+    ld a,(queue_cursor)
+    ld hl,queue_count
+    cp (hl)
+    ret
+ELSE
     jr next_chunk
+ENDIF
 ENDIF

@@ -6,10 +6,22 @@ import sys
 from build_sprite_stage import assemble, MSX2, HERE
 
 
-def build(base, output, multi=False, fast=False, deferred=False, queue=False):
+def build(base, output, multi=False, fast=False, deferred=False, queue=False,
+          quota=0, plan_fast=False, walk_fast=False, pair_lines=False):
+    assert (0 <= quota <= 8 or quota in (16, 24, 32)) and (not quota or queue and deferred)
     cart = bytearray(base.read_bytes())
     assert hashlib.sha256(cart).hexdigest() == '0695e9c54ff18aa4cfb20ebeb2f92731dd99c969b7b1c67d50029bfc0ecf34cf'
-    code, symbols = assemble(MSX2/'wide.asm',[f'-I{MSX2.parents[2]}', '-DGNG_WIDE_ASYNC=1', *(['-DGNG_WIDE_MULTI=1'] if multi else []), *(['-DGNG_WIDE_TILE_FAST=1'] if fast else []), *(['-DGNG_WIDE_DEFER=1'] if deferred else []), *(['-DGNG_WIDE_DIRTY_QUEUE=1'] if queue else [])])
+    options = [f'-I{MSX2.parents[2]}', '-DGNG_WIDE_ASYNC=1']
+    flags = (
+        (multi, 'GNG_WIDE_MULTI'), (fast, 'GNG_WIDE_TILE_FAST'),
+        (deferred, 'GNG_WIDE_DEFER'), (queue, 'GNG_WIDE_DIRTY_QUEUE'),
+        (plan_fast, 'GNG_WIDE_PLAN_FAST'), (walk_fast, 'GNG_WIDE_WALK_FAST'),
+        (pair_lines, 'GNG_WIDE_TILE_PAIR_LINES'),
+    )
+    options.extend(f'-D{name}=1' for enabled, name in flags if enabled)
+    if quota:
+        options.append(f'-DGNG_WIDE_REPLAY_QUOTA={quota}')
+    code, symbols = assemble(MSX2/'wide.asm', options)
     # The resident dispatch selects physical65 for sprites. The legacy
     # sprite workers at 8381..85FF in physical64 are now unreachable.
     at=64*8192
@@ -50,4 +62,8 @@ def build(base, output, multi=False, fast=False, deferred=False, queue=False):
 
 
 if __name__=='__main__':
-    build(Path(sys.argv[1]),Path(sys.argv[2]), '--multi' in sys.argv, '--fast' in sys.argv, '--deferred' in sys.argv, '--queue' in sys.argv)
+    quota = next((int(arg.split('=')[1]) for arg in sys.argv[3:] if arg.startswith('--quota=')), 0)
+    build(Path(sys.argv[1]), Path(sys.argv[2]), multi='--multi' in sys.argv,
+          fast='--fast' in sys.argv, deferred='--deferred' in sys.argv,
+          queue='--queue' in sys.argv, quota=quota, plan_fast='--plan-fast' in sys.argv,
+          walk_fast='--walk-fast' in sys.argv, pair_lines='--pair-lines' in sys.argv)
