@@ -73,11 +73,11 @@ REFRESH_ADDRESSES = ('88A7', '88E2', '88F1', '890B', '8921', 'ABF7', 'B07C',
                      'B124', 'B250', 'B526', 'B804', '8A58', '95A9', 'BC21')
 
 
-def capture(game, zone, ticks, fixed_refresh):
+def capture(game, zone, ticks, fixed_refresh, title_phase):
     game.tool('set_breakpoint', address='B7A9')
     assert game.run_to_break(600) == 'B7A9'
     for _ in range(256):
-        if game.read()[0x49] == 90:
+        if game.read()[0x49] == title_phase:
             break
         game.tool('debug_step_into')
         assert game.run_to_break(2) == 'B7A9'
@@ -142,13 +142,14 @@ def main():
     parser.add_argument('ticks', type=int)
     parser.add_argument('prefix', type=Path)
     parser.add_argument('--rng-fixture', action='store_true')
+    parser.add_argument('--title-phase', type=int, choices=range(256), default=90)
     args = parser.parse_args()
     assert args.ticks > 0
     assert hashlib.sha256(args.sms.read_bytes()).hexdigest() == '19b2d692a9a57aac3ab465a352c5e7d7f4b0f08a7ffaa27cc716c644876c58fb'
     with tempfile.TemporaryDirectory() as work:
         game = SourceGear(work, args.sms.resolve())
         try:
-            trace, flags, rng = capture(game, args.zone, args.ticks, args.rng_fixture)
+            trace, flags, rng = capture(game, args.zone, args.ticks, args.rng_fixture, args.title_phase)
         finally:
             game.close()
     args.prefix.with_suffix('.trace').write_bytes(trace)
