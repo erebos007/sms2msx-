@@ -38,6 +38,9 @@ set reach 20
 set jump_period 32
 if {[info exists ::env(REACH)]} {set reach $::env(REACH)}
 if {[info exists ::env(JUMP_PERIOD)]} {set jump_period $::env(JUMP_PERIOD)}
+set follow_interludes [dict create 2 17 5 18]
+set max_ticks 3600
+if {[info exists ::env(MAX_TICKS)]} {set max_ticks $::env(MAX_TICKS)}
 set last_actors {}
 set keys 0
 set jump 0
@@ -56,9 +59,9 @@ debug set_bp 0x1984 {$started && [b 0]==195} {
  set current [b 0xc06b]
  if {$current!=$zone} {
   puts $f [list transition $t $zone $current];flush $f
-  if {[info exists ::env(FOLLOW)] && $current==17 && $zone==2} {
+  if {[info exists ::env(FOLLOW)] && [dict exists $follow_interludes $zone] && $current==[dict get $follow_interludes $zone]} {
    set zone $current
-   dict set targets 17 {}
+   dict set targets $current {}
   } else {close $f;exit;return}
  }
  set x [w 0xc306];set y [w 0xc309]
@@ -75,7 +78,7 @@ debug set_bp 0x1984 {$started && [b 0]==195} {
  if {$actors ne $last_actors} {puts $f [list actors $t $actors];set last_actors $actors}
  set dx [expr {$tx-$x}];set dy [expr {$ty-$y}]
  set mask 0
- if {$best==99999} {set mask [expr {$zone==17?128:($t%240)<120?128:16}]} elseif {abs($dx)>$reach} {set mask [expr {$dx>0?128:16}]}
+ if {$best==99999} {set mask [expr {$zone in {17 18}?128:($t%240)<120?128:16}]} elseif {abs($dx)>$reach} {set mask [expr {$dx>0?128:16}]}
  if {abs($dx)<36 && $dy<-28} {set mask [expr {$mask|32}]}
  if {($t%8)<3} {set mask [expr {$mask|1}]}
  set want_jump [expr {($t%$jump_period)<3?8:0}]
@@ -83,6 +86,6 @@ debug set_bp 0x1984 {$started && [b 0]==195} {
  set_keys 4 $jump $want_jump
  set keys $mask;set jump $want_jump
  if {$t%120==0} {puts $f [list tick $t $current $x $y $tx $ty [b 0xc300] [b 0xc031]];flush $f}
- if {$t>=3600} {puts $f [list end $t $current];close $f;exit}
+ if {$t>=$max_ticks} {puts $f [list end $t $current];close $f;exit}
 }
 after time 200 {puts $f [list TIMEOUT $t];close $f;exit}

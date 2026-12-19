@@ -27,4 +27,10 @@ def run_openmsx(work, rom, script, mapper=None):
     if mapper:
         command.extend(("-romtype", mapper))
     command.extend(("-script", str(script)))
-    subprocess.run(["xvfb-run", "-a", *command], env=env, check=True, timeout=30)
+    # Opt-in headless SDL for Tcl routes that explicitly use renderer none.
+    # Keep Xvfb as default for screenshot/visual tests.
+    if env.get("SMS2MSX_OPENMSX_HEADLESS") == "1":
+        env["SDL_VIDEODRIVER"] = "dummy"
+    else:
+        command = ["xvfb-run", "-a", *command]
+    subprocess.run(command, env=env, check=True, timeout=30)
