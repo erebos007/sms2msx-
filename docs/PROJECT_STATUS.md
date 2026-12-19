@@ -1,4 +1,4 @@
-## 2026-12-08 — Socle C003 et candidat OnEgg vérifiés localement
+## 2026-12-19 — Ghouls’n Ghosts GNG14M / diagnostic cloud\n\nLa ROM GNG14L-dev privée SHA exact a démarré sous openMSX 22.0 ; victoire de zone05 reproduite à T1558. Trois variantes de pilotage zone07 ont terminé par retour zone00 (T831, T633, T1754). Ce sont des échecs de pilote, pas des divergences Z80 établies. Six victoires restantes. Ajout du lecteur de traces `analyze_boss_route.py` et [rapport GNG14M](../games/GhoulsNGhosts/GNG-14M-CLOUD-BOSS-DIAGNOSTIC.md). Pas de nouveau binaire produit, ni test framework complet faute de zcc.\n\n## 2026-12-08 — Socle C003 et candidat OnEgg vérifiés localement
 
 Les ROM C003 et B017 ont été reconstruites sur leurs commits exacts. B017 a passé les replays naturels d’entrée, de sortie et de saut sous C-BIOS et Sony pour les deux mappers. Voir [le rapport](reports/LOCAL_C003_B017_20261208.md) pour les résultats, les ressources et la limite de la couverture H28.
 
