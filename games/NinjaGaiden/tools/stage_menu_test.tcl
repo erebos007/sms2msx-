@@ -19,6 +19,7 @@
 # Sonde de la file v14 : les adresses de tf1, tf_all, wfc_step, tile_sh et L_EBC9 sont lues dans ci-logs/build-v14.log (ligne « v14 symboles : »), absentes pour les autres ROM.
 # Rafales : a chaque appel de tile_sh, DEFER ($ED12) vaut 1 si la tuile est enfilee, 0 si elle est convertie tout de suite ; comptes par image.
 # Trace par image : passages de wfc_step, tuiles converties par tf1 (file non vide et L_EBC9 nul), vidages forces (tf_all avec file a 32), taille de la file au debut de l'image.
+# Ticks : compteur $DFF9 lu a chaque image, entrees du gestionnaire d'IRQ (h_irq, $E555) comptees par image ; ligne ticks_vidages_v14 = images -3 a +4 autour de chaque vidage force.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -213,6 +214,14 @@ set tr_wf [dict create]
 set tr_cv [dict create]
 set tr_fl [dict create]
 set tr_q [dict create]
+set tk_v [dict create]
+set irq_n [dict create]
+proc ng_irq_hit {} {
+    global f irq_n
+    if {$f < 800 || $f >= 1100} { return }
+    dict incr irq_n $f
+}
+catch { debug set_bp 0xe555 {} {ng_irq_hit} }
 proc ng_wf_hit {} {
     global f wf_n tr_wf
     if {$f < 800 || $f >= 1100} { return }
@@ -370,6 +379,25 @@ proc tr_report {} {
     }
     return [format "trace_file_v14 (images 800 a 1100) : wfc_step_par_image (n:images) : %s ; images_sans_wfc_step=%d dont_plus_longue_serie=%d ; conversions_par_image (n:images) : %s ; blocs_de_15_images (debut:enfilees/wfc_step/converties/file_max) : %s ; images_avec_vidage_force=%s ; avant_chaque_vidage (image:enfilees/wfc_step/converties/file_au_debut) : %s" [ng_hist_str $wh] $zeros $zmax [ng_hist_str $ch] [join $bl { }] [join $fl { }] [join $pf { | }]]
 }
+proc tk_report {} {
+    global tk_v irq_n tr_fl tr_wf tr_q
+    set noirq 0
+    set irqt 0
+    for {set fr 800} {$fr < 1100} {incr fr} {
+        set n [ng_dget $irq_n $fr]
+        incr irqt $n
+        if {$n == 0} { incr noirq }
+    }
+    set pf {}
+    foreach fr [lrange [lsort -integer [dict keys $tr_fl]] 0 6] {
+        set seg {}
+        for {set g [expr {$fr - 3}]} {$g <= $fr + 4} {incr g} {
+            lappend seg "${g}:[ng_dget $tk_v $g]/[ng_dget $irq_n $g]/[ng_dget $tr_wf $g]/[ng_dget $tr_q $g]"
+        }
+        lappend pf "vidage@${fr} [join $seg ,]"
+    }
+    return [format "ticks_vidages_v14 (images 800 a 1100) : irq_servies=%d images_sans_irq=%d ; (image:tick/irq/wfc_step/file) : %s" $irqt $noirq [join $pf { | }]]
+}
 proc lat_report {} {
     global lat_hist lat_f lat_f_eng lat_err lat_total eng_dur
     set l {}
@@ -450,10 +478,11 @@ proc step_body {} {
     incr f
     if {$f > 8000} { puts $out "ECHEC : delai depasse (images=$f)" ; close $out ; exit }
     if {$f >= 800 && $f < 1100} {
-        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum tr_q
+        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum tr_q tk_v
         incr eng_n
         set q [peek 0xed10]
         dict set tr_q $f $q
+        dict set tk_v $f [peek 0xdff9]
         if {$q > $qmax} { set qmax $q }
         incr qsum $q
         if {$pe_eng} {
@@ -498,6 +527,7 @@ proc step_body {} {
             catch { puts $out [q_report] }
             catch { puts $out [ts_report] }
             catch { puts $out [tr_report] }
+            catch { puts $out [tk_report] }
             catch { puts $out [stock_report] }
             puts $out "fin : [state] RESULTAT=$res"
             close $out

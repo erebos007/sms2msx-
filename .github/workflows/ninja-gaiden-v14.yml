@@ -2,7 +2,7 @@ name: Ninja Gaiden - ROM v14 (envois de motifs differes) et mesure a l'arret
 
 # Construit la ROM v14 (v12 + file d'attente des envois de motifs), la teste sous openMSX avec la meme sonde que le menu (3 stages, sans entree apres le choix)
 # et publie la ROM en artefact (ninja-gaiden-v14-<run>, 7 jours : ng_v14.rom + captures). Rapport texte : games/NinjaGaiden/ci-logs/v14-last.txt.
-# Relance du 19/12 (3) : trace par image de la file v14 (wfc_step, conversions, vidages forces).
+# Relance du 20/12 (4) : ticks et IRQ autour des vidages forces (ticks_vidages_v14).
 on:
   workflow_dispatch:
   push:
