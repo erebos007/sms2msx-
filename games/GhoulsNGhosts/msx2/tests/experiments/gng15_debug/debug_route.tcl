@@ -55,8 +55,9 @@ debug set_bp 0x1984 {$started && [b 0]==195} {
  if {$t%30==0} {puts $writes [list sample $t [b 0xc300] [w 0xc306] [w 0xc309]];flush $writes}
  if {$god && [info exists oldprofile]} {debug write memory 0xc318 $oldprofile;unset oldprofile}
  set z [b 0xc06b];set x [w 0xc306];set y [w 0xc309]
+ set targets [dict get {2 {20} 5 {21} 7 {32 50 51} 8 {36} 10 {52} 11 {39} 14 {45} 15 {58}} $zone]
  set actors {};set best 99999;set tx $x
- for {set a 0xc340} {$a<0xc780} {incr a 64} {set id [b $a];if {!$id || $id==3} continue;set bx [w [expr {$a+6}]];set by [w [expr {$a+9}]];lappend actors [list $id $bx $by];if {$id in {50 51} && $bx && abs($bx-$x)<$best} {set best [expr {abs($bx-$x)}];set tx $bx}}
+ for {set a 0xc340} {$a<0xc780} {incr a 64} {set id [b $a];if {!$id || $id==3} continue;set bx [w [expr {$a+6}]];set by [w [expr {$a+9}]];lappend actors [list $id $bx $by];if {$id in $targets && $bx && abs($bx-$x)<$best} {set best [expr {abs($bx-$x)}];set tx $bx}}
  if {$z!=$zone || $t%30==0} {puts $f [list $t $z $x $y $actors $bypass];flush $f}
  if {$z!=$zone || $t>=3600} {close $f;exit;return}
  set mask 128
