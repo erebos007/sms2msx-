@@ -1,5 +1,5 @@
 ; v14 : envois de motifs de tuiles differes.
-; Code copie en RAM $EE40 au demarrage (depuis la banque 51, $AB00) ; file d'attente de 32 entrees de 5 octets en $EF40.
+; Code copie en RAM $EE40 au demarrage (depuis la banque 51, $AB00) ; file d'attente de 32 entrees de 5 octets en $EF60 (jusqu'a $EFFF).
 ; Le jeu SMS envoie une tuile (msx_outi32, chemin rapide) : au lieu de convertir tout de suite (environ 3 300 cycles), on note (adresse SMS de la tuile,
 ; pointeur source en ROM, banque courante) et on rend la main (environ 400 cycles). La conversion (sh_try v9, $034A) est faite plus tard, une tuile par
 ; tour de la boucle d'attente d'image (msx_wfc), interruptions coupees, hors des fenetres ou le moteur lit les stocks de tuiles (L_EBC9).
@@ -16,7 +16,7 @@ TF_ADDR  equ $ED13
 TF_OLD   equ $ED15
 TF_SRC   equ $ED16
 TF_BANK  equ $ED18
-QBUF     equ $EF40
+QBUF     equ $EF60
 SH_TRY2  equ $034A
     org $EE40
 

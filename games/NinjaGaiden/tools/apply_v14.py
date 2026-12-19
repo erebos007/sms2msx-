@@ -14,7 +14,7 @@ BANK = 51
 PAY_ADDR = 0xAB00
 PAY_OFF = BANK * 0x2000 + (PAY_ADDR - 0xA000)
 RAM_ORG = 0xEE40
-QBUF = 0xEF40
+QBUF = 0xEF60
 NEED = ['mark_tdirty', 'calc_off', 'msx_bank_a', 'L_E114', 'L_E003', 'L_EBDD', 'L_EBC9', 'L_EBCA', 'L_EA0C', 'L_E2AE']
 
 def read_map(path):
@@ -53,6 +53,7 @@ def main(rom_path, z80asm, map_path):
     for k in ('tile_sh', 'mt_defer', 'mt_flush', 'wfc_step'):
         if k not in rm: sys.exit('etiquette absente de v14_ram.map : ' + k)
     if RAM_ORG + len(ram) > QBUF: sys.exit('code RAM trop grand : %d octets (max %d)' % (len(ram), QBUF - RAM_ORG))
+    if QBUF + 32 * 5 > 0xF000: sys.exit('file d attente hors de $EF00-$EFFF')
     init_src = (hdr + 'QCNT equ $ED10\nQHEAD equ $ED11\nDEFER equ $ED12\n    org $E016\n'
         'v14_init:\n    ld a,$33\n    ld ($7800),a\n    ld hl,$%04X\n    ld de,$%04X\n    ld bc,%d\n    ldir\n'
         '    ld a,(L_E114)\n    add a,a\n    add a,2\n    ld ($7800),a\n    xor a\n    ld (QCNT),a\n    ld (QHEAD),a\n    ld (DEFER),a\n    jp L_E2AE\n' % (PAY_ADDR, RAM_ORG, len(ram)))
@@ -82,7 +83,7 @@ def main(rom_path, z80asm, map_path):
     rom[base + o_wfc:base + o_wfc + 3] = bytes([0xCD]) + le(rm['wfc_step'])
     rom[base + o_conv:base + o_conv + 3] = bytes([0xCD]) + le(rm['mt_flush'])
     Path(rom_path).write_bytes(bytes(rom))
-    print('v14 : envois de motifs differes (RAM %d octets en $EE40 depuis la banque 51 $AB00, init %d octets en $E016, file en $EF40)' % (len(ram), len(init)))
+    print('v14 : envois de motifs differes (RAM %d octets en $EE40 depuis la banque 51 $AB00, init %d octets en $E016, file en $EF60)' % (len(ram), len(init)))
 
 if __name__ == '__main__':
     if len(sys.argv) < 4: sys.exit(__doc__)
