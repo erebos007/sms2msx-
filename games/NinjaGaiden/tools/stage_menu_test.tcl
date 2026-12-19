@@ -16,6 +16,7 @@
 # d'echantillons a F=1 est la latence de l'IRQ (1 echantillon = 1,37 ms). La duree de chaque appel du moteur ($EA34 -> $EA37) est mesuree dans la meme unite.
 # En fin de test : somme des octets des stocks de tuiles (page brute VRAM $18000 et page recoloree $1C000, 14 Kio chacune) hors emplacements animes (ceux vus par sh_try dans la fenetre),
 # pour comparer deux ROM, et file d'attente v14 ($ED10 = nombre de tuiles en attente ; sans objet avant v14).
+# Sonde de la file v14 : les adresses de tf1, tf_all, wfc_step et L_EBC9 sont lues dans ci-logs/build-v14.log (ligne « v14 symboles : »), absentes pour les autres ROM.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -196,6 +197,56 @@ proc eng_leave {} {
 }
 catch { debug set_bp 0xea34 {} {eng_enter} }
 catch { debug set_bp 0xea37 {} {eng_leave} }
+set wf_n 0
+set t1_n 0
+set t1_vide 0
+set t1_refus 0
+set ta_n 0
+set ta_pleine 0
+set q_syms absentes
+set q_ebc9 0
+proc ng_wf_hit {} {
+    global f wf_n
+    if {$f < 800 || $f >= 1100} { return }
+    incr wf_n
+}
+proc ng_t1_hit {} {
+    global f t1_n t1_vide t1_refus q_ebc9
+    if {$f < 800 || $f >= 1100} { return }
+    incr t1_n
+    if {[peek 0xed10] == 0} {
+        incr t1_vide
+    } elseif {[peek $q_ebc9] != 0} {
+        incr t1_refus
+    }
+}
+proc ng_ta_hit {} {
+    global f ta_n ta_pleine
+    if {$f < 800 || $f >= 1100} { return }
+    incr ta_n
+    if {[peek 0xed10] >= 32} { incr ta_pleine }
+}
+catch {
+    set lf [open "ci-logs/build-v14.log" r]
+    set lt [read $lf]
+    close $lf
+    if {[regexp {symboles v14 : ([^\n]*)} $lt -> lst]} {
+        set q_syms $lst
+        foreach tok $lst {
+            if {[regexp {^([A-Za-z0-9_]+)=([0-9A-Fa-f]{4})$} $tok -> nm hx]} {
+                scan $hx %x ad
+                if {$nm eq "tf1"} { debug set_bp $ad {} {ng_t1_hit} }
+                if {$nm eq "tf_all"} { debug set_bp $ad {} {ng_ta_hit} }
+                if {$nm eq "wfc_step"} { debug set_bp $ad {} {ng_wf_hit} }
+                if {$nm eq "L_EBC9"} { set q_ebc9 $ad }
+            }
+        }
+    }
+}
+proc q_report {} {
+    global wf_n t1_n t1_vide t1_refus ta_n ta_pleine q_syms
+    return [format "sonde_file_v14 (images 800 a 1100) : symboles=%s ; wfc_step=%d tf1=%d (file_vide=%d refus_instantane_moteur=%d) tf_all=%d dont_file_pleine=%d" $q_syms $wf_n $t1_n $t1_vide $t1_refus $ta_n $ta_pleine]
+}
 proc lat_report {} {
     global lat_hist lat_f lat_f_eng lat_err lat_total eng_dur
     set l {}
@@ -320,6 +371,7 @@ proc step_body {} {
             }
             puts $out [cmd_report]
             catch { puts $out [lat_report] }
+            catch { puts $out [q_report] }
             catch { puts $out [stock_report] }
             puts $out "fin : [state] RESULTAT=$res"
             close $out

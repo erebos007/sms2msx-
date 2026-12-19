@@ -84,6 +84,8 @@ def main(rom_path, z80asm, map_path):
     rom[base + o_conv:base + o_conv + 3] = bytes([0xCD]) + le(rm['mt_flush'])
     Path(rom_path).write_bytes(bytes(rom))
     print('v14 : envois de motifs differes (RAM %d octets en $EE40 depuis la banque 51 $AB00, init %d octets en $E016, file en $EF60)' % (len(ram), len(init)))
+    syms = [('tf1', rm.get('tf1')), ('tf_all', rm.get('tf_all')), ('wfc_step', rm.get('wfc_step')), ('L_EBC9', s.get('L_EBC9'))]
+    print('v14 symboles : ' + ' '.join('%s=%04X' % (k, v) for k, v in syms if v is not None))
 
 if __name__ == '__main__':
     if len(sys.argv) < 4: sys.exit(__doc__)
