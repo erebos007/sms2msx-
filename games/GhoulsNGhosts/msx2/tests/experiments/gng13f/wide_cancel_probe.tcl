@@ -45,6 +45,7 @@ debug set_bp $entry {[b 0xe707]==32 && [b 0x8001]==0x4b} {
   reg PC 0xebda
  } else {
   if {[debug read {VDP status regs} 2]&1 || [b 0xe76a]!=0 || [b 0xe74b]!=0 || [reg SP]!=$saved_sp || [reg HL]!=$saved_hl} {error "wide leave failed"}
+  if {[info exists ::env(GNG_LOGICAL_QUEUE)] && [b 0xe774]!=0} {error "source queue gate remained active"}
   puts $f "PASS: deferred job cancelled; VDP idle, mode, stack and HL restored"
   close $f
   exit

@@ -30,6 +30,7 @@ proc finish {} {
  close $f
  close $trace
  if {[info exists ::rng]} {close $::rng}
+ if {[info exists ::flags]} {close $::flags; close $::services}
  exit
 }
 proc check_pause {} {
@@ -81,6 +82,18 @@ if {[info exists ::env(QUEUE_WINDOW)]} {
   puts $f [list job $t [machine_info time] [b 0xe767] [b 0xe766] [b 0xc141]]
  }
 }
+if {[info exists ::env(FLAGS_LOG)]} {
+ set flags [open "$::env(LOG).flags" w]
+ set services [open "$::env(LOG).services" w]
+ debug set_bp 0xac80 {$started && [b 0xe707]==33 && [b 0xe74b]>=2} {
+  puts $services [list $t leave [b 0xc141] [b 0xc143] [b 0xcd3a] [b 0xca20] [b 0xc800] [b 0xe774] [machine_info time]]
+ }
+ foreach addr {0x0684 0x0692 0x0734 0x063e 0x06a0} {
+  debug set_bp $addr {$started && [b 0]==195} {
+   puts $services [list $t [format %04x [reg PC]] [b 0xc141] [b 0xc143] [b 0xcd3a] [b 0xca20] [b 0xc800] [b 0xe774] [machine_info time]]
+  }
+ }
+}
 debug set_bp 0x4414 {!$injected && [b 0]==195} {
  set injected 1
  debug write memory 0xc06b $zone
@@ -90,6 +103,7 @@ after time 6.6 {keymatrixup 8 1}
 debug set_bp 0x1984 {[b 0]==195 && ($started || ([b 0xe74b]==$zone && [b 0xe74c]>=2))} {
  if {!$started} {set started 1}
  incr t
+ if {[info exists ::flags]} {puts $flags [list $t [b 0xc049] [b 0xc141] [b 0xc143] [b 0xcd3a] [b 0xca20] [b 0xc800]]}
  if {[info exists ::env(FIXED_INPUT)]} {
   set held [expr {($t%600>=400 && $t%600<500)?4:8}]
   if {$t%12<4} {set held [expr {$held|16}]}

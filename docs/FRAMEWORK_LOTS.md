@@ -189,3 +189,7 @@ La conversion des objets statiques à partir du motif 60 optimise les seize lign
 ## GNG14K — Ordonnancement VRAM et files sources
 
 Fractionnement des jobs immuables et contrôle des accès VRAM généralisés à 20 zones. Le budget 32 équilibre le rythme logique et les publications, les petits budgets ralentissent la publication du décor. Le replay clavier des zones avancées et le tirage `LD A,R` normalisé dans un oracle distinct permettent de localiser trois écarts de cadence. Les portes SMS CD3A/CA20 rappellent que les files sources exposent leur disponibilité à la logique des acteurs. Mesurer leur service original, puis reproduire sa cadence de manière indépendante du coût du renderer cible. Voir [rapport GNG14K](../games/GhoulsNGhosts/GNG-14K-WIDE-BUDGET.md).
+
+## GNG14L — Service de transfert et logique
+
+Les queues de transfert source CD3A/CA20/C800 et leur priorité 0684 sont observées par les acteurs SMS. Le renderer MSX2 fait varier les IRQ physiques et donc la disponibilité de ces queues. Le candidat général exécute le service source exactement une fois après chaque tick, dans le VBlank précédant la publication normale ou en fin de tick rattrapé. Les références sources alignées sur la phase et le registre R montrent 820 ticks exacts dans les trois zones qui divergeaient précédemment. Voir [rapport GNG14L](../games/GhoulsNGhosts/GNG-14L-SOURCE-QUEUE.md).

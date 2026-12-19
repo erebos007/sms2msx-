@@ -36,16 +36,25 @@ def main():
     parser.add_argument('prefix', help='log filename prefix before -zN')
     parser.add_argument('--reference', help='second prefix for deterministic trace comparison')
     parser.add_argument('--ticks', type=int, default=1200)
+    parser.add_argument('--service-cadence', action='store_true')
     args = parser.parse_args()
     mismatches = []
+    checked_services = 0
     for zone in range(2, 22):
         trace = audit(args.prefix, zone, args.ticks)
+        if args.service_cadence:
+            from audit_source_queue import check_services
+            checked, wrong, _ = check_services(Path(f'{args.prefix}-z{zone}'), trace, args.ticks)
+            assert not wrong, (zone, wrong)
+            checked_services += checked
         if args.reference:
             other = Path(f'{args.reference}-z{zone}').with_suffix('.trace').read_bytes()
             assert len(other) == len(trace), zone
             if other != trace:
                 index = next(i for i, (a, b) in enumerate(zip(other, trace)) if a != b)
                 mismatches.append((zone, index // RECORD_SIZE + 1, index % RECORD_SIZE))
+    if args.service_cadence:
+        print(checked_services, 'general-mode boundaries with one source service')
     if args.reference:
         print('trace mismatches (zone, tick, offset):', mismatches)
     return bool(mismatches)

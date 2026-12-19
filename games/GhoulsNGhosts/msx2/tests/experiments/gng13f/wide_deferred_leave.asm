@@ -12,6 +12,9 @@ leave_now:
     xor a
     ld ($e76a),a
     ld ($e74b),a
+IFDEF GNG_LOGICAL_QUEUE
+    ld ($e774),a
+ENDIF
     ld a,4
     out ($99),a
     ld a,$80

@@ -12,6 +12,7 @@ import queue
 import subprocess
 import tempfile
 import threading
+import time
 
 from test_charge_reference import Gear
 
@@ -64,16 +65,20 @@ class SourceGear(Gear):
     def run_to_break(self, frames):
         self.call('tools/call', dict(name='debug_step_frame',
                                     arguments=dict(frames=frames, mode='sync')))
-        status = self.tool('debug_get_status')
-        assert status['paused'], status
-        return status['pc'].upper()
+        # Some Windows hosts report the async completion one poll late.
+        for _ in range(100):
+            status = self.tool('debug_get_status')
+            if status['paused']:
+                return status['pc'].upper()
+            time.sleep(0.01)
+        raise AssertionError(('frame request did not stop', status))
 
 
 REFRESH_ADDRESSES = ('88A7', '88E2', '88F1', '890B', '8921', 'ABF7', 'B07C',
                      'B124', 'B250', 'B526', 'B804', '8A58', '95A9', 'BC21')
 
 
-def capture(game, zone, ticks, fixed_refresh, title_phase):
+def capture(game, zone, ticks, fixed_refresh, title_phase, checkpoint=None):
     game.tool('set_breakpoint', address='B7A9')
     assert game.run_to_break(600) == 'B7A9'
     for _ in range(256):
@@ -115,6 +120,8 @@ def capture(game, zone, ticks, fixed_refresh, title_phase):
                                       offset='0000', size=0xd40)['data'])
         trace.extend(ram[0x49:0x4a] + ram[0x6b:0x6c] + ram[0x12f:0x131] + ram[0x300:0x780])
         flags.append((tick, *(ram[address] for address in (0x49, 0x141, 0x143, 0xd3a, 0xa20, 0x800))))
+        if checkpoint is not None and tick % 100 == 0:
+            checkpoint(trace, flags, rng)
         if tick == ticks:
             break
         game.tool('debug_step_into')
@@ -146,15 +153,18 @@ def main():
     args = parser.parse_args()
     assert args.ticks > 0
     assert hashlib.sha256(args.sms.read_bytes()).hexdigest() == '19b2d692a9a57aac3ab465a352c5e7d7f4b0f08a7ffaa27cc716c644876c58fb'
+    def write_capture(trace, flags, rng):
+        args.prefix.with_suffix('.trace').write_bytes(trace)
+        args.prefix.with_suffix('.flags').write_text('\n'.join(' '.join(map(str, row)) for row in flags) + '\n')
+        args.prefix.with_suffix('.rng').write_text('\n'.join(' '.join(map(str, row)) for row in rng) + '\n')
+
     with tempfile.TemporaryDirectory() as work:
         game = SourceGear(work, args.sms.resolve())
         try:
-            trace, flags, rng = capture(game, args.zone, args.ticks, args.rng_fixture, args.title_phase)
+            trace, flags, rng = capture(game, args.zone, args.ticks, args.rng_fixture, args.title_phase, write_capture)
         finally:
             game.close()
-    args.prefix.with_suffix('.trace').write_bytes(trace)
-    args.prefix.with_suffix('.flags').write_text('\n'.join(' '.join(map(str, row)) for row in flags) + '\n')
-    args.prefix.with_suffix('.rng').write_text('\n'.join(' '.join(map(str, row)) for row in rng) + '\n')
+    write_capture(trace, flags, rng)
     deltas = sorted({(b[2] - a[2]) % 256 for a, b in zip(flags, flags[1:])})
     print('zone', args.zone, 'ticks', len(flags), 'first phase', trace[0],
           'IRQ deltas', deltas, 'CD3A/CA20/C800 busy ticks',
