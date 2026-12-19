@@ -1,4 +1,4 @@
-## 2026-12-08 — Niveau 1 validé du démarrage à la victoire
+## 2026-12-19 — GnG GNG14M diagnostic cloud (sans modification de ROM)\n\nBranche development/gng05-spell16-cram, fichiers privés SHA exacts contrôlés, openMSX 22.0 / C-BIOS MSX2 exécuté. Victoire zone05→18 au tick 1558 reproduite; zone07 défaite tick 831 (pilotage initial), 633 (sans cible 32) et 1754 (saut toutes les 8 ticks); aucune apparition acteur 4B sur ces trois runs. Analyseur de traces ajouté et vérifié par py_compile et deux journaux. [Rapport GNG14M](../games/GhoulsNGhosts/GNG-14M-CLOUD-BOSS-DIAGNOSTIC.md). `zcc` absent et checkout Git shell indisponible : pas de PASS revendiqué sur doctor/validate-local/framework-check.\n\n## 2026-12-08 — Niveau 1 validé du démarrage à la victoire
 
 Le candidat local `540f8a1` atteint la victoire aux commandes seules sous openMSX 22.0 sur ASCII8 et ASCII16 et sur les profils C-BIOS MSX2 64K et Sony HB-F1. Le [rapport du niveau 1](reports/LOCAL_LEVEL01_ACTORS_ENDING_20261208.md) donne les empreintes des ROM, les preuves, la couverture ciblée des ennemis et les limites de fidélité.
 
