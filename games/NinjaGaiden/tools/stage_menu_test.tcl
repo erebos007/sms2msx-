@@ -230,7 +230,7 @@ catch {
     set lf [open "ci-logs/build-v14.log" r]
     set lt [read $lf]
     close $lf
-    if {[regexp {symboles v14 : ([^\n]*)} $lt -> lst]} {
+    if {[regexp {v14 symboles : ([^\n]*)} $lt -> lst]} {
         set q_syms $lst
         foreach tok $lst {
             if {[regexp {^([A-Za-z0-9_]+)=([0-9A-Fa-f]{4})$} $tok -> nm hx]} {
