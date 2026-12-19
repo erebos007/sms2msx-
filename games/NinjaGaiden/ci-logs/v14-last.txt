@@ -1,4 +1,4 @@
-run: 6  commit: a968ff9d89b70806925b6d0046dc71ab7f340ca6
+run: 7  commit: 603320d5e505699443acbfc0b248a8d74b253e11
 rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
 --- fin du journal de build
 couleurs de Ryu par stage : routine de 191 octets en banque 51 ($A760), saut patche a $E9A5
@@ -7,7 +7,7 @@ v9 : table de sprites conditionnelle ($E2EE), lecture native des noms (84 octets
 v10 : l2c_build rapide (45 octets, ancien : 47) en $E2BF
 v12 : menu de stages (620 octets en $4C40), routine SMS en $0569, boot detourne
 v14 : envois de motifs differes (RAM 284 octets en $EE40 depuis la banque 51 $AB00, init 38 octets en $E016, file en $EF60)
-v14 symboles : tf1=EEEA tf_all=EED9 wfc_step=EED1 L_EBC9=EBC9
+v14 symboles : tf1=EEEA tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9
 SHA-256 : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
 --- ligne 13
 cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
@@ -41,7 +41,8 @@ recopies_completes_du_terrain (cache invalide) : n=12 ; raisons : drapeau_invali
 moteur_actif_aux_limites_d_image (images 800 a 1100) : 35 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:10 2:1 23:1
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 1246 dont moteur_actif=447 ; series (longueur:nombre) : 1:57 2:13 3:3 16:10 17:7 18:2 19:1 21:1 23:13 24:1 25:3 29:1 36:1 334:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=964, duree moyenne=2.0 ms ; 0:762 1:34 2:6 3:8 4:33 5:43 6:22 7:13 8:10 9:8 10:11 11:11 12:1 33:1 344:1
-sonde_file_v14 (images 800 a 1100) : symboles=tf1=EEEA tf_all=EED9 wfc_step=EED1 L_EBC9=EBC9 ; wfc_step=727 tf1=866 (file_vide=704 refus_instantane_moteur=2) tf_all=611 dont_file_pleine=0
+sonde_file_v14 (images 800 a 1100) : symboles=tf1=EEEA tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9 ; wfc_step=727 tf1=866 (file_vide=704 refus_instantane_moteur=2) tf_all=611 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=160 sur 36 images, max_par_image=8 ; histogramme (tuiles_par_image:images) : 1:1 2:1 3:3 4:22 5:3 6:1 7:1 8:4 ; episodes (debut+duree_en_images:tuiles, 20 en tout) : 823+2:8 836+2:8 851+2:8 864+2:8 877+2:8 890+2:8 928+1:8 940+2:8 953+2:8 966+2:8 979+2:8 992+2:8 1005+2:8 1019+1:8 1032+2:8 1045+2:8 1059+1:8 1071+2:8 1084+2:8 1098+1:8 ; envois_immediats=472 sur 114 images
 stock_de_tuiles_hors_animation : emplacements_animes=20, octets_sommes=27392, somme=2140914 ; file_d_attente_v14 ($ED10) : max=7 moyenne=0.57 a_la_fin=7
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
@@ -77,7 +78,8 @@ recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalid
 moteur_actif_aux_limites_d_image (images 800 a 1100) : 33 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:7 2:1 24:1
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 889 dont moteur_actif=486 ; series (longueur:nombre) : 1:86 2:20 4:1 30:1 31:1 348:1 350:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=1756, duree moyenne=1.7 ms ; 0:1389 1:145 2:4 4:22 5:22 6:23 7:32 8:43 9:27 10:29 11:17 12:1 32:1 354:1
-sonde_file_v14 (images 800 a 1100) : symboles=tf1=EEEA tf_all=EED9 wfc_step=EED1 L_EBC9=EBC9 ; wfc_step=1507 tf1=1507 (file_vide=1411 refus_instantane_moteur=3) tf_all=0 dont_file_pleine=0
+sonde_file_v14 (images 800 a 1100) : symboles=tf1=EEEA tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9 ; wfc_step=1507 tf1=1507 (file_vide=1411 refus_instantane_moteur=3) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=93 sur 24 images, max_par_image=8 ; histogramme (tuiles_par_image:images) : 1:4 2:4 3:3 4:5 5:2 6:2 7:2 8:2 ; episodes (debut+duree_en_images:tuiles, 13 en tout) : 869+1:8 933+1:8 938+2:8 946+2:8 955+2:8 965+2:8 974+2:8 982+2:8 1014+2:8 1023+2:6 1039+2:6 1055+2:5 1071+2:4 ; envois_immediats=0 sur 0 images
 stock_de_tuiles_hors_animation : emplacements_animes=8, octets_sommes=28160, somme=0 ; file_d_attente_v14 ($ED10) : max=9 moyenne=2.07 a_la_fin=0
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
@@ -112,6 +114,7 @@ recopies_completes_du_terrain (cache invalide) : n=2 ; raisons : drapeau_invalid
 moteur_actif_aux_limites_d_image (images 800 a 1100) : 24 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:11 2:1 11:1
 latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 517 dont moteur_actif=315 ; series (longueur:nombre) : 1:114 2:34 3:6 22:4 23:2 24:1 159:1
 appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=864, duree moyenne=2.6 ms ; 0:562 1:53 2:7 3:12 4:29 5:36 6:44 7:52 8:38 9:14 10:15 11:2
-sonde_file_v14 (images 800 a 1100) : symboles=tf1=EEEA tf_all=EED9 wfc_step=EED1 L_EBC9=EBC9 ; wfc_step=582 tf1=806 (file_vide=216 refus_instantane_moteur=26) tf_all=231 dont_file_pleine=7
+sonde_file_v14 (images 800 a 1100) : symboles=tf1=EEEA tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9 ; wfc_step=582 tf1=806 (file_vide=216 refus_instantane_moteur=26) tf_all=231 dont_file_pleine=7
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=556 sur 151 images, max_par_image=11 ; histogramme (tuiles_par_image:images) : 1:28 2:26 3:27 4:28 5:18 6:4 7:4 8:8 9:5 10:1 11:2 ; episodes (debut+duree_en_images:tuiles, 72 en tout) : 812+2:5 815+2:7 819+2:5 823+2:5 826+3:13 832+2:5 835+3:13 840+2:5 843+3:13 848+2:5 852+3:12 860+2:5 864+2:13 869+2:5 873+1:8 875+1:5 878+2:5 881+3:13 887+1:5 890+1:8 892+1:5 895+2:5 898+2:10 902+1:2 906+1:5 909+2:13 914+2:5 917+2:8 920+1:5 923+2:5 926+3:13 931+2:5 934+4:13 940+2:5 943+2:11 947+1:1 950+2:5 953+3:13 959+2:5 962+3:13 ; envois_immediats=7 sur 7 images
 stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=1805238 ; file_d_attente_v14 ($ED10) : max=32 moyenne=14.06 a_la_fin=23
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
