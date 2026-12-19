@@ -1,4 +1,4 @@
-run: 1  commit: e0c4a302b0edc3b621fc51dd1fdd3478ce5d27df
+run: 2  commit: ffa6296b151d0c68cc4230b1abeffe0e59103866
 rom : 
 --- fin du journal de build
 banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
