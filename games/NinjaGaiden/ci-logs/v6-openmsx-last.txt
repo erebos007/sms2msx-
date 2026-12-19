@@ -1,4 +1,4 @@
-run: 53  commit: e0b6c22b209b9cd6971543dea048d0b61ee081bf
+run: 54  commit: 18444e93f9f617a02c3704fef6d5df1e889cc0c3
 ng_v6_stage1 : 524288 octets  sha256 4194c107cd990441df0622295c2cbe71e0271faa0e830ab3a1c6cb822ec4a06d
 ng_v6_intro : 524288 octets  sha256 7800706d012af0becf71c5ca6fa9044d3271606a3935c2827d7bf5026b7dc168
 --- fin du journal de build (stage 1)
@@ -21,63 +21,49 @@ v11 : rattrapage du defilement par R#18 (97 octets en banque 51, $A940)
 SHA-256 : 7800706d012af0becf71c5ca6fa9044d3271606a3935c2827d7bf5026b7dc168
 ECART par rapport a la v11 directe (normal pour la variante avec intro)
 --- analyse des captures (walk, images 1000 a 1299)
-carte des differences, image 805 decalage dominant 0
+carte des differences, image 830 decalage dominant 0
   ................
-  .x##############
-  .xxx#x#xxxx#x#xx
-  ....xx#....xx#.x
-  .x###x######x##x
-  .x###x######x###
-  .x###x######x###
-  .x###x######x###
-  .x###x######x###
-  .xx##x#x##x#x#xx
-  .xxx#x#xx#x#x#x#
-  .x###########xx#
+  ...xxxxxxxxxxxxx
+  ...xx#.xxxxx#xxx
+  ...xx#....xx#.xx
+  ..#xx###x##x##xx
+  ..##x######x####
+  ..##x######x####
+  ..##x######x####
+  ..##x######x####
+  ..x#x#xxxxxx#xxx
+  ..xxx#xxxx#x#x##
+  ..##########x###
   ................
-carte des differences, image 838 decalage dominant 0
+carte des differences, image 846 decalage dominant 0
   ................
-  ..xxxxxxxxxxx...
-  ..x#x#xxxx#x#xx.
+  ............xxxx
+  ..x#x#...x#x#xx.
   ..x#x#..xx#x#xxx
-  .x##############
-  .x##############
-  .x##############
-  .x##############
-  .x##############
-  .x#####x########
-  .x##############
-  .x##############
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..##############
+  ..#####x########
+  ..##############
+  ..##############
   ................
-carte des differences, image 996 decalage dominant 0
+carte des differences, image 1002 decalage dominant 0
   ................
   ...xxxxxxxxxxxxx
   ..x#x..xxx#xxxxx
-  ..x#.....x#..x..
-  ..x#xxxxxx#xxxxx
-  ..x######x###x##
-  ..x######x###x##
-  ..x######x###x##
-  ..x######x###x##
-  ..x#xxxxxx#xx#xx
-  ..x#xxxxxx#xx#xx
+  ..x#.....x#..xx.
+  ..x###x##x##xxx#
+  ..x######x######
+  ..x######x######
+  ..x######x######
+  ..x######x######
+  ..x#xxxxxx#xxx#x
+  ..x#xxxxxx#x##xx
   ..########xx####
   ................
-carte des differences, image 1017 decalage dominant 0
-  ................
-  ...xxxxxxxxxxxxx
-  ...xx..xxxxxxxxx
-  ..xx.....xx...x.
-  ..xx##x##xx#xxx#
-  ..xx#####xx##x##
-  ..xx#####xx##x##
-  ..xx#####xx##x##
-  ..xx#####xx##x##
-  ..xxxxxxxxxxxxxx
-  ..xxxxxxxxxxxxxx
-  ..xxxxxxxxxxxxxx
-  ................
-carte des differences, image 1038 decalage dominant 0
+carte des differences, image 1026 decalage dominant 0
   ................
   ....xxxxxxxxxxxx
   ...xx....x..xxxx
@@ -91,38 +77,50 @@ carte des differences, image 1038 decalage dominant 0
   ..xxxxxxxxxxxxxx
   ..xxxxxxxxxxxxx.
   ................
-carte des differences, image 1064 decalage dominant -22
+carte des differences, image 1066 decalage dominant -22
   ................
-  ....xxxxxxxxxx##
-  ...xxxx.xxxxxxxx
+  ....xxxxxxxxxxxx
+  .....xx.xxxxxxxx
   ......x.x....x.x
   ...x#xx.##x##x.#
-  ...###xx#####xx#
-  ...###xx#####xx#
-  ...###xx#####xx#
-  ...###xx#####xx#
+  ...###x.#####x.#
+  ...###x.#####x.#
+  ...###x.#####x.#
+  ...###x.#####x.#
   ...xx#x.#xxxxx.#
   ...xx#xx#xxxxxxx
   ...xxxxxxxxxxxxx
   ................
-paires analysees : 699 {'fixe': 683, 'uniforme': 5, 'dechire': 0, 'inconnu': 11} | uniformes vers l avant : 5 | en arriere : 0
+carte des differences, image 1086 decalage dominant 0
+  ................
+  ...xxxxxxxxxxxxx
+  ...xxx#xxxxxx#xx
+  .....x#.....x#..
+  ..xxxx#xxxxxx#xx
+  ..###x######x###
+  ..###x######x###
+  ..###x######x###
+  ..###x######x###
+  ..x##x#xxxxxx#xx
+  ..x##x#xxxxxx#xx
+  ..###########xx#
+  ................
+paires analysees : 699 {'fixe': 685, 'uniforme': 4, 'dechire': 0, 'inconnu': 10} | uniformes vers l avant : 4 | en arriere : 0
 images avec changement de R#2 : [816, 830, 841, 848, 855, 862, 869, 875, 885, 895, 905, 915, 925, 935, 945, 951, 957, 962, 966, 969, 973, 977, 981, 985, 989, 993, 997, 1001, 1021, 1030, 1034, 1038, 1042, 1046, 1051, 1059, 1068, 1075, 1084, 1092] (total 88)
-(805, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.89, 0.77, 0.37, 0.38, 0.37, 0.41, 0.78, 0.54], 'sans bascule R2 proche')
-(822, 'uniforme', [-13, -13, -13, -13, -13, -13, -13, -13], [1.0, 0.98, 0.92, 0.9, 0.92, 0.91, 0.93, 0.94], 'sans bascule R2 proche')
-(838, 'inconnu', [-24, -12, -21, -21, -21, -21, -12, -12], [0.79, 0.66, 0.3, 0.31, 0.3, 0.33, 0.67, 0.8], 'sans bascule R2 proche')
-(996, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.78, 0.56], 'R2 change en [997]')
-(1017, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
-(1038, 'inconnu', [0, 13, -2, 2, -1, 2, 0, 2], [0.99, 0.96, 0.67, 0.65, 0.66, 0.7, 0.96, 0.81], 'R2 change en [1038]')
-(1064, 'inconnu', [-22, -18, -19, -19, -14, -18, -22, -22], [0.97, 0.87, 0.46, 0.47, 0.46, 0.49, 0.83, 0.74], 'sans bascule R2 proche')
-(1083, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.48, 0.77, 0.56], 'R2 change en [1084]')
-(1169, 'uniforme', [-7, -7, -7, -7, -7, -7, -7, -7], [1.0, 1.0, 1.0, 1.0, 1.0, 0.98, 0.95, 1.0], 'sans bascule R2 proche')
-(1182, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.95, 0.95, 0.95, 0.94, 0.93, 0.96], 'R2 change en [1182]')
-(1199, 'uniforme', [-18, -18, -18, -18, -18, -18, -18, -18], [1.0, 0.98, 0.89, 0.89, 0.89, 0.88, 0.9, 0.94], 'sans bascule R2 proche')
-(1227, 'uniforme', [-9, -9, -9, -9, -9, -9, -9, -9], [1.0, 0.99, 0.93, 0.94, 0.93, 0.93, 0.89, 0.95], 'R2 change en [1227]')
-(1382, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.84, 0.72, 0.35, 0.35, 0.35, 0.39, 0.72, 0.51], 'sans bascule R2 proche')
-(1403, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.99, 0.96, 0.66, 0.63, 0.65, 0.69, 0.96, 0.81], 'R2 change en [1404]')
-(1438, 'inconnu', [-22, -22, -22, -22, -22, -22, -22, -22], [0.97, 0.87, 0.47, 0.49, 0.48, 0.51, 0.83, 0.74], 'sans bascule R2 proche')
-(1458, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.47, 0.76, 0.56], 'sans bascule R2 proche')
+(830, 'inconnu', [-15, -23, -24, -24, -23, -23, -24, -24], [0.86, 0.75, 0.4, 0.4, 0.4, 0.43, 0.75, 0.56], 'R2 change en [830]')
+(846, 'inconnu', [-24, -12, -21, -21, -21, -21, -12, -12], [0.79, 0.65, 0.32, 0.32, 0.32, 0.34, 0.68, 0.77], 'sans bascule R2 proche')
+(1002, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.84, 0.72, 0.35, 0.35, 0.35, 0.39, 0.72, 0.51], 'R2 change en [1001]')
+(1026, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.99, 0.96, 0.66, 0.63, 0.65, 0.69, 0.96, 0.81], 'sans bascule R2 proche')
+(1066, 'inconnu', [-22, -22, -22, -22, -22, -22, -22, -22], [0.97, 0.87, 0.47, 0.49, 0.48, 0.51, 0.83, 0.74], 'sans bascule R2 proche')
+(1086, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.48, 0.77, 0.56], 'sans bascule R2 proche')
+(1168, 'uniforme', [-7, -7, -7, -7, -7, -7, -7, -7], [1.0, 1.0, 1.0, 1.0, 1.0, 0.98, 0.95, 1.0], 'sans bascule R2 proche')
+(1185, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.95, 0.95, 0.95, 0.94, 0.93, 0.96], 'sans bascule R2 proche')
+(1201, 'uniforme', [-18, -18, -18, -18, -18, -18, -18, -18], [1.0, 0.98, 0.89, 0.89, 0.89, 0.88, 0.9, 0.94], 'R2 change en [1201]')
+(1218, 'uniforme', [-9, -9, -9, -9, -9, -9, -9, -9], [1.0, 0.99, 0.93, 0.94, 0.93, 0.93, 0.89, 0.95], 'sans bascule R2 proche')
+(1380, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.84, 0.72, 0.35, 0.35, 0.35, 0.39, 0.72, 0.51], 'sans bascule R2 proche')
+(1401, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.99, 0.96, 0.66, 0.63, 0.65, 0.69, 0.96, 0.8], 'sans bascule R2 proche')
+(1442, 'inconnu', [-22, -22, -22, -22, -22, -22, -22, -22], [0.97, 0.87, 0.47, 0.49, 0.48, 0.51, 0.83, 0.74], 'sans bascule R2 proche')
+(1462, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.47, 0.76, 0.56], 'sans bascule R2 proche')
 --- openMSX walk
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
