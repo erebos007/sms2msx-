@@ -43,6 +43,8 @@ bash perf-scroll18/run.sh
 python3 perf-scroll18/validate.py
 bash perf-stream19/run.sh
 python3 perf-stream19/validate.py
+bash perf-mixed20/run.sh
+python3 perf-mixed20/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -67,5 +69,7 @@ PERF-17: original interactive bitmap pipeline with native VBlank simulation/audi
 PERF-18: original SCREEN5 horizontal R18 scroll, three coarse cache pages, sliced HMMM with direction cancellation and strict CE fence, SPR2 fixed-border mask and two hardware actors. Four nominal 900-tick runs: 3600 publications, no holds or lag, 4240 commands; oversized safe/unsafe load controls. Separate scrolling fixture, not combined with bitmap actor pipeline.
 
 PERF-19: original 2048px strip map, 240px immutable neighboring cache reuse + 16px atlas streaming, two overlapping SPR2 SATs with VBlank/line IRQ, 10 visible hardware actors and adaptive CE-fenced stable 60→30→60 pacing. Four positive runs, 6000 logic/audio ticks, 5864 presentations, 6852 commands, 5996 line IRQs; exact matched 600-tick simulation control. Negative split switch rejected. Bitmap actor compositor still separate.
+
+PERF-20: native mixed strip streaming and deferred transparent bitmap composition with per-physical-page receipts, atlas ghost repairs and actual 64 KiB ASCII8 bank-4 bootstrap. Four positive 1800-tick routes, identical input/logic/PSG signatures; three mixed profiles sustain 1:2 presentation under load and 1:1 after recovery. 604 completed bitmap transactions and 148 ghost repair commands per mixed profile, no unintended holds or fault. Negative ghost repair test rejected. Three-tick entry gaps, fixed upper bitmap band and emulator-only qualification remain limits. Two reproducible independent campaigns.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.

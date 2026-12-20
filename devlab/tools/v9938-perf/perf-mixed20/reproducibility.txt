@@ -1,0 +1,14 @@
+Two independent source-only builds, 5 ROMs and 5 primary traces byte-identical; results.json identical.
+Both validate.py runs: PASS.
+DevEnv supplied z88dk-z80asm; openMSX 22.0 C-BIOS_MSX2_EU; no CI.
+97d417a9c77532da62eb81e86c83e8bf9690b769e32731ef92d2a1fb4d73d9f7  output/mixed-pal.rom
+7532cab95b79197b1fa031e4d11ad91a6493fab3c61b90f7766c6d419db44932  output/mixed-pal.tsv
+39120a72d7ef6a2ebb9dfca9e84e5ca7adcca7f53e86464c8fe173c380843fc4  output/mixed-ntsc.rom
+451dc6802241564037162b21178bcebc35c12abcb1f7e6b9e0ce349edc0d3e19  output/mixed-ntsc.tsv
+8e4bfb41ce5a9ff1fe0082342e448af12fbaf20c7c0b66576295672695ffd49d  output/control-ntsc.rom
+f7d7fb741feac82efa3145acaa31f5245fc479700a9a02ccf61969f6c7a75fa9  output/control-ntsc.tsv
+1bce61686ecdc0da3455c5d07f06fc5634d3ebbf8d6f8139d419a225c1d81af3  output/bad-patch.rom
+0f93bdaf13a393dc90a12edbcc10f214c753187df7ea53ee57d252dc82737cfe  output/bad-patch.tsv
+14c62363b5905f1af638996c2e67499105241ed8bfaadcf9d58a434454b6a069  output/mixed-ascii8.rom
+e70a7b60d34acb9caa3a99180ba2d5cd6a31b31358560a8c14de9d773f092b39  output/mixed-ascii8.tsv
+240f2a570efb46017fc47cb50fd70546126db07bf57b04b0cfbaa779a601a996  results.json
