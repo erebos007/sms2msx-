@@ -37,6 +37,8 @@ bash perf-blit16/run.sh
 python3 perf-blit16/validate.py
 bash perf-blit16/demo_run.sh
 python3 perf-blit16/demo_validate.py
+bash perf-async17/run.sh
+python3 perf-async17/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -55,5 +57,7 @@ PERF-14: physical-page per-object 16-bit coverage cache, factorized LUT, runtime
 PERF-15: pixel-exact odd-X solid rectangles, hybrid LMMV/HMMV, direct aligned path and full-page command oracle; 68 nominal and 5 negative controls.
 
 PERF-16: native opaque/transparent VRAM copy, overlap-safe and parity-aware; 173 cases per RAM layout, full-VRAM oracle after each command, original interactive PAL/NTSC fixture at native refresh.
+
+PERF-17: original interactive bitmap pipeline with native VBlank simulation/audio, immutable 21-command FIFO, nonblocking CE pump, VBlank-only ready publication and eight-fast-frame recovery hysteresis. Six nominal runs: 2400 ticks, 1946 presentations, 14730 commands, baseline/stress gameplay equivalence; steady NTSC 60→30→60 FPS, PAL 50→25→50. Two negative controls.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
