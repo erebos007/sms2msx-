@@ -129,7 +129,7 @@ jobs:
           path: .tools/openmsx-22.0
           key: sms2msx-openmsx-22.0-linux-v1
 
-      - name: Test openMSX par site d'appel (arret : 2, 13, 31 ; marche : 13, 6)
+      - name: Test openMSX par site d'appel (arret 2/13/31, marche 13/6)
         continue-on-error: true
         run: |
           . tools/env.sh
