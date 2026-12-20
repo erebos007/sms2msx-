@@ -13,6 +13,8 @@ bash perf-audio05/sweep.sh
 bash perf-audio05/run.sh
 bash perf-audio05/control.sh
 bash perf-recovery06/run.sh
+bash perf-sweep07/run.sh
+python3 perf-sweep07/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -20,5 +22,6 @@ PERF-03: measured adaptive-policy rejection, explicit producer routing, bounded 
 PERF-04: IRQ/IM2, VBlank page flip, logical and PSG event cadence. 50 Hz audio spacing remained unresolved at this milestone.
 PERF-05: PAL line IRQ audio clock, exact NTSC-reference cycle ratio, guarded R23 scroll and HMMV stress. Hardware and actual driver remain open.
 PERF-06: independent per-VBlank quotas, conditional missed-line-IRQ rearm and synthetic multi-register PSG validation. Arbitrary fault phases and hardware remain unqualified.
+PERF-07: DI phase/duration sweep, demonstrated quota latency blind spot, bounded cooperative work and sustained CPU stress; 90 local configurations.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.

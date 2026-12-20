@@ -1,0 +1,56 @@
+{
+  "cases": 90,
+  "raw_cases": 42,
+  "chunked_cases": 42,
+  "raw_detected": 16,
+  "raw_undetected_short": 5,
+  "raw_min_gap_ms": 8.453868,
+  "raw_max_gap_ms": 76.49827,
+  "raw_max_epoch_error_ms": 8.234746,
+  "chunk_min_gap_ms": 15.996726,
+  "chunk_max_gap_ms": 17.326783,
+  "chunk_max_epoch_error_ms": 0.293234,
+  "chunk_min_commands": 49,
+  "baseline_commands": 51,
+  "monitor_added_us": 108.393664,
+  "monitor_vblank_delta_us": 108.393664,
+  "saturation": {
+    "s900": {
+      "frames": 90,
+      "ticks": 107,
+      "commands": 51,
+      "commands_per_observed_second": 28.422865,
+      "min_gap_ms": 16.240891,
+      "max_gap_ms": 17.326224,
+      "faults": 0
+    },
+    "s1800": {
+      "frames": 90,
+      "ticks": 107,
+      "commands": 51,
+      "commands_per_observed_second": 28.422865,
+      "min_gap_ms": 16.240891,
+      "max_gap_ms": 17.326224,
+      "faults": 0
+    },
+    "s3000": {
+      "frames": 90,
+      "ticks": 107,
+      "commands": 68,
+      "commands_per_observed_second": 37.897154,
+      "min_gap_ms": 16.239494,
+      "max_gap_ms": 17.327621,
+      "faults": 0
+    },
+    "s5500": {
+      "frames": 92,
+      "ticks": 109,
+      "commands": 38,
+      "commands_per_observed_second": 20.717434,
+      "min_gap_ms": 16.239215,
+      "max_gap_ms": 17.327621,
+      "faults": 0
+    }
+  }
+}
+PASS: structural invariants, PSG/VRAM, 42 chunked cases; raw latency failures documented.
