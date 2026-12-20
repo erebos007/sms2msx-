@@ -9,10 +9,14 @@ bash perf-cache02/async/run.sh
 bash perf-adaptive03/run_all.sh
 bash perf-irq04/run.sh
 bash perf-irq04/control.sh
+bash perf-audio05/sweep.sh
+bash perf-audio05/run.sh
+bash perf-audio05/control.sh
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
 PERF-03: measured adaptive-policy rejection, explicit producer routing, bounded command FIFO.
-PERF-04: IRQ/IM2, VBlank page flip, logical and PSG event cadence. 50 Hz audio spacing remains unresolved.
+PERF-04: IRQ/IM2, VBlank page flip, logical and PSG event cadence. 50 Hz audio spacing remained unresolved at this milestone.
+PERF-05: PAL line IRQ audio clock, exact NTSC-reference cycle ratio, guarded R23 scroll and HMMV stress. Hardware, actual driver and missed-IRQ recovery remain open.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
