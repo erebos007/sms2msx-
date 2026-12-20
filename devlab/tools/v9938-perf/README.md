@@ -45,6 +45,8 @@ bash perf-stream19/run.sh
 python3 perf-stream19/validate.py
 bash perf-mixed20/run.sh
 python3 perf-mixed20/validate.py
+bash perf-multi21/run.sh
+python3 perf-multi21/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -71,5 +73,7 @@ PERF-18: original SCREEN5 horizontal R18 scroll, three coarse cache pages, slice
 PERF-19: original 2048px strip map, 240px immutable neighboring cache reuse + 16px atlas streaming, two overlapping SPR2 SATs with VBlank/line IRQ, 10 visible hardware actors and adaptive CE-fenced stable 60→30→60 pacing. Four positive runs, 6000 logic/audio ticks, 5864 presentations, 6852 commands, 5996 line IRQs; exact matched 600-tick simulation control. Negative split switch rejected. Bitmap actor compositor still separate.
 
 PERF-20: native mixed strip streaming and deferred transparent bitmap composition with per-physical-page receipts, atlas ghost repairs and actual 64 KiB ASCII8 bank-4 bootstrap. Four positive 1800-tick routes, identical input/logic/PSG signatures; three mixed profiles sustain 1:2 presentation under load and 1:1 after recovery. 604 completed bitmap transactions and 148 ghost repair commands per mixed profile, no unintended holds or fault. Negative ghost repair test rejected. Three-tick entry gaps, fixed upper bitmap band and emulator-only qualification remain limits. Two reproducible independent campaigns.
+
+PERF-21: two independent 8x8 bitmap actors with per-page rectangle receipts, exact restore/draw priority, deduplicated strip repair and dynamically selected line-112/160 admission split. Rejected unsplit late schedule (first fault tick 163); final mixed NTSC/PAL/ASCII8 sustain 30/25 FPS while simulation remains native rate. 604 coherent bitmap generations and 180 extra late slots per mixed profile. Directed edge/overlap/union cases and three negative controls; 8 ROMs and primary traces reproducible. Bounded geometry, not yet full-screen arbitrary-size bitmap actors or real hardware qualification.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
