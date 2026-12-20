@@ -1,0 +1,64 @@
+name: Ninja Gaiden - inventaire des E/S machine (jalon 0)
+
+# Lit les sources SMS (SHA-256 verifie), classe chaque instruction d'E/S (VDP, manettes, autres ports, blocs) par fichier et routine,
+# et commite le resume dans games/NinjaGaiden/ci-logs/vdp-sites-last.txt (liste complete : vdp-sites-full.txt). La ROM n'est pas touchee.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/ninja-gaiden]
+    paths:
+      - 'games/NinjaGaiden/tools/inventory_vdp_sites.py'
+      - '.github/workflows/ninja-gaiden-inventory.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-inventory-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NG_SRC_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+
+jobs:
+  inventory:
+    name: Inventaire des sites d'E/S
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch SMS sources (SHA-256 verifie)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ng_src_raw"
+          curl -fsSL "$NG_SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          echo "$NG_SRC_SHA256  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+
+      - name: Inventaire
+        run: |
+          set -eu
+          python3 games/NinjaGaiden/tools/inventory_vdp_sites.py "$NG_SMS_SRC" "$RUNNER_TEMP/vdp-sites-last.txt" "$RUNNER_TEMP/vdp-sites-full.txt"
+
+      - name: Commit report (text only)
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
+            mkdir -p games/NinjaGaiden/ci-logs
+            cp "$RUNNER_TEMP/vdp-sites-last.txt" games/NinjaGaiden/ci-logs/vdp-sites-last.txt
+            cp "$RUNNER_TEMP/vdp-sites-full.txt" games/NinjaGaiden/ci-logs/vdp-sites-full.txt
+            git add -A games/NinjaGaiden/ci-logs
+            git commit -q -m "CI inventaire E/S : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 3
+          done
+          exit 1
