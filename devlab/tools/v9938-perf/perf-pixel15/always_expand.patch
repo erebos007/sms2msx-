@@ -1,0 +1,81 @@
+--- a/clock.asm
++++ b/clock.asm
+@@ -53,7 +53,6 @@
+ defc REMAIN=$c0a8
+ defc OVERFLOW=$c0a9
+ defc FULLTAG=$c0ac
+-defc RECIPE_FORMAT=$c0ad
+ defc SATBUF=$c0b0
+ include "renderer_layout.inc"
+ defc LIVE=$d100
+@@ -349,6 +348,7 @@
+ ENDIF
+     call expand_cell
+     ld (REMAIN),a
++    ld hl,EXPBUF
+     ld (RECIPE),hl
+     ; A miss opens a recipe. Tag remains old until final command is complete.
+ cell_marker:
+@@ -375,14 +375,9 @@
+     ld (CMD+8),a
+     ld (COLOUR),a
+     inc hl
+-    ld a,(RECIPE_FORMAT)
+-    or a
+-    ld a,$c0
+-    jr z,cmd_opcode
+-    ld a,(hl)
+-    inc hl
+-cmd_opcode:
++    ld a,(hl)
+     ld (CMD+10),a
++    inc hl
+     ld (RECIPE),hl
+     ld hl,(SUB)
+     inc hl
+--- a/expand.asm
++++ b/expand.asm
+@@ -3,35 +3,7 @@
+ ; Max 10 physical commands: aligned background + three x (left, interior,right).
+ ; All inputs clipped to screen and widths nonzero. IX/IY caller-save.
+ expand_cell:
+-IFNDEF ALL_LOGICAL
+-    ; Fast path: no copy of an entirely aligned logical recipe.
+-    push af
+-    push hl
+     ld b,a
+-scan_alignment:
+-    ld a,(hl)
+-    inc hl
+-    inc hl
+-    or (hl)
+-    and 1
+-    jr nz,needs_expansion
+-    inc hl
+-    inc hl
+-    inc hl
+-    inc hl
+-    djnz scan_alignment
+-    xor a
+-    ld (RECIPE_FORMAT),a
+-    pop hl
+-    pop af
+-    ret
+-needs_expansion:
+-    pop hl
+-    pop af
+-ENDIF
+-    ld b,a
+-    ld a,1
+-    ld (RECIPE_FORMAT),a
+     push hl
+     pop ix
+     ld iy,EXPBUF
+@@ -97,7 +69,6 @@
+     add ix,de
+     djnz expand_loop
+     ld a,(EXPCOUNT)
+-    ld hl,EXPBUF
+     ret
+ ; E=x, HL=width, C=opcode, IX=original rectangle. Preserves BC/DE/HL.
+ emit_piece:
