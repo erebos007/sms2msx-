@@ -23,6 +23,8 @@ bash perf-dirty10/run.sh
 python3 perf-dirty10/validate.py
 bash perf-rect11/run.sh
 python3 perf-rect11/validate.py
+bash perf-runtime12/run.sh
+python3 perf-runtime12/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -35,5 +37,6 @@ PERF-08: continuous bounded FIFO pump, producer backpressure and paced polling u
 PERF-09: generation-coherent double-buffer publication, VBlank-only R2 flip, latest admission under overload; 24 valid scenarios and 2 negative controls.
 PERF-10: physical-page dirty identities, completion-based cache tags, fenced external invalidation and coherent bitmap/SAT publication; 25 valid cases and 3 negative controls.
 PERF-11: clipped synthetic moving-object recipes, overlap restoration, adaptive full/dirty routing and ten-sprite overflow control; 25 valid cases and 2 negative controls.
+PERF-12: runtime Z80 signed clipping, physical-page footprint admission and measured cost-model rejection; 31 valid cases and 3 negative controls.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.

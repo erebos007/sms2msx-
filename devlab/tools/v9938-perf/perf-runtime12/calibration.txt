@@ -1,0 +1,2 @@
+64 1457 intercept_ms=0.502719 ms_per_pixel=0.00137897 equivalent_pixels=364.561 rmse_ms=0.465598
+256 1191 intercept_ms=1.462537 ms_per_pixel=0.00136812 equivalent_pixels=1069.014 rmse_ms=0.870140
