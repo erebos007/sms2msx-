@@ -1,0 +1,11 @@
+native 173 cases 180 commands 0 pixel failures 0 total failures
+relocated 173 cases 180 commands 0 pixel failures 0 total failures
+bad_dir 173 cases 180 commands 27 pixel failures 27 total failures
+bad_trans 173 cases 180 commands 50 pixel failures 55 total failures
+parity_00_64 2.511772 10.109106 7.535315
+parity_11_64 4.186286 7.163201 10.109106
+parity_01_64 8.434592 9.085792 8.651658
+full_width 150.3652 426.101921 427.776435
+wide_odd 12.837944 38.296767 38.513833
+overlap_2_0 2.6048 7.22522 4.868496
+PASS: independent full-VRAM oracle and descriptor oracle, both negative controls detected.

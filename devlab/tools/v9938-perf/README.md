@@ -33,6 +33,10 @@ python3 perf-mask14/validate.py
 bash perf-pixel15/run.sh
 python3 perf-pixel15/audit_tables.py
 python3 perf-pixel15/validate.py
+bash perf-blit16/run.sh
+python3 perf-blit16/validate.py
+bash perf-blit16/demo_run.sh
+python3 perf-blit16/demo_validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -49,5 +53,7 @@ PERF-12: runtime Z80 signed clipping, physical-page footprint admission and meas
 PERF-13: callable Z80 planner, 585-byte assembly-time relocatable RAM, live simulation, threshold sweep and external-writer invalidation; 23 valid cases and 3 negative controls.
 PERF-14: physical-page per-object 16-bit coverage cache, factorized LUT, runtime policy switch and boundary cases; 26 nominal and 4 negative controls.
 PERF-15: pixel-exact odd-X solid rectangles, hybrid LMMV/HMMV, direct aligned path and full-page command oracle; 68 nominal and 5 negative controls.
+
+PERF-16: native opaque/transparent VRAM copy, overlap-safe and parity-aware; 173 cases per RAM layout, full-VRAM oracle after each command, original interactive PAL/NTSC fixture at native refresh.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
