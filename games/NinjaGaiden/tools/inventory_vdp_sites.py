@@ -92,9 +92,8 @@ if len(sys.argv) > 4:
         parts['banque00.asm' if fn == 'banque00.asm' else 'autres'].extend([head] + body + [''])
     (out_dir / 'vdp-routines-banque00.txt').write_text('\n'.join(parts['banque00.asm']) + '\n', encoding='utf8')
     (out_dir / 'vdp-routines-autres.txt').write_text('\n'.join(parts['autres']) + '\n', encoding='utf8')
-    NAMED = [('VBlank_Full', 90), ('VBlank_Normal', 60), ('VRAM_NameTable_Update', 80), ('Gfx_LoadStream', 60),
-             ('Gfx_DecodeLoop', 70), ('Gfx_DecodeOp', 70), ('Wait_VBlank', 30), ('Wait_Frames', 25), ('VRAM_Copy', 40),
-             ('Dispatch_Table', 25), ('VBlank_ModeTable', 20), ('sub_0278', 30), ('Api_VRAM_Copy', 20), ('Api_FadeOrLoad', 40)]
+    NAMED = [('sub_5395', 45), ('b2_sub_9F1D', 22), ('b3_sub_81B3', 80), ('sub_0CF9', 30), ('sub_0D2B', 30),
+             ('sub_0715', 45), ('sub_07FB', 60), ('sub_1B79', 60), ('sub_5133', 50), ('sub_507E', 25), ('sub_4FC0', 40)]
     named_out = []
     for name, count in NAMED:
         hit = [(fn, n) for (fn, lb), n in lab.items() if lb == name]
