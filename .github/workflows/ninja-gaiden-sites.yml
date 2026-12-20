@@ -1,0 +1,188 @@
+name: Ninja Gaiden - sites d'appel du shim (cout par routine du jeu)
+
+# Construit la ROM v14 (inchangee) et lance site_probe.tcl : passages dans le shim et temps passe, par site d'appel, sur 600 images de jeu.
+# Rapport texte : games/NinjaGaiden/ci-logs/sites-last.txt.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/ninja-gaiden]
+    paths:
+      - 'games/NinjaGaiden/tools/site_probe.tcl'
+      - '.github/workflows/ninja-gaiden-sites.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-sites-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NG_SRC_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+
+jobs:
+  sites:
+    name: Build ROM v14 et mesure par site d'appel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dossiers de sortie et dependances Python
+        run: |
+          mkdir -p ci-logs ci-artifacts
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-numpy python3-pil
+
+      - name: Restore z88dk 2.5 cache
+        id: z88dk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Install build dependencies (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          sudo sh environment/install-dependencies.sh 2>&1 | tail -n 40 | tee -a ci-logs/setup.log
+
+      - name: Compile z88dk 2.5 (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          sh environment/install-z88dk.sh 2>&1 | tail -n 80 | tee -a ci-logs/setup.log
+
+      - name: Save z88dk cache
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Fetch SMS sources (SHA-256 verifie)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ng_src_raw"
+          curl -fsSL "$NG_SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          echo "$NG_SRC_SHA256  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+
+      - name: Build ROM v14
+        run: |
+          set -o pipefail
+          . tools/env.sh
+          export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
+          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v14.sh 2>&1 | tee ci-logs/build-v14.log
+          cp games/NinjaGaiden/build-v14/ng_msx2.rom ci-artifacts/ng_v14.rom
+          cp games/NinjaGaiden/build-v14/msx/stage2.map ci-artifacts/stage2.map
+
+      - name: Symboles de la ROM d'origine
+        run: |
+          set -eu
+          . tools/env.sh
+          Z="$Z88DK_HOME/bin/z88dk-z80asm"
+          SYM="$RUNNER_TEMP/sym"
+          mkdir -p "$SYM"
+          cp -r "$NG_SMS_SRC"/. "$SYM"/
+          cd "$SYM"
+          "$Z" -b -m fixe.asm > /dev/null
+          for b in 02 03 04 05 06 07 08 09 10 11 12 13 14 15; do "$Z" -b -m banque$b.asm > /dev/null; done
+          python3 - > "$GITHUB_WORKSPACE/ci-artifacts/symbols.txt" <<'PY'
+          import re, glob
+          for f in sorted(glob.glob('*.map')):
+              key = 'F' if f == 'fixe.map' else f[6:8]
+              for line in open(f, errors='replace'):
+                  m = re.match(r'^(\w+)\s*=\s*\$([0-9A-Fa-f]+)', line)
+                  if m:
+                      print(key, m.group(2).upper(), m.group(1))
+          PY
+          wc -l "$GITHUB_WORKSPACE/ci-artifacts/symbols.txt"
+
+      - name: Restore openMSX 22.0 cache
+        id: openmsx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Install openMSX 22.0 and runtime libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libsdl2-2.0-0 libsdl2-ttf-2.0-0 libglew2.2 libpng16-16 libtheora0 libvorbis0a libogg0 libtcl8.6 libfreetype6 libfontconfig1
+          if [ "${{ steps.openmsx-cache.outputs.cache-hit }}" != "true" ]; then
+            sh environment/install-openmsx.sh
+          fi
+
+      - name: Save openMSX cache
+        if: steps.openmsx-cache.outputs.cache-hit != 'true' && hashFiles('.tools/openmsx-22.0/bin/openmsx') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Test openMSX par site d'appel (arret : 2, 13, 31 ; marche : 13, 6)
+        continue-on-error: true
+        run: |
+          . tools/env.sh
+          mkdir -p "$OPENMSX_USER_DATA/machines" "$OPENMSX_USER_DATA/systemroms"
+          cp tests/openmsx/machines/C-BIOS_MSX2_64K.xml "$OPENMSX_USER_DATA/machines/"
+          for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
+            src=$(find "$OPENMSX_HOME" -type f -name "$rom" -print -quit)
+            test -n "$src" || { echo "C-BIOS introuvable : $rom" >&2; exit 3; }
+            cp "$src" "$OPENMSX_USER_DATA/systemroms/"
+          done
+          export SDL_AUDIODRIVER=dummy
+          for pair in 2:0 13:0 31:0 13:1 6:1; do
+            sel=${pair%%:*}
+            walk=${pair##*:}
+            PROBE_OUT="$PWD/ci-artifacts/site-$sel-$walk.txt" NG_MENU_SEL=$sel NG_SITE_WALK=$walk NG_SITE_FRAMES=600 \
+              timeout 1500 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K -cart ci-artifacts/ng_v14.rom -romtype ASCII8 \
+              -script games/NinjaGaiden/tools/site_probe.tcl 2>&1 | tail -n 10 | tee ci-artifacts/openmsx-site-$sel-$walk.log
+          done
+
+      - name: Publish artifacts (7 days)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-gaiden-sites-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            ci-artifacts/
+            ci-logs/
+
+      - name: Commit report (text only)
+        if: ${{ !cancelled() && github.ref_type == 'branch' }}
+        run: |
+          set -eu
+          REP="$RUNNER_TEMP/sites-report.txt"
+          {
+            echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
+            echo "rom : $(sha256sum ci-artifacts/ng_v14.rom 2>/dev/null | cut -d' ' -f1)"
+            for pair in 2:0 13:0 31:0 13:1 6:1; do
+              echo "--- ligne ${pair%%:*} marche ${pair##*:}"
+              cat ci-artifacts/site-${pair%%:*}-${pair##*:}.txt 2>/dev/null || echo "pas de sortie"
+            done
+          } > "$REP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
+            mkdir -p games/NinjaGaiden/ci-logs
+            cp "$REP" games/NinjaGaiden/ci-logs/sites-last.txt
+            git add -A games/NinjaGaiden/ci-logs
+            git commit -q -m "CI sites du shim : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 3
+          done
+          exit 1
