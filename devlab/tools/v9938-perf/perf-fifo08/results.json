@@ -1,0 +1,2251 @@
+{
+  "cases": {
+    "frame_c4_b1_w64": {
+      "mode": "frame",
+      "capacity": 4,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 2950.355981,
+      "commands_per_s": 28.471141,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 287,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.411126,
+        "median": 139.449008,
+        "p95": 139.450405,
+        "max": 139.450684
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704208,
+        "p95": 39.705326,
+        "max": 39.785503
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.001577,
+      "rom_sha256": "508943c1822ea640189c9b1622b34b08c975fa6f6c3d1f5fc5b3917f2e3f99bf"
+    },
+    "frame_c4_b1_w1024": {
+      "mode": "frame",
+      "capacity": 4,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 2950.356819,
+      "commands_per_s": 28.471133,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 244,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.410288,
+        "median": 139.449288,
+        "p95": 139.450126,
+        "max": 139.450964
+      },
+      "observed_service_ms": {
+        "min": 19.767876,
+        "median": 39.704767,
+        "p95": 39.705326,
+        "max": 39.787459
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240053,
+      "max_audio_gap_ms": 17.327621,
+      "max_audio_schedule_error_ms": 0.003253,
+      "rom_sha256": "014b47c08fb0945dca452d9acde74804e5c22d00122a583e6697ede34e6fef0a"
+    },
+    "frame_c4_b4_w64": {
+      "mode": "frame",
+      "capacity": 4,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 2950.35626,
+      "commands_per_s": 28.471138,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 305,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.411406,
+        "median": 139.449008,
+        "p95": 139.450405,
+        "max": 139.530024
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704208,
+        "p95": 39.705605,
+        "max": 39.786342
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.001565,
+      "rom_sha256": "16ef9bf6181b5554dcd665893ffef424d4acdd2e423c153347e1994e7ec425b2"
+    },
+    "frame_c4_b4_w1024": {
+      "mode": "frame",
+      "capacity": 4,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 2930.419369,
+      "commands_per_s": 28.664839,
+      "frames": 148,
+      "ticks": 176,
+      "polls": 146,
+      "full_wait_iterations": 252,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 22.871063,
+        "median": 139.449288,
+        "p95": 139.450126,
+        "max": 139.451243
+      },
+      "observed_service_ms": {
+        "min": 19.767876,
+        "median": 39.704767,
+        "p95": 39.705326,
+        "max": 39.705884
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240891,
+      "max_audio_gap_ms": 17.326504,
+      "max_audio_schedule_error_ms": 0.002415,
+      "rom_sha256": "d3a88ee438ff13ac740c72b4a4b45b0b7581d552f89588f43b0e49f3e5571e2e"
+    },
+    "frame_c4_b8_w64": {
+      "mode": "frame",
+      "capacity": 4,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 2950.357098,
+      "commands_per_s": 28.47113,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 307,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.410847,
+        "median": 139.449148,
+        "p95": 139.450405,
+        "max": 139.531421
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704208,
+        "p95": 39.705605,
+        "max": 39.786342
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.001565,
+      "rom_sha256": "9add2d27d423ae164d320c59f6d4fca9ffe863b5a47ae8c751b4f4d394de35ca"
+    },
+    "frame_c4_b8_w1024": {
+      "mode": "frame",
+      "capacity": 4,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 2930.419369,
+      "commands_per_s": 28.664839,
+      "frames": 148,
+      "ticks": 176,
+      "polls": 146,
+      "full_wait_iterations": 252,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 22.871063,
+        "median": 139.449288,
+        "p95": 139.450126,
+        "max": 139.450405
+      },
+      "observed_service_ms": {
+        "min": 19.767876,
+        "median": 39.704767,
+        "p95": 39.705326,
+        "max": 39.705884
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240891,
+      "max_audio_gap_ms": 17.326504,
+      "max_audio_schedule_error_ms": 0.002415,
+      "rom_sha256": "ebde25a18dd7d176bee6d92845c81513f869b6a608dd7735fe98c957cca3a0ce"
+    },
+    "frame_c8_b1_w64": {
+      "mode": "frame",
+      "capacity": 8,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 2950.355981,
+      "commands_per_s": 28.471141,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 252,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.411126,
+        "median": 279.005293,
+        "p95": 279.00641,
+        "max": 279.007527
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704488,
+        "p95": 39.705605,
+        "max": 39.785503
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.001593,
+      "rom_sha256": "ca1a7035a1f3d5efe2428207184055d826e996f811a7dd2f5fe981c96a539cfb"
+    },
+    "frame_c8_b1_w1024": {
+      "mode": "frame",
+      "capacity": 8,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 2950.35654,
+      "commands_per_s": 28.471135,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 215,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.410288,
+        "median": 279.005293,
+        "p95": 279.006689,
+        "max": 279.007248
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704767,
+        "p95": 39.705326,
+        "max": 39.787459
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240053,
+      "max_audio_gap_ms": 17.327621,
+      "max_audio_schedule_error_ms": 0.003253,
+      "rom_sha256": "9f570d2775cad949921fcefbbdec1b2bc27a5357da74e6804bccfe038c2dbbfc"
+    },
+    "frame_c8_b4_w64": {
+      "mode": "frame",
+      "capacity": 8,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 2950.35626,
+      "commands_per_s": 28.471138,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 287,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.411406,
+        "median": 279.005293,
+        "p95": 279.006689,
+        "max": 279.007527
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704208,
+        "p95": 39.705605,
+        "max": 39.785783
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.001577,
+      "rom_sha256": "39a0e440eb06c092abb49a71cb5e7557d305ca15ce6f4e0098d61363b1d15187"
+    },
+    "frame_c8_b4_w1024": {
+      "mode": "frame",
+      "capacity": 8,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 2910.482757,
+      "commands_per_s": 28.861191,
+      "frames": 147,
+      "ticks": 175,
+      "polls": 145,
+      "full_wait_iterations": 233,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 22.871063,
+        "median": 279.005293,
+        "p95": 279.006689,
+        "max": 279.006689
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704767,
+        "p95": 39.705326,
+        "max": 39.705326
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240891,
+      "max_audio_gap_ms": 17.326504,
+      "max_audio_schedule_error_ms": 0.002415,
+      "rom_sha256": "856a7eb18709027c4e070ecb07b771a04a3a9b0f8f456cc138bc3428b6121b26"
+    },
+    "frame_c8_b8_w64": {
+      "mode": "frame",
+      "capacity": 8,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 2950.356819,
+      "commands_per_s": 28.471133,
+      "frames": 149,
+      "ticks": 177,
+      "polls": 147,
+      "full_wait_iterations": 290,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 19.411406,
+        "median": 279.005293,
+        "p95": 279.006689,
+        "max": 279.087985
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704208,
+        "p95": 39.705605,
+        "max": 39.786342
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.001565,
+      "rom_sha256": "7204c140d687fea331b12be4317d0f89af4678c35a2a525554a75c075e7727e3"
+    },
+    "frame_c8_b8_w1024": {
+      "mode": "frame",
+      "capacity": 8,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 2910.482757,
+      "commands_per_s": 28.861191,
+      "frames": 147,
+      "ticks": 175,
+      "polls": 145,
+      "full_wait_iterations": 233,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 22.871063,
+        "median": 279.005293,
+        "p95": 279.00641,
+        "max": 279.006689
+      },
+      "observed_service_ms": {
+        "min": 19.768155,
+        "median": 39.704767,
+        "p95": 39.705326,
+        "max": 39.705884
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240891,
+      "max_audio_gap_ms": 17.326504,
+      "max_audio_schedule_error_ms": 0.002415,
+      "rom_sha256": "f4a90374213c037c9028b6c506d9fb9ebb72ca856df81ec5accb717d0b7161c7"
+    },
+    "eager_c4_b1_w64": {
+      "mode": "eager",
+      "capacity": 4,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.895705,
+      "commands_per_s": 50.182338,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 3688,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 0.876927,
+        "median": 5.872255,
+        "p95": 16.320789,
+        "max": 23.441806
+      },
+      "observed_service_ms": {
+        "min": 2.421537,
+        "median": 22.29585,
+        "p95": 23.123889,
+        "max": 35.934176
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.410794,
+        "max": 7.90743
+      },
+      "min_audio_gap_ms": 16.238935,
+      "max_audio_gap_ms": 17.329018,
+      "max_audio_schedule_error_ms": 0.030072,
+      "rom_sha256": "232e9098077fba46d93e9fe775836789ef10d4ff9f0321471004115c597d50ab"
+    },
+    "eager_c4_b1_w1024": {
+      "mode": "eager",
+      "capacity": 4,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1754.160375,
+      "commands_per_s": 47.886157,
+      "frames": 89,
+      "ticks": 105,
+      "polls": 6001,
+      "full_wait_iterations": 275,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 11.33049,
+        "median": 74.518549,
+        "p95": 80.00095,
+        "max": 80.673102
+      },
+      "observed_service_ms": {
+        "min": 3.26047,
+        "median": 22.932524,
+        "p95": 32.749414,
+        "max": 33.348652
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.239773,
+      "max_audio_gap_ms": 17.348853,
+      "max_audio_schedule_error_ms": 0.036417,
+      "rom_sha256": "2532329e499fd7b6db68a50c4cbaf82390da6f2ed08f3f62bd1a893ceee7cd8b"
+    },
+    "eager_c4_b4_w64": {
+      "mode": "eager",
+      "capacity": 4,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1524.594327,
+      "commands_per_s": 55.096624,
+      "frames": 77,
+      "ticks": 92,
+      "polls": 9765,
+      "full_wait_iterations": 9014,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 0.876927,
+        "median": 71.786777,
+        "p95": 72.908987,
+        "max": 73.073254
+      },
+      "observed_service_ms": {
+        "min": 2.456178,
+        "median": 22.542111,
+        "p95": 23.103495,
+        "max": 23.103495
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.205691,
+      "max_audio_gap_ms": 17.346059,
+      "max_audio_schedule_error_ms": 0.037044,
+      "rom_sha256": "aae9978fae35973b99c7d7d0bf1229b64a2b3e609a6e28ebc5d7c2cf2accaccc"
+    },
+    "eager_c4_b4_w1024": {
+      "mode": "eager",
+      "capacity": 4,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1707.272293,
+      "commands_per_s": 49.20129,
+      "frames": 86,
+      "ticks": 103,
+      "polls": 5027,
+      "full_wait_iterations": 4430,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 11.33049,
+        "median": 79.851769,
+        "p95": 81.568188,
+        "max": 81.708709
+      },
+      "observed_service_ms": {
+        "min": 8.615341,
+        "median": 22.437209,
+        "p95": 23.119419,
+        "max": 34.328665
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.239773,
+      "max_audio_gap_ms": 17.357234,
+      "max_audio_schedule_error_ms": 0.037615,
+      "rom_sha256": "6a063b874048c4e935bdffa73d0ed8d429e7c0307efd3bfb7dfb273c5900341b"
+    },
+    "eager_c4_b8_w64": {
+      "mode": "eager",
+      "capacity": 4,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1524.594048,
+      "commands_per_s": 55.096634,
+      "frames": 77,
+      "ticks": 92,
+      "polls": 9744,
+      "full_wait_iterations": 9121,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 0.876927,
+        "median": 71.786777,
+        "p95": 72.908987,
+        "max": 73.216568
+      },
+      "observed_service_ms": {
+        "min": 2.456178,
+        "median": 22.542111,
+        "p95": 23.103495,
+        "max": 23.136181
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.211837,
+      "max_audio_gap_ms": 17.346059,
+      "max_audio_schedule_error_ms": 0.037056,
+      "rom_sha256": "2f97b0a40271f24a1af3c41206589ee149a22e07e4be0d2a610d72beb9f8a8bf"
+    },
+    "eager_c4_b8_w1024": {
+      "mode": "eager",
+      "capacity": 4,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1707.272572,
+      "commands_per_s": 49.201282,
+      "frames": 86,
+      "ticks": 103,
+      "polls": 5027,
+      "full_wait_iterations": 4431,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 11.33049,
+        "median": 79.851769,
+        "p95": 81.571541,
+        "max": 81.711223
+      },
+      "observed_service_ms": {
+        "min": 8.591595,
+        "median": 22.437209,
+        "p95": 23.119419,
+        "max": 34.328665
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.240053,
+      "max_audio_gap_ms": 17.357793,
+      "max_audio_schedule_error_ms": 0.036218,
+      "rom_sha256": "a841c8ed2c9d0849d600074b4bc266316184779b52e64dbebd406117e7c65194"
+    },
+    "eager_c8_b1_w64": {
+      "mode": "eager",
+      "capacity": 8,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.895705,
+      "commands_per_s": 50.182338,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 3688,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 0.876927,
+        "median": 5.872255,
+        "p95": 16.320789,
+        "max": 23.441806
+      },
+      "observed_service_ms": {
+        "min": 2.421537,
+        "median": 22.29585,
+        "p95": 23.123889,
+        "max": 35.934176
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.410794,
+        "max": 7.90743
+      },
+      "min_audio_gap_ms": 16.238935,
+      "max_audio_gap_ms": 17.329018,
+      "max_audio_schedule_error_ms": 0.030072,
+      "rom_sha256": "29eff8ca1b97a10b963a1104521766d29189ed6b953cec8ecf138b94f275ee88"
+    },
+    "eager_c8_b1_w1024": {
+      "mode": "eager",
+      "capacity": 8,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1794.03332,
+      "commands_per_s": 46.821873,
+      "frames": 91,
+      "ticks": 108,
+      "polls": 6451,
+      "full_wait_iterations": 0,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 11.33049,
+        "median": 84.390195,
+        "p95": 137.420259,
+        "max": 150.920857
+      },
+      "observed_service_ms": {
+        "min": 2.577981,
+        "median": 23.060752,
+        "p95": 33.228804,
+        "max": 33.348652
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.239494,
+      "max_audio_gap_ms": 17.334885,
+      "max_audio_schedule_error_ms": 0.036515,
+      "rom_sha256": "2b80600e42d76c84ba63a131f112fd201848a00ad229085eabb08a12dc9dfa6c"
+    },
+    "eager_c8_b4_w64": {
+      "mode": "eager",
+      "capacity": 8,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1514.920472,
+      "commands_per_s": 55.448455,
+      "frames": 77,
+      "ticks": 91,
+      "polls": 9841,
+      "full_wait_iterations": 8425,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 0.876927,
+        "median": 144.093174,
+        "p95": 144.745212,
+        "max": 144.894393
+      },
+      "observed_service_ms": {
+        "min": 2.456178,
+        "median": 22.542111,
+        "p95": 23.103495,
+        "max": 23.256866
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.210999,
+      "max_audio_gap_ms": 17.351088,
+      "max_audio_schedule_error_ms": 0.034182,
+      "rom_sha256": "83f9261987f4a26b3293f7d256a60f7e914fd87b47d43cf9e62c86ccc52f7665"
+    },
+    "eager_c8_b4_w1024": {
+      "mode": "eager",
+      "capacity": 8,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1723.960447,
+      "commands_per_s": 48.725016,
+      "frames": 87,
+      "ticks": 104,
+      "polls": 5175,
+      "full_wait_iterations": 4032,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 11.33049,
+        "median": 159.590395,
+        "p95": 162.366167,
+        "max": 163.250357
+      },
+      "observed_service_ms": {
+        "min": 2.712635,
+        "median": 22.471152,
+        "p95": 23.119419,
+        "max": 34.328665
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.21044,
+      "max_audio_gap_ms": 17.34131,
+      "max_audio_schedule_error_ms": 0.032295,
+      "rom_sha256": "bdf738a4146dfefb85ffa1d479f9682131166496195e878581e0b32e98b9a5dd"
+    },
+    "eager_c8_b8_w64": {
+      "mode": "eager",
+      "capacity": 8,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1524.594606,
+      "commands_per_s": 55.096614,
+      "frames": 77,
+      "ticks": 92,
+      "polls": 9819,
+      "full_wait_iterations": 8558,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 0.876927,
+        "median": 144.129352,
+        "p95": 144.745212,
+        "max": 144.918698
+      },
+      "observed_service_ms": {
+        "min": 2.456178,
+        "median": 22.540295,
+        "p95": 23.103495,
+        "max": 23.137857
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.217704,
+      "max_audio_gap_ms": 17.351088,
+      "max_audio_schedule_error_ms": 0.032506,
+      "rom_sha256": "f89f4e64bae524181d6483baf814d659595b2657e0975a56bc85dfcc3ca48e53"
+    },
+    "eager_c8_b8_w1024": {
+      "mode": "eager",
+      "capacity": 8,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1723.960727,
+      "commands_per_s": 48.725008,
+      "frames": 87,
+      "ticks": 104,
+      "polls": 5175,
+      "full_wait_iterations": 4033,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 11.33049,
+        "median": 159.6499,
+        "p95": 162.372871,
+        "max": 163.256224
+      },
+      "observed_service_ms": {
+        "min": 2.712635,
+        "median": 22.437209,
+        "p95": 23.119419,
+        "max": 34.328665
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.240891,
+      "max_audio_gap_ms": 17.350529,
+      "max_audio_schedule_error_ms": 0.055972,
+      "rom_sha256": "9b927f643d9efc168caa6c6453706607964541a732bf1d37a2a66034821bc4bd"
+    },
+    "sliced_c4_b1_w64": {
+      "mode": "sliced",
+      "capacity": 4,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.895425,
+      "commands_per_s": 50.182346,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 3701,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 6.112369,
+        "p95": 16.309894,
+        "max": 23.659711
+      },
+      "observed_service_ms": {
+        "min": 2.541384,
+        "median": 22.320155,
+        "p95": 23.124447,
+        "max": 35.706493
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.639594,
+        "max": 8.13623
+      },
+      "min_audio_gap_ms": 16.221335,
+      "max_audio_gap_ms": 17.36338,
+      "max_audio_schedule_error_ms": 0.037814,
+      "rom_sha256": "52b857d19870385e8b47f539644b095b50b04df1fef2c7d68f47dc8d6f8ce482"
+    },
+    "sliced_c4_b1_w1024": {
+      "mode": "sliced",
+      "capacity": 4,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1670.839171,
+      "commands_per_s": 50.274139,
+      "frames": 84,
+      "ticks": 100,
+      "polls": 1423,
+      "full_wait_iterations": 0,
+      "peak_pending": 1,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 7.126604,
+        "p95": 13.619887,
+        "max": 19.197133
+      },
+      "observed_service_ms": {
+        "min": 2.740013,
+        "median": 22.872739,
+        "p95": 23.995228,
+        "max": 35.79589
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 5.64122,
+        "max": 6.631848
+      },
+      "min_audio_gap_ms": 16.225526,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.025061,
+      "rom_sha256": "8b61f3686de6ba61db78dff503842ccf091856c68fbfe0eb33e53dd024b8dcac"
+    },
+    "sliced_c4_b4_w64": {
+      "mode": "sliced",
+      "capacity": 4,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1514.920751,
+      "commands_per_s": 55.448445,
+      "frames": 77,
+      "ticks": 91,
+      "polls": 9625,
+      "full_wait_iterations": 8886,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 71.840415,
+        "p95": 72.985254,
+        "max": 73.275235
+      },
+      "observed_service_ms": {
+        "min": 2.39835,
+        "median": 22.554123,
+        "p95": 23.078352,
+        "max": 23.366657
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.208764,
+      "max_audio_gap_ms": 17.351088,
+      "max_audio_schedule_error_ms": 0.03566,
+      "rom_sha256": "21f7ee5711e3e84e2666b2b984baf613b4427e9d46c9cf87a47e578a4cece6e0"
+    },
+    "sliced_c4_b4_w1024": {
+      "mode": "sliced",
+      "capacity": 4,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1554.793696,
+      "commands_per_s": 54.02646,
+      "frames": 79,
+      "ticks": 93,
+      "polls": 2336,
+      "full_wait_iterations": 577,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 63.310281,
+        "p95": 73.406816,
+        "max": 74.410016
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 22.809044,
+        "p95": 23.766428,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.429943
+      },
+      "min_audio_gap_ms": 16.240612,
+      "max_audio_gap_ms": 17.326504,
+      "max_audio_schedule_error_ms": 0.035579,
+      "rom_sha256": "22c330b4709822a9675d4a9f90cef5db6e212787a1b4a32549b1eeaf77e1256b"
+    },
+    "sliced_c4_b8_w64": {
+      "mode": "sliced",
+      "capacity": 4,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1514.920751,
+      "commands_per_s": 55.448445,
+      "frames": 77,
+      "ticks": 91,
+      "polls": 9605,
+      "full_wait_iterations": 8986,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 71.770435,
+        "p95": 72.964301,
+        "max": 73.275235
+      },
+      "observed_service_ms": {
+        "min": 2.39835,
+        "median": 22.625781,
+        "p95": 23.078352,
+        "max": 23.366657
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.208764,
+      "max_audio_gap_ms": 17.338237,
+      "max_audio_schedule_error_ms": 0.036137,
+      "rom_sha256": "2f531871a1b587da8df4395511447e91edd93501665cff95ee05f5d097472f9c"
+    },
+    "sliced_c4_b8_w1024": {
+      "mode": "sliced",
+      "capacity": 4,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1554.793696,
+      "commands_per_s": 54.02646,
+      "frames": 79,
+      "ticks": 93,
+      "polls": 2336,
+      "full_wait_iterations": 577,
+      "peak_pending": 4,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 63.310281,
+        "p95": 73.406816,
+        "max": 74.410016
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 22.809044,
+        "p95": 23.766428,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.429943
+      },
+      "min_audio_gap_ms": 16.238656,
+      "max_audio_gap_ms": 17.327621,
+      "max_audio_schedule_error_ms": 0.036975,
+      "rom_sha256": "71e6becf4afdef66923f5d1a2f430f68273b4ae21e0fd5084666621366c49f53"
+    },
+    "sliced_c8_b1_w64": {
+      "mode": "sliced",
+      "capacity": 8,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.895425,
+      "commands_per_s": 50.182346,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 3701,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 6.112369,
+        "p95": 16.309894,
+        "max": 23.659711
+      },
+      "observed_service_ms": {
+        "min": 2.541384,
+        "median": 22.320155,
+        "p95": 23.124447,
+        "max": 35.706493
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.639594,
+        "max": 8.13623
+      },
+      "min_audio_gap_ms": 16.221335,
+      "max_audio_gap_ms": 17.36338,
+      "max_audio_schedule_error_ms": 0.037814,
+      "rom_sha256": "94bc16ea336052e3ca83b6ec464cae458c157d08fff4fe204f7fd882a164568c"
+    },
+    "sliced_c8_b1_w1024": {
+      "mode": "sliced",
+      "capacity": 8,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1670.839171,
+      "commands_per_s": 50.274139,
+      "frames": 84,
+      "ticks": 100,
+      "polls": 1423,
+      "full_wait_iterations": 0,
+      "peak_pending": 1,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 7.126604,
+        "p95": 13.619887,
+        "max": 19.197133
+      },
+      "observed_service_ms": {
+        "min": 2.740013,
+        "median": 22.872739,
+        "p95": 23.995228,
+        "max": 35.79589
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 5.64122,
+        "max": 6.631848
+      },
+      "min_audio_gap_ms": 16.225526,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.025061,
+      "rom_sha256": "9b6ef90a34831fea69cba08506ab79ef7f1250ce907a800e2db5a05895396ad2"
+    },
+    "sliced_c8_b4_w64": {
+      "mode": "sliced",
+      "capacity": 8,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1514.920751,
+      "commands_per_s": 55.448445,
+      "frames": 77,
+      "ticks": 91,
+      "polls": 9704,
+      "full_wait_iterations": 8304,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 144.012577,
+        "p95": 144.620056,
+        "max": 145.001669
+      },
+      "observed_service_ms": {
+        "min": 2.39835,
+        "median": 22.603152,
+        "p95": 23.077793,
+        "max": 23.342352
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.430781
+      },
+      "min_audio_gap_ms": 16.204573,
+      "max_audio_gap_ms": 17.333209,
+      "max_audio_schedule_error_ms": 0.038162,
+      "rom_sha256": "313c16133c1de1e28b531f671aa398c188865c87940de87ea4b16da3d4723026"
+    },
+    "sliced_c8_b4_w1024": {
+      "mode": "sliced",
+      "capacity": 8,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1554.793696,
+      "commands_per_s": 54.02646,
+      "frames": 79,
+      "ticks": 93,
+      "polls": 2455,
+      "full_wait_iterations": 144,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 85.864544,
+        "p95": 145.473517,
+        "max": 147.896451
+      },
+      "observed_service_ms": {
+        "min": 2.450311,
+        "median": 22.887266,
+        "p95": 23.766428,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.229437,
+      "max_audio_gap_ms": 17.337399,
+      "max_audio_schedule_error_ms": 0.036137,
+      "rom_sha256": "e9ec35fe2da68419e9402e30ce94893d9ea714f1bb29b6d984b2318b7f5d978a"
+    },
+    "sliced_c8_b8_w64": {
+      "mode": "sliced",
+      "capacity": 8,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1514.92131,
+      "commands_per_s": 55.448425,
+      "frames": 77,
+      "ticks": 91,
+      "polls": 9679,
+      "full_wait_iterations": 8437,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 144.089821,
+        "p95": 144.742698,
+        "max": 144.886012
+      },
+      "observed_service_ms": {
+        "min": 2.436343,
+        "median": 22.625781,
+        "p95": 23.084778,
+        "max": 23.342352
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.217704,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.037056,
+      "rom_sha256": "014dcc2a8072f58fbf815b0d4bc012f66720143db78b436494356719524a7d77"
+    },
+    "sliced_c8_b8_w1024": {
+      "mode": "sliced",
+      "capacity": 8,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1554.793696,
+      "commands_per_s": 54.02646,
+      "frames": 79,
+      "ticks": 93,
+      "polls": 2455,
+      "full_wait_iterations": 144,
+      "peak_pending": 8,
+      "background_slices": 0,
+      "background_iterations": 0,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 85.864544,
+        "p95": 145.473517,
+        "max": 147.896451
+      },
+      "observed_service_ms": {
+        "min": 2.450311,
+        "median": 22.887266,
+        "p95": 23.766428,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.220218,
+      "max_audio_gap_ms": 17.346059,
+      "max_audio_schedule_error_ms": 0.033145,
+      "rom_sha256": "ab84be701366286e780bbe2a9e341aa92f41d759984f994271f37dcd6829abf1"
+    },
+    "paced64_c4_b1_w64": {
+      "mode": "paced64",
+      "capacity": 4,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.896543,
+      "commands_per_s": 50.182313,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 878,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 674,
+      "background_iterations": 43136,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 6.542172,
+        "p95": 17.513399,
+        "max": 23.796041
+      },
+      "observed_service_ms": {
+        "min": 2.702019,
+        "median": 22.575495,
+        "p95": 23.38733,
+        "max": 35.705097
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.639594,
+        "max": 4.888051
+      },
+      "min_audio_gap_ms": 16.24145,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.038174,
+      "rom_sha256": "16e8a34a418bf3ced8cb4dc3a5d5f2b3a74e90a93bde6dda3c5a89be8b65f112"
+    },
+    "paced64_c4_b1_w1024": {
+      "mode": "paced64",
+      "capacity": 4,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1670.838053,
+      "commands_per_s": 50.274172,
+      "frames": 84,
+      "ticks": 100,
+      "polls": 1389,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 16,
+      "background_iterations": 1024,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 7.388928,
+        "p95": 17.659507,
+        "max": 20.367672
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 22.873298,
+        "p95": 23.811965,
+        "max": 35.797287
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 5.902706,
+        "max": 6.632407
+      },
+      "min_audio_gap_ms": 16.22832,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.025061,
+      "rom_sha256": "3cc4709b0d57b4c1d9dbae08683f6b8acfd6bf2c80fdb06cf75f7da9c5d46f7d"
+    },
+    "paced64_c4_b4_w64": {
+      "mode": "paced64",
+      "capacity": 4,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1534.857643,
+      "commands_per_s": 54.728203,
+      "frames": 78,
+      "ticks": 92,
+      "polls": 2070,
+      "full_wait_iterations": 1862,
+      "peak_pending": 4,
+      "background_slices": 1986,
+      "background_iterations": 127104,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 72.735222,
+        "p95": 73.803235,
+        "max": 74.124225
+      },
+      "observed_service_ms": {
+        "min": 2.494172,
+        "median": 22.876231,
+        "p95": 23.431749,
+        "max": 23.75274
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.222453,
+      "max_audio_gap_ms": 17.327342,
+      "max_audio_schedule_error_ms": 0.033704,
+      "rom_sha256": "7548b5d51a42c57fdcc2e4cf1ccf3aa828e4a684496dcaffa9d7b783d5147d91"
+    },
+    "paced64_c4_b4_w1024": {
+      "mode": "paced64",
+      "capacity": 4,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1554.793696,
+      "commands_per_s": 54.02646,
+      "frames": 79,
+      "ticks": 93,
+      "polls": 1550,
+      "full_wait_iterations": 127,
+      "peak_pending": 4,
+      "background_slices": 206,
+      "background_iterations": 13184,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 64.017494,
+        "p95": 74.138752,
+        "max": 75.152568
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 22.887266,
+        "p95": 23.764752,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240612,
+      "max_audio_gap_ms": 17.326224,
+      "max_audio_schedule_error_ms": 0.033623,
+      "rom_sha256": "afa9089ebef483799f99004cc86376f4b53ba8fa81014e2b6bda58bd9629a9aa"
+    },
+    "paced64_c4_b8_w64": {
+      "mode": "paced64",
+      "capacity": 4,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1534.857363,
+      "commands_per_s": 54.728213,
+      "frames": 78,
+      "ticks": 92,
+      "polls": 2067,
+      "full_wait_iterations": 1882,
+      "peak_pending": 4,
+      "background_slices": 1983,
+      "background_iterations": 126912,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 72.47625,
+        "p95": 73.803235,
+        "max": 74.124225
+      },
+      "observed_service_ms": {
+        "min": 2.494172,
+        "median": 22.79759,
+        "p95": 23.431749,
+        "max": 23.75274
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.429943
+      },
+      "min_audio_gap_ms": 16.227481,
+      "max_audio_gap_ms": 17.326504,
+      "max_audio_schedule_error_ms": 0.033902,
+      "rom_sha256": "1727b1b8f07dedeea78ffddd3ccf9d8bf489da00c073fb871d6035c3aeab95cf"
+    },
+    "paced64_c4_b8_w1024": {
+      "mode": "paced64",
+      "capacity": 4,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1554.793696,
+      "commands_per_s": 54.02646,
+      "frames": 79,
+      "ticks": 93,
+      "polls": 1550,
+      "full_wait_iterations": 127,
+      "peak_pending": 4,
+      "background_slices": 206,
+      "background_iterations": 13184,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 64.017494,
+        "p95": 74.138752,
+        "max": 75.152568
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 22.887685,
+        "p95": 23.76559,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240332,
+      "max_audio_gap_ms": 17.327621,
+      "max_audio_schedule_error_ms": 0.02672,
+      "rom_sha256": "74cf5984488786e4326fc0bd1ab888506b694dce22af16212475915cebd47c9c"
+    },
+    "paced64_c8_b1_w64": {
+      "mode": "paced64",
+      "capacity": 8,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.896543,
+      "commands_per_s": 50.182313,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 878,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 674,
+      "background_iterations": 43136,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 6.542172,
+        "p95": 17.513399,
+        "max": 23.796041
+      },
+      "observed_service_ms": {
+        "min": 2.702019,
+        "median": 22.575495,
+        "p95": 23.38733,
+        "max": 35.705097
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.639594,
+        "max": 4.888051
+      },
+      "min_audio_gap_ms": 16.24145,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.038174,
+      "rom_sha256": "81bca086190139a5ef9aa08b8e709144f8b2c0950ff3185e05a94e0765b46a64"
+    },
+    "paced64_c8_b1_w1024": {
+      "mode": "paced64",
+      "capacity": 8,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1670.838053,
+      "commands_per_s": 50.274172,
+      "frames": 84,
+      "ticks": 100,
+      "polls": 1389,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 16,
+      "background_iterations": 1024,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 7.388928,
+        "p95": 17.659507,
+        "max": 20.367672
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 22.873298,
+        "p95": 23.811965,
+        "max": 35.797287
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 5.902706,
+        "max": 6.632407
+      },
+      "min_audio_gap_ms": 16.22832,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.025061,
+      "rom_sha256": "160f32befd28a659f1e386af52e49f9dd210356ba912f49b3361c37703271c1b"
+    },
+    "paced64_c8_b4_w64": {
+      "mode": "paced64",
+      "capacity": 8,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1541.282202,
+      "commands_per_s": 54.500078,
+      "frames": 78,
+      "ticks": 93,
+      "polls": 2078,
+      "full_wait_iterations": 1741,
+      "peak_pending": 8,
+      "background_slices": 1993,
+      "background_iterations": 127552,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 145.732907,
+        "p95": 146.784857,
+        "max": 147.998419
+      },
+      "observed_service_ms": {
+        "min": 2.494172,
+        "median": 23.059914,
+        "p95": 23.431749,
+        "max": 23.953044
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.212675,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.061658,
+      "rom_sha256": "44b63fa6f2adf8c9fb72823e34203ae1e4e216b63cc19bea27072b99de8a71ec"
+    },
+    "paced64_c8_b4_w1024": {
+      "mode": "paced64",
+      "capacity": 8,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1557.52449,
+      "commands_per_s": 53.931736,
+      "frames": 79,
+      "ticks": 94,
+      "polls": 1561,
+      "full_wait_iterations": 31,
+      "peak_pending": 8,
+      "background_slices": 216,
+      "background_iterations": 13824,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 85.864544,
+        "p95": 147.155295,
+        "max": 148.25767
+      },
+      "observed_service_ms": {
+        "min": 2.733308,
+        "median": 22.887266,
+        "p95": 23.766428,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.229437,
+      "max_audio_gap_ms": 17.337399,
+      "max_audio_schedule_error_ms": 0.023926,
+      "rom_sha256": "094bb567371a77b1cf85ed6c7e1c34f9f46f188c6e21169a386fbc82c557ab7b"
+    },
+    "paced64_c8_b8_w64": {
+      "mode": "paced64",
+      "capacity": 8,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1534.858201,
+      "commands_per_s": 54.728183,
+      "frames": 78,
+      "ticks": 92,
+      "polls": 2072,
+      "full_wait_iterations": 1765,
+      "peak_pending": 8,
+      "background_slices": 1988,
+      "background_iterations": 127232,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 145.676336,
+        "p95": 146.784857,
+        "max": 147.998419
+      },
+      "observed_service_ms": {
+        "min": 2.494172,
+        "median": 22.79759,
+        "p95": 23.431749,
+        "max": 23.75274
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.24145,
+      "max_audio_gap_ms": 17.326224,
+      "max_audio_schedule_error_ms": 0.032028,
+      "rom_sha256": "df78eb7cba3f0b12cf11f26475d3078cdd8ae320d58264dca8da6ab1ae79420e"
+    },
+    "paced64_c8_b8_w1024": {
+      "mode": "paced64",
+      "capacity": 8,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1557.52449,
+      "commands_per_s": 53.931736,
+      "frames": 79,
+      "ticks": 94,
+      "polls": 1561,
+      "full_wait_iterations": 31,
+      "peak_pending": 8,
+      "background_slices": 216,
+      "background_iterations": 13824,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 85.864544,
+        "p95": 147.155295,
+        "max": 148.25767
+      },
+      "observed_service_ms": {
+        "min": 2.733308,
+        "median": 22.887266,
+        "p95": 23.766428,
+        "max": 23.894378
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.220218,
+      "max_audio_gap_ms": 17.346059,
+      "max_audio_schedule_error_ms": 0.033145,
+      "rom_sha256": "496cde4c82017b27a08ddb50c7d3824386df50ca41dc2f45b7b5ebf2c2920faf"
+    },
+    "paced256_c4_b1_w64": {
+      "mode": "paced256",
+      "capacity": 4,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.895705,
+      "commands_per_s": 50.182338,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 514,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 326,
+      "background_iterations": 83456,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 10.563633,
+        "p95": 22.276295,
+        "max": 23.359393
+      },
+      "observed_service_ms": {
+        "min": 2.680229,
+        "median": 24.062835,
+        "p95": 24.607876,
+        "max": 35.706493
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.204064,
+        "max": 1.639035
+      },
+      "min_audio_gap_ms": 16.238935,
+      "max_audio_gap_ms": 17.328459,
+      "max_audio_schedule_error_ms": 0.094047,
+      "rom_sha256": "d7b0ec3e379ce8b31f11511eaf183f81df23ef9fa19bbb2eec1ef94a738fb054"
+    },
+    "paced256_c4_b1_w1024": {
+      "mode": "paced256",
+      "capacity": 4,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1670.839171,
+      "commands_per_s": 50.274139,
+      "frames": 84,
+      "ticks": 100,
+      "polls": 1379,
+      "full_wait_iterations": 0,
+      "peak_pending": 1,
+      "background_slices": 4,
+      "background_iterations": 1024,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 7.126604,
+        "p95": 15.319824,
+        "max": 21.197946
+      },
+      "observed_service_ms": {
+        "min": 3.045638,
+        "median": 22.872739,
+        "p95": 23.996625,
+        "max": 35.79589
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 5.64122,
+        "max": 6.631848
+      },
+      "min_audio_gap_ms": 16.225526,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.025061,
+      "rom_sha256": "00fb768582ac04a5c1a112fea56c69eecfedc5789893b0060f2d3b5c63c72fe9"
+    },
+    "paced256_c4_b4_w64": {
+      "mode": "paced256",
+      "capacity": 4,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1607.589791,
+      "commands_per_s": 52.252136,
+      "frames": 81,
+      "ticks": 97,
+      "polls": 711,
+      "full_wait_iterations": 589,
+      "peak_pending": 4,
+      "background_slices": 627,
+      "background_iterations": 160512,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 76.409711,
+        "p95": 78.974004,
+        "max": 78.974004
+      },
+      "observed_service_ms": {
+        "min": 3.394845,
+        "median": 23.224739,
+        "p95": 25.032511,
+        "max": 25.294835
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.239215,
+      "max_audio_gap_ms": 17.327901,
+      "max_audio_schedule_error_ms": 0.029793,
+      "rom_sha256": "128a7c783828be1faab0f792ddf396e905901f322fa6bbd3f591451d5c59dac6"
+    },
+    "paced256_c4_b4_w1024": {
+      "mode": "paced256",
+      "capacity": 4,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1574.212924,
+      "commands_per_s": 53.359999,
+      "frames": 79,
+      "ticks": 95,
+      "polls": 1413,
+      "full_wait_iterations": 44,
+      "peak_pending": 4,
+      "background_slices": 69,
+      "background_iterations": 17664,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 64.632376,
+        "p95": 76.046537,
+        "max": 76.391273
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 23.469743,
+        "p95": 24.094962,
+        "max": 25.259076
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.15345,
+      "max_audio_gap_ms": 17.326783,
+      "max_audio_schedule_error_ms": 0.089285,
+      "rom_sha256": "8347a14d11a3dd0d690d33fb64bc608caebee882bd8a1846b9dc059ada94649c"
+    },
+    "paced256_c4_b8_w64": {
+      "mode": "paced256",
+      "capacity": 4,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1607.589233,
+      "commands_per_s": 52.252154,
+      "frames": 81,
+      "ticks": 97,
+      "polls": 711,
+      "full_wait_iterations": 596,
+      "peak_pending": 4,
+      "background_slices": 627,
+      "background_iterations": 160512,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 76.409711,
+        "p95": 78.974004,
+        "max": 78.974004
+      },
+      "observed_service_ms": {
+        "min": 3.394845,
+        "median": 23.232003,
+        "p95": 25.032511,
+        "max": 25.294835
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.450616
+      },
+      "min_audio_gap_ms": 16.239494,
+      "max_audio_gap_ms": 17.326224,
+      "max_audio_schedule_error_ms": 0.00465,
+      "rom_sha256": "5505664ddb319db634cd122e3217f06b6e888ee0ed3e6b6fed6f8ad1f43d3c92"
+    },
+    "paced256_c4_b8_w1024": {
+      "mode": "paced256",
+      "capacity": 4,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1574.212924,
+      "commands_per_s": 53.359999,
+      "frames": 79,
+      "ticks": 95,
+      "polls": 1413,
+      "full_wait_iterations": 44,
+      "peak_pending": 4,
+      "background_slices": 69,
+      "background_iterations": 17664,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 64.632376,
+        "p95": 76.046537,
+        "max": 76.391273
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 23.469743,
+        "p95": 24.094962,
+        "max": 25.259076
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.430781
+      },
+      "min_audio_gap_ms": 16.240332,
+      "max_audio_gap_ms": 17.327621,
+      "max_audio_schedule_error_ms": 0.021971,
+      "rom_sha256": "7091449d039a3478dbbee391ef5b88ba946c4df1a54ddde814f6d7244bed7588"
+    },
+    "paced256_c8_b1_w64": {
+      "mode": "paced256",
+      "capacity": 8,
+      "burst": 1,
+      "work": 64,
+      "elapsed_ms": 1673.895705,
+      "commands_per_s": 50.182338,
+      "frames": 84,
+      "ticks": 101,
+      "polls": 514,
+      "full_wait_iterations": 0,
+      "peak_pending": 2,
+      "background_slices": 326,
+      "background_iterations": 83456,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 10.563633,
+        "p95": 22.276295,
+        "max": 23.359393
+      },
+      "observed_service_ms": {
+        "min": 2.680229,
+        "median": 24.062835,
+        "p95": 24.607876,
+        "max": 35.706493
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 1.204064,
+        "max": 1.639035
+      },
+      "min_audio_gap_ms": 16.238935,
+      "max_audio_gap_ms": 17.328459,
+      "max_audio_schedule_error_ms": 0.094047,
+      "rom_sha256": "a443309220ded7185cde97cdfa2d8093d20e1c348e62d814966ae22fa30ade7e"
+    },
+    "paced256_c8_b1_w1024": {
+      "mode": "paced256",
+      "capacity": 8,
+      "burst": 1,
+      "work": 1024,
+      "elapsed_ms": 1670.839171,
+      "commands_per_s": 50.274139,
+      "frames": 84,
+      "ticks": 100,
+      "polls": 1379,
+      "full_wait_iterations": 0,
+      "peak_pending": 1,
+      "background_slices": 4,
+      "background_iterations": 1024,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 7.126604,
+        "p95": 15.319824,
+        "max": 21.197946
+      },
+      "observed_service_ms": {
+        "min": 3.045638,
+        "median": 22.872739,
+        "p95": 23.996625,
+        "max": 35.79589
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 5.64122,
+        "max": 6.631848
+      },
+      "min_audio_gap_ms": 16.225526,
+      "max_audio_gap_ms": 17.325666,
+      "max_audio_schedule_error_ms": 0.025061,
+      "rom_sha256": "f3207c442cafa54878954b335b795cd67610892a8a85b0e83121279d75c39ebe"
+    },
+    "paced256_c8_b4_w64": {
+      "mode": "paced256",
+      "capacity": 8,
+      "burst": 4,
+      "work": 64,
+      "elapsed_ms": 1607.588674,
+      "commands_per_s": 52.252172,
+      "frames": 81,
+      "ticks": 97,
+      "polls": 709,
+      "full_wait_iterations": 548,
+      "peak_pending": 8,
+      "background_slices": 624,
+      "background_iterations": 159744,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 150.865683,
+        "p95": 155.473391,
+        "max": 157.77536
+      },
+      "observed_service_ms": {
+        "min": 3.394845,
+        "median": 22.992866,
+        "p95": 24.973844,
+        "max": 25.294835
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.24117,
+      "max_audio_gap_ms": 17.32818,
+      "max_audio_schedule_error_ms": 0.030072,
+      "rom_sha256": "4c215a02a624814b7ad4fb07abf5d142382c95376f5b25a5de391f1712718847"
+    },
+    "paced256_c8_b4_w1024": {
+      "mode": "paced256",
+      "capacity": 8,
+      "burst": 4,
+      "work": 1024,
+      "elapsed_ms": 1574.212365,
+      "commands_per_s": 53.360018,
+      "frames": 79,
+      "ticks": 95,
+      "polls": 1412,
+      "full_wait_iterations": 11,
+      "peak_pending": 8,
+      "background_slices": 68,
+      "background_iterations": 17408,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 85.864544,
+        "p95": 149.942521,
+        "max": 152.658229
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 23.018428,
+        "p95": 23.832638,
+        "max": 25.086429
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.229437,
+      "max_audio_gap_ms": 17.337399,
+      "max_audio_schedule_error_ms": 0.023926,
+      "rom_sha256": "8f352355d265695a70d79f05f251c1b7e5ea41322f7a01a878c54e62796ea640"
+    },
+    "paced256_c8_b8_w64": {
+      "mode": "paced256",
+      "capacity": 8,
+      "burst": 8,
+      "work": 64,
+      "elapsed_ms": 1607.589233,
+      "commands_per_s": 52.252154,
+      "frames": 81,
+      "ticks": 97,
+      "polls": 709,
+      "full_wait_iterations": 556,
+      "peak_pending": 8,
+      "background_slices": 624,
+      "background_iterations": 159744,
+      "queue_delay_ms": {
+        "min": 1.105727,
+        "median": 150.869454,
+        "p95": 155.697721,
+        "max": 157.77536
+      },
+      "observed_service_ms": {
+        "min": 3.394845,
+        "median": 22.861704,
+        "p95": 25.032511,
+        "max": 25.294835
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.168457
+      },
+      "min_audio_gap_ms": 16.240612,
+      "max_audio_gap_ms": 17.325945,
+      "max_audio_schedule_error_ms": 0.033145,
+      "rom_sha256": "1ac683f31f7e082f2b8eac48f9af33a0b10acc58a28557e01d46a4c60b54479c"
+    },
+    "paced256_c8_b8_w1024": {
+      "mode": "paced256",
+      "capacity": 8,
+      "burst": 8,
+      "work": 1024,
+      "elapsed_ms": 1574.212365,
+      "commands_per_s": 53.360018,
+      "frames": 79,
+      "ticks": 95,
+      "polls": 1412,
+      "full_wait_iterations": 11,
+      "peak_pending": 8,
+      "background_slices": 68,
+      "background_iterations": 17408,
+      "queue_delay_ms": {
+        "min": 1.096229,
+        "median": 85.864544,
+        "p95": 149.942521,
+        "max": 152.658229
+      },
+      "observed_service_ms": {
+        "min": 2.998985,
+        "median": 23.018428,
+        "p95": 23.832638,
+        "max": 25.086429
+      },
+      "observed_relaunch_gap_ms": {
+        "min": 0.167619,
+        "median": 0.168457,
+        "p95": 0.168457,
+        "max": 0.451454
+      },
+      "min_audio_gap_ms": 16.220218,
+      "max_audio_gap_ms": 17.346059,
+      "max_audio_schedule_error_ms": 0.033145,
+      "rom_sha256": "707c7eac58e38b9cfdfc155d3b4693207ff633e37046638ac745691adbc503d3"
+    }
+  },
+  "summary": {
+    "frame": {
+      "median_elapsed_ms": 2950.356,
+      "median_polls": 147.0,
+      "max_audio_error_ms": 0.003253
+    },
+    "eager": {
+      "median_elapsed_ms": 1690.584,
+      "median_polls": 5588.0,
+      "max_audio_error_ms": 0.055972
+    },
+    "sliced": {
+      "median_elapsed_ms": 1554.794,
+      "median_polls": 3078.0,
+      "max_audio_error_ms": 0.038162
+    },
+    "paced64": {
+      "median_elapsed_ms": 1556.159,
+      "median_polls": 1555.5,
+      "max_audio_error_ms": 0.061658
+    },
+    "paced256": {
+      "median_elapsed_ms": 1607.589,
+      "median_polls": 1045.0,
+      "max_audio_error_ms": 0.094047
+    }
+  }
+}

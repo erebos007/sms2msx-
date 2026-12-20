@@ -1,0 +1,38 @@
+{
+  "frame": {
+    "median_elapsed_ms": 2950.356,
+    "median_polls": 147.0,
+    "max_audio_error_ms": 0.003253
+  },
+  "eager": {
+    "median_elapsed_ms": 1690.584,
+    "median_polls": 5588.0,
+    "max_audio_error_ms": 0.055972
+  },
+  "sliced": {
+    "median_elapsed_ms": 1554.794,
+    "median_polls": 3078.0,
+    "max_audio_error_ms": 0.038162
+  },
+  "paced64": {
+    "median_elapsed_ms": 1556.159,
+    "median_polls": 1555.5,
+    "max_audio_error_ms": 0.061658
+  },
+  "paced256": {
+    "median_elapsed_ms": 1607.589,
+    "median_polls": 1045.0,
+    "max_audio_error_ms": 0.094047
+  }
+}
+frame_c4_b4_w64 2950.36 147 4 0 139.45
+frame_c4_b4_w1024 2930.42 146 4 0 139.45
+eager_c4_b4_w64 1524.59 9765 4 0 72.91
+eager_c4_b4_w1024 1707.27 5027 4 0 81.57
+sliced_c4_b4_w64 1514.92 9625 4 0 72.99
+sliced_c4_b4_w1024 1554.79 2336 4 0 73.41
+paced64_c4_b4_w64 1534.86 2070 4 127104 73.8
+paced64_c4_b4_w1024 1554.79 1550 4 13184 74.14
+paced256_c4_b4_w64 1607.59 711 4 160512 78.97
+paced256_c4_b4_w1024 1574.21 1413 4 17664 76.05
+PASS: 60 configurations, strict FIFO, 5040 command completions, clock and PSG checks.
