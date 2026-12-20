@@ -2,7 +2,8 @@
 """Inventaire des sites d'E/S machine (VDP, manettes, autres ports, instructions de bloc) dans les sources SMS.
 Usage : inventory_vdp_sites.py <repertoire des sources> <resume.txt> <liste_complete.txt> [<dossier des corps de routines>]
 Pour chaque site : fichier, ligne, etiquette precedente, instruction, categorie. Aucun fichier source n'est modifie.
-Avec le 4e argument : recopie le corps (etiquette jusqu'a ~32 lignes) des routines qui ont des sites, sauf les 4 routines de copie deroulee."""
+Avec le 4e argument : recopie le corps (etiquette jusqu'a ~32 lignes) des routines qui ont des sites, sauf les 4 routines de copie deroulee,
+et le corps de routines nommees (vdp-routines-nommees.txt)."""
 import re, sys
 from collections import Counter
 from pathlib import Path
@@ -91,4 +92,16 @@ if len(sys.argv) > 4:
         parts['banque00.asm' if fn == 'banque00.asm' else 'autres'].extend([head] + body + [''])
     (out_dir / 'vdp-routines-banque00.txt').write_text('\n'.join(parts['banque00.asm']) + '\n', encoding='utf8')
     (out_dir / 'vdp-routines-autres.txt').write_text('\n'.join(parts['autres']) + '\n', encoding='utf8')
+    NAMED = [('VBlank_Full', 90), ('VBlank_Normal', 60), ('VRAM_NameTable_Update', 80), ('Gfx_LoadStream', 60),
+             ('Gfx_DecodeLoop', 70), ('Gfx_DecodeOp', 70), ('Wait_VBlank', 30), ('Wait_Frames', 25), ('VRAM_Copy', 40),
+             ('Dispatch_Table', 25), ('VBlank_ModeTable', 20), ('sub_0278', 30), ('Api_VRAM_Copy', 20), ('Api_FadeOrLoad', 40)]
+    named_out = []
+    for name, count in NAMED:
+        hit = [(fn, n) for (fn, lb), n in lab.items() if lb == name]
+        if not hit:
+            named_out.extend(['=== %s : etiquette introuvable' % name, ''])
+            continue
+        fn, start = hit[0]
+        named_out.extend(['=== %s:%d %s (%d lignes)' % (fn, start, name, count)] + text[fn][start - 1:start - 1 + count] + [''])
+    (out_dir / 'vdp-routines-nommees.txt').write_text('\n'.join(named_out) + '\n', encoding='utf8')
 print('\n'.join(lines[:40]))

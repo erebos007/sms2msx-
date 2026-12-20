@@ -59,6 +59,7 @@ jobs:
             cp "$RUNNER_TEMP/vdp-sites-full.txt" games/NinjaGaiden/ci-logs/vdp-sites-full.txt
             cp "$RUNNER_TEMP/routines/vdp-routines-banque00.txt" games/NinjaGaiden/ci-logs/vdp-routines-banque00.txt
             cp "$RUNNER_TEMP/routines/vdp-routines-autres.txt" games/NinjaGaiden/ci-logs/vdp-routines-autres.txt
+            cp "$RUNNER_TEMP/routines/vdp-routines-nommees.txt" games/NinjaGaiden/ci-logs/vdp-routines-nommees.txt
             git add -A games/NinjaGaiden/ci-logs
             git commit -q -m "CI inventaire E/S : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
