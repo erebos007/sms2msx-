@@ -1,0 +1,25 @@
+sparse_t0 11 42 0 12 9.195816 0 1.546542
+sparse_t4 16 70 94 10 13.375698 0 4.648652
+sparse_t8 21 175 236 2 17.555637 0 7.091772
+sparse_t12 21 175 236 2 17.555637 0 7.091772
+sparse_t17 21 175 236 2 17.555637 0 7.091772
+overlap_t0 11 48 0 12 9.195812 0 1.667763
+overlap_t4 10 40 0 11 8.359823 0 4.995404
+overlap_t8 10 40 0 11 8.359823 0 4.995404
+overlap_t12 11 180 52 3 9.195801 0 11.440723
+overlap_t17 11 202 56 2 9.19581 0 12.342071
+dense_t0 10 36 0 11 8.359829 0 1.571403
+dense_t4 9 33 0 10 7.523846 0 4.560803
+dense_t8 9 33 0 10 7.523846 0 4.560803
+dense_t12 10 116 30 6 8.359833 0 8.022807
+dense_t17 9 183 32 2 7.523665 0 12.33763
+mixed_t0 10 38 0 11 8.359835 0 1.53534
+mixed_t4 11 47 40 9 9.195808 0 4.840652
+mixed_t8 11 47 40 9 9.195808 0 4.840652
+mixed_t12 13 179 104 3 10.867783 0 8.696975
+mixed_t17 13 194 106 2 10.867762 0 9.525433
+relocated 21 175 236 2 17.555637 0 7.091772
+invalidate 17 129 147 6 14.211706 0 5.568445
+clustered 21 174 233 3 17.555637 19 6.853982
+negative {'bad_erase': {'first_failure_event': 'cmd', 'first_failure_frame': 1, 'violations': 1411}, 'bad_footprint': {'first_failure_event': 'hit', 'first_failure_frame': 11, 'violations': 871}, 'bad_invalidate': {'first_failure_event': 'hit', 'first_failure_frame': 26, 'violations': 252}}
+PASS: 23 nominal scenarios and 3 negative controls detected.
