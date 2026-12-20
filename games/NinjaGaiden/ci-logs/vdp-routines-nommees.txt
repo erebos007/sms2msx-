@@ -1,688 +1,509 @@
-=== banque00.asm:1872 VBlank_Full (90 lignes)
-VBlank_Full:
-    call SAT_Upload                ; -> envoie la table de sprites ($C300+) vers la VRAM $3F00
-    ld a,(ram_C6D9)
-    ld hl,dat_0AE2
-    call Dispatch_Table            ; -> RST $28 : A = index, HL = table de mots -> saute à l'entrée (aiguillage)
-    ld a,(ram_C6CC)
-    or a
-    jr z,loc_0AD6
-    ld hl,(ram_C6CA)
-    set 7,l
-    ld de,ram_C600
-    ld bc,$2CBE
-loc_0ABC:
-    inc c
-    out (c),l
-    out (c),h
-    ld a,$40
-    add a,l
-    ld l,a
-    jr nc,loc_0AC8
-    inc h
-loc_0AC8:
-    dec c
-    ex de,hl
-    outi
-    outi
-    ex de,hl
-    jp nz,loc_0ABC
-    xor a
-    ld (ram_C6CC),a
-loc_0AD6:
-    ld a,(ram_C6C0)
-    neg
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-    ld a,$88
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+=== banque01.asm:991 sub_5395 (45 lignes)
+sub_5395:
+    call sub_0CF9
+    ld bc,$0202
+    call sub_0D2B
+    ld a,$38
+    or h
+    ld h,a
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    nop
+    nop
+    nop
+    in l,(c)
+    ld h,$C7
+    ld a,(hl)
+    and $B0
+    ret nz
+    ld a,(ix+2)
+    add a,$04
+    ld (ix+2),a
+    ret nc
+    ccf
+    ld (ix+0),$00
     ret
-; lue par : Table_Word
-dat_0AE2:
-    dw sub_0AEA, loc_0B18, sub_0AEA, loc_0B12
 
 ; ----------------------------------------------------------------------------
-; sub_0AEA
-; Appelée/référencée par : VBlank_Full, sub_2D86
+; sub_53BD
+; Appelée/référencée par : sub_5324
 ; ----------------------------------------------------------------------------
-sub_0AEA:
-    ld a,(ram_C918)
+sub_53BD:
+    ld (ix+1),$00
+    ld a,(ix+8)
+    ld hl,$5463
+    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
+    ld (ix+6),l
+    ld (ix+7),h
+    ld (ix+30),l
+    ld (ix+31),h
+    ld (ix+28),$B4
+    ld (ix+29),$78
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_53DD
+; Appelée/référencée par : sub_5324
+; ----------------------------------------------------------------------------
+
+=== banque02.asm:1449 b2_sub_9F1D (22 lignes)
+b2_sub_9F1D:
+    di
+    ld c,$BF
+    out (c),l
+    ld a,h
+    or $38
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    dec c
+    add iy,de
+    ld b,$C7
+    in c,(c)
+    ei
+    ld a,(bc)
+    ret
+
+; ----------------------------------------------------------------------------
+; b2_sub_9F31
+; Appelée/référencée par : b2_sub_915E, b2_sub_B510
+; ----------------------------------------------------------------------------
+b2_sub_9F31:
+    ld hl,ram_C818
+    call Object_Collide            ; -> (?) test de collision avec la boîte de l'objet (IX+22/24)
+
+=== banque03.asm:180 b3_sub_81B3 (80 lignes)
+b3_sub_81B3:
+    xor a
+    ld hl,ram_C400
+    ld bc,$0134
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld hl,dat_3C04
+    ld iy,ram_C41C
+    ld d,$08
+b3_loc_81C4:
+    ld b,$1C
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    push ix
+    pop ix
+b3_loc_81CC:
+    in a,(c)
+    ld (iy+0),a
+    push ix
+    pop ix
+    in a,(c)
+    inc iy
+    push ix
+    pop ix
+    djnz b3_loc_81CC
+    ei
+    ld bc,$0080
+    add hl,bc
+    ld bc,$001C
+    add iy,bc
+    dec d
+    jr nz,b3_loc_81C4
+    ld hl,dat_7B84
+    ld de,ram_C400
+    ld bc,$1C0A
+    ld a,$08
+    call Api_VRAM_CopyDI           ; -> -> $06CB : idem, interruptions coupées
+    ld b,$04
+    call Wait_Frames               ; -> attend B images
+    ld hl,dat_7B84
+    ld de,ram_C41C
+    ld bc,$1C0A
+    ld a,$08
+    call Api_VRAM_CopyDI           ; -> -> $06CB : idem, interruptions coupées
+    ld hl,dat_7D84
+    ret
+b3_loc_8211:
+    inc ix
+    sub $F0
+    ld de,$8230
+    add a,a
+    add a,e
+    ld e,a
+    jr nc,b3_loc_821E
+    inc d
+b3_loc_821E:
+    ld a,(de)
+    ex af,af'
+    inc de
+    ld a,(de)
+    ld d,a
+    ex af,af'
+    ld e,a
+    push de
+    pop iy
+    call b3_sub_822E
+    jp b3_loc_8140
+
+; ----------------------------------------------------------------------------
+; b3_sub_822E
+; Appelée/référencée par : b3_sub_81B3
+; ----------------------------------------------------------------------------
+b3_sub_822E:
+    jp (iy)
+    db $50,$82                                                          ; $8230
+; lue par : b3_sub_81B3
+b3_dat_8232:
+    db $60,$82,$BB,$82,$E7,$82,$F0,$82,$0F,$00,$0F,$00,$0F,$00,$0F,$00  ; $8232
+    db $0F,$00,$0F,$00,$0F,$00                                          ; $8242
+; lue par : b3_sub_81B3
+b3_dat_8248:
+
+=== banque00.asm:2250 sub_0CF9 (30 lignes)
+sub_0CF9:
+    ld a,(ix+2)
+    sub $10
+    and $F8
+    rra
+    rra
+    rra
+    ld h,a
+    ld a,(ram_C6C0)
+    add a,(ix+4)
+    and $F8
+    srl h
+    rra
+    srl h
+    rra
+    ld l,a
+    ret
+    db $7C,$D6,$10,$E6,$F8,$1F,$1F,$1F,$67,$3A,$C0,$C6,$85,$E6,$F8,$CB  ; $0D14
+    db $3C,$1F,$CB,$3C,$1F,$6F,$C9                                      ; $0D24
+
+; ----------------------------------------------------------------------------
+; sub_0D2B
+; Appelée/référencée par : b2_sub_948C, b2_sub_9581, b2_sub_95B4, b2_sub_95EA, sub_4DA6, sub_5395
+; ----------------------------------------------------------------------------
+sub_0D2B:
+    ld a,l
+    add a,c
+    and $3E
+    ld c,a
+    add hl,hl
+
+=== banque00.asm:2274 sub_0D2B (30 lignes)
+sub_0D2B:
+    ld a,l
+    add a,c
+    and $3E
+    ld c,a
+    add hl,hl
+    add hl,hl
+    ld a,h
+    add a,b
+    and $1F
+    ld h,a
+    xor a
+    srl h
+    rra
+    srl h
+    rra
+    or c
+    ld l,a
+    ret
+
+; ----------------------------------------------------------------------------
+; Object_ToSprite : (?) objet (IX) -> entrée de sprite tamponnée
+; Appelée/référencée par : sub_1A84
+; ----------------------------------------------------------------------------
+Object_ToSprite:
+    bit 0,(ix+0)
+    jr z,loc_0D75
+    ld (hl),$FF
+    inc hl
+    ld a,(ix+1)
+
+=== banque00.asm:1173 sub_0715 (45 lignes)
+sub_0715:
+    push bc
+    push de
+    push hl
+    ld a,(ram_DFFF)
+    push af
+    call sub_07EB
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ex de,hl
+    ld d,b
+loc_0722:
+    call sub_0648
+    dec d
+    jp nz,loc_0722
+    pop af
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    pop hl
+    pop de
+    pop bc
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_0731
+; Appelée/référencée par : sub_07FB
+; ----------------------------------------------------------------------------
+sub_0731:
+    push bc
+    push de
+    push hl
+    ld a,(ram_DFFF)
+    push af
+    call sub_07EB
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ex de,hl
+    ld d,$01
+loc_073F:
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+
+=== banque00.asm:1370 sub_07FB (60 lignes)
+sub_07FB:
+    ld b,(hl)
+    inc hl
+    ld a,b
     or a
     ret z
-    ld a,$0F
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    xor a
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-    ld a,$40
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-    ld c,$BE
-    ld hl,ram_C918
-    ld a,(hl)
-    ld (hl),$00
-    inc hl
-loc_0B04:
+loc_0800:
     ld e,(hl)
     inc hl
     ld d,(hl)
     inc hl
     ex de,hl
-    call sub_0648
+    call sub_0715
     ex de,hl
-    dec a
-    jp nz,loc_0B04
+    djnz loc_0800
     ret
-loc_0B12:
-    call sub_0B3D
-    jp VRAM_NameTable_Update
-loc_0B18:
-    ld hl,ram_C800
-    ld a,(hl)
-    or a
-    ret z
-    ld (hl),$00
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    inc hl
+loc_080C:
     ld b,(hl)
     inc hl
-    ld a,(hl)
-    inc hl
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-    ld a,(hl)
-    inc hl
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-
-=== banque00.asm:1841 VBlank_Normal (60 lignes)
-VBlank_Normal:
-    call SAT_Upload                ; -> envoie la table de sprites ($C300+) vers la VRAM $3F00
-    call sub_0B3D
-    jp VRAM_NameTable_Update
-
-; ----------------------------------------------------------------------------
-; VBlank_DeferredCopy : copie en VRAM demandée par ram_C6E2.. (adresse, source, longueur, banque)
-; Appelée/référencée par : VBlank_Handler
-; ----------------------------------------------------------------------------
-VBlank_DeferredCopy:
-    ld hl,ram_DeferredFlag         ; copie VRAM différée demandée
-    ld a,(hl)
+    ld a,b
     or a
     ret z
-    ld (hl),$00
-    ld a,(ram_C6E3)
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-    ld a,$88
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-    ld a,(ram_C6EB)
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    ld hl,(ram_C6E4)
-    ld de,(ram_C6E6)
-    ld bc,(ram_C6E8)
-    ld a,(ram_C6EA)
-    jp VRAM_Copy
-
-; ----------------------------------------------------------------------------
-; VBlank_Full : image complète (tuiles de fond bufferisées)
-; Appelée/référencée par : VBlank_Handler
-; ----------------------------------------------------------------------------
-VBlank_Full:
-    call SAT_Upload                ; -> envoie la table de sprites ($C300+) vers la VRAM $3F00
-    ld a,(ram_C6D9)
-    ld hl,dat_0AE2
-    call Dispatch_Table            ; -> RST $28 : A = index, HL = table de mots -> saute à l'entrée (aiguillage)
-    ld a,(ram_C6CC)
-    or a
-    jr z,loc_0AD6
-    ld hl,(ram_C6CA)
-    set 7,l
-    ld de,ram_C600
-    ld bc,$2CBE
-loc_0ABC:
-    inc c
-    out (c),l
-    out (c),h
-    ld a,$40
-    add a,l
-    ld l,a
-    jr nc,loc_0AC8
-    inc h
-loc_0AC8:
-    dec c
+loc_0811:
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
     ex de,hl
-    outi
-    outi
+    call sub_0731
     ex de,hl
-    jp nz,loc_0ABC
-    xor a
-
-=== banque00.asm:912 VRAM_NameTable_Update (80 lignes)
-VRAM_NameTable_Update:
-    ld hl,ram_C000
-    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    djnz loc_0811
+    ret
+    db $3A,$FF,$DF,$F5,$79,$32,$FF,$FF,$78,$08,$06,$20,$F3,$DF,$1A,$13  ; $081D
+    db $ED,$79,$10,$FA,$FB,$01,$20,$00,$09,$08,$3D,$C2,$26,$08,$F1,$32  ; $082D
+    db $FF,$FF,$C9                                                      ; $083D
+loc_0840:
+    ld de,ram_C3C0
+    ld bc,$0020
+    ldir
     ld hl,ram_PaletteBuf           ; tampon palette (32 octets) (?)
-    jp sub_0648
-loc_0588:
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-    outi
-
-; ----------------------------------------------------------------------------
-; sub_0608
-; Appelée/référencée par : SAT_Upload
-; ----------------------------------------------------------------------------
-sub_0608:
-    outi
-    outi
-    outi
-    outi
-
-=== banque00.asm:1595 Gfx_LoadStream (60 lignes)
-Gfx_LoadStream:
-    ld a,(ram_DFFF)
-    push af
-    ld a,b
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    call Gfx_ClearWindow           ; -> efface la fenêtre circulaire ($D000, $820 octets) et ses variables
-    call Gfx_SetupStream           ; -> positionne l'adresse VRAM, lit la longueur L du flux (mot), calcule la fin dans ram_GfxEnd
-    call Gfx_DecodeLoop            ; -> boucle tant que HL < fin du flux
-    call Gfx_ClearWindow           ; -> efface la fenêtre circulaire ($D000, $820 octets) et ses variables
-    pop af
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    ret
-
-; ----------------------------------------------------------------------------
-; Gfx_ClearWindow : efface la fenêtre circulaire ($D000, $820 octets) et ses variables
-; Appelée/référencée par : Gfx_LoadStream
-; ----------------------------------------------------------------------------
-Gfx_ClearWindow:
-    ex af,af'
-    exx
+    ld bc,$0020
     xor a
-    ld hl,ram_GfxWindow            ; fenêtre circulaire de décompression (2 Ko)
-    ld bc,$0820
     rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
-    exx
-    ex af,af'
-    ret
-
-; ----------------------------------------------------------------------------
-; Gfx_SetupStream : positionne l'adresse VRAM, lit la longueur L du flux (mot), calcule la fin dans ram_GfxEnd
-; Appelée/référencée par : Gfx_LoadStream
-; ----------------------------------------------------------------------------
-Gfx_SetupStream:
-    ld c,$BF
-    out (c),e
-    out (c),d
-    ld c,(hl)
-    inc hl
-    ld b,(hl)
-    inc hl
-    add hl,bc
-    ld (ram_GfxEnd),hl             ; adresse de fin du flux compressé
-    or a
-    sbc hl,bc
-    ret
-
-; ----------------------------------------------------------------------------
-; Gfx_DecodeLoop : boucle tant que HL < fin du flux
-; Appelée/référencée par : Gfx_DecodeLoop, Gfx_LoadStream
-; ----------------------------------------------------------------------------
-Gfx_DecodeLoop:
-    ld bc,(ram_GfxEnd)             ; adresse de fin du flux compressé
-    or a
-    sbc hl,bc
-    ret nc
-    add hl,bc
-    call Gfx_DecodeOp              ; -> un opcode : <$80 copie de fenêtre, $80-$BF littéraux, >=$C0 motif répété (RLE 1-4 octets)
-    jp Gfx_DecodeLoop
-
-; ----------------------------------------------------------------------------
-
-=== banque00.asm:1645 Gfx_DecodeLoop (70 lignes)
-Gfx_DecodeLoop:
-    ld bc,(ram_GfxEnd)             ; adresse de fin du flux compressé
-    or a
-    sbc hl,bc
-    ret nc
-    add hl,bc
-    call Gfx_DecodeOp              ; -> un opcode : <$80 copie de fenêtre, $80-$BF littéraux, >=$C0 motif répété (RLE 1-4 octets)
-    jp Gfx_DecodeLoop
-
-; ----------------------------------------------------------------------------
-; Gfx_DecodeOp : un opcode : <$80 copie de fenêtre, $80-$BF littéraux, >=$C0 motif répété (RLE 1-4 octets)
-; Appelée/référencée par : Gfx_DecodeLoop
-; ----------------------------------------------------------------------------
-Gfx_DecodeOp:
+    call sub_029A
+    ld b,$03
+loc_0855:
+    push bc
+    ld b,$03
+    call Wait_Frames               ; -> attend B images
+    ld hl,ram_C3C0
+    ld de,ram_PaletteBuf
+    ld b,$20
+loc_0863:
     ld a,(hl)
-    inc hl
-    bit 7,a
-    jp z,loc_09C2
-    bit 6,a
-    jp z,loc_0A14
+    and $30
+    ld c,a
+    ld a,(de)
+    and $30
+    cp c
+    jr z,loc_0871
+
+=== banque00.asm:4130 sub_1B79 (60 lignes)
+sub_1B79:
+    ld a,(ram_Stage)               ; stage courant 0-7
+    ld hl,dat_1BEE
+    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
+    ld (ram_DF00),hl
+    ld (ram_DF02),hl
+    ld hl,dat_1BE0
+    call sub_0715
+    ld hl,$7820
+    ld de,dat_1BE6
+    ld bc,$0402
+    ld a,$19
+    jp VRAM_CopyDI
+
+; ----------------------------------------------------------------------------
+; sub_1B9A
+; Appelée/référencée par : sub_1A84
+; ----------------------------------------------------------------------------
+sub_1B9A:
+    ld hl,ram_DFFD
+    ld a,(hl)
+    inc (hl)
     push af
-    bit 5,a
-    jr z,loc_099C
-    and $07
-    ld b,a
-    ld a,(hl)
-    inc hl
-    ld c,a
-    jp loc_09A1
-loc_099C:
-    and $07
-    ld c,a
-    ld b,$00
-loc_09A1:
-    inc bc
-    inc bc
+    inc a
+    cp $05
+    jr c,loc_1BA7
+    xor a
+    ld (hl),a
+loc_1BA7:
     pop af
-    rra
-    rra
-    rra
-    and $03
-    inc a
-    ld e,a
-loc_09AB:
-    push bc
-    push hl
-    ld d,e
-loc_09AE:
-    ld a,(hl)
-    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
-    call Gfx_PutWindow             ; -> range l'octet (HL)+ dans la fenêtre circulaire de 2 Ko (position 11 bits)
-    dec d
-    jr nz,loc_09AE
-    pop hl
-    pop bc
-    dec bc
-    ld a,b
-    or c
-    jr nz,loc_09AB
-    ld d,$00
-    add hl,de
-    ret
-loc_09C2:
-    push hl
-    ld l,a
-    ld h,$00
-    add hl,hl
-    add hl,hl
-    add hl,hl
-    add hl,hl
-
-=== banque00.asm:1658 Gfx_DecodeOp (70 lignes)
-Gfx_DecodeOp:
-    ld a,(hl)
-    inc hl
-    bit 7,a
-    jp z,loc_09C2
-    bit 6,a
-    jp z,loc_0A14
-    push af
-    bit 5,a
-    jr z,loc_099C
-    and $07
-    ld b,a
-    ld a,(hl)
-    inc hl
-    ld c,a
-    jp loc_09A1
-loc_099C:
-    and $07
-    ld c,a
-    ld b,$00
-loc_09A1:
-    inc bc
-    inc bc
-    pop af
-    rra
-    rra
-    rra
-    and $03
-    inc a
-    ld e,a
-loc_09AB:
-    push bc
-    push hl
-    ld d,e
-loc_09AE:
-    ld a,(hl)
-    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
-    call Gfx_PutWindow             ; -> range l'octet (HL)+ dans la fenêtre circulaire de 2 Ko (position 11 bits)
-    dec d
-    jr nz,loc_09AE
-    pop hl
-    pop bc
-    dec bc
-    ld a,b
-    or c
-    jr nz,loc_09AB
-    ld d,$00
-    add hl,de
-    ret
-loc_09C2:
-    push hl
-    ld l,a
-    ld h,$00
-    add hl,hl
-    add hl,hl
-    add hl,hl
-    add hl,hl
-    ld b,h
-    ld c,l
-    pop hl
-    ld a,(hl)
-    rra
-    rra
-    rra
-    rra
-    and $0F
-    or c
-    ld c,a
-    push hl
-    ld hl,(ram_GfxPos)             ; position d'écriture dans la fenêtre (11 bits)
-
-=== banque00.asm:210 Wait_VBlank (30 lignes)
-Wait_VBlank:
-    ld hl,ram_FrameWait            ; drapeau/numéro d'attente d'image (mis par Wait_VBlank, effacé par l'IRQ)
-    ld (hl),a
-
-; ----------------------------------------------------------------------------
-; Wait_FlagClear : attend que (HL) devienne 0
-; Appelée/référencée par : Wait_FlagClear, Wait_Frames
-; ----------------------------------------------------------------------------
-Wait_FlagClear:
-    ld a,(hl)
-    or a
-    jr nz,Wait_FlagClear
+    ld (ram_Stage),a               ; stage courant 0-7
+    ld hl,dat_1BDB
+    rst $20                        ; -> RST $20 : A = (HL + A)
+    ld (ram_Act),a                 ; acte courant 0-3
     ret
 
 ; ----------------------------------------------------------------------------
-; sub_00C2
-; Appelée/référencée par : b2_sub_ADB0, sub_0DD9, sub_15BA, sub_166D, sub_179C
+; sub_1BB3
+; Appelée/référencée par : sub_1A84
 ; ----------------------------------------------------------------------------
-sub_00C2:
-    ld hl,ram_C6DF
-    ld a,(hl)
-    inc a
-    ld bc,$08FF
-loc_00CA:
-    ld (hl),a
-    dec hl
-    srl c
-    and c
-    djnz loc_00CA
+sub_1BB3:
+    ld a,$09
+    ld hl,ram_DFB8
+    ld bc,$0003
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld a,$FF
+    ld (ram_DFBB),a
+    ld a,(ram_Stage)               ; stage courant 0-7
+    ld hl,dat_1BD6
+    rst $20                        ; -> RST $20 : A = (HL + A)
+    ld (ram_DFB5),a
+    ld a,$04
+    ld (ram_DFC7),a
+    ld a,$14
+    ld (ram_DFC8),a
     ret
+; lue par : Table_Byte
+dat_1BD6:
+    db $00,$01,$02,$03,$04                                              ; $1BD6
+; lue par : Table_Byte
 
-=== banque00.asm:198 Wait_Frames (25 lignes)
-Wait_Frames:
-    ld hl,ram_FrameWait            ; drapeau/numéro d'attente d'image (mis par Wait_VBlank, effacé par l'IRQ)
-loc_00B1:
-    ld (hl),$01
-    call Wait_FlagClear            ; -> attend que (HL) devienne 0
-    djnz loc_00B1
+=== banque01.asm:775 sub_5133 (50 lignes)
+sub_5133:
+    ld hl,$7846
+    ld de,ram_DFBA
+    ld b,$03
+    call sub_507E
+loc_513E:
+    scf
     ret
+    db $3A,$C8,$DF,$B7,$C8,$80,$FE,$15,$38,$02,$3E,$14,$32,$C8,$DF,$21  ; $5140
+    db $2A,$78,$C3,$6B,$51                                              ; $5150
+loc_5155:
+    xor a
+    ld (ram_DFC8),a
+    ld hl,$782A
+    jp sub_516B
 
 ; ----------------------------------------------------------------------------
-; Wait_VBlank : arme ram_FrameWait puis attend que l'IRQ l'efface
-; Appelée/référencée par : Mode4_Cutscene, Mode9_Continue, b4_sub_BB17, b4_sub_BB9E, b5_sub_BBD5, b5_sub_BC2F, sub_029A, sub_0DD9, …
+; sub_515F
+; Appelée/référencée par : sub_2EB8, sub_3643, sub_37C8
 ; ----------------------------------------------------------------------------
-Wait_VBlank:
-    ld hl,ram_FrameWait            ; drapeau/numéro d'attente d'image (mis par Wait_VBlank, effacé par l'IRQ)
-    ld (hl),a
+sub_515F:
+    ld a,(ram_DFC8)
+    sub b
+    jr c,loc_5155
+    ld (ram_DFC8),a
+    ld hl,$782A
 
 ; ----------------------------------------------------------------------------
-; Wait_FlagClear : attend que (HL) devienne 0
-; Appelée/référencée par : Wait_FlagClear, Wait_Frames
+; sub_516B
+; Appelée/référencée par : sub_4FE2, sub_5133, sub_519A
 ; ----------------------------------------------------------------------------
-Wait_FlagClear:
-    ld a,(hl)
-    or a
-    jr nz,Wait_FlagClear
-    ret
-
-=== banque00.asm:1087 VRAM_Copy (40 lignes)
-VRAM_Copy:
-    push bc
-    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
-    ex de,hl
-loc_06B9:
-    outi
-    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
-    jp nz,loc_06B9
-    ex de,hl
-    ld bc,$0040
-    add hl,bc
-    pop bc
-    dec c
-    jp nz,VRAM_Copy
-    ret
-
-; ----------------------------------------------------------------------------
-; VRAM_CopyDI : copie vers VRAM avec DI/EI
-; Appelée/référencée par : Api_VRAM_CopyDI, VRAM_CopyDI, b2_sub_AC56, sub_1B79, sub_4F42, sub_53DD
-; ----------------------------------------------------------------------------
-VRAM_CopyDI:
-    push bc
+sub_516B:
     di
     rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
-    ex de,hl
-loc_06CF:
-    dec de
-    bit 0,a
+    ld hl,dat_51AA
+    ld de,$000A
+    rst $10                        ; -> RST $10 : HL += DE × A (par additions)
+    ld b,$0A
+loc_5176:
+    xor $00
+    xor $00
     outi
-    inc de
-    push af
-    pop af
-    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
-    jr nz,loc_06CF
+    ld a,(ix+0)
+    ld a,$19
+    out (c),a
+    jr nz,loc_5176
     ei
-    ex de,hl
-    ld bc,$0040
-    add hl,bc
-    pop bc
-    dec c
+    ret
+    db $DD,$7E,$1A,$80,$FE,$15,$38,$02,$3E,$14,$DD,$77,$1A,$21,$6A,$78  ; $5187
+    db $C3,$6B,$51                                                      ; $5197
 
-=== banque00.asm:19 Dispatch_Table (25 lignes)
-Dispatch_Table:
-    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
-
-; ----------------------------------------------------------------------------
-; Jump_HL : jp (hl)
-; Appelée/référencée par : GameMode_Loop, Mode_Stage, b2_sub_915E, b2_sub_927C, sub_0278
-; ----------------------------------------------------------------------------
-Jump_HL:
-    jp (hl)
-
-; ----------------------------------------------------------------------------
-; Mem_Fill : RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
-; Appelée/référencée par : Gfx_ClearWindow, Mode4_Cutscene, Mode5_Cutscene2, Mode9_Continue, Palette_Upload, b15_sub_BAFF, b2_sub_AB99, b3_sub_81B3, …
-; ----------------------------------------------------------------------------
-Mem_Fill:
-    dec bc
-    ld (hl),a
-    ld d,h
-    ld e,l
-    inc de
-    ldir
+=== banque01.asm:646 sub_507E (25 lignes)
+sub_507E:
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+loc_5080:
+    ld a,(de)
+    add a,$9D
+    out (c),a
+    dec de
+    inc hl
+    neg
+    ld a,$19
+    out (c),a
+    djnz loc_5080
+    ei
     ret
 
 ; ----------------------------------------------------------------------------
-; Mul_DE_A : RST $10 : HL += DE × A (par additions)
-
-=== banque00.asm:1830 VBlank_ModeTable (20 lignes)
-VBlank_ModeTable:
-    db $0F,$00                                                          ; $0A64
-; lue par : Table_Word
-dat_0A66:
-    dw VBlank_Normal, VBlank_DeferredCopy, VBlank_Full
-    db $0F,$00                                                          ; $0A6C
-
+; sub_5091
+; Appelée/référencée par : sub_16DD, sub_1749, sub_53DD
 ; ----------------------------------------------------------------------------
-; VBlank_Normal : mise à jour SAT + palette + scroll
-; Appelée/référencée par : VBlank_Handler
-; ----------------------------------------------------------------------------
-VBlank_Normal:
-    call SAT_Upload                ; -> envoie la table de sprites ($C300+) vers la VRAM $3F00
-    call sub_0B3D
-    jp VRAM_NameTable_Update
-
-; ----------------------------------------------------------------------------
-; VBlank_DeferredCopy : copie en VRAM demandée par ram_C6E2.. (adresse, source, longueur, banque)
-; Appelée/référencée par : VBlank_Handler
-; ----------------------------------------------------------------------------
-
-=== banque00.asm:427 sub_0278 (30 lignes)
-sub_0278:
-    xor a
-    ld (ram_C108),a
-    ld hl,$0000
-    ld (ram_C103),hl
-    ld (ram_C105),hl
-    ld b,$07
-    ld hl,$8000                    ; adresse en banque commutée (slot 2)
-loc_028A:
-    ld a,(ram_DFFF)
-    push af
+sub_5091:
+    ld a,(ram_DFBB)
+    or a
+    jp nz,sub_5133
     ld a,b
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    call Jump_HL                   ; -> jp (hl)
-    pop af
-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
-    ret
+
+=== banque01.asm:512 sub_4FC0 (40 lignes)
+sub_4FC0:
+    ld hl,$780A
+    ld de,ram_DFDE
+    ld b,$07
+    jp sub_507E
+loc_4FCB:
+    ld a,$09
+    ld hl,ram_DFD8
+    ld bc,$0007
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    jp sub_4FC0
 
 ; ----------------------------------------------------------------------------
-; sub_029A
-; Appelée/référencée par : sub_0200, sub_07FB
+; sub_4FD7
+; Appelée/référencée par : sub_1598, sub_1629, sub_1645, sub_1749, sub_1A84
 ; ----------------------------------------------------------------------------
-sub_029A:
-    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
-    ei
-    ld a,$01
-    call Wait_VBlank               ; -> arme ram_FrameWait puis attend que l'IRQ l'efface
-    ld a,(ram_DFE1)
-    or $40
-    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
-
-=== banque00.asm:332 Api_VRAM_Copy (20 lignes)
-Api_VRAM_Copy:
-    jp VRAM_Copy
+sub_4FD7:
+    ld hl,dat_5019
+    ld de,ram_DFB0
+    ld bc,$0005
+    ldir
 
 ; ----------------------------------------------------------------------------
-; Api_VRAM_CopyDI : -> $06CB : idem, interruptions coupées
-; Appelée/référencée par : b3_sub_81B3, b3_sub_8254, b4_sub_BB17, b4_sub_BBCC, b5_sub_BC68, b5_sub_BC8B
+; sub_4FE2
+; Appelée/référencée par : sub_1724
 ; ----------------------------------------------------------------------------
-Api_VRAM_CopyDI:
-    jp VRAM_CopyDI
-    db $C3,$E7,$06                                                      ; $021E
-
-; ----------------------------------------------------------------------------
-; sub_0221
-; Appelée/référencée par : b3_sub_8254
-; ----------------------------------------------------------------------------
-sub_0221:
-    jp sub_06F9
-    db $C3,$15,$07,$C3,$31,$07,$C3,$FB,$07,$C3,$0C,$08,$C3,$1D,$08      ; $0224
-
-; ----------------------------------------------------------------------------
-
-=== banque00.asm:362 Api_FadeOrLoad (40 lignes)
-Api_FadeOrLoad:
-    jp Fade_Screen
-
-; ----------------------------------------------------------------------------
-; Api_GfxDrawList : -> $091C
-; Appelée/référencée par : Mode4_Cutscene, Mode5_Cutscene2, Mode9_Continue, b3_sub_802E, b3_sub_8056, b3_sub_8254, b4_sub_BAE1
-; ----------------------------------------------------------------------------
-Api_GfxDrawList:
-    jp Gfx_DrawList
-    db $C3,$3B,$09                                                      ; $023C
-
-; ----------------------------------------------------------------------------
-; sub_023F
-; Appelée/référencée par : Mode5_Cutscene2, Mode9_Continue
-; ----------------------------------------------------------------------------
-sub_023F:
-    jp loc_0E36
-
-; ----------------------------------------------------------------------------
-; Api_0242 : -> $0E54
-; Appelée/référencée par : Mode5_Cutscene2, b4_sub_B98F, b4_sub_BB17, b4_sub_BB77
-; ----------------------------------------------------------------------------
-Api_0242:
-    jp loc_0E54
-
-; ----------------------------------------------------------------------------
-; sub_0245
-; Appelée/référencée par : b4_sub_B98F
-; ----------------------------------------------------------------------------
-sub_0245:
-    jp loc_0E66
-
-; ----------------------------------------------------------------------------
-; sub_0248
-; Appelée/référencée par : b4_sub_BB77
-; ----------------------------------------------------------------------------
-sub_0248:
-    jp sub_0278
-
-; ----------------------------------------------------------------------------
+sub_4FE2:
+    ld hl,$7800
+    ld de,dat_528C
+    ld bc,$2002
+    ld a,$19
+    call VRAM_Copy                 ; -> copie de HL vers la VRAM (adresse DE, longueur BC)
+    call sub_5133
+    call sub_4FC0
+    call sub_505C
+    call sub_5067
+    ld a,(ram_DFC8)
+    ld hl,$782A
+    call sub_516B
+    di
 
