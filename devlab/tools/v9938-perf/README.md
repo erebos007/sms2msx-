@@ -17,6 +17,8 @@ bash perf-sweep07/run.sh
 python3 perf-sweep07/validate.py
 bash perf-fifo08/run.sh
 python3 perf-fifo08/validate.py
+bash perf-frame09/run.sh
+python3 perf-frame09/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -26,5 +28,6 @@ PERF-05: PAL line IRQ audio clock, exact NTSC-reference cycle ratio, guarded R23
 PERF-06: independent per-VBlank quotas, conditional missed-line-IRQ rearm and synthetic multi-register PSG validation. Arbitrary fault phases and hardware remain unqualified.
 PERF-07: DI phase/duration sweep, demonstrated quota latency blind spot, bounded cooperative work and sustained CPU stress; 90 local configurations.
 PERF-08: continuous bounded FIFO pump, producer backpressure and paced polling under native audio IRQ; 60 configurations, 5040 verified HMMV completions.
+PERF-09: generation-coherent double-buffer publication, VBlank-only R2 flip, latest admission under overload; 24 valid scenarios and 2 negative controls.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
