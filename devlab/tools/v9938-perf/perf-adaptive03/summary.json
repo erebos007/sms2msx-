@@ -1,0 +1,1588 @@
+{
+  "direct": {
+    "cold_start": {
+      "seconds": 0.06968818662707132,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        256
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.20906455988121353,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        768
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.20906455988121575,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        768
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.20906455988121753,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        768
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.14150401796876455,
+      "writes": 16384,
+      "render": 512,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        512
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.07427871419412124,
+      "writes": 8704,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        256
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.03466166789354297,
+      "writes": 2048,
+      "render": 64,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        64
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.20906455988121309,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        768
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.09596834234518337,
+      "writes": 10752,
+      "render": 320,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        320
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.052266139970301495,
+      "writes": 6144,
+      "render": 192,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        192
+      ],
+      "ops": 198
+    }
+  },
+  "cache": {
+    "cold_start": {
+      "seconds": 0.08299043593529332,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        0,
+        256,
+        0
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.044350888171541314,
+      "writes": 512,
+      "render": 768,
+      "hit": 752,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.2489713078058804,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.06611901791988206,
+      "writes": 3072,
+      "render": 768,
+      "hit": 672,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05034550480578215,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        0,
+        512,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.02227657425734275,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        0,
+        256,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028735775077555203,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.17006183746816284,
+      "writes": 15296,
+      "render": 768,
+      "hit": 290,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10910129639381783,
+      "writes": 10336,
+      "render": 320,
+      "hit": 13,
+      "modes": [
+        0,
+        320,
+        0
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.036121071253470305,
+      "writes": 3072,
+      "render": 192,
+      "hit": 96,
+      "modes": [
+        0,
+        192,
+        0
+      ],
+      "ops": 198
+    }
+  },
+  "adaptive": {
+    "cold_start": {
+      "seconds": 0.07411975544377869,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        64,
+        0,
+        192
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.04889364430395293,
+      "writes": 512,
+      "render": 768,
+      "hit": 752,
+      "modes": [
+        192,
+        576,
+        0
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.22235926633133873,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        192,
+        0,
+        576
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.07032206607263802,
+      "writes": 3072,
+      "render": 768,
+      "hit": 672,
+      "modes": [
+        192,
+        576,
+        0
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.0532078797724278,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        128,
+        384,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.023804980800633757,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.029306797372292692,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        64,
+        0,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.2054532070416748,
+      "writes": 21440,
+      "render": 768,
+      "hit": 98,
+      "modes": [
+        192,
+        192,
+        384
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10010406350526946,
+      "writes": 10688,
+      "render": 320,
+      "hit": 2,
+      "modes": [
+        64,
+        0,
+        256
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.04392960557835757,
+      "writes": 4608,
+      "render": 192,
+      "hit": 48,
+      "modes": [
+        64,
+        0,
+        128
+      ],
+      "ops": 198
+    }
+  },
+  "h1": {
+    "cold_start": {
+      "seconds": 0.07767523526034648,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        128
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.050977987425778526,
+      "writes": 512,
+      "render": 768,
+      "hit": 752,
+      "modes": [
+        384,
+        384,
+        0
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.23302570578104298,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        384,
+        0,
+        384
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.07189684722499656,
+      "writes": 3072,
+      "render": 768,
+      "hit": 672,
+      "modes": [
+        384,
+        384,
+        0
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05447228628219669,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        256,
+        256,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.02445729834378252,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        128,
+        128,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.029306797372295357,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        64,
+        0,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.22252939968626873,
+      "writes": 22976,
+      "render": 768,
+      "hit": 50,
+      "modes": [
+        384,
+        64,
+        320
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10337766392097514,
+      "writes": 10624,
+      "render": 320,
+      "hit": 4,
+      "modes": [
+        128,
+        0,
+        192
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.037803687340145053,
+      "writes": 3072,
+      "render": 192,
+      "hit": 96,
+      "modes": [
+        128,
+        64,
+        0
+      ],
+      "ops": 198
+    }
+  },
+  "h2": {
+    "cold_start": {
+      "seconds": 0.07743414316624042,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        128
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.07798309561690253,
+      "writes": 4608,
+      "render": 768,
+      "hit": 624,
+      "modes": [
+        256,
+        384,
+        128
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.2323490834728723,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        256,
+        128,
+        384
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.09522774542573931,
+      "writes": 6656,
+      "render": 768,
+      "hit": 560,
+      "modes": [
+        256,
+        384,
+        128
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05338639408081036,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        128,
+        384,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.024432993578785478,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        128,
+        128,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028954797327593873,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.18701929993894595,
+      "writes": 18368,
+      "render": 768,
+      "hit": 194,
+      "modes": [
+        256,
+        256,
+        256
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10570673088340321,
+      "writes": 10560,
+      "render": 320,
+      "hit": 6,
+      "modes": [
+        128,
+        64,
+        128
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.043929605578358455,
+      "writes": 4608,
+      "render": 192,
+      "hit": 48,
+      "modes": [
+        64,
+        0,
+        128
+      ],
+      "ops": 198
+    }
+  },
+  "h5": {
+    "cold_start": {
+      "seconds": 0.07387866334967175,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        64,
+        0,
+        192
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.07659353353568665,
+      "writes": 4608,
+      "render": 768,
+      "hit": 624,
+      "modes": [
+        128,
+        512,
+        128
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.22523812383976427,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        128,
+        128,
+        512
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.09383818334454386,
+      "writes": 6656,
+      "render": 768,
+      "hit": 560,
+      "modes": [
+        128,
+        512,
+        128
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.052754190825932135,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        64,
+        448,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.02378067603564027,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028954797327589432,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.20830748042000202,
+      "writes": 22976,
+      "render": 768,
+      "hit": 50,
+      "modes": [
+        128,
+        64,
+        576
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10009596191693948,
+      "writes": 10688,
+      "render": 320,
+      "hit": 2,
+      "modes": [
+        64,
+        0,
+        256
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.04392960557835135,
+      "writes": 4608,
+      "render": 192,
+      "hit": 48,
+      "modes": [
+        64,
+        0,
+        128
+      ],
+      "ops": 198
+    }
+  },
+  "h7": {
+    "cold_start": {
+      "seconds": 0.07387866334967175,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        64,
+        0,
+        192
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.10410094020329774,
+      "writes": 8704,
+      "render": 768,
+      "hit": 496,
+      "modes": [
+        64,
+        448,
+        256
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.21856269442066,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        640
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.1171618180522973,
+      "writes": 10240,
+      "render": 768,
+      "hit": 448,
+      "modes": [
+        64,
+        448,
+        256
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05257567651755579,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        64,
+        448,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.023780676035645598,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028954797327592097,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.20189772722510746,
+      "writes": 21440,
+      "render": 768,
+      "hit": 98,
+      "modes": [
+        128,
+        192,
+        448
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.09706345359535185,
+      "writes": 10752,
+      "render": 320,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        320
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.043929605578358455,
+      "writes": 4608,
+      "render": 192,
+      "hit": 48,
+      "modes": [
+        64,
+        0,
+        128
+      ],
+      "ops": 198
+    }
+  },
+  "jitter": {
+    "cold_start": {
+      "seconds": 0.07412981258791262,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        64,
+        0,
+        192
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.04960434915610845,
+      "writes": 512,
+      "render": 768,
+      "hit": 752,
+      "modes": [
+        256,
+        512,
+        0
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.2290648671828328,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        192,
+        128,
+        448
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.07120262491462004,
+      "writes": 3072,
+      "render": 768,
+      "hit": 672,
+      "modes": [
+        256,
+        512,
+        0
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05338220360408652,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        128,
+        384,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.0238150379447708,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.02897910209258736,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.1967917710211795,
+      "writes": 19904,
+      "render": 768,
+      "hit": 146,
+      "modes": [
+        256,
+        192,
+        320
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10464207043073248,
+      "writes": 10432,
+      "render": 320,
+      "hit": 10,
+      "modes": [
+        64,
+        128,
+        128
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.03728881743349888,
+      "writes": 3072,
+      "render": 192,
+      "hit": 96,
+      "modes": [
+        64,
+        128,
+        0
+      ],
+      "ops": 198
+    }
+  },
+  "h2_lo": {
+    "cold_start": {
+      "seconds": 0.07743414316624042,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        128
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.07798309561690253,
+      "writes": 4608,
+      "render": 768,
+      "hit": 624,
+      "modes": [
+        256,
+        384,
+        128
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.2323490834728723,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        256,
+        128,
+        384
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.09522774542573931,
+      "writes": 6656,
+      "render": 768,
+      "hit": 560,
+      "modes": [
+        256,
+        384,
+        128
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05338639408081036,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        128,
+        384,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.024432993578785478,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        128,
+        128,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028954797327593873,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.18701929993894595,
+      "writes": 18368,
+      "render": 768,
+      "hit": 194,
+      "modes": [
+        256,
+        256,
+        256
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10570673088340321,
+      "writes": 10560,
+      "render": 320,
+      "hit": 6,
+      "modes": [
+        128,
+        64,
+        128
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.043929605578358455,
+      "writes": 4608,
+      "render": 192,
+      "hit": 48,
+      "modes": [
+        64,
+        0,
+        128
+      ],
+      "ops": 198
+    }
+  },
+  "hyst3": {
+    "cold_start": {
+      "seconds": 0.07722098758361673,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        128
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.06321529691623118,
+      "writes": 2560,
+      "render": 768,
+      "hit": 688,
+      "modes": [
+        192,
+        512,
+        64
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.2288282449305692,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        256,
+        64,
+        448
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.0943790342068711,
+      "writes": 6656,
+      "render": 768,
+      "hit": 560,
+      "modes": [
+        192,
+        448,
+        128
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05337270519018755,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        128,
+        384,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.023810288737812435,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028954797327592985,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.17428863165570263,
+      "writes": 15296,
+      "render": 768,
+      "hit": 290,
+      "modes": [
+        256,
+        512,
+        0
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10721837551979174,
+      "writes": 10368,
+      "render": 320,
+      "hit": 12,
+      "modes": [
+        128,
+        128,
+        64
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.0439349135155469,
+      "writes": 4608,
+      "render": 192,
+      "hit": 48,
+      "modes": [
+        64,
+        0,
+        128
+      ],
+      "ops": 198
+    }
+  },
+  "hyst7": {
+    "cold_start": {
+      "seconds": 0.07722098758361673,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        128
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.11817088484710636,
+      "writes": 10752,
+      "render": 768,
+      "hit": 432,
+      "modes": [
+        64,
+        384,
+        320
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.22526382543032408,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        192,
+        64,
+        512
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.14096707821804966,
+      "writes": 13824,
+      "render": 768,
+      "hit": 336,
+      "modes": [
+        64,
+        320,
+        384
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05273519399812088,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        64,
+        448,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.023810288737817764,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.02895479732759476,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.17322816167976463,
+      "writes": 15296,
+      "render": 768,
+      "hit": 290,
+      "modes": [
+        128,
+        640,
+        0
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.10721837551978641,
+      "writes": 10368,
+      "render": 320,
+      "hit": 12,
+      "modes": [
+        128,
+        128,
+        64
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.05292320672040862,
+      "writes": 6144,
+      "render": 192,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        192
+      ],
+      "ops": 198
+    }
+  },
+  "hyst_jitter": {
+    "cold_start": {
+      "seconds": 0.07748219396599243,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        128,
+        0,
+        128
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.04962558090483782,
+      "writes": 512,
+      "render": 768,
+      "hit": 752,
+      "modes": [
+        256,
+        512,
+        0
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.23219403583416875,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        256,
+        128,
+        384
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.08486804887212962,
+      "writes": 5120,
+      "render": 768,
+      "hit": 608,
+      "modes": [
+        192,
+        512,
+        64
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05386187350626237,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        192,
+        320,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.023820345881945926,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        64,
+        192,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028954797327589432,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.17434673959958324,
+      "writes": 15296,
+      "render": 768,
+      "hit": 290,
+      "modes": [
+        320,
+        448,
+        0
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.1047007371048494,
+      "writes": 10432,
+      "render": 320,
+      "hit": 10,
+      "modes": [
+        128,
+        64,
+        128
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.03729412537068466,
+      "writes": 3072,
+      "render": 192,
+      "hit": 96,
+      "modes": [
+        64,
+        128,
+        0
+      ],
+      "ops": 198
+    }
+  },
+  "hinted": {
+    "cold_start": {
+      "seconds": 0.07054080895756298,
+      "writes": 8192,
+      "render": 256,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        256
+      ],
+      "ops": 264
+    },
+    "stable": {
+      "seconds": 0.047145936145518874,
+      "writes": 512,
+      "render": 768,
+      "hit": 752,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 792
+    },
+    "streaming": {
+      "seconds": 0.21164282052607497,
+      "writes": 24576,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        768
+      ],
+      "ops": 792
+    },
+    "mixed": {
+      "seconds": 0.06891406589384541,
+      "writes": 3072,
+      "render": 768,
+      "hit": 672,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 792
+    },
+    "mutations": {
+      "seconds": 0.05205074946676014,
+      "writes": 2496,
+      "render": 512,
+      "hit": 434,
+      "modes": [
+        0,
+        512,
+        0
+      ],
+      "ops": 560
+    },
+    "external": {
+      "seconds": 0.023129196587835743,
+      "writes": 1024,
+      "render": 256,
+      "hit": 240,
+      "modes": [
+        0,
+        256,
+        0
+      ],
+      "ops": 280
+    },
+    "wrap": {
+      "seconds": 0.028948930660182448,
+      "writes": 960,
+      "render": 64,
+      "hit": 34,
+      "modes": [
+        0,
+        64,
+        0
+      ],
+      "ops": 322
+    },
+    "alternating": {
+      "seconds": 0.15397459733011232,
+      "writes": 15296,
+      "render": 768,
+      "hit": 290,
+      "modes": [
+        0,
+        384,
+        384
+      ],
+      "ops": 792
+    },
+    "random": {
+      "seconds": 0.11067635691128608,
+      "writes": 10368,
+      "render": 320,
+      "hit": 12,
+      "modes": [
+        0,
+        320,
+        0
+      ],
+      "ops": 394
+    },
+    "hint_boundary": {
+      "seconds": 0.033692550310165714,
+      "writes": 3072,
+      "render": 192,
+      "hit": 96,
+      "modes": [
+        0,
+        128,
+        64
+      ],
+      "ops": 198
+    }
+  }
+}

@@ -1,0 +1,8 @@
+*.rom
+*.o
+*.map
+*.tsv
+*.log
+fixture.inc
+expected.json
+*-batch-decisions.json

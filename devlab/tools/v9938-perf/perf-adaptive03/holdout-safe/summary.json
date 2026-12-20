@@ -1,0 +1,202 @@
+{
+  "direct": {
+    "reusable": {
+      "seconds": 0.26166314433818005,
+      "writes": 30720,
+      "render": 960,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        960
+      ],
+      "ops": 995
+    },
+    "misclassified": {
+      "seconds": 0.15679841991091426,
+      "writes": 18432,
+      "render": 576,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        576
+      ],
+      "ops": 594
+    },
+    "unknown": {
+      "seconds": 0.2255102254616128,
+      "writes": 25728,
+      "render": 768,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        768
+      ],
+      "ops": 920
+    },
+    "transient": {
+      "seconds": 0.10453227994060921,
+      "writes": 12288,
+      "render": 384,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        384
+      ],
+      "ops": 396
+    }
+  },
+  "cache": {
+    "reusable": {
+      "seconds": 0.10915605195630729,
+      "writes": 6912,
+      "render": 960,
+      "hit": 744,
+      "modes": [
+        0,
+        960,
+        0
+      ],
+      "ops": 995
+    },
+    "misclassified": {
+      "seconds": 0.05067766992732059,
+      "writes": 2432,
+      "render": 576,
+      "hit": 500,
+      "modes": [
+        0,
+        576,
+        0
+      ],
+      "ops": 594
+    },
+    "unknown": {
+      "seconds": 0.2442832818137579,
+      "writes": 23232,
+      "render": 768,
+      "hit": 78,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 920
+    },
+    "transient": {
+      "seconds": 0.12013202795326894,
+      "writes": 11776,
+      "render": 384,
+      "hit": 16,
+      "modes": [
+        0,
+        384,
+        0
+      ],
+      "ops": 396
+    }
+  },
+  "adaptive": {
+    "reusable": {
+      "seconds": 0.11552166546306664,
+      "writes": 6976,
+      "render": 960,
+      "hit": 742,
+      "modes": [
+        320,
+        640,
+        0
+      ],
+      "ops": 995
+    },
+    "misclassified": {
+      "seconds": 0.07923912117322152,
+      "writes": 6144,
+      "render": 576,
+      "hit": 384,
+      "modes": [
+        128,
+        320,
+        128
+      ],
+      "ops": 594
+    },
+    "unknown": {
+      "seconds": 0.2367580237152942,
+      "writes": 24736,
+      "render": 768,
+      "hit": 31,
+      "modes": [
+        128,
+        192,
+        448
+      ],
+      "ops": 920
+    },
+    "transient": {
+      "seconds": 0.11171252212223326,
+      "writes": 11776,
+      "render": 384,
+      "hit": 16,
+      "modes": [
+        128,
+        64,
+        192
+      ],
+      "ops": 396
+    }
+  },
+  "hinted": {
+    "reusable": {
+      "seconds": 0.1125905666781728,
+      "writes": 6912,
+      "render": 960,
+      "hit": 744,
+      "modes": [
+        0,
+        960,
+        0
+      ],
+      "ops": 995
+    },
+    "misclassified": {
+      "seconds": 0.052596070170928044,
+      "writes": 2432,
+      "render": 576,
+      "hit": 500,
+      "modes": [
+        0,
+        576,
+        0
+      ],
+      "ops": 594
+    },
+    "unknown": {
+      "seconds": 0.24735043140957869,
+      "writes": 23264,
+      "render": 768,
+      "hit": 77,
+      "modes": [
+        0,
+        768,
+        0
+      ],
+      "ops": 920
+    },
+    "transient": {
+      "seconds": 0.10583160708973072,
+      "writes": 12288,
+      "render": 384,
+      "hit": 0,
+      "modes": [
+        0,
+        0,
+        384
+      ],
+      "ops": 396
+    }
+  }
+}

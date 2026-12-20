@@ -1,0 +1,8 @@
+475 ops
+serial PASS 475 peak pending 0 peak outstanding 0 counter wrap True 7c668a55279f5cef902bd7a310be648773b2ab38ed528c21ecac27dd58387e73
+queue PASS 475 peak pending 4 peak outstanding 5 counter wrap True 3d412898cc2739145ec045802bac7a9c74fdea3e108046883d65ef034ac31e52
+broken EXPECTED FAIL (237, 'dependencies', 'fence/VRAM')
+independent 458.177 -> 321.198 ms, reduction +29.90%, polls 33564 -> 16829
+saturation 1453.481 -> 1444.560 ms, reduction +0.61%, polls 168264 -> 164807
+dependencies 289.247 -> 289.708 ms, reduction -0.16%, polls 33800 -> 33707
+mixed 1231.869 -> 879.004 ms, reduction +28.64%, polls 71527 -> 28181

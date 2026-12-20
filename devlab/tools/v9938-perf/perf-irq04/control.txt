@@ -1,0 +1,2 @@
+native_vblank-60-1000 CONTROL PASS identical events; PSG register/data writes 240 240
+native_vblank-50-1000 CONTROL PASS identical events; PSG register/data writes 289 289
