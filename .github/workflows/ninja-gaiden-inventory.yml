@@ -1,7 +1,8 @@
 name: Ninja Gaiden - inventaire des E/S machine (jalon 0)
 
 # Lit les sources SMS (SHA-256 verifie), classe chaque instruction d'E/S (VDP, manettes, autres ports, blocs) par fichier et routine,
-# et commite le resume dans games/NinjaGaiden/ci-logs/vdp-sites-last.txt (liste complete : vdp-sites-full.txt). La ROM n'est pas touchee.
+# et commite le resume dans games/NinjaGaiden/ci-logs/vdp-sites-last.txt (liste complete : vdp-sites-full.txt ; corps des routines : vdp-routines-*.txt).
+# La ROM n'est pas touchee.
 on:
   workflow_dispatch:
   push:
@@ -43,7 +44,7 @@ jobs:
       - name: Inventaire
         run: |
           set -eu
-          python3 games/NinjaGaiden/tools/inventory_vdp_sites.py "$NG_SMS_SRC" "$RUNNER_TEMP/vdp-sites-last.txt" "$RUNNER_TEMP/vdp-sites-full.txt"
+          python3 games/NinjaGaiden/tools/inventory_vdp_sites.py "$NG_SMS_SRC" "$RUNNER_TEMP/vdp-sites-last.txt" "$RUNNER_TEMP/vdp-sites-full.txt" "$RUNNER_TEMP/routines"
 
       - name: Commit report (text only)
         run: |
@@ -56,6 +57,8 @@ jobs:
             mkdir -p games/NinjaGaiden/ci-logs
             cp "$RUNNER_TEMP/vdp-sites-last.txt" games/NinjaGaiden/ci-logs/vdp-sites-last.txt
             cp "$RUNNER_TEMP/vdp-sites-full.txt" games/NinjaGaiden/ci-logs/vdp-sites-full.txt
+            cp "$RUNNER_TEMP/routines/vdp-routines-banque00.txt" games/NinjaGaiden/ci-logs/vdp-routines-banque00.txt
+            cp "$RUNNER_TEMP/routines/vdp-routines-autres.txt" games/NinjaGaiden/ci-logs/vdp-routines-autres.txt
             git add -A games/NinjaGaiden/ci-logs
             git commit -q -m "CI inventaire E/S : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi

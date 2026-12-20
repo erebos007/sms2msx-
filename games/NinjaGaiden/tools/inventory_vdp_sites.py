@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Inventaire des sites d'E/S machine (VDP, manettes, autres ports, instructions de bloc) dans les sources SMS.
-Usage : inventory_vdp_sites.py <repertoire des sources> <resume.txt> <liste_complete.txt>
-Pour chaque site : fichier, ligne, etiquette precedente, instruction, categorie. Aucun fichier source n'est modifie."""
+Usage : inventory_vdp_sites.py <repertoire des sources> <resume.txt> <liste_complete.txt> [<dossier des corps de routines>]
+Pour chaque site : fichier, ligne, etiquette precedente, instruction, categorie. Aucun fichier source n'est modifie.
+Avec le 4e argument : recopie le corps (etiquette jusqu'a ~32 lignes) des routines qui ont des sites, sauf les 4 routines de copie deroulee."""
 import re, sys
 from collections import Counter
 from pathlib import Path
@@ -29,9 +30,11 @@ def classify(code):
 
 sites = []
 files = sorted(src.glob('*.asm'))
+text = {}
 for f in files:
     label = '(debut)'
-    for n, line in enumerate(f.read_text(encoding='utf8', errors='replace').splitlines(), 1):
+    text[f.name] = f.read_text(encoding='utf8', errors='replace').splitlines()
+    for n, line in enumerate(text[f.name], 1):
         m = LABEL.match(line)
         if m:
             label = m.group(1)
@@ -63,4 +66,29 @@ out_sum.write_text('\n'.join(lines) + '\n', encoding='utf8')
 
 full = ['%s:%d\t%s\t%s\t%s' % (s[0], s[1], s[2], s[4], s[3]) for s in sites]
 out_full.write_text('\n'.join(full) + '\n', encoding='utf8')
+
+if len(sys.argv) > 4:
+    out_dir = Path(sys.argv[4])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    SKIP = {'SAT_Upload', 'loc_0588', 'sub_0608', 'sub_0648'}
+    lab = {}
+    for f in files:
+        for n, line in enumerate(text[f.name], 1):
+            m = LABEL.match(line)
+            if m:
+                lab[(f.name, m.group(1))] = n
+    routines = {}
+    for fn, n, label, code, kind in sites:
+        if label in SKIP:
+            continue
+        routines.setdefault((fn, label), []).append(n)
+    parts = {'banque00.asm': [], 'autres': []}
+    for (fn, label), ns in sorted(routines.items(), key=lambda kv: (kv[0][0], kv[1][0])):
+        start = lab.get((fn, label), ns[0])
+        end = min(max(ns[-1] + 8, start + 20), start + 32)
+        body = text[fn][start - 1:end]
+        head = '=== %s:%d %s (sites : %s)' % (fn, start, label, ','.join(str(x) for x in ns[:12]))
+        parts['banque00.asm' if fn == 'banque00.asm' else 'autres'].extend([head] + body + [''])
+    (out_dir / 'vdp-routines-banque00.txt').write_text('\n'.join(parts['banque00.asm']) + '\n', encoding='utf8')
+    (out_dir / 'vdp-routines-autres.txt').write_text('\n'.join(parts['autres']) + '\n', encoding='utf8')
 print('\n'.join(lines[:40]))
