@@ -41,6 +41,8 @@ bash perf-async17/run.sh
 python3 perf-async17/validate.py
 bash perf-scroll18/run.sh
 python3 perf-scroll18/validate.py
+bash perf-stream19/run.sh
+python3 perf-stream19/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -63,5 +65,7 @@ PERF-16: native opaque/transparent VRAM copy, overlap-safe and parity-aware; 173
 PERF-17: original interactive bitmap pipeline with native VBlank simulation/audio, immutable 21-command FIFO, nonblocking CE pump, VBlank-only ready publication and eight-fast-frame recovery hysteresis. Six nominal runs: 2400 ticks, 1946 presentations, 14730 commands, baseline/stress gameplay equivalence; steady NTSC 60→30→60 FPS, PAL 50→25→50. Two negative controls.
 
 PERF-18: original SCREEN5 horizontal R18 scroll, three coarse cache pages, sliced HMMM with direction cancellation and strict CE fence, SPR2 fixed-border mask and two hardware actors. Four nominal 900-tick runs: 3600 publications, no holds or lag, 4240 commands; oversized safe/unsafe load controls. Separate scrolling fixture, not combined with bitmap actor pipeline.
+
+PERF-19: original 2048px strip map, 240px immutable neighboring cache reuse + 16px atlas streaming, two overlapping SPR2 SATs with VBlank/line IRQ, 10 visible hardware actors and adaptive CE-fenced stable 60→30→60 pacing. Four positive runs, 6000 logic/audio ticks, 5864 presentations, 6852 commands, 5996 line IRQs; exact matched 600-tick simulation control. Negative split switch rejected. Bitmap actor compositor still separate.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
