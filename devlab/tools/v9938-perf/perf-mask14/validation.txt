@@ -1,0 +1,28 @@
+sparse_t0 11 42 0 12 9.19581 0 2.09745
+sparse_t4 16 70 94 10 13.375726 0 4.000344
+sparse_t8 21 174 233 3 17.555608 0 6.144483
+sparse_t12 21 181 239 2 17.555633 0 6.447417
+sparse_t17 21 181 239 2 17.555633 0 6.447417
+overlap_t0 11 48 0 12 9.195812 0 2.312957
+overlap_t4 12 50 14 12 10.031802 0 3.397252
+overlap_t8 12 50 14 12 10.031802 0 3.397252
+overlap_t12 11 184 50 4 9.195814 0 8.919686
+overlap_t17 11 210 57 2 9.195793 0 10.507434
+dense_t0 10 36 0 11 8.359819 0 2.203835
+dense_t4 10 36 0 11 8.359815 0 2.994718
+dense_t8 10 45 10 10 8.359823 0 3.385524
+dense_t12 10 113 31 6 8.359827 0 6.300547
+dense_t17 9 193 32 2 7.523851 0 10.670071
+mixed_t0 10 36 0 11 8.359825 0 2.111315
+mixed_t4 12 53 53 9 10.031572 0 3.663293
+mixed_t8 12 53 53 9 10.031572 0 3.663293
+mixed_t12 13 179 104 3 10.867778 0 7.514143
+mixed_t17 13 194 106 2 10.867778 0 8.342601
+relocated 21 174 233 3 17.555608 0 6.144483
+invalidate 18 143 171 5 15.047689 0 5.529341
+clustered 21 174 233 3 17.555633 19 6.144483
+switching 13 90 78 7 10.867719 0 4.522821
+edge_t12 17 76 136 6 14.211696 0 4.011248
+edge_t17 15 154 120 2 12.539735 0 6.002788
+negative {'bad_erase': {'first_failure_event': 'cmd', 'first_failure_frame': 1, 'violations': 1446}, 'bad_footprint': {'first_failure_event': 'hit', 'first_failure_frame': 11, 'violations': 871}, 'bad_invalidate': {'first_failure_event': 'hit', 'first_failure_frame': 26, 'violations': 207}, 'bad_cov_page': {'first_failure_event': 'hit', 'first_failure_frame': 13, 'violations': 662}}
+PASS: 26 nominal scenarios and 4 negative controls detected.

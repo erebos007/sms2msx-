@@ -1,0 +1,182 @@
+{
+  "sparse_t0": {
+    "baseline_fps": 9.195816,
+    "candidate_fps": 9.19581,
+    "baseline_mean_ms": 1.546542,
+    "candidate_mean_ms": 2.09745,
+    "matched_admissions": 12,
+    "matched_mean_baseline_ms": 1.546542,
+    "matched_mean_candidate_ms": 2.09745
+  },
+  "sparse_t4": {
+    "baseline_fps": 13.375698,
+    "candidate_fps": 13.375726,
+    "baseline_mean_ms": 4.648652,
+    "candidate_mean_ms": 4.000344,
+    "matched_admissions": 17,
+    "matched_mean_baseline_ms": 4.648652,
+    "matched_mean_candidate_ms": 4.000344
+  },
+  "sparse_t8": {
+    "baseline_fps": 17.555637,
+    "candidate_fps": 17.555608,
+    "baseline_mean_ms": 7.091772,
+    "candidate_mean_ms": 6.144483,
+    "matched_admissions": 17,
+    "matched_mean_baseline_ms": 6.632259,
+    "matched_mean_candidate_ms": 5.96765
+  },
+  "sparse_t12": {
+    "baseline_fps": 17.555637,
+    "candidate_fps": 17.555633,
+    "baseline_mean_ms": 7.091772,
+    "candidate_mean_ms": 6.447417,
+    "matched_admissions": 17,
+    "matched_mean_baseline_ms": 6.632259,
+    "matched_mean_candidate_ms": 5.96765
+  },
+  "sparse_t17": {
+    "baseline_fps": 17.555637,
+    "candidate_fps": 17.555633,
+    "baseline_mean_ms": 7.091772,
+    "candidate_mean_ms": 6.447417,
+    "matched_admissions": 17,
+    "matched_mean_baseline_ms": 6.632259,
+    "matched_mean_candidate_ms": 5.96765
+  },
+  "overlap_t0": {
+    "baseline_fps": 9.195812,
+    "candidate_fps": 9.195812,
+    "baseline_mean_ms": 1.667763,
+    "candidate_mean_ms": 2.312957,
+    "matched_admissions": 12,
+    "matched_mean_baseline_ms": 1.667763,
+    "matched_mean_candidate_ms": 2.312957
+  },
+  "overlap_t4": {
+    "baseline_fps": 8.359823,
+    "candidate_fps": 10.031802,
+    "baseline_mean_ms": 4.995404,
+    "candidate_mean_ms": 3.397252,
+    "matched_admissions": 3,
+    "matched_mean_baseline_ms": 3.021986,
+    "matched_mean_candidate_ms": 2.624915
+  },
+  "overlap_t8": {
+    "baseline_fps": 8.359823,
+    "candidate_fps": 10.031802,
+    "baseline_mean_ms": 4.995404,
+    "candidate_mean_ms": 3.397252,
+    "matched_admissions": 3,
+    "matched_mean_baseline_ms": 3.021986,
+    "matched_mean_candidate_ms": 2.624915
+  },
+  "overlap_t12": {
+    "baseline_fps": 9.195801,
+    "candidate_fps": 9.195814,
+    "baseline_mean_ms": 11.440723,
+    "candidate_mean_ms": 8.919686,
+    "matched_admissions": 4,
+    "matched_mean_baseline_ms": 5.755969,
+    "matched_mean_candidate_ms": 4.865353
+  },
+  "overlap_t17": {
+    "baseline_fps": 9.19581,
+    "candidate_fps": 9.195793,
+    "baseline_mean_ms": 12.342071,
+    "candidate_mean_ms": 10.507434,
+    "matched_admissions": 9,
+    "matched_mean_baseline_ms": 11.784024,
+    "matched_mean_candidate_ms": 10.077662
+  },
+  "dense_t0": {
+    "baseline_fps": 8.359829,
+    "candidate_fps": 8.359819,
+    "baseline_mean_ms": 1.571403,
+    "candidate_mean_ms": 2.203835,
+    "matched_admissions": 11,
+    "matched_mean_baseline_ms": 1.571403,
+    "matched_mean_candidate_ms": 2.203835
+  },
+  "dense_t4": {
+    "baseline_fps": 7.523846,
+    "candidate_fps": 8.359815,
+    "baseline_mean_ms": 4.560803,
+    "candidate_mean_ms": 2.994718,
+    "matched_admissions": 3,
+    "matched_mean_baseline_ms": 3.091268,
+    "matched_mean_candidate_ms": 2.729677
+  },
+  "dense_t8": {
+    "baseline_fps": 7.523846,
+    "candidate_fps": 8.359823,
+    "baseline_mean_ms": 4.560803,
+    "candidate_mean_ms": 3.385524,
+    "matched_admissions": 3,
+    "matched_mean_baseline_ms": 3.091268,
+    "matched_mean_candidate_ms": 2.729677
+  },
+  "dense_t12": {
+    "baseline_fps": 8.359833,
+    "candidate_fps": 8.359827,
+    "baseline_mean_ms": 8.022807,
+    "candidate_mean_ms": 6.300547,
+    "matched_admissions": 3,
+    "matched_mean_baseline_ms": 3.091268,
+    "matched_mean_candidate_ms": 2.729677
+  },
+  "dense_t17": {
+    "baseline_fps": 7.523665,
+    "candidate_fps": 7.523851,
+    "baseline_mean_ms": 12.33763,
+    "candidate_mean_ms": 10.670071,
+    "matched_admissions": 7,
+    "matched_mean_baseline_ms": 10.407588,
+    "matched_mean_candidate_ms": 9.057017
+  },
+  "mixed_t0": {
+    "baseline_fps": 8.359835,
+    "candidate_fps": 8.359825,
+    "baseline_mean_ms": 1.53534,
+    "candidate_mean_ms": 2.111315,
+    "matched_admissions": 10,
+    "matched_mean_baseline_ms": 1.521897,
+    "matched_mean_candidate_ms": 2.08831
+  },
+  "mixed_t4": {
+    "baseline_fps": 9.195808,
+    "candidate_fps": 10.031572,
+    "baseline_mean_ms": 4.840652,
+    "candidate_mean_ms": 3.663293,
+    "matched_admissions": 8,
+    "matched_mean_baseline_ms": 4.526588,
+    "matched_mean_candidate_ms": 3.713461
+  },
+  "mixed_t8": {
+    "baseline_fps": 9.195808,
+    "candidate_fps": 10.031572,
+    "baseline_mean_ms": 4.840652,
+    "candidate_mean_ms": 3.663293,
+    "matched_admissions": 8,
+    "matched_mean_baseline_ms": 4.526588,
+    "matched_mean_candidate_ms": 3.713461
+  },
+  "mixed_t12": {
+    "baseline_fps": 10.867783,
+    "candidate_fps": 10.867778,
+    "baseline_mean_ms": 8.696975,
+    "candidate_mean_ms": 7.514143,
+    "matched_admissions": 14,
+    "matched_mean_baseline_ms": 8.696975,
+    "matched_mean_candidate_ms": 7.514143
+  },
+  "mixed_t17": {
+    "baseline_fps": 10.867762,
+    "candidate_fps": 10.867778,
+    "baseline_mean_ms": 9.525433,
+    "candidate_mean_ms": 8.342601,
+    "matched_admissions": 14,
+    "matched_mean_baseline_ms": 9.525433,
+    "matched_mean_candidate_ms": 8.342601
+  }
+}

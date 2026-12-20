@@ -1,0 +1,177 @@
+--- a/renderer.asm
++++ b/renderer.asm
+@@ -157,6 +157,8 @@
+     call append_rect
+     ld hl,NEWCOV
+     ld (COVOUT),hl
++    ld hl,VISCOV
++    ld (VISOUT),hl
+     ld ix,(RAWPTR)
+     ld b,3
+ object_loop:
+@@ -190,6 +192,12 @@
+     ld a,(ix+8)
+     call append_rect
+     call clipped_coverage
++    ld hl,(VISOUT)
++    ld (hl),e
++    inc hl
++    ld (hl),d
++    inc hl
++    ld (VISOUT),hl
+     jr object_cov
+ object_empty:
+     ld de,0
+@@ -236,8 +244,27 @@
+     ret z
+     ld b,a
+     ld ix,FULLREC+7
++    ld iy,VISCOV
++    ld a,(BUILDINDEX)
++    add a,a
++    ld l,a
++    ld h,0
++    ld de,tile_bits
++    add hl,de
++    ld e,(hl)
++    inc hl
++    ld d,(hl)
++    ld (TILEBIT),de
+ fast_loop:
+     push bc
++    ld de,(TILEBIT)
++    ld a,(iy+0)
++    and e
++    jr nz,fast_intersect
++    ld a,(iy+1)
++    and d
++    jr z,fast_next
++fast_intersect:
+     ld a,(ix+0)
+     srl a
+     ld e,a
+@@ -276,6 +303,8 @@
+     ld a,(ix+5)
+     call append_rect
+ fast_next:
++    inc iy
++    inc iy
+     ld de,6
+     add ix,de
+     pop bc
+@@ -544,7 +573,7 @@
+     ret
+ 
+ ; Already clipped nonempty rectangle. X in [0,255], Y in [0,211].
+-; Factor coverage into column and row masks; AND the two 16-bit words.
++; 2-bit start/end columns and 2-bit start/end rows form table index.
+ ; Return DE=16-bit coverage, bit y*4+x. IX preserved.
+ clipped_coverage:
+     ld hl,(CLIPX)
+@@ -564,39 +593,31 @@
+     and 3
+     or b
+     add a,a
+-    ld e,a
+-    ld d,0
+-    ld hl,col_coverage
+-    add hl,de
+-    ld e,(hl)
+-    inc hl
+-    ld d,(hl)
+-    push de
++    add a,a
++    add a,a
++    add a,a
++    ld c,a
+     ld hl,(CLIPY)
+     ld de,(CLIPH)
+     add hl,de
+     dec hl
+     ld a,l
+     call div53
++    or c
+     ld c,a
+     ld a,(CLIPY)
+     call div53
+     add a,a
+     add a,a
+     or c
+-    add a,a
+-    ld e,a
+-    ld d,0
+-    ld hl,row_coverage
+-    add hl,de
+-    pop de
+-    ld a,(hl)
+-    and e
+-    ld e,a
+-    inc hl
+-    ld a,(hl)
+-    and d
+-    ld d,a
++    ld l,a
++    ld h,0
++    add hl,hl
++    ld de,coverage_table
++    add hl,de
++    ld e,(hl)
++    inc hl
++    ld d,(hl)
+     ret
+ div53:
+     ld b,0
+@@ -610,3 +631,6 @@
+     ld a,b
+     ret
+ include "coverage.inc"
++
++tile_bits:
++    defw $0001,$0002,$0004,$0008,$0010,$0020,$0040,$0080,$0100,$0200,$0400,$0800,$1000,$2000,$4000,$8000
+--- a/renderer_layout.inc
++++ b/renderer_layout.inc
+@@ -43,4 +43,7 @@
+ defc COVOLDPTR=RBASE+$25d
+ defc COVNEWPTR=RBASE+$25f
+ defc MASKBITS=RBASE+$261
+-defc RENDERSIZE=$263
++defc VISCOV=RBASE+$263
++defc VISOUT=RBASE+$269
++defc TILEBIT=RBASE+$26b
++defc RENDERSIZE=$26d
+--- a/coverage.inc
++++ b/coverage.inc
+@@ -1,5 +1,18 @@
+-; Factorized coverage: 16 column words and 16 row words.
+-col_coverage:
+-    defw $1111,$3333,$7777,$ffff,$0000,$2222,$6666,$eeee,$0000,$0000,$4444,$cccc,$0000,$0000,$0000,$8888
+-row_coverage:
++; Indexed by x0*64+x1*16+y0*4+y1. Generated exhaustively.
++coverage_table:
++    defw $0001,$0011,$0111,$1111,$0000,$0010,$0110,$1110,$0000,$0000,$0100,$1100,$0000,$0000,$0000,$1000
++    defw $0003,$0033,$0333,$3333,$0000,$0030,$0330,$3330,$0000,$0000,$0300,$3300,$0000,$0000,$0000,$3000
++    defw $0007,$0077,$0777,$7777,$0000,$0070,$0770,$7770,$0000,$0000,$0700,$7700,$0000,$0000,$0000,$7000
+     defw $000f,$00ff,$0fff,$ffff,$0000,$00f0,$0ff0,$fff0,$0000,$0000,$0f00,$ff00,$0000,$0000,$0000,$f000
++    defw $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
++    defw $0002,$0022,$0222,$2222,$0000,$0020,$0220,$2220,$0000,$0000,$0200,$2200,$0000,$0000,$0000,$2000
++    defw $0006,$0066,$0666,$6666,$0000,$0060,$0660,$6660,$0000,$0000,$0600,$6600,$0000,$0000,$0000,$6000
++    defw $000e,$00ee,$0eee,$eeee,$0000,$00e0,$0ee0,$eee0,$0000,$0000,$0e00,$ee00,$0000,$0000,$0000,$e000
++    defw $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
++    defw $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
++    defw $0004,$0044,$0444,$4444,$0000,$0040,$0440,$4440,$0000,$0000,$0400,$4400,$0000,$0000,$0000,$4000
++    defw $000c,$00cc,$0ccc,$cccc,$0000,$00c0,$0cc0,$ccc0,$0000,$0000,$0c00,$cc00,$0000,$0000,$0000,$c000
++    defw $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
++    defw $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
++    defw $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
++    defw $0008,$0088,$0888,$8888,$0000,$0080,$0880,$8880,$0000,$0000,$0800,$8800,$0000,$0000,$0000,$8000
+--- a/probe.tcl
++++ b/probe.tcl
+@@ -72,7 +72,7 @@
+ }
+ proc front_ok {} {
+  set p [byte 0xc030]
+- expr {[byte [expr {$::env(RBASE)-1}]]==165 && [byte [expr {$::env(RBASE)+0x263}]]==165 && [page $p] eq [oracle $p [byte 0xc038]] && [sat_ok $p [byte 0xc038]] && [sprite_static_ok] && [debug read "VDP regs" 5]==7+8*$p && [debug read "VDP regs" 11]==2 && [debug read "VDP regs" 6]==0x24}
++ expr {[byte [expr {$::env(RBASE)-1}]]==165 && [byte [expr {$::env(RBASE)+0x26d}]]==165 && [page $p] eq [oracle $p [byte 0xc038]] && [sat_ok $p [byte 0xc038]] && [sprite_static_ok] && [debug read "VDP regs" 5]==7+8*$p && [debug read "VDP regs" 11]==2 && [debug read "VDP regs" 6]==0x24}
+ }
+ debug set_bp $::env(INIT) {} {
+  set initial0 [page 0]
