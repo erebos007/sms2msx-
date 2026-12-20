@@ -1,20 +1,29 @@
-run: 1  commit: 16acc87c2e1cac9025a26ed8c21005501907dced
-rom : 
+run: 2  commit: 39236f324350fcfc1df4e0e9fb63cb897ac704ab
+rom : d01870c760e1f3720ca3299d4ad73ba8dcefa0b4ec33aa572b9bdc542a1f8126
 --- fin du journal de build
-banques miroir : [6, 8, 9, 10, 11, 12, 13, 14, 15] Konami 33 .. 50
-banque 51 : 1885 octets
 couleurs de Ryu par stage : routine de 191 octets en banque 51 ($A760), saut patche a $E9A5
 recopie native de la table de noms : routine de 243 octets en banque 51 ($A840), passerelle en $E3E7
 v9 : table de sprites conditionnelle ($E2EE), lecture native des noms (84 octets en $38C1), sh_try (543 octets en $034A)
 v10 : l2c_build rapide (45 octets, ancien : 47) en $E2BF
 v12 : menu de stages (620 octets en $4C40), routine SMS en $0569, boot detourne
-code RAM trop grand : 289 octets (max 288)
+v14 : envois de motifs differes (RAM 282 octets en $EE40 depuis la banque 51 $AB00, init 38 octets en $E016, file en $EF60)
+v14 symboles : tf1=EEE8 tf_all=EED7 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9
+SHA-256 : d01870c760e1f3720ca3299d4ad73ba8dcefa0b4ec33aa572b9bdc542a1f8126
 --- ligne 13
-pas de sortie idle
-pas de sortie menu
+marge_cpu_sans_rendu (images 800 a 1100, wfc_step=EED1) : images=300 ticks=185 (0.62 par image) tours_d_attente=32943 (109.8 par image, min=0 max=456, images_sans_tour=115) ; ticks_par_image (n:images) : 0:115 1:185
+cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
+menu_pret_image=239 SEL=0
+SEL_avant_espace=10 (attendu 10)
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
 --- ligne 31
-pas de sortie idle
-pas de sortie menu
+marge_cpu_sans_rendu (images 800 a 1100, wfc_step=EED1) : images=300 ticks=268 (0.89 par image) tours_d_attente=65484 (218.3 par image, min=0 max=386, images_sans_tour=31) ; ticks_par_image (n:images) : 0:32 1:268
+cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
+menu_pret_image=239 SEL=0
+SEL_avant_espace=26 (attendu 26)
+fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
 --- ligne 2
-pas de sortie idle
-pas de sortie menu
+marge_cpu_sans_rendu (images 800 a 1100, wfc_step=EED1) : images=300 ticks=300 (1.00 par image) tours_d_attente=40306 (134.4 par image, min=4 max=303, images_sans_tour=0) ; ticks_par_image (n:images) : 1:300
+cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
+menu_pret_image=239 SEL=0
+SEL_avant_espace=0 (attendu 0)
+fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
