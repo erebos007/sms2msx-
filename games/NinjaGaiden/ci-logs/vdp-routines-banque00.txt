@@ -1,0 +1,751 @@
+=== banque00.asm:60 VDP_SetAddress (sites : 62,63)
+VDP_SetAddress:
+    ld c,$BF
+    out (c),l
+    out (c),h
+    dec c
+    ret
+
+; ----------------------------------------------------------------------------
+; Table_Byte : RST $20 : A = (HL + A)
+; Appelée/référencée par : Objects_Scan, Stage_Load, b2_sub_915E, b2_sub_9E03, b2_sub_9ED0, b2_sub_A0FF, b2_sub_A3F4, b2_sub_A6DB, …
+; ----------------------------------------------------------------------------
+Table_Byte:
+    add a,l
+    ld l,a
+    jr nc,loc_0025
+    inc h
+loc_0025:
+    ld a,(hl)
+    ret
+    db $C9                                                              ; $0027
+
+
+=== banque00.asm:449 sub_029A (sites : 450,456,458)
+sub_029A:
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    ei
+    ld a,$01
+    call Wait_VBlank               ; -> arme ram_FrameWait puis attend que l'IRQ l'efface
+    ld a,(ram_DFE1)
+    or $40
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$81
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ret
+loc_02AE:
+    ld hl,ram_PaletteBuf           ; tampon palette (32 octets) (?)
+    ld bc,$0020
+    xor a
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld hl,ram_C300
+    ld bc,$0040
+    ld a,$E0
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld a,$01
+
+=== banque00.asm:460 loc_02AE (sites : 473,475)
+loc_02AE:
+    ld hl,ram_PaletteBuf           ; tampon palette (32 octets) (?)
+    ld bc,$0020
+    xor a
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld hl,ram_C300
+    ld bc,$0040
+    ld a,$E0
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld a,$01
+    call Wait_VBlank               ; -> arme ram_FrameWait puis attend que l'IRQ l'efface
+    di
+    ld a,(ram_DFE1)
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$81
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ret
+
+; ----------------------------------------------------------------------------
+; Pad_Read : lit la manette ($DC), range l'état dans ram_PadNow, fronts dans les variables voisines
+; Appelée/référencée par : Api_ReadPad, sub_0DD9, sub_15BA, sub_166D, sub_179C
+; ----------------------------------------------------------------------------
+Pad_Read:
+    in a,(PORT_IO_A)               ; manette 1 (+ haut/bas manette 2)
+
+=== banque00.asm:482 Pad_Read (sites : 483,500)
+Pad_Read:
+    in a,(PORT_IO_A)               ; manette 1 (+ haut/bas manette 2)
+    cpl
+    ld b,a
+    and $3F
+    ld (ram_PadNow),a              ; manette 1 : état courant (bits actifs = appuyé)
+    ld c,a
+    ld a,(ram_PadPrev)             ; manette 1 : état précédent
+    ld d,a
+    xor c
+    ld e,a
+    and c
+    ld (ram_C6D1),a
+    ld a,e
+    and d
+    ld (ram_C6D2),a
+    ld a,c
+    ld (ram_PadPrev),a
+    in a,(PORT_IO_B)               ; manette 2, Reset, broches TH (région)
+    cpl
+    and $0F
+    sla b
+    rl a
+    sla b
+    rl a
+    ld (ram_C6D4),a
+    ld c,a
+
+=== banque00.asm:526 Palette_Upload (sites : 528)
+Palette_Upload:
+    call sub_0278
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    ld hl,ram_DFE0
+    ld bc,$0BBF
+    ld a,$7F
+loc_031E:
+    inc a
+    outi
+    out (c),a
+    jr nz,loc_031E
+    ld hl,$4000
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ld bc,$003F
+    xor a
+loc_032D:
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    djnz loc_032D
+    dec c
+    jp nz,loc_032D
+    ld hl,ram_C300
+
+=== banque00.asm:532 loc_031E (sites : 534,535)
+loc_031E:
+    inc a
+    outi
+    out (c),a
+    jr nz,loc_031E
+    ld hl,$4000
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ld bc,$003F
+    xor a
+loc_032D:
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    djnz loc_032D
+    dec c
+    jp nz,loc_032D
+    ld hl,ram_C300
+    ld bc,$0040
+    ld a,$E0
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ex de,hl
+    ld bc,$00C0
+    xor a
+
+=== banque00.asm:541 loc_032D (sites : 542)
+loc_032D:
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    djnz loc_032D
+    dec c
+    jp nz,loc_032D
+    ld hl,ram_C300
+    ld bc,$0040
+    ld a,$E0
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ex de,hl
+    ld bc,$00C0
+    xor a
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    call VRAM_NameTable_Update     ; -> (?) met à jour la table de noms depuis le tampon
+
+; ----------------------------------------------------------------------------
+; SAT_Upload : envoie la table de sprites ($C300+) vers la VRAM $3F00
+; Appelée/référencée par : VBlank_Full, VBlank_Normal
+; ----------------------------------------------------------------------------
+SAT_Upload:
+    ld hl,ram_FrameParity          ; compteur d'images (bit 0 : alternance SAT)
+
+=== banque00.asm:1065 loc_069F (sites : 1068,1073)
+loc_069F:
+    ld a,(de)
+    inc de
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld a,(de)
+    ld a,(de)
+    ld a,(de)
+    inc de
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    djnz loc_069F
+    ei
+    ld bc,$0040
+    add hl,bc
+    pop bc
+    dec c
+    jp nz,loc_069C
+    ret
+
+; ----------------------------------------------------------------------------
+; VRAM_Copy : copie de HL vers la VRAM (adresse DE, longueur BC)
+; Appelée/référencée par : Api_VRAM_Copy, VBlank_DeferredCopy, VRAM_Copy, sub_4FE2, sub_5006
+
+=== banque00.asm:1091 loc_06B9 (sites : 1092,1093)
+loc_06B9:
+    outi
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    jp nz,loc_06B9
+    ex de,hl
+    ld bc,$0040
+    add hl,bc
+    pop bc
+    dec c
+    jp nz,VRAM_Copy
+    ret
+
+; ----------------------------------------------------------------------------
+; VRAM_CopyDI : copie vers VRAM avec DI/EI
+; Appelée/référencée par : Api_VRAM_CopyDI, VRAM_CopyDI, b2_sub_AC56, sub_1B79, sub_4F42, sub_53DD
+; ----------------------------------------------------------------------------
+VRAM_CopyDI:
+    push bc
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ex de,hl
+
+=== banque00.asm:1112 loc_06CF (sites : 1115,1119)
+loc_06CF:
+    dec de
+    bit 0,a
+    outi
+    inc de
+    push af
+    pop af
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    jr nz,loc_06CF
+    ei
+    ex de,hl
+    ld bc,$0040
+    add hl,bc
+    pop bc
+    dec c
+    jp nz,VRAM_CopyDI
+    ret
+loc_06E7:
+    push bc
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+loc_06E9:
+
+=== banque00.asm:1132 loc_06E9 (sites : 1133,1134)
+loc_06E9:
+    out (c),e
+    out (c),d
+    djnz loc_06E9
+    ld bc,$0040
+    add hl,bc
+    pop bc
+    dec c
+    jp nz,loc_06E7
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_06F9
+; Appelée/référencée par : sub_0221, sub_06F9, sub_166D
+; ----------------------------------------------------------------------------
+sub_06F9:
+    push bc
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ld a,(de)
+    ld a,(de)
+
+=== banque00.asm:1153 loc_06FE (sites : 1154,1157)
+loc_06FE:
+    out (c),e
+    or (hl)
+    or (ix+0)
+    out (c),d
+    or (hl)
+    or (hl)
+    djnz loc_06FE
+    ei
+    ld bc,$0040
+    add hl,bc
+    pop bc
+    dec c
+    jp nz,sub_06F9
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_0715
+; Appelée/référencée par : sub_07FB, sub_1B79
+; ----------------------------------------------------------------------------
+sub_0715:
+
+=== banque00.asm:1208 loc_073F (sites : 1212,1216,1220,1224,1228,1232,1236,1240,1244,1248,1252,1256)
+loc_073F:
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+
+=== banque00.asm:1627 Gfx_SetupStream (sites : 1629,1630)
+Gfx_SetupStream:
+    ld c,$BF
+    out (c),e
+    out (c),d
+    ld c,(hl)
+    inc hl
+    ld b,(hl)
+    inc hl
+    add hl,bc
+    ld (ram_GfxEnd),hl             ; adresse de fin du flux compressé
+    or a
+    sbc hl,bc
+    ret
+
+; ----------------------------------------------------------------------------
+; Gfx_DecodeLoop : boucle tant que HL < fin du flux
+; Appelée/référencée par : Gfx_DecodeLoop, Gfx_LoadStream
+; ----------------------------------------------------------------------------
+Gfx_DecodeLoop:
+    ld bc,(ram_GfxEnd)             ; adresse de fin du flux compressé
+    or a
+
+=== banque00.asm:1692 loc_09AE (sites : 1694)
+loc_09AE:
+    ld a,(hl)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    call Gfx_PutWindow             ; -> range l'octet (HL)+ dans la fenêtre circulaire de 2 Ko (position 11 bits)
+    dec d
+    jr nz,loc_09AE
+    pop hl
+    pop bc
+    dec bc
+    ld a,b
+    or c
+    jr nz,loc_09AB
+    ld d,$00
+    add hl,de
+    ret
+loc_09C2:
+    push hl
+    ld l,a
+    ld h,$00
+    add hl,hl
+    add hl,hl
+
+=== banque00.asm:1744 loc_09F2 (sites : 1749)
+loc_09F2:
+    ld hl,ram_GfxWindow            ; fenêtre circulaire de décompression (2 Ko)
+    add hl,bc
+    ld a,(hl)
+    ld (de),a
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    inc de
+    inc bc
+    ld a,b
+    and $07
+    ld b,a
+    ld hl,ram_GfxCount
+    dec (hl)
+    jr nz,loc_09F2
+    pop hl
+    pop af
+    ld hl,ram_GfxTemp
+    ld d,a
+loc_0A0C:
+    call Gfx_PutWindow             ; -> range l'octet (HL)+ dans la fenêtre circulaire de 2 Ko (position 11 bits)
+    dec d
+
+=== banque00.asm:1772 loc_0A18 (sites : 1774)
+loc_0A18:
+    ld a,(hl)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    call Gfx_PutWindow             ; -> range l'octet (HL)+ dans la fenêtre circulaire de 2 Ko (position 11 bits)
+    dec d
+    jr nz,loc_0A18
+    ret
+
+; ----------------------------------------------------------------------------
+; Gfx_PutWindow : range l'octet (HL)+ dans la fenêtre circulaire de 2 Ko (position 11 bits)
+; Appelée/référencée par : Gfx_DecodeOp
+; ----------------------------------------------------------------------------
+Gfx_PutWindow:
+    ld a,(hl)
+    inc hl
+    push hl
+    ld hl,ram_GfxWindow            ; fenêtre circulaire de décompression (2 Ko)
+    ld bc,(ram_GfxPos)             ; position d'écriture dans la fenêtre (11 bits)
+    add hl,bc
+    ld (hl),a
+    inc bc
+
+=== banque00.asm:1805 VBlank_Handler (sites : 1806,1808)
+VBlank_Handler:
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    ld (ram_VDPStatus),a           ; dernier statut VDP lu par l'IRQ
+    in a,(PORT_IO_B)               ; manette 2, Reset, broches TH (région)
+    and $10
+    jr z,loc_0A37
+    ld a,(ram_DFFF)
+    push af
+    ld hl,ram_FrameWait            ; drapeau/numéro d'attente d'image (mis par Wait_VBlank, effacé par l'IRQ)
+    ld a,(hl)
+    ld (hl),$00
+    ld hl,VBlank_ModeTable
+    call Dispatch_Table            ; -> RST $28 : A = index, HL = table de mots -> saute à l'entrée (aiguillage)
+    ei
+    ld a,$07
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    call $8000                     ; adresse en banque commutée (slot 2)
+    pop af
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    ret
+
+
+=== banque00.asm:1850 VBlank_DeferredCopy (sites : 1857,1859)
+VBlank_DeferredCopy:
+    ld hl,ram_DeferredFlag         ; copie VRAM différée demandée
+    ld a,(hl)
+    or a
+    ret z
+    ld (hl),$00
+    ld a,(ram_C6E3)
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$88
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,(ram_C6EB)
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    ld hl,(ram_C6E4)
+    ld de,(ram_C6E6)
+    ld bc,(ram_C6E8)
+    ld a,(ram_C6EA)
+    jp VRAM_Copy
+
+; ----------------------------------------------------------------------------
+; VBlank_Full : image complète (tuiles de fond bufferisées)
+; Appelée/référencée par : VBlank_Handler
+
+=== banque00.asm:1884 loc_0ABC (sites : 1886,1887)
+loc_0ABC:
+    inc c
+    out (c),l
+    out (c),h
+    ld a,$40
+    add a,l
+    ld l,a
+    jr nc,loc_0AC8
+    inc h
+loc_0AC8:
+    dec c
+    ex de,hl
+    outi
+    outi
+    ex de,hl
+    jp nz,loc_0ABC
+    xor a
+    ld (ram_C6CC),a
+loc_0AD6:
+    ld a,(ram_C6C0)
+    neg
+
+=== banque00.asm:1893 loc_0AC8 (sites : 1896,1897)
+loc_0AC8:
+    dec c
+    ex de,hl
+    outi
+    outi
+    ex de,hl
+    jp nz,loc_0ABC
+    xor a
+    ld (ram_C6CC),a
+loc_0AD6:
+    ld a,(ram_C6C0)
+    neg
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$88
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ret
+; lue par : Table_Word
+dat_0AE2:
+    dw sub_0AEA, loc_0B18, sub_0AEA, loc_0B12
+
+; ----------------------------------------------------------------------------
+
+=== banque00.asm:1902 loc_0AD6 (sites : 1905,1907)
+loc_0AD6:
+    ld a,(ram_C6C0)
+    neg
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$88
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ret
+; lue par : Table_Word
+dat_0AE2:
+    dw sub_0AEA, loc_0B18, sub_0AEA, loc_0B12
+
+; ----------------------------------------------------------------------------
+; sub_0AEA
+; Appelée/référencée par : VBlank_Full, sub_2D86
+; ----------------------------------------------------------------------------
+sub_0AEA:
+    ld a,(ram_C918)
+    or a
+    ret z
+    ld a,$0F
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+
+=== banque00.asm:1917 sub_0AEA (sites : 1924,1926)
+sub_0AEA:
+    ld a,(ram_C918)
+    or a
+    ret z
+    ld a,$0F
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    xor a
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$40
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld c,$BE
+    ld hl,ram_C918
+    ld a,(hl)
+    ld (hl),$00
+    inc hl
+loc_0B04:
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ex de,hl
+
+=== banque00.asm:1946 loc_0B18 (sites : 1958,1961)
+loc_0B18:
+    ld hl,ram_C800
+    ld a,(hl)
+    or a
+    ret z
+    ld (hl),$00
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    inc hl
+    ld b,(hl)
+    inc hl
+    ld a,(hl)
+    inc hl
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,(hl)
+    inc hl
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ex de,hl
+    ld a,b
+    ld c,$BE
+loc_0B35:
+    call sub_0648
+
+=== banque00.asm:3173 loc_14F3 (sites : 3176)
+loc_14F3:
+    ld a,(de)
+    inc de
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    cp c
+    ld a,b
+    jr c,loc_14FD
+    or $10
+loc_14FD:
+    dec hl
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld a,l
+    or h
+    jp nz,loc_14F3
+    ei
+    ret
+
+; ----------------------------------------------------------------------------
+; Mode_Stage : mode 7 : joue les stages (ram_Stage 0-7, ram_Act 0-3) ; boucle d'actes
+; ----------------------------------------------------------------------------
+Mode_Stage:
+
+=== banque00.asm:3181 loc_14FD (sites : 3183)
+loc_14FD:
+    dec hl
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld a,l
+    or h
+    jp nz,loc_14F3
+    ei
+    ret
+
+; ----------------------------------------------------------------------------
+; Mode_Stage : mode 7 : joue les stages (ram_Stage 0-7, ram_Act 0-3) ; boucle d'actes
+; ----------------------------------------------------------------------------
+Mode_Stage:
+    ld a,$14
+    ld (ram_DFC8),a
+loc_150C:
+    call Stage_Load                ; -> charge le niveau (stage, act) via la table $1BFD
+    jr z,loc_1529
+    ld a,(ram_Act)                 ; acte courant 0-3
+    cp $03
+    ld hl,$153F
+
+=== banque00.asm:3635 loc_183A (sites : 3645,3649)
+loc_183A:
+    push bc
+    push hl
+    ld a,$A1
+    ld (ram_C106),a
+    ld b,$04
+    call Wait_Frames               ; -> attend B images
+    pop hl
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ld a,$A7
+    out (c),a
+    inc hl
+    inc hl
+    ld a,$09
+    out (c),a
+    pop bc
+    djnz loc_183A
+    ld a,$A1
+    ld (ram_C106),a
+    ld b,$1E
+    call Wait_Frames               ; -> attend B images
+    ret
+
+
+=== banque00.asm:3681 loc_1880 (sites : 3684,3686,3690)
+loc_1880:
+    ex af,af'
+    ld a,l
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,h
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    push af
+    pop af
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    add hl,bc
+    ex de,hl
+    add hl,bc
+    ex de,hl
+    ex af,af'
+    dec a
+    jp nz,loc_1880
+    pop hl
+    pop de
+    pop bc
+    dec hl
+
+=== banque00.asm:3759 loc_18CD (sites : 3762)
+loc_18CD:
+    ld a,(hl)
+    inc hl
+    out (c),a
+    push af
+    pop af
+    djnz loc_18CD
+    dec d
+    jp nz,loc_18CB
+    pop af
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    pop hl
+    pop de
+    pop bc
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_18E1
+; Appelée/référencée par : sub_1805
+; (jamais exécutée pendant les parties de test : code trouvé par analyse statique)
+; ----------------------------------------------------------------------------
+
+=== banque00.asm:3816 sub_1919 (sites : 3818,3820,3824)
+sub_1919:
+    ld a,l
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,h
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    push af
+    pop af
+    xor a
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_1925
+; Appelée/référencée par : sub_1598, sub_1629, sub_1645, sub_1724, sub_1749
+; ----------------------------------------------------------------------------
+sub_1925:
+    ld a,(ram_Act)                 ; acte courant 0-3
+    cp $03
+    ld hl,dat_1C19
+    jr nz,loc_1932
+    ld hl,dat_1C21
+
+=== banque00.asm:5857 loc_38BB (sites : 5863,5865,5870,5874,5876,5881,5885,5887,5892,5896,5898,5903)
+loc_38BB:
+    push hl
+    push de
+    ex af,af'
+    ld bc,$0040
+    ld a,l
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,h
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    add hl,bc
+    inc de
+    inc de
+    inc de
+    in a,(PORT_VDP_DATA)           ; VDP : données VRAM/CRAM
+    inc de
+    ld (de),a
+    ld a,l
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,h
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    add hl,bc
+    inc de
+    inc de
+    inc de
+    in a,(PORT_VDP_DATA)           ; VDP : données VRAM/CRAM
+    inc de
+    ld (de),a
+    ld a,l
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,h
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    add hl,bc
+    inc de
+
