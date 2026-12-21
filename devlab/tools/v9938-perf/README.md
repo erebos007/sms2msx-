@@ -69,6 +69,8 @@ bash perf-zones31/run.sh
 python3 perf-zones31/validate.py
 bash perf-fence32/run.sh
 python3 perf-fence32/validate.py
+bash perf-seam33/run.sh
+python3 perf-seam33/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -119,5 +121,7 @@ PERF-30: three distinct bitmap actors, identity-independent bounded two-zone ras
 PERF-31: dynamic identity-independent three-actor raster fences with 1 or 2 lower actors, 51 distinct fence pairs, 208 exact same-strip restoration unions per mixed route (24-line union coverage), sequential CPU plan cursor. Matched 105 stage-to-plan intervals 1.845874→1.019781 ms (−44.8%). 30/25 FPS under load, native logic/audio identical to PERF-30; 1,162 publications, 604 transactions and 7,244 NTSC physical commands (changed geometry, not a pure speed comparison). No unintended holds, cache misses or raster faults. Minimum NTSC early margin 0.433854 ms normal/0.405918 ms directed, lower deadline 2.749791 ms. Two campaigns: 8 ROMs and 9 traces byte-identical; negative controls and ASCII8 verified. Still bounded geometry, other union heights and hardware/integrated game throughput remain unqualified.
 
 PERF-32: persistent S#2 selector outside IRQ, explicit S#0/S#1 acknowledgement, unrolled VDP command output and direct successor polling. Matched cached successor gaps −8.15% bitmap (2295), −9.18% stream (1086). NTSC minimum early margin 0.433854→0.987835 ms, seam-edge 0.405918→0.774121 ms; stable 30/25 FPS, identical native input/logic/audio, no unintended holds. All 34 exact restoration height×zone combinations (16..32 rows), 85 merged commands in directed fixture, 81 raster captures. New R15 negative control detected before submission at tick 80. Two independent campaigns: 10 ROMs, 11 traces, identical results. Two lower height/order combinations still absent; geometry bounded, shorter OUTI intervals and integrated throughput unqualified on hardware.
+
+PERF-33: independent logical bitmap cut (112/120) versus fixed physical SAT seam 112. Guarded upper Y=89..104 crossing qualified on aligned single-upper/two-lower route; 21 late-early transactions at 112/120, minimum margins 1.349613/1.609422 ms, 49 captures. Combined 66/66 exact union height×zone×order classes. Guard rejection at tick 208 with individually legal but incompatible footprints. Stable 30/25 FPS, identical native input/logic/audio, no unintended holds; normal NTSC early margin 0.786692 ms (down from 0.987835), unchanged 7212 physical commands. Two campaigns: 11 ROMs and 12 traces byte-identical. Bounded geometry, no arbitrary producer or hardware/integrated game claim.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
