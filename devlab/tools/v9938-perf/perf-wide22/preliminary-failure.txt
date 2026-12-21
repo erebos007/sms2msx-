@@ -1,0 +1,14 @@
+Rejected experiments (not release candidates).
+Line 80: first deadline fault tick 67, both standards.
+Line 64 with loaded 12-row streamer: NTSC busy hold tick 274.
+Line 144 with pre-scan: nominal trials no fault/hold, but intermediate completion marker could occur in retrace; strict S2 VR-clear requirement rejected the configuration. Move to line 136 and pre-scan threshold 120.
+Directed test: stop on final ordinary publication at tick 305 instead of stopping mid-stream at tick 321 or with newly staged compositor at tick 322. No change to release ROMs.
+SHA256 of preliminary traces:
+d0de7457a37d6459730c0b2d11d02696a8b050c99473ee7012888f98f18dcabb  experiment-80/multi-ntsc.tsv
+dac254a4a6804f0f1085793676ab54a609cc9331dae9ec082891858263dc5291  experiment-80/multi-pal.tsv
+1f9834cc8e81dc866919c893a880e5e3b3622a22995a340ae10505ebfc8588cf  experiment-64/multi-ntsc.tsv
+d1ac01e36c12bb20e92a8f0a9d9010c8e1ffad6b6e2920250ae07fd889ebef99  experiment-64/multi-pal.tsv
+98bc0b990a55dd0ba475157731961c9885226886f131406b59cdfd01ed4ea783  experiment-144/multi-ascii8-bank.tsv
+cd435b8618aa447438b67a57557bbfae46a5b3c9181f3a38018dfcb56022cd1e  experiment-144/multi-ascii8.tsv
+3b225c82fa1a6379b8a5f11e4794ecc4a5b734778747809996ef4ccdf4b1bc75  experiment-144/multi-ntsc.tsv
+7cb2922c79669b72e9506347af08ce47851de7bbe915600aa2aac9f5c0646bfb  experiment-144/multi-pal.tsv

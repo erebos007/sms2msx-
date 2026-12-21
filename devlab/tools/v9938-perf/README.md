@@ -47,6 +47,8 @@ bash perf-mixed20/run.sh
 python3 perf-mixed20/validate.py
 bash perf-multi21/run.sh
 python3 perf-multi21/validate.py
+bash perf-wide22/run.sh
+python3 perf-wide22/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -75,5 +77,7 @@ PERF-19: original 2048px strip map, 240px immutable neighboring cache reuse + 16
 PERF-20: native mixed strip streaming and deferred transparent bitmap composition with per-physical-page receipts, atlas ghost repairs and actual 64 KiB ASCII8 bank-4 bootstrap. Four positive 1800-tick routes, identical input/logic/PSG signatures; three mixed profiles sustain 1:2 presentation under load and 1:1 after recovery. 604 completed bitmap transactions and 148 ghost repair commands per mixed profile, no unintended holds or fault. Negative ghost repair test rejected. Three-tick entry gaps, fixed upper bitmap band and emulator-only qualification remain limits. Two reproducible independent campaigns.
 
 PERF-21: two independent 8x8 bitmap actors with per-page rectangle receipts, exact restore/draw priority, deduplicated strip repair and dynamically selected line-112/160 admission split. Rejected unsplit late schedule (first fault tick 163); final mixed NTSC/PAL/ASCII8 sustain 30/25 FPS while simulation remains native rate. 604 coherent bitmap generations and 180 extra late slots per mixed profile. Directed edge/overlap/union cases and three negative controls; 8 ROMs and primary traces reproducible. Bounded geometry, not yet full-screen arbitrary-size bitmap actors or real hardware qualification.
+
+PERF-22: two original 16x16 bitmap actors, full-height lower actor, pre-scan deadline and explicit fault injection; 29.96/25.08 FPS loaded on the qualified fixture.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
