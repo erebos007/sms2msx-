@@ -147,11 +147,11 @@ bt_a:
 ; remplace la fin de l'etat 6 (liste de sprites vide) : restaure les cellules marquees, un groupe de cellules adjacentes par appel, puis passe a l'etat 3
 cell_phase:
     call cph_find
-    jr z,cph_done
+    jp z,cph_done
     call $E9DD
     jp nz,L_A087
     call cph_find
-    jr z,cph_done
+    jp z,cph_done
     ld b,0
 cb_l:
     srl a
