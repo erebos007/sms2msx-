@@ -1,0 +1,107 @@
+run: 1  commit: c78a5010876486db5535d1055a82b8b0d8f28cd2
+=== sub_0C8F (24 lignes)
+2179:sub_0C8F:
+2180-    ld a,(ram_Stage)               ; stage courant 0-7
+2181-    add a,a
+2182-    ld e,a
+2183-    ld d,$00
+2184-    add hl,de
+2185-    add hl,de
+2186-    add hl,de
+2187-    add hl,de
+2188-    ld a,(ram_Act)                 ; acte courant 0-3
+2189-    add a,a
+2190-    ld e,a
+2191-    add hl,de
+2192-    ld e,(hl)
+2193-    inc hl
+2194-    ld d,(hl)
+2195-    ex de,hl
+2196-    ret
+2197-
+2198-; ----------------------------------------------------------------------------
+2199-; sub_0CA5
+2200-; Appelée/référencée par : b2_sub_948C, b2_sub_A3F4, b2_sub_A6DB
+2201-; ----------------------------------------------------------------------------
+2202-sub_0CA5:
+2203-    ld hl,ram_DFFC
+=== appels de sub_1983 (10 lignes avant, 4 apres)
+banque00.asm-3374-sub_1645:
+banque00.asm-3375-    call sub_1946
+banque00.asm-3376-    call Palette_Upload            ; -> envoie la palette (ram_DFE0) vers la CRAM
+banque00.asm-3377-    call sub_194F
+banque00.asm-3378-    call sub_2D86
+banque00.asm-3379-    call sub_4FD7
+banque00.asm-3380-    call sub_52CC
+banque00.asm-3381-    call sub_1436
+banque00.asm-3382-    call $922C                     ; adresse en banque commutée (slot 2)
+banque00.asm-3383-    call Objects_Scan              ; -> parcourt les 40 objets de 32 octets à $CA20
+banque00.asm:3384:    call sub_1983
+banque00.asm-3385-    call sub_1925
+banque00.asm-3386-    ld hl,$FF00
+banque00.asm-3387-    ld (ram_DFFA),hl
+banque00.asm-3388-    ret
+--
+banque00.asm-3485-; ----------------------------------------------------------------------------
+banque00.asm-3486-sub_1724:
+banque00.asm-3487-    call Palette_Upload            ; -> envoie la palette (ram_DFE0) vers la CRAM
+banque00.asm-3488-    call sub_1973
+banque00.asm-3489-    call sub_1946
+banque00.asm-3490-    call sub_2D86
+banque00.asm-3491-    call sub_4FE2
+banque00.asm-3492-    call sub_1436
+banque00.asm-3493-    call $A28A                     ; adresse en banque commutée (slot 2)
+banque00.asm-3494-    call Objects_Scan              ; -> parcourt les 40 objets de 32 octets à $CA20
+banque00.asm:3495:    call sub_1983
+banque00.asm-3496-    call sub_1925
+banque00.asm-3497-    ld hl,$FF00
+banque00.asm-3498-    ld (ram_DFFA),hl
+banque00.asm-3499-    ret
+--
+banque00.asm-4102-    call Palette_Upload            ; -> envoie la palette (ram_DFE0) vers la CRAM
+banque00.asm-4103-    call sub_1B9A
+banque00.asm-4104-    call sub_194F
+banque00.asm-4105-    call sub_1BB3
+banque00.asm-4106-    call sub_2D86
+banque00.asm-4107-    call sub_4FD7
+banque00.asm-4108-    call sub_52CC
+banque00.asm-4109-    call sub_1436
+banque00.asm-4110-    call $922C                     ; adresse en banque commutée (slot 2)
+banque00.asm-4111-    call Objects_Scan              ; -> parcourt les 40 objets de 32 octets à $CA20
+banque00.asm:4112:    call sub_1983
+banque00.asm-4113-    call sub_1B79
+banque00.asm-4114-    call sub_1939
+banque00.asm-4115-    db $3E,$03,$CD,$B9,$00,$CD,$C2,$00,$DB,$DC,$2F,$E6,$30,$20,$45,$CD  ; $1ADB
+banque00.asm-4116-    db $35,$1B,$CD,$84,$1A,$CD,$1E,$50,$CD,$13,$53,$CD,$31,$91,$CD,$AE  ; $1AEB
+=== fixe.bin : 32768 octets ; banques : 2:16384 3:16384 4:16384 5:16384 6:16384 7:16384 8:16384 9:16384 10:16384 11:16384 12:16384 13:16384 14:16384 15:16384
+=== 64 octets bruts a $20BC
+FC 20 FC 20 FC 20 FC 20 21 21 21 21 21 21 21 21 2F 22 2F 22 2F 22 2F 22 52 22 52 22 52 22 52 22 7E 22 7E 22 7E 22 7E 22 84 22 84 22 84 22 84 22 FA 24 22 25 E6 26 21 21 21 21 21 21 21 21 21 21
+=== 32 mots a $20BC
+20FC 20FC 20FC 20FC 2121 2121 2121 2121 222F 222F 222F 222F 2252 2252 2252 2252 227E 227E 227E 227E 2284 2284 2284 2284 24FA 2522 26E6 2121 2121 2121 2121 2121
+=== enregistrements (mot -> 6 octets : images, FT, DT, banque)
+mot 0 -> 20FC : 04112102210d  images=4 FT=2111 DT=2102 banque=13
+  image  0 : dest=6AE0 src=8C70 (mod4=0) descripteur=210A tuiles=5
+  image  1 : dest=6B80 src=8D10 (mod4=0) descripteur=210A tuiles=5
+  image  2 : dest=6AE0 src=8DB0 (mod4=0) descripteur=210A tuiles=5
+  image  3 : dest=6B80 src=8E50 (mod4=0) descripteur=210A tuiles=5
+mot 4 -> 2121 : 2b832127210d  images=43 FT=2183 DT=2127 banque=13
+mot 8 -> 222F : 04422235220d  images=4 FT=2242 DT=2235 banque=13
+  image  0 : dest=68E0 src=A4C6 (mod4=2) descripteur=223D tuiles=3
+  image  1 : dest=68E0 src=A526 (mod4=2) descripteur=223D tuiles=3
+  image  2 : dest=68E0 src=A586 (mod4=2) descripteur=223D tuiles=3
+  image  3 : dest=68E0 src=A5E6 (mod4=2) descripteur=223D tuiles=3
+mot 12 -> 2252 : 046e2258220d  images=4 FT=226E DT=2258 banque=13
+  image  0 : dest=6AC0 src=B001 (mod4=1) descripteur=2260 tuiles=12
+  image  1 : dest=6AC0 src=B181 (mod4=1) descripteur=2260 tuiles=12
+  image  2 : dest=6AC0 src=B301 (mod4=1) descripteur=2260 tuiles=12
+  image  3 : dest=6AC0 src=B481 (mod4=1) descripteur=2260 tuiles=12
+mot 16 -> 227E : 003600360000  images=0 FT=0036 DT=0036 banque=0
+mot 20 -> 2284 : 5e82238a2207  images=94 FT=2382 DT=228A banque=7
+mot 24 -> 24FA : 04122500250e  images=4 FT=2512 DT=2500 banque=14
+  image  0 : dest=6EE0 src=B0EB (mod4=3) descripteur=2508 tuiles=8
+  image  1 : dest=6EE0 src=B1EB (mod4=3) descripteur=2508 tuiles=8
+  image  2 : dest=6EE0 src=B2EB (mod4=3) descripteur=2508 tuiles=8
+  image  3 : dest=6EE0 src=B3EB (mod4=3) descripteur=2508 tuiles=8
+mot 25 -> 2522 : 40e62528250e  images=64 FT=25E6 DT=2528 banque=14
+mot 26 -> 26E6 : 52ce27ec260e  images=82 FT=27CE DT=26EC banque=14
+=== total de tuiles decrites : 112 (3584 octets)
