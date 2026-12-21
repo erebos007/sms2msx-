@@ -63,6 +63,8 @@ bash perf-overlap28/run.sh
 python3 perf-overlap28/validate.py
 bash perf-stream29/run.sh
 python3 perf-stream29/validate.py
+bash perf-three30/run.sh
+python3 perf-three30/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -107,5 +109,7 @@ PERF-27: dynamic spatial-gap fallback across the formerly fixed 104/112 boundary
 PERF-28: no-gap dual-draw provisional path (21 transactions per mixed route, six physically intersecting directed cases) and immutable command descriptor preparation concurrently with the VDP's 240px HMMM. 297 direct cached submissions, 289 descriptors built with active CE, 51 fully deferred deep batches with complete prefixes. NTSC deep minimum predeadline margin 0.612 to 1.216 ms; global 0.797 ms (+30%). Native cadence, stable 30/25 FPS under load, zero unintended holds/lost splits. Real early overlap reject at 162 and recovery; two independent full campaigns, 10 ROMs and 11 traces identical. Bounded geometry, not arbitrary objects or hardware qualification.
 
 PERF-29: independent immutable streamer and bitmap descriptor queues; 1,575 prepared stream commands and 1,431 cached bitmap submissions per mixed NTSC run (3,006 total vs 297). Matched cached submit gap 0.289210 to 0.218327 ms; fallback grows 0.300545 to 0.327046 ms. Mean streamer band 7.247640 to 7.203800 ms, worst 12.475608 to 12.240662 ms. Global predeadline margin 0.819099 ms NTSC, 4.819886 ms PAL; PAL model ratio 0.993968 remains tight. Stable 30/25 FPS, identical simulation/audio, no lost splits/unintended holds; two complete campaigns, 10 ROMs and 11 traces identical. Next: qualify three bitmap actors with bounded admission, not arbitrary geometry or hardware.
+
+PERF-30: three distinct bitmap actors, identity-independent bounded two-zone raster plan, six-tile repair union and nine-slot bitmap queue. 600 draws of each actor per mixed 1800-tick route, 1,162 publications, 604 transactions and 7,464 NTSC physical commands (vs 5,821 for PERF-29). 30/25 FPS under load, native simulation/audio identical to PERF-29; no missed splits, cache misses, unexpected holds or faults. Normal NTSC early-to-VBlank minimum 0.662375 ms, directed 0.395860 ms; lower predeadline margin 6.497194 ms. Two runs: eight ROMs, nine traces byte-identical. Six invalid bounds/zone cases rejected, missing repair detected, predeadline blanking qualified; 512 ASCII8 resource bytes verified. Restricted geometry (two upper and one deep; two normally strip-aligned), not fully generic arbitrary three-object geometry or integrated game throughput.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
