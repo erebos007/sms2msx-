@@ -1,0 +1,351 @@
+/home/runner/work/_temp/extract/engine/engine.lis
+/home/runner/work/_temp/extract/orig/fixe.lis
+/home/runner/work/_temp/extract/patched/fixe.lis
+=== orig fixe.lis, adresses 0A90 a 0B5F (6564 lignes de listing)
+  1863  0a91  ed5be6c6              ld de,(ram_C6E6)
+  1864  0a95  ed4be8c6              ld bc,(ram_C6E8)
+  1865  0a99  3aeac6                ld a,(ram_C6EA)
+  1866  0a9c  c3b606                jp VRAM_Copy
+  1873  0a9f  cd4703                call SAT_Upload                ; -> envoie la table de sprites ($C300+) vers la VRAM $3F00
+  1874  0aa2  3ad9c6                ld a,(ram_C6D9)
+  1875  0aa5  21e20a                ld hl,dat_0AE2
+  1876  0aa8  cd0600                call Dispatch_Table            ; -> RST $28 : A = index, HL = table de mots -> saute à l'entrée (aiguillage)
+  1877  0aab  3accc6                ld a,(ram_C6CC)
+  1878  0aae  b7                    or a
+  1879  0aaf  2825                  jr z,loc_0AD6
+  1880  0ab1  2acac6                ld hl,(ram_C6CA)
+  1881  0ab4  cbfd                  set 7,l
+  1882  0ab6  1100c6                ld de,ram_C600
+  1883  0ab9  01be2c                ld bc,$2CBE
+  1885  0abc  0c                    inc c
+  1886  0abd  ed69                  out (c),l
+  1887  0abf  ed61                  out (c),h
+  1888  0ac1  3e40                  ld a,$40
+  1889  0ac3  85                    add a,l
+  1890  0ac4  6f                    ld l,a
+  1891  0ac5  3001                  jr nc,loc_0AC8
+  1892  0ac7  24                    inc h
+  1894  0ac8  0d                    dec c
+  1895  0ac9  eb                    ex de,hl
+  1896  0aca  eda3                  outi
+  1897  0acc  eda3                  outi
+  1898  0ace  eb                    ex de,hl
+  1899  0acf  c2bc0a                jp nz,loc_0ABC
+  1900  0ad2  af                    xor a
+  1901  0ad3  32ccc6                ld (ram_C6CC),a
+  1903  0ad6  3ac0c6                ld a,(ram_C6C0)
+  1904  0ad9  ed44                  neg
+  1905  0adb  d3bf                  out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+  1906  0add  3e88                  ld a,$88
+  1907  0adf  d3bf                  out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+  1908  0ae1  c9                    ret
+  1911  0ae2  ea0a180bea0a120b      dw sub_0AEA, loc_0B18, sub_0AEA, loc_0B12
+  1918  0aea  3a18c9                ld a,(ram_C918)
+  1919  0aed  b7                    or a
+  1920  0aee  c8                    ret z
+  1921  0aef  3e0f                  ld a,$0F
+  1922  0af1  32ffff                ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+  1923  0af4  af                    xor a
+  1924  0af5  d3bf                  out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+  1925  0af7  3e40                  ld a,$40
+  1926  0af9  d3bf                  out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+  1927  0afb  0ebe                  ld c,$BE
+  1928  0afd  2118c9                ld hl,ram_C918
+  1929  0b00  7e                    ld a,(hl)
+  1930  0b01  3600                  ld (hl),$00
+  1931  0b03  23                    inc hl
+  1933  0b04  5e                    ld e,(hl)
+  1934  0b05  23                    inc hl
+  1935  0b06  56                    ld d,(hl)
+  1936  0b07  23                    inc hl
+  1937  0b08  eb                    ex de,hl
+  1938  0b09  cd4806                call sub_0648
+  1939  0b0c  eb                    ex de,hl
+  1940  0b0d  3d                    dec a
+  1941  0b0e  c2040b                jp nz,loc_0B04
+  1942  0b11  c9                    ret
+  1944  0b12  cd3d0b                call sub_0B3D
+  1945  0b15  c37e05                jp VRAM_NameTable_Update
+  1947  0b18  2100c8                ld hl,ram_C800
+  1948  0b1b  7e                    ld a,(hl)
+  1949  0b1c  b7                    or a
+  1950  0b1d  c8                    ret z
+  1951  0b1e  3600                  ld (hl),$00
+  1952  0b20  32ffff                ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+  1953  0b23  23                    inc hl
+  1954  0b24  46                    ld b,(hl)
+  1955  0b25  23                    inc hl
+  1956  0b26  7e                    ld a,(hl)
+  1957  0b27  23                    inc hl
+  1958  0b28  d3bf                  out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+  1959  0b2a  7e                    ld a,(hl)
+  1960  0b2b  23                    inc hl
+  1961  0b2c  d3bf                  out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+  1962  0b2e  5e                    ld e,(hl)
+  1963  0b2f  23                    inc hl
+  1964  0b30  56                    ld d,(hl)
+  1965  0b31  eb                    ex de,hl
+  1966  0b32  78                    ld a,b
+  1967  0b33  0ebe                  ld c,$BE
+  1969  0b35  cd4806                call sub_0648
+  1970  0b38  3d                    dec a
+  1971  0b39  c2350b                jp nz,loc_0B35
+  1972  0b3c  c9                    ret
+  1979  0b3d  3af1df                ld a,(ram_DFF1)
+  1980  0b40  b7                    or a
+  1981  0b41  0613                  ld b,$13
+  1982  0b43  2807                  jr z,loc_0B4C
+  1983  0b45  065f                  ld b,$5F
+  1984  0b47  3af9df                ld a,(ram_FrameParity)         ; compteur d'images (bit 0 : alternance SAT)
+  1985  0b4a  e601                  and $01
+  1987  0b4c  2804                  jr z,loc_0B52
+  1988  0b4e  78                    ld a,b
+  1989  0b4f  d607                  sub $07
+  1990  0b51  47                    ld b,a
+  1992  0b52  dde5                  push ix
+  1993  0b54  dde5                  push ix
+  1994  0b56  dde1                  pop ix
+  1995  0b58  dde1                  pop ix
+  1996  0b5a  10f6                  djnz loc_0B52
+  1997  0b5c  c9                    ret
+  1998  0b5d  d5e57e23dd77087e      db $D5,$E5,$7E,$23,$DD,$77,$08,$7E,$23,$DD,$77,$09,$5E,$23,$56,$23  ; $0B5D
+=== patched fixe.lis, adresses 0A90 a 0B5F (6374 lignes de listing)
+  1714  0a91  ed5be6c6              ld de,(ram_C6E6)
+  1715  0a95  ed4be8c6              ld bc,(ram_C6E8)
+  1716  0a99  3aeac6                ld a,(ram_C6EA)
+  1717  0a9c  c3b606                jp VRAM_Copy
+  1724  0a9f  cd4703                call SAT_Upload                ; -> envoie la table de sprites ($C300+) vers la VRAM $3F00
+  1725  0aa2  3ad9c6                ld a,(ram_C6D9)
+  1726  0aa5  21e20a                ld hl,dat_0AE2
+  1727  0aa8  cd0600                call Dispatch_Table            ; -> RST $28 : A = index, HL = table de mots -> saute à l'entrée (aiguillage)
+  1728  0aab  3accc6                ld a,(ram_C6CC)
+  1729  0aae  b7                    or a
+  1730  0aaf  2825                  jr z,loc_0AD6
+  1731  0ab1  2acac6                ld hl,(ram_C6CA)
+  1732  0ab4  cbfd                  set 7,l
+  1733  0ab6  1100c6                ld de,ram_C600
+  1734  0ab9  01be2c                ld bc,$2CBE
+  1736  0abc  0c                    inc c
+  1737  0abd  c7                    rst $00                        ; MSX2 shim : out (c),l
+  1738  0abe  1c                    db 28
+  1739  0abf  c7                    rst $00                        ; MSX2 shim : out (c),h
+  1740  0ac0  18                    db 24
+  1741  0ac1  3e40                  ld a,$40
+  1742  0ac3  85                    add a,l
+  1743  0ac4  6f                    ld l,a
+  1744  0ac5  3001                  jr nc,loc_0AC8
+  1745  0ac7  24                    inc h
+  1747  0ac8  0d                    dec c
+  1748  0ac9  eb                    ex de,hl
+  1749  0aca  c7                    rst $00                        ; MSX2 shim : outi
+  1750  0acb  20                    db 32
+  1751  0acc  c7                    rst $00                        ; MSX2 shim : outi
+  1752  0acd  20                    db 32
+  1753  0ace  eb                    ex de,hl
+  1754  0acf  c2bc0a                jp nz,loc_0ABC
+  1755  0ad2  af                    xor a
+  1756  0ad3  32ccc6                ld (ram_C6CC),a
+  1758  0ad6  3ac0c6                ld a,(ram_C6C0)
+  1759  0ad9  ed44                  neg
+  1760  0adb  c7                    rst $00                        ; MSX2 shim : out (PORT_VDP_CTRL),a
+  1761  0adc  00                    db 0
+  1762  0add  3e88                  ld a,$88
+  1763  0adf  c7                    rst $00                        ; MSX2 shim : out (PORT_VDP_CTRL),a
+  1764  0ae0  00                    db 0
+  1765  0ae1  c9                    ret
+  1768  0ae2  ea0a180bea0a120b      dw sub_0AEA, loc_0B18, sub_0AEA, loc_0B12
+  1775  0aea  3a18c9                ld a,(ram_C918)
+  1776  0aed  b7                    or a
+  1777  0aee  c8                    ret z
+  1778  0aef  3e0f                  ld a,$0F
+  1779  0af1  cd00e1                call msx_bank_a             ; MSX2 : banque Konami (était ld (MAPPER_SLOT2),a)
+  1780  0af4  af                    xor a
+  1781  0af5  c7                    rst $00                        ; MSX2 shim : out (PORT_VDP_CTRL),a
+  1782  0af6  00                    db 0
+  1783  0af7  3e40                  ld a,$40
+  1784  0af9  c7                    rst $00                        ; MSX2 shim : out (PORT_VDP_CTRL),a
+  1785  0afa  00                    db 0
+  1786  0afb  0ebe                  ld c,$BE
+  1787  0afd  2118c9                ld hl,ram_C918
+  1788  0b00  7e                    ld a,(hl)
+  1789  0b01  3600                  ld (hl),$00
+  1790  0b03  23                    inc hl
+  1792  0b04  5e                    ld e,(hl)
+  1793  0b05  23                    inc hl
+  1794  0b06  56                    ld d,(hl)
+  1795  0b07  23                    inc hl
+  1796  0b08  eb                    ex de,hl
+  1797  0b09  cd4806                call sub_0648
+  1798  0b0c  eb                    ex de,hl
+  1799  0b0d  3d                    dec a
+  1800  0b0e  c2040b                jp nz,loc_0B04
+  1801  0b11  c9                    ret
+  1803  0b12  cd3d0b                call sub_0B3D
+  1804  0b15  c37e05                jp VRAM_NameTable_Update
+  1806  0b18  2100c8                ld hl,ram_C800
+  1807  0b1b  7e                    ld a,(hl)
+  1808  0b1c  b7                    or a
+  1809  0b1d  c8                    ret z
+  1810  0b1e  3600                  ld (hl),$00
+  1811  0b20  cd00e1                call msx_bank_a             ; MSX2 : banque Konami (était ld (MAPPER_SLOT2),a)
+  1812  0b23  23                    inc hl
+  1813  0b24  46                    ld b,(hl)
+  1814  0b25  23                    inc hl
+  1815  0b26  7e                    ld a,(hl)
+  1816  0b27  23                    inc hl
+  1817  0b28  c7                    rst $00                        ; MSX2 shim : out (PORT_VDP_CTRL),a
+  1818  0b29  00                    db 0
+  1819  0b2a  7e                    ld a,(hl)
+  1820  0b2b  23                    inc hl
+  1821  0b2c  c7                    rst $00                        ; MSX2 shim : out (PORT_VDP_CTRL),a
+  1822  0b2d  00                    db 0
+  1823  0b2e  5e                    ld e,(hl)
+  1824  0b2f  23                    inc hl
+  1825  0b30  56                    ld d,(hl)
+  1826  0b31  eb                    ex de,hl
+  1827  0b32  78                    ld a,b
+  1828  0b33  0ebe                  ld c,$BE
+  1830  0b35  cd4806                call sub_0648
+  1831  0b38  3d                    dec a
+  1832  0b39  c2350b                jp nz,loc_0B35
+  1833  0b3c  c9                    ret
+  1840  0b3d  3af1df                ld a,(ram_DFF1)
+  1841  0b40  b7                    or a
+  1842  0b41  0613                  ld b,$13
+  1843  0b43  2807                  jr z,loc_0B4C
+  1844  0b45  065f                  ld b,$5F
+  1845  0b47  3af9df                ld a,(ram_FrameParity)         ; compteur d'images (bit 0 : alternance SAT)
+  1846  0b4a  e601                  and $01
+  1848  0b4c  2804                  jr z,loc_0B52
+  1849  0b4e  78                    ld a,b
+  1850  0b4f  d607                  sub $07
+  1851  0b51  47                    ld b,a
+  1853  0b52  dde5                  push ix
+  1854  0b54  dde5                  push ix
+  1855  0b56  dde1                  pop ix
+  1856  0b58  dde1                  pop ix
+  1857  0b5a  10f6                  djnz loc_0B52
+  1858  0b5c  c9                    ret
+  1859  0b5d  d5e57e23dd77087e      db $D5,$E5,$7E,$23,$DD,$77,$08,$7E,$23,$DD,$77,$09,$5E,$23,$56,$23  ; $0B5D
+=== engine.lis (953 lignes)
+--- autour de A0CB
+adresse absente du listing
+--- autour de A0DA
+adresse absente du listing
+--- autour de A0DD
+adresse absente du listing
+--- autour de A15F
+adresse absente du listing
+--- autour de A176
+adresse absente du listing
+--- autour de A413
+adresse absente du listing
+--- autour de A4B5
+adresse absente du listing
+--- autour de A59F
+adresse absente du listing
+--- autour de A675
+adresse absente du listing
+--- autour de A6D8
+adresse absente du listing
+--- autour de A757
+adresse absente du listing
+--- autour de A8FA
+adresse absente du listing
+=== engine.map (A000-BFFF)
+A000 __head
+A000 eng_poll_entry
+A006 eng_loop
+A008 L_A008
+A01B L_A01B
+A02C L_A02C
+A03A L_A03A
+A047 L_A047
+A04F L_A04F
+A051 eng_vdp_status
+A065 eng_dispatch
+A085 L_A085
+A087 L_A087
+A089 eng_state0_snapshot
+A0CE L_A0CE
+A0DD L_A0DD
+A109 eng_state1_scan
+A10F L_A10F
+A120 L_A120
+A12F L_A12F
+A140 L_A140
+A147 L_A147
+A176 L_A176
+A17C L_A17C
+A1BD L_A1BD
+A1FC L_A1FC
+A248 L_A248
+A258 L_A258
+A276 L_A276
+A27C L_A27C
+A283 L_A283
+A296 L_A296
+A2B9 L_A2B9
+A2C8 L_A2C8
+A2DD L_A2DD
+A32B L_A32B
+A352 eng_cmp_cache
+A38A L_A38A
+A39D L_A39D
+A3A4 L_A3A4
+A3B6 L_A3B6
+A3BA L_A3BA
+A3C4 L_A3C4
+A3CA L_A3CA
+A3D2 L_A3D2
+A3F8 eng_state6_sprites
+A413 L_A413
+A438 L_A438
+A44C L_A44C
+A453 L_A453
+A465 L_A465
+A482 L_A482
+A493 L_A493
+A4A3 L_A4A3
+A4C6 L_A4C6
+A4CC L_A4CC
+A4E1 L_A4E1
+A4F4 L_A4F4
+A4FB L_A4FB
+A511 L_A511
+A523 L_A523
+A527 L_A527
+A52B L_A52B
+A534 eng_state2_clist
+A545 L_A545
+A563 L_A563
+A56D L_A56D
+A57B L_A57B
+A582 L_A582
+A58A L_A58A
+A591 eng_state3_snap
+A59F L_A59F
+A5D5 L_A5D5
+A606 L_A606
+A60A L_A60A
+A63E L_A63E
+A650 L_A650
+A663 L_A663
+A69A L_A69A
+A6C7 eng_state5_tiles
+A6D8 L_A6D8
+A6FC L_A6FC
+A75D __tail
+=== sites patches de msx_outi32 dans les sources patchees (8 lignes avant, 3 apres)
+/home/runner/work/_temp/extract/patched/banque00.asm-788-    rst $00                        ; MSX2 shim : outi
+/home/runner/work/_temp/extract/patched/banque00.asm-789-    db 32
+/home/runner/work/_temp/extract/patched/banque00.asm-790-
+/home/runner/work/_temp/extract/patched/banque00.asm-791-; ----------------------------------------------------------------------------
+/home/runner/work/_temp/extract/patched/banque00.asm-792-; sub_0648
+/home/runner/work/_temp/extract/patched/banque00.asm-793-; Appelée/référencée par : VRAM_NameTable_Update, sub_0715, sub_0AEA
+/home/runner/work/_temp/extract/patched/banque00.asm-794-; ----------------------------------------------------------------------------
+/home/runner/work/_temp/extract/patched/banque00.asm-795-sub_0648:
+/home/runner/work/_temp/extract/patched/banque00.asm:796:    jp msx_outi32                  ; MSX2 : copie native d\'une tuile
+/home/runner/work/_temp/extract/patched/banque00.asm-797-    nop
+/home/runner/work/_temp/extract/patched/banque00.asm-798-    rst $00                        ; MSX2 shim : outi
+/home/runner/work/_temp/extract/patched/banque00.asm-799-    db 32

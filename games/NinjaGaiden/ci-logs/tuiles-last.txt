@@ -1,0 +1,124 @@
+run: 1  commit: 72778d7b6e3c6c7b53d8640f13b123a2c16a74fd
+rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- ligne 2 marche 0
+cible=valeur 2 (stage 0 acte 2) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=289 SEL=0 (entree attendue 0)
+fenetre_debut_image=773 stage=0 acte=2
+fenetre : images=600 ticks=496 msx_outi32=1235 (2.49 par tick) conv_row=0
+classes des envois de tuile :
+  differe                   1098 (88.9 %)
+  cram                       124 (10.0 %)
+  file_pleine                 13 (1.1 %)
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+      5  file_pleine banque=15 page=81
+      5  file_pleine banque=13 page=8C
+      2  file_pleine banque=13 page=8D
+      1  file_pleine banque=13 page=8E
+sites d'appel (classe banque adresse du call, symbole) :
+    607  differe                13:0B35  loc_0B35+0
+    491  differe                15:0B09  loc_0B04+5
+    124  cram                   02:0AA8  VBlank_Full+9
+      8  file_pleine            13:0B35  loc_0B35+0
+      5  file_pleine            15:0B09  loc_0B04+5
+--- ligne 6 marche 0
+cible=valeur 6 (stage 1 acte 2) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=313 SEL=3 (entree attendue 3)
+fenetre_debut_image=823 stage=1 acte=2
+fenetre : images=600 ticks=490 msx_outi32=737 (1.50 par tick) conv_row=0
+classes des envois de tuile :
+  differe                    492 (66.8 %)
+  cram                       123 (16.7 %)
+  src_non_alignee            122 (16.6 %)
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    122  src_non_alignee banque=13 page=98
+sites d'appel (classe banque adresse du call, symbole) :
+    492  differe                15:0B09  loc_0B04+5
+    123  cram                   02:0AA8  VBlank_Full+9
+    122  src_non_alignee        13:0B35  loc_0B35+0
+--- ligne 13 marche 0
+cible=valeur 13 (stage 3 acte 1) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=348 msx_outi32=1494 (4.29 par tick) conv_row=0
+classes des envois de tuile :
+  src_non_alignee           1055 (70.6 %)
+  differe                    352 (23.6 %)
+  cram                        87 (5.8 %)
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    176  src_non_alignee banque=13 page=B5
+    176  src_non_alignee banque=13 page=B0
+    176  src_non_alignee banque=13 page=B1
+    176  src_non_alignee banque=13 page=B2
+    176  src_non_alignee banque=13 page=B3
+    175  src_non_alignee banque=13 page=B4
+sites d'appel (classe banque adresse du call, symbole) :
+   1055  src_non_alignee        13:0B35  loc_0B35+0
+    352  differe                15:0B09  loc_0B04+5
+     87  cram                   02:0AA8  VBlank_Full+9
+--- ligne 20 marche 0
+cible=valeur 20 (stage 5 acte 0) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=321 SEL=17 (entree attendue 17)
+fenetre_debut_image=803 stage=5 acte=0
+fenetre : images=600 ticks=382 msx_outi32=1431 (3.75 par tick) conv_row=0
+classes des envois de tuile :
+  src_non_alignee            951 (66.5 %)
+  differe                    384 (26.8 %)
+  cram                        96 (6.7 %)
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    120  src_non_alignee banque=7 page=B8
+    120  src_non_alignee banque=7 page=B9
+     88  src_non_alignee banque=7 page=B7
+     80  src_non_alignee banque=7 page=BB
+     80  src_non_alignee banque=7 page=BA
+     70  src_non_alignee banque=7 page=B3
+     64  src_non_alignee banque=7 page=B2
+     64  src_non_alignee banque=7 page=B4
+     57  src_non_alignee banque=7 page=B1
+     56  src_non_alignee banque=7 page=B0
+     56  src_non_alignee banque=7 page=B6
+     56  src_non_alignee banque=7 page=B5
+     40  src_non_alignee banque=7 page=BC
+sites d'appel (classe banque adresse du call, symbole) :
+    951  src_non_alignee        07:0B35  loc_0B35+0
+    384  differe                15:0B09  loc_0B04+5
+     96  cram                   02:0AA8  VBlank_Full+9
+--- ligne 31 marche 0
+cible=valeur 31 (stage 7 acte 3) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=393 SEL=26 (entree attendue 26)
+fenetre_debut_image=647 stage=7 acte=3
+fenetre : images=600 ticks=483 msx_outi32=320 (0.66 par tick) conv_row=0
+classes des envois de tuile :
+  cram                       204 (63.8 %)
+  differe                    116 (36.2 %)
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+sites d'appel (classe banque adresse du call, symbole) :
+    116  differe                15:0B09  loc_0B04+5
+    112  cram                   02:0A53  VBlank_Handler+24
+     92  cram                   02:0AA8  VBlank_Full+9
+--- ligne 13 marche 1
+cible=valeur 13 (stage 3 acte 1) marche=1 fenetre=600 images
+menu_pret_image=239
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=370 msx_outi32=1268 (3.43 par tick) conv_row=0
+classes des envois de tuile :
+  src_non_alignee            911 (71.8 %)
+  differe                    215 (17.0 %)
+  cram                       142 (11.2 %)
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    152  src_non_alignee banque=13 page=B5
+    152  src_non_alignee banque=13 page=B0
+    152  src_non_alignee banque=13 page=B1
+    152  src_non_alignee banque=13 page=B2
+    152  src_non_alignee banque=13 page=B3
+    151  src_non_alignee banque=13 page=B4
+sites d'appel (classe banque adresse du call, symbole) :
+    911  src_non_alignee        13:0B35  loc_0B35+0
+    215  differe                15:0B09  loc_0B04+5
+     76  cram                   02:0AA8  VBlank_Full+9
+     66  cram                   02:0A53  VBlank_Handler+24
