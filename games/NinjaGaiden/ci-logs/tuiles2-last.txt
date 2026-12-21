@@ -1,0 +1,238 @@
+run: 2  commit: 59c2133ebe73a147a5e70b5f857a6021171a1617
+rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- ligne 2 marche 0
+cible=valeur 2 (stage 0 acte 2) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=289 SEL=0 (entree attendue 0)
+fenetre_debut_image=773 stage=0 acte=2
+fenetre : images=600 ticks=496 msx_outi32=1235 (2.49 par tick) conv_row=0
+classes des envois de tuile :
+  differe                   1098 (88.9 %)
+  cram                       124 (10.0 %)
+  file_pleine                 13 (1.1 %)
+redondance (meme source et meme destination que le dernier envoi a cette destination) :
+  differe                  redondants=422 sur 1098
+  cram                     redondants=0 sur 124
+  file_pleine              redondants=5 sur 13
+paires banque:source>destination distinctes : 29
+     62  15:8120>0020
+     62  15:8140>0040
+     62  15:8160>0060
+     62  15:8180>0080
+     62  15:81A0>00A0
+     62  15:81C0>00C0
+     62  15:81E0>00E0
+     31  15:8100>0000
+repartition de hl & 3 pour les sources hors chemin rapide :
+adresses sources hors chemin rapide (banque:adresse, triees, 0 distinctes, 64 premieres) :
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+      5  file_pleine banque=15 page=81
+      5  file_pleine banque=13 page=8C
+      2  file_pleine banque=13 page=8D
+      1  file_pleine banque=13 page=8E
+sites d'appel (classe banque adresse du call, symbole) :
+    607  differe                13:0B35  loc_0B35+0
+    491  differe                15:0B09  loc_0B04+5
+    124  cram                   02:0AA8  VBlank_Full+9
+      8  file_pleine            13:0B35  loc_0B35+0
+      5  file_pleine            15:0B09  loc_0B04+5
+--- ligne 6 marche 0
+cible=valeur 6 (stage 1 acte 2) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=313 SEL=3 (entree attendue 3)
+fenetre_debut_image=823 stage=1 acte=2
+fenetre : images=600 ticks=490 msx_outi32=737 (1.50 par tick) conv_row=0
+classes des envois de tuile :
+  differe                    492 (66.8 %)
+  cram                       123 (16.7 %)
+  src_non_alignee            122 (16.6 %)
+redondance (meme source et meme destination que le dernier envoi a cette destination) :
+  differe                  redondants=423 sur 492
+  cram                     redondants=0 sur 123
+  src_non_alignee          redondants=109 sur 122
+paires banque:source>destination distinctes : 12
+     83  13:987A>32A0
+     62  15:8120>0020
+     62  15:8140>0040
+     62  15:8160>0060
+     61  15:8180>0080
+     61  15:81A0>00A0
+     61  15:81C0>00C0
+     61  15:81E0>00E0
+repartition de hl & 3 pour les sources hors chemin rapide :
+    122  13 mod4=2 (src_non_alignee)
+adresses sources hors chemin rapide (banque:adresse, triees, 3 distinctes, 64 premieres) :
+  13:987A 13:989A 13:98BA
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    122  src_non_alignee banque=13 page=98
+sites d'appel (classe banque adresse du call, symbole) :
+    492  differe                15:0B09  loc_0B04+5
+    123  cram                   02:0AA8  VBlank_Full+9
+    122  src_non_alignee        13:0B35  loc_0B35+0
+--- ligne 13 marche 0
+cible=valeur 13 (stage 3 acte 1) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=348 msx_outi32=1494 (4.29 par tick) conv_row=0
+classes des envois de tuile :
+  src_non_alignee           1055 (70.6 %)
+  differe                    352 (23.6 %)
+  cram                        87 (5.8 %)
+redondance (meme source et meme destination que le dernier envoi a cette destination) :
+  src_non_alignee          redondants=0 sur 1055
+  differe                  redondants=301 sur 352
+  cram                     redondants=0 sur 87
+paires banque:source>destination distinctes : 57
+     44  15:8120>0020
+     44  15:8140>0040
+     44  15:8160>0060
+     44  15:8180>0080
+     44  15:81A0>00A0
+     44  15:81C0>00C0
+     44  15:81E0>00E0
+     22  13:B4A1>2AE0
+repartition de hl & 3 pour les sources hors chemin rapide :
+   1055  13 mod4=1 (src_non_alignee)
+adresses sources hors chemin rapide (banque:adresse, triees, 48 distinctes, 64 premieres) :
+  13:B001 13:B021 13:B041 13:B061 13:B081 13:B0A1 13:B0C1 13:B0E1
+  13:B101 13:B121 13:B141 13:B161 13:B181 13:B1A1 13:B1C1 13:B1E1
+  13:B201 13:B221 13:B241 13:B261 13:B281 13:B2A1 13:B2C1 13:B2E1
+  13:B301 13:B321 13:B341 13:B361 13:B381 13:B3A1 13:B3C1 13:B3E1
+  13:B401 13:B421 13:B441 13:B461 13:B481 13:B4A1 13:B4C1 13:B4E1
+  13:B501 13:B521 13:B541 13:B561 13:B581 13:B5A1 13:B5C1 13:B5E1
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    176  src_non_alignee banque=13 page=B5
+    176  src_non_alignee banque=13 page=B0
+    176  src_non_alignee banque=13 page=B1
+    176  src_non_alignee banque=13 page=B2
+    176  src_non_alignee banque=13 page=B3
+    175  src_non_alignee banque=13 page=B4
+sites d'appel (classe banque adresse du call, symbole) :
+   1055  src_non_alignee        13:0B35  loc_0B35+0
+    352  differe                15:0B09  loc_0B04+5
+     87  cram                   02:0AA8  VBlank_Full+9
+--- ligne 20 marche 0
+cible=valeur 20 (stage 5 acte 0) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=321 SEL=17 (entree attendue 17)
+fenetre_debut_image=803 stage=5 acte=0
+fenetre : images=600 ticks=382 msx_outi32=1431 (3.75 par tick) conv_row=0
+classes des envois de tuile :
+  src_non_alignee            951 (66.5 %)
+  differe                    384 (26.8 %)
+  cram                        96 (6.7 %)
+redondance (meme source et meme destination que le dernier envoi a cette destination) :
+  src_non_alignee          redondants=0 sur 951
+  differe                  redondants=329 sur 384
+  cram                     redondants=0 sur 96
+paires banque:source>destination distinctes : 109
+     48  15:8120>0020
+     48  15:8140>0040
+     48  15:8160>0060
+     48  15:8180>0080
+     48  15:81A0>00A0
+     48  15:81C0>00C0
+     48  15:81E0>00E0
+     24  15:8100>0000
+repartition de hl & 3 pour les sources hors chemin rapide :
+    951  07 mod4=3 (src_non_alignee)
+adresses sources hors chemin rapide (banque:adresse, triees, 100 distinctes, 64 premieres) :
+  07:B013 07:B033 07:B053 07:B073 07:B093 07:B0B3 07:B0D3 07:B0F3
+  07:B113 07:B133 07:B153 07:B173 07:B193 07:B1B3 07:B1D3 07:B1F3
+  07:B213 07:B233 07:B253 07:B273 07:B293 07:B2B3 07:B2D3 07:B2F3
+  07:B313 07:B333 07:B353 07:B373 07:B393 07:B3B3 07:B3D3 07:B3F3
+  07:B413 07:B433 07:B453 07:B473 07:B493 07:B4B3 07:B4D3 07:B4F3
+  07:B513 07:B533 07:B553 07:B573 07:B593 07:B5B3 07:B5D3 07:B5F3
+  07:B613 07:B633 07:B653 07:B673 07:B693 07:B6B3 07:B6D3 07:B6F3
+  07:B713 07:B733 07:B753 07:B773 07:B793 07:B7B3 07:B7D3 07:B7F3
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    120  src_non_alignee banque=7 page=B8
+    120  src_non_alignee banque=7 page=B9
+     88  src_non_alignee banque=7 page=B7
+     80  src_non_alignee banque=7 page=BB
+     80  src_non_alignee banque=7 page=BA
+     70  src_non_alignee banque=7 page=B3
+     64  src_non_alignee banque=7 page=B2
+     64  src_non_alignee banque=7 page=B4
+     57  src_non_alignee banque=7 page=B1
+     56  src_non_alignee banque=7 page=B0
+     56  src_non_alignee banque=7 page=B6
+     56  src_non_alignee banque=7 page=B5
+     40  src_non_alignee banque=7 page=BC
+sites d'appel (classe banque adresse du call, symbole) :
+    951  src_non_alignee        07:0B35  loc_0B35+0
+    384  differe                15:0B09  loc_0B04+5
+     96  cram                   02:0AA8  VBlank_Full+9
+--- ligne 31 marche 0
+cible=valeur 31 (stage 7 acte 3) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=393 SEL=26 (entree attendue 26)
+fenetre_debut_image=647 stage=7 acte=3
+fenetre : images=600 ticks=483 msx_outi32=320 (0.66 par tick) conv_row=0
+classes des envois de tuile :
+  cram                       204 (63.8 %)
+  differe                    116 (36.2 %)
+redondance (meme source et meme destination que le dernier envoi a cette destination) :
+  cram                     redondants=0 sur 204
+  differe                  redondants=49 sur 116
+paires banque:source>destination distinctes : 53
+      8  15:A3A0>0020
+      8  15:A3C0>0040
+      8  15:A3E0>0060
+      8  15:A400>0080
+      8  15:A420>00A0
+      8  15:A440>00C0
+      8  15:A460>00E0
+      4  15:A380>0000
+repartition de hl & 3 pour les sources hors chemin rapide :
+adresses sources hors chemin rapide (banque:adresse, triees, 0 distinctes, 64 premieres) :
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+sites d'appel (classe banque adresse du call, symbole) :
+    116  differe                15:0B09  loc_0B04+5
+    112  cram                   02:0A53  VBlank_Handler+24
+     92  cram                   02:0AA8  VBlank_Full+9
+--- ligne 13 marche 1
+cible=valeur 13 (stage 3 acte 1) marche=1 fenetre=600 images
+menu_pret_image=239
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=370 msx_outi32=1268 (3.43 par tick) conv_row=0
+classes des envois de tuile :
+  src_non_alignee            911 (71.8 %)
+  differe                    215 (17.0 %)
+  cram                       142 (11.2 %)
+redondance (meme source et meme destination que le dernier envoi a cette destination) :
+  src_non_alignee          redondants=0 sur 911
+  differe                  redondants=68 sur 215
+  cram                     redondants=0 sur 142
+paires banque:source>destination distinctes : 107
+     19  13:B4A1>2AE0
+     19  13:B4C1>2B00
+     19  13:B4E1>2B20
+     19  13:B501>2B40
+     19  13:B521>2B60
+     19  13:B541>2B80
+     19  13:B561>2BA0
+     19  13:B581>2BC0
+repartition de hl & 3 pour les sources hors chemin rapide :
+    911  13 mod4=1 (src_non_alignee)
+adresses sources hors chemin rapide (banque:adresse, triees, 48 distinctes, 64 premieres) :
+  13:B001 13:B021 13:B041 13:B061 13:B081 13:B0A1 13:B0C1 13:B0E1
+  13:B101 13:B121 13:B141 13:B161 13:B181 13:B1A1 13:B1C1 13:B1E1
+  13:B201 13:B221 13:B241 13:B261 13:B281 13:B2A1 13:B2C1 13:B2E1
+  13:B301 13:B321 13:B341 13:B361 13:B381 13:B3A1 13:B3C1 13:B3E1
+  13:B401 13:B421 13:B441 13:B461 13:B481 13:B4A1 13:B4C1 13:B4E1
+  13:B501 13:B521 13:B541 13:B561 13:B581 13:B5A1 13:B5C1 13:B5E1
+sources hors chemin rapide (classe, banque, page haute de l'adresse) :
+    152  src_non_alignee banque=13 page=B5
+    152  src_non_alignee banque=13 page=B0
+    152  src_non_alignee banque=13 page=B1
+    152  src_non_alignee banque=13 page=B2
+    152  src_non_alignee banque=13 page=B3
+    151  src_non_alignee banque=13 page=B4
+sites d'appel (classe banque adresse du call, symbole) :
+    911  src_non_alignee        13:0B35  loc_0B35+0
+    215  differe                15:0B09  loc_0B04+5
+     76  cram                   02:0AA8  VBlank_Full+9
+     66  cram                   02:0A53  VBlank_Handler+24
