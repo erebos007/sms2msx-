@@ -67,6 +67,8 @@ bash perf-three30/run.sh
 python3 perf-three30/validate.py
 bash perf-zones31/run.sh
 python3 perf-zones31/validate.py
+bash perf-fence32/run.sh
+python3 perf-fence32/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -115,5 +117,7 @@ PERF-29: independent immutable streamer and bitmap descriptor queues; 1,575 prep
 PERF-30: three distinct bitmap actors, identity-independent bounded two-zone raster plan, six-tile repair union and nine-slot bitmap queue. 600 draws of each actor per mixed 1800-tick route, 1,162 publications, 604 transactions and 7,464 NTSC physical commands (vs 5,821 for PERF-29). 30/25 FPS under load, native simulation/audio identical to PERF-29; no missed splits, cache misses, unexpected holds or faults. Normal NTSC early-to-VBlank minimum 0.662375 ms, directed 0.395860 ms; lower predeadline margin 6.497194 ms. Two runs: eight ROMs, nine traces byte-identical. Six invalid bounds/zone cases rejected, missing repair detected, predeadline blanking qualified; 512 ASCII8 resource bytes verified. Restricted geometry (two upper and one deep; two normally strip-aligned), not fully generic arbitrary three-object geometry or integrated game throughput.
 
 PERF-31: dynamic identity-independent three-actor raster fences with 1 or 2 lower actors, 51 distinct fence pairs, 208 exact same-strip restoration unions per mixed route (24-line union coverage), sequential CPU plan cursor. Matched 105 stage-to-plan intervals 1.845874→1.019781 ms (−44.8%). 30/25 FPS under load, native logic/audio identical to PERF-30; 1,162 publications, 604 transactions and 7,244 NTSC physical commands (changed geometry, not a pure speed comparison). No unintended holds, cache misses or raster faults. Minimum NTSC early margin 0.433854 ms normal/0.405918 ms directed, lower deadline 2.749791 ms. Two campaigns: 8 ROMs and 9 traces byte-identical; negative controls and ASCII8 verified. Still bounded geometry, other union heights and hardware/integrated game throughput remain unqualified.
+
+PERF-32: persistent S#2 selector outside IRQ, explicit S#0/S#1 acknowledgement, unrolled VDP command output and direct successor polling. Matched cached successor gaps −8.15% bitmap (2295), −9.18% stream (1086). NTSC minimum early margin 0.433854→0.987835 ms, seam-edge 0.405918→0.774121 ms; stable 30/25 FPS, identical native input/logic/audio, no unintended holds. All 34 exact restoration height×zone combinations (16..32 rows), 85 merged commands in directed fixture, 81 raster captures. New R15 negative control detected before submission at tick 80. Two independent campaigns: 10 ROMs, 11 traces, identical results. Two lower height/order combinations still absent; geometry bounded, shorter OUTI intervals and integrated throughput unqualified on hardware.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
