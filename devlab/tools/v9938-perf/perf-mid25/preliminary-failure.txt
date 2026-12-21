@@ -1,0 +1,41 @@
+# PERF-25 preliminary experiments (diagnostic results, not release)
+
+1. Initial geometry fallback and heavy min(Y)=136: NTSC first fault
+   tick81 (4 early commands cross retrace); directed edge transition
+   tick99/113 with two deferred draws crosses VBlank. Heavy deadline
+   faults at Y~138; PAL one unintended busy hold and one cache hold.
+2. Faster SAT publication, provisional draw1, dynamic late line112:
+   both middle transitions now pass. NTSC heavy deadline failure
+   tick189, ~0.18ms late; PAL one cache hold tick208.
+3. Conservative heavy min(Y)=148, expanded cut112 case, post band10:
+   directed 305 ticks and PAL short passed; NTSC tick102 stream busy
+   after a ten-row/two-repair band (no compositor fault).
+4. NTSC post cap9 with >=2 repairs, full 1800 ticks:
+   PAL no physical fault but six geometry rejects during role swap
+   (first tick612). NTSC tick602 four-repair stream overrun and
+   tick651 early cut missed VBlank with five rows/four repairs.
+5. Modified provisional policy defers draw0 only with vertical
+   disjointness and low draw1; cap stage3/post7 with >=3 repairs.
+   Final qualification data separately recorded in results.json.
+
+0972df576416ef87cbaf593955ed3b17a1b4671ea37bbc144076c623eccf2947  experiment-mid1/edges.tsv
+f362bc28a0836e9c18d924b4acd1dded2272a4421cb2d234efdbc61e6dd244f2  experiment-mid1/multi-ntsc.tsv
+132e52879213be06a0515f3214428c81b831ddbdeba500421b5b854ff0ef88e3  experiment-mid1/multi-pal.tsv
+a1bcb279687d5503d1298a792b859a86a4edfc71b9da9d983a3a4bedab0d9fbc  experiment-mid2/edges.tsv
+329fb792f1f8f9c6eb5af3111fbb6e3b9e49a70a444c5ab295e765d0c9cd28e7  experiment-mid2/multi-ntsc.tsv
+6a9632eb5f96e37e06bad2a58fc20b9e5c715d21746acbf3bf219e0c00f416e1  experiment-mid2/multi-pal.tsv
+96d157e46c2b93957a0306ea75c947165aff0499a1e36148760545fb7b9279e4  experiment-mid3/edges.tsv
+e350103f996e8fa450b02af69d57283baaa7fe11e61edbd052f433ab9ede6409  experiment-mid3/multi-ntsc.tsv
+bb9c7b2e1512e5343813fad34e2d11345d2dc5541746eff498e4d410434bacff  experiment-mid3/multi-pal.tsv
+07eee6f8d3a465cad4e802d6e6d18e759e26177decf12270b2f7c29db2b15e76  experiment-mid4/multi-ntsc.tsv
+40904dc0d54f043b18caccba5f82d94608fd5cae1a78c7c63f5101d5b3ac2f6c  experiment-mid4/multi-pal.tsv
+
+6. Long NTSC run with draw0 fallback and repair caps: zero geometry rejects, zero cache holds; 2 faults at ticks 1525 and 1593 due to five-command ordinary plans with two repairs. Widened the existing early band cap to cover both ordinary slots and >=2 repairs.
+
+4da8c67f1f9ebc6b14b269c4ad19c9dc2baafccee628e699a6345ce3d40f6b85  experiment-mid5/edges.tsv
+eeb06f024bba7d3d02dcd738319280affde190665b16d013436bba9fe879f2d8  experiment-mid5/multi-ntsc.tsv
+
+7. Wider ordinary stage cap removed physical overruns but delayed one cache row at tick592 and later another page. Recover streaming capacity during the shortened ordinary SAT publication (12 rows, <=1 repair).
+
+545c1a5241ee52fa86ac032fea6ebe8ef627e097d585a9acd506a34615f575c0  experiment-mid6/multi-ntsc.tsv
+72385c9e6bba450ee4b28be4513df977047e33eef6950d58350cdf861c12f9d4  experiment-mid6/multi-pal.tsv
