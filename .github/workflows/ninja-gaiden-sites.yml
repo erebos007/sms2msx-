@@ -1,7 +1,7 @@
 name: Ninja Gaiden - sites d'appel du shim (cout par routine du jeu)
 
-# Construit la ROM v14 (inchangee) et lance site_probe.tcl : passages dans le shim et temps passe, par site d'appel, sur 600 images de jeu.
-# Rapport texte : games/NinjaGaiden/ci-logs/sites-last.txt.
+# Construit la ROM v14 (inchangee) et lance site_probe.tcl : passages dans le shim, temps passe par site d'appel, profil temporel et appelants.
+# Rapport texte : games/NinjaGaiden/ci-logs/sites2-last.txt (sites-last.txt = run precedent).
 on:
   workflow_dispatch:
   push:
@@ -83,7 +83,7 @@ jobs:
           cp games/NinjaGaiden/build-v14/ng_msx2.rom ci-artifacts/ng_v14.rom
           cp games/NinjaGaiden/build-v14/msx/stage2.map ci-artifacts/stage2.map
 
-      - name: Symboles de la ROM d'origine
+      - name: Symboles de la ROM d'origine et du moteur
         run: |
           set -eu
           . tools/env.sh
@@ -102,6 +102,17 @@ jobs:
                   m = re.match(r'^(\w+)\s*=\s*\$([0-9A-Fa-f]+)', line)
                   if m:
                       print(key, m.group(2).upper(), m.group(1))
+          PY
+          python3 - >> "$GITHUB_WORKSPACE/ci-artifacts/symbols.txt" <<'PY'
+          import re, glob, os
+          base = os.environ['GITHUB_WORKSPACE'] + '/games/NinjaGaiden/build-v14'
+          for f in sorted(glob.glob(base + '/**/*.map', recursive=True)):
+              if os.path.basename(f) == 'stage2.map':
+                  continue
+              for line in open(f, errors='replace'):
+                  m = re.match(r'^(\w+)\s*=\s*\$([0-9A-Fa-f]+)', line)
+                  if m and 0xA000 <= int(m.group(2), 16) < 0xC000:
+                      print('E', m.group(2).upper(), m.group(1))
           PY
           wc -l "$GITHUB_WORKSPACE/ci-artifacts/symbols.txt"
 
@@ -129,7 +140,7 @@ jobs:
           path: .tools/openmsx-22.0
           key: sms2msx-openmsx-22.0-linux-v1
 
-      - name: Test openMSX par site d'appel (arret 2/13/31, marche 13/6)
+      - name: Test openMSX sites et appelants (arret 2/13/31, marche 13)
         continue-on-error: true
         run: |
           . tools/env.sh
@@ -141,7 +152,7 @@ jobs:
             cp "$src" "$OPENMSX_USER_DATA/systemroms/"
           done
           export SDL_AUDIODRIVER=dummy
-          for pair in 2:0 13:0 31:0 13:1 6:1; do
+          for pair in 2:0 13:0 13:1 31:0; do
             sel=${pair%%:*}
             walk=${pair##*:}
             PROBE_OUT="$PWD/ci-artifacts/site-$sel-$walk.txt" NG_MENU_SEL=$sel NG_SITE_WALK=$walk NG_SITE_FRAMES=600 \
@@ -168,7 +179,7 @@ jobs:
           {
             echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
             echo "rom : $(sha256sum ci-artifacts/ng_v14.rom 2>/dev/null | cut -d' ' -f1)"
-            for pair in 2:0 13:0 31:0 13:1 6:1; do
+            for pair in 2:0 13:0 13:1 31:0; do
               echo "--- ligne ${pair%%:*} marche ${pair##*:}"
               cat ci-artifacts/site-${pair%%:*}-${pair##*:}.txt 2>/dev/null || echo "pas de sortie"
             done
@@ -179,9 +190,9 @@ jobs:
             git fetch -q origin "$GITHUB_REF_NAME"
             git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
             mkdir -p games/NinjaGaiden/ci-logs
-            cp "$REP" games/NinjaGaiden/ci-logs/sites-last.txt
+            cp "$REP" games/NinjaGaiden/ci-logs/sites2-last.txt
             git add -A games/NinjaGaiden/ci-logs
-            git commit -q -m "CI sites du shim : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            git commit -q -m "CI sites du shim 2 : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
             sleep 3
           done

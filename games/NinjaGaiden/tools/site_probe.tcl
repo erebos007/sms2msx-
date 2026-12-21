@@ -1,7 +1,8 @@
 # Sonde par site d'appel du shim : choisit un stage (NG_MENU_SEL = stage*4 + acte), appuie sur Espace, attend que les ticks avancent, puis pendant
 # NG_SITE_FRAMES images (600 par defaut) compte les passages dans le shim (entree $E200, sortie rx) par adresse d'appel et par type d'operation,
 # et echantillonne le PC toutes les 1,37 ms de temps emule : un echantillon dans $E000-$EFFF est attribue au site d'appel en cours.
-# NG_SITE_WALK=1 maintient la fleche droite pendant la fenetre. Symboles : ci-artifacts/symbols.txt (ROM d'origine) et ci-artifacts/stage2.map.
+# Les echantillons hors appel RST sont ranges par etiquette de l'etage 2, par tranche de temps, et par appelant trouve dans la pile.
+# NG_SITE_WALK=1 maintient la fleche droite pendant la fenetre. Symboles : ci-artifacts/symbols.txt (ROM d'origine + moteur) et ci-artifacts/stage2.map.
 catch { set throttle off }
 catch { set mute on }
 if {[info commands peek] eq ""} { proc peek {a} { debug read memory $a } }
@@ -12,6 +13,7 @@ set walk 0
 if {[info exists ::env(NG_SITE_WALK)]} { set walk $::env(NG_SITE_WALK) }
 set win 600
 if {[info exists ::env(NG_SITE_FRAMES)]} { set win $::env(NG_SITE_FRAMES) }
+set NSL 12
 set target [lsearch -exact $entries $raw]
 if {$target < 0} { set target 0 }
 set keys {}
@@ -69,12 +71,29 @@ proc site_key {bank a} {
     if {$a < 0x8000} { return F }
     return [format %02d $bank]
 }
+proc find_caller {} {
+    set sp [reg SP]
+    set bank [peek 0xe114]
+    for {set i 0} {$i < 16} {incr i} {
+        set a [expr {($sp + 2 * $i) & 0xffff}]
+        set w [expr {[peek $a] | ([peek [expr {($a + 1) & 0xffff}]] << 8)}]
+        if {$w < 3 || $w >= 0xc000} { continue }
+        set op [peek [expr {$w - 3}]]
+        if {$op == 0xcd || ($op & 0xc7) == 0xc4} {
+            if {$w >= 0xa000} { set k E } else { set k [site_key $bank $w] }
+            return [format "%04X(%s)" [expr {$w - 3}] [sym_lookup $k [expr {$w - 3}]]]
+        }
+    }
+    return "?"
+}
 load_syms
 set stk {}
 set active 0
 set hits [dict create]
 set cost [dict create]
 set callcost [dict create]
+set callers [dict create]
+set slc [dict create]
 set tot 0
 set shim 0
 set nframes 0
@@ -94,7 +113,7 @@ proc on_exit {} {
     if {[llength $stk] > 0} { set stk [lrange $stk 0 end-1] }
 }
 proc samp {} {
-    global active stk cost callcost tot shim
+    global active stk cost callcost callers slc tot shim nframes win NSL
     catch {
         if {$active} {
             incr tot
@@ -104,7 +123,12 @@ proc samp {} {
                 if {[llength $stk] > 0} {
                     dict incr cost [lindex $stk end]
                 } else {
-                    dict incr callcost [lindex [split [sym_lookup S2 $pc] +] 0]
+                    set lab [lindex [split [sym_lookup S2 $pc] +] 0]
+                    dict incr callcost $lab
+                    set sl [expr {$nframes * $NSL / $win}]
+                    if {$sl >= $NSL} { set sl [expr {$NSL - 1}] }
+                    dict incr slc "$sl $lab"
+                    dict incr callers "$lab < [find_caller]"
                 }
             }
         }
@@ -121,7 +145,7 @@ proc top_list {d n} {
     return [lrange $l 0 [expr {$n - 1}]]
 }
 proc finish {} {
-    global out hits cost callcost tot shim nframes ticks idnames
+    global out hits cost callcost callers slc tot shim nframes ticks idnames win NSL
     set tk [expr {$ticks > 0 ? $ticks : 1}]
     set tt [expr {$tot > 0 ? $tot : 1}]
     puts $out [format "fenetre : images=%d ticks=%d echantillons=%d dont_dans_E000-EFFF=%d (%.1f %%)" $nframes $ticks $tot $shim [expr {100.0 * $shim / $tt}]]
@@ -164,6 +188,19 @@ proc finish {} {
     foreach e [top_list $ic 20] { puts $out [format "  %-10s cout=%d appels=%d" [lindex $e 0] [lindex $e 1] [dict get $ih [lindex $e 0]]] }
     puts $out "appels directs dans le shim sans RST (cout par routine de l'etage 2) :"
     foreach e [top_list $callcost 10] { puts $out [format "  %-20s %d" [lindex $e 0] [lindex $e 1]] }
+    puts $out [format "profil temporel (echantillons par tranche de %d images ; etiquettes principales) :" [expr {$win / $NSL}]]
+    foreach e [top_list $callcost 8] {
+        set lab [lindex $e 0]
+        set row {}
+        for {set s 0} {$s < $NSL} {incr s} {
+            set v 0
+            if {[dict exists $slc "$s $lab"]} { set v [dict get $slc "$s $lab"] }
+            lappend row $v
+        }
+        puts $out [format "  %-14s %s" $lab [join $row { }]]
+    }
+    puts $out "appelants hors etage 2 (etiquette < adresse du call et symbole, par la pile) :"
+    foreach e [top_list $callers 25] { puts $out [format "  %5d  %s" [lindex $e 1] [lindex $e 0]] }
 }
 proc step_body {} {
     global f ready fire_f run_n tkprev active walk win nframes ticks keys target out
