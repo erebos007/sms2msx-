@@ -17,6 +17,9 @@ valeurs_R18 (valeur : images ; changements=0) : 0:301
 intervalle_entre_presentations (images video) : n=49 min=4 median=5 moyenne=6.1 max=34
 intervalles : 34 8 6 5 5 4 7 6 4 4 5 4 5 4 8 7 5 5 4 5 5 6 4 9 6 6 5 5 5 5 4 7 6 6 6 5 4 8 6 5 6 6 5 5 5 5 5 5 8
 duree_des_ticks (images video entre deux ticks : nombre) : 1:182 2:32 3:2 4:6 5:1 19:1
+ticks_par_classe (images video par tick : 1 ; ticks=182 ; echantillons moyens par tick : tot=14.5 inl=0.0 eng=5.1 sh=1.2 game=5.1 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
+ticks_par_classe (images video par tick : 2-3 ; ticks=34 ; echantillons moyens par tick : tot=30.0 inl=0.0 eng=15.7 sh=0.6 game=8.5 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
+ticks_par_classe (images video par tick : 4+ ; ticks=8 ; echantillons moyens par tick : tot=87.2 inl=0.0 eng=43.2 sh=21.6 game=7.8 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
 cpu_par_zone (echantillons : nombre, total=4361) : jeu_0000_7fff:909 v9_sh_try:414 jeu_8000_bfff:364 moteur_remap:273 moteur_A0:202 moteur_A1:191 moteur_AE:191 moteur_vdp_cmd:153 moteur_A4:148 moteur_lecture_statut:145 etage2_E8:125 moteur_vdp_busy:100 moteur_A5:96 etage2_EE:95 etage2_ED:85 etage2_E6:81 etage2_EB:81 etage2_E7:77 moteur_A6:74 moteur_ptb:66 etage2_EA:56 etage2_EF:56 etage2_E2:53 v9_nm20:48 etage2_E5:46 moteur_A7:43 etage2_E1:40 moteur_AF:35 moteur_A3:32 moteur_attente_vdp:27 etage2_E4:20 moteur_palcmp:19 moteur_autre:8 etage2_E3:6 etage2_E0:2
 cpu_etage2_par_routine (echantillons : nombre, total=823) : engine_glue:249 msx_outi32:125 vdata:75 sat_upload:68 calc_off:55 shim_rst0:48 msx_bank_a:40 wait_loop:37 vctrl:23 handlers:22 mark_tdirty:21 read_pad:18 tramp_ea2f:17 tables:11 h_irq:7 sh_try:2 msx_wfc:2 do_outc:2 vram_store:1
 images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
