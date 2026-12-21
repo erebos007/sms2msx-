@@ -55,6 +55,8 @@ bash perf-vertical24/run.sh
 python3 perf-vertical24/validate.py
 bash perf-mid25/run.sh
 python3 perf-mid25/validate.py
+bash perf-cost26/run.sh
+python3 perf-cost26/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -91,5 +93,7 @@ PERF-23: both 16x16 actors positioned at single-pixel X resolution, adjacent cle
 PERF-24: geometry-driven early/late/pre-scan scheduling independent of actor identity, both 16x16 actors individually reach Y=0..196 and occupy the deep region simultaneously (36 presentations per mixed profile). Dynamic predeadline and repair-aware budgets preserve stable 30/25 FPS under load; logic/audio remain native. Two full independent campaigns, 9 ROMs and 10 traces byte-identical; minimum NTSC predeadline margin 1.041 ms. Conservative front-page geometry limits remain.
 
 PERF-25: provisional exact-byte publication deferring one draw before its first scan, dynamic boundary 112 and late admission at SAT split. 78 dual-mid and 76 provisional presentations per mixed route, 48 dual-deep, all 16 X residues and both individual full Y ranges. SAT publication interval 3.451 to 2.712 ms (-21.4%); cache budgets use this headroom. Stable 30/25 FPS, zero unintended holds; both complete campaigns reproducible, 9 ROMs and 10 traces. Minimum NTSC predeadline margin 0.631 ms; conservative geometry restrictions and real-hardware qualification remain.
+
+PERF-26: physical-cost admission, post-SAT-split restore and both draws deferred when the raster window permits; 27 dual-draw and 3 geometric cost-qualified batches, 50 cost-budgeted streamer bands per mixed route. Stable 30/25 FPS under load, native logic/audio, no lost splits or unintended holds. New path minimum NTSC deadline margin 1.446 ms; global predeadline margin 0.613 ms. Forced overbudget and missing-plan requests rejected before mutation, followed by recovery. Two full campaigns: 10 ROMs, 11 traces, identical results. Model is measured, not WCET; arbitrary geometry and real hardware remain unqualified.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
