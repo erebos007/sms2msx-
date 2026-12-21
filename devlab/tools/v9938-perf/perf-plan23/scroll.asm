@@ -1,0 +1,2580 @@
+; PERF-23: bounded two-object bitmap compositor with dynamic raster admission.
+IFNDEF BANDLINES
+defc BANDLINES=10
+ENDIF
+defc VB=$c000
+defc TICKS=$c002
+defc PUBS=$c004
+defc FRONT=$c006
+defc COARSE=$c007
+defc DESIRED=$c070 ; 11-bit world x
+defc DISPLAY_X=$c072
+defc FINE=$c00a
+defc DIR=$c00b
+defc KEY=$c00c
+defc PLAYER_Y=$c00d
+defc TARGET_X=$c074 ; 11-bit target world x
+defc SCORE=$c00f
+defc BEEP=$c010
+defc AUDIO=$c011
+defc ACTIVE=$c013
+defc BUSY=$c014 ; band transaction (stronger than CE)
+defc BUILD=$c015
+defc TARGET=$c016
+defc VICTIM=$c017
+defc LINE=$c018
+defc HEIGHT_N=$c019
+defc PART=$c01a
+defc LASTSLICE=$c01b
+defc SUBMITS=$c01d
+defc COMPLETES=$c01f
+defc CACHE_DONE=$c021
+defc CANCELS=$c023
+defc HOLDS=$c025
+defc CAND=$c076
+defc WANT=$c028
+defc NEW_PAGE=$c029
+defc OPP=$c02a
+defc SRC_PAGE=$c02b
+defc BUILDDIR=$c02c
+defc EDGE_TILE=$c02d
+defc TEMP_DIR=$c02e
+defc LOAD=$c02f
+defc TAGS=$c030 ; three 0..127 coarse strip indices
+defc VALID=$c033 ; exact full-page valid bits
+defc CMD=$c040 ; 15 bytes R32..46
+defc MODE=$c036 ; 0 full, 1 half
+defc FAST=$c037
+defc LASTPUB=$c038
+defc LINE_IRQS=$c03a
+defc OVERFLOWS=$c03c
+defc SATBUF=$c080
+defc SATBOTTOM=$c100
+defc BOOTPART=$c078
+defc PUBLISHED_TICK=$c07a
+defc PUBLISHED_LOAD=$c07c
+defc PUBLISHED_Y=$c07d
+defc PUBLISHED_DESIRED=$c060
+defc PUBLISHED_TARGET=$c062
+defc HOLDBUSY=$c064
+defc HOLDPACE=$c066
+defc HOLDCACHE=$c068
+defc SPLITLINE=112
+defc RECOVERY=16
+defc TOPREG=$e7
+defc BOTTOMREG=$ef
+defc DIRTY=$c200 ; 3 validity bytes, per physical page
+defc DIRTYX=$c203
+defc PATCHCOUNT=$c206
+defc PATCH0=$c290 ; four union indices
+defc PATCHES=$c209 ; word completed ghost patches
+defc OVTICK=$c240
+defc OVDES=$c242
+defc OVTARGET=$c244
+defc OVY=$c246
+defc OVLOAD=$c247
+defc OVCAM=$c248
+defc OVCOARSE=$c24a
+defc OVPAGE=$c24b
+defc OVX=$c24c
+defc OVPENDING=$c24d
+defc OVREADY=$c24e
+defc LINEREADY=$c24f
+defc OVCOUNT=$c250
+defc OVIDX=$c251
+defc OVOLDX=$c252
+defc OVOLDVALID=$c253
+defc OVFAULT=$c254
+defc OVDROPS=$c255
+defc OVSTARTS=$c257
+defc OVDONES=$c259
+defc OVFRONT=$c25b
+defc DIRTY_Y0=$c210 ; per physical page, both actors share enable receipt
+defc DIRTY_X1=$c213
+defc DIRTY_Y1=$c216
+defc OVY0=$c260
+defc OVX1=$c261
+defc OVY1=$c262
+defc OVOLDY0=$c263
+defc OVOLDX1=$c264
+defc OVOLDY1=$c265
+defc OVSLOT=$c266
+defc LATEARM=$c267
+defc LATES=$c268 ; word
+defc OVOBJ=$c26a
+defc OVRAWX=$c26b
+defc OVRAWY=$c26c
+defc OVCUT=$c26d ; number of commands in early phase
+defc OVPHASE=$c26e
+defc OVOPS=$c294 ; six ops, 0/1 first restore, 2/3 draw, 4/5 second restore
+defc OVOP=$c274
+defc OVLATEOLD=$c275
+defc OVRESUMES=$c276 ; word
+defc OVREJECTS=$c278 ; word admission rejects
+defc EARLYARM=$c27a
+defc EARLYLINE=$c29a
+defc RSOURCE=$c29b ; two source pages
+defc RPOS=$c29d ; two source x coords
+defc RACTOR=$c29f
+defc RX=$c2a0
+defc RY=$c2a1
+defc RW=$c2a2
+defc RP=$c2a3
+defc RSX=$c2a4
+defc RXEND=$c2a5
+defc RYEND=$c2a6
+defc PLANREADY=$c2a7
+defc EARLYS=$c27b ; word
+defc PREARM=$c27d
+defc PRESLICE=$c27e
+defc PRESTARTS=$c280 ; word
+defc PREDEADLINES=$c282 ; word
+defc PRESLOT=255
+IFDEF BAD_PREDEADLINE
+defc PRELINE=48
+ELSE
+defc PRELINE=96
+ENDIF
+defc SLOT_EARLY=64
+defc SLOT_LATE=128
+defc OVATLAS_Y=736 ; page2 tail, y224, outside all cache views
+defc OVPUBS=$c25c
+defc PATCHMARK=$c25e
+IFDEF ASCII8
+defc MAP_DATA=$c300
+defc BITMAP_DATA=$c380
+ELSE
+defc MAP_DATA=tilemap
+defc BITMAP_DATA=bitmap_art
+ENDIF
+org $4000
+defb "AB"
+defw start,0,0,0
+defs 6,0
+start:
+    ld a,5
+    call $005f
+    ; BIOS map our cartridge page 2.
+    in a,($a8)
+    rrca
+    rrca
+    and 3
+    ld c,a
+    ld b,0
+    ld hl,$fcc1
+    add hl,bc
+    ld a,(hl)
+    and $80
+    jr z,slot_primary
+    or c
+    ld c,a
+    ld de,4
+    add hl,de
+    ld a,(hl)
+    and $0c
+    or c
+    jr slot_ready
+slot_primary:
+    ld a,c
+slot_ready:
+    ld hl,$8000
+    call $0024
+    di
+    ld sp,$f000
+    ld hl,VB
+    ld de,VB+1
+    ld bc,767
+    ld (hl),0
+    ldir
+IFDEF ASCII8
+    ; Fixed code in 8KiB bank0. Map all four windows explicitly.
+    xor a
+    ld ($6000),a
+    ld a,1
+    ld ($6800),a
+    ld a,2
+    ld ($7000),a
+    ld a,4
+    ld ($7800),a
+    ld hl,$a000
+    ld de,MAP_DATA
+    ld bc,384
+    ldir
+bank_load_marker:
+    nop
+    ld a,3
+    ld ($7800),a
+ENDIF
+    ; Blank screen and disable interrupt during initial copies.
+    xor a
+    out ($99),a
+    ld a,$81
+    out ($99),a
+    ld hl,$e000
+    ld de,$e001
+    ld bc,256
+    ld (hl),$e2
+    ldir
+    ld a,$c3
+    ld ($e2e2),a
+    ld hl,irq
+    ld ($e2e3),hl
+    ld a,$e0
+    ld i,a
+    im 2
+IFDEF NTSC
+    ld a,$80
+ELSE
+    ld a,$82
+ENDIF
+    out ($99),a
+    ld a,$89
+    out ($99),a
+    ld a,$08
+    out ($99),a
+    ld a,$88
+    out ($99),a
+    xor a
+    out ($99),a
+    ld a,$87
+    out ($99),a
+    xor a
+    out ($99),a
+    ld a,$92
+    out ($99),a
+    xor a
+    out ($99),a
+    ld a,$97
+    out ($99),a
+    xor a
+    out ($99),a
+    ld a,$90
+    out ($99),a
+    ld hl,palette
+    ld bc,$209a
+    otir
+    ; Top/bottom SAT 1F200/1F600; color tables 1F000/1F400.
+    ld a,TOPREG
+    out ($99),a
+    ld a,$85
+    out ($99),a
+    ld a,3
+    out ($99),a
+    ld a,$8b
+    out ($99),a
+    ld a,$3f
+    out ($99),a
+    ld a,$86
+    out ($99),a
+    ld a,6
+    ld h,$40
+    call write_addr
+    ld hl,world
+    ld d,106
+upload_world:
+    ld bc,$0098
+    otir
+    dec d
+    jr nz,upload_world
+    ld a,7
+    ld h,$70
+    call write_addr
+    ld hl,sprite_colors
+    ld bc,$0098
+    otir
+    ld bc,$0098
+    otir
+    ld a,7
+    ld h,$74
+    call write_addr
+    ld hl,sprite_colors
+    ld bc,$0098
+    otir
+    ld bc,$0098
+    otir
+    ld a,7
+    ld h,$78
+    call write_addr
+    ld hl,sprite_patterns
+    ld bc,$8098
+    otir
+    ; Two 16x16 bitmap tiles, immutable page-2 tail, 16 bytes/row.
+    ld hl,BITMAP_DATA
+    ld de,$3000
+    ld b,16
+upload_bitmap:
+    push bc
+    ld a,5
+    out ($99),a
+    ld a,$8e
+    out ($99),a
+    ld a,e
+    out ($99),a
+    ld a,d
+    or $40
+    out ($99),a
+    ld bc,$1098
+    otir
+    ld a,e
+    add a,128
+    ld e,a
+    jr nc,bitmap_next
+    inc d
+bitmap_next:
+    pop bc
+    djnz upload_bitmap
+    ld hl,sat_template
+    ld de,SATBUF
+    ld bc,256
+    ldir
+    ; Initially all three adjacent coarse pages are ready from strip atlas.
+    xor a
+    ld (VICTIM),a
+    ld (TARGET),a
+    call boot_page
+    ld a,1
+    ld (VICTIM),a
+    ld (TARGET),a
+    call boot_page
+    ld a,2
+    ld (VICTIM),a
+    ld a,127
+    ld (TARGET),a
+    call boot_page
+    di
+    xor a
+    ld (ACTIVE),a
+    ld (BUSY),a
+    ld (BUILD),a
+    ld hl,0
+    ld (SUBMITS),hl
+    ld (COMPLETES),hl
+    ld (CACHE_DONE),hl
+    ld a,1
+    ld (DIR),a
+    ld a,104
+    ld (PLAYER_Y),a
+    ld hl,160
+    ld (TARGET_X),hl
+    ld a,$ff
+    ld (KEY),a
+    call snapshot_live
+    call update_sat
+    ; PSG mixer and tone.
+    ld a,7
+    out ($a0),a
+    in a,($a2)
+    and $c0
+    or $3e
+    out ($a1),a
+    xor a
+    out ($a0),a
+    ld a,$80
+    out ($a1),a
+    ld a,1
+    out ($a0),a
+    xor a
+    out ($a1),a
+    ld a,8
+    out ($a0),a
+    xor a
+    out ($a1),a
+    ld a,$1f
+    out ($99),a
+    ld a,$82
+    out ($99),a
+    in a,($99)
+    call read_s1
+    ld a,SPLITLINE
+    out ($99),a
+    ld a,$93
+    out ($99),a
+    ld a,$16
+    out ($99),a
+    ld a,$80
+    out ($99),a
+    ld a,$62 ; screen, irq, 16x16 sprites
+    out ($99),a
+    ld a,$81
+    out ($99),a
+start_marker:
+    nop
+    ei
+    halt
+main:
+    ld a,(BUSY)
+    cp 4
+    jp z,wait_pre
+    cp 3
+    jp z,wait_late
+    or a
+    jp nz,pump
+    di
+    ld a,(LINEREADY)
+    or a
+    jp nz,overlay_begin
+    ; Only start one streaming band per VBlank, before the raster slot.
+    ld hl,(VB)
+    ld de,(LASTSLICE)
+    or a
+    sbc hl,de
+    jp z,sleep
+    ; Select next directional coarse page atomically, away from front.
+    call select_target
+    ; Victim invalidation is now final for this tick. Prepare overlay
+    ; while the raster is still in the top region, before streamer CE.
+    ld a,(OVPENDING)
+    or a
+    jr z,stream_plan_ready
+    ld a,(PLANREADY)
+    or a
+    call z,prepare_overlay_plan
+ stream_plan_ready:
+    ld a,(BUILD)
+    or a
+    jp z,sleep
+    ld hl,(VB)
+    ld (LASTSLICE),hl
+    ld a,1
+    ld (BUSY),a
+    xor a
+    ld (PART),a
+    ld (PATCHCOUNT),a
+    ld a,212
+    ld hl,LINE
+    sub (hl)
+    ld b,BANDLINES
+IFNDEF NO_BITMAP
+    ld hl,OVPENDING
+    bit 0,(hl)
+    jr nz,small_band
+    ld hl,PRESLICE
+    bit 0,(hl)
+    jr nz,pre_band
+    ld hl,LOAD
+    bit 0,(hl)
+    jr z,cap_band
+    ld b,11
+    jr cap_band
+pre_band:
+    ld b,6
+    jr cap_band
+small_band:
+    ld b,3
+    ld a,(OVSLOT)
+    cp PRESLOT
+    jr nz,cap_band
+    ld b,8
+cap_band:
+    ld a,212
+    ld hl,LINE
+    sub (hl)
+ENDIF
+    cp b
+    jr c,short_band
+    ld a,b
+short_band:
+    ld (HEIGHT_N),a
+    ; Cache source receipt is stable for the whole band. Calculate the
+    ; repair union now instead of inserting CPU work between VDP commands.
+    call prepare_patches
+    ld a,(HEIGHT_N)
+    cp 10
+    jr c,band_marker
+    ld a,(PATCHCOUNT)
+    cp 3
+    jr c,band_marker
+    ld a,9
+    ld (HEIGHT_N),a
+    call prepare_patches
+band_marker:
+    nop
+    ei
+    call launch
+    jp main
+sleep:
+    ei
+    halt
+    jp main
+wait_pre:
+    di
+    ld a,(LINEREADY)
+    or a
+    jp z,sleep
+    xor a
+    ld (LINEREADY),a
+    ld a,2
+    ld (OVPHASE),a
+    ld (BUSY),a
+    ld hl,(PRESTARTS)
+    inc hl
+    ld (PRESTARTS),hl
+pre_begin_marker:
+    nop
+    ei
+    call launch_overlay
+    jp main
+wait_late:
+    di
+    ld a,(LINEREADY)
+    or a
+    jp z,sleep
+    xor a
+    ld (LINEREADY),a
+    ld a,1
+    ld (OVPHASE),a
+    ld a,2
+    ld (BUSY),a
+    ld hl,(OVRESUMES)
+    inc hl
+    ld (OVRESUMES),hl
+ov_resume_marker:
+    nop
+    ei
+    call launch_overlay
+    jp main
+pump:
+    call ce_read
+    jp c,main
+    xor a
+    ld (ACTIVE),a
+    ld hl,(COMPLETES)
+    inc hl
+    ld (COMPLETES),hl
+complete_marker:
+    nop
+    ld a,(BUSY)
+    cp 2
+    jp z,overlay_next
+    ld a,(PART)
+    or a
+    jr z,stream_next
+    cp 1
+    jr nz,patch_complete
+    ld a,(PATCHCOUNT)
+    or a
+    jr z,band_done
+    jr stream_next
+patch_complete:
+    ld hl,(PATCHES)
+    inc hl
+    ld (PATCHES),hl
+    ld a,(PART)
+    dec a
+    ld hl,PATCHCOUNT
+    cp (hl)
+    jr nc,band_done
+stream_next:
+    ld hl,PART
+    inc (hl)
+    call launch
+    jp main
+band_done:
+    di
+    ld a,(LINE)
+    ld hl,HEIGHT_N
+    add a,(hl)
+    ld (LINE),a
+    cp 212
+    jr nz,band_release
+    call mark_valid
+    xor a
+    ld (BUILD),a
+    ld hl,(CACHE_DONE)
+    inc hl
+    ld (CACHE_DONE),hl
+cache_marker:
+    nop
+band_release:
+    xor a
+    ld (BUSY),a
+    ; Even an overrun never begins a new band in mid-frame.
+    ld hl,(VB)
+    ld (LASTSLICE),hl
+    ei
+    jp main
+
+; A bank (R14), H high write address ($40..$7f), low byte 0.
+write_addr:
+    out ($99),a
+    ld a,$8e
+    out ($99),a
+    xor a
+    out ($99),a
+    ld a,h
+    out ($99),a
+    ret
+
+; find_page: A=coarse origin, returns A=0..2 CF clear or CF set.
+; clobbers BC,DE,HL.
+find_page:
+    ld c,a
+    ld hl,TAGS
+    ld de,VALID
+    ld b,0
+find_loop:
+    ld a,(de)
+    or a
+    jr z,find_next
+    ld a,(hl)
+    cp c
+    jr z,find_yes
+find_next:
+    inc hl
+    inc de
+    inc b
+    ld a,b
+    cp 3
+    jr c,find_loop
+    scf
+    ret
+find_yes:
+    ld a,b
+    or a
+    ret
+
+select_target:
+    ; Signed modular distance on the 2048-pixel map.
+    ld hl,(DESIRED)
+    ld de,(DISPLAY_X)
+    or a
+    sbc hl,de
+    ld a,h
+    and 7
+    or l
+    jr z,prefetch_lastdir
+    bit 2,h
+    ld a,1
+    jr z,prefetch_dir_ready
+    ld a,$ff
+    jr prefetch_dir_ready
+prefetch_lastdir:
+    ld a,(DIR)
+prefetch_dir_ready:
+    ld (TEMP_DIR),a
+    ld hl,COARSE
+    add a,(hl)
+    and 127
+    ld (WANT),a
+    ld b,a
+    ld a,(BUILD)
+    or a
+    jr z,choose_new
+    ld a,(TARGET)
+    cp b
+    ret z
+    xor a
+    ld (BUILD),a
+    ld hl,(CANCELS)
+    inc hl
+    ld (CANCELS),hl
+cancel_marker:
+    nop
+choose_new:
+    ld a,(WANT)
+    call find_page
+    ret nc
+    ld a,(COARSE)
+    add a,a
+    ld hl,WANT
+    sub (hl)
+    and 127
+    ld (OPP),a
+    ld c,0
+victim_loop:
+    ld a,(FRONT)
+    cp c
+    jr z,victim_next
+IFNDEF NO_BITMAP
+    ld a,(OVPENDING)
+    or a
+    jr z,victim_not_reserved
+    ld a,(OVPAGE)
+    cp c
+    jr z,victim_next
+victim_not_reserved:
+ENDIF
+    ld b,0
+    ld hl,VALID
+    add hl,bc
+    ld a,(hl)
+    or a
+    jr z,victim_ok
+    ld hl,TAGS
+    add hl,bc
+    ld a,(OPP)
+    cp (hl)
+    jr nz,victim_ok
+victim_next:
+    inc c
+    ld a,c
+    cp 3
+    jr c,victim_loop
+    ret
+victim_ok:
+    ld hl,VALID
+    add hl,bc
+    ld (hl),0
+    ld hl,DIRTY
+    add hl,bc
+    ld (hl),0
+    ld a,c
+    ld (VICTIM),a
+    ld a,(FRONT)
+    ld (SRC_PAGE),a
+    ld a,(TEMP_DIR)
+    ld (BUILDDIR),a
+    bit 7,a
+    ld a,(WANT)
+    ld (TARGET),a
+    jr nz,edge_index_ready
+    add a,15
+edge_index_ready:
+    and 127
+    ld e,a
+    ld d,0
+    ld hl,MAP_DATA
+    add hl,de
+    ld a,(hl)
+    ld (EDGE_TILE),a
+    xor a
+    ld (LINE),a
+    ld a,1
+    ld (BUILD),a
+admit_marker:
+    nop
+    ret
+
+mark_valid:
+    ld a,(VICTIM)
+    ld c,a
+    ld b,0
+    ld hl,TAGS
+    add hl,bc
+    ld a,(TARGET)
+    ld (hl),a
+    ld hl,VALID
+    add hl,bc
+    ld (hl),1
+    ret
+
+; Packed overlap from a validated adjacent cache; new 16px strip from atlas.
+launch:
+    ld a,(PART)
+    or a
+    jr z,overlap_part
+    cp 1
+    jp nz,launch_patch
+    jr new_strip
+overlap_part:
+    ld a,(BUILDDIR)
+    bit 7,a
+    ld hl,16
+    ld de,0
+    jr z,overlap_xy
+    ex de,hl
+overlap_xy:
+    ld (CMD),hl
+    ld (CMD+4),de
+    ld hl,240
+    ld (CMD+8),hl
+    ld a,(SRC_PAGE)
+    jr cmd_common
+new_strip:
+    ld a,(EDGE_TILE)
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld l,a
+    ld h,0
+    ld (CMD),hl
+    ld a,(BUILDDIR)
+    bit 7,a
+    ld hl,240
+    jr z,strip_dx
+    ld hl,0
+strip_dx:
+    ld (CMD+4),hl
+    ld hl,16
+    ld (CMD+8),hl
+    ld a,3
+cmd_common:
+    ld h,a
+    ld a,(LINE)
+    ld l,a
+    ld (CMD+2),hl
+    ld a,(VICTIM)
+    ld h,a
+    ld (CMD+6),hl
+    ld a,(HEIGHT_N)
+    ld l,a
+    ld h,0
+    ld (CMD+10),hl
+    ld hl,0
+    ld (CMD+12),hl
+    ld a,$d0
+    ld (CMD+14),a
+launch_cmd:
+    di
+    ld a,1
+    ld (ACTIVE),a
+    ld a,32
+    out ($99),a
+    ld a,$91
+    out ($99),a
+    ld hl,CMD
+    ld bc,$0f9b
+    otir
+    ld hl,(SUBMITS)
+    inc hl
+    ld (SUBMITS),hl
+submit_marker:
+    nop
+    ei
+    ret
+ ; Each 16px actor footprint touches one or two atlas strips.
+ ; Union shifted surviving indices, deduplicating up to four entries.
+prepare_patches:
+    xor a
+    ld (PATCHCOUNT),a
+IFDEF BAD_PATCH
+    ret
+ENDIF
+    ld a,(SRC_PAGE)
+    ld c,a
+    ld b,0
+    ld hl,DIRTY
+    add hl,bc
+    ld a,(hl)
+    or a
+    ret z
+    push bc
+    ld hl,DIRTY_Y0
+    add hl,bc
+    ld a,(hl)
+    ld hl,DIRTYX
+    add hl,bc
+    ld e,(hl)
+    call patch_actor
+    pop bc
+    ld hl,DIRTY_Y1
+    add hl,bc
+    ld a,(hl)
+    ld hl,DIRTY_X1
+    add hl,bc
+    ld e,(hl)
+    jp patch_actor
+; A=actor Y, E=X. Intersection of half-open intervals.
+patch_actor:
+    ld c,a
+    add a,16
+    ld hl,LINE
+    cp (hl)
+    ret c
+    ret z
+    ld a,(HEIGHT_N)
+    add a,(hl)
+    cp c
+    ret c
+    ret z
+    ld a,e
+    and 15
+    push af
+    ld a,e
+    srl a
+    srl a
+    srl a
+    srl a
+    push af
+    call patch_shift
+    pop bc ; B = first unshifted tile
+    pop af
+    ret z
+    ld a,b
+    inc a
+patch_shift:
+    ld b,a
+    ld a,(BUILDDIR)
+    bit 7,a
+    ld a,b
+    jr nz,patch_left
+    dec a
+    jr patch_range
+patch_left:
+    inc a
+patch_range:
+    cp 16
+    ret nc
+    ld b,a
+    ld a,(PATCHCOUNT)
+    ld c,a
+    ld hl,PATCH0
+    or a
+    jr z,patch_add
+patch_search:
+    ld a,b
+    cp (hl)
+    ret z
+    inc hl
+    dec c
+    jr nz,patch_search
+patch_add:
+    ld (hl),b
+    ld hl,PATCHCOUNT
+    inc (hl)
+    ret
+launch_patch:
+    sub 2
+    ld e,a
+    ld d,0
+    ld hl,PATCH0
+    add hl,de
+    ld a,(hl)
+    ld (PATCHMARK),a
+    ld hl,TARGET
+    call strip_descriptor
+    ld a,3
+    jp cmd_common
+; A destination strip, HL coarse tag address. Fill SX,DX,NX using map.
+strip_descriptor:
+    ld c,a
+    add a,(hl)
+    and 127
+    ld e,a
+    ld d,0
+    ld hl,MAP_DATA
+    add hl,de
+    ld a,(hl)
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld l,a
+    ld h,0
+    ld (CMD),hl
+    ld a,c
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld l,a
+    ld (CMD+4),hl
+    ld hl,16
+    ld (CMD+8),hl
+    ret
+
+; Main sees LINEREADY only from line IRQ if stream transaction was idle.
+; Front mutation starts only after the appropriate admitted raster slot.
+overlay_begin:
+    ld hl,(VB)
+    ld de,(OVTICK)
+    or a
+    sbc hl,de
+    jr z,overlay_current
+    xor a
+    ld (LINEREADY),a
+    ld (OVPENDING),a
+    ld hl,(OVDROPS)
+    inc hl
+    ld (OVDROPS),hl
+    ei
+    jp main
+ overlay_current:
+    xor a
+    ld (LINEREADY),a
+    ld (OVIDX),a
+    ld a,2
+    ld (BUSY),a
+    ld hl,(VB)
+    ld (LASTSLICE),hl
+    ld a,(PLANREADY)
+    or a
+    call z,prepare_overlay_plan
+    jp overlay_launch
+prepare_overlay_plan:
+    ld a,(OVPAGE)
+    ld c,a
+    ld b,0
+    ld hl,DIRTY
+    add hl,bc
+    ld a,(hl)
+    ld (OVOLDVALID),a
+    ld hl,DIRTYX
+    add hl,bc
+    ld a,(hl)
+    ld (OVOLDX),a
+    ld hl,DIRTY_Y0
+    add hl,bc
+    ld a,(hl)
+    ld (OVOLDY0),a
+    ld hl,DIRTY_X1
+    add hl,bc
+    ld a,(hl)
+    ld (OVOLDX1),a
+    ld hl,DIRTY_Y1
+    add hl,bc
+    ld a,(hl)
+    ld (OVOLDY1),a
+    ; Generate a bounded command plan. In split mode restore the old lower
+    ; footprint early only if already scanned; its late footprint cannot
+    ; overlap upper actor (upper ends <=48, late starts >=49).
+    xor a
+    ld (OVCOUNT),a
+    ld (OVPHASE),a
+    ld (OVLATEOLD),a
+    ld a,(OVOLDVALID)
+    or a
+    jr z,plan_draw0
+    xor a
+    call append_restore
+    ld a,(OVSLOT)
+    cp PRESLOT
+    jr z,plan_defer_old
+    cp SLOT_LATE
+    jr nz,plan_restore1
+    ld a,(OVOLDY1)
+    cp 48
+    jr c,plan_restore1
+plan_defer_old:
+    ld a,1
+    ld (OVLATEOLD),a
+    jr plan_draw0
+plan_restore1:
+    ld a,1
+    call append_restore
+plan_draw0:
+    ld a,(OVLOAD)
+    or a
+    jr z,plan_split
+    ld a,2
+    call append_op
+plan_split:
+    ld a,(OVSLOT)
+    cp SLOT_EARLY
+    jr nz,plan_cut
+    ld a,(OVLOAD)
+    or a
+    jr z,plan_cut
+    ld a,3
+    call append_op
+plan_cut:
+    ld a,(OVCOUNT)
+    ld (OVCUT),a
+    ld a,(OVSLOT)
+    cp SLOT_EARLY
+    jr z,plan_end
+    ld a,(OVLATEOLD)
+    or a
+    jr z,plan_late_draw
+    ld a,1
+    call append_restore
+plan_late_draw:
+    ld a,(OVLOAD)
+    or a
+    jr z,plan_end
+    ld a,3
+    call append_op
+plan_end:
+    ld a,1
+    ld (PLANREADY),a
+plan_marker:
+    nop
+    ret
+ overlay_launch:
+    ld hl,(OVSTARTS)
+    inc hl
+    ld (OVSTARTS),hl
+ov_begin_marker:
+    nop
+    ei
+    ld a,(OVCOUNT)
+    or a
+    jp z,overlay_done
+    ld a,(OVCUT)
+    or a
+    jp z,overlay_wait
+    call launch_overlay
+    jp main
+; Append restoring the first and (if crossed) second strip.
+append_restore:
+    ld (RACTOR),a
+    or a
+    ld a,(OVOLDX)
+    jr z,restore_x_ready
+    ld a,(OVOLDX1)
+restore_x_ready:
+    ld b,a
+    and 15
+    jr z,restore_one_atlas
+    ; Prefer one contiguous HMMM from a valid neighboring cache page,
+    ; but only if both dirty receipts are disjoint from the source region.
+    ld a,b
+    cp 16
+    jp c,restore_two_atlas
+    cp 224
+    jp nc,restore_two_atlas
+    ; Avoid the neighbor search overhead for coincident old footprints:
+    ; the atlas path is bounded and does not depend on other cache pages.
+    ld a,(OVOLDY0)
+    ld hl,OVOLDY1
+    cp (hl)
+    jr nz,restore_search
+    ld a,(OVOLDX)
+    ld hl,OVOLDX1
+    sub (hl)
+    jr nc,restore_distance
+    neg
+ restore_distance:
+    cp 16
+    jp c,restore_two_atlas
+ restore_search:
+    ld a,b
+    and $fe
+    ld (RX),a
+    ld a,b
+    and 1
+    add a,a
+    add a,16
+    ld (RW),a
+    ld a,(RACTOR)
+    or a
+    ld a,(OVOLDY0)
+    jr z,restore_y_ready
+    ld a,(OVOLDY1)
+restore_y_ready:
+    ld (RY),a
+    add a,15
+    ld (RYEND),a
+    call find_restore_neighbor
+    jr nc,restore_two_atlas
+    ld a,(RACTOR)
+    ld e,a
+    ld d,0
+    ld hl,RSOURCE
+    add hl,de
+    ld a,(RP)
+    ld (hl),a
+    ld hl,RPOS
+    add hl,de
+    ld a,(RSX)
+    ld (hl),a
+    ld a,(RACTOR)
+    add a,6
+    jp append_op
+restore_two_atlas:
+    ld a,(RACTOR)
+    call append_op
+    ld a,(RACTOR)
+    add a,4
+    jp append_op
+restore_one_atlas:
+    ld a,(RACTOR)
+    jp append_op
+
+; CF=1 and RP/RSX set on success. No cache flags mutated.
+find_restore_neighbor:
+    xor a
+    ld (RP),a
+neighbor_loop:
+    ld a,(RP)
+    ld c,a
+    ld b,0
+    ld hl,VALID
+    add hl,bc
+    ld a,(hl)
+    or a
+    jr z,neighbor_next
+    ld hl,TAGS
+    add hl,bc
+    ld a,(OVCOARSE)
+    ld d,a
+    ld a,(hl)
+    sub d
+    and 127
+    cp 1
+    jr z,neighbor_right
+    cp 127
+    jr nz,neighbor_next
+    ld a,(RX)
+    cp 224
+    jr nc,neighbor_next
+    add a,16
+    jr neighbor_x
+neighbor_right:
+    ld a,(RX)
+    sub 16
+    jr c,neighbor_next
+neighbor_x:
+    ld (RSX),a
+    ld hl,RW
+    add a,(hl)
+    dec a
+    ld (RXEND),a
+    ld hl,DIRTY
+    add hl,bc
+    ld a,(hl)
+    or a
+    jr z,neighbor_found
+    ld hl,DIRTYX
+    add hl,bc
+    ld d,(hl)
+    ld hl,DIRTY_Y0
+    add hl,bc
+    ld e,(hl)
+    call rect_overlap
+    jr c,neighbor_next
+    ld hl,DIRTY_X1
+    add hl,bc
+    ld d,(hl)
+    ld hl,DIRTY_Y1
+    add hl,bc
+    ld e,(hl)
+    call rect_overlap
+    jr nc,neighbor_found
+neighbor_next:
+    ld hl,RP
+    inc (hl)
+    ld a,(hl)
+    cp 3
+    jr c,neighbor_loop
+    or a
+    ret
+neighbor_found:
+    scf
+    ret
+; D/E = other actual x/y, inclusive bounds. Carry set on overlap.
+rect_overlap:
+    ld a,(RXEND)
+    cp d
+    jr c,rect_clear
+    ld a,d
+    add a,15
+    ld hl,RSX
+    cp (hl)
+    jr c,rect_clear
+    ld a,(RYEND)
+    cp e
+    jr c,rect_clear
+    ld a,e
+    add a,15
+    ld hl,RY
+    cp (hl)
+    jr c,rect_clear
+    scf
+    ret
+rect_clear:
+    or a
+    ret
+; Append op A to 6-byte plan.
+append_op:
+    ld b,a
+    ld a,(OVCOUNT)
+    ld e,a
+    ld d,0
+    ld hl,OVOPS
+    add hl,de
+    ld (hl),b
+    inc a
+    ld (OVCOUNT),a
+    ret
+overlay_next:
+    ld hl,OVIDX
+    inc (hl)
+    ld a,(OVCOUNT)
+    cp (hl)
+    jp z,overlay_done
+    ld a,(OVPHASE)
+    or a
+    jr nz,overlay_continue
+    ld a,(OVCUT)
+    cp (hl)
+    jp z,overlay_wait
+overlay_continue:
+    call launch_overlay
+    jp main
+overlay_wait:
+    di
+    ld a,(OVSLOT)
+    cp PRESLOT
+    ld a,3
+    jr nz,wait_kind
+    inc a
+wait_kind:
+    ld (BUSY),a
+    ei
+    jp main
+overlay_done:
+    di
+    ld a,(OVPAGE)
+    ld c,a
+    ld b,0
+    ld hl,DIRTY
+    add hl,bc
+    ld a,(OVLOAD)
+    ld (hl),a
+    ld hl,DIRTYX
+    add hl,bc
+    ld a,(OVX)
+    ld (hl),a
+    ld hl,DIRTY_Y0
+    add hl,bc
+    ld a,(OVY0)
+    ld (hl),a
+    ld hl,DIRTY_X1
+    add hl,bc
+    ld a,(OVX1)
+    ld (hl),a
+    ld hl,DIRTY_Y1
+    add hl,bc
+    ld a,(OVY1)
+    ld (hl),a
+    xor a
+    ld (OVPENDING),a
+    ld (BUSY),a
+    ld hl,(OVDONES)
+    inc hl
+    ld (OVDONES),hl
+    ld a,(OVPHASE)
+    cp 2
+    jr z,pre_done
+    ld a,1
+    ld (OVREADY),a
+    ld hl,(VB)
+    ld (LASTSLICE),hl
+    jr ov_done_marker
+pre_done:
+    ; Raster publication already happened. Commit physical receipt now,
+    ; allow one bounded streaming band in the rest of this odd tick.
+    xor a
+    ld (OVREADY),a
+    ld a,1
+    ld (PRESLICE),a
+ov_done_marker:
+    nop
+    ei
+    jp main
+launch_overlay:
+    ld a,(OVIDX)
+    ld e,a
+    ld d,0
+    ld hl,OVOPS
+    add hl,de
+    ld a,(hl)
+    ld (OVOP),a
+    cp 6
+    jp nc,ov_neighbor_restore
+    cp 4
+    jr nc,ov_restore_op
+    cp 2
+    jp nc,ov_draw_after_restore
+ov_restore_op:
+    ; Restore byte-complete rectangle, rounding odd x down/up by one
+    ; pixel. Two HMMM segments when footprint crosses atlas strips.
+    and 1
+    jr nz,ov_old1
+    ld a,(OVOLDX)
+    ld hl,OVOLDY0
+    jr ov_restore
+ov_old1:
+    ld a,(OVOLDX1)
+    ld hl,OVOLDY1
+ov_restore:
+    ld (OVRAWX),a
+    ld a,(hl)
+    ld (OVRAWY),a
+    ld a,(OVRAWX)
+    and $f0
+    ld b,a
+    ld a,(OVOP)
+    cp 4
+    ld a,b
+    jr c,ov_restore_tile
+    add a,16
+ov_restore_tile:
+    rrca
+    rrca
+    rrca
+    rrca
+    ld hl,OVCOARSE
+    call strip_descriptor
+    ld a,(OVOP)
+    cp 4
+    jr nc,ov_second_strip
+    ld a,(OVRAWX)
+    and $fe
+    ld (CMD+4),a
+    and 14
+    ld b,a
+    ld a,(CMD)
+    add a,b
+    ld (CMD),a
+    ld a,16
+    sub b
+    jr ov_restore_width
+ov_second_strip:
+    ld a,(OVRAWX)
+    and 15
+    inc a
+    and $fe
+ov_restore_width:
+    ld (CMD+8),a
+    ld a,(OVRAWY)
+    ld l,a
+    ld h,3
+    ld (CMD+2),hl
+    ld a,$d0
+    jp ov_common
+ov_neighbor_restore:
+    and 1
+    ld c,a
+    ld b,0
+    ld hl,RPOS
+    add hl,bc
+    ld a,(hl)
+    ld (CMD),a
+    xor a
+    ld (CMD+1),a
+    ld hl,RSOURCE
+    add hl,bc
+    ld d,(hl)
+    ld a,c
+    or a
+    jr nz,neighbor_old1
+    ld a,(OVOLDX)
+    ld hl,OVOLDY0
+    jr neighbor_old_xy
+neighbor_old1:
+    ld a,(OVOLDX1)
+    ld hl,OVOLDY1
+neighbor_old_xy:
+    ld b,a
+    and $fe
+    ld (CMD+4),a
+    xor a
+    ld (CMD+5),a
+    ld a,b
+    and 1
+    add a,a
+    add a,16
+    ld (CMD+8),a
+    xor a
+    ld (CMD+9),a
+    ld a,(hl)
+    ld (OVRAWY),a
+    ld (CMD+2),a
+    ld a,d
+    ld (CMD+3),a
+    ld a,$d0
+    jp ov_common
+ov_draw_after_restore:
+    sub 2
+ov_draw:
+    ; Source art slots x=0 and x=16, y=224 within page 2.
+    or a
+    jr nz,ov_draw1
+    ld hl,0
+    ld a,(OVX)
+    ld de,OVY0
+    jr ov_draw_position
+ov_draw1:
+    ld hl,16
+    ld a,(OVX1)
+    ld de,OVY1
+ov_draw_position:
+    ld (CMD),hl
+    ld (OVRAWX),a
+    ld a,(de)
+    ld (OVRAWY),a
+    ld hl,OVATLAS_Y
+    ld (CMD+2),hl
+    ld a,(OVRAWX)
+    ld l,a
+    ld h,0
+    ld (CMD+4),hl
+    ld hl,16
+    ld (CMD+8),hl
+    ld a,$98
+ov_common:
+    ld (CMD+14),a
+    ld a,(OVPAGE)
+    ld h,a
+    ld a,(OVRAWY)
+    ld l,a
+    ld (CMD+6),hl
+    ld hl,16
+    ld (CMD+10),hl
+    ld hl,0
+    ld (CMD+12),hl
+    jp launch_cmd
+ce_read:
+    di
+    ld a,2
+    out ($99),a
+    ld a,$8f
+    out ($99),a
+    in a,($99)
+    rra
+    push af
+    xor a
+    out ($99),a
+    ld a,$8f
+    out ($99),a
+    pop af
+    ei
+    ret
+
+boot_page:
+    xor a
+    ld (LINE),a
+    ld (BOOTPART),a
+    ld a,212
+    ld (HEIGHT_N),a
+boot_strip:
+    ld a,(BOOTPART)
+    ld hl,TARGET
+    add a,(hl)
+    and 127
+    ld e,a
+    ld d,0
+    ld hl,MAP_DATA
+    add hl,de
+    ld a,(hl)
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld l,a
+    ld h,0
+    ld (CMD),hl
+    ld a,(BOOTPART)
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld l,a
+    ld (CMD+4),hl
+    ld hl,16
+    ld (CMD+8),hl
+    ld a,3
+    call cmd_common
+boot_poll:
+    call ce_read
+    jr c,boot_poll
+    ld hl,BOOTPART
+    inc (hl)
+    ld a,(hl)
+    cp 16
+    jr c,boot_strip
+    call mark_valid
+    ret
+
+; S#0 selected outside guarded transactions; acknowledge both IRQ sources.
+read_s1:
+    ld a,1
+    out ($99),a
+    ld a,$8f
+    out ($99),a
+    in a,($99)
+    push af
+    xor a
+    out ($99),a
+    ld a,$8f
+    out ($99),a
+    pop af
+    ret
+irq:
+    push af
+    push bc
+    push de
+    push hl
+    in a,($99)
+    ld b,a
+    call read_s1
+    ld c,a
+    bit 6,b
+    jr z,no_overflow
+    ld hl,(OVERFLOWS)
+    inc hl
+    ld (OVERFLOWS),hl
+no_overflow:
+    bit 7,b
+    jp nz,frame_irq
+    bit 0,c
+    jp z,irq_exit
+    ld a,(PREARM)
+    or a
+    jr z,check_early_irq
+    xor a
+    ld (PREARM),a
+    ld hl,(PREDEADLINES)
+    inc hl
+    ld (PREDEADLINES),hl
+pre_deadline_marker:
+    nop
+    ld a,SPLITLINE
+    out ($99),a
+    ld a,$93
+    out ($99),a
+    ; Do not allow partially composed lower pixels to be scanned.
+    ld a,(OVPENDING)
+    or a
+    jp z,irq_exit
+    ld a,1
+    ld (OVFAULT),a
+    ld a,$22
+    out ($99),a
+    ld a,$81
+    out ($99),a
+pre_fault_marker:
+    nop
+    jp irq_exit
+check_early_irq:
+    ld a,(EARLYARM)
+    or a
+    jr z,check_late_irq
+    xor a
+    ld (EARLYARM),a
+    ld hl,(EARLYS)
+    inc hl
+    ld (EARLYS),hl
+early_marker:
+    nop
+    ld a,SPLITLINE
+    out ($99),a
+    ld a,$93
+    out ($99),a
+    jp overlay_irq
+check_late_irq:
+    ld a,(LATEARM)
+    or a
+    jr z,split_irq
+    xor a
+    ld (LATEARM),a
+    ld hl,(LATES)
+    inc hl
+    ld (LATES),hl
+late_marker:
+    nop
+    ld a,(OVPENDING)
+    or a
+    jp z,irq_exit
+    ld a,1
+    ld (LINEREADY),a
+    jp irq_exit
+split_irq:
+    ; Both SATs overlap on lines 96..127, so switch at line 112.
+    ; R5 only: no coordinate adjust, no VRAM data writes.
+IFNDEF BAD_SPLIT
+    ld a,BOTTOMREG
+    out ($99),a
+    ld a,$85
+    out ($99),a
+ENDIF
+    ld hl,(VB)
+    ld a,h
+    or l
+    jp z,irq_exit
+    ld hl,(LINE_IRQS)
+    inc hl
+    ld (LINE_IRQS),hl
+line_marker:
+    nop
+    ld a,(OVPENDING)
+    or a
+    jp z,irq_exit
+    ld a,(OVSLOT)
+    cp SLOT_LATE
+    jp nz,irq_exit
+IFNDEF BAD_LATE
+    ld a,SLOT_LATE
+    out ($99),a
+    ld a,$93
+    out ($99),a
+    ld a,1
+    ld (LATEARM),a
+ENDIF
+    jp irq_exit
+overlay_irq:
+    ld a,(OVPENDING)
+    or a
+    jp z,irq_exit
+    ld a,(BUSY)
+    or a
+    jr z,overlay_irq_admit
+    cp 1
+    jr nz,stage_drop
+    ; A planned early half can wait for an in-flight streamer band.
+    ld a,(PLANREADY)
+    or a
+    jr z,stage_drop
+    ; A late start does not make a write occur ahead of the visible raster.
+    ; Main gives LINEREADY priority immediately after its CE fence.
+ overlay_irq_admit:
+    ld hl,(VB)
+    ld de,(OVTICK)
+    or a
+    sbc hl,de
+    jr nz,stage_drop
+    ld a,1
+    ld (LINEREADY),a
+    jp irq_exit
+stage_drop:
+    xor a
+    ld (OVPENDING),a
+    ld (LINEREADY),a
+    ld hl,(OVDROPS)
+    inc hl
+    ld (OVDROPS),hl
+stage_drop_marker:
+    nop
+    jp irq_exit
+frame_irq:
+    ; Restore split-line comparator before the next visible raster.
+    ld a,SPLITLINE
+    out ($99),a
+    ld a,$93
+    out ($99),a
+    xor a
+    ld (LATEARM),a
+    ld (EARLYARM),a
+    ld (PREARM),a
+    ld (PRESLICE),a
+    ; Top table restored every VBlank, including held frames.
+    ld a,TOPREG
+    out ($99),a
+    ld a,$85
+    out ($99),a
+    ld hl,(VB)
+    inc hl
+    ld (VB),hl
+    ; Simulation tick independent of copying and publication.
+    in a,($aa)
+    and $f0
+    or 8
+    out ($aa),a
+    in a,($a9)
+    ld (KEY),a
+    cpl
+    and 1
+    ld (LOAD),a
+    ; Qualified 1 pixel per 2 ticks camera rate. No untested boost mode.
+    ld a,(VB)
+    and 1
+    jr nz,sim_y
+sim_move:
+    ld a,(KEY)
+    bit 7,a
+    jr nz,sim_left
+    ld hl,(DESIRED)
+    inc hl
+    ld a,h
+    and 7
+    ld h,a
+    ld (DESIRED),hl
+    ld a,1
+    ld (DIR),a
+    jr sim_y
+sim_left:
+    bit 4,a
+    jr nz,sim_y
+    ld hl,(DESIRED)
+    dec hl
+    ld a,h
+    and 7
+    ld h,a
+    ld (DESIRED),hl
+    ld a,$ff
+    ld (DIR),a
+sim_y:
+    ld a,(KEY)
+    bit 5,a
+    jr nz,sim_down
+    ld a,(PLAYER_Y)
+    cp 32
+    jr z,sim_down
+    dec a
+    ld (PLAYER_Y),a
+sim_down:
+    ld a,(KEY)
+    bit 6,a
+    jr nz,sim_collect
+    ld a,(PLAYER_Y)
+    cp 176
+    jr z,sim_collect
+    inc a
+    ld (PLAYER_Y),a
+sim_collect:
+    ld hl,(DESIRED)
+    ld de,112
+    add hl,de
+    ld de,(TARGET_X)
+    or a
+    sbc hl,de
+    ld a,h
+    and 7
+    jr z,collect_positive
+    cp 7
+    jr nz,audio_tick
+    ld a,l
+    cp 249
+    jr c,audio_tick
+    jr collect_y
+collect_positive:
+    ld a,l
+    cp 8
+    jr nc,audio_tick
+collect_y:
+    ld a,(PLAYER_Y)
+    sub 104
+    jp p,dy_positive
+    neg
+dy_positive:
+    cp 8
+    jr nc,audio_tick
+    ld hl,(TARGET_X)
+    ld de,64
+    add hl,de
+    ld a,h
+    and 7
+    ld h,a
+    ld (TARGET_X),hl
+    ld hl,SCORE
+    inc (hl)
+    ld a,5
+    ld (BEEP),a
+audio_tick:
+    ld hl,(AUDIO)
+    inc hl
+    ld (AUDIO),hl
+    ld a,8
+    out ($a0),a
+    ld a,(BEEP)
+    or a
+    jr z,audio_silent
+    dec a
+    ld (BEEP),a
+    ld a,9
+audio_silent:
+    out ($a1),a
+    ld hl,(TICKS)
+    inc hl
+    ld (TICKS),hl
+tick_marker:
+    nop
+    ; An unfinished front transaction at VBlank is a hard fault:
+    ; blank display rather than expose partial pixels. Nominal budget must avoid it.
+    ld a,(BUSY)
+    cp 4
+    jr z,pre_publish_check
+    cp 2
+    jr z,overlay_fault
+    cp 3
+    jr nz,check_busy
+overlay_fault:
+    ld a,1
+    ld (OVFAULT),a
+    ld a,$22
+    out ($99),a
+    ld a,$81
+    out ($99),a
+    jp hold_busy
+pre_publish_check:
+    ; Early phase must be complete, CE idle. Reserve next raster's lower
+    ; pre-scan deadline before installing immutable R2/R18/SAT generation.
+    ld a,(OVSLOT)
+    cp PRESLOT
+    jr nz,overlay_fault
+    ld a,(ACTIVE)
+    or a
+    jr nz,overlay_fault
+    ld hl,(OVTICK)
+    inc hl
+    ld de,(VB)
+    or a
+    sbc hl,de
+    jr nz,overlay_fault
+    ld a,1
+    ld (PREARM),a
+    ld (LINEREADY),a
+    ld a,PRELINE
+    out ($99),a
+    ld a,$93
+    out ($99),a
+    jp publish_overlay
+check_busy:
+    or a
+    jr z,check_ready
+    ; A delayed pre-stage must never enter overlay_begin in another tick.
+    ld a,(OVPENDING)
+    or a
+    jr z,hold_busy_safe
+    xor a
+    ld (OVPENDING),a
+    ld (LINEREADY),a
+    ld hl,(OVDROPS)
+    inc hl
+    ld (OVDROPS),hl
+ hold_busy_safe:
+    jp hold_busy
+ check_ready:
+    ld a,(OVREADY)
+    or a
+    jp nz,publish_overlay
+    ; Candidate computed on every safe tick. Bitmap stage snapshots even ticks.
+    ; Candidate: one pixel toward actual modular desired camera.
+    ld hl,(DESIRED)
+    ld de,(DISPLAY_X)
+    or a
+    sbc hl,de
+    ld a,h
+    and 7
+    or l
+    jr z,same_camera
+    bit 2,h
+    ex de,hl
+    jr z,camera_right
+    dec hl
+    jr camera_candidate
+camera_right:
+    inc hl
+    jr camera_candidate
+same_camera:
+    ld hl,(DISPLAY_X)
+camera_candidate:
+    ld a,h
+    and 7
+    ld h,a
+    ld (CAND),hl
+    ld de,8
+    add hl,de
+    srl h
+    rr l
+    srl h
+    rr l
+    srl h
+    rr l
+    srl h
+    rr l
+    ld a,l
+    and 127
+    ld (NEW_PAGE),a
+    call find_page
+    jp c,hold_cache
+    ld (WANT),a
+IFNDEF NO_BITMAP
+    ; If bitmap enabled or existing dirty page needs cleanup, stage on even ticks.
+    ld c,a
+    ld b,0
+    ld hl,DIRTY
+    add hl,bc
+    ld a,(LOAD)
+    or (hl)
+    jp nz,stage_overlay
+ENDIF
+    ; Candidate valid and clean. Sixteen consecutive safe opportunities restore 1:1.
+    ld a,(FAST)
+    cp RECOVERY
+    jr nc,pacing_check
+    inc a
+    ld (FAST),a
+    cp RECOVERY
+    jr c,pacing_check
+    xor a
+    ld (MODE),a
+pacing_check:
+    ld a,(MODE)
+    or a
+    jr z,publish
+    ld hl,(VB)
+    ld de,(LASTPUB)
+    or a
+    sbc hl,de
+    ld a,h
+    or a
+    jr nz,publish
+    ld a,l
+    cp 2
+    jp c,hold_pace
+publish:
+    call snapshot_live
+    jr publish_common
+publish_overlay:
+    xor a
+    ld (OVREADY),a
+    ld a,(OVPAGE)
+    ld (WANT),a
+    ld a,(OVCOARSE)
+    ld (NEW_PAGE),a
+    ld hl,(OVCAM)
+    ld (CAND),hl
+    ld hl,(OVTICK)
+    ld (PUBLISHED_TICK),hl
+    ld hl,(OVDES)
+    ld (PUBLISHED_DESIRED),hl
+    ld hl,(OVTARGET)
+    ld (PUBLISHED_TARGET),hl
+    ld a,(OVY)
+    ld (PUBLISHED_Y),a
+    ld a,(OVLOAD)
+    ld (PUBLISHED_LOAD),a
+    ld hl,(OVPUBS)
+    inc hl
+    ld (OVPUBS),hl
+publish_common:
+    ld a,(WANT)
+    ld (FRONT),a
+    ld a,(NEW_PAGE)
+    ld (COARSE),a
+    add a,a
+    add a,a
+    add a,a
+    add a,a
+    ld b,a
+    ld hl,(CAND)
+    ld (DISPLAY_X),hl
+    ld a,l
+    sub b
+    ld (FINE),a
+    and 15
+fence_marker:
+    nop
+    out ($99),a
+    ld a,$92
+    out ($99),a
+    ld a,(FRONT)
+    rlca
+    rlca
+    rlca
+    rlca
+    rlca
+    or $1f
+    out ($99),a
+    ld a,$82
+    out ($99),a
+    ld a,(OVFAULT)
+    or a
+    jr z,render_sat
+    ld a,$62
+    out ($99),a
+    ld a,$81
+    out ($99),a
+render_sat:
+    call update_sat
+    ld hl,(VB)
+    ld (LASTPUB),hl
+    ld hl,(PUBS)
+    inc hl
+    ld (PUBS),hl
+pub_marker:
+    nop
+    jp irq_exit
+stage_overlay:
+    ; Admission on even ticks gives coherent 1:2 cadence, with one tick latency.
+    ld a,1
+    ld (MODE),a
+    xor a
+    ld (FAST),a
+    ld a,(VB)
+    and 1
+    jp nz,hold_pace
+    ld a,(WANT)
+    ld (OVPAGE),a
+    ld a,(FRONT)
+    ld (OVFRONT),a
+    ld a,(NEW_PAGE)
+    ld (OVCOARSE),a
+    ld hl,(CAND)
+    ld (OVCAM),hl
+    ld hl,(VB)
+    ld (OVTICK),hl
+    ld a,l
+    and $7f
+    ld b,a
+    ld a,l
+    rlca
+    and 1
+    add a,b
+    add a,48
+    ld (OVX),a
+    ld a,l
+    srl a
+    and $7f
+    add a,48
+    ld (OVX1),a
+    ld a,l
+    srl a
+    and 31
+    ld (OVY0),a
+    push hl
+    srl h
+    rr l
+    ld a,l
+    bit 7,a
+    jr z,triangle_pos
+    cpl
+triangle_pos:
+    ld b,a
+    srl a
+    add a,b
+    add a,6
+    ld (OVY1),a
+    pop hl
+IFDEF EDGE_CASES
+    ; Deliberate edge/overlap/slot regression sequence at absolute ticks.
+    ld a,h
+    or a
+    jr nz,edge_end
+    ld a,l
+    cp 64
+    jr c,edge_end
+    cp 97
+    jr c,edge_union
+    cp 100
+    jr z,edge_a
+    cp 102
+    jr z,edge_b
+    cp 104
+    jr z,edge_c
+    cp 106
+    jr z,edge_d
+    cp 108
+    jr z,edge_e
+    cp 110
+    jr z,edge_f
+    jr edge_end
+edge_union:
+    ; Hold both same-strip footprints while a neighbor is built.
+    ld hl,$2041
+    ld de,$204f
+    jr edge_set
+edge_a:
+    ld hl,$0000
+    ld de,$70f0
+    jr edge_set
+edge_b:
+    ld hl,$20f0
+    ld de,$20f0
+    jr edge_set
+edge_c:
+    ld hl,$2091
+    ld de,$309f
+    jr edge_set
+edge_d:
+    ld hl,$2001
+    ld de,$310f
+    jr edge_set
+edge_e:
+    ld hl,$00ef
+    ld de,$70ef
+    jr edge_set
+edge_f:
+    ld hl,1
+    ld de,15
+edge_set:
+    ld a,l
+    ld (OVX),a
+    ld a,h
+    ld (OVY0),a
+    ld a,e
+    ld (OVX1),a
+    ld a,d
+    ld (OVY1),a
+edge_end:
+ENDIF
+IFDEF BAD_BOUNDS
+    ; Three independent invalid producer requests. Must never mutate pages.
+    ld hl,(VB)
+    ld a,h
+    or a
+    jr nz,bounds_end
+    ld a,l
+    cp 112
+    jr nz,bounds_x
+    ld a,197
+    ld (OVY1),a
+bounds_x:
+    ld a,l
+    cp 114
+    jr nz,bounds_y
+    ld a,241
+    ld (OVX1),a
+bounds_y:
+    ld a,l
+    cp 116
+    jr nz,bounds_jump
+    ld a,33
+    ld (OVY0),a
+bounds_jump:
+    ld a,l
+    cp 200
+    jr nz,bounds_end
+    ld a,10
+    ld (OVY1),a
+bounds_end:
+ENDIF
+    ; Contract: one pixel-positioned upper actor (bottom <=48), one pixel-positioned
+    ; actor (bottom <=212). Violating producer input is rejected before
+    ; any VRAM mutation or pending transaction, even if target is offscreen.
+    ld a,(OVX)
+    cp 241
+    jp nc,stage_reject
+    ld a,(OVX1)
+    cp 241
+    jp nc,stage_reject
+    ld a,(OVY0)
+    cp 33
+    jp nc,stage_reject
+    ld a,(OVY1)
+    cp 197
+    jp nc,stage_reject
+    ld hl,(DESIRED)
+    ld (OVDES),hl
+    ld hl,(TARGET_X)
+    ld (OVTARGET),hl
+    ld a,(PLAYER_Y)
+    ld (OVY),a
+    ld a,(LOAD)
+    ld (OVLOAD),a
+    ; Offscreen page may be written after early split regardless of Y.
+    ; For front, inspect ALL old/new footprints, conservatively choose slot.
+    ld a,SLOT_EARLY
+    ld (OVSLOT),a
+    ld a,(OVPAGE)
+    ld hl,FRONT
+    cp (hl)
+    jp nz,slot_ready_stage
+    ld c,a
+    ld b,0
+    ; For front: if either lower footprint reaches the bottom region,
+    ; defer lower pair to next raster BEFORE line 104. Both enabled
+    ; operands must start >=112 (large cross-region jumps rejected).
+    ld hl,DIRTY
+    add hl,bc
+    ld e,(hl) ; old enable
+    ld hl,DIRTY_Y1
+    add hl,bc
+    ld d,(hl) ; old lower Y
+    ld a,(OVLOAD)
+    or a
+    jr z,consider_old_deep
+    ld a,(OVY1)
+    cp 113
+    jr nc,choose_pre
+consider_old_deep:
+    ld a,e
+    or a
+    jr z,choose_normal
+    ld a,d
+    cp 113
+    jr nc,choose_pre
+choose_normal:
+    ld a,(OVLOAD)
+    or a
+    jr z,check_old_slot
+    ld a,(OVY1)
+    cp 48
+    jr nc,choose_late
+check_old_slot:
+    ld a,e
+    or a
+    jp z,slot_ready_stage
+    ld a,d
+    cp 48
+    jp c,slot_ready_stage
+choose_late:
+    ld a,SLOT_LATE
+    ld (OVSLOT),a
+    jr slot_ready_stage
+choose_pre:
+    ld a,e
+    or a
+    jr z,pre_check_new
+    ld a,d
+    cp 104
+    jp c,stage_reject
+pre_check_new:
+    ld a,(OVLOAD)
+    or a
+    jr z,pre_admit
+    ld a,(OVY1)
+    cp 104
+    jp c,stage_reject
+pre_admit:
+    ld a,PRESLOT
+    ld (OVSLOT),a
+    jr slot_ready_stage
+raise_early:
+    add a,16
+    ld hl,EARLYLINE
+    cp (hl)
+    ret c
+    ld (hl),a
+    ret
+slot_ready_stage:
+IFDEF BAD_LATE
+    ld a,SLOT_EARLY
+    ld (OVSLOT),a
+ENDIF
+    ; Start early work immediately after the last early footprint.
+    ; Upper actor ends <=48. Offscreen writes don't require a raster bound.
+    ld a,(OVSLOT)
+    cp PRESLOT
+    ld a,48
+    jr nz,early_init
+    ld a,96
+ early_init:
+    ld (EARLYLINE),a
+    ld a,(OVPAGE)
+    ld hl,FRONT
+    cp (hl)
+    jr nz,arm_early
+    ld c,a
+    ld b,0
+    ld hl,DIRTY
+    add hl,bc
+    ld a,(hl)
+    or a
+    jr z,early_new_check
+    ld hl,DIRTY_Y1
+    add hl,bc
+    ld a,(hl)
+    ld b,a
+    ld a,(OVSLOT)
+    cp PRESLOT
+    jr z,early_new_check
+    cp SLOT_LATE
+    jr nz,early_old_check
+    ld a,b
+    cp 48
+    jr nc,early_new_check
+    jr early_old_check
+ early_old_check:
+    ld a,b
+    call raise_early
+ early_new_check:
+    ld a,(OVSLOT)
+    cp SLOT_EARLY
+    jr nz,arm_early
+IFNDEF BAD_LATE
+    ld a,(OVLOAD)
+    or a
+    jr z,arm_early
+    ld a,(OVY1)
+    call raise_early
+ENDIF
+ arm_early:
+    xor a
+    ld (PLANREADY),a
+    ld a,1
+    ld (OVPENDING),a
+    ld (EARLYARM),a
+    ld a,(EARLYLINE)
+    out ($99),a
+    ld a,$93
+    out ($99),a
+ov_stage_marker:
+    nop
+    jp hold_pace
+stage_reject:
+    ld hl,(OVREJECTS)
+    inc hl
+    ld (OVREJECTS),hl
+reject_marker:
+    nop
+    jp hold_pace
+hold_busy:
+    ld hl,(HOLDBUSY)
+    inc hl
+    ld (HOLDBUSY),hl
+    jr missed
+hold_cache:
+    ld hl,(HOLDCACHE)
+    inc hl
+    ld (HOLDCACHE),hl
+missed:
+    ld a,1
+    ld (MODE),a
+    xor a
+    ld (FAST),a
+    jr hold_visual
+hold_pace:
+    ld hl,(HOLDPACE)
+    inc hl
+    ld (HOLDPACE),hl
+hold_visual:
+    ld hl,(HOLDS)
+    inc hl
+    ld (HOLDS),hl
+hold_marker:
+    nop
+irq_exit:
+    pop hl
+    pop de
+    pop bc
+    pop af
+    ei
+    reti
+
+snapshot_live:
+    ; Capture generation for both tables, held frames reuse this generation.
+    ld hl,(VB)
+    ld (PUBLISHED_TICK),hl
+    ld hl,(DESIRED)
+    ld (PUBLISHED_DESIRED),hl
+    ld hl,(TARGET_X)
+    ld (PUBLISHED_TARGET),hl
+    ld a,(PLAYER_Y)
+    ld (PUBLISHED_Y),a
+    ld a,(LOAD)
+    ld (PUBLISHED_LOAD),a
+    ret
+update_sat:
+    ; 8 masks on each side per table; overlapping coverage 96..127.
+    ld hl,SATBUF+1
+    call mask_table
+    ; coarse strip index -> absolute x
+    ld a,(COARSE)
+    ld l,a
+    ld h,0
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    add hl,hl
+    ex de,hl
+    push de
+    ld hl,(PUBLISHED_DESIRED)
+    ld bc,112
+    add hl,bc
+    or a
+    sbc hl,de
+    ld a,l
+    ld (SATBUF+65),a
+    ld a,(PUBLISHED_Y)
+    dec a
+    ld (SATBUF+64),a
+    ; Target normal and EC versions; hide unused entry at Y=220.
+    ld a,220
+    ld (SATBUF+68),a
+    ld (SATBUF+72),a
+    xor a
+    ld (SATBUF+69),a
+    ld (SATBUF+73),a
+    pop de
+    ld hl,(PUBLISHED_TARGET)
+    or a
+    sbc hl,de
+    ld a,h
+    and 7
+    jr z,target_normal
+    cp 7
+    jr nz,target_done
+    ld a,l
+    cp 241
+    jr c,target_done
+    add a,32
+    ld (SATBUF+73),a
+    ld a,103
+    ld (SATBUF+72),a
+    jr target_done
+target_normal:
+    ld a,l
+    ld (SATBUF+69),a
+    ld a,103
+    ld (SATBUF+68),a
+target_done:
+    ; Eight more original screen-space drones, distributed vertically.
+    ; One addition per actor per tick; deterministic horizontal motion.
+    ld hl,SATBUF+76
+    ld de,drone_y
+    ld a,(PUBLISHED_TICK)
+    ld c,a
+    push ix
+    ld ix,FINE
+    ld b,8
+drone_loop:
+    ld a,(PUBLISHED_LOAD)
+    or a
+    ld a,220
+    jr z,drone_hide
+    ld a,(de)
+drone_hide:
+    ld (hl),a
+    inc hl
+    ld a,c
+    and 127
+    add a,48
+    add a,(ix+0)
+    ld (hl),a
+    inc hl
+    inc hl
+    inc hl
+    inc de
+    ld a,c
+    add a,27
+    ld c,a
+    djnz drone_loop
+    pop ix
+    ; Commit the ACTIVE top SAT first, within vertical retrace.
+    ld a,7
+    ld h,$72
+    call write_addr
+    ld hl,SATBUF
+    ld bc,$8098
+    otir
+top_marker:
+    nop
+    ; Bottom SAT is inactive until line IRQ, so its preparation and upload
+    ; may extend into the first visible lines without touching active SAT.
+    ld hl,SATBOTTOM+1
+    call mask_table
+    ld hl,SATBUF+64
+    ld de,SATBOTTOM+64
+    ld bc,64
+    ldir
+    ld a,7
+    ld h,$76
+    call write_addr
+    ld hl,SATBOTTOM
+    ld bc,$8098
+    otir
+    ret
+mask_table:
+    ld a,(FINE)
+    add a,24
+    ld de,4
+    ld b,8
+mask_left:
+    ld (hl),a
+    add hl,de
+    djnz mask_left
+    ld a,(FINE)
+    add a,248
+    ld b,8
+mask_right:
+    ld (hl),a
+    add hl,de
+    djnz mask_right
+    ret
+drone_y:
+    defb 23,43,63,83,123,143,163,183
+palette:
+    defb $00,0,$00,0,$12,1,$22,1,$13,1,$23,2,$35,3,$17,6
+    defb $27,7,$52,2,$72,4,$73,6,$43,4,$64,5,$56,6,$77,7
+world:
+    BINARY "world.bin"
+tilemap:
+IFNDEF ASCII8
+    BINARY "map.bin"
+ENDIF
+sprite_colors:
+    BINARY "colors.bin"
+sprite_patterns:
+    BINARY "patterns.bin"
+sat_template:
+    BINARY "sat.bin"
+bitmap_art:
+IFNDEF ASCII8
+    BINARY "bitmap.bin"
+ENDIF
+defs $8000-$,0

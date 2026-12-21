@@ -1,0 +1,32 @@
+Rejected experiments, all original fixture only.
+1. Direct two-segment restore (fixed raster): first NTSC/PAL deadline fault tick 69, edge tick 67.
+2. Dynamic early raster with reduced streaming: no nominal raster fault on 321-tick routes, 18 cache holds; edge deadline fault tick 107.
+3. Pre-stage 6 / post 8: NTSC stream drops/overruns. Experiment pre96 8/6 preserved cache bytes but had 11 dropped stages with strict IRQ admission.
+4. Delayed pre admission: short positive route passed, long no-neighbor plan first hard fault tick 557; rejected.
+5. Neighbor-backed restore selected at early IRQ: short directed fault ticks 99/111; bounded search improved edge, but long NTSC still had one hard fault tick 1593 and dropped stage tick 1556.
+6. Plan prepared before streaming: 24 dropped stages when early IRQ still required idle CE. Allow planned stage to wait for streamer fence, and compute repair union ahead of command launch.
+7. Cap repair-heavy odd bands at 10: no compositor errors but two busy holds at ticks 568 / 1592. Final cap at 9 rows for bands requiring >=3 repair operations.
+SHA-256 of retained preliminary traces:
+c7a1e6533b457723ea52f89ca3da88909bc6fa5f627bba8cb06bbafa5452bb18  perf-free23/experiment-fixed/edges.tsv
+1a3e00a1c12d3126bbfc3b1f4cd879f934d16e0851f4904fa9531eed42fb1235  perf-free23/experiment-fixed/multi-ntsc.tsv
+4a4e9c9811f5b792f421d93855c04ca7bcec6dd1fbe40d0c7217b2dd26c3f2d4  perf-free23/experiment-fixed/multi-pal.tsv
+959b7f60ca560925aa57161a06e7609a5a78a67e8f9d634f7708d97d30807b6a  perf-free23/experiment-dynamic/edges.tsv
+6410832d7446c42ab384fe3d9ddd1b657d37d491f82cc994645fe3f2af43c26e  perf-free23/experiment-dynamic/multi-ntsc.tsv
+ac0a4311298bab38bd2bf144aa1f0dca9f6b01e527058ae639717caa77d0fb2c  perf-free23/experiment-dynamic/multi-pal.tsv
+db7df98316dda2600f100ef711cb0e84167dd42dfd0a68997ef06e7ab41a8aa8  perf-free23/experiment-band/edges.tsv
+1bd0f1f1dadd82f24bed20747109300222debbcc7641b8db245b000220522e81  perf-free23/experiment-band/multi-ntsc.tsv
+0ca07f064fcb04d2b27c63cdd92339127df0c26a33049414c7d1394a5b92fc15  perf-free23/experiment-band/multi-pal.tsv
+1369c0803312daa739cb004da8ea49f97f819b65013b1725299500c16af0412b  perf-free23/experiment-pre96/edges.tsv
+213d6916421360629353c8bf255a94accec4d5d46f4b13b6faf583f9041e6568  perf-free23/experiment-pre96/multi-ntsc.tsv
+82a846e2ce27580802951e3b92b72881977723e66e72f286b36aafdbca01067a  perf-free23/experiment-pre96/multi-pal.tsv
+a1425ba92188fe41f66d82fa5d3973bbe144dca538989087911de99c1a32336b  perf-free23/experiment-long/multi-ntsc.tsv
+f87aba5e0436470ac4dc744772413b813102848d62c272db4c62460e3feae245  perf-free23/experiment-long/multi-pal.tsv
+0a5a8bf9674d20e668d8cdd6a6586865141232c76f71b9339fbda35b71b1177d  perf-neighbor23/experiment-neighbor/edges.tsv
+6b28a86a6b85df0d5e1e1de44755d4c1266c9ca2f3dc1fd8384c5fe344967b02  perf-neighbor23/experiment-neighbor/multi-ntsc.tsv
+35326f018fc26e617f8ff5379956a3a36cb4cf498f318b1eb35bbfcb7cd1c0a7  perf-neighbor23/experiment-neighbor/multi-pal.tsv
+343c3fe081dc65f1d38d9e03984de44a54331afacfe9d747b9a6576521257b77  perf-neighbor23/experiment-long/edges.tsv
+609355eff642a55dff732d8ce8dadb48d6a7ceb34eb6bda57d44530391f688ac  perf-neighbor23/experiment-long/multi-ntsc.tsv
+1ef810ea7c8b8b006c6ba16f91f0828470172b05ac3abeadd2d20074453e07e3  perf-plan23/experiment-plan/edges.tsv
+a8ecf653767e76bbdb618870df30d057e98abc15933c2fbedb99b57e5b158050  perf-plan23/experiment-plan/multi-ntsc.tsv
+bc32bd0693f44e4bb05b13138f931bc71bae1a364a26177f1ad182ff1903514f  perf-plan23/experiment-bandcap/edges.tsv
+df4a3aaffa5a40c57d0be9cf01c03341cfe0628a7999f436e1fcb3b427da33d4  perf-plan23/experiment-bandcap/multi-ntsc.tsv
