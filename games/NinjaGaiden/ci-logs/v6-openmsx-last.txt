@@ -1,4 +1,4 @@
-run: 73  commit: 1861ea31e3b2c301bc4ef223a9af8b2d39db7032
+run: 74  commit: 8a6105c694f8ef61c59e936cec5b8b43f04a96fb
 ng_v6_stage1 : 524288 octets  sha256 4194c107cd990441df0622295c2cbe71e0271faa0e830ab3a1c6cb822ec4a06d
 ng_v6_intro : 524288 octets  sha256 7800706d012af0becf71c5ca6fa9044d3271606a3935c2827d7bf5026b7dc168
 --- fin du journal de build (stage 1)
@@ -105,7 +105,7 @@ carte des differences, image 1075 decalage dominant 0
   ..x#xx#xxxxxx#xx
   ..###########xx#
   ................
-paires analysees : 699 {'fixe': 684, 'uniforme': 4, 'dechire': 0, 'inconnu': 11} | uniformes vers l avant : 4 | en arriere : 0
+paires analysees : 699 {'fixe': 685, 'uniforme': 4, 'dechire': 0, 'inconnu': 10} | uniformes vers l avant : 4 | en arriere : 0
 images avec changement de R#2 : [816, 830, 841, 848, 855, 862, 869, 875, 885, 895, 905, 915, 925, 935, 945, 951, 957, 962, 966, 969, 973, 977, 981, 985, 989, 993, 997, 1001, 1021, 1030, 1034, 1038, 1042, 1046, 1051, 1059, 1068, 1075, 1084, 1092] (total 88)
 (815, 'inconnu', [-15, -23, -24, -24, -23, -23, -24, -24], [0.86, 0.75, 0.4, 0.4, 0.4, 0.43, 0.75, 0.56], 'R2 change en [816]')
 (862, 'inconnu', [-24, -12, -21, -21, -21, -21, -12, -12], [0.79, 0.65, 0.32, 0.32, 0.32, 0.34, 0.68, 0.77], 'R2 change en [862]')
@@ -116,12 +116,11 @@ images avec changement de R#2 : [816, 830, 841, 848, 855, 862, 869, 875, 885, 89
 (1170, 'uniforme', [-7, -7, -7, -7, -7, -7, -7, -7], [1.0, 1.0, 1.0, 1.0, 1.0, 0.98, 0.94, 0.99], 'sans bascule R2 proche')
 (1194, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.95, 0.95, 0.95, 0.94, 0.93, 0.96], 'sans bascule R2 proche')
 (1212, 'uniforme', [-18, -18, -18, -18, -18, -18, -18, -18], [1.0, 0.98, 0.89, 0.89, 0.89, 0.88, 0.9, 0.94], 'sans bascule R2 proche')
-(1235, 'uniforme', [-9, -9, -9, -9, -9, -9, -9, -9], [1.0, 0.99, 0.93, 0.94, 0.93, 0.93, 0.89, 0.95], 'R2 change en [1236]')
-(1377, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.79, 0.56], 'sans bascule R2 proche')
-(1405, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'R2 change en [1404]')
-(1419, 'inconnu', [-10, -10, -10, -10, -10, -10, -10, -22], [1.0, 0.96, 0.63, 0.63, 0.61, 0.65, 0.92, 0.87], 'R2 change en [1420]')
-(1453, 'inconnu', [-24, -17, 0, 0, 0, 0, 0, -16], [0.9, 0.75, 0.3, 0.31, 0.3, 0.35, 0.7, 0.51], 'sans bascule R2 proche')
-(1476, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.95, 0.93, 0.76, 0.71, 0.69, 0.73, 0.87, 0.84], 'sans bascule R2 proche')
+(1236, 'uniforme', [-9, -9, -9, -9, -9, -9, -9, -9], [1.0, 0.99, 0.93, 0.94, 0.93, 0.93, 0.89, 0.95], 'R2 change en [1236]')
+(1380, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.79, 0.56], 'sans bascule R2 proche')
+(1408, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'R2 change en [1408]')
+(1422, 'inconnu', [-22, -22, -22, -22, -22, -22, -22, -22], [0.97, 0.87, 0.47, 0.49, 0.48, 0.51, 0.83, 0.74], 'sans bascule R2 proche')
+(1449, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.48, 0.78, 0.56], 'R2 change en [1449]')
 --- openMSX walk
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
@@ -146,6 +145,9 @@ valeurs_R18 (valeur : images ; changements=11) : 0:841 2:2 4:15 6:2 7:41
 intervalle_entre_presentations (images video) : n=109 min=2 median=9 moyenne=8.2 max=20
 intervalles : 16 14 11 7 7 7 7 6 10 10 10 10 10 10 10 6 6 5 4 3 4 4 4 4 4 4 4 4 20 9 4 4 4 4 5 8 9 7 9 8 10 13 11 10 12 15 19 19 14 12 9 8 7 9 10 10 10 10 10 10
 duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:540 2:119 3:32 4:1 10:1 11:1
+ticks_par_classe (images video par tick : 1 ; ticks=540 ; echantillons moyens par tick : tot=14.5 inl=0.0 eng=6.0 sh=0.9 game=4.9 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
+ticks_par_classe (images video par tick : 2-3 ; ticks=152 ; echantillons moyens par tick : tot=31.9 inl=0.2 eng=15.4 sh=3.5 game=7.9 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
+ticks_par_classe (images video par tick : 4+ ; ticks=3 ; echantillons moyens par tick : tot=121.3 inl=0.0 eng=31.3 sh=5.7 game=38.7 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
 cpu_par_zone (echantillons : nombre, total=13082) : jeu_0000_7fff:2746 jeu_8000_bfff:1210 v9_sh_try:1065 moteur_lecture_statut:844 moteur_vdp_busy:574 moteur_pal_nearest:565 moteur_A1:558 moteur_A4:548 etage2_E6:513 moteur_A0:513 moteur_vdp_cmd:482 etage2_EA:367 etage2_E8:357 moteur_A5:352 moteur_attente_vdp:339 etage2_E7:203 etage2_EB:193 etage2_E2:186 etage2_E5:181 moteur_ajust_r18:176 moteur_A3:159 moteur_A6:151 v9_nm20:147 moteur_ptb:108 etage2_E4:102 moteur_l2c:96 etage2_E1:94 moteur_A7:86 moteur_autre:51 moteur_palcmp:36 moteur_pal_convert:29 etage2_E3:20 moteur_remap:12 moteur_A2:10 etage2_E0:9
 cpu_etage2_par_routine (echantillons : nombre, total=2225) : vdata:432 msx_outi32:357 wait_loop:230 shim_rst0:176 sat_upload:149 vctrl:111 handlers:101 calc_off:99 msx_bank_a:94 tramp_ea2f:85 vram_store:59 read_pad:58 mark_tdirty:58 msx_wfc:52 engine_glue:44 h_irq:25 do_outc:21 tables:19 used_upd:11 vprefetch:10 mark_cell:9 sh_try:9 vram_load:8 vread:6 do_inc:2
 cpu_ecran_eteint (echantillons : nombre, total=299, tranches de 16 octets pour l'etage 2) : jeu_8000_bfff:67 moteur_pal_nearest:37 jeu_0000_7fff:33 etage2_E70x:14 etage2_E20x:12 v9_sh_try:10 etage2_E6Cx:10 etage2_E6Ex:9 etage2_E72x:8 moteur_A1:7 etage2_E4Ax:6 moteur_l2c:6 etage2_E35x:5 etage2_E6Ax:5 etage2_E6Bx:5 etage2_E71x:5 etage2_E75x:5 etage2_E6Fx:4 moteur_A5:4 etage2_E43x:3 moteur_lecture_statut:3 etage2_E49x:3 etage2_E40x:2 etage2_E38x:2 moteur_ajust_r18:2
@@ -234,6 +236,9 @@ valeurs_R18 (valeur : images ; changements=0) : 0:8301
 intervalle_entre_presentations (images video) : n=932 min=1 median=8 moyenne=8.9 max=247
 intervalles : 3 6 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 7 8 7 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 7 7 7 182 38 9 3 3 3 3 3 3 3 3 3 3 3 3 3
 duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:4405 2:1272 3:108 4:10 5:8 6:1 7:1 9:1 13:1 14:1 17:2 24:1 25:4 35:1 132:1 162:1 188:1 223:1
+ticks_par_classe (images video par tick : 1 ; ticks=4405 ; echantillons moyens par tick : tot=14.5 inl=0.0 eng=6.5 sh=0.9 game=4.5 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
+ticks_par_classe (images video par tick : 2-3 ; ticks=1381 ; echantillons moyens par tick : tot=30.2 inl=0.1 eng=13.0 sh=4.0 game=8.4 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
+ticks_par_classe (images video par tick : 4+ ; ticks=35 ; echantillons moyens par tick : tot=426.4 inl=0.0 eng=67.1 sh=2.0 game=82.1 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)
 cpu_par_zone (echantillons : nombre, total=120640) : jeu_0000_7fff:24338 jeu_8000_bfff:9845 v9_sh_try:9384 moteur_A4:7507 moteur_vdp_busy:6972 moteur_A1:5928 etage2_E6:5888 moteur_vdp_cmd:5730 moteur_A0:5026 etage2_E7:4692 etage2_E8:4533 moteur_A5:3178 moteur_lecture_statut:2682 etage2_EA:2652 etage2_E2:2440 moteur_A3:2172 moteur_ajust_r18:1982 moteur_remap:1805 etage2_EB:1788 moteur_A6:1609 v9_nm20:1544 etage2_E5:1541 etage2_E4:1343 moteur_ptb:1236 etage2_E1:920 moteur_A7:825 moteur_pal_nearest:803 etage2_E3:494 moteur_attente_vdp:485 moteur_autre:403 moteur_palcmp:332 etage2_E9:219 etage2_E0:188 moteur_l2c:112 moteur_pal_convert:39 moteur_A2:5
 cpu_etage2_par_routine (echantillons : nombre, total=26698) : vdata:4755 msx_outi32:3309 vram_store:2620 shim_rst0:2393 wait_loop:1690 sat_upload:1423 handlers:1399 calc_off:1118 msx_bank_a:920 cr_byte:842 mark_tdirty:801 vctrl:692 tramp_ea2f:650 read_pad:596 emit_row:593 used_upd:433 engine_glue:365 conv_row:313 msx_wfc:312 vset_w:310 mark_cell:278 vdp_busy:219 h_irq:196 do_outc:175 msx_vclear:143 tables:108 sh_try:45
 cpu_ecran_eteint (echantillons : nombre, total=8917, tranches de 16 octets pour l'etage 2) : jeu_0000_7fff:1845 etage2_E20x:666 etage2_E6Cx:497 etage2_E73x:459 etage2_E6Bx:365 etage2_E6Ex:361 etage2_E83x:342 etage2_E70x:336 etage2_E6Fx:291 etage2_E43x:262 etage2_E84x:226 etage2_E76x:215 etage2_E74x:207 etage2_E82x:195 etage2_E9Dx:187 etage2_E44x:171 etage2_E6Ax:155 etage2_E7Cx:152 etage2_E77x:149 etage2_E78x:123 etage2_E7Ex:112 etage2_E7Ax:110 etage2_E79x:105 etage2_E7Dx:102 etage2_E7Fx:100
