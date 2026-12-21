@@ -59,6 +59,8 @@ bash perf-cost26/run.sh
 python3 perf-cost26/validate.py
 bash perf-gap27/run.sh
 python3 perf-gap27/validate.py
+bash perf-overlap28/run.sh
+python3 perf-overlap28/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -99,5 +101,7 @@ PERF-25: provisional exact-byte publication deferring one draw before its first 
 PERF-26: physical-cost admission, post-SAT-split restore and both draws deferred when the raster window permits; 27 dual-draw and 3 geometric cost-qualified batches, 50 cost-budgeted streamer bands per mixed route. Stable 30/25 FPS under load, native logic/audio, no lost splits or unintended holds. New path minimum NTSC deadline margin 1.446 ms; global predeadline margin 0.613 ms. Forced overbudget and missing-plan requests rejected before mutation, followed by recovery. Two full campaigns: 10 ROMs, 11 traces, identical results. Model is measured, not WCET; arbitrary geometry and real hardware remain unqualified.
 
 PERF-27: dynamic spatial-gap fallback across the formerly fixed 104/112 boundary; 30 new gap transactions (both actor identities), 27 dual-deferred and 3 low-heavy per mixed route. Conservative final band forecast and single repair-union recomputation, explicit no-row guard, and legacy repair cap. 30/25 FPS loaded, no lost splits or unintended holds; gap predeadline margin 4.138 ms NTSC/8.436 ms PAL, global 0.612 ms NTSC. 102 cost-budgeted bands; actual/forecast maximum 0.971 vs 0.995 previously. Actual overbudget spatial plan rejected before mutation and resumed. Two complete independent campaigns: 10 ROMs, 11 traces, identical results. Heuristic bounded gap selection, not arbitrary geometry or hardware qualification.
+
+PERF-28: no-gap dual-draw provisional path (21 transactions per mixed route, six physically intersecting directed cases) and immutable command descriptor preparation concurrently with the VDP's 240px HMMM. 297 direct cached submissions, 289 descriptors built with active CE, 51 fully deferred deep batches with complete prefixes. NTSC deep minimum predeadline margin 0.612 to 1.216 ms; global 0.797 ms (+30%). Native cadence, stable 30/25 FPS under load, zero unintended holds/lost splits. Real early overlap reject at 162 and recovery; two independent full campaigns, 10 ROMs and 11 traces identical. Bounded geometry, not arbitrary objects or hardware qualification.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
