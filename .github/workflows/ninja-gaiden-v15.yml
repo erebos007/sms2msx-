@@ -2,7 +2,8 @@ name: Ninja Gaiden - ROM v15 (blocs d'animation preconvertis) et mesure a l'arre
 
 # Construit la ROM v15 (v14 + zone miroir des blocs d'animation non alignes), la teste sous openMSX avec la meme sonde que la v14
 # (stage_menu_test.tcl, sans entree apres le choix) sur les lignes 13 (3-1), 20 (5-0), 24 (6-0), 8 (2-0), 6 (1-2), 2 et 31 (controles),
-# et publie la ROM en artefact (ninja-gaiden-v15-<run>, 7 jours). Rapport texte : games/NinjaGaiden/ci-logs/v15-last.txt.
+# et publie la ROM en artefact (ninja-gaiden-v15-<run>, 7 jours).
+# Rapport texte : resume lisible en un appel dans games/NinjaGaiden/ci-logs/v15-last.txt ; detail brut par ligne dans games/NinjaGaiden/ci-logs/v15/ligne-<n>.txt.
 on:
   workflow_dispatch:
   push:
@@ -144,12 +145,24 @@ jobs:
         run: |
           set -eu
           REP="$RUNNER_TEMP/v15-report.txt"
+          DET="$RUNNER_TEMP/v15-detail"
+          rm -rf "$DET"; mkdir -p "$DET"
           {
             echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
             echo "rom : $(sha256sum ci-artifacts/ng_v15.rom 2>/dev/null | cut -d' ' -f1)  taille : $(wc -c < ci-artifacts/ng_v15.rom 2>/dev/null)"
-            echo "--- extracteur et patch"; grep -E 'selftest|anim_extract|^v15 ' ci-logs/build-v15.log 2>/dev/null || true
+            echo "--- extracteur et patch"; grep -E 'selftest|anim_extract|^v15 ' ci-logs/build-v15.log 2>/dev/null | sort -u || true
             echo "--- fin du journal de build"; tail -n 12 ci-logs/build-v15.log 2>/dev/null || true
-            for sel in 13 20 24 8 6 2 31; do echo "--- ligne $sel"; cat ci-artifacts/menu-$sel.txt 2>/dev/null || echo "pas de sortie"; done
+            for sel in 13 20 24 8 6 2 31; do
+              f="ci-artifacts/menu-$sel.txt"
+              echo "--- ligne $sel (detail : ci-logs/v15/ligne-$sel.txt)"
+              if [ -f "$f" ]; then
+                cp "$f" "$DET/ligne-$sel.txt"
+                grep -E '^(cible|SEL_avant_espace|intervalle_entre_presentations|duree_des_ticks|conversions_de_motifs_sh_try|lignes_motif_chemin_lent_emit_row|stock_de_tuiles_hors_animation|fin :)' "$f" || true
+                awk '/^duree_des_ticks/ { n = 0; s = 0; for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+:[0-9]+$/) { split($i, a, ":"); if (a[1] > 0) { n += a[2]; s += a[1] * a[2] } } printf "ticks_par_image : ticks=%d images=%d rapport=%.3f\n", n, s, (s > 0 ? n / s : 0) }' "$f"
+              else
+                echo "pas de sortie"
+              fi
+            done
           } > "$REP"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -157,7 +170,10 @@ jobs:
             git fetch -q origin "$GITHUB_REF_NAME"
             git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
             mkdir -p games/NinjaGaiden/ci-logs
+            rm -rf games/NinjaGaiden/ci-logs/v15
+            mkdir -p games/NinjaGaiden/ci-logs/v15
             cp "$REP" games/NinjaGaiden/ci-logs/v15-last.txt
+            cp "$DET"/* games/NinjaGaiden/ci-logs/v15/ 2>/dev/null || true
             git add -A games/NinjaGaiden/ci-logs
             git commit -q -m "CI v15 : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
