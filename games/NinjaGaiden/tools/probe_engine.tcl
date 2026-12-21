@@ -20,6 +20,9 @@ set pe_rt [dict create]
 set pe_r18 [dict create]
 set pe_r18chg 0
 set pe_r18prev -1
+set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0]
+set pe_cn [dict create]
+set pe_cs [dict create]
 set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
 set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
@@ -41,7 +44,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -67,6 +70,17 @@ proc pe_report {} {
     set s {}
     foreach p $tg { lappend s [join $p :] }
     puts $o "duree_des_ticks (images video entre deux ticks : nombre) : [join $s { }]"
+    foreach c {1 2-3 4+} {
+        set n [expr {[dict exists $pe_cn $c] ? [dict get $pe_cn $c] : 0}]
+        if {$n > 0} {
+            set s {}
+            foreach k {tot inl eng sh game} {
+                set v [expr {[dict exists $pe_cs "$c,$k"] ? [dict get $pe_cs "$c,$k"] : 0}]
+                lappend s [format "%s=%.1f" $k [expr {double($v) / $n}]]
+            }
+            puts $o "ticks_par_classe (images video par tick : $c ; ticks=$n ; echantillons moyens par tick : [join $s { }] ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)"
+        }
+    }
     set tot 0
     dict for {k v} $pe_pc { incr tot $v }
     if {$tot > 0} {
@@ -115,7 +129,7 @@ proc pe_report {} {
     close $o
 }
 proc pe_sample {} {
-    global pe_f pe_eng pe_pc pe_pcb pe_rt
+    global pe_f pe_eng pe_pc pe_pcb pe_rt pe_tk
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
@@ -160,6 +174,11 @@ proc pe_sample {} {
             set k jeu_0000_7fff
         }
         dict incr pe_pc $k
+        dict incr pe_tk tot
+        if {[peek 0xed00] == 1} { dict incr pe_tk inl }
+        if {$pe_eng} { dict incr pe_tk eng }
+        if {$k eq "v9_sh_try"} { dict incr pe_tk sh }
+        if {[string match jeu_* $k]} { dict incr pe_tk game }
         if {$pc >= 0xe000 && !$pe_eng} {
             global pe_rt_starts pe_rt_names
             dict incr pe_rt [lindex $pe_rt_names [lsearch -integer -bisect $pe_rt_starts $pc]]
@@ -176,7 +195,7 @@ proc pe_sample {} {
     after time 0.00137 pe_sample
 }
 proc pe_step {} {
-    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev
+    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev pe_tk pe_cn pe_cs
     incr pe_f
     set e [peek 0xf00d]
     set t [peek 0xdff9]
@@ -192,7 +211,12 @@ proc pe_step {} {
             set pe_last $pe_f
         }
         if {$pe_tprev >= 0 && $t != $pe_tprev} {
-            dict incr pe_tgap [expr {$pe_f - $pe_tlast}]
+            set g [expr {$pe_f - $pe_tlast}]
+            dict incr pe_tgap $g
+            set c [expr {$g == 1 ? "1" : ($g <= 3 ? "2-3" : "4+")}]
+            dict incr pe_cn $c
+            dict for {k v} $pe_tk { dict incr pe_cs "$c,$k" $v }
+            set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0]
             set pe_tlast $pe_f
         }
     }
