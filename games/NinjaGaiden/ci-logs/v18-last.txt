@@ -1,0 +1,27 @@
+run: 1  commit: b1ee410c27199dff1a77550e518d96485f4f046f
+rom :   taille : 
+--- patch du moteur et regroupement des cellules
+v17 : engine.asm et stage2.asm modifies (remplacements de meme taille)
+--- fin du journal de build
+anim_extract : banque 13 B001-B600 (48 tuiles) delta=DE5F
+anim_extract : banque 14 B0EB-BFCA (119 tuiles) delta=E375
+v15 : zone miroir 9024 octets (banques 52-53), code RAM 177 octets en $ED20 (banque 51 $AD00), init 28 octets en $E03C
+engine_ext.asm:157: error: integer range: $95
+  ^---- cph_done
+engine_ext.asm:161: error: integer range: $8a
+  ^---- cph_done
+
+--- ligne 13 (detail : ci-logs/v18/ligne-13.txt)
+pas de sortie
+--- ligne 20 (detail : ci-logs/v18/ligne-20.txt)
+pas de sortie
+--- ligne 24 (detail : ci-logs/v18/ligne-24.txt)
+pas de sortie
+--- ligne 8 (detail : ci-logs/v18/ligne-8.txt)
+pas de sortie
+--- ligne 6 (detail : ci-logs/v18/ligne-6.txt)
+pas de sortie
+--- ligne 2 (detail : ci-logs/v18/ligne-2.txt)
+pas de sortie
+--- ligne 31 (detail : ci-logs/v18/ligne-31.txt)
+pas de sortie
