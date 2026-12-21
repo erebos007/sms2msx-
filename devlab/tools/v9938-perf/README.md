@@ -51,6 +51,8 @@ bash perf-wide22/run.sh
 python3 perf-wide22/validate.py
 bash perf-plan23/run.sh
 python3 perf-plan23/validate.py
+bash perf-vertical24/run.sh
+python3 perf-vertical24/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -83,5 +85,7 @@ PERF-21: two independent 8x8 bitmap actors with per-page rectangle receipts, exa
 PERF-22: two original 16x16 bitmap actors, full-height lower actor, pre-scan deadline and explicit fault injection; 29.96/25.08 FPS loaded on the qualified fixture.
 
 PERF-23: both 16x16 actors positioned at single-pixel X resolution, adjacent clean-cache restore, preplanned commands and bounded repair bands. Both standards and ASCII8 retain 1:2 cadence under load; all sixteen X residues qualified per actor, 9 ROMs and 10 traces reproducible. Upper Y band remains limited; 1.058 ms minimum NTSC pre-scan margin.
+
+PERF-24: geometry-driven early/late/pre-scan scheduling independent of actor identity, both 16x16 actors individually reach Y=0..196 and occupy the deep region simultaneously (36 presentations per mixed profile). Dynamic predeadline and repair-aware budgets preserve stable 30/25 FPS under load; logic/audio remain native. Two full independent campaigns, 9 ROMs and 10 traces byte-identical; minimum NTSC predeadline margin 1.041 ms. Conservative front-page geometry limits remain.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
