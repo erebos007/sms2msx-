@@ -1,6 +1,8 @@
 # Sonde des envois de tuiles : choisit un stage (NG_MENU_SEL = stage*4 + acte), attend que les ticks avancent, puis pendant NG_SITE_FRAMES images
 # classe chaque appel de msx_outi32 (envoi d'une tuile de 32 octets) : cram, destination hors zone des motifs, source non alignee, source hors fenetre ROM,
 # banque sans miroir preconverti (table L_E003), file pleine, ou differe (chemin rapide v14). Les appels sont ranges par banque et adresse d'appel du jeu.
+# Mesure aussi la redondance (meme source et meme destination que le dernier envoi a cette destination), les paires banque:source>destination,
+# les adresses sources exactes des envois hors chemin rapide et la repartition de hl & 3 par banque.
 # NG_SITE_WALK=1 maintient la fleche droite. Symboles : ci-artifacts/symbols.txt et ci-artifacts/stage2.map.
 catch { set throttle off }
 catch { set mute on }
@@ -76,10 +78,15 @@ set nconv 0
 set cls [dict create]
 set sites [dict create]
 set srcp [dict create]
+set last [dict create]
+set red [dict create]
+set pairs [dict create]
+set srcx [dict create]
+set al [dict create]
 set nframes 0
 set ticks 0
 proc on_outi32 {} {
-    global active nout cls sites srcp a_e003
+    global active nout cls sites srcp a_e003 last red pairs srcx al
     if {!$active} { return }
     incr nout
     set sp [reg SP]
@@ -111,6 +118,16 @@ proc on_outi32 {} {
     if {$c ne "differe" && $c ne "cram"} {
         dict incr srcp "$c banque=$bank page=[format %02X [expr {$hl >> 8}]]"
     }
+    if {$c ne "cram" && $c ne "dest_hors_motifs"} {
+        set sk "[format %02d $bank]:[format %04X $hl]"
+        if {[dict exists $last $va] && [dict get $last $va] eq $sk} { dict incr red $c }
+        dict set last $va $sk
+        dict incr pairs "$sk>[format %04X $va]"
+        if {[string match src_* $c]} {
+            dict incr srcx $sk
+            dict incr al "[format %02d $bank] mod4=[expr {$hl & 3}] ($c)"
+        }
+    }
 }
 proc on_conv {} {
     global active nconv
@@ -125,12 +142,35 @@ proc top_list {d n} {
     return [lrange $l 0 [expr {$n - 1}]]
 }
 proc finish {} {
-    global out cls sites srcp nout nconv nframes ticks
+    global out cls sites srcp nout nconv nframes ticks red pairs srcx al
     set tk [expr {$ticks > 0 ? $ticks : 1}]
     set tn [expr {$nout > 0 ? $nout : 1}]
     puts $out [format "fenetre : images=%d ticks=%d msx_outi32=%d (%.2f par tick) conv_row=%d" $nframes $ticks $nout [expr {double($nout) / $tk}] $nconv]
     puts $out "classes des envois de tuile :"
     foreach e [top_list $cls 10] { puts $out [format "  %-24s %5d (%.1f %%)" [lindex $e 0] [lindex $e 1] [expr {100.0 * [lindex $e 1] / $tn}]] }
+    puts $out "redondance (meme source et meme destination que le dernier envoi a cette destination) :"
+    foreach e [top_list $cls 10] {
+        set c [lindex $e 0]
+        set r 0
+        if {[dict exists $red $c]} { set r [dict get $red $c] }
+        puts $out [format "  %-24s redondants=%d sur %d" $c $r [lindex $e 1]]
+    }
+    puts $out [format "paires banque:source>destination distinctes : %d" [dict size $pairs]]
+    foreach e [top_list $pairs 8] { puts $out [format "  %5d  %s" [lindex $e 1] [lindex $e 0]] }
+    puts $out "repartition de hl & 3 pour les sources hors chemin rapide :"
+    foreach e [top_list $al 10] { puts $out [format "  %5d  %s" [lindex $e 1] [lindex $e 0]] }
+    puts $out [format "adresses sources hors chemin rapide (banque:adresse, triees, %d distinctes, 64 premieres) :" [dict size $srcx]]
+    set line ""
+    set n 0
+    foreach k [lrange [lsort [dict keys $srcx]] 0 63] {
+        append line " $k"
+        incr n
+        if {$n % 8 == 0} {
+            puts $out " $line"
+            set line ""
+        }
+    }
+    if {$line ne ""} { puts $out " $line" }
     puts $out "sources hors chemin rapide (classe, banque, page haute de l'adresse) :"
     foreach e [top_list $srcp 20] { puts $out [format "  %5d  %s" [lindex $e 1] [lindex $e 0]] }
     puts $out "sites d'appel (classe banque adresse du call, symbole) :"

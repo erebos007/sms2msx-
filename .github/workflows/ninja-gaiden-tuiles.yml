@@ -1,7 +1,7 @@
 name: Ninja Gaiden - envois de tuiles et extraits de source
 
-# Construit la ROM v14 (inchangee), extrait des listings (original et patche, moteur) et classe les envois de tuiles de msx_outi32.
-# Rapports : games/NinjaGaiden/ci-logs/extrait-0B35.txt et games/NinjaGaiden/ci-logs/tuiles-last.txt.
+# Construit la ROM v14 (inchangee), classe les envois de tuiles de msx_outi32 (redondance, adresses sources) et extrait les ecritures de ram_C800.
+# Rapports : games/NinjaGaiden/ci-logs/tuiles2-last.txt et games/NinjaGaiden/ci-logs/extrait2-ram-C800.txt (tuiles-last.txt et extrait-0B35.txt = run 1).
 on:
   workflow_dispatch:
   push:
@@ -105,65 +105,29 @@ jobs:
           PY
           wc -l "$GITHUB_WORKSPACE/ci-artifacts/symbols.txt"
 
-      - name: Extraits de listing (original, patche, moteur)
+      - name: Extraits de source (file ram_C800 et symboles des banques 13 et 7)
         run: |
           set -eu
-          . tools/env.sh
-          Z="$Z88DK_HOME/bin/z88dk-z80asm"
-          X="$RUNNER_TEMP/extract"
-          rm -rf "$X"
-          mkdir -p "$X/orig" "$X/patched" "$X/engine"
-          cp -r "$NG_SMS_SRC"/. "$X/orig"/
-          cp -r games/NinjaGaiden/build-v14/src/. "$X/patched"/
-          cp games/NinjaGaiden/msx/v5/vars.inc games/NinjaGaiden/msx/v5/engine.asm "$X/engine"/
-          ( cd "$X/orig" && "$Z" -b -l fixe.asm > /dev/null )
-          ( cd "$X/patched" && "$Z" -b -l fixe.asm > /dev/null )
-          ( cd "$X/engine" && "$Z" -b -m -l engine.asm > /dev/null )
-          ls "$X/orig"/*.lis "$X/patched"/*.lis "$X/engine"/*.lis > ci-artifacts/extrait.txt 2>&1 || true
-          python3 - "$X" >> ci-artifacts/extrait.txt <<'PY'
+          X="$RUNNER_TEMP/sym"
+          python3 - "$X" > ci-artifacts/extrait.txt <<'PY'
           import re, sys, os
           X = sys.argv[1]
-          def parse(path):
+          print('=== symboles des banques (banque adresse nom)')
+          for bank, lo, hi in (('13', 0xAF00, 0xB700), ('07', 0xB000, 0xBD00), ('13', 0x9800, 0x9900)):
+              mp = X + '/banque' + bank + '.map'
               rows = []
-              if not os.path.exists(path):
-                  return rows
-              for line in open(path, errors='replace'):
-                  m = re.match(r'^\s*\d+\s+([0-9A-Fa-f]{4})\s+(.*)$', line.rstrip('\n'))
-                  if m:
-                      rows.append((int(m.group(1), 16), line.rstrip('\n')))
-              return rows
-          for d in ('orig', 'patched'):
-              rows = parse(X + '/' + d + '/fixe.lis')
-              print('=== ' + d + ' fixe.lis, adresses 0A90 a 0B5F (%d lignes de listing)' % len(rows))
-              for a, t in rows:
-                  if 0x0A90 <= a < 0x0B60:
-                      print(t)
-          rows = parse(X + '/engine/engine.lis')
-          print('=== engine.lis (%d lignes)' % len(rows))
-          for c in (0xA0CB, 0xA0DA, 0xA0DD, 0xA15F, 0xA176, 0xA413, 0xA4B5, 0xA59F, 0xA675, 0xA6D8, 0xA757, 0xA8FA):
-              idx = [i for i, r in enumerate(rows) if r[0] == c]
-              print('--- autour de %04X' % c)
-              if idx:
-                  i = idx[0]
-                  for r in rows[max(0, i - 8):i + 3]:
-                      print(r[1])
-              else:
-                  print('adresse absente du listing')
-          print('=== engine.map (A000-BFFF)')
-          mp = X + '/engine/engine.map'
-          syms = []
-          if os.path.exists(mp):
-              for line in open(mp, errors='replace'):
-                  m = re.match(r'^(\w+)\s*=\s*\$([0-9A-Fa-f]+)', line)
-                  if m:
-                      syms.append((int(m.group(2), 16), m.group(1)))
-          for a, n in sorted(syms):
-              if 0xA000 <= a < 0xC000:
-                  print('%04X %s' % (a, n))
+              if os.path.exists(mp):
+                  for line in open(mp, errors='replace'):
+                      m = re.match(r'^(\w+)\s*=\s*\$([0-9A-Fa-f]+)', line)
+                      if m and lo <= int(m.group(2), 16) < hi:
+                          rows.append((int(m.group(2), 16), m.group(1)))
+              print('--- banque %s, %04X-%04X : %d symboles' % (bank, lo, hi, len(rows)))
+              for a, n in sorted(rows):
+                  print('%s %04X %s' % (bank, a, n))
           PY
           {
-            echo "=== sites patches de msx_outi32 dans les sources patchees (8 lignes avant, 3 apres)"
-            grep -n -B8 -A3 'msx_outi32' "$X"/patched/banque*.asm "$X"/patched/fixe.asm 2>/dev/null | head -n 400 || true
+            echo "=== ram_C800 dans la source d'origine (10 lignes avant, 4 apres)"
+            grep -n -B10 -A4 'ram_C800' "$X"/banque*.asm "$X"/fixe.asm 2>/dev/null | head -n 300 || true
           } >> ci-artifacts/extrait.txt
           wc -l ci-artifacts/extrait.txt
 
@@ -241,10 +205,10 @@ jobs:
             git fetch -q origin "$GITHUB_REF_NAME"
             git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
             mkdir -p games/NinjaGaiden/ci-logs
-            cp "$REP" games/NinjaGaiden/ci-logs/tuiles-last.txt
-            cp ci-artifacts/extrait.txt games/NinjaGaiden/ci-logs/extrait-0B35.txt 2>/dev/null || true
+            cp "$REP" games/NinjaGaiden/ci-logs/tuiles2-last.txt
+            cp ci-artifacts/extrait.txt games/NinjaGaiden/ci-logs/extrait2-ram-C800.txt 2>/dev/null || true
             git add -A games/NinjaGaiden/ci-logs
-            git commit -q -m "CI tuiles et extraits : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            git commit -q -m "CI tuiles 2 et extraits : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
             if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
             sleep 3
           done
