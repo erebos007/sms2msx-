@@ -1,0 +1,182 @@
+{
+  "multi-ntsc": {
+    "cached": {
+      "perf28": {
+        "count": 1575,
+        "mean_ms": 0.28921,
+        "max_ms": 0.626895
+      },
+      "perf29": {
+        "count": 1575,
+        "mean_ms": 0.218327,
+        "max_ms": 0.526045
+      },
+      "saved": {
+        "count": 1575,
+        "mean_ms": 0.070882,
+        "max_ms": 0.388038
+      }
+    },
+    "fallback": {
+      "perf28": {
+        "count": 396,
+        "mean_ms": 0.300545,
+        "max_ms": 0.559289
+      },
+      "perf29": {
+        "count": 396,
+        "mean_ms": 0.327046,
+        "max_ms": 0.583035
+      },
+      "saved": {
+        "count": 396,
+        "mean_ms": -0.026502,
+        "max_ms": 0.126832
+      }
+    }
+  },
+  "multi-pal": {
+    "cached": {
+      "perf28": {
+        "count": 1587,
+        "mean_ms": 0.287964,
+        "max_ms": 0.543365
+      },
+      "perf29": {
+        "count": 1587,
+        "mean_ms": 0.215629,
+        "max_ms": 0.458438
+      },
+      "saved": {
+        "count": 1587,
+        "mean_ms": 0.072335,
+        "max_ms": 0.304508
+      }
+    },
+    "fallback": {
+      "perf28": {
+        "count": 368,
+        "mean_ms": 0.29418,
+        "max_ms": 0.543365
+      },
+      "perf29": {
+        "count": 368,
+        "mean_ms": 0.321271,
+        "max_ms": 0.567111
+      },
+      "saved": {
+        "count": 368,
+        "mean_ms": -0.027091,
+        "max_ms": -0.023746
+      }
+    }
+  },
+  "multi-ascii8": {
+    "cached": {
+      "perf28": {
+        "count": 1575,
+        "mean_ms": 0.28921,
+        "max_ms": 0.626895
+      },
+      "perf29": {
+        "count": 1575,
+        "mean_ms": 0.218327,
+        "max_ms": 0.526045
+      },
+      "saved": {
+        "count": 1575,
+        "mean_ms": 0.070882,
+        "max_ms": 0.388038
+      }
+    },
+    "fallback": {
+      "perf28": {
+        "count": 396,
+        "mean_ms": 0.300545,
+        "max_ms": 0.559289
+      },
+      "perf29": {
+        "count": 396,
+        "mean_ms": 0.327046,
+        "max_ms": 0.583035
+      },
+      "saved": {
+        "count": 396,
+        "mean_ms": -0.026502,
+        "max_ms": 0.126832
+      }
+    }
+  },
+  "edges": {
+    "cached": {
+      "perf28": {
+        "count": 228,
+        "mean_ms": 0.302372,
+        "max_ms": 0.559848
+      },
+      "perf29": {
+        "count": 228,
+        "mean_ms": 0.224942,
+        "max_ms": 0.49727
+      },
+      "saved": {
+        "count": 228,
+        "mean_ms": 0.077431,
+        "max_ms": 0.349765
+      }
+    },
+    "fallback": {
+      "perf28": {
+        "count": 58,
+        "mean_ms": 0.299759,
+        "max_ms": 0.493918
+      },
+      "perf29": {
+        "count": 58,
+        "mean_ms": 0.326323,
+        "max_ms": 0.517664
+      },
+      "saved": {
+        "count": 58,
+        "mean_ms": -0.026564,
+        "max_ms": 0.126832
+      }
+    }
+  },
+  "control-ntsc": {
+    "cached": {
+      "perf28": {
+        "count": 1142,
+        "mean_ms": 0.272769,
+        "max_ms": 0.274337
+      },
+      "perf29": {
+        "count": 1142,
+        "mean_ms": 0.210083,
+        "max_ms": 0.210083
+      },
+      "saved": {
+        "count": 1142,
+        "mean_ms": 0.062686,
+        "max_ms": 0.064254
+      }
+    },
+    "fallback": {
+      "perf28": {
+        "count": 52,
+        "mean_ms": 0.272725,
+        "max_ms": 0.274337
+      },
+      "perf29": {
+        "count": 52,
+        "mean_ms": 0.300103,
+        "max_ms": 0.301714
+      },
+      "saved": {
+        "count": 52,
+        "mean_ms": -0.027378,
+        "max_ms": -0.027378
+      }
+    }
+  }
+}

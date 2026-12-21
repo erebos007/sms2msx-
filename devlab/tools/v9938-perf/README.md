@@ -61,6 +61,8 @@ bash perf-gap27/run.sh
 python3 perf-gap27/validate.py
 bash perf-overlap28/run.sh
 python3 perf-overlap28/validate.py
+bash perf-stream29/run.sh
+python3 perf-stream29/validate.py
 ```
 
 PERF-02: resource cache/generations, fast VRAM addressing, CPU/VDP overlap.
@@ -103,5 +105,7 @@ PERF-26: physical-cost admission, post-SAT-split restore and both draws deferred
 PERF-27: dynamic spatial-gap fallback across the formerly fixed 104/112 boundary; 30 new gap transactions (both actor identities), 27 dual-deferred and 3 low-heavy per mixed route. Conservative final band forecast and single repair-union recomputation, explicit no-row guard, and legacy repair cap. 30/25 FPS loaded, no lost splits or unintended holds; gap predeadline margin 4.138 ms NTSC/8.436 ms PAL, global 0.612 ms NTSC. 102 cost-budgeted bands; actual/forecast maximum 0.971 vs 0.995 previously. Actual overbudget spatial plan rejected before mutation and resumed. Two complete independent campaigns: 10 ROMs, 11 traces, identical results. Heuristic bounded gap selection, not arbitrary geometry or hardware qualification.
 
 PERF-28: no-gap dual-draw provisional path (21 transactions per mixed route, six physically intersecting directed cases) and immutable command descriptor preparation concurrently with the VDP's 240px HMMM. 297 direct cached submissions, 289 descriptors built with active CE, 51 fully deferred deep batches with complete prefixes. NTSC deep minimum predeadline margin 0.612 to 1.216 ms; global 0.797 ms (+30%). Native cadence, stable 30/25 FPS under load, zero unintended holds/lost splits. Real early overlap reject at 162 and recovery; two independent full campaigns, 10 ROMs and 11 traces identical. Bounded geometry, not arbitrary objects or hardware qualification.
+
+PERF-29: independent immutable streamer and bitmap descriptor queues; 1,575 prepared stream commands and 1,431 cached bitmap submissions per mixed NTSC run (3,006 total vs 297). Matched cached submit gap 0.289210 to 0.218327 ms; fallback grows 0.300545 to 0.327046 ms. Mean streamer band 7.247640 to 7.203800 ms, worst 12.475608 to 12.240662 ms. Global predeadline margin 0.819099 ms NTSC, 4.819886 ms PAL; PAL model ratio 0.993968 remains tight. Stable 30/25 FPS, identical simulation/audio, no lost splits/unintended holds; two complete campaigns, 10 ROMs and 11 traces identical. Next: qualify three bitmap actors with bounded admission, not arbitrary geometry or hardware.
 
 See each README, summary and validation transcript. These are isolated emulator measurements, not integrated game performance or real-hardware qualification. Generated ROMs, fixture data and full traces are intentionally excluded; scripts regenerate them.
