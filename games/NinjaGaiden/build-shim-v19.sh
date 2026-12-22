@@ -1,6 +1,6 @@
 #!/bin/sh
 # Ninja Gaiden SMS -> MSX2 : construit la ROM de test v19 = v18 + interface VDP du moteur (R#15 fixe a 2 pendant une session). Affiche son SHA-256.
-# Le run du 22/12 (15 h) mesure cette ROM avec la sonde enrichie (etat1_cellules_top, etat1_sources_top, etat5_sources_top, etat1_retours_par_cellule) : la ROM ne change pas.
+# Le run du 22/12 (soir) mesure cette ROM avec la sonde enrichie (terrain_coherence) comme reference de la v20 : la ROM ne change pas.
 # NG_SRC : sources SMS privees (banque00.asm ...). NG_Z80ASM : z88dk-z80asm. Demarrage direct requis (pas de NG_KEEP_INTRO).
 set -eu
 cd "$(dirname "$0")"

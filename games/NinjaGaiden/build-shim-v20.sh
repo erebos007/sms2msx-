@@ -1,5 +1,6 @@
 #!/bin/sh
 # Ninja Gaiden SMS -> MSX2 : construit la ROM de test v20 = v19 + table de tuiles sales separee de la table des cellules sales. Affiche son SHA-256.
+# Le run du 22/12 (soir) mesure aussi la coherence du terrain (terrain_coherence) avec la sonde enrichie.
 # NG_SRC : sources SMS privees (banque00.asm ...). NG_Z80ASM : z88dk-z80asm. Demarrage direct requis (pas de NG_KEEP_INTRO).
 set -eu
 cd "$(dirname "$0")"
