@@ -17,6 +17,7 @@ set pe_rsti [dict create]
 set pe_rstn 0
 set pe_rsta 0
 set pe_rt [dict create]
+set pe_rs [dict create]
 set pe_r18 [dict create]
 set pe_r18chg 0
 set pe_r18prev -1
@@ -46,7 +47,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs pe_ch
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_rs pe_r18 pe_r18chg pe_cn pe_cs pe_ch
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -106,6 +107,13 @@ proc pe_report {} {
         foreach p [lrange $pl 0 29] { lappend s [join $p :] }
         puts $o "cpu_etage2_par_routine (echantillons : nombre, total=$tr) : [join $s { }]"
     }
+    set tq 0
+    dict for {k v} $pe_rs { incr tq $v }
+    if {$tq > 0} {
+        set s {}
+        foreach k [lsort -integer [dict keys $pe_rs]] { lappend s [format "%X:%d" [expr {$k << 5}] [dict get $pe_rs $k]] }
+        puts $o "cpu_ram_ed00_par_tranche_de_32_octets (adresse de debut : echantillons, total=$tq ; code v15 des \$ED20, code v14 des \$EE40, file des \$EF60) : [join $s { }]"
+    }
     set tb 0
     dict for {k v} $pe_pcb { incr tb $v }
     if {$tb > 0} {
@@ -134,7 +142,7 @@ proc pe_report {} {
     close $o
 }
 proc pe_sample {} {
-    global pe_f pe_eng pe_pc pe_pcb pe_rt pe_tk
+    global pe_f pe_eng pe_pc pe_pcb pe_rt pe_rs pe_tk
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
@@ -187,6 +195,7 @@ proc pe_sample {} {
         if {$pc >= 0xe000 && !$pe_eng} {
             global pe_rt_starts pe_rt_names
             dict incr pe_rt [lindex $pe_rt_names [lsearch -integer -bisect $pe_rt_starts $pc]]
+            if {$pc >= 0xed00} { dict incr pe_rs [expr {$pc >> 5}] }
         }
         if {([vdpreg 1] & 0x40) == 0} {
             if {$pc >= 0xe000 && !$pe_eng} {
