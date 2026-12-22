@@ -1,5 +1,5 @@
-run: 2  commit: 77d984e51b448a7569c5c415e2bf035c89fdf858
-rom : 47576bd234be30f2bd6a8f5e51f95a0b311afa7c1adaa375d524e0f6b34c5e51  taille : 524288
+run: 3  commit: 4115de413d48421f6d1b845d2c44f0ac6c889909
+rom : ed224cf7ef94aa6225590f68164f60bc10ad1e6e8a628a12b4ecec01687597ca  taille : 524288
 --- extracteur et patch
 anim_extract : 9 enregistrements, 5 intervalles, zone miroir 9024 octets
 anim_extract : banque  7 B013-BC92 (100 tuiles) delta=CFED
@@ -11,8 +11,8 @@ selftest : conv() identique a cr_byte sur 2000 rangees aleatoires
 v15 : zone miroir 9024 octets (banques 52-53), code RAM 177 octets en $ED20 (banque 51 $AD00), init 28 octets en $E03C
 --- fin du journal de build
 v12 : menu de stages (620 octets en $4C40), routine SMS en $0569, boot detourne
-v14 : envois de motifs differes (RAM 284 octets en $EE40 depuis la banque 51 $AB00, init 38 octets en $E016, file en $EF60)
-v14 symboles : tf1=EEEA tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9
+v14 : envois de motifs differes (RAM 287 octets en $EE40 depuis la banque 51 $AB00, init 38 octets en $E016, file en $EF60)
+v14 symboles : tf1=EEED tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9
 selftest : conv() identique a cr_byte sur 2000 rangees aleatoires
 anim_extract : 9 enregistrements, 5 intervalles, zone miroir 9024 octets
 anim_extract : banque  7 B013-BC92 (100 tuiles) delta=CFED
@@ -21,74 +21,74 @@ anim_extract : banque 13 A4C6-A645 (12 tuiles) delta=E81A
 anim_extract : banque 13 B001-B600 (48 tuiles) delta=DE5F
 anim_extract : banque 14 B0EB-BFCA (119 tuiles) delta=E375
 v15 : zone miroir 9024 octets (banques 52-53), code RAM 177 octets en $ED20 (banque 51 $AD00), init 28 octets en $E03C
-SHA-256 : 47576bd234be30f2bd6a8f5e51f95a0b311afa7c1adaa375d524e0f6b34c5e51
+SHA-256 : ed224cf7ef94aa6225590f68164f60bc10ad1e6e8a628a12b4ecec01687597ca
 --- ligne 13 (detail : ci-logs/v15/ligne-13.txt)
 cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
 SEL_avant_espace=10 (attendu 10)
-intervalle_entre_presentations (images video) : n=19 min=15 median=18 moyenne=20.8 max=50
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:218 2:27 3:3 4:21 5:2 25:1
-conversions_de_motifs_sh_try : n=735, emplacements_distincts=20, identiques_au_precedent=38 (5.2 %), premiers_vus=20
-lignes_motif_chemin_lent_emit_row : n=104, identiques_a_la_VRAM=24 (23.1 %)
-stock_de_tuiles_hors_animation : emplacements_animes=20, octets_sommes=27392, somme=2140914 ; file_d_attente_v14 ($ED10) : max=32 moyenne=12.59 a_la_fin=2
+intervalle_entre_presentations (images video) : n=19 min=14 median=18 moyenne=20.5 max=52
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:146 2:101 3:8 4:1 24:1
+conversions_de_motifs_sh_try : n=717, emplacements_distincts=20, identiques_au_precedent=121 (16.9 %), premiers_vus=20
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+stock_de_tuiles_hors_animation : emplacements_animes=20, octets_sommes=27392, somme=2140914 ; file_d_attente_v14 ($ED10) : max=32 moyenne=27.27 a_la_fin=32
 fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
-ticks_par_image : ticks=272 images=400 rapport=0.680
+ticks_par_image : ticks=257 images=400 rapport=0.642
 --- ligne 20 (detail : ci-logs/v15/ligne-20.txt)
 cible=valeur 20 (stage 5 acte 0) entree=17 touches=4
 SEL_avant_espace=17 (attendu 17)
-intervalle_entre_presentations (images video) : n=45 min=3 median=8 moyenne=8.9 max=45
-duree_des_ticks (images video entre deux ticks : nombre) : 1:220 2:33 3:5 4:18 27:1
-conversions_de_motifs_sh_try : n=775, emplacements_distincts=18, identiques_au_precedent=39 (5.0 %), premiers_vus=18
-lignes_motif_chemin_lent_emit_row : n=72, identiques_a_la_VRAM=20 (27.8 %)
-stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=2430041 ; file_d_attente_v14 ($ED10) : max=32 moyenne=13.49 a_la_fin=24
+intervalle_entre_presentations (images video) : n=44 min=7 median=8 moyenne=9.1 max=39
+duree_des_ticks (images video entre deux ticks : nombre) : 1:160 2:94 3:9 25:1
+conversions_de_motifs_sh_try : n=711, emplacements_distincts=18, identiques_au_precedent=105 (14.8 %), premiers_vus=18
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=2430041 ; file_d_attente_v14 ($ED10) : max=32 moyenne=29.30 a_la_fin=32
 fin : FF40=5 FF41=0 DFD0=5 DFD1=0 mode=1 RESULTAT=OK
-ticks_par_image : ticks=277 images=400 rapport=0.693
+ticks_par_image : ticks=264 images=400 rapport=0.660
 --- ligne 24 (detail : ci-logs/v15/ligne-24.txt)
 cible=valeur 24 (stage 6 acte 0) entree=21 touches=8
 SEL_avant_espace=21 (attendu 21)
-intervalle_entre_presentations (images video) : n=26 min=10 median=13 moyenne=15.4 max=47
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:234 2:27 3:9 4:15 25:1
-conversions_de_motifs_sh_try : n=603, emplacements_distincts=16, identiques_au_precedent=59 (9.8 %), premiers_vus=16
-lignes_motif_chemin_lent_emit_row : n=80, identiques_a_la_VRAM=15 (18.8 %)
-stock_de_tuiles_hors_animation : emplacements_animes=16, octets_sommes=27648, somme=1627682 ; file_d_attente_v14 ($ED10) : max=32 moyenne=10.95 a_la_fin=1
+intervalle_entre_presentations (images video) : n=28 min=11 median=12 moyenne=14.2 max=47
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:166 2:85 3:11 5:1 26:1
+conversions_de_motifs_sh_try : n=547, emplacements_distincts=16, identiques_au_precedent=116 (21.2 %), premiers_vus=16
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+stock_de_tuiles_hors_animation : emplacements_animes=16, octets_sommes=27648, somme=1627682 ; file_d_attente_v14 ($ED10) : max=32 moyenne=25.89 a_la_fin=29
 fin : FF40=6 FF41=0 DFD0=6 DFD1=0 mode=1 RESULTAT=OK
-ticks_par_image : ticks=286 images=400 rapport=0.715
+ticks_par_image : ticks=264 images=400 rapport=0.660
 --- ligne 8 (detail : ci-logs/v15/ligne-8.txt)
 cible=valeur 8 (stage 2 acte 0) entree=5 touches=5
 SEL_avant_espace=5 (attendu 5)
-intervalle_entre_presentations (images video) : n=38 min=7 median=9 moyenne=10.5 max=40
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:265 2:36 3:6 4:5 25:1
-conversions_de_motifs_sh_try : n=400, emplacements_distincts=11, identiques_au_precedent=137 (34.2 %), premiers_vus=11
-lignes_motif_chemin_lent_emit_row : n=32, identiques_a_la_VRAM=4 (12.5 %)
-stock_de_tuiles_hors_animation : emplacements_animes=11, octets_sommes=27968, somme=1630246 ; file_d_attente_v14 ($ED10) : max=31 moyenne=13.93 a_la_fin=24
+intervalle_entre_presentations (images video) : n=36 min=7 median=9 moyenne=10.9 max=39
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:259 2:40 3:12 25:1
+conversions_de_motifs_sh_try : n=380, emplacements_distincts=11, identiques_au_precedent=125 (32.9 %), premiers_vus=11
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+stock_de_tuiles_hors_animation : emplacements_animes=11, octets_sommes=27968, somme=1630246 ; file_d_attente_v14 ($ED10) : max=32 moyenne=25.44 a_la_fin=30
 fin : FF40=2 FF41=0 DFD0=2 DFD1=0 mode=1 RESULTAT=OK
-ticks_par_image : ticks=313 images=400 rapport=0.782
+ticks_par_image : ticks=312 images=400 rapport=0.780
 --- ligne 6 (detail : ci-logs/v15/ligne-6.txt)
 cible=valeur 6 (stage 1 acte 2) entree=3 touches=3
 SEL_avant_espace=3 (attendu 3)
-intervalle_entre_presentations (images video) : n=79 min=3 median=5 moyenne=5.1 max=37
+intervalle_entre_presentations (images video) : n=77 min=3 median=5 moyenne=5.1 max=37
 duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:303 2:35 3:1 24:1
-conversions_de_motifs_sh_try : n=329, emplacements_distincts=9, identiques_au_precedent=284 (86.3 %), premiers_vus=9
+conversions_de_motifs_sh_try : n=328, emplacements_distincts=9, identiques_au_precedent=283 (86.3 %), premiers_vus=9
 lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
-stock_de_tuiles_hors_animation : emplacements_animes=9, octets_sommes=28096, somme=1737985 ; file_d_attente_v14 ($ED10) : max=10 moyenne=3.06 a_la_fin=1
+stock_de_tuiles_hors_animation : emplacements_animes=9, octets_sommes=28096, somme=1737985 ; file_d_attente_v14 ($ED10) : max=10 moyenne=3.19 a_la_fin=1
 fin : FF40=1 FF41=2 DFD0=1 DFD1=2 mode=1 RESULTAT=OK
 ticks_par_image : ticks=340 images=400 rapport=0.850
 --- ligne 2 (detail : ci-logs/v15/ligne-2.txt)
 cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
 SEL_avant_espace=0 (attendu 0)
-intervalle_entre_presentations (images video) : n=43 min=4 median=6 moyenne=6.9 max=38
-duree_des_ticks (images video entre deux ticks : nombre) : 1:183 2:34 3:1 4:6 21:1
-conversions_de_motifs_sh_try : n=534, emplacements_distincts=18, identiques_au_precedent=105 (19.7 %), premiers_vus=18
+intervalle_entre_presentations (images video) : n=34 min=5 median=9 moyenne=8.6 max=25
+duree_des_ticks (images video entre deux ticks : nombre) : 1:197 2:34 3:7 14:1
+conversions_de_motifs_sh_try : n=555, emplacements_distincts=18, identiques_au_precedent=200 (36.0 %), premiers_vus=18
 lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
-stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=1805238 ; file_d_attente_v14 ($ED10) : max=32 moyenne=15.44 a_la_fin=8
+stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=1805238 ; file_d_attente_v14 ($ED10) : max=32 moyenne=27.76 a_la_fin=27
 fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
-ticks_par_image : ticks=225 images=299 rapport=0.753
+ticks_par_image : ticks=239 images=300 rapport=0.797
 --- ligne 31 (detail : ci-logs/v15/ligne-31.txt)
 cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
 SEL_avant_espace=26 (attendu 26)
 intervalle_entre_presentations (images video) : n=71 min=3 median=4 moyenne=5.6 max=81
-duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:301 2:11 3:6 25:1 33:1
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:298 2:13 3:6 25:1 33:1
 conversions_de_motifs_sh_try : n=93, emplacements_distincts=8, identiques_au_precedent=49 (52.7 %), premiers_vus=8
 lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
-stock_de_tuiles_hors_animation : emplacements_animes=8, octets_sommes=28160, somme=0 ; file_d_attente_v14 ($ED10) : max=8 moyenne=1.97 a_la_fin=2
+stock_de_tuiles_hors_animation : emplacements_animes=8, octets_sommes=28160, somme=0 ; file_d_attente_v14 ($ED10) : max=8 moyenne=1.97 a_la_fin=0
 fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
-ticks_par_image : ticks=320 images=399 rapport=0.802
+ticks_par_image : ticks=319 images=400 rapport=0.797
