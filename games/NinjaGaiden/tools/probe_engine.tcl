@@ -29,6 +29,14 @@ set pe_cmd [dict create]
 set pe_cmdred [dict create]
 set pe_cmddup [dict create]
 set pe_cmdseen [dict create]
+set pe_cellall [dict create]
+set pe_cellno [dict create]
+set pe_srcall1 [dict create]
+set pe_srcno1 [dict create]
+set pe_srcall5 [dict create]
+set pe_srcno5 [dict create]
+set pe_cellhist [dict create]
+set pe_ret [dict create]
 set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
 set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
@@ -36,7 +44,7 @@ catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
 catch { debug set_bp 0x034a {} {if {$::pe_f >= 800} {dict incr ::pe_tk conv}} }
 catch { debug set_bp 0xe9f3 {} {if {$::pe_f >= 800} {pe_on_cmd}} }
 proc pe_on_cmd {} {
-    global pe_cmd pe_cmdred pe_cmddup pe_cmdseen
+    global pe_cmd pe_cmdred pe_cmddup pe_cmdseen pe_cellall pe_cellno pe_srcall1 pe_srcno1 pe_srcall5 pe_srcno5 pe_cellhist pe_ret
     if {[catch {
         binary scan [debug read_block memory 0xf090 15] cu15 v
         lassign $v sxl sxh syl syh dxl dxh dyl dyh nxl nxh nyl nyh clr arg cmd
@@ -54,6 +62,7 @@ proc pe_on_cmd {} {
         } else {
             dict set pe_cmdseen $key 1
         }
+        set same -1
         if {$cmd == 0xD0 && $arg == 0 && $nx > 0 && $ny > 0} {
             set len [expr {($nx + 1) / 2}]
             set same 1
@@ -64,9 +73,42 @@ proc pe_on_cmd {} {
             }
             if {$same} { dict incr pe_cmdred "etat$st" }
         }
+        set sk "$sx,$sy"
+        if {$st == 1 && $cmd == 0xD0} {
+            set ck "[expr {$dx >> 3}],[expr {($dy & 255) >> 3}]"
+            dict incr pe_cellall $ck
+            dict incr pe_srcall1 $sk
+            if {$same == 1} { dict incr pe_cellno $ck; dict incr pe_srcno1 $sk }
+            if {[dict exists $pe_cellhist $ck]} {
+                lassign [dict get $pe_cellhist $ck] p1 p2
+                if {$sk eq $p1} {
+                    dict incr pe_ret meme_que_la_precedente
+                } elseif {$sk eq $p2} {
+                    dict incr pe_ret meme_que_l_avant_derniere
+                } else {
+                    dict incr pe_ret autre
+                }
+                dict set pe_cellhist $ck [list $sk $p1]
+            } else {
+                dict set pe_cellhist $ck [list $sk x]
+                dict incr pe_ret premiere
+            }
+        }
+        if {$st == 5 && $cmd == 0xD0} {
+            dict incr pe_srcall5 $sk
+            if {$same == 1} { dict incr pe_srcno5 $sk }
+        }
     } err]} {
         dict incr pe_cmd "erreur"
     }
+}
+proc pe_top {all no n} {
+    set l {}
+    dict for {k v} $all { lappend l [list $k $v [expr {[dict exists $no $k] ? [dict get $no $k] : 0}]] }
+    set l [lsort -integer -decreasing -index 1 $l]
+    set s {}
+    foreach p [lrange $l 0 [expr {$n - 1}]] { lappend s "[lindex $p 0]=[lindex $p 1]/[lindex $p 2]" }
+    return [join $s { }]
 }
 proc pe_on_rst {} {
     global pe_f pe_rst pe_rsti pe_rstn pe_rsta
@@ -85,7 +127,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs pe_ch pe_ov pe_cmd pe_cmdred pe_cmddup
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs pe_ch pe_ov pe_cmd pe_cmdred pe_cmddup pe_cellall pe_cellno pe_srcall1 pe_srcno1 pe_srcall5 pe_srcno5 pe_ret
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -144,6 +186,26 @@ proc pe_report {} {
         dict for {k v} $pe_cmddup { lappend pl "$k=$v" }
         puts $o "destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : [lsort -dictionary $pl]"
         puts $o "presentations_dans_la_fenetre : [llength $pe_gaps]"
+    }
+    if {[dict size $pe_cellall] > 0} {
+        set ta 0
+        set tn 0
+        set toujours 0
+        dict for {k v} $pe_cellall {
+            incr ta $v
+            set nn [expr {[dict exists $pe_cellno $k] ? [dict get $pe_cellno $k] : 0}]
+            incr tn $nn
+            if {$nn == $v} { incr toujours }
+        }
+        puts $o "etat1_cellules (destination de l'etat 1) : distinctes=[dict size $pe_cellall] copies=$ta sans_effet=$tn cellules_dont_toutes_les_copies_sont_sans_effet=$toujours"
+        puts $o "etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : [pe_top $pe_cellall $pe_cellno 30]"
+        puts $o "etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : [pe_top $pe_srcall1 $pe_srcno1 25]"
+        set pl {}
+        dict for {k v} $pe_ret { lappend pl "$k=$v" }
+        puts $o "etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : [lsort -dictionary $pl]"
+    }
+    if {[dict size $pe_srcall5] > 0} {
+        puts $o "etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : [pe_top $pe_srcall5 $pe_srcno5 25]"
     }
     set tot 0
     dict for {k v} $pe_pc { incr tot $v }
