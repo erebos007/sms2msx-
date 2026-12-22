@@ -1,4 +1,4 @@
-run: 23  commit: 041c5f652b48cc185673154881a649ba65b4844c
+run: 24  commit: 8f343a88715cf0576d9c67c6e76c05ef31afaf27
 rom : f00b11dc5ac09d63a75709ded9d8b2e7f3064acd0dbfa81d8e2d18d372d7915f
 --- fin du journal de build
 banque 51 : 1885 octets
