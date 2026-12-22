@@ -1,4 +1,4 @@
-run: 26  commit: 4ec2ae60972702f22a52fbbd51bb960975c13ca4
+run: 27  commit: 3853a20bf313d1d829428b14f5ea4eaf0ccc0208
 rom : f00b11dc5ac09d63a75709ded9d8b2e7f3064acd0dbfa81d8e2d18d372d7915f
 --- fin du journal de build
 banque 51 : 1885 octets
@@ -27,6 +27,11 @@ commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = 
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=517 etat2=10 etat5=156
 destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=88
 presentations_dans_la_fenetre : 17
+etat1_cellules (destination de l'etat 1) : distinctes=423 copies=1002 sans_effet=517 cellules_dont_toutes_les_copies_sont_sans_effet=12
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 24,10=26/26 25,10=26/26 26,10=26/26 27,10=26/26 28,10=26/26 29,10=25/25 30,10=25/25 31,10=24/24 0,0=20/19 1,0=20/19 2,0=20/19 3,0=20/19 4,0=20/19 5,0=19/18 0,11=19/19 1,11=18/18 6,0=17/16 7,0=17/16 22,10=17/17 23,10=17/17 15,1=4/0 12,19=2/0 13,19=2/0 14,19=2/0 15,19=2/0 17,19=2/0 18,19=2/0 19,19=2/0 20,19=2/0 21,19=2/0
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,768=256/93 64,840=120/120 72,840=118/118 176,848=93/3 232,992=61/50 16,856=50/0 224,992=49/38 0,856=28/0 24,856=26/0 64,856=23/0 144,1000=20/19 152,1000=20/19 160,1000=20/19 56,1000=20/0 216,840=19/19 224,840=18/18 192,848=15/0 216,848=8/1 40,856=4/0 32,856=4/0 232,840=3/0 208,848=2/0 80,840=2/0 0,1000=2/0 232,1000=2/0
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=3 meme_que_la_precedente=576 premiere=423
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 120,896=17/8 112,896=17/4 104,896=17/4 96,896=17/4 56,896=17/14 48,896=17/14 40,896=17/14 32,896=17/14 24,896=17/14 16,896=17/14 8,896=17/14 0,896=17/4 120,936=8/7 128,936=8/4 136,936=8/4 144,936=8/4 152,936=8/4 160,936=8/4 168,936=8/4 232,936=6/0 224,936=6/0 216,936=6/0 208,936=6/0 200,936=6/0 192,936=6/0
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1290, surface=670848 px, duree VDP estimee=1457 ms (24.3 % du temps) ; par code:LxH : D0:8x8=1064 98:8x8=202 D0:256x16=12 D0:256x176=12
 cellules_terrain_redessinees : total=850, distinctes=423, restaurations_vers_pages=24, autres_HMMM=214 ; top (colonne,ligne=nombre) : 24,10=17 25,10=17 26,10=17 27,10=17 28,10=17 29,10=16 30,10=16 31,10=15 0,0=13 1,0=13 2,0=13 3,0=13 4,0=13 5,0=12 0,11=12 1,11=12 6,0=11 7,0=11 22,10=11 23,10=11 15,1=3 12,19=2 13,19=2 14,19=2 15,19=2 17,19=2 18,19=2 19,19=2 20,19=2 21,19=2
@@ -60,6 +65,11 @@ commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = 
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=264 etat5=530 etat6=520
 destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat6=16
 presentations_dans_la_fenetre : 70
+etat1_cellules (destination de l'etat 1) : distinctes=64 copies=333 sans_effet=264 cellules_dont_toutes_les_copies_sont_sans_effet=0
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 0,0=34/33 1,0=34/33 2,0=34/33 3,0=34/33 4,0=34/33 5,0=34/33 6,0=34/33 7,0=34/33 15,1=6/0 8,0=1/0 9,0=1/0 10,0=1/0 11,0=1/0 12,0=1/0 13,0=1/0 14,0=1/0 15,0=1/0 16,0=1/0 17,0=1/0 18,0=1/0 19,0=1/0 20,0=1/0 21,0=1/0 22,0=1/0 23,0=1/0 24,0=1/0 25,0=1/0 26,0=1/0 27,0=1/0 28,0=1/0
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 232,992=110/99 224,992=77/66 144,1000=34/33 152,1000=34/33 160,1000=34/33 56,1000=20/0 232,1000=2/0 168,1000=1/0 176,1000=1/0 64,904=1/0 72,904=1/0 184,1000=1/0 192,1000=1/0 200,1000=1/0 208,1000=1/0 216,1000=1/0 224,1000=1/0 248,992=1/0 0,1000=1/0 48,1000=1/0 240,1000=1/0 80,904=1/0 88,904=1/0 248,1000=1/0 40,1000=1/0
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=5 meme_que_la_precedente=264 premiere=64
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 56,896=71/70 48,896=71/70 40,896=71/70 32,896=71/70 24,896=71/70 16,896=71/70 8,896=71/70 0,896=71/40
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2549, surface=270016 px, duree VDP estimee=742 ms (12.4 % du temps) ; par code:LxH : D0:8x8=1431 98:8x8=562 D0:10x8=552 D0:256x16=2 D0:256x176=2
 cellules_terrain_redessinees : total=333, distinctes=64, restaurations_vers_pages=1086, autres_HMMM=568 ; top (colonne,ligne=nombre) : 0,0=34 1,0=34 2,0=34 3,0=34 4,0=34 5,0=34 6,0=34 7,0=34 15,1=6 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1 17,0=1 18,0=1 19,0=1 20,0=1 21,0=1 22,0=1 23,0=1 24,0=1 25,0=1 26,0=1 27,0=1 28,0=1
@@ -93,6 +103,11 @@ commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = 
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=645 etat5=282 etat6=1220
 destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=24 etat6=554
 presentations_dans_la_fenetre : 40
+etat1_cellules (destination de l'etat 1) : distinctes=74 copies=713 sans_effet=645 cellules_dont_toutes_les_copies_sont_sans_effet=10
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 1,11=46/46 2,11=45/45 3,11=45/45 4,11=45/45 5,11=42/42 6,11=41/41 7,11=40/40 8,11=39/39 9,11=39/39 10,11=39/39 0,0=29/28 1,0=29/28 2,0=29/28 3,0=29/28 4,0=29/28 5,0=29/28 6,0=29/28 7,0=29/28 15,1=5/0 8,0=1/0 9,0=1/0 10,0=1/0 11,0=1/0 12,0=1/0 13,0=1/0 14,0=1/0 15,0=1/0 16,0=1/0 17,0=1/0 18,0=1/0
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 8,840=198/198 144,832=133/133 232,992=95/84 152,840=90/90 224,992=67/56 144,1000=29/28 152,1000=29/28 160,1000=29/28 56,1000=20/0 232,1000=2/0 168,1000=1/0 176,1000=1/0 64,904=1/0 72,904=1/0 184,1000=1/0 192,1000=1/0 200,1000=1/0 208,1000=1/0 216,1000=1/0 224,1000=1/0 248,992=1/0 0,1000=1/0 48,1000=1/0 240,1000=1/0 80,904=1/0
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=4 meme_que_la_precedente=635 premiere=74
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,896=40/16 8,896=40/38 16,896=40/38 24,896=40/38 32,896=40/38 40,896=40/38 48,896=40/38 56,896=40/38
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2047, surface=232128 px, duree VDP estimee=576 ms (9.6 % du temps) ; par code:LxH : D0:8x8=1627 98:8x8=224 D0:10x8=192 D0:256x16=2 D0:256x176=2
 cellules_terrain_redessinees : total=535, distinctes=74, restaurations_vers_pages=1056, autres_HMMM=232 ; top (colonne,ligne=nombre) : 1,11=34 2,11=33 3,11=33 4,11=33 5,11=30 6,11=29 7,11=29 8,11=29 9,11=29 10,11=29 0,0=21 1,0=21 2,0=21 3,0=21 4,0=21 5,0=21 6,0=21 7,0=21 15,1=4 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1 17,0=1 18,0=1
@@ -126,6 +141,11 @@ commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = 
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=482 etat5=567 etat6=680
 destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat6=185
 presentations_dans_la_fenetre : 53
+etat1_cellules (destination de l'etat 1) : distinctes=201 copies=665 sans_effet=482 cellules_dont_toutes_les_copies_sont_sans_effet=57
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 0,0=37/37 1,0=37/37 2,0=37/36 3,0=37/36 4,0=37/36 5,0=37/37 6,0=37/37 7,0=37/37 14,10=10/10 15,10=10/10 16,10=10/10 17,10=10/10 18,10=10/10 19,10=10/10 15,1=6/0 21,10=6/6 20,10=5/5 22,10=5/5 25,24=2/1 26,24=2/1 27,24=2/1 28,24=2/1 29,24=2/1 30,24=2/1 31,24=2/1 0,25=2/1 1,25=2/1 2,25=2/1 3,25=2/1 4,25=2/1
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,768=231/94 232,992=119/119 224,992=83/83 144,1000=37/36 152,1000=37/36 160,1000=37/36 0,848=20/20 48,840=20/20 56,1000=20/0 56,832=11/11 248,840=10/10 8,848=10/10 64,832=5/5 0,1000=2/1 232,1000=2/0 48,1000=1/0 168,1000=1/0 176,1000=1/0 64,904=1/0 72,904=1/0 184,1000=1/0 192,1000=1/0 200,1000=1/0 208,1000=1/0 216,1000=1/0
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=5 meme_que_la_precedente=459 premiere=201
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,896=53/17 8,896=53/50 16,896=53/50 24,896=53/50 32,896=53/50 40,896=53/50 48,896=53/50 56,896=53/50 96,896=53/50 104,896=53/50 112,896=53/50 120,896=53/50
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2301, surface=349696 px, duree VDP estimee=873 ms (14.6 % du temps) ; par code:LxH : D0:8x8=1455 98:8x8=442 D0:10x8=396 D0:256x16=4 D0:256x176=4
 cellules_terrain_redessinees : total=548, distinctes=201, restaurations_vers_pages=867, autres_HMMM=444 ; top (colonne,ligne=nombre) : 0,0=26 1,0=26 2,0=26 3,0=26 4,0=26 5,0=26 6,0=26 7,0=26 14,10=6 15,10=6 16,10=6 17,10=6 18,10=6 19,10=6 15,1=5 21,10=5 22,10=4 20,10=3 25,24=2 26,24=2 27,24=2 28,24=2 29,24=2 30,24=2 31,24=2 0,25=2 1,25=2 2,25=2 3,25=2 4,25=2
@@ -159,6 +179,11 @@ commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = 
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=283 etat5=679 etat6=734
 destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat6=16
 presentations_dans_la_fenetre : 72
+etat1_cellules (destination de l'etat 1) : distinctes=896 copies=1020 sans_effet=283 cellules_dont_toutes_les_copies_sont_sans_effet=159
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 0,0=9/8 1,0=9/8 2,0=9/8 3,0=9/8 4,0=8/7 5,0=7/6 6,0=6/6 7,0=6/6 15,1=4/3 21,0=3/3 22,0=3/3 23,0=3/3 24,0=3/3 25,0=3/3 26,0=3/3 27,0=3/3 28,0=3/3 29,0=3/3 30,0=3/3 14,1=3/2 8,0=2/2 9,0=2/2 10,0=2/2 11,0=2/2 12,0=2/2 13,0=2/2 14,0=2/2 15,0=2/2 16,0=2/2 17,0=2/2
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 224,992=162/156 0,832=70/0 56,1000=40/30 24,880=35/0 232,992=34/31 8,832=28/0 248,880=17/0 48,880=11/0 104,880=11/0 8,840=11/0 16,888=11/0 152,880=11/0 48,832=10/0 240,840=10/0 216,856=10/0 72,1000=10/10 144,1000=9/8 152,1000=9/8 248,872=9/0 104,888=9/0 64,832=9/0 200,864=9/0 72,880=9/0 160,1000=8/7 128,888=8/0
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=13 meme_que_la_precedente=111 premiere=896
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,920=62/62 32,920=43/43 224,912=38/37 232,912=38/37 240,912=38/37 248,912=38/37 8,920=38/38 16,920=38/38 24,920=38/38 88,928=21/21 96,920=16/16 104,928=14/14 88,920=14/14 80,920=14/14 72,920=14/14 64,920=14/14 56,920=14/14 48,920=14/13 40,920=14/13 160,920=12/12 104,920=10/8 112,920=10/8 120,920=10/9 128,920=10/9 136,920=10/10
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2482, surface=360414 px, duree VDP estimee=904 ms (15.1 % du temps) ; par code:LxH : D0:8x8=1578 98:8x8=461 D0:10x8=411 98:8x1=10 D0:10x1=8 D0:256x192=4 98:8x2=4 D0:10x2=4 98:8x7=1 D0:10x7=1
 cellules_terrain_redessinees : total=1020, distinctes=896, restaurations_vers_pages=511, autres_HMMM=475 ; top (colonne,ligne=nombre) : 0,0=9 1,0=9 2,0=9 3,0=9 4,0=8 5,0=7 6,0=6 7,0=6 15,1=4 21,0=3 22,0=3 23,0=3 24,0=3 25,0=3 26,0=3 27,0=3 28,0=3 29,0=3 30,0=3 14,1=3 8,0=2 9,0=2 10,0=2 11,0=2 12,0=2 13,0=2 14,0=2 15,0=2 16,0=2 17,0=2
@@ -192,6 +217,11 @@ commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = 
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=520 etat5=266 etat6=1019
 destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=5 etat6=364
 presentations_dans_la_fenetre : 37
+etat1_cellules (destination de l'etat 1) : distinctes=76 copies=590 sans_effet=520 cellules_dont_toutes_les_copies_sont_sans_effet=10
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 24,10=31/31 23,10=30/30 25,10=30/30 26,10=30/30 27,10=30/30 0,0=29/28 1,0=29/28 2,0=29/28 3,0=29/28 4,0=29/28 5,0=29/28 6,0=29/28 7,0=29/28 28,10=29/29 29,10=29/29 30,10=29/29 31,10=29/29 0,11=29/29 15,1=5/0 30,27=1/0 31,27=1/0 8,0=1/0 9,0=1/0 10,0=1/0 11,0=1/0 12,0=1/0 13,0=1/0 14,0=1/0 15,0=1/0 16,0=1/0
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 232,992=95/84 224,992=67/56 48,856=61/61 168,832=59/59 176,832=59/59 0,848=30/30 144,1000=29/28 152,1000=29/28 160,1000=29/28 104,840=29/29 112,840=29/29 80,832=29/29 56,1000=20/0 0,768=2/0 232,1000=2/0 168,1000=1/0 176,1000=1/0 64,904=1/0 72,904=1/0 184,1000=1/0 192,1000=1/0 200,1000=1/0 208,1000=1/0 216,1000=1/0 224,1000=1/0
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=4 meme_que_la_precedente=510 premiere=76
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,896=37/14 8,896=37/36 16,896=37/36 24,896=37/36 32,896=37/36 40,896=37/36 48,896=37/36 56,896=37/36
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2492, surface=262016 px, duree VDP estimee=664 ms (11.1 % du temps) ; par code:LxH : D0:8x8=1912 98:8x8=296 D0:10x8=280 D0:256x16=2 D0:256x176=2
 cellules_terrain_redessinees : total=590, distinctes=76, restaurations_vers_pages=1310, autres_HMMM=296 ; top (colonne,ligne=nombre) : 24,10=31 23,10=30 25,10=30 26,10=30 27,10=30 0,0=29 1,0=29 2,0=29 3,0=29 4,0=29 5,0=29 6,0=29 7,0=29 28,10=29 29,10=29 30,10=29 31,10=29 0,11=29 15,1=5 30,27=1 31,27=1 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1
