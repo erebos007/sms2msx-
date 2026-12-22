@@ -2,7 +2,7 @@
 """v18 : ajoute le code de la table de bits (msx/v18/engine_ext.asm, org $AE00 en banque 51) a la ROM.
 Usage : apply_v18.py <rom> <z88dk-z80asm> <engine.map modifie> <engine_orig.map>
 Verifie d'abord que toutes les etiquettes du moteur d'origine sont restees a la meme adresse (sauf L_A511, L_A523, L_A527 supprimees).
-Le run du 21/12 (soir) relance la v18 avec la sonde probe_engine.tcl enrichie (ticks_par_classe) : la ROM ne change pas."""
+Le run du 22/12 relance la v18 avec la sonde probe_engine.tcl enrichie (conversions_par_tick) : la ROM ne change pas."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))

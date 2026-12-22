@@ -20,13 +20,15 @@ set pe_rt [dict create]
 set pe_r18 [dict create]
 set pe_r18chg 0
 set pe_r18prev -1
-set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0]
+set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0 conv 0]
 set pe_cn [dict create]
 set pe_cs [dict create]
+set pe_ch [dict create]
 set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
 set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
 catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
+catch { debug set_bp 0x034a {} {if {$::pe_f >= 800} {dict incr ::pe_tk conv}} }
 proc pe_on_rst {} {
     global pe_f pe_rst pe_rsti pe_rstn pe_rsta
     if {$pe_f < 800} { return }
@@ -44,7 +46,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs pe_ch
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -74,13 +76,16 @@ proc pe_report {} {
         set n [expr {[dict exists $pe_cn $c] ? [dict get $pe_cn $c] : 0}]
         if {$n > 0} {
             set s {}
-            foreach k {tot inl eng sh game} {
+            foreach k {tot inl eng sh game conv} {
                 set v [expr {[dict exists $pe_cs "$c,$k"] ? [dict get $pe_cs "$c,$k"] : 0}]
                 lappend s [format "%s=%.1f" $k [expr {double($v) / $n}]]
             }
-            puts $o "ticks_par_classe (images video par tick : $c ; ticks=$n ; echantillons moyens par tick : [join $s { }] ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu)"
+            puts $o "ticks_par_classe (images video par tick : $c ; ticks=$n ; echantillons moyens par tick : [join $s { }] ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)"
         }
     }
+    set ch {}
+    dict for {k v} $pe_ch { lappend ch "$k=$v" }
+    puts $o "conversions_par_tick (classe/nombre_de_conversions=ticks) : [lsort -dictionary $ch]"
     set tot 0
     dict for {k v} $pe_pc { incr tot $v }
     if {$tot > 0} {
@@ -195,7 +200,7 @@ proc pe_sample {} {
     after time 0.00137 pe_sample
 }
 proc pe_step {} {
-    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev pe_tk pe_cn pe_cs
+    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev pe_tk pe_cn pe_cs pe_ch
     incr pe_f
     set e [peek 0xf00d]
     set t [peek 0xdff9]
@@ -216,7 +221,8 @@ proc pe_step {} {
             set c [expr {$g == 1 ? "1" : ($g <= 3 ? "2-3" : "4+")}]
             dict incr pe_cn $c
             dict for {k v} $pe_tk { dict incr pe_cs "$c,$k" $v }
-            set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0]
+            dict incr pe_ch "$c/[dict get $pe_tk conv]"
+            set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0 conv 0]
             set pe_tlast $pe_f
         }
     }
