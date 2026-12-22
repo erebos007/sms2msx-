@@ -1,4 +1,4 @@
-run: 25  commit: 1af5b2cadf6b95e2886285b2298dda7e34326747
+run: 26  commit: 4ec2ae60972702f22a52fbbd51bb960975c13ca4
 rom : f00b11dc5ac09d63a75709ded9d8b2e7f3064acd0dbfa81d8e2d18d372d7915f
 --- fin du journal de build
 banque 51 : 1885 octets
@@ -23,6 +23,10 @@ ticks_par_classe (images video par tick : 2-3 ; ticks=84 ; echantillons moyens p
 ticks_par_classe (images video par tick : 4+ ; ticks=8 ; echantillons moyens par tick : tot=107.2 inl=0.5 eng=62.9 sh=0.5 game=13.4 conv=11.8 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=88 1/1=30 1/2=11 2-3/0=3 2-3/1=1 2-3/2=1 2-3/6=9 2-3/7=18 2-3/8=5 2-3/9=2 2-3/11=32 2-3/12=12 2-3/14=1 4+/11=2 4+/12=6
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_remap:326 CE1/moteur_lecture_statut:298 CE0/moteur_A1:285 CE1/moteur_attente_vdp:137 CE0/moteur_vdp_cmd:122 CE0/moteur_A0:88 CE0/moteur_A5:86 CE1/moteur_A4:73 CE0/moteur_ptb:56 CE0/moteur_vdp_busy:55 CE1/moteur_A0:54 CE0/moteur_lecture_statut:51 CE0/moteur_A6:51 CE0/moteur_A7:38 CE1/moteur_vdp_busy:30 CE0/moteur_autre:28 CE1/moteur_A5:26 CE0/moteur_pal_nearest:19 CE1/moteur_A1:12 CE0/moteur_attente_vdp:8 CE0/moteur_A3:6 CE0/moteur_palcmp:6 CE1/moteur_vdp_cmd:4 CE0/moteur_l2c:3 CE0/moteur_A2:3 CE1/moteur_autre:2 CE0/moteur_pal_convert:1 CE1/moteur_A6:1
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1002 etat2/D0=36 etat3/98=311 etat5/D0=331
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=517 etat2=10 etat5=156
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=88
+presentations_dans_la_fenetre : 17
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1290, surface=670848 px, duree VDP estimee=1457 ms (24.3 % du temps) ; par code:LxH : D0:8x8=1064 98:8x8=202 D0:256x16=12 D0:256x176=12
 cellules_terrain_redessinees : total=850, distinctes=423, restaurations_vers_pages=24, autres_HMMM=214 ; top (colonne,ligne=nombre) : 24,10=17 25,10=17 26,10=17 27,10=17 28,10=17 29,10=16 30,10=16 31,10=15 0,0=13 1,0=13 2,0=13 3,0=13 4,0=13 5,0=12 0,11=12 1,11=12 6,0=11 7,0=11 22,10=11 23,10=11 15,1=3 12,19=2 13,19=2 14,19=2 15,19=2 17,19=2 18,19=2 19,19=2 20,19=2 21,19=2
@@ -52,6 +56,10 @@ ticks_par_classe (images video par tick : 2-3 ; ticks=32 ; echantillons moyens p
 ticks_par_classe (images video par tick : 4+ ; ticks=1 ; echantillons moyens par tick : tot=203.0 inl=0.0 eng=202.0 sh=0.0 game=1.0 conv=0.0 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=180 1/1=10 1/2=14 1/6=14 1/7=3 2-3/0=13 2-3/1=1 2-3/2=2 2-3/6=2 2-3/7=8 2-3/8=6 4+/0=1
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_A0:243 CE0/moteur_vdp_cmd:234 CE0/moteur_remap:199 CE0/moteur_A4:190 CE0/moteur_A1:170 CE0/moteur_A5:151 CE1/moteur_lecture_statut:151 CE0/moteur_A6:111 CE1/moteur_A0:102 CE1/moteur_vdp_busy:102 CE0/moteur_lecture_statut:96 CE0/moteur_vdp_busy:82 CE0/moteur_A3:69 CE1/moteur_attente_vdp:55 CE0/moteur_A7:50 CE1/moteur_A4:35 CE0/moteur_palcmp:22 CE1/moteur_A5:21 CE0/moteur_ptb:21 CE1/moteur_A1:19 CE0/moteur_autre:18 CE0/moteur_attente_vdp:11 CE1/moteur_vdp_cmd:9 CE1/moteur_A7:5 CE1/moteur_A6:5 CE1/moteur_A3:2 CE0/moteur_A2:1 CE1/moteur_autre:1
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=333 etat2/D0=4 etat3/98=562 etat5/D0=568 etat6/D0=1082
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=264 etat5=530 etat6=520
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat6=16
+presentations_dans_la_fenetre : 70
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2549, surface=270016 px, duree VDP estimee=742 ms (12.4 % du temps) ; par code:LxH : D0:8x8=1431 98:8x8=562 D0:10x8=552 D0:256x16=2 D0:256x176=2
 cellules_terrain_redessinees : total=333, distinctes=64, restaurations_vers_pages=1086, autres_HMMM=568 ; top (colonne,ligne=nombre) : 0,0=34 1,0=34 2,0=34 3,0=34 4,0=34 5,0=34 6,0=34 7,0=34 15,1=6 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1 17,0=1 18,0=1 19,0=1 20,0=1 21,0=1 22,0=1 23,0=1 24,0=1 25,0=1 26,0=1 27,0=1 28,0=1
@@ -81,6 +89,10 @@ ticks_par_classe (images video par tick : 2-3 ; ticks=85 ; echantillons moyens p
 ticks_par_classe (images video par tick : 4+ ; ticks=7 ; echantillons moyens par tick : tot=106.0 inl=0.0 eng=73.4 sh=0.1 game=11.3 conv=7.0 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=94 1/1=29 1/2=3 1/6=2 1/7=2 2-3/0=3 2-3/1=2 2-3/4=8 2-3/6=2 2-3/7=4 2-3/8=13 2-3/9=35 2-3/10=13 2-3/13=1 2-3/14=4 4+/0=2 4+/9=1 4+/10=4
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_remap:335 CE0/moteur_A4:264 CE0/moteur_A1:234 CE0/moteur_vdp_cmd:233 CE0/moteur_A0:156 CE0/moteur_A5:115 CE0/moteur_vdp_busy:105 CE1/moteur_vdp_busy:105 CE1/moteur_lecture_statut:102 CE0/moteur_A3:96 CE1/moteur_A4:92 CE0/moteur_lecture_statut:73 CE1/moteur_A0:72 CE0/moteur_ptb:72 CE0/moteur_A6:62 CE0/moteur_A7:32 CE1/moteur_attente_vdp:32 CE1/moteur_A5:30 CE1/moteur_A1:19 CE0/moteur_autre:18 CE0/moteur_palcmp:11 CE1/moteur_vdp_cmd:8 CE0/moteur_attente_vdp:8 CE1/moteur_A6:4 CE1/moteur_A7:2 CE0/moteur_A2:1 CE1/moteur_autre:1 CE0/moteur_AA:1 CE1/moteur_A3:1
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=713 etat2/D0=4 etat3/98=312 etat5/D0=320 etat6/D0=1510
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=645 etat5=282 etat6=1220
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=24 etat6=554
+presentations_dans_la_fenetre : 40
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2047, surface=232128 px, duree VDP estimee=576 ms (9.6 % du temps) ; par code:LxH : D0:8x8=1627 98:8x8=224 D0:10x8=192 D0:256x16=2 D0:256x176=2
 cellules_terrain_redessinees : total=535, distinctes=74, restaurations_vers_pages=1056, autres_HMMM=232 ; top (colonne,ligne=nombre) : 1,11=34 2,11=33 3,11=33 4,11=33 5,11=30 6,11=29 7,11=29 8,11=29 9,11=29 10,11=29 0,0=21 1,0=21 2,0=21 3,0=21 4,0=21 5,0=21 6,0=21 7,0=21 15,1=4 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1 17,0=1 18,0=1
@@ -110,6 +122,10 @@ ticks_par_classe (images video par tick : 2-3 ; ticks=72 ; echantillons moyens p
 ticks_par_classe (images video par tick : 4+ ; ticks=2 ; echantillons moyens par tick : tot=218.0 inl=0.0 eng=205.5 sh=4.0 game=6.0 conv=3.5 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=183 1/1=25 1/2=13 2-3/0=16 2-3/1=2 2-3/2=1 2-3/5=7 2-3/6=16 2-3/7=9 2-3/8=17 2-3/9=3 2-3/14=1 4+/0=1 4+/7=1
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_remap:340 CE0/moteur_vdp_cmd:269 CE0/moteur_A1:233 CE0/moteur_A0:221 CE0/moteur_A4:200 CE1/moteur_lecture_statut:190 CE0/moteur_A5:145 CE1/moteur_vdp_busy:140 CE1/moteur_A0:132 CE0/moteur_vdp_busy:116 CE0/moteur_A6:114 CE0/moteur_lecture_statut:99 CE0/moteur_A3:80 CE0/moteur_ptb:75 CE1/moteur_attente_vdp:67 CE1/moteur_A4:56 CE0/moteur_A7:48 CE0/moteur_autre:30 CE1/moteur_A1:26 CE1/moteur_A5:25 CE0/moteur_palcmp:22 CE0/moteur_pal_nearest:19 CE0/moteur_attente_vdp:13 CE1/moteur_A6:12 CE1/moteur_vdp_cmd:11 CE0/moteur_l2c:3 CE1/moteur_autre:2 CE0/moteur_pal_convert:1 CE1/moteur_A3:1
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=665 etat2/D0=8 etat3/98=624 etat5/D0=636 etat6/D0=1266
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=482 etat5=567 etat6=680
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat6=185
+presentations_dans_la_fenetre : 53
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2301, surface=349696 px, duree VDP estimee=873 ms (14.6 % du temps) ; par code:LxH : D0:8x8=1455 98:8x8=442 D0:10x8=396 D0:256x16=4 D0:256x176=4
 cellules_terrain_redessinees : total=548, distinctes=201, restaurations_vers_pages=867, autres_HMMM=444 ; top (colonne,ligne=nombre) : 0,0=26 1,0=26 2,0=26 3,0=26 4,0=26 5,0=26 6,0=26 7,0=26 14,10=6 15,10=6 16,10=6 17,10=6 18,10=6 19,10=6 15,1=5 21,10=5 22,10=4 20,10=3 25,24=2 26,24=2 27,24=2 28,24=2 29,24=2 30,24=2 31,24=2 0,25=2 1,25=2 2,25=2 3,25=2 4,25=2
@@ -139,6 +155,10 @@ ticks_par_classe (images video par tick : 2-3 ; ticks=35 ; echantillons moyens p
 ticks_par_classe (images video par tick : 4+ ; ticks=2 ; echantillons moyens par tick : tot=414.5 inl=0.0 eng=176.0 sh=1.5 game=47.0 conv=4.0 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=256 1/1=4 1/2=4 1/3=1 1/4=1 1/6=1 2-3/0=25 2-3/2=1 2-3/3=1 2-3/5=1 2-3/6=2 2-3/7=2 2-3/8=3 4+/0=1 4+/8=1
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_A1:372 CE0/moteur_remap:351 CE0/moteur_A0:309 CE0/moteur_vdp_cmd:259 CE1/moteur_lecture_statut:203 CE0/moteur_A5:168 CE0/moteur_pal_nearest:160 CE0/moteur_A6:149 CE0/moteur_lecture_statut:147 CE0/moteur_A4:141 CE1/moteur_A0:114 CE0/moteur_vdp_busy:89 CE1/moteur_A4:83 CE1/moteur_attente_vdp:81 CE0/moteur_A7:80 CE1/moteur_vdp_busy:79 CE0/moteur_A3:43 CE1/moteur_A5:39 CE0/moteur_autre:30 CE0/moteur_palcmp:24 CE1/moteur_A1:24 CE0/moteur_l2c:22 CE0/moteur_attente_vdp:18 CE0/moteur_pal_convert:10 CE1/moteur_A6:9 CE0/moteur_ptb:7 CE1/moteur_vdp_cmd:3 CE1/moteur_autre:2 CE1/moteur_A3:2 CE0/moteur_A2:1 CE0/moteur_AA:1
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1020 etat2/D0=4 etat3/98=742 etat5/D0=732 etat6/D0=771
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=283 etat5=679 etat6=734
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat6=16
+presentations_dans_la_fenetre : 72
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2482, surface=360414 px, duree VDP estimee=904 ms (15.1 % du temps) ; par code:LxH : D0:8x8=1578 98:8x8=461 D0:10x8=411 98:8x1=10 D0:10x1=8 D0:256x192=4 98:8x2=4 D0:10x2=4 98:8x7=1 D0:10x7=1
 cellules_terrain_redessinees : total=1020, distinctes=896, restaurations_vers_pages=511, autres_HMMM=475 ; top (colonne,ligne=nombre) : 0,0=9 1,0=9 2,0=9 3,0=9 4,0=8 5,0=7 6,0=6 7,0=6 15,1=4 21,0=3 22,0=3 23,0=3 24,0=3 25,0=3 26,0=3 27,0=3 28,0=3 29,0=3 30,0=3 14,1=3 8,0=2 9,0=2 10,0=2 11,0=2 12,0=2 13,0=2 14,0=2 15,0=2 16,0=2 17,0=2
@@ -168,6 +188,10 @@ ticks_par_classe (images video par tick : 2-3 ; ticks=49 ; echantillons moyens p
 ticks_par_classe (images video par tick : 4+ ; ticks=1 ; echantillons moyens par tick : tot=363.0 inl=0.0 eng=350.0 sh=5.0 game=7.0 conv=5.0 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=94 1/1=23 1/2=9 1/3=10 1/4=26 1/5=9 1/8=4 2-3/0=2 2-3/1=8 2-3/3=2 2-3/4=2 2-3/5=9 2-3/7=3 2-3/8=11 2-3/9=8 2-3/10=1 2-3/11=1 2-3/12=2 4+/5=1
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_remap:341 CE0/moteur_A4:231 CE0/moteur_A1:223 CE0/moteur_vdp_cmd:188 CE0/moteur_A0:136 CE1/moteur_vdp_busy:119 CE0/moteur_A5:95 CE1/moteur_lecture_statut:93 CE0/moteur_vdp_busy:90 CE0/moteur_A3:82 CE0/moteur_lecture_statut:71 CE1/moteur_A4:62 CE1/moteur_A0:50 CE0/moteur_A6:47 CE1/moteur_attente_vdp:40 CE0/moteur_A7:25 CE1/moteur_A1:20 CE1/moteur_A5:19 CE0/moteur_ptb:15 CE0/moteur_autre:12 CE1/moteur_vdp_cmd:12 CE0/moteur_palcmp:10 CE0/moteur_attente_vdp:5 CE1/moteur_A6:2 CE1/moteur_A3:2 CE1/moteur_A7:2 CE1/moteur_autre:1 CE0/moteur_AA:1
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=590 etat2/D0=4 etat3/98=296 etat5/D0=296 etat6/D0=1306
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=520 etat5=266 etat6=1019
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=5 etat6=364
+presentations_dans_la_fenetre : 37
 
 commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2492, surface=262016 px, duree VDP estimee=664 ms (11.1 % du temps) ; par code:LxH : D0:8x8=1912 98:8x8=296 D0:10x8=280 D0:256x16=2 D0:256x176=2
 cellules_terrain_redessinees : total=590, distinctes=76, restaurations_vers_pages=1310, autres_HMMM=296 ; top (colonne,ligne=nombre) : 24,10=31 23,10=30 25,10=30 26,10=30 27,10=30 0,0=29 1,0=29 2,0=29 3,0=29 4,0=29 5,0=29 6,0=29 7,0=29 28,10=29 29,10=29 30,10=29 31,10=29 0,11=29 15,1=5 30,27=1 31,27=1 8,0=1 9,0=1 10,0=1 11,0=1 12,0=1 13,0=1 14,0=1 15,0=1 16,0=1
