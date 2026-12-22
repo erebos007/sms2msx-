@@ -1,0 +1,221 @@
+{
+  "baseline_commit": "64e12237b5b15025fb90b578b06840f4adc0f202",
+  "native_route_ticks": 1800,
+  "identical_native_route": true,
+  "pair_disabled": {
+    "rejected_ticks": [
+      80,
+      82,
+      84,
+      86,
+      88,
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110
+    ],
+    "nominal_early_cost": 124,
+    "earlyline": 120,
+    "cap": 208,
+    "recovered_at": 113,
+    "native_signature_identical": true,
+    "publications": 166
+  },
+  "front_negative": {
+    "reject_tick": 112,
+    "front": 1,
+    "earlyline": 120,
+    "cost_early": 124,
+    "recovered_at": 115,
+    "native_signature_identical": true
+  },
+  "revisit_disabled": {
+    "rejected_ticks": [
+      146,
+      148,
+      150,
+      152,
+      154,
+      156,
+      158,
+      160,
+      162,
+      164,
+      166,
+      168,
+      170,
+      172,
+      174
+    ],
+    "publications": 167,
+    "native_signature_identical": true
+  },
+  "revisit_evidence": {
+    "revisit": [
+      {
+        "tick": 146,
+        "front": 1,
+        "target": 0,
+        "logical_cut": 120,
+        "earlyline": 64,
+        "cost_early": 124,
+        "margin_ms": 2.448356
+      }
+    ],
+    "revisit-pal": [
+      {
+        "tick": 146,
+        "front": 1,
+        "target": 0,
+        "logical_cut": 120,
+        "earlyline": 64,
+        "cost_early": 124,
+        "margin_ms": 2.413435
+      }
+    ],
+    "revisit-ascii8": [
+      {
+        "tick": 146,
+        "front": 1,
+        "target": 0,
+        "logical_cut": 120,
+        "earlyline": 64,
+        "cost_early": 124,
+        "margin_ms": 2.448356
+      }
+    ]
+  },
+  "multi-ntsc": {
+    "physical_commands": [
+      7212,
+      7212
+    ],
+    "min_early_to_vblank_ms": [
+      0.747581,
+      0.740597
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "multi-pal": {
+    "physical_commands": [
+      6673,
+      6673
+    ],
+    "min_early_to_vblank_ms": [
+      2.14748,
+      2.14748
+    ],
+    "min_stream_to_vblank_ms": [
+      1.563327,
+      1.564724
+    ],
+    "min_predeadline_margin_ms": [
+      7.65209,
+      7.65209
+    ]
+  },
+  "multi-ascii8": {
+    "physical_commands": [
+      7212,
+      7212
+    ],
+    "min_early_to_vblank_ms": [
+      0.747581,
+      0.725232
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "edges": {
+    "physical_commands": [
+      1300,
+      1300
+    ],
+    "min_early_to_vblank_ms": [
+      0.722438,
+      0.630248
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "unions": {
+    "physical_commands": [
+      1198,
+      1198
+    ],
+    "min_early_to_vblank_ms": [
+      0.917994,
+      0.924978
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      2.67995,
+      2.67995
+    ]
+  },
+  "middle": {
+    "physical_commands": [
+      1270,
+      1270
+    ],
+    "min_early_to_vblank_ms": [
+      0.750375,
+      0.688914
+    ],
+    "min_stream_to_vblank_ms": [
+      1.06466,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "pair": {
+    "physical_commands": [
+      1112,
+      1112
+    ],
+    "min_early_to_vblank_ms": [
+      0.740597,
+      0.684724
+    ],
+    "min_stream_to_vblank_ms": [
+      1.06466,
+      1.06466
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  }
+}
