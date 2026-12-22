@@ -17,7 +17,6 @@ set pe_rsti [dict create]
 set pe_rstn 0
 set pe_rsta 0
 set pe_rt [dict create]
-set pe_rs [dict create]
 set pe_r18 [dict create]
 set pe_r18chg 0
 set pe_r18prev -1
@@ -25,6 +24,7 @@ set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0 conv 0]
 set pe_cn [dict create]
 set pe_cs [dict create]
 set pe_ch [dict create]
+set pe_ov [dict create]
 set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
 set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
@@ -47,7 +47,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_rs pe_r18 pe_r18chg pe_cn pe_cs pe_ch
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs pe_ch pe_ov
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -87,6 +87,14 @@ proc pe_report {} {
     set ch {}
     dict for {k v} $pe_ch { lappend ch "$k=$v" }
     puts $o "conversions_par_tick (classe/nombre_de_conversions=ticks) : [lsort -dictionary $ch]"
+    if {[dict size $pe_ov] > 0} {
+        set pl {}
+        dict for {k v} $pe_ov { lappend pl [list $k $v] }
+        set pl [lsort -integer -decreasing -index 1 $pl]
+        set s {}
+        foreach p [lrange $pl 0 39] { lappend s [join $p :] }
+        puts $o "moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : [join $s { }]"
+    }
     set tot 0
     dict for {k v} $pe_pc { incr tot $v }
     if {$tot > 0} {
@@ -106,13 +114,6 @@ proc pe_report {} {
         set s {}
         foreach p [lrange $pl 0 29] { lappend s [join $p :] }
         puts $o "cpu_etage2_par_routine (echantillons : nombre, total=$tr) : [join $s { }]"
-    }
-    set tq 0
-    dict for {k v} $pe_rs { incr tq $v }
-    if {$tq > 0} {
-        set s {}
-        foreach k [lsort -integer [dict keys $pe_rs]] { lappend s [format "%X:%d" [expr {$k << 5}] [dict get $pe_rs $k]] }
-        puts $o "cpu_ram_ed00_par_tranche_de_32_octets (adresse de debut : echantillons, total=$tq ; code v15 des \$ED20, code v14 des \$EE40, file des \$EF60) : [join $s { }]"
     }
     set tb 0
     dict for {k v} $pe_pcb { incr tb $v }
@@ -142,7 +143,7 @@ proc pe_report {} {
     close $o
 }
 proc pe_sample {} {
-    global pe_f pe_eng pe_pc pe_pcb pe_rt pe_rs pe_tk
+    global pe_f pe_eng pe_pc pe_pcb pe_rt pe_tk pe_ov
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
@@ -173,6 +174,8 @@ proc pe_sample {} {
             } else {
                 set k moteur_autre
             }
+            if {[catch {debug read "VDP status regs" 2} s2]} { set s2 0 }
+            dict incr pe_ov "CE[expr {$s2 & 1}]/$k"
         } elseif {$pc >= 0xe000} {
             set k "etage2_[format {%X} [expr {$pc >> 8}]]"
         } elseif {$pc >= 0xc000} {
@@ -195,7 +198,6 @@ proc pe_sample {} {
         if {$pc >= 0xe000 && !$pe_eng} {
             global pe_rt_starts pe_rt_names
             dict incr pe_rt [lindex $pe_rt_names [lsearch -integer -bisect $pe_rt_starts $pc]]
-            if {$pc >= 0xed00} { dict incr pe_rs [expr {$pc >> 5}] }
         }
         if {([vdpreg 1] & 0x40) == 0} {
             if {$pc >= 0xe000 && !$pe_eng} {
