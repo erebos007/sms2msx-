@@ -1,0 +1,8 @@
+{
+  "reject_tick": 112,
+  "front": 1,
+  "earlyline": 120,
+  "cost_early": 124,
+  "recovered_at": 115,
+  "native_signature_identical": true
+}
