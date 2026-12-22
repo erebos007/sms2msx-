@@ -1,4 +1,4 @@
-run: 83  commit: 3853a20bf313d1d829428b14f5ea4eaf0ccc0208
+run: 85  commit: 68b502cccd58e1416e381687828ed6734432191e
 ng_v6_stage1 : 524288 octets  sha256 4194c107cd990441df0622295c2cbe71e0271faa0e830ab3a1c6cb822ec4a06d
 ng_v6_intro : 524288 octets  sha256 7800706d012af0becf71c5ca6fa9044d3271606a3935c2827d7bf5026b7dc168
 --- fin du journal de build (stage 1)
@@ -21,7 +21,7 @@ v11 : rattrapage du defilement par R#18 (97 octets en banque 51, $A940)
 SHA-256 : 7800706d012af0becf71c5ca6fa9044d3271606a3935c2827d7bf5026b7dc168
 ECART par rapport a la v11 directe (normal pour la variante avec intro)
 --- analyse des captures (walk, images 1000 a 1299)
-carte des differences, image 807 decalage dominant -24
+carte des differences, image 803 decalage dominant -24
   ................
   ...x############
   ...xxx###xxxx###
@@ -31,11 +31,11 @@ carte des differences, image 807 decalage dominant -24
   ...####x######x#
   ...####x######x#
   ...####x######x#
-  ...xxx#x#xx#x#x#
-  ...xxx#x#xx#x#x#
+  ...xxx#x#x#xx#x#
+  ...xxx#x###xx#x#
   ...x###########x
   ................
-carte des differences, image 847 decalage dominant 0
+carte des differences, image 835 decalage dominant 0
   ................
   ..xxxxxxxxxxx...
   ..x#x#xxxx#x#xx.
@@ -49,35 +49,49 @@ carte des differences, image 847 decalage dominant 0
   .x##############
   .x##############
   ................
-carte des differences, image 1013 decalage dominant 0
+carte des differences, image 998 decalage dominant 0
   ................
   ...xxxxxxxxxxxxx
   ..x#x..xxx#xxxxx
-  ..x#.....x#..xx.
-  ..x###x##x##xxx#
-  ..x######x######
-  ..x######x######
-  ..x######x######
-  ..x######x######
-  ..x#xxxxxx#xxx#x
-  ..x#xxxxxx#x##xx
+  ..x#.....x#..x..
+  ..x#xxxxxx#xxxxx
+  ..x######x###x##
+  ..x######x###x##
+  ..x######x###x##
+  ..x######x###x##
+  ..x#xxxxxx#xxxxx
+  ..x#xxxxxx#xx#xx
   ..########xx####
   ................
-carte des differences, image 1040 decalage dominant 0
+carte des differences, image 1017 decalage dominant 0
   ................
-  ....xxxxxxxxxxxx
-  ...xx....x..xxxx
-  ...x......x.....
-  ...xxxxxx.xxxxxx
-  ...x#####.xx#x##
-  ...x#####.x##x##
-  ...xx####.x##x##
-  ...x#####.x##x##
-  ...xxxxxx.xxxxxx
+  ...xxxxxxxxxxxxx
+  ...xx..xxxxxxxxx
+  ..xx.....xx...x.
+  ..xx##x##xx#xxx#
+  ..xx#####xx##x##
+  ..xx#####xx##x##
+  ..xx#####xx##x##
+  ..xx#####xx##x##
   ..xxxxxxxxxxxxxx
-  ..xxxxxxxxxxxxx.
+  ..xxxxxxxxxxxxxx
+  ..xxxxxxxxxxxxxx
   ................
-carte des differences, image 1075 decalage dominant -22
+carte des differences, image 1038 decalage dominant 1
+  ................
+  ...xxxxxxxxxxxxx
+  ...xx....x..xxxx
+  ................
+  ....xxxxx..xx.xx
+  ....x#x#x..xxxxx
+  ....x#x#x..xxxxx
+  ....xxx#x..xxxxx
+  ....x#x#x..xxxxx
+  .....xxx....xxx.
+  ..xxxxxxxx..xxx.
+  ..........xx....
+  ................
+carte des differences, image 1063 decalage dominant -22
   ................
   ....xxxxxxxxxx##
   ...xxxx.xxxxxxxx
@@ -91,36 +105,26 @@ carte des differences, image 1075 decalage dominant -22
   ...xx#xx#xxxxxxx
   ...xxxxxxxxxxxxx
   ................
-carte des differences, image 1099 decalage dominant 0
-  ................
-  ...xxxxxxxxxxxxx
-  ...xxx#xxxxxx#xx
-  .....x#.....x#..
-  ..xxxx#xxxxxx#xx
-  ..###x######x###
-  ..###x######x###
-  ..###x######x###
-  ..###x######x###
-  ..x##x#xxxxxx#xx
-  ..x#x##xxxxxx#xx
-  ..###########xx#
-  ................
-paires analysees : 699 {'fixe': 685, 'uniforme': 3, 'dechire': 0, 'inconnu': 11} | uniformes vers l avant : 3 | en arriere : 0
+paires analysees : 699 {'fixe': 681, 'uniforme': 5, 'dechire': 1, 'inconnu': 12} | uniformes vers l avant : 4 | en arriere : 1
 images avec changement de R#2 : [816, 830, 841, 848, 855, 862, 869, 875, 885, 895, 905, 915, 925, 935, 945, 951, 957, 962, 966, 969, 973, 977, 981, 985, 989, 993, 997, 1001, 1021, 1030, 1034, 1038, 1042, 1046, 1051, 1059, 1068, 1075, 1084, 1092] (total 88)
-(807, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.43, 0.79, 0.55], 'sans bascule R2 proche')
-(827, 'uniforme', [-20, -20, -20, -20, -20, -20, -20, -20], [1.0, 0.98, 0.92, 0.9, 0.92, 0.91, 0.93, 0.94], 'sans bascule R2 proche')
-(847, 'inconnu', [-24, -12, -21, -21, -21, -21, -12, -12], [0.79, 0.66, 0.3, 0.31, 0.3, 0.33, 0.67, 0.8], 'R2 change en [848]')
-(1013, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.84, 0.72, 0.35, 0.35, 0.35, 0.39, 0.72, 0.51], 'sans bascule R2 proche')
-(1040, 'inconnu', [0, 13, -2, 2, -1, 2, 0, 2], [0.99, 0.96, 0.67, 0.65, 0.66, 0.7, 0.96, 0.81], 'sans bascule R2 proche')
-(1075, 'inconnu', [-22, -18, -19, -19, -14, -18, -22, -22], [0.97, 0.87, 0.46, 0.47, 0.46, 0.49, 0.83, 0.74], 'R2 change en [1075]')
-(1099, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.48, 0.77, 0.56], 'sans bascule R2 proche')
-(1200, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.95, 0.95, 0.95, 0.94, 0.93, 0.96], 'R2 change en [1201]')
-(1220, 'inconnu', [-23, -23, -23, -23, -23, -23, -9, -9], [0.83, 0.67, 0.35, 0.35, 0.36, 0.37, 0.69, 0.82], 'sans bascule R2 proche')
-(1240, 'uniforme', [-9, -9, -9, -9, -9, -9, -9, -9], [1.0, 0.99, 0.93, 0.94, 0.93, 0.93, 0.93, 0.94], 'sans bascule R2 proche')
-(1386, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.84, 0.72, 0.35, 0.35, 0.35, 0.39, 0.72, 0.51], 'sans bascule R2 proche')
-(1412, 'inconnu', [0, 13, -2, 2, -1, 2, 0, 2], [0.99, 0.96, 0.67, 0.65, 0.66, 0.7, 0.96, 0.82], 'R2 change en [1412]')
-(1447, 'inconnu', [-22, -18, -19, -19, -14, -18, -21, -22], [0.97, 0.87, 0.46, 0.47, 0.46, 0.49, 0.83, 0.74], 'sans bascule R2 proche')
-(1471, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.47, 0.76, 0.56], 'R2 change en [1472]')
+(803, 'inconnu', [-24, -24, -24, -24, -24, -24, -24, -24], [0.9, 0.78, 0.39, 0.39, 0.38, 0.43, 0.79, 0.55], 'sans bascule R2 proche')
+(819, 'uniforme', [-20, -20, -20, -20, -20, -20, -20, -20], [1.0, 0.98, 0.92, 0.9, 0.92, 0.91, 0.93, 0.94], 'sans bascule R2 proche')
+(835, 'inconnu', [-24, -12, -21, -21, -21, -21, -12, -12], [0.79, 0.66, 0.3, 0.31, 0.3, 0.33, 0.67, 0.8], 'sans bascule R2 proche')
+(998, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.79, 0.56], 'R2 change en [997]')
+(1017, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
+(1038, 'dechire', [0, 1, -1, 1, 1, 1, 0, 1], [1.0, 0.99, 0.85, 0.82, 0.83, 0.86, 0.99, 0.94], 'R2 change en [1038]')
+(1063, 'inconnu', [-22, -18, -19, -19, -14, -18, -22, -22], [0.97, 0.87, 0.46, 0.47, 0.46, 0.49, 0.83, 0.74], 'sans bascule R2 proche')
+(1081, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.48, 0.77, 0.56], 'sans bascule R2 proche')
+(1161, 'uniforme', [-6, -6, -6, -6, -6, -6, -6, -6], [1.0, 1.0, 1.0, 1.0, 1.0, 0.98, 0.95, 0.81], 'sans bascule R2 proche')
+(1178, 'uniforme', [6, 6, 6, 6, 6, 6, 6, 6], [1.0, 1.0, 1.0, 1.0, 1.0, 0.98, 0.95, 0.8], 'sans bascule R2 proche')
+(1194, 'uniforme', [-14, -14, -14, -14, -14, -14, -14, -14], [1.0, 0.99, 0.95, 0.95, 0.95, 0.94, 0.93, 0.96], 'sans bascule R2 proche')
+(1205, 'inconnu', [-23, -23, -23, -23, -23, -23, -9, -9], [0.83, 0.67, 0.35, 0.35, 0.36, 0.37, 0.69, 0.82], 'sans bascule R2 proche')
+(1221, 'uniforme', [-9, -9, -9, -9, -9, -9, -9, -9], [1.0, 0.99, 0.93, 0.94, 0.93, 0.93, 0.89, 0.95], 'sans bascule R2 proche')
+(1369, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.85, 0.79, 0.48, 0.46, 0.45, 0.51, 0.79, 0.56], 'sans bascule R2 proche')
+(1389, 'inconnu', [0, 0, 0, 0, 0, 0, 0, 0], [0.94, 0.85, 0.48, 0.47, 0.49, 0.52, 0.83, 0.7], 'sans bascule R2 proche')
+(1409, 'inconnu', [0, 13, -2, 2, -1, 2, 0, 2], [0.99, 0.96, 0.67, 0.65, 0.66, 0.7, 0.96, 0.82], 'R2 change en [1408]')
+(1434, 'inconnu', [-22, -18, -19, -19, -14, -18, -21, -22], [0.97, 0.87, 0.46, 0.47, 0.46, 0.49, 0.83, 0.74], 'sans bascule R2 proche')
+(1452, 'inconnu', [-23, 0, 0, 0, 0, 0, 0, 0], [0.87, 0.79, 0.45, 0.43, 0.4, 0.47, 0.76, 0.56], 'sans bascule R2 proche')
 --- openMSX walk
 frame=1 mode=255 stage=255 act=255 ticks=0 presentations=0
 frame=16 mode=0 stage=51 act=51 ticks=1 presentations=0
@@ -149,6 +153,7 @@ ticks_par_classe (images video par tick : 1 ; ticks=540 ; echantillons moyens pa
 ticks_par_classe (images video par tick : 2-3 ; ticks=152 ; echantillons moyens par tick : tot=31.9 inl=0.2 eng=15.4 sh=3.5 game=7.9 conv=5.0 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 ticks_par_classe (images video par tick : 4+ ; ticks=3 ; echantillons moyens par tick : tot=121.3 inl=0.0 eng=31.3 sh=5.7 game=38.7 conv=7.7 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=317 1/1=47 1/2=48 1/3=45 1/4=55 1/5=15 1/6=1 1/7=5 1/8=4 1/9=3 2-3/0=43 2-3/1=2 2-3/2=3 2-3/3=2 2-3/4=5 2-3/5=37 2-3/6=6 2-3/7=5 2-3/8=18 2-3/9=15 2-3/10=1 2-3/11=3 2-3/12=6 2-3/13=5 2-3/14=1 4+/7=1 4+/8=2
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=135 marquees_sales=0 exemples=27,2/31,2/0,3/29,4/31,4/29,5/29,6/0,24/1,24/2,24/3,24/4,24 ; image1100 : obsoletes_non_marquees=135 marquees_sales=0 exemples=25,2/26,2/30,2/26,3/28,4/28,5/28,6/0,24/1,24/2,24/3,24/4,24 ; image1190 : obsoletes_non_marquees=142 marquees_sales=2 exemples=25,2/26,2/27,2/30,2/31,2/0,3/26,3/28,4/29,4/31,4/28,5/29,5
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE1/moteur_lecture_statut:729 CE0/moteur_pal_nearest:565 CE0/moteur_A1:518 CE0/moteur_vdp_cmd:460 CE0/moteur_A4:407 CE0/moteur_A0:349 CE1/moteur_attente_vdp:326 CE0/moteur_vdp_busy:299 CE0/moteur_A5:292 CE1/moteur_vdp_busy:275 CE1/moteur_A0:164 CE0/moteur_A3:159 CE0/moteur_A6:151 CE1/moteur_A4:141 CE0/moteur_ajust_r18:138 CE0/moteur_lecture_statut:115 CE0/moteur_ptb:108 CE0/moteur_l2c:96 CE0/moteur_A7:86 CE1/moteur_A5:60 CE0/moteur_autre:44 CE1/moteur_A1:40 CE1/moteur_ajust_r18:38 CE0/moteur_palcmp:36 CE0/moteur_pal_convert:29 CE1/moteur_vdp_cmd:22 CE0/moteur_attente_vdp:13 CE0/moteur_remap:12 CE0/moteur_A2:10 CE1/moteur_autre:7
 commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1413 etat2/D0=78 etat3/98=901 etat5/D0=893 etat6/D0=2298
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=1193 etat2=22 etat5=407 etat6=1624
@@ -251,6 +256,7 @@ ticks_par_classe (images video par tick : 1 ; ticks=4405 ; echantillons moyens p
 ticks_par_classe (images video par tick : 2-3 ; ticks=1381 ; echantillons moyens par tick : tot=30.2 inl=0.1 eng=13.0 sh=4.0 game=8.4 conv=5.4 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 ticks_par_classe (images video par tick : 4+ ; ticks=35 ; echantillons moyens par tick : tot=426.4 inl=0.0 eng=67.1 sh=2.0 game=82.1 conv=2.2 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
 conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=2620 1/1=560 1/2=253 1/3=204 1/4=485 1/5=169 1/6=22 1/7=38 1/8=37 1/9=17 2-3/0=234 2-3/1=45 2-3/2=16 2-3/3=10 2-3/4=124 2-3/5=355 2-3/6=38 2-3/7=84 2-3/8=272 2-3/9=91 2-3/10=37 2-3/11=9 2-3/12=28 2-3/13=38 4+/0=33 4+/5=1 4+/72=1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1100 : obsoletes_non_marquees=0 marquees_sales=274 exemples= ; image1190 : obsoletes_non_marquees=0 marquees_sales=274 exemples=
 moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_A4:5880 CE0/moteur_vdp_cmd:5484 CE0/moteur_A1:5412 CE0/moteur_vdp_busy:3593 CE1/moteur_vdp_busy:3379 CE0/moteur_A0:3237 CE0/moteur_A5:2503 CE0/moteur_A3:2156 CE0/moteur_remap:1805 CE1/moteur_A0:1789 CE0/moteur_ajust_r18:1702 CE1/moteur_A4:1627 CE0/moteur_A6:1595 CE1/moteur_lecture_statut:1381 CE0/moteur_lecture_statut:1301 CE0/moteur_ptb:1236 CE0/moteur_A7:815 CE0/moteur_pal_nearest:803 CE1/moteur_A5:675 CE1/moteur_A1:516 CE0/moteur_autre:372 CE1/moteur_attente_vdp:355 CE0/moteur_palcmp:332 CE1/moteur_ajust_r18:280 CE1/moteur_vdp_cmd:246 CE0/moteur_attente_vdp:130 CE0/moteur_l2c:112 CE0/moteur_pal_convert:39 CE1/moteur_autre:31 CE1/moteur_A3:16 CE1/moteur_A6:14 CE1/moteur_A7:10 CE0/moteur_A2:5
 commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=15685 etat2/D0=20 etat3/98=8681 etat3/C0=1 etat4/C0=2 etat5/D0=8664 etat6/C0=1 etat6/D0=34012
 hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=13167 etat5=7922 etat6=25250
