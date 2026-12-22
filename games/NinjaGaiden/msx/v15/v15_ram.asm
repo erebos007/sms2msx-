@@ -1,8 +1,9 @@
 ; v15 : blocs d'animation de tuiles non alignes (ou sans miroir) servis par une zone miroir dediee.
 ; Code copie en RAM $ED20 au demarrage (depuis la banque 51, $AD00), table d'alias a la suite (ajoutee par apply_v15.py).
-; Equates L_E114, tile_sh et mt_defer ajoutes en tete par apply_v15.py (tile_sh et mt_defer = code RAM v14 en $EE40).
+; Equates L_E114, tile_sh, mt_defer et md_room ajoutes en tete par apply_v15.py (tile_sh, mt_defer et md_room = code RAM v14 en $EE40).
 ; Contrat : l'adresse source du jeu (OB_SRC) et la banque du jeu (L_E114) ne changent pas. Pour une tuile couverte par la table,
 ; la file differee de la v14 recoit l'adresse miroir (AL_SRC) et la banque pseudo AL_PB, dont l'entree de L_E003 designe la zone miroir.
+; File pleine : md_room convertit la plus ancienne tuile (au lieu de vider toute la file par le chemin v14), puis la tuile est enfilee.
 OB_SRC   equ $F0F0
 QCNT     equ $ED10
 DEFER    equ $ED12
@@ -10,7 +11,7 @@ AL_SRC   equ $ED19
 AL_PB    equ 1
     org $ED20
 
-; remplace `call mt_defer` de msx_outi32 : HL = (V_ADDR). Alias trouve et file non pleine : DEFER = 2 ; sinon comportement v14.
+; remplace `call mt_defer` de msx_outi32 : HL = (V_ADDR). Alias trouve : DEFER = 2 (apres md_room si la file est pleine) ; sinon comportement v14.
 mt_defer2:
     push hl
     call al_find
@@ -18,7 +19,7 @@ mt_defer2:
     jp nc,mt_defer
     ld a,(QCNT)
     cp 32
-    jp nc,mt_defer
+    call nc,md_room
     ld a,2
     ld (DEFER),a
     ret

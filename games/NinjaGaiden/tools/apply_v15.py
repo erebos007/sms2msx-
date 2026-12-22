@@ -4,7 +4,8 @@ Usage : apply_v15.py <rom> <z88dk-z80asm> <stage2.map> <anim_overlay.bin> <anim_
 - la zone miroir (anim_extract.py) est ecrite dans les banques 52 et 53 ; la banque pseudo 1 de L_E003 (entree $E004) la designe ;
 - msx/v15/v15_ram.asm (org $ED20) + la table d'alias sont ecrits en banque 51 ($AD00) et recopies en RAM au demarrage par v15_init,
   place dans le corps mort de l'ancien sh_try, a la suite de v14_init (dont le dernier saut est redirige) ;
-- `call mt_defer` de msx_outi32 et le saut de $E013 (tile_sh) sont rediriges vers mt_defer2 et tile_sh2."""
+- `call mt_defer` de msx_outi32 et le saut de $E013 (tile_sh) sont rediriges vers mt_defer2 et tile_sh2 ;
+- md_room (v14_ram.asm) est exporte vers v15_ram.asm : file pleine = conversion de la plus ancienne tuile seulement."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -26,10 +27,11 @@ def main(rom_path, z80asm, map_path, ovl_path, tab_path):
     hdr14 = ''.join('%-12s equ $%04X\n' % (k, s[k]) for k in v14.NEED)
     body14 = (Path(v14.__file__).resolve().parent.parent / 'msx' / 'v14' / 'v14_ram.asm').read_text()
     _, rm = v14.assemble(z80asm, 'v14_ram.asm', hdr14 + body14)
-    for k in ('tile_sh', 'mt_defer'):
+    for k in ('tile_sh', 'mt_defer', 'md_room'):
         if k not in rm:
             sys.exit('etiquette absente de v14_ram.map : ' + k)
-    hdr15 = 'L_E114      equ $%04X\ntile_sh     equ $%04X\nmt_defer    equ $%04X\n' % (s['L_E114'], rm['tile_sh'], rm['mt_defer'])
+    hdr15 = ('L_E114      equ $%04X\ntile_sh     equ $%04X\nmt_defer    equ $%04X\nmd_room     equ $%04X\n'
+             % (s['L_E114'], rm['tile_sh'], rm['mt_defer'], rm['md_room']))
     body15 = (Path(__file__).resolve().parent.parent / 'msx' / 'v15' / 'v15_ram.asm').read_text()
     ram2, m2 = v14.assemble(z80asm, 'v15_ram.asm', hdr15 + body15 + Path(tab_path).read_text())
     for k in ('mt_defer2', 'tile_sh2', 'al_find', 'AL_TAB'):

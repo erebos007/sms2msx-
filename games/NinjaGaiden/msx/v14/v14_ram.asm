@@ -3,7 +3,8 @@
 ; Le jeu SMS envoie une tuile (msx_outi32, chemin rapide) : au lieu de convertir tout de suite (environ 3 300 cycles), on note (adresse SMS de la tuile,
 ; pointeur source en ROM, banque courante) et on rend la main (environ 400 cycles). La conversion (sh_try v9, $034A) est faite plus tard, une tuile par
 ; tour de la boucle d'attente d'image (msx_wfc), interruptions coupees, hors des fenetres ou le moteur lit les stocks de tuiles (L_EBC9).
-; Ordre : toute ecriture de motif immediate (file pleine, source non eligible, conv_row) vide d'abord la file.
+; Ordre : toute ecriture de motif immediate (source non eligible, conv_row) vide d'abord la file.
+; File pleine et tuile eligible : md_room convertit seulement la plus ancienne tuile (ordre FIFO conserve), puis la nouvelle est enfilee.
 ; L'activation des cellules sales (mark_tdirty) se fait au moment de la conversion, pas de l'envoi, pour que les cellules soient redessinees avec le contenu final.
 ; Les equates des etiquettes de l'etage 2 (mark_tdirty, calc_off, msx_bank_a, L_E114, L_E003, L_EBDD, L_EBC9, L_EBCA, L_EA0C) sont ajoutes en tete par apply_v14.py.
 V_ADDR   equ $F003
@@ -68,9 +69,6 @@ tile_sh:
 
 ; remplace `call mark_tdirty` de msx_outi32 (chemin rapide) : HL = (V_ADDR)
 mt_defer:
-    ld a,(QCNT)
-    cp 32
-    jr nc,md_no
     push hl
     ld hl,(OB_SRC)
     ld a,l
@@ -89,6 +87,9 @@ mt_defer:
     or a
     jr z,md_x
     pop hl
+    ld a,(QCNT)
+    cp 32
+    call nc,md_room
     ld a,1
     ld (DEFER),a
     ret
@@ -102,11 +103,15 @@ md_no:
     pop hl
     jp mark_tdirty
 
+; file pleine : convertit la plus ancienne tuile (HL conserve)
+md_room:
+    push hl
+    call tf_one
+    pop hl
+    ret
+
 ; remplace `call mark_tdirty` de conv_row : vide la file d'abord
 mt_flush:
-    ld a,(QCNT)
-    or a
-    jp z,mark_tdirty
     push hl
     call tf_all
     pop hl
@@ -123,11 +128,15 @@ tf_all:
     ld a,(QCNT)
     or a
     ret z
+    call tf_one
+    jr tf_all
+
+; attend la fin de l'instantane du moteur s'il est en cours, puis convertit une tuile
+tf_one:
     ld a,(L_EBC9)
     or a
     call nz,L_EBCA
-    call tf1
-    jr tf_all
+    jp tf1
 
 ; convertit la plus ancienne tuile de la file (rien si file vide ou instantane du moteur en cours)
 tf1:
