@@ -1,9 +1,10 @@
 ; v19 : interface VDP du moteur. Le registre R#15 (selection du registre de statut) reste a 2 pendant toute une session du moteur (appel en $A000 ou $A003, interruptions coupees) :
 ; les lectures de statut S#2 ne coutent plus qu'un IN au lieu de cinq acces au port. R#15 est remis a 0 a la sortie de la session.
-; Code en banque 51 a $A800, appele depuis le moteur patche par apply_v19.py : entrees $A000 et $A003, appels de vdp_busy ($E9DD), eng_vdp_status et appel de la remap de palette ($EAC5).
+; Code en banque 51 a $AF90 (apres la table v18 de $AE00, qui finit en $AF80), appele depuis le moteur patche par apply_v19.py : entrees $A000 et $A003,
+; appels de vdp_busy ($E9DD), eng_vdp_status et appel de la remap de palette ($EAC5).
 ; En-tete ajoute par apply_v19.py : ENG_LOOP.
 ENG_PRESENT equ $A67B
-    org $A800
+    org $AF90
     jp enter0
     jp enter3
     jp busyf

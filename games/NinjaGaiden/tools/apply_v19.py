@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""v19 : interface VDP du moteur, R#15 fixe a 2 pendant une session (msx/v19/engine_ext19.asm, org $A800 en banque 51), appliquee a une ROM v18.
+"""v19 : interface VDP du moteur, R#15 fixe a 2 pendant une session (msx/v19/engine_ext19.asm, org $AF90 en banque 51), appliquee a une ROM v18.
 Usage : apply_v19.py <rom> <z88dk-z80asm> <engine.map modifie>
 Patches de meme taille dans la banque 51 :
-- $A000 : jp eng_loop -> jp $A800 ; $A003 : jp $A67B -> jp $A803 ;
-- toutes les `call $E9DD` du moteur (7) et de la table v18 en $AE00 (1) -> call $A806 ;
+- $A000 : jp eng_loop -> jp $AF90 ; $A003 : jp $A67B -> jp $AF93 ;
+- toutes les `call $E9DD` du moteur (7) et de la table v18 en $AE00 (1) -> call $AF96 ;
 - le corps de eng_vdp_status (20 octets) -> in a,($99) / ld c,a / ret ;
-- l'unique `call $EAC5` du moteur (remap) -> call $A809."""
+- l'unique `call $EAC5` du moteur (remap) -> call $AF99."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apply_v14 as v14
 
-EXT_ADDR = 0xA800
-EXT_SIZE = 0x100
+EXT_ADDR = 0xAF90
+EXT_SIZE = 0x70
 V18_ADDR = 0xAE00
 ENG_END = 0x0760
 STATUS_OLD = bytes.fromhex('3e02d3993e8fd399db994fafd3993e8fd39979c9')
@@ -40,10 +40,10 @@ def main(rom_path, z80asm, map_new):
         if k not in m or code[off] != 0xC3 or code[off + 1] | (code[off + 2] << 8) != m[k]:
             sys.exit('table de sauts de engine_ext19.asm incoherente pour ' + k)
     if m['enter0'] != EXT_ADDR + 12 or len(code) > EXT_SIZE:
-        sys.exit('engine_ext19 : disposition inattendue (%d octets)' % len(code))
+        sys.exit('engine_ext19 : disposition inattendue (%d octets, enter0=$%04X)' % (len(code), m['enter0']))
     base = eng + (EXT_ADDR - 0xA000)
-    if len(set(rom[base:base + EXT_SIZE])) != 1:
-        sys.exit('zone $A800 de la banque 51 non libre')
+    if set(rom[base:base + EXT_SIZE]) != {0xFF}:
+        sys.exit('zone $%04X de la banque 51 non libre (octets differents de $FF)' % EXT_ADDR)
     if bytes(rom[eng:eng + 3]) != bytes([0xC3]) + v14.le(new['eng_loop']):
         sys.exit('entree $A000 : jp eng_loop attendu')
     if bytes(rom[eng + 3:eng + 6]) != bytes([0xC3, 0x7B, 0xA6]):
