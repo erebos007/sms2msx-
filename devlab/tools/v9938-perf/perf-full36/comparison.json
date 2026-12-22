@@ -1,0 +1,349 @@
+{
+  "baseline_commit": "f213de02b0dae870f1d86360b9e9d166f1081905",
+  "native_route_ticks": 1800,
+  "identical_native_route": true,
+  "pair_disabled": {
+    "rejected_ticks": [
+      80,
+      82,
+      84,
+      86,
+      88,
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110
+    ],
+    "nominal_early_cost": 124,
+    "earlyline": 120,
+    "cap": 208,
+    "recovered_at": 113,
+    "native_signature_identical": true,
+    "publications": 166
+  },
+  "front_negative": {
+    "reject_tick": 112,
+    "front": 1,
+    "earlyline": 120,
+    "cost_early": 124,
+    "recovered_at": 115,
+    "native_signature_identical": true
+  },
+  "revisit_disabled": {
+    "rejected_ticks": [
+      146,
+      148,
+      150,
+      152,
+      154,
+      156,
+      158,
+      160,
+      162,
+      164,
+      166,
+      168,
+      170,
+      172,
+      174
+    ],
+    "publications": 167,
+    "native_signature_identical": true
+  },
+  "multi-ntsc": {
+    "physical_commands": [
+      7212,
+      7147
+    ],
+    "min_early_to_vblank_ms": [
+      0.740597,
+      0.707073
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.989232
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.147048
+    ],
+    "full_transactions": 37,
+    "min_full_margin_ms": 0.721041,
+    "matched_timing": {
+      "before": {
+        "matched_odd_bands": 37,
+        "publication_to_band_mean_ms": 5.003437,
+        "even_band_rows": 0,
+        "odd_band_rows": 264,
+        "total_stream_rows": 11380,
+        "prestarts": 604,
+        "predeadlines": 604
+      },
+      "after": {
+        "matched_odd_bands": 37,
+        "publication_to_band_mean_ms": 1.170925,
+        "even_band_rows": 0,
+        "odd_band_rows": 423,
+        "total_stream_rows": 11390,
+        "prestarts": 567,
+        "predeadlines": 567
+      }
+    }
+  },
+  "multi-pal": {
+    "physical_commands": [
+      6673,
+      6692
+    ],
+    "min_early_to_vblank_ms": [
+      2.14748,
+      0.891175
+    ],
+    "min_stream_to_vblank_ms": [
+      1.564724,
+      1.559137
+    ],
+    "min_predeadline_margin_ms": [
+      7.65209,
+      7.651531
+    ],
+    "full_transactions": 37,
+    "min_full_margin_ms": 0.719645,
+    "matched_timing": {
+      "before": {
+        "matched_odd_bands": 37,
+        "publication_to_band_mean_ms": 3.725032,
+        "even_band_rows": 0,
+        "odd_band_rows": 410,
+        "total_stream_rows": 11457,
+        "prestarts": 604,
+        "predeadlines": 604
+      },
+      "after": {
+        "matched_odd_bands": 37,
+        "publication_to_band_mean_ms": 1.161985,
+        "even_band_rows": 0,
+        "odd_band_rows": 423,
+        "total_stream_rows": 11456,
+        "prestarts": 567,
+        "predeadlines": 567
+      }
+    }
+  },
+  "multi-ascii8": {
+    "physical_commands": [
+      7212,
+      7147
+    ],
+    "min_early_to_vblank_ms": [
+      0.725232,
+      0.707073
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.989232
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.147048
+    ],
+    "full_transactions": 37,
+    "min_full_margin_ms": 0.719645,
+    "matched_timing": {
+      "before": {
+        "matched_odd_bands": 37,
+        "publication_to_band_mean_ms": 5.003437,
+        "even_band_rows": 0,
+        "odd_band_rows": 264,
+        "total_stream_rows": 11380,
+        "prestarts": 604,
+        "predeadlines": 604
+      },
+      "after": {
+        "matched_odd_bands": 37,
+        "publication_to_band_mean_ms": 1.170925,
+        "even_band_rows": 0,
+        "odd_band_rows": 423,
+        "total_stream_rows": 11390,
+        "prestarts": 567,
+        "predeadlines": 567
+      }
+    }
+  },
+  "edges": {
+    "physical_commands": [
+      1300,
+      1292
+    ],
+    "min_early_to_vblank_ms": [
+      0.630248,
+      0.644216
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.990629
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.147048
+    ],
+    "full_transactions": 6,
+    "min_full_margin_ms": 0.721041
+  },
+  "unions": {
+    "physical_commands": [
+      1198,
+      1186
+    ],
+    "min_early_to_vblank_ms": [
+      0.924978,
+      0.892572
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.97666
+    ],
+    "min_predeadline_margin_ms": [
+      2.67995,
+      2.712356
+    ],
+    "full_transactions": 6,
+    "min_full_margin_ms": 0.721041
+  },
+  "middle": {
+    "physical_commands": [
+      1270,
+      1264
+    ],
+    "min_early_to_vblank_ms": [
+      0.688914,
+      0.672152
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.989232
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148165
+    ],
+    "full_transactions": 5,
+    "min_full_margin_ms": 0.719645
+  },
+  "pair": {
+    "physical_commands": [
+      1112,
+      1104
+    ],
+    "min_early_to_vblank_ms": [
+      0.684724,
+      0.631645
+    ],
+    "min_stream_to_vblank_ms": [
+      1.06466,
+      0.989232
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.147048
+    ],
+    "full_transactions": 6,
+    "min_full_margin_ms": 0.721041
+  },
+  "revisit": {
+    "physical_commands": [
+      1202,
+      1195
+    ],
+    "min_early_to_vblank_ms": [
+      0.684724,
+      0.631645
+    ],
+    "min_stream_to_vblank_ms": [
+      1.06466,
+      0.989232
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.147048
+    ],
+    "full_transactions": 5,
+    "min_full_margin_ms": 0.721041
+  },
+  "revisit-pal": {
+    "physical_commands": [
+      1110,
+      1110
+    ],
+    "min_early_to_vblank_ms": [
+      1.022197,
+      0.892572
+    ],
+    "min_stream_to_vblank_ms": [
+      1.563327,
+      1.559137
+    ],
+    "min_predeadline_margin_ms": [
+      7.65209,
+      7.653766
+    ],
+    "full_transactions": 5,
+    "min_full_margin_ms": 0.721041
+  },
+  "revisit-ascii8": {
+    "physical_commands": [
+      1202,
+      1195
+    ],
+    "min_early_to_vblank_ms": [
+      0.683327,
+      0.631645
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.990629
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.147048
+    ],
+    "full_transactions": 5,
+    "min_full_margin_ms": 0.721041
+  },
+  "full_disabled": {
+    "ticks": [
+      64,
+      96,
+      208,
+      240,
+      272,
+      304
+    ],
+    "before": {
+      "matched_odd_bands": 6,
+      "publication_to_band_mean_ms": 4.773325,
+      "even_band_rows": 0,
+      "odd_band_rows": 44,
+      "total_stream_rows": 1679,
+      "prestarts": 130,
+      "predeadlines": 130
+    },
+    "after": {
+      "matched_odd_bands": 6,
+      "publication_to_band_mean_ms": 1.142324,
+      "even_band_rows": 0,
+      "odd_band_rows": 70,
+      "total_stream_rows": 1680,
+      "prestarts": 123,
+      "predeadlines": 123
+    },
+    "publications": 190
+  }
+}
