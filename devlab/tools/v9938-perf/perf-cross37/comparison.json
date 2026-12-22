@@ -1,0 +1,363 @@
+{
+  "baseline_commit": "101621c32411539af07063c845d1024680009aee",
+  "native_route_ticks": 1800,
+  "identical_native_route": true,
+  "cross_disabled": {
+    "reject_tick": 146,
+    "recovered_at": 149,
+    "native_signature_identical": true
+  },
+  "counterfactual": {
+    "rejected_ticks": [
+      80,
+      82,
+      84,
+      86,
+      88,
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110
+    ],
+    "nominal_early_cost": 124,
+    "earlyline": 120,
+    "cap": 208,
+    "recovered_at": 113,
+    "native_signature_identical": true,
+    "publications": 166
+  },
+  "front-negative": {
+    "reject_tick": 112,
+    "front": 1,
+    "earlyline": 120,
+    "cost_early": 124,
+    "recovered_at": 115,
+    "native_signature_identical": true
+  },
+  "wrong-order": {
+    "tick": 146,
+    "unsafe_ops": [
+      12,
+      13,
+      2,
+      10
+    ],
+    "first_cache_failure": "ovdone",
+    "native_signature_identical": true,
+    "changed_bitmap_bytes": 50,
+    "changed_pixels": 92,
+    "affected_rows": [
+      112,
+      119
+    ]
+  },
+  "multi-ntsc": {
+    "physical_commands": [
+      7147,
+      7147
+    ],
+    "min_early_to_vblank_ms": [
+      0.707073,
+      0.623264
+    ],
+    "min_stream_to_vblank_ms": [
+      0.989232,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.147048,
+      3.146769
+    ],
+    "full_transactions": [
+      37,
+      37
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.719645
+    ]
+  },
+  "multi-pal": {
+    "physical_commands": [
+      6692,
+      6692
+    ],
+    "min_early_to_vblank_ms": [
+      0.891175,
+      0.891175
+    ],
+    "min_stream_to_vblank_ms": [
+      1.559137,
+      1.564724
+    ],
+    "min_predeadline_margin_ms": [
+      7.651531,
+      7.652928
+    ],
+    "full_transactions": [
+      37,
+      37
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ]
+  },
+  "multi-ascii8": {
+    "physical_commands": [
+      7147,
+      7147
+    ],
+    "min_early_to_vblank_ms": [
+      0.707073,
+      0.637232
+    ],
+    "min_stream_to_vblank_ms": [
+      0.989232,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.147048,
+      3.146769
+    ],
+    "full_transactions": [
+      37,
+      37
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ]
+  },
+  "edges": {
+    "physical_commands": [
+      1292,
+      1292
+    ],
+    "min_early_to_vblank_ms": [
+      0.644216,
+      0.59393
+    ],
+    "min_stream_to_vblank_ms": [
+      0.990629,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.147048,
+      3.150121
+    ],
+    "full_transactions": [
+      6,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "unions": {
+    "physical_commands": [
+      1186,
+      1186
+    ],
+    "min_early_to_vblank_ms": [
+      0.892572,
+      0.617676
+    ],
+    "min_stream_to_vblank_ms": [
+      0.97666,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      2.712356,
+      2.677435
+    ],
+    "full_transactions": [
+      6,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "middle": {
+    "physical_commands": [
+      1264,
+      1264
+    ],
+    "min_early_to_vblank_ms": [
+      0.672152,
+      0.62047
+    ],
+    "min_stream_to_vblank_ms": [
+      0.989232,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.148165,
+      3.148165
+    ],
+    "full_transactions": [
+      5,
+      5
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ]
+  },
+  "pair": {
+    "physical_commands": [
+      1104,
+      1104
+    ],
+    "min_early_to_vblank_ms": [
+      0.631645,
+      0.645613
+    ],
+    "min_stream_to_vblank_ms": [
+      0.989232,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.147048,
+      3.146769
+    ],
+    "full_transactions": [
+      6,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.719645
+    ]
+  },
+  "revisit": {
+    "physical_commands": [
+      1195,
+      1195
+    ],
+    "min_early_to_vblank_ms": [
+      0.631645,
+      0.64701
+    ],
+    "min_stream_to_vblank_ms": [
+      0.989232,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.147048,
+      3.150121
+    ],
+    "full_transactions": [
+      5,
+      5
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "revisit-pal": {
+    "physical_commands": [
+      1110,
+      1110
+    ],
+    "min_early_to_vblank_ms": [
+      0.892572,
+      0.892572
+    ],
+    "min_stream_to_vblank_ms": [
+      1.559137,
+      1.566121
+    ],
+    "min_predeadline_margin_ms": [
+      7.653766,
+      7.652928
+    ],
+    "full_transactions": [
+      5,
+      5
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "revisit-ascii8": {
+    "physical_commands": [
+      1195,
+      1195
+    ],
+    "min_early_to_vblank_ms": [
+      0.631645,
+      0.64701
+    ],
+    "min_stream_to_vblank_ms": [
+      0.990629,
+      0.986438
+    ],
+    "min_predeadline_margin_ms": [
+      3.147048,
+      3.146769
+    ],
+    "full_transactions": [
+      5,
+      5
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "cross": {
+    "global": {
+      "mode": 8,
+      "tick": 146,
+      "old_dirty": 1,
+      "cost": 160,
+      "earlyline": 32,
+      "ops": 4,
+      "margin_ms": 2.458692
+    },
+    "publications": 182,
+    "full_transactions": 8,
+    "unintended_holds": 0
+  },
+  "cross-pal": {
+    "global": {
+      "mode": 8,
+      "tick": 146,
+      "old_dirty": 1,
+      "cost": 160,
+      "earlyline": 32,
+      "ops": 4,
+      "margin_ms": 2.458692
+    },
+    "publications": 182,
+    "full_transactions": 8,
+    "unintended_holds": 0
+  },
+  "cross-ascii8": {
+    "global": {
+      "mode": 8,
+      "tick": 146,
+      "old_dirty": 1,
+      "cost": 160,
+      "earlyline": 32,
+      "ops": 4,
+      "margin_ms": 2.458692
+    },
+    "publications": 182,
+    "full_transactions": 8,
+    "unintended_holds": 0
+  }
+}
