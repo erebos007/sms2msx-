@@ -1,0 +1,28 @@
+run: 1  commit: a15aef8ac686ae0bbe620c224de7c5330e9f51c2
+rom :   taille : 
+--- patch du moteur
+v17 : engine.asm et stage2.asm modifies (remplacements de meme taille)
+v18 : table de bits (385 octets en $AE00), code RAM v15 jusqu'a $EDD1, listes de sprites $FB78 et $EDD1
+--- fin du journal de build
+anim_extract : banque  7 B013-BC92 (100 tuiles) delta=CFED
+anim_extract : banque 13 987A-98D9 (3 tuiles) delta=F406
+anim_extract : banque 13 A4C6-A645 (12 tuiles) delta=E81A
+anim_extract : banque 13 B001-B600 (48 tuiles) delta=DE5F
+anim_extract : banque 14 B0EB-BFCA (119 tuiles) delta=E375
+v15 : zone miroir 9024 octets (banques 52-53), code RAM 177 octets en $ED20 (banque 51 $AD00), init 28 octets en $E03C
+v18 : table de bits (385 octets en $AE00), code RAM v15 jusqu'a $EDD1, listes de sprites $FB78 et $EDD1
+zone $A800 de la banque 51 non libre
+--- ligne 13 (detail : ci-logs/v19/ligne-13.txt)
+pas de sortie
+--- ligne 20 (detail : ci-logs/v19/ligne-20.txt)
+pas de sortie
+--- ligne 24 (detail : ci-logs/v19/ligne-24.txt)
+pas de sortie
+--- ligne 8 (detail : ci-logs/v19/ligne-8.txt)
+pas de sortie
+--- ligne 6 (detail : ci-logs/v19/ligne-6.txt)
+pas de sortie
+--- ligne 2 (detail : ci-logs/v19/ligne-2.txt)
+pas de sortie
+--- ligne 31 (detail : ci-logs/v19/ligne-31.txt)
+pas de sortie
