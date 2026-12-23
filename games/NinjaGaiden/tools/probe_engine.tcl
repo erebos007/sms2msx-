@@ -20,10 +20,134 @@ set pe_rt [dict create]
 set pe_r18 [dict create]
 set pe_r18chg 0
 set pe_r18prev -1
+set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0 conv 0]
+set pe_cn [dict create]
+set pe_cs [dict create]
+set pe_ch [dict create]
+set pe_ov [dict create]
+set pe_cmd [dict create]
+set pe_cmdred [dict create]
+set pe_cmddup [dict create]
+set pe_cmdseen [dict create]
+set pe_cellall [dict create]
+set pe_cellno [dict create]
+set pe_srcall1 [dict create]
+set pe_srcno1 [dict create]
+set pe_srcall5 [dict create]
+set pe_srcno5 [dict create]
+set pe_cellhist [dict create]
+set pe_ret [dict create]
+set pe_coh [dict create]
 set pe_rt_starts {0xE000 0xE013 0xE08F 0xE100 0xE114 0xE200 0xE20D 0xE2AE 0xE2ED 0xE350 0xE3A7 0xE3B5 0xE3E7 0xE400 0xE416 0xE42A 0xE555 0xE56A 0xE5DC 0xE65E 0xE673 0xE680 0xE6AD 0xE6E9 0xE747 0xE766 0xE775 0xE797 0xE7B9 0xE7E6 0xE82F 0xE848 0xE908 0xE944 0xE9A8 0xE9DD 0xE9F3 0xEA04 0xEA0C 0xEA2F 0xEA48 0xEAC5 0xEB87 0xEBC9}
 set pe_rt_names {e2_debut sh_try msx_vclear msx_bank_a boot shim_rst0 shim_init lut_build tables used_upd pn_d msx_names20 thunk_nt do_outc do_inc handlers h_irq read_pad vctrl vprefetch vread vram_load vdata vram_store mark_cell vset_w conv_row mark_tdirty calc_off emit_row cr_byte msx_outi32 pal_convert pal_changed pl_dist vdp_busy vdp_cmd msx_wfc wait_loop tramp_ea2f ptb palremap sat_upload engine_glue}
 catch { debug set_bp 0xea34 {} {set ::pe_eng 1} }
 catch { debug set_bp 0xea37 {} {set ::pe_eng 0} }
+catch { debug set_bp 0x034a {} {if {$::pe_f >= 800} {dict incr ::pe_tk conv}} }
+catch { debug set_bp 0xe9f3 {} {if {$::pe_f >= 800} {pe_on_cmd}} }
+proc pe_coherence {f} {
+    global pe_coh
+    if {[catch {
+        binary scan [debug read_block memory 0xf100 1792] cu* names
+        binary scan [debug read_block memory 0xf900 112] cu* dirty
+        set n 0
+        set nd 0
+        set ex {}
+        for {set i 0} {$i < 896} {incr i} {
+            set lo [lindex $names [expr {$i * 2}]]
+            set hi [lindex $names [expr {$i * 2 + 1}]]
+            set tile [expr {$lo | (($hi & 1) << 8)}]
+            set base [expr {($hi & 8) ? 0x380 : 0x300}]
+            set sx [expr {($tile & 31) * 8}]
+            set sy [expr {$base + ($tile >> 5) * 8}]
+            set dx [expr {($i & 31) * 8}]
+            set dy [expr {0x200 + ($i >> 5) * 8}]
+            set same 1
+            for {set r 0} {$r < 8} {incr r} {
+                set s [debug read_block VRAM [expr {(($sy + $r) * 128) + ($sx >> 1)}] 4]
+                set d [debug read_block VRAM [expr {(($dy + $r) * 128) + ($dx >> 1)}] 4]
+                if {$s ne $d} { set same 0; break }
+            }
+            if {!$same} {
+                if {(([lindex $dirty [expr {$i >> 3}]] >> ($i & 7)) & 1) != 0} {
+                    incr nd
+                } else {
+                    incr n
+                    if {[llength $ex] < 12} { lappend ex "[expr {$i & 31}],[expr {$i >> 5}]" }
+                }
+            }
+        }
+        dict set pe_coh $f "obsoletes_non_marquees=$n marquees_sales=$nd exemples=[join $ex /]"
+    } err]} {
+        dict set pe_coh $f "erreur=$err"
+    }
+}
+proc pe_on_cmd {} {
+    global pe_cmd pe_cmdred pe_cmddup pe_cmdseen pe_cellall pe_cellno pe_srcall1 pe_srcno1 pe_srcall5 pe_srcno5 pe_cellhist pe_ret
+    if {[catch {
+        binary scan [debug read_block memory 0xf090 15] cu15 v
+        lassign $v sxl sxh syl syh dxl dxh dyl dyh nxl nxh nyl nyh clr arg cmd
+        set st [peek 0xf00e]
+        dict incr pe_cmd [format "etat%d/%02X" $st $cmd]
+        set sx [expr {$sxl | (($sxh & 1) << 8)}]
+        set sy [expr {$syl | (($syh & 3) << 8)}]
+        set dx [expr {$dxl | (($dxh & 1) << 8)}]
+        set dy [expr {$dyl | (($dyh & 3) << 8)}]
+        set nx [expr {$nxl | (($nxh & 1) << 8)}]
+        set ny [expr {$nyl | (($nyh & 3) << 8)}]
+        set key "$dx,$dy,$nx,$ny"
+        if {[dict exists $pe_cmdseen $key]} {
+            dict incr pe_cmddup "etat$st"
+        } else {
+            dict set pe_cmdseen $key 1
+        }
+        set same -1
+        if {$cmd == 0xD0 && $arg == 0 && $nx > 0 && $ny > 0} {
+            set len [expr {($nx + 1) / 2}]
+            set same 1
+            for {set r 0} {$r < $ny} {incr r} {
+                set s [debug read_block VRAM [expr {((($sy + $r) & 1023) * 128) + ($sx >> 1)}] $len]
+                set d [debug read_block VRAM [expr {((($dy + $r) & 1023) * 128) + ($dx >> 1)}] $len]
+                if {$s ne $d} { set same 0; break }
+            }
+            if {$same} { dict incr pe_cmdred "etat$st" }
+        }
+        set sk "$sx,$sy"
+        if {$st == 1 && $cmd == 0xD0} {
+            set ck "[expr {$dx >> 3}],[expr {($dy & 255) >> 3}]"
+            dict incr pe_cellall $ck
+            dict incr pe_srcall1 $sk
+            if {$same == 1} { dict incr pe_cellno $ck; dict incr pe_srcno1 $sk }
+            if {[dict exists $pe_cellhist $ck]} {
+                lassign [dict get $pe_cellhist $ck] p1 p2
+                if {$sk eq $p1} {
+                    dict incr pe_ret meme_que_la_precedente
+                } elseif {$sk eq $p2} {
+                    dict incr pe_ret meme_que_l_avant_derniere
+                } else {
+                    dict incr pe_ret autre
+                }
+                dict set pe_cellhist $ck [list $sk $p1]
+            } else {
+                dict set pe_cellhist $ck [list $sk x]
+                dict incr pe_ret premiere
+            }
+        }
+        if {$st == 5 && $cmd == 0xD0} {
+            dict incr pe_srcall5 $sk
+            if {$same == 1} { dict incr pe_srcno5 $sk }
+        }
+    } err]} {
+        dict incr pe_cmd "erreur"
+    }
+}
+proc pe_top {all no n} {
+    set l {}
+    dict for {k v} $all { lappend l [list $k $v [expr {[dict exists $no $k] ? [dict get $no $k] : 0}]] }
+    set l [lsort -integer -decreasing -index 1 $l]
+    set s {}
+    foreach p [lrange $l 0 [expr {$n - 1}]] { lappend s "[lindex $p 0]=[lindex $p 1]/[lindex $p 2]" }
+    return [join $s { }]
+}
 proc pe_on_rst {} {
     global pe_f pe_rst pe_rsti pe_rstn pe_rsta
     if {$pe_f < 800} { return }
@@ -41,7 +165,7 @@ if {[info exists ::env(NG_SCENARIO)] && $::env(NG_SCENARIO) eq "walk"} {
     catch { debug set_bp 0xe200 {} {pe_on_rst} }
 }
 proc pe_report {} {
-    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg
+    global pe_f pe_hist pe_gaps pe_pc pe_tgap pe_blank pe_pcb pe_rst pe_rsti pe_rstn pe_rsta pe_rt pe_r18 pe_r18chg pe_cn pe_cs pe_ch pe_ov pe_cmd pe_cmdred pe_cmddup pe_cellall pe_cellno pe_srcall1 pe_srcno1 pe_srcall5 pe_srcno5 pe_ret pe_coh
     set o [open "$::env(PROBE_OUT).engine" w]
     set hs {}
     dict for {k v} $pe_hist { lappend hs "etat$k=$v" }
@@ -67,6 +191,65 @@ proc pe_report {} {
     set s {}
     foreach p $tg { lappend s [join $p :] }
     puts $o "duree_des_ticks (images video entre deux ticks : nombre) : [join $s { }]"
+    foreach c {1 2-3 4+} {
+        set n [expr {[dict exists $pe_cn $c] ? [dict get $pe_cn $c] : 0}]
+        if {$n > 0} {
+            set s {}
+            foreach k {tot inl eng sh game conv} {
+                set v [expr {[dict exists $pe_cs "$c,$k"] ? [dict get $pe_cs "$c,$k"] : 0}]
+                lappend s [format "%s=%.1f" $k [expr {double($v) / $n}]]
+            }
+            puts $o "ticks_par_classe (images video par tick : $c ; ticks=$n ; echantillons moyens par tick : [join $s { }] ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)"
+        }
+    }
+    set ch {}
+    dict for {k v} $pe_ch { lappend ch "$k=$v" }
+    puts $o "conversions_par_tick (classe/nombre_de_conversions=ticks) : [lsort -dictionary $ch]"
+    if {[dict size $pe_coh] > 0} {
+        set pl {}
+        dict for {k v} $pe_coh { lappend pl "image$k : $v" }
+        puts $o "terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : [join $pl { ; }]"
+    }
+    if {[dict size $pe_ov] > 0} {
+        set pl {}
+        dict for {k v} $pe_ov { lappend pl [list $k $v] }
+        set pl [lsort -integer -decreasing -index 1 $pl]
+        set s {}
+        foreach p [lrange $pl 0 39] { lappend s [join $p :] }
+        puts $o "moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : [join $s { }]"
+    }
+    if {[dict size $pe_cmd] > 0} {
+        set pl {}
+        dict for {k v} $pe_cmd { lappend pl "$k=$v" }
+        puts $o "commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : [lsort -dictionary $pl]"
+        set pl {}
+        dict for {k v} $pe_cmdred { lappend pl "$k=$v" }
+        puts $o "hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : [lsort -dictionary $pl]"
+        set pl {}
+        dict for {k v} $pe_cmddup { lappend pl "$k=$v" }
+        puts $o "destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : [lsort -dictionary $pl]"
+        puts $o "presentations_dans_la_fenetre : [llength $pe_gaps]"
+    }
+    if {[dict size $pe_cellall] > 0} {
+        set ta 0
+        set tn 0
+        set toujours 0
+        dict for {k v} $pe_cellall {
+            incr ta $v
+            set nn [expr {[dict exists $pe_cellno $k] ? [dict get $pe_cellno $k] : 0}]
+            incr tn $nn
+            if {$nn == $v} { incr toujours }
+        }
+        puts $o "etat1_cellules (destination de l'etat 1) : distinctes=[dict size $pe_cellall] copies=$ta sans_effet=$tn cellules_dont_toutes_les_copies_sont_sans_effet=$toujours"
+        puts $o "etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : [pe_top $pe_cellall $pe_cellno 30]"
+        puts $o "etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : [pe_top $pe_srcall1 $pe_srcno1 25]"
+        set pl {}
+        dict for {k v} $pe_ret { lappend pl "$k=$v" }
+        puts $o "etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : [lsort -dictionary $pl]"
+    }
+    if {[dict size $pe_srcall5] > 0} {
+        puts $o "etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : [pe_top $pe_srcall5 $pe_srcno5 25]"
+    }
     set tot 0
     dict for {k v} $pe_pc { incr tot $v }
     if {$tot > 0} {
@@ -115,7 +298,7 @@ proc pe_report {} {
     close $o
 }
 proc pe_sample {} {
-    global pe_f pe_eng pe_pc pe_pcb pe_rt
+    global pe_f pe_eng pe_pc pe_pcb pe_rt pe_tk pe_ov
     if {$pe_f >= 800} {
         set pc [reg PC]
         if {$pe_eng} {
@@ -146,6 +329,8 @@ proc pe_sample {} {
             } else {
                 set k moteur_autre
             }
+            if {[catch {debug read "VDP status regs" 2} s2]} { set s2 0 }
+            dict incr pe_ov "CE[expr {$s2 & 1}]/$k"
         } elseif {$pc >= 0xe000} {
             set k "etage2_[format {%X} [expr {$pc >> 8}]]"
         } elseif {$pc >= 0xc000} {
@@ -160,6 +345,11 @@ proc pe_sample {} {
             set k jeu_0000_7fff
         }
         dict incr pe_pc $k
+        dict incr pe_tk tot
+        if {[peek 0xed00] == 1} { dict incr pe_tk inl }
+        if {$pe_eng} { dict incr pe_tk eng }
+        if {$k eq "v9_sh_try"} { dict incr pe_tk sh }
+        if {[string match jeu_* $k]} { dict incr pe_tk game }
         if {$pc >= 0xe000 && !$pe_eng} {
             global pe_rt_starts pe_rt_names
             dict incr pe_rt [lindex $pe_rt_names [lsearch -integer -bisect $pe_rt_starts $pc]]
@@ -176,7 +366,7 @@ proc pe_sample {} {
     after time 0.00137 pe_sample
 }
 proc pe_step {} {
-    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev
+    global pe_f pe_prev pe_last pe_hist pe_gaps pe_tprev pe_tlast pe_tgap pe_blank pe_r18 pe_r18chg pe_r18prev pe_tk pe_cn pe_cs pe_ch pe_cmdseen
     incr pe_f
     set e [peek 0xf00d]
     set t [peek 0xdff9]
@@ -190,14 +380,22 @@ proc pe_step {} {
         if {$pe_prev >= 0 && $e != $pe_prev} {
             lappend pe_gaps [expr {$pe_f - $pe_last}]
             set pe_last $pe_f
+            set pe_cmdseen [dict create]
         }
         if {$pe_tprev >= 0 && $t != $pe_tprev} {
-            dict incr pe_tgap [expr {$pe_f - $pe_tlast}]
+            set g [expr {$pe_f - $pe_tlast}]
+            dict incr pe_tgap $g
+            set c [expr {$g == 1 ? "1" : ($g <= 3 ? "2-3" : "4+")}]
+            dict incr pe_cn $c
+            dict for {k v} $pe_tk { dict incr pe_cs "$c,$k" $v }
+            dict incr pe_ch "$c/[dict get $pe_tk conv]"
+            set pe_tk [dict create tot 0 inl 0 eng 0 sh 0 game 0 conv 0]
             set pe_tlast $pe_f
         }
     }
     set pe_prev $e
     set pe_tprev $t
+    if {$pe_f == 1000 || $pe_f == 1100 || $pe_f == 1190} { pe_coherence $pe_f }
     if {$pe_f >= 900 && ($pe_f % 100) == 0} { pe_report }
     after frame pe_step
 }

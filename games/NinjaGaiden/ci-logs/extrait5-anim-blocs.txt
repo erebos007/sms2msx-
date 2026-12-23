@@ -1,0 +1,134 @@
+run: 1  commit: 2893e263109149b8d0f37687230bfda6275051fa
+=== correspondance stage-acte -> enregistrement ($20BC + 8 x stage + 2 x acte)
+  stage 0 : 20FC 20FC 20FC 20FC
+  stage 1 : 2121 2121 2121 2121
+  stage 2 : 222F 222F 222F 222F
+  stage 3 : 2252 2252 2252 2252
+  stage 4 : 227E 227E 227E 227E
+  stage 5 : 2284 2284 2284 2284
+  stage 6 : 24FA 2522 26E6 2121
+  stage 7 : 2121 2121 2121 2121
+=== enregistrement 20FC (0-0 0-1 0-2 0-3) : images=4 FT=2111 DT=2102 banque=13
+  images illisibles : 0 ; blocs distincts : 4 ; tuiles distinctes : 20 (640 octets) ; mod4 : [0]
+  tuiles par bloc : 5-5 ; destinations VRAM : 2AE0 2B80
+  sequence des images (identifiants de blocs) : 0,1,2,3
+    src=8C70 cnt=5 mod4=0 dest=2AE0
+    src=8D10 cnt=5 mod4=0 dest=2B80
+    src=8DB0 cnt=5 mod4=0 dest=2AE0
+    src=8E50 cnt=5 mod4=0 dest=2B80
+=== enregistrement 2121 (1-0 1-1 1-2 1-3 6-3 7-0 7-1 7-2 7-3) : images=43 FT=2183 DT=2127 banque=13
+  images illisibles : 0 ; blocs distincts : 3 ; tuiles distinctes : 3 (96 octets) ; mod4 : [2]
+  tuiles par bloc : 1-1 ; destinations VRAM : 32A0
+  sequence des images (identifiants de blocs) : 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,2,2,2,2,2,2,2,1
+    src=987A cnt=1 mod4=2 dest=32A0
+    src=989A cnt=1 mod4=2 dest=32A0
+    src=98BA cnt=1 mod4=2 dest=32A0
+=== enregistrement 222F (2-0 2-1 2-2 2-3) : images=4 FT=2242 DT=2235 banque=13
+  images illisibles : 0 ; blocs distincts : 4 ; tuiles distinctes : 12 (384 octets) ; mod4 : [2]
+  tuiles par bloc : 3-3 ; destinations VRAM : 28E0
+  sequence des images (identifiants de blocs) : 0,1,2,3
+    src=A4C6 cnt=3 mod4=2 dest=28E0
+    src=A526 cnt=3 mod4=2 dest=28E0
+    src=A586 cnt=3 mod4=2 dest=28E0
+    src=A5E6 cnt=3 mod4=2 dest=28E0
+=== enregistrement 2252 (3-0 3-1 3-2 3-3) : images=4 FT=226E DT=2258 banque=13
+  images illisibles : 0 ; blocs distincts : 4 ; tuiles distinctes : 48 (1536 octets) ; mod4 : [1]
+  tuiles par bloc : 12-12 ; destinations VRAM : 2AC0
+  sequence des images (identifiants de blocs) : 0,1,2,3
+    src=B001 cnt=12 mod4=1 dest=2AC0
+    src=B181 cnt=12 mod4=1 dest=2AC0
+    src=B301 cnt=12 mod4=1 dest=2AC0
+    src=B481 cnt=12 mod4=1 dest=2AC0
+=== enregistrement 227E (4-0 4-1 4-2 4-3) : images=0 FT=0036 DT=0036 banque=0
+  aucune animation decodable
+=== enregistrement 2284 (5-0 5-1 5-2 5-3) : images=94 FT=2382 DT=228A banque=7
+  images illisibles : 0 ; blocs distincts : 10 ; tuiles distinctes : 100 (3200 octets) ; mod4 : [3]
+  tuiles par bloc : 10-10 ; destinations VRAM : 2C20
+  sequence des images (identifiants de blocs) : 0,1,2,3,4,5,6,7,8,9,6,7,8,9,4,5,2,3,4,5,2,3,0,1,2,3,0,1,2,3,4,5,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,0,1,2,3,4,5,6,7,8,9,6,7,8,9,6,7,8,9,6,7,8,9,6,7,8,9,6,7,4,5,2,3,4,5,2,3,0,1,2,3,0,1,2,3
+    src=B013 cnt=10 mod4=3 dest=2C20
+    src=B153 cnt=10 mod4=3 dest=2C20
+    src=B293 cnt=10 mod4=3 dest=2C20
+    src=B3D3 cnt=10 mod4=3 dest=2C20
+    src=B513 cnt=10 mod4=3 dest=2C20
+    src=B653 cnt=10 mod4=3 dest=2C20
+    src=B793 cnt=10 mod4=3 dest=2C20
+    src=B8D3 cnt=10 mod4=3 dest=2C20
+    src=BA13 cnt=10 mod4=3 dest=2C20
+    src=BB53 cnt=10 mod4=3 dest=2C20
+=== enregistrement 24FA (6-0) : images=4 FT=2512 DT=2500 banque=14
+  images illisibles : 0 ; blocs distincts : 4 ; tuiles distinctes : 32 (1024 octets) ; mod4 : [3]
+  tuiles par bloc : 8-8 ; destinations VRAM : 2EE0
+  sequence des images (identifiants de blocs) : 0,1,2,3
+    src=B0EB cnt=8 mod4=3 dest=2EE0
+    src=B1EB cnt=8 mod4=3 dest=2EE0
+    src=B2EB cnt=8 mod4=3 dest=2EE0
+    src=B3EB cnt=8 mod4=3 dest=2EE0
+=== enregistrement 2522 (6-1) : images=64 FT=25E6 DT=2528 banque=14
+  images illisibles : 0 ; blocs distincts : 16 ; tuiles distinctes : 41 (1312 octets) ; mod4 : [2, 3]
+  tuiles par bloc : 0-6 ; destinations VRAM : 0036 29C0 2A80 2AA0 2AC0
+  sequence des images (identifiants de blocs) : 0,1,1,1,2,3,4,5,6,1,1,1,1,7,8,9,1,1,1,1,10,11,12,1,1,1,1,6,5,4,3,2,1,1,1,1,12,11,10,1,1,1,1,13,14,15,1,1,1,1,15,14,13,1,1,1,1,9,8,7,1,1,1,1
+    src=0036 cnt=0 mod4=2 dest=0036
+    src=B4EB cnt=6 mod4=3 dest=29C0
+    src=B5AB cnt=6 mod4=3 dest=29C0
+    src=B66B cnt=6 mod4=3 dest=29C0
+    src=B72B cnt=6 mod4=3 dest=29C0
+    src=B7EB cnt=6 mod4=3 dest=29C0
+    src=B8AB cnt=1 mod4=3 dest=2A80
+    src=B8CB cnt=1 mod4=3 dest=2AA0
+    src=B8EB cnt=1 mod4=3 dest=2AC0
+    src=B90B cnt=1 mod4=3 dest=2A80
+    src=B92B cnt=1 mod4=3 dest=2AA0
+    src=B94B cnt=1 mod4=3 dest=2AC0
+    src=B96B cnt=1 mod4=3 dest=2A80
+    src=B98B cnt=1 mod4=3 dest=2AA0
+    src=B98B cnt=2 mod4=3 dest=2AA0
+    src=B9AB cnt=1 mod4=3 dest=2AC0
+=== enregistrement 26E6 (6-2) : images=82 FT=27CE DT=26EC banque=14
+  images illisibles : 0 ; blocs distincts : 25 ; tuiles distinctes : 50 (1600 octets) ; mod4 : [2, 3]
+  tuiles par bloc : 0-6 ; destinations VRAM : 0036 2A20 2AE0 2B00 2B20
+  sequence des images (identifiants de blocs) : 0,1,1,1,2,3,4,5,6,1,1,1,1,7,8,9,10,11,12,1,1,1,1,13,14,15,16,17,18,1,1,1,1,6,5,4,3,2,1,1,1,1,18,16,17,15,14,13,1,1,1,1,19,20,21,22,23,24,1,1,1,1,24,23,22,21,20,19,1,1,1,1,12,11,10,9,8,7,1,1,1,1
+    src=0036 cnt=0 mod4=2 dest=0036
+    src=B9CB cnt=6 mod4=3 dest=2A20
+    src=BA8B cnt=6 mod4=3 dest=2A20
+    src=BB4B cnt=6 mod4=3 dest=2A20
+    src=BC0B cnt=6 mod4=3 dest=2A20
+    src=BCCB cnt=6 mod4=3 dest=2A20
+    src=BD8B cnt=1 mod4=3 dest=2AE0
+    src=BDAB cnt=1 mod4=3 dest=2B00
+    src=BDCB cnt=1 mod4=3 dest=2B20
+    src=BDEB cnt=1 mod4=3 dest=2AE0
+    src=BE0B cnt=1 mod4=3 dest=2B00
+    src=BE2B cnt=1 mod4=3 dest=2B20
+    src=BE4B cnt=1 mod4=3 dest=2AE0
+    src=BE6B cnt=1 mod4=3 dest=2B00
+    src=BE8B cnt=1 mod4=3 dest=2B20
+    src=BEAB cnt=1 mod4=3 dest=2AE0
+    src=BECB cnt=1 mod4=3 dest=2B00
+    src=BEEB cnt=1 mod4=3 dest=2B20
+    src=BF0B cnt=1 mod4=3 dest=2AE0
+    src=BF2B cnt=1 mod4=3 dest=2B00
+    src=BF4B cnt=1 mod4=3 dest=2B20
+    src=BF6B cnt=1 mod4=3 dest=2AE0
+    src=BF8B cnt=1 mod4=3 dest=2B00
+    src=BF8B cnt=2 mod4=3 dest=2B00
+    src=BFAB cnt=1 mod4=3 dest=2B20
+=== intervalles fusionnes par banque (tous les blocs)
+  banque  7 : B013-BC92 (3200 octets) mod4_debut=3 miroir=non
+  banque 13 : 8C70-8EEF (640 octets) mod4_debut=0 miroir=oui
+  banque 13 : 987A-98D9 (96 octets) mod4_debut=2 miroir=oui
+  banque 13 : A4C6-A645 (384 octets) mod4_debut=2 miroir=oui
+  banque 13 : B001-B600 (1536 octets) mod4_debut=1 miroir=oui
+  banque 14 : 0036-0035 (0 octets) mod4_debut=2 miroir=oui
+  banque 14 : B0EB-BFCA (3808 octets) mod4_debut=3 miroir=oui
+  total : 9664 octets
+=== a preconvertir (source non alignee ou banque sans miroir)
+  banque  7 : B013-BC92 (3200 octets) mod4_debut=3
+  banque  7 : chevauchements entre restes differents : 0
+  banque 13 : 987A-98D9 (96 octets) mod4_debut=2
+  banque 13 : A4C6-A645 (384 octets) mod4_debut=2
+  banque 13 : B001-B600 (1536 octets) mod4_debut=1
+  banque 13 : chevauchements entre restes differents : 0
+  banque 14 : 0036-0035 (0 octets) mod4_debut=2
+  banque 14 : B0EB-BFCA (3808 octets) mod4_debut=3
+  banque 14 : chevauchements entre restes differents : 0
+  total : 9024 octets = 2 banque(s) Konami de 8192 octets

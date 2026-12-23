@@ -1,0 +1,88 @@
+run: 1  commit: ac346fc09408ac22925ddcd7e75292f054fed22b
+rom : e638e6c18e9cc658e723960ca4052fabd5853854aff1da9574a51be4664e28aa  taille : 524288
+--- patch rect_dedupe
+v16 : rect_dedupe (51 octets en $A940), L_A511 -> JP $A940
+--- fin du journal de build
+anim_extract : banque 13 A4C6-A645 (12 tuiles) delta=E81A
+anim_extract : banque 13 B001-B600 (48 tuiles) delta=DE5F
+anim_extract : banque 14 B0EB-BFCA (119 tuiles) delta=E375
+v15 : zone miroir 9024 octets (banques 52-53), code RAM 177 octets en $ED20 (banque 51 $AD00), init 28 octets en $E03C
+v16 : rect_dedupe (51 octets en $A940), L_A511 -> JP $A940
+SHA-256 : e638e6c18e9cc658e723960ca4052fabd5853854aff1da9574a51be4664e28aa
+--- ligne 13 (detail : ci-logs/v16/ligne-13.txt)
+cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
+SEL_avant_espace=10 (attendu 10)
+intervalle_entre_presentations (images video) : n=17 min=12 median=19 moyenne=23.4 max=58
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:169 2:56 3:8 4:16 5:1 25:1
+conversions_de_motifs_sh_try : n=726, emplacements_distincts=20, identiques_au_precedent=45 (6.2 %), premiers_vus=20
+lignes_motif_chemin_lent_emit_row : n=104, identiques_a_la_VRAM=9 (8.7 %)
+recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+stock_de_tuiles_hors_animation : emplacements_animes=20, octets_sommes=27392, somme=2140914 ; file_d_attente_v14 ($ED10) : max=32 moyenne=12.37 a_la_fin=0
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
+ticks_par_image : ticks=251 images=399 rapport=0.629
+--- ligne 20 (detail : ci-logs/v16/ligne-20.txt)
+cible=valeur 20 (stage 5 acte 0) entree=17 touches=4
+SEL_avant_espace=17 (attendu 17)
+intervalle_entre_presentations (images video) : n=43 min=5 median=9 moyenne=9.1 max=48
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:196 2:34 3:13 4:14 5:3 26:1
+conversions_de_motifs_sh_try : n=764, emplacements_distincts=18, identiques_au_precedent=33 (4.3 %), premiers_vus=18
+lignes_motif_chemin_lent_emit_row : n=72, identiques_a_la_VRAM=24 (33.3 %)
+recopies_completes_du_terrain (cache invalide) : n=2 ; raisons : drapeau_invalide(rects=56)=2
+stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=2430041 ; file_d_attente_v14 ($ED10) : max=32 moyenne=15.90 a_la_fin=26
+fin : FF40=5 FF41=0 DFD0=5 DFD1=0 mode=1 RESULTAT=OK
+ticks_par_image : ticks=261 images=400 rapport=0.652
+--- ligne 24 (detail : ci-logs/v16/ligne-24.txt)
+cible=valeur 24 (stage 6 acte 0) entree=21 touches=8
+SEL_avant_espace=21 (attendu 21)
+intervalle_entre_presentations (images video) : n=25 min=10 median=12 moyenne=15.6 max=56
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:204 2:45 3:7 4:14 5:1 24:1
+conversions_de_motifs_sh_try : n=585, emplacements_distincts=16, identiques_au_precedent=71 (12.1 %), premiers_vus=16
+lignes_motif_chemin_lent_emit_row : n=56, identiques_a_la_VRAM=4 (7.1 %)
+recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+stock_de_tuiles_hors_animation : emplacements_animes=16, octets_sommes=27648, somme=1627682 ; file_d_attente_v14 ($ED10) : max=32 moyenne=13.86 a_la_fin=3
+fin : FF40=6 FF41=0 DFD0=6 DFD1=0 mode=1 RESULTAT=OK
+ticks_par_image : ticks=272 images=400 rapport=0.680
+--- ligne 8 (detail : ci-logs/v16/ligne-8.txt)
+cible=valeur 8 (stage 2 acte 0) entree=5 touches=5
+SEL_avant_espace=5 (attendu 5)
+intervalle_entre_presentations (images video) : n=36 min=7 median=9 moyenne=10.9 max=46
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:251 2:29 3:14 4:6 25:1
+conversions_de_motifs_sh_try : n=404, emplacements_distincts=11, identiques_au_precedent=140 (34.7 %), premiers_vus=11
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+stock_de_tuiles_hors_animation : emplacements_animes=11, octets_sommes=27968, somme=1630246 ; file_d_attente_v14 ($ED10) : max=31 moyenne=14.53 a_la_fin=19
+fin : FF40=2 FF41=0 DFD0=2 DFD1=0 mode=1 RESULTAT=OK
+ticks_par_image : ticks=301 images=400 rapport=0.752
+--- ligne 6 (detail : ci-logs/v16/ligne-6.txt)
+cible=valeur 6 (stage 1 acte 2) entree=3 touches=3
+SEL_avant_espace=3 (attendu 3)
+intervalle_entre_presentations (images video) : n=71 min=4 median=5 moyenne=5.6 max=41
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:292 2:37 3:2 4:1 24:1
+conversions_de_motifs_sh_try : n=335, emplacements_distincts=9, identiques_au_precedent=289 (86.3 %), premiers_vus=9
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+stock_de_tuiles_hors_animation : emplacements_animes=9, octets_sommes=28096, somme=1737985 ; file_d_attente_v14 ($ED10) : max=12 moyenne=4.01 a_la_fin=0
+fin : FF40=1 FF41=2 DFD0=1 DFD1=2 mode=1 RESULTAT=OK
+ticks_par_image : ticks=333 images=400 rapport=0.833
+--- ligne 2 (detail : ci-logs/v16/ligne-2.txt)
+cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
+SEL_avant_espace=0 (attendu 0)
+intervalle_entre_presentations (images video) : n=41 min=4 median=6 moyenne=7.3 max=41
+duree_des_ticks (images video entre deux ticks : nombre) : 1:168 2:38 3:5 4:5 21:1
+conversions_de_motifs_sh_try : n=524, emplacements_distincts=18, identiques_au_precedent=100 (19.1 %), premiers_vus=18
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+recopies_completes_du_terrain (cache invalide) : n=2 ; raisons : drapeau_invalide(rects=56)=2
+stock_de_tuiles_hors_animation : emplacements_animes=18, octets_sommes=27520, somme=1805238 ; file_d_attente_v14 ($ED10) : max=31 moyenne=14.27 a_la_fin=5
+fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK
+ticks_par_image : ticks=217 images=300 rapport=0.723
+--- ligne 31 (detail : ci-logs/v16/ligne-31.txt)
+cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
+SEL_avant_espace=26 (attendu 26)
+intervalle_entre_presentations (images video) : n=68 min=2 median=4 moyenne=5.8 max=58
+duree_des_ticks (images video entre deux ticks : nombre) : 1:275 2:22 3:8 25:1 32:1
+conversions_de_motifs_sh_try : n=93, emplacements_distincts=8, identiques_au_precedent=49 (52.7 %), premiers_vus=8
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+recopies_completes_du_terrain (cache invalide) : n=4 ; raisons : drapeau_invalide(rects=56)=4
+stock_de_tuiles_hors_animation : emplacements_animes=8, octets_sommes=28160, somme=0 ; file_d_attente_v14 ($ED10) : max=9 moyenne=2.35 a_la_fin=0
+fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
+ticks_par_image : ticks=307 images=400 rapport=0.767

@@ -1,0 +1,203 @@
+run: 1  commit: 92df3b57dffd852a37ab0f3b15321512c6b48381
+=== etiquette la plus proche avant la ligne 3957 de banque00.asm : loc_19B4
+=== banque00.asm, lignes 3900 a 4060
+; Appelée/référencée par : sub_1645, sub_1724, sub_1A84
+; ----------------------------------------------------------------------------
+sub_1983:
+    ld hl,$20BC
+    call sub_0C8F
+    ld de,ram_C807
+    ld bc,$0006
+    ldir
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_1992
+; Appelée/référencée par : sub_166D, sub_179C
+; ----------------------------------------------------------------------------
+sub_1992:
+    ld a,(ram_C6D9)
+    cp $03
+    ret nz
+    ld a,(ram_C80C)
+    or a
+    ret z
+    ex af,af'
+    ld a,(ram_DFFF)
+    push af
+    ex af,af'
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    ld hl,ram_C806
+    inc (hl)
+    ld a,(ram_C807)
+    ld b,a
+    ld a,(hl)
+    cp b
+    jr c,loc_19B4
+    xor a
+    ld (hl),a
+loc_19B4:
+    ld de,(ram_C808)
+    ld l,a
+    ld h,$00
+    add hl,hl
+    add hl,hl
+    add hl,de
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ld (ram_C802),de
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    ld (ram_C804),de
+    ld a,(ram_C806)
+    ld hl,(ram_C80A)
+    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
+    ld a,(hl)
+    inc hl
+    ld (ram_C801),a
+    or a
+    jr z,loc_19F1
+    ld c,a
+    ld b,$00
+    ld a,(hl)
+    inc hl
+    ld e,a
+    ld d,$C7
+    ldir
+    ld a,(ram_C80C)
+    ld (ram_C800),a
+    pop af
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    ret
+loc_19F1:
+    pop af
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_19F6
+; Appelée/référencée par : sub_166D
+; ----------------------------------------------------------------------------
+sub_19F6:
+    xor a
+    ld de,(ram_C6C0)
+    ld hl,(ram_C6CD)
+    sbc hl,de
+    ret z
+    ld (ram_C6CD),de
+    bit 7,h
+    ld c,l
+    ld hl,ram_CA44
+    ld de,$0020
+    ld b,$27
+    jr nz,loc_1A20
+loc_1A12:
+    ld a,(hl)
+    add a,c
+    ld (hl),a
+    jr nc,loc_1A1A
+    inc hl
+    inc (hl)
+    dec hl
+loc_1A1A:
+    add hl,de
+    djnz loc_1A12
+    jp $9276                       ; adresse en banque commutée (slot 2)
+loc_1A20:
+    ld a,c
+    neg
+    ld c,a
+loc_1A24:
+    ld a,(hl)
+    sub c
+    ld (hl),a
+    jr nc,loc_1A2C
+    inc hl
+    dec (hl)
+    dec hl
+loc_1A2C:
+    add hl,de
+    djnz loc_1A24
+    jp $925B                       ; adresse en banque commutée (slot 2)
+
+; ----------------------------------------------------------------------------
+; Objects_Scan : parcourt les 40 objets de 32 octets à $CA20
+; Appelée/référencée par : sub_1598, sub_15BA, sub_1629, sub_1645, sub_166D, sub_1724, sub_1749, sub_179C, …
+; ----------------------------------------------------------------------------
+Objects_Scan:
+    ld c,$00
+    ld hl,ram_Objects              ; 40 objets × 32 octets (IX+0 bit 0 = actif)
+    ld de,$0020
+    ld b,$28
+loc_1A3C:
+    ld a,(hl)
+    or a
+    jr z,loc_1A56
+    push hl
+    pop ix
+    ld a,(ix+2)
+    cp $D0
+    jr nc,loc_1A69
+    ld a,(ix+3)
+    or (ix+5)
+    jr nz,loc_1A69
+    ld a,c
+    call Object_Anim               ; -> (?) lit le script d'animation pointé par (IX+6/7)
+loc_1A56:
+    add hl,de
+    djnz loc_1A3C
+    ld h,$C3
+    ld l,c
+    ld a,$40
+    sub c
+    ret c
+    ret z
+    ld b,a
+    ld a,$E0
+loc_1A64:
+    ld (hl),a
+    inc hl
+    djnz loc_1A64
+    ret
+=== references a loc_19B4 (3 lignes avant, 3 apres)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3929-    ld b,a
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3930-    ld a,(hl)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3931-    cp b
+/home/runner/work/_temp/ng_src_raw/banque00.asm:3932:    jr c,loc_19B4
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3933-    xor a
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3934-    ld (hl),a
+/home/runner/work/_temp/ng_src_raw/banque00.asm:3935:loc_19B4:
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3936-    ld de,(ram_C808)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3937-    ld l,a
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3938-    ld h,$00
+=== ram_C80C (6 lignes avant, 6 apres)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3912-; Appelée/référencée par : sub_166D, sub_179C
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3913-; ----------------------------------------------------------------------------
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3914-sub_1992:
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3915-    ld a,(ram_C6D9)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3916-    cp $03
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3917-    ret nz
+/home/runner/work/_temp/ng_src_raw/banque00.asm:3918:    ld a,(ram_C80C)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3919-    or a
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3920-    ret z
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3921-    ex af,af'
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3922-    ld a,(ram_DFFF)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3923-    push af
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3924-    ex af,af'
+--
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3960-    ld b,$00
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3961-    ld a,(hl)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3962-    inc hl
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3963-    ld e,a
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3964-    ld d,$C7
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3965-    ldir
+/home/runner/work/_temp/ng_src_raw/banque00.asm:3966:    ld a,(ram_C80C)
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3967-    ld (ram_C800),a
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3968-    pop af
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3969-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3970-    ret
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3971-loc_19F1:
+/home/runner/work/_temp/ng_src_raw/banque00.asm-3972-    pop af

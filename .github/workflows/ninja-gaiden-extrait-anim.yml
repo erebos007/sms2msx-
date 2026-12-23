@@ -1,0 +1,76 @@
+name: Ninja Gaiden - extrait des tables d'animation
+
+# Extrait de la source SMS la routine qui remplit ram_C800 et ses references. Aucun build, aucun emulateur.
+# Rapport : games/NinjaGaiden/ci-logs/extrait3-animations.txt.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/ninja-gaiden]
+    paths:
+      - '.github/workflows/ninja-gaiden-extrait-anim.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-extrait-anim-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NG_SRC_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+
+jobs:
+  extrait:
+    name: Extrait des tables d'animation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch SMS sources (SHA-256 verifie)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ng_src_raw"
+          curl -fsSL "$NG_SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          echo "$NG_SRC_SHA256  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+
+      - name: Extraits de source
+        run: |
+          set -eu
+          S="$NG_SMS_SRC"
+          R="$RUNNER_TEMP/extrait3.txt"
+          lbl=$(awk 'NR<=3957 && /^[A-Za-z_][A-Za-z0-9_]*:/ { l=$1 } END { sub(":.*","",l); print l }' "$S/banque00.asm")
+          {
+            echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
+            echo "=== etiquette la plus proche avant la ligne 3957 de banque00.asm : $lbl"
+            echo "=== banque00.asm, lignes 3900 a 4060"
+            sed -n '3900,4060p' "$S/banque00.asm"
+            echo "=== references a $lbl (3 lignes avant, 3 apres)"
+            grep -n -B3 -A3 "$lbl" "$S"/banque*.asm "$S"/fixe.asm 2>/dev/null | head -n 250 || true
+            echo "=== ram_C80C (6 lignes avant, 6 apres)"
+            grep -n -B6 -A6 'ram_C80C' "$S"/banque*.asm "$S"/fixe.asm 2>/dev/null | head -n 200 || true
+          } > "$R"
+          wc -l "$R"
+
+      - name: Commit report (text only)
+        if: ${{ !cancelled() && github.ref_type == 'branch' }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
+            mkdir -p games/NinjaGaiden/ci-logs
+            cp "$RUNNER_TEMP/extrait3.txt" games/NinjaGaiden/ci-logs/extrait3-animations.txt
+            git add -A games/NinjaGaiden/ci-logs
+            git commit -q -m "CI extrait des animations : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 3
+          done
+          exit 1

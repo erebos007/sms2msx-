@@ -1,0 +1,47 @@
+run: 1  commit: 9e057bdd03e028ae463396fd63018e9878b954d6
+rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- ligne 2
+cible=valeur 2 (stage 0 acte 2) entree=0 touches=0 images_de_marche=1200
+menu_pret_image=239 SEL=0
+espace_image=289 SEL=0 (entree attendue 0)
+marche_debut_image=773 (Espace +484) stage=0 acte=2
+marche_defilement : images=1200 ticks=983 defilement_total=288 px (signe 0) moyenne=0.29 px/tick ticks_avec_defilement=7.0 % max_par_tick=2.0 max_sur_25_ticks=46.0 max_sur_50_ticks=46.0 max_sur_100_ticks=46.0
+ticks_isoles (delta_px:ticks) : 0:786 2:61
+blocs_de_100_ticks (px) : 48 0 0 48 48 0 48 48 0
+fin : stage=0 acte=2 mode=1 C6C0=0
+--- ligne 6
+cible=valeur 6 (stage 1 acte 2) entree=3 touches=3 images_de_marche=1200
+menu_pret_image=239 SEL=0
+espace_image=313 SEL=3 (entree attendue 3)
+marche_debut_image=823 (Espace +510) stage=1 acte=2
+marche_defilement : images=1200 ticks=985 defilement_total=224 px (signe 32) moyenne=0.23 px/tick ticks_avec_defilement=6.2 % max_par_tick=2.0 max_sur_25_ticks=32.0 max_sur_50_ticks=32.0 max_sur_100_ticks=32.0
+ticks_isoles (delta_px:ticks) : 0:808 1:1 2:56
+blocs_de_100_ticks (px) : 32 0 32 32 0 32 32 0 32
+fin : stage=1 acte=2 mode=1 C6C0=32
+--- ligne 9
+cible=valeur 9 (stage 2 acte 1) entree=6 touches=6 images_de_marche=1200
+menu_pret_image=239 SEL=0
+espace_image=337 SEL=6 (entree attendue 6)
+marche_debut_image=847 (Espace +510) stage=2 acte=1
+marche_defilement : images=1200 ticks=941 defilement_total=0 px (signe 0) moyenne=0.00 px/tick ticks_avec_defilement=0.0 % max_par_tick=0.0 max_sur_25_ticks=0.0 max_sur_50_ticks=0.0 max_sur_100_ticks=0.0
+ticks_isoles (delta_px:ticks) : 0:809
+blocs_de_100_ticks (px) : 0 0 0 0 0 0 0 0 0
+fin : stage=2 acte=1 mode=1 C6C0=0
+--- ligne 13
+cible=valeur 13 (stage 3 acte 1) entree=10 touches=10 images_de_marche=1200
+menu_pret_image=239 SEL=0
+espace_image=369 SEL=10 (entree attendue 10)
+marche_debut_image=860 (Espace +491) stage=3 acte=1
+marche_defilement : images=1200 ticks=688 defilement_total=258 px (signe 240) moyenne=0.38 px/tick ticks_avec_defilement=28.9 % max_par_tick=2.0 max_sur_25_ticks=24.0 max_sur_50_ticks=44.0 max_sur_100_ticks=82.0
+ticks_isoles (delta_px:ticks) : 0:417 1:177 2:6
+blocs_de_100_ticks (px) : 9 1 8 15 100 100
+fin : stage=3 acte=1 mode=1 C6C0=240
+--- ligne 17
+cible=valeur 17 (stage 4 acte 1) entree=14 touches=1 images_de_marche=1200
+menu_pret_image=239 SEL=0
+espace_image=297 SEL=14 (entree attendue 14)
+marche_debut_image=783 (Espace +486) stage=4 acte=1
+marche_defilement : images=1200 ticks=1174 defilement_total=0 px (signe 0) moyenne=0.00 px/tick ticks_avec_defilement=0.0 % max_par_tick=0.0 max_sur_25_ticks=0.0 max_sur_50_ticks=0.0 max_sur_100_ticks=0.0
+ticks_isoles (delta_px:ticks) : 0:1166
+blocs_de_100_ticks (px) : 0 0 0 0 0 0 0 0 0 0 0
+fin : stage=4 acte=1 mode=1 C6C0=0

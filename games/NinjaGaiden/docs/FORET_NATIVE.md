@@ -1,0 +1,99 @@
+# Ninja Gaiden jouable sur MSX2+ : les 27 parties, avec menu
+
+Commencé par la forêt (1-1), d'où les noms de fichiers. Le jeu compte les stages depuis 0 et démarre au stage 0, acte 2 : c'est le 1-1 du joueur.
+
+Le code SMS tourne tel quel. L'affichage est celui du framework (`src/backend/msx2plus`), sans émulation de la VRAM SMS.
+
+## Construire
+
+Une partie = un stage et un acte du jeu, un dossier de même nom dans `NG_DATA` : `02`, `03`, `11`… `72`, `73`.
+
+1. Relever, sur un émulateur SMS instrumenté, tout ce que la partie peut montrer (poses et cases) et un parcours de référence (`.dump`, `.objs`).
+   Pour voir toutes les salles sans savoir jouer : écrire salle, y, x en `$DFD3-5` et faire recharger le jeu (`$C80D` ≠ 0, `$DFC8` = 0).
+2. Catalogue : `tools/catalogue_foret.py ROM cat.bin POSES.bin NOMS.bin`.
+3. Couleurs communes : `commun.py carte carte.json "02=02.dump;150;02/cat.bin" … --exactes 2,3,4,5,6` (les couleurs de Ryu). Image 720 pour 73.
+4. Tuiles animées, lues dans la table du jeu : `foret.py animations ROM.sms STAGE_ACTE anims.txt`. Puis conversion, avec `--animations anims.txt` : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --mobiles mobiles.txt --premier 0x10000 --catalogue cat.bin --index index.txt`.
+5. Personnages : `commun.py poses NG_DATA/commun carte.json 02=NG_DATA/02 …`.
+6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : ASCII16, 512 Ko, dont 26 Ko libres.
+   Il faut 64 Ko de RAM avec memory mapper.
+
+Sources SMS, ROM et données converties sont privées : jamais dans le dépôt.
+
+## Commandes
+
+Flèches, Espace et N pour les deux boutons, P pour la pause. Une manette en port 1 est lue aussi (non essayée).
+
+## Comment c'est branché
+
+| Fichier | Rôle |
+|---|---|
+| `msx/foret/foret.asm` | démarrage, interruption, attente d'image, liaison avec le moteur |
+| `msx/foret/menu.asm` | menu de choix du stage, sous BIOS, avant le jeu |
+| `msx/foret/manette.inc` | clavier et manette, au format du port SMS |
+| `tools/foret.py` | remplace les accroches du code SMS, écrit les tables, assemble la cartouche |
+
+L'objet est noté à l'appel `$1A53` ; l'image est construite à l'attente `$00BC`. La région est fixée à PAL.
+
+| Banques de 16 Ko | Contenu |
+|---|---|
+| 0 | démarrage, menu |
+| 1 à 16 | code et données du jeu SMS ; les zones de motifs de sprites reçoivent des données MSX |
+| 17 | moteur |
+| 18 à 29 | 407 poses, 3 311 plans, une seule copie |
+| 30, 31 et trous | 1 487 tuiles de décor, fiches des 27 parties |
+
+Le jeu SMS n'est pas un fichier inclus tel quel : c'est son programme réassemblé, avec affichage, son et manettes remplacés. Sur les 26 parcours, 148 Ko sur 256 sont lus, motifs compris.
+
+Touches : flèches, Espace (bouton 1), N (bouton 2), M (les deux boutons au même instant, le pouvoir ninja), Échap (retour au menu, lu à chaque VBlank ; sans effet pendant un chargement, interruptions coupées).
+
+Option « invincible » du menu (touche I) : elle pose `$DFC4`, un drapeau que le jeu SMS lit déjà mais n'écrit jamais. Ni coup, ni chute mortelle, pouvoir gratuit. Ajout MSX, `msx_trou` : au fond d'un trou, le héros resaute, sinon il y resterait. Sur SMS, le bas de l'écran tue, sauf là où la carte donne un écran au-dessous (`sub_1234`, table en `$C6C8` : au 4-1, seulement depuis l'écran 6). Option éteinte, la logique est celle de la SMS.
+
+La table `parties` dit où est la fiche de chaque partie ; `charger` la déplie quand le jeu rallume l'écran, dans un segment de RAM vu en page 0 pendant le moteur.
+Exception : le 8-2 change de décor écran allumé (`combat`). Fin de partie ou fin du jeu : la machine redémarre sur le menu.
+
+## Mesures (openMSX, C-BIOS MSX2+)
+
+Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le boss (acte 3, 695 pas).
+
+- Logique : RAM du jeu identique à la SMS à chaque pas, hors tampon de sprites, zone du son, `$C6E1`, `$DFF9` (parité des images) et `$CDA6-7` (lecture par pointeur nul).
+- Vitesse : 50,2 pas par seconde.
+- Images, forêt : 41 par seconde en moyenne ; hors arrêts voulus par le jeu, 42 et 22 au plus bas sur une seconde. Boss : 41 en moyenne, arrêts compris.
+- Pixels du boss, sans le HUD : 9 captures, 0 à 82 pixels d'écart (feuilles en retard d'une phase, sprites réduits à 8 par ligne). 0 pendant un tremblement.
+- Enchaînement forêt, boss, victoire, retour au 1-1 : joué au clavier simulé, énergie du héros et du boss forcées.
+
+- Passages d'un écran à l'autre (`sub_14E2`, position 1280 vers 1536 et retour) : décor redessiné en 5 images environ.
+- Parcours au hasard : 8 de 5 490 pas, avec allers-retours et passages, plus 2 avec bonus ramassé. RAM identique à la SMS, captures à moins de 500 pixels d'écart, sauf pendant l'éclair du pouvoir ninja dont les couleurs sont approchées.
+
+### Les 27 parties
+
+- 26 parcours au hasard de 1 600 pas, un par partie sauf le 8-2 : RAM identique à la SMS, hors écarts connus ci-dessus.
+- 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et décors animés : leur dessin n'est pas toujours au même point que sur SMS (voir Limites).
+- Vitesse 47 à 50 pas par seconde, 26 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
+- 3-1, le plus chargé : 26 en moyenne, mais 10 à 13 pendant un peu plus du quart du parcours, quand 6 à 9 objets sont à l'écran. Un pas de jeu y prend environ 14 ms sur 20, et une image environ 30.
+- Son : registres de l'AY comparés à chaque image au calcul octet par octet, 4 parties, 6 042 images : identiques.
+- Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
+
+### Salles de boss : boss, tirs et flammes en bitmap
+
+`mode4_mob.inc`, voir `docs/FRAMEWORK_MODE4_BG.md`. Même parcours de 1 600 pas, avant et après, sur MSX :
+
+| Partie | En bitmap | Images par seconde |
+|---|---|---|
+| 2 BOSS | boss | 37 -> 38 |
+| 3 BOSS | boss | 40 -> 35 |
+| 4 BOSS | tirs seulement : avec le boss, 21 images par seconde | 36 -> 31 |
+| 5 BOSS | boss | 41 -> 43 |
+| 6 BOSS | grosses pièces hors de la lave | 37 -> 36 |
+| 7 BOSS | boss | 37 -> 37 |
+| 8-1 | boss et flammes | 36 -> 31 |
+
+Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images dans les autres salles du tableau. 1 BOSS (156 images sur 1 600) et 8-2 restent en sprites : leurs tirs ou leurs boss bougent à chaque image, et le dessin coûterait plus qu'il ne rapporte.
+
+## Limites
+
+- Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : coulent à la moitié de la vitesse de la SMS (0,16 s par dessin, table `rythmes`), pour ralentir moins quand l'écran est chargé : 0,24 s alors, parfois plus. Aucun dessin n'est sauté. Le changement balaie l'écran colonne par colonne.
+- Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : le changement de décor est immédiat, sans fondu par cases.
+- Un dessin vu sous plusieurs contenus de tuiles ne garde que le plus fréquent.
+- Pas de titre, d'introduction, de scène entre les stages, d'écran « continuer » ni de fin.
+- Son : conversion approchée vers le PSG du MSX, le bruit partage la voie 3. Jamais comparé à l'oreille.
+- Rien n'est essayé sur une vraie machine.

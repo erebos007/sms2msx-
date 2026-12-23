@@ -1,0 +1,37 @@
+run: 1  commit: bcf4ed350d6e606cd24bc7d84c87e10b31b62fe3
+rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- fin du journal de build
+v12 : menu de stages (620 octets en $4C40), routine SMS en $0569, boot detourne
+v14 : envois de motifs differes (RAM 284 octets en $EE40 depuis la banque 51 $AB00, init 38 octets en $E016, file en $EF60)
+v14 symboles : tf1=EEEA tf_all=EED9 wfc_step=EED1 tile_sh=EE40 L_EBC9=EBC9
+SHA-256 : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- ligne 13
+fleche_droite_appuyee_image=609 mode=1 stage=3 acte=1 C6C0=0
+defilement_sms (partiel) : images=100 ticks=0 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) :  ; ticks_groupes (images avec 2 ticks ou plus) : n=0 px=0 ; defilement_sans_tick=0
+defilement_sms (partiel) : images=200 ticks=72 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) : 0:54 ; ticks_groupes (images avec 2 ticks ou plus) : n=9 px=0 ; defilement_sans_tick=0
+defilement_sms (partiel) : images=300 ticks=116 defilement_total=15 px (signe 15) moyenne=0.13 px/tick images_en_mouvement=12 max_par_tick=2 ; ticks_isoles (delta_px:ticks) : 0:82 1:7 2:3 ; ticks_groupes (images avec 2 ticks ou plus) : n=12 px=0 ; defilement_sans_tick=2
+defilement_sms (final) : images=400 ticks=182 defilement_total=16 px (signe 14) moyenne=0.09 px/tick images_en_mouvement=13 max_par_tick=2 ; ticks_isoles (delta_px:ticks) : -1:1 0:143 1:7 2:3 ; ticks_groupes (images avec 2 ticks ou plus) : n=14 px=0 ; defilement_sans_tick=2
+cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
+menu_pret_image=239 SEL=0
+SEL_avant_espace=10 (attendu 10)
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
+--- ligne 31
+fleche_droite_appuyee_image=633 mode=1 stage=7 acte=3 C6C0=0
+defilement_sms (partiel) : images=100 ticks=98 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) : 0:92 ; ticks_groupes (images avec 2 ticks ou plus) : n=3 px=0 ; defilement_sans_tick=0
+defilement_sms (partiel) : images=200 ticks=166 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) : 0:158 ; ticks_groupes (images avec 2 ticks ou plus) : n=4 px=0 ; defilement_sans_tick=0
+defilement_sms (partiel) : images=300 ticks=245 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) : 0:225 ; ticks_groupes (images avec 2 ticks ou plus) : n=10 px=0 ; defilement_sans_tick=0
+defilement_sms (final) : images=400 ticks=313 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) : 0:283 ; ticks_groupes (images avec 2 ticks ou plus) : n=15 px=0 ; defilement_sans_tick=0
+cible=valeur 31 (stage 7 acte 3) entree=26 touches=13
+menu_pret_image=239 SEL=0
+SEL_avant_espace=26 (attendu 26)
+fin : FF40=7 FF41=3 DFD0=8 DFD1=0 mode=10 RESULTAT=ECHEC
+--- ligne 2
+fleche_droite_appuyee_image=529 mode=1 stage=0 acte=2 C6C0=0
+defilement_sms (partiel) : images=100 ticks=0 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) :  ; ticks_groupes (images avec 2 ticks ou plus) : n=0 px=0 ; defilement_sans_tick=0
+defilement_sms (partiel) : images=200 ticks=79 defilement_total=0 px (signe 0) moyenne=0.00 px/tick images_en_mouvement=0 max_par_tick=0 ; ticks_isoles (delta_px:ticks) : 0:57 ; ticks_groupes (images avec 2 ticks ou plus) : n=11 px=0 ; defilement_sans_tick=0
+defilement_sms (partiel) : images=300 ticks=138 defilement_total=48 px (signe 48) moyenne=0.35 px/tick images_en_mouvement=24 max_par_tick=2 ; ticks_isoles (delta_px:ticks) : 0:89 2:21 ; ticks_groupes (images avec 2 ticks ou plus) : n=14 px=0 ; defilement_sans_tick=3
+defilement_sms (final) : images=400 ticks=233 defilement_total=48 px (signe 48) moyenne=0.21 px/tick images_en_mouvement=24 max_par_tick=2 ; ticks_isoles (delta_px:ticks) : 0:174 2:21 ; ticks_groupes (images avec 2 ticks ou plus) : n=19 px=0 ; defilement_sans_tick=3
+cible=valeur 2 (stage 0 acte 2) entree=0 touches=0
+menu_pret_image=239 SEL=0
+SEL_avant_espace=0 (attendu 0)
+fin : FF40=0 FF41=2 DFD0=0 DFD1=2 mode=1 RESULTAT=OK

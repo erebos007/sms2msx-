@@ -1,0 +1,146 @@
+run: 1  commit: 1afd26186907c0ad64ed8d9f52c529648e8d20ff
+rom : e7b20bc13da0935c7116088be422503de8f7d124a60d5f01c84b05f701ea63b1  taille : 524288
+--- ligne 13 scenario arret
+images_par_etat_moteur (ESTATE) : etat0=56 etat1=129 etat2=4 etat3=87 etat4=5 etat5=28 etat6=92
+intervalle_entre_presentations (images video) : n=22 min=11 median=15 moyenne=17.7 max=49
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:138 2:96 3:13 4:1 26:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=143 marquees_sales=0 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1100 : obsoletes_non_marquees=167 marquees_sales=1 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1190 : obsoletes_non_marquees=115 marquees_sales=1 exemples=18,19/19,19/20,19/21,19/22,19/23,19/24,19/25,19/26,19/27,19/28,19/29,19
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1071 etat2/D0=4 etat3/98=408 etat5/D0=428 etat6/D0=461
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=498 etat5=235 etat6=59
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1780, surface=238080 px, duree VDP estimee=596 ms (9.9 % du temps) ; par code:LxH : D0:8x8=1195 98:8x8=284 D0:10x8=252 D0:16x8=15 D0:80x8=14 D0:64x8=12 D0:248x8=4 D0:256x16=2 D0:256x176=2
+conversions_de_motifs_sh_try : n=705, emplacements_distincts=20, identiques_au_precedent=123 (17.4 %), premiers_vus=20
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1315 v9_sh_try:725 jeu_8000_bfff:520 moteur_remap:333 moteur_A1:329 etage2_ED:228 moteur_vdp_cmd:194 moteur_A4:178 moteur_AE:161 etage2_E7:160 etage2_E6:156 etage2_E8:156 moteur_A0:146 etage2_EE:139 moteur_AF:94 moteur_A5:88 etage2_EF:87 moteur_A6:86 etage2_E2:81 moteur_lecture_statut:80 etage2_E5:79 etage2_E1:79 v9_nm20:75 moteur_attente_vdp:75 moteur_A7:46 etage2_EB:45 etage2_EA:36 moteur_ptb:31 moteur_A3:29 etage2_E4:22 moteur_p
+ticks_par_image : ticks=249 images=399 rapport=0.624
+--- ligne 13 scenario marche
+images_par_etat_moteur (ESTATE) : etat0=54 etat1=112 etat2=136 etat3=62 etat4=5 etat5=24 etat6=8
+intervalle_entre_presentations (images video) : n=23 min=9 median=13 moyenne=17.3 max=54
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:180 2:80 3:10 4:1 26:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=236 marquees_sales=0 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1100 : obsoletes_non_marquees=220 marquees_sales=0 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1190 : obsoletes_non_marquees=237 marquees_sales=0 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=967 etat2/D0=63 etat3/98=312 etat5/D0=323 etat6/D0=27
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=369 etat2=31 etat5=116 etat6=6
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1344, surface=722752 px, duree VDP estimee=1572 ms (26.2 % du temps) ; par code:LxH : D0:8x8=1073 98:8x8=206 D0:10x8=20 D0:256x16=13 D0:242x176=10 D0:14x176=9 D0:16x8=3 D0:256x176=2 D0:64x8=2 D0:80x8=2 98:8x6=2 D0:250x176=1 D0:6x176=1
+conversions_de_motifs_sh_try : n=680, emplacements_distincts=20, identiques_au_precedent=22 (3.2 %), premiers_vus=20
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1240 v9_sh_try:684 jeu_8000_bfff:486 moteur_attente_vdp:432 moteur_remap:335 moteur_A1:289 moteur_lecture_statut:280 etage2_ED:213 etage2_E8:192 etage2_E6:155 moteur_vdp_cmd:147 etage2_E7:145 moteur_A0:128 etage2_EE:122 moteur_A4:83 moteur_A5:81 etage2_E1:79 etage2_E5:77 etage2_EF:76 moteur_AE:72 etage2_E2:70 v9_nm20:66 moteur_AF:61 moteur_A6:53 etage2_EB:47 etage2_EA:46 moteur_A7:35 etage2_E4:31 moteur_ptb:31 moteur_pal_nearest:19
+ticks_par_image : ticks=272 images=400 rapport=0.680
+--- ligne 13 scenario combat
+images_par_etat_moteur (ESTATE) : etat0=112 etat1=104 etat2=48 etat3=67 etat4=6 etat5=24 etat6=40
+intervalle_entre_presentations (images video) : n=30 min=4 median=10 moyenne=12.6 max=55
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:164 2:51 3:14 4:4 5:1 24:1 25:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=234 marquees_sales=1 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1100 : obsoletes_non_marquees=236 marquees_sales=0 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1190 : obsoletes_non_marquees=243 marquees_sales=0 exemples=17,0/18,0/17,1/18,1/12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=988 etat2/D0=26 etat3/98=488 etat5/D0=488 etat6/D0=394
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=350 etat2=3 etat5=242 etat6=30
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2014, surface=446240 px, duree VDP estimee=1057 ms (17.6 % du temps) ; par code:LxH : D0:8x8=1270 98:8x8=402 D0:10x8=302 D0:16x8=7 D0:256x16=6 D0:80x8=6 D0:248x8=6 D0:256x176=4 D0:64x8=4 D0:248x176=2 D0:8x176=2 D0:96x8=1 D0:48x8=1 D0:40x8=1
+conversions_de_motifs_sh_try : n=443, emplacements_distincts=24, identiques_au_precedent=8 (1.8 %), premiers_vus=24
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : moteur_remap:964 jeu_0000_7fff:698 v9_sh_try:452 jeu_8000_bfff:435 moteur_A1:299 moteur_attente_vdp:294 etage2_E6:226 moteur_vdp_cmd:211 moteur_A0:204 etage2_E8:194 moteur_lecture_statut:189 moteur_A4:162 moteur_AE:136 etage2_ED:120 etage2_E7:117 moteur_pal_nearest:114 moteur_A5:104 etage2_EE:103 moteur_AF:100 moteur_A6:95 etage2_EF:64 etage2_E2:59 etage2_EB:53 etage2_E5:52 etage2_E1:52 moteur_A7:49 etage2_EA:47 etage2_E4:46 v9_nm20:45 moteur_au
+ticks_par_image : ticks=236 images=378 rapport=0.624
+--- ligne 8 scenario arret
+images_par_etat_moteur (ESTATE) : etat0=68 etat1=62 etat2=3 etat3=113 etat4=1 etat5=50 etat6=104
+intervalle_entre_presentations (images video) : n=43 min=6 median=8 moyenne=9.2 max=40
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:245 2:53 3:7 4:1 24:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=116 marquees_sales=0 exemples=12,24/13,24/14,24/15,24/16,24/17,24/18,24/19,24/20,24/21,24/22,24/23,24 ; image1100 : obsoletes_non_marquees=13 marquees_sales=0 exemples=1,2/0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24 ; image1190 : obsoletes_non_marquees=117 marquees_sales=0 exemples=1,2/12,24/13,24/14,24/15,24/16,24/17,24/18,24/19,24/20,24/21,24/22,24
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=805 etat2/D0=4 etat3/98=692 etat5/D0=688 etat6/D0=771
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=394 etat5=613 etat6=93
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2211, surface=270528 px, duree VDP estimee=720 ms (12.0 % du temps) ; par code:LxH : D0:8x8=1186 98:8x8=496 D0:10x8=464 D0:24x8=29 D0:64x8=27 D0:248x8=4 D0:256x16=2 D0:256x176=2 D0:16x8=1
+conversions_de_motifs_sh_try : n=375, emplacements_distincts=11, identiques_au_precedent=120 (32.0 %), premiers_vus=11
+fin : FF40=2 FF41=0 DFD0=2 DFD1=0 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1482 jeu_8000_bfff:510 v9_sh_try:370 moteur_remap:335 moteur_A1:303 moteur_A0:242 moteur_vdp_cmd:218 moteur_A4:202 moteur_AE:196 moteur_AF:159 moteur_A5:158 etage2_E8:143 moteur_attente_vdp:138 etage2_E6:133 moteur_A6:121 moteur_lecture_statut:113 etage2_E5:96 etage2_ED:88 etage2_E7:83 v9_nm20:83 etage2_EB:77 etage2_EE:73 etage2_E2:69 moteur_A7:67 etage2_E1:64 etage2_EF:61 moteur_ptb:59 moteur_A3:52 etage2_EA:48 etage2_E4:22 moteur
+ticks_par_image : ticks=307 images=400 rapport=0.767
+--- ligne 8 scenario marche
+images_par_etat_moteur (ESTATE) : etat0=64 etat1=66 etat2=36 etat3=104 etat5=48 etat6=83
+intervalle_entre_presentations (images video) : n=37 min=7 median=8 moyenne=10.6 max=43
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:226 2:64 3:6 4:1 24:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=129 marquees_sales=0 exemples=1,2/0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24 ; image1100 : obsoletes_non_marquees=128 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24 ; image1190 : obsoletes_non_marquees=129 marquees_sales=0 exemples=1,2/0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=780 etat2/D0=19 etat3/98=597 etat5/D0=592 etat6/D0=597
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=368 etat2=3 etat5=490 etat6=98
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1794, surface=475136 px, duree VDP estimee=1110 ms (18.5 % du temps) ; par code:LxH : D0:8x8=1064 98:8x8=385 D0:10x8=288 D0:64x8=17 D0:16x8=16 D0:256x16=7 D0:24x8=3 D0:256x176=2 D0:248x8=2 D0:192x176=2 D0:64x176=2 D0:248x176=1 D0:8x176=1 D0:230x176=1 D0:26x176=1
+conversions_de_motifs_sh_try : n=452, emplacements_distincts=11, identiques_au_precedent=118 (26.1 %), premiers_vus=11
+fin : FF40=2 FF41=0 DFD0=2 DFD1=0 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1481 jeu_8000_bfff:497 v9_sh_try:438 moteur_remap:334 moteur_A1:265 moteur_A0:228 moteur_vdp_cmd:215 moteur_attente_vdp:213 moteur_A4:182 moteur_AE:159 etage2_E6:140 etage2_E8:136 moteur_lecture_statut:134 moteur_A5:130 moteur_A6:120 etage2_E7:115 etage2_EE:103 moteur_AF:99 etage2_ED:99 etage2_E5:85 v9_nm20:74 etage2_EB:74 etage2_E2:73 etage2_E1:61 etage2_EF:55 etage2_EA:53 etage2_E4:52 moteur_A7:52 moteur_ptb:48 moteur_A3:42 moteu
+ticks_par_image : ticks=298 images=400 rapport=0.745
+--- ligne 8 scenario combat
+images_par_etat_moteur (ESTATE) : etat0=93 etat1=73 etat2=55 etat3=94 etat4=1 etat5=34 etat6=51
+intervalle_entre_presentations (images video) : n=34 min=4 median=9 moyenne=11.4 max=39
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:197 2:60 3:7 4:3 24:1 26:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=69 marquees_sales=0 exemples=1,2/0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24 ; image1100 : obsoletes_non_marquees=133 marquees_sales=0 exemples=17,0/18,0/17,1/18,1/1,2/0,24/1,24/2,24/3,24/4,24/5,24/6,24 ; image1190 : obsoletes_non_marquees=60 marquees_sales=0 exemples=4,26/5,26/6,26/7,26/8,26/9,26/10,26/11,26/12,26/13,26/14,26/15,26
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=754 etat2/D0=28 etat3/98=586 etat5/D0=571 etat6/D0=468
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=319 etat2=5 etat5=296 etat6=48
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1715, surface=522544 px, duree VDP estimee=1204 ms (20.1 % du temps) ; par code:LxH : D0:8x8=1038 98:8x8=379 D0:10x8=243 D0:24x8=16 D0:256x16=8 D0:96x8=6 D0:248x8=4 D0:64x8=4 D0:256x176=2 D0:88x8=2 D0:246x176=2 D0:10x176=2 D0:228x176=2 D0:28x176=2 D0:210x176=2
+conversions_de_motifs_sh_try : n=475, emplacements_distincts=15, identiques_au_precedent=27 (5.7 %), premiers_vus=15
+fin : FF40=2 FF41=0 DFD0=2 DFD1=0 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1023 moteur_remap:665 jeu_8000_bfff:453 v9_sh_try:376 moteur_attente_vdp:288 moteur_A1:252 etage2_E6:241 moteur_A0:232 moteur_vdp_cmd:202 moteur_lecture_statut:193 etage2_E8:154 moteur_AE:146 moteur_A4:135 moteur_A5:123 moteur_AF:122 moteur_A6:111 etage2_EE:95 etage2_E7:93 moteur_pal_nearest:93 etage2_E2:91 etage2_EA:85 etage2_ED:77 etage2_EB:71 v9_nm20:68 etage2_EF:67 etage2_E5:64 moteur_A7:61 etage2_E4:52 etage2_E1:49 moteur_A3:3
+ticks_par_image : ticks=269 images=400 rapport=0.672
+--- ligne 24 scenario arret
+images_par_etat_moteur (ESTATE) : etat0=64 etat1=109 etat2=4 etat3=79 etat4=5 etat5=48 etat6=92
+intervalle_entre_presentations (images video) : n=35 min=8 median=9 moyenne=11.4 max=51
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:176 2:88 3:6 4:1 26:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=56 marquees_sales=1 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24 ; image1100 : obsoletes_non_marquees=56 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24 ; image1190 : obsoletes_non_marquees=56 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1205 etat2/D0=4 etat3/98=544 etat5/D0=544 etat6/D0=592
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=552 etat5=468 etat6=68
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2149, surface=267072 px, duree VDP estimee=679 ms (11.3 % du temps) ; par code:LxH : D0:8x8=1411 98:8x8=352 D0:10x8=336 D0:64x8=41 D0:248x8=4 D0:256x16=2 D0:256x176=2 D0:16x8=1
+conversions_de_motifs_sh_try : n=552, emplacements_distincts=16, identiques_au_precedent=113 (20.5 %), premiers_vus=16
+fin : FF40=6 FF41=0 DFD0=6 DFD1=0 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1296 v9_sh_try:578 jeu_8000_bfff:484 moteur_A1:375 moteur_remap:331 moteur_vdp_cmd:244 moteur_A4:214 moteur_AE:212 moteur_A0:209 etage2_E8:195 etage2_E6:131 etage2_ED:127 moteur_AF:126 etage2_E7:114 moteur_attente_vdp:113 moteur_A5:106 moteur_A6:100 etage2_EE:98 moteur_lecture_statut:97 v9_nm20:72 etage2_E5:70 etage2_E2:69 etage2_EF:67 etage2_EB:63 moteur_A7:57 etage2_E1:54 etage2_EA:48 moteur_A3:43 moteur_ptb:42 etage2_E4:25 moteu
+ticks_par_image : ticks=272 images=400 rapport=0.680
+--- ligne 24 scenario marche
+images_par_etat_moteur (ESTATE) : etat0=63 etat1=88 etat2=69 etat3=83 etat4=5 etat5=40 etat6=53
+intervalle_entre_presentations (images video) : n=32 min=6 median=9 moyenne=12.3 max=51
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:217 2:61 3:12 25:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=128 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24 ; image1100 : obsoletes_non_marquees=128 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24 ; image1190 : obsoletes_non_marquees=128 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=990 etat2/D0=39 etat3/98=491 etat5/D0=506 etat6/D0=321
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=318 etat2=9 etat5=245 etat6=30
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=1842, surface=431616 px, duree VDP estimee=1003 ms (16.7 % du temps) ; par code:LxH : D0:8x8=1264 98:8x8=306 D0:10x8=223 D0:64x8=17 D0:256x16=6 D0:248x8=4 98:1x8=4 D0:256x176=2 98:8x3=2 D0:208x176=2 D0:48x176=2 D0:40x8=2 D0:32x8=2 D0:16x8=1 D0:238x176=1
+conversions_de_motifs_sh_try : n=501, emplacements_distincts=16, identiques_au_precedent=31 (6.2 %), premiers_vus=16
+fin : FF40=6 FF41=0 DFD0=6 DFD1=0 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1172 v9_sh_try:449 moteur_attente_vdp:425 jeu_8000_bfff:414 moteur_remap:335 moteur_A1:314 moteur_lecture_statut:272 etage2_E6:234 moteur_vdp_cmd:213 moteur_A0:199 etage2_E8:182 moteur_AE:142 moteur_A4:126 moteur_AF:113 moteur_A5:113 etage2_ED:107 etage2_E7:96 moteur_A6:93 etage2_EA:92 etage2_E2:91 etage2_EE:82 etage2_E5:68 etage2_E4:63 etage2_EB:59 etage2_E1:54 etage2_EF:53 moteur_A7:53 v9_nm20:49 moteur_pal_nearest:38 moteur_ptb:
+ticks_par_image : ticks=291 images=400 rapport=0.728
+--- ligne 24 scenario combat
+images_par_etat_moteur (ESTATE) : etat0=123 etat1=88 etat2=12 etat3=74 etat4=5 etat5=44 etat6=55
+intervalle_entre_presentations (images video) : n=43 min=4 median=4 moyenne=9.3 max=55
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:171 2:63 3:5 4:3 25:3
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=128 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24 ; image1100 : obsoletes_non_marquees=84 marquees_sales=0 exemples=17,0/18,0/17,1/18,1/0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24 ; image1190 : obsoletes_non_marquees=128 marquees_sales=0 exemples=0,24/1,24/2,24/3,24/4,24/5,24/6,24/7,24/8,24/9,24/10,24/11,24
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1016 etat2/D0=7 etat3/98=676 etat5/D0=676 etat6/D0=684
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=311 etat2=1 etat5=467 etat6=37
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2302, surface=278912 px, duree VDP estimee=730 ms (12.2 % du temps) ; par code:LxH : D0:8x8=1391 98:8x8=452 D0:10x8=420 D0:64x8=15 D0:248x8=8 D0:96x8=4 D0:24x8=4 D0:256x16=2 D0:256x176=2 D0:16x8=1 D0:88x8=1 D0:56x8=1 D0:48x8=1
+conversions_de_motifs_sh_try : n=354, emplacements_distincts=20, identiques_au_precedent=17 (4.8 %), premiers_vus=20
+fin : FF40=6 FF41=0 DFD0=6 DFD1=0 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5813) : moteur_remap:1001 jeu_0000_7fff:617 jeu_8000_bfff:423 moteur_A1:355 moteur_A0:319 v9_sh_try:296 etage2_E6:269 moteur_vdp_cmd:263 moteur_A4:211 etage2_E8:184 moteur_AE:178 moteur_AF:165 moteur_lecture_statut:141 moteur_A5:141 moteur_attente_vdp:137 moteur_A6:132 etage2_EA:120 etage2_EE:100 moteur_pal_nearest:95 etage2_EB:77 etage2_E7:68 etage2_ED:63 moteur_A7:59 etage2_E2:57 etage2_E5:51 moteur_A3:48 etage2_E4:39 etage2_EF:39 etage2_E1:38 moteur_
+ticks_par_image : ticks=245 images=399 rapport=0.614
+--- ligne 31 scenario arret
+images_par_etat_moteur (ESTATE) : etat0=98 etat1=63 etat3=86 etat4=1 etat5=33 etat6=120
+intervalle_entre_presentations (images video) : n=63 min=3 median=4 moyenne=6.3 max=72
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:265 2:30 3:4 4:1 25:1 32:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1100 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1190 : obsoletes_non_marquees=0 marquees_sales=0 exemples=
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=1010 etat3/98=633 etat5/D0=626 etat6/D0=747
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=281 etat5=594 etat6=607
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2278, surface=252998 px, duree VDP estimee=656 ms (10.9 % du temps) ; par code:LxH : D0:8x8=1443 D0:10x8=374 98:8x8=366 D0:248x8=52 98:8x1=11 D0:10x1=11 98:8x2=4 D0:10x2=4 D0:64x8=2 D0:80x8=2 98:8x4=2 D0:10x4=2 D0:32x8=2 D0:16x8=1 D0:48x8=1
+conversions_de_motifs_sh_try : n=93, emplacements_distincts=8, identiques_au_precedent=49 (52.7 %), premiers_vus=8
+fin : FF40=7 FF41=3 DFD0=7 DFD1=3 mode=1 RESULTAT=OK
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:1028 jeu_8000_bfff:462 moteur_A0:397 moteur_A1:365 etage2_E6:356 moteur_remap:340 moteur_AE:291 moteur_vdp_cmd:254 moteur_A4:224 moteur_AF:202 etage2_EA:196 moteur_A5:161 etage2_E7:148 moteur_attente_vdp:139 moteur_A6:137 moteur_lecture_statut:128 moteur_pal_nearest:113 etage2_EB:102 etage2_E3:92 etage2_E8:90 v9_sh_try:70 etage2_E5:67 etage2_E2:66 v9_nm20:62 moteur_A7:60 etage2_EE:57 moteur_A3:43 moteur_autre:32 etage2_E4:32 etage2
+ticks_par_image : ticks=302 images=398 rapport=0.759
+--- ligne 31 scenario marche
+images_par_etat_moteur (ESTATE) : etat0=65 etat1=59 etat3=166 etat4=1 etat5=16 etat6=94
+intervalle_entre_presentations (images video) : n=30 min=3 median=4 moyenne=9.2 max=72
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:148 2:28 3:5 4:1 24:1 30:1 32:1 35:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1100 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1190 : obsoletes_non_marquees=0 marquees_sales=0 exemples=
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=972 etat3/98=362 etat3/C0=1 etat5/D0=359 etat6/D0=466
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=243 etat5=333 etat6=295
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2152, surface=307894 px, duree VDP estimee=625 ms (10.4 % du temps) ; par code:LxH : D0:8x8=1385 D0:10x8=347 98:8x8=343 D0:248x8=52 98:8x1=11 D0:10x1=11 D0:64x8=1 D0:16x8=1 C0:256x256=1
+conversions_de_motifs_sh_try : n=46, emplacements_distincts=8, identiques_au_precedent=21 (45.7 %), premiers_vus=8
+fin : FF40=7 FF41=3 DFD0=8 DFD1=0 mode=10 RESULTAT=ECHEC
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:840 etage2_E7:641 etage2_E6:589 jeu_8000_bfff:383 moteur_remap:335 moteur_A1:314 moteur_A0:239 etage2_E8:239 moteur_AE:236 etage2_E2:183 etage2_E3:182 moteur_vdp_cmd:175 moteur_A4:158 moteur_AF:156 etage2_EA:118 moteur_pal_nearest:112 moteur_attente_vdp:110 etage2_E4:95 moteur_A5:90 moteur_lecture_statut:88 moteur_A6:71 etage2_E0:62 etage2_EB:56 etage2_E9:55 etage2_EE:43 etage2_E5:38 moteur_A7:34 v9_sh_try:31 v9_nm20:28 moteur_A3:2
+ticks_par_image : ticks=186 images=344 rapport=0.541
+--- ligne 31 scenario combat
+images_par_etat_moteur (ESTATE) : etat0=83 etat1=60 etat3=75 etat4=1 etat5=17 etat6=165
+intervalle_entre_presentations (images video) : n=39 min=2 median=4 moyenne=7.8 max=73
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:169 2:24 3:9 4:2 24:1 30:1 32:1 35:1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1100 : obsoletes_non_marquees=0 marquees_sales=0 exemples= ; image1190 : obsoletes_non_marquees=0 marquees_sales=0 exemples=
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=988 etat3/98=385 etat5/D0=377 etat6/C0=1 etat6/D0=506
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=259 etat5=357 etat6=282
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2217, surface=248246 px, duree VDP estimee=643 ms (10.7 % du temps) ; par code:LxH : D0:8x8=1408 D0:10x8=371 98:8x8=359 D0:248x8=52 98:8x1=11 D0:10x1=11 D0:96x8=2 D0:32x8=1 D0:16x8=1 D0:24x8=1
+conversions_de_motifs_sh_try : n=69, emplacements_distincts=12, identiques_au_precedent=19 (27.5 %), premiers_vus=12
+fin : FF40=7 FF41=3 DFD0=8 DFD1=0 mode=10 RESULTAT=ECHEC
+cpu_par_zone (echantillons : nombre, total=5814) : jeu_0000_7fff:762 etage2_E7:553 etage2_E6:548 jeu_8000_bfff:387 moteur_A1:344 moteur_remap:335 moteur_A0:263 moteur_AE:239 moteur_pal_nearest:206 etage2_E8:195 moteur_vdp_cmd:190 etage2_E3:171 moteur_A4:165 moteur_AF:161 etage2_E2:151 etage2_EA:135 moteur_A5:107 moteur_attente_vdp:106 moteur_lecture_statut:98 etage2_E4:96 moteur_A6:74 etage2_E0:68 etage2_EB:67 etage2_E9:55 v9_sh_try:45 etage2_EE:39 moteur_A7:38 moteur_A3:33 v9_nm20:32 etage2_E5:
+ticks_par_image : ticks=208 images=373 rapport=0.558

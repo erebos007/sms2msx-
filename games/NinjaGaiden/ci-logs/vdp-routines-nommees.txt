@@ -1,0 +1,509 @@
+=== banque01.asm:991 sub_5395 (45 lignes)
+sub_5395:
+    call sub_0CF9
+    ld bc,$0202
+    call sub_0D2B
+    ld a,$38
+    or h
+    ld h,a
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    nop
+    nop
+    nop
+    in l,(c)
+    ld h,$C7
+    ld a,(hl)
+    and $B0
+    ret nz
+    ld a,(ix+2)
+    add a,$04
+    ld (ix+2),a
+    ret nc
+    ccf
+    ld (ix+0),$00
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_53BD
+; Appelée/référencée par : sub_5324
+; ----------------------------------------------------------------------------
+sub_53BD:
+    ld (ix+1),$00
+    ld a,(ix+8)
+    ld hl,$5463
+    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
+    ld (ix+6),l
+    ld (ix+7),h
+    ld (ix+30),l
+    ld (ix+31),h
+    ld (ix+28),$B4
+    ld (ix+29),$78
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_53DD
+; Appelée/référencée par : sub_5324
+; ----------------------------------------------------------------------------
+
+=== banque02.asm:1449 b2_sub_9F1D (22 lignes)
+b2_sub_9F1D:
+    di
+    ld c,$BF
+    out (c),l
+    ld a,h
+    or $38
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    dec c
+    add iy,de
+    ld b,$C7
+    in c,(c)
+    ei
+    ld a,(bc)
+    ret
+
+; ----------------------------------------------------------------------------
+; b2_sub_9F31
+; Appelée/référencée par : b2_sub_915E, b2_sub_B510
+; ----------------------------------------------------------------------------
+b2_sub_9F31:
+    ld hl,ram_C818
+    call Object_Collide            ; -> (?) test de collision avec la boîte de l'objet (IX+22/24)
+
+=== banque03.asm:180 b3_sub_81B3 (80 lignes)
+b3_sub_81B3:
+    xor a
+    ld hl,ram_C400
+    ld bc,$0134
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld hl,dat_3C04
+    ld iy,ram_C41C
+    ld d,$08
+b3_loc_81C4:
+    ld b,$1C
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    push ix
+    pop ix
+b3_loc_81CC:
+    in a,(c)
+    ld (iy+0),a
+    push ix
+    pop ix
+    in a,(c)
+    inc iy
+    push ix
+    pop ix
+    djnz b3_loc_81CC
+    ei
+    ld bc,$0080
+    add hl,bc
+    ld bc,$001C
+    add iy,bc
+    dec d
+    jr nz,b3_loc_81C4
+    ld hl,dat_7B84
+    ld de,ram_C400
+    ld bc,$1C0A
+    ld a,$08
+    call Api_VRAM_CopyDI           ; -> -> $06CB : idem, interruptions coupées
+    ld b,$04
+    call Wait_Frames               ; -> attend B images
+    ld hl,dat_7B84
+    ld de,ram_C41C
+    ld bc,$1C0A
+    ld a,$08
+    call Api_VRAM_CopyDI           ; -> -> $06CB : idem, interruptions coupées
+    ld hl,dat_7D84
+    ret
+b3_loc_8211:
+    inc ix
+    sub $F0
+    ld de,$8230
+    add a,a
+    add a,e
+    ld e,a
+    jr nc,b3_loc_821E
+    inc d
+b3_loc_821E:
+    ld a,(de)
+    ex af,af'
+    inc de
+    ld a,(de)
+    ld d,a
+    ex af,af'
+    ld e,a
+    push de
+    pop iy
+    call b3_sub_822E
+    jp b3_loc_8140
+
+; ----------------------------------------------------------------------------
+; b3_sub_822E
+; Appelée/référencée par : b3_sub_81B3
+; ----------------------------------------------------------------------------
+b3_sub_822E:
+    jp (iy)
+    db $50,$82                                                          ; $8230
+; lue par : b3_sub_81B3
+b3_dat_8232:
+    db $60,$82,$BB,$82,$E7,$82,$F0,$82,$0F,$00,$0F,$00,$0F,$00,$0F,$00  ; $8232
+    db $0F,$00,$0F,$00,$0F,$00                                          ; $8242
+; lue par : b3_sub_81B3
+b3_dat_8248:
+
+=== banque00.asm:2250 sub_0CF9 (30 lignes)
+sub_0CF9:
+    ld a,(ix+2)
+    sub $10
+    and $F8
+    rra
+    rra
+    rra
+    ld h,a
+    ld a,(ram_C6C0)
+    add a,(ix+4)
+    and $F8
+    srl h
+    rra
+    srl h
+    rra
+    ld l,a
+    ret
+    db $7C,$D6,$10,$E6,$F8,$1F,$1F,$1F,$67,$3A,$C0,$C6,$85,$E6,$F8,$CB  ; $0D14
+    db $3C,$1F,$CB,$3C,$1F,$6F,$C9                                      ; $0D24
+
+; ----------------------------------------------------------------------------
+; sub_0D2B
+; Appelée/référencée par : b2_sub_948C, b2_sub_9581, b2_sub_95B4, b2_sub_95EA, sub_4DA6, sub_5395
+; ----------------------------------------------------------------------------
+sub_0D2B:
+    ld a,l
+    add a,c
+    and $3E
+    ld c,a
+    add hl,hl
+
+=== banque00.asm:2274 sub_0D2B (30 lignes)
+sub_0D2B:
+    ld a,l
+    add a,c
+    and $3E
+    ld c,a
+    add hl,hl
+    add hl,hl
+    ld a,h
+    add a,b
+    and $1F
+    ld h,a
+    xor a
+    srl h
+    rra
+    srl h
+    rra
+    or c
+    ld l,a
+    ret
+
+; ----------------------------------------------------------------------------
+; Object_ToSprite : (?) objet (IX) -> entrée de sprite tamponnée
+; Appelée/référencée par : sub_1A84
+; ----------------------------------------------------------------------------
+Object_ToSprite:
+    bit 0,(ix+0)
+    jr z,loc_0D75
+    ld (hl),$FF
+    inc hl
+    ld a,(ix+1)
+
+=== banque00.asm:1173 sub_0715 (45 lignes)
+sub_0715:
+    push bc
+    push de
+    push hl
+    ld a,(ram_DFFF)
+    push af
+    call sub_07EB
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ex de,hl
+    ld d,b
+loc_0722:
+    call sub_0648
+    dec d
+    jp nz,loc_0722
+    pop af
+    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+    pop hl
+    pop de
+    pop bc
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_0731
+; Appelée/référencée par : sub_07FB
+; ----------------------------------------------------------------------------
+sub_0731:
+    push bc
+    push de
+    push hl
+    ld a,(ram_DFFF)
+    push af
+    call sub_07EB
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ex de,hl
+    ld d,$01
+loc_073F:
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+    inc hl
+    ld a,(de)
+    out (PORT_VDP_DATA),a          ; VDP : données VRAM/CRAM
+    ld e,(hl)
+
+=== banque00.asm:1370 sub_07FB (60 lignes)
+sub_07FB:
+    ld b,(hl)
+    inc hl
+    ld a,b
+    or a
+    ret z
+loc_0800:
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ex de,hl
+    call sub_0715
+    ex de,hl
+    djnz loc_0800
+    ret
+loc_080C:
+    ld b,(hl)
+    inc hl
+    ld a,b
+    or a
+    ret z
+loc_0811:
+    ld e,(hl)
+    inc hl
+    ld d,(hl)
+    inc hl
+    ex de,hl
+    call sub_0731
+    ex de,hl
+    djnz loc_0811
+    ret
+    db $3A,$FF,$DF,$F5,$79,$32,$FF,$FF,$78,$08,$06,$20,$F3,$DF,$1A,$13  ; $081D
+    db $ED,$79,$10,$FA,$FB,$01,$20,$00,$09,$08,$3D,$C2,$26,$08,$F1,$32  ; $082D
+    db $FF,$FF,$C9                                                      ; $083D
+loc_0840:
+    ld de,ram_C3C0
+    ld bc,$0020
+    ldir
+    ld hl,ram_PaletteBuf           ; tampon palette (32 octets) (?)
+    ld bc,$0020
+    xor a
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    call sub_029A
+    ld b,$03
+loc_0855:
+    push bc
+    ld b,$03
+    call Wait_Frames               ; -> attend B images
+    ld hl,ram_C3C0
+    ld de,ram_PaletteBuf
+    ld b,$20
+loc_0863:
+    ld a,(hl)
+    and $30
+    ld c,a
+    ld a,(de)
+    and $30
+    cp c
+    jr z,loc_0871
+
+=== banque00.asm:4130 sub_1B79 (60 lignes)
+sub_1B79:
+    ld a,(ram_Stage)               ; stage courant 0-7
+    ld hl,dat_1BEE
+    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
+    ld (ram_DF00),hl
+    ld (ram_DF02),hl
+    ld hl,dat_1BE0
+    call sub_0715
+    ld hl,$7820
+    ld de,dat_1BE6
+    ld bc,$0402
+    ld a,$19
+    jp VRAM_CopyDI
+
+; ----------------------------------------------------------------------------
+; sub_1B9A
+; Appelée/référencée par : sub_1A84
+; ----------------------------------------------------------------------------
+sub_1B9A:
+    ld hl,ram_DFFD
+    ld a,(hl)
+    inc (hl)
+    push af
+    inc a
+    cp $05
+    jr c,loc_1BA7
+    xor a
+    ld (hl),a
+loc_1BA7:
+    pop af
+    ld (ram_Stage),a               ; stage courant 0-7
+    ld hl,dat_1BDB
+    rst $20                        ; -> RST $20 : A = (HL + A)
+    ld (ram_Act),a                 ; acte courant 0-3
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_1BB3
+; Appelée/référencée par : sub_1A84
+; ----------------------------------------------------------------------------
+sub_1BB3:
+    ld a,$09
+    ld hl,ram_DFB8
+    ld bc,$0003
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    ld a,$FF
+    ld (ram_DFBB),a
+    ld a,(ram_Stage)               ; stage courant 0-7
+    ld hl,dat_1BD6
+    rst $20                        ; -> RST $20 : A = (HL + A)
+    ld (ram_DFB5),a
+    ld a,$04
+    ld (ram_DFC7),a
+    ld a,$14
+    ld (ram_DFC8),a
+    ret
+; lue par : Table_Byte
+dat_1BD6:
+    db $00,$01,$02,$03,$04                                              ; $1BD6
+; lue par : Table_Byte
+
+=== banque01.asm:775 sub_5133 (50 lignes)
+sub_5133:
+    ld hl,$7846
+    ld de,ram_DFBA
+    ld b,$03
+    call sub_507E
+loc_513E:
+    scf
+    ret
+    db $3A,$C8,$DF,$B7,$C8,$80,$FE,$15,$38,$02,$3E,$14,$32,$C8,$DF,$21  ; $5140
+    db $2A,$78,$C3,$6B,$51                                              ; $5150
+loc_5155:
+    xor a
+    ld (ram_DFC8),a
+    ld hl,$782A
+    jp sub_516B
+
+; ----------------------------------------------------------------------------
+; sub_515F
+; Appelée/référencée par : sub_2EB8, sub_3643, sub_37C8
+; ----------------------------------------------------------------------------
+sub_515F:
+    ld a,(ram_DFC8)
+    sub b
+    jr c,loc_5155
+    ld (ram_DFC8),a
+    ld hl,$782A
+
+; ----------------------------------------------------------------------------
+; sub_516B
+; Appelée/référencée par : sub_4FE2, sub_5133, sub_519A
+; ----------------------------------------------------------------------------
+sub_516B:
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ld hl,dat_51AA
+    ld de,$000A
+    rst $10                        ; -> RST $10 : HL += DE × A (par additions)
+    ld b,$0A
+loc_5176:
+    xor $00
+    xor $00
+    outi
+    ld a,(ix+0)
+    ld a,$19
+    out (c),a
+    jr nz,loc_5176
+    ei
+    ret
+    db $DD,$7E,$1A,$80,$FE,$15,$38,$02,$3E,$14,$DD,$77,$1A,$21,$6A,$78  ; $5187
+    db $C3,$6B,$51                                                      ; $5197
+
+=== banque01.asm:646 sub_507E (25 lignes)
+sub_507E:
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+loc_5080:
+    ld a,(de)
+    add a,$9D
+    out (c),a
+    dec de
+    inc hl
+    neg
+    ld a,$19
+    out (c),a
+    djnz loc_5080
+    ei
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_5091
+; Appelée/référencée par : sub_16DD, sub_1749, sub_53DD
+; ----------------------------------------------------------------------------
+sub_5091:
+    ld a,(ram_DFBB)
+    or a
+    jp nz,sub_5133
+    ld a,b
+
+=== banque01.asm:512 sub_4FC0 (40 lignes)
+sub_4FC0:
+    ld hl,$780A
+    ld de,ram_DFDE
+    ld b,$07
+    jp sub_507E
+loc_4FCB:
+    ld a,$09
+    ld hl,ram_DFD8
+    ld bc,$0007
+    rst $08                        ; -> RST $08 : remplit BC octets à partir de HL avec A (LDIR décalé)
+    jp sub_4FC0
+
+; ----------------------------------------------------------------------------
+; sub_4FD7
+; Appelée/référencée par : sub_1598, sub_1629, sub_1645, sub_1749, sub_1A84
+; ----------------------------------------------------------------------------
+sub_4FD7:
+    ld hl,dat_5019
+    ld de,ram_DFB0
+    ld bc,$0005
+    ldir
+
+; ----------------------------------------------------------------------------
+; sub_4FE2
+; Appelée/référencée par : sub_1724
+; ----------------------------------------------------------------------------
+sub_4FE2:
+    ld hl,$7800
+    ld de,dat_528C
+    ld bc,$2002
+    ld a,$19
+    call VRAM_Copy                 ; -> copie de HL vers la VRAM (adresse DE, longueur BC)
+    call sub_5133
+    call sub_4FC0
+    call sub_505C
+    call sub_5067
+    ld a,(ram_DFC8)
+    ld hl,$782A
+    call sub_516B
+    di
+

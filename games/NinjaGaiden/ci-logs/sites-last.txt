@@ -1,0 +1,303 @@
+run: 2  commit: f9869701ed69afd33e76b7215f2b23e62b1f0a76
+rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- ligne 2 marche 0
+cible=valeur 2 (stage 0 acte 2) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=289 SEL=0 (entree attendue 0)
+fenetre_debut_image=773 stage=0 acte=2
+fenetre : images=600 ticks=496 echantillons=8721 dont_dans_E000-EFFF=2895 (33.2 %)
+routines du jeu (cout = echantillons dans le shim ; appels) :
+  Pad_Read                       cout=94 (1.1 % des ech.) appels=992 (2.0 par tick)
+  VBlank_Handler                 cout=61 (0.7 % des ech.) appels=1128 (2.3 par tick)
+  loc_0AD6                       cout=59 (0.7 % des ech.) appels=992 (2.0 par tick)
+  VDP_SetAddress                 cout=24 (0.3 % des ech.) appels=264 (0.5 par tick)
+  loc_0B18                       cout=11 (0.1 % des ech.) appels=246 (0.5 par tick)
+  loc_5080                       cout=8 (0.1 % des ech.) appels=48 (0.1 par tick)
+  sub_0AEA                       cout=6 (0.1 % des ech.) appels=124 (0.2 par tick)
+sites (adresse+decalage type) :
+  Pad_Read+0 in_pad1                       cout=80 appels=496
+  Pad_Read+29 in_pad2                      cout=14 appels=496
+  VDP_SetAddress+2 outc_l                  cout=12 appels=132
+  VDP_SetAddress+4 outc_h                  cout=12 appels=132
+  loc_5080+3 outc_a                        cout=7 appels=24
+  loc_0B18+20 ctrl_a                       cout=6 appels=123
+  loc_0AD6+9 ctrl_a                        cout=5 appels=62
+  loc_0B18+16 ctrl_a                       cout=5 appels=123
+  sub_0AEA+15 ctrl_a                       cout=4 appels=62
+  loc_0AD6+5 ctrl_a                        cout=3 appels=62
+  sub_0AEA+11 ctrl_a                       cout=2 appels=62
+  VBlank_Handler+0 irq                     cout=1 appels=8
+  VBlank_Handler+5 in_pad2                 cout=1 appels=8
+  loc_5080+11 outc_a                       cout=1 appels=24
+types d'operation (cout ; appels) :
+  in_pad1    cout=80 appels=496
+  ctrl_a     cout=76 appels=1362
+  irq        cout=41 appels=564
+  in_pad2    cout=34 appels=1060
+  outc_l     cout=12 appels=132
+  outc_h     cout=12 appels=132
+  outc_a     cout=8 appels=48
+appels directs dans le shim sans RST (cout par routine de l'etage 2) :
+  vdp_cmd              475
+  vdp_busy             369
+  __tail               313
+  sr_c                 231
+  calc_off             129
+  vd_cram              123
+  msx_bank_a           103
+  sr_l                 79
+  L_EA0C               69
+  ob_sl                64
+--- ligne 13 marche 0
+cible=valeur 13 (stage 3 acte 1) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=348 echantillons=8722 dont_dans_E000-EFFF=4193 (48.1 %)
+routines du jeu (cout = echantillons dans le shim ; appels) :
+  loc_0AD6                       cout=62 (0.7 % des ech.) appels=698 (2.0 par tick)
+  Pad_Read                       cout=56 (0.6 % des ech.) appels=698 (2.0 par tick)
+  VBlank_Handler                 cout=47 (0.5 % des ech.) appels=970 (2.8 par tick)
+  b2_sub_9F1D                    cout=46 (0.5 % des ech.) appels=522 (1.5 par tick)
+  loc_0B18                       cout=15 (0.2 % des ech.) appels=174 (0.5 par tick)
+  VDP_SetAddress                 cout=10 (0.1 % des ech.) appels=186 (0.5 par tick)
+  loc_5080                       cout=7 (0.1 % des ech.) appels=36 (0.1 par tick)
+  sub_0AEA                       cout=6 (0.1 % des ech.) appels=88 (0.3 par tick)
+sites (adresse+decalage type) :
+  Pad_Read+0 in_pad1                       cout=44 appels=349
+  VBlank_Handler+0 irq                     cout=30 appels=397
+  b2_sub_9F1D+8 ctrl_a                     cout=19 appels=174
+  b2_sub_9F1D+15 inc_c                     cout=16 appels=174
+  VBlank_Handler+5 in_pad2                 cout=12 appels=397
+  Pad_Read+29 in_pad2                      cout=12 appels=349
+  b2_sub_9F1D+3 outc_l                     cout=11 appels=174
+  loc_0B18+16 ctrl_a                       cout=8 appels=87
+  VDP_SetAddress+4 outc_h                  cout=7 appels=93
+  loc_0B18+20 ctrl_a                       cout=7 appels=87
+  loc_5080+11 outc_a                       cout=4 appels=18
+  loc_0AD6+5 ctrl_a                        cout=3 appels=44
+  loc_0AD6+9 ctrl_a                        cout=3 appels=44
+  VDP_SetAddress+2 outc_l                  cout=3 appels=93
+  sub_0AEA+11 ctrl_a                       cout=3 appels=44
+  sub_0AEA+15 ctrl_a                       cout=3 appels=44
+  loc_5080+3 outc_a                        cout=3 appels=18
+types d'operation (cout ; appels) :
+  ctrl_a     cout=102 appels=1134
+  in_pad1    cout=44 appels=349
+  irq        cout=35 appels=485
+  in_pad2    cout=24 appels=834
+  inc_c      cout=16 appels=174
+  outc_l     cout=14 appels=267
+  outc_h     cout=7 appels=93
+  outc_a     cout=7 appels=36
+appels directs dans le shim sans RST (cout par routine de l'etage 2) :
+  cr_byte              982
+  emit_row             643
+  ob_row               366
+  vset_w               304
+  sr_c                 230
+  __tail               179
+  vdp_cmd              171
+  vdp_busy             98
+  vd_cram              96
+  calc_off             95
+--- ligne 31 marche 0
+cible=valeur 31 (stage 7 acte 3) marche=0 fenetre=600 images
+menu_pret_image=239
+espace_image=393 SEL=26 (entree attendue 26)
+fenetre_debut_image=647 stage=7 acte=3
+fenetre : images=600 ticks=483 echantillons=8721 dont_dans_E000-EFFF=3509 (40.2 %)
+routines du jeu (cout = echantillons dans le shim ; appels) :
+  Pad_Read                       cout=75 (0.9 % des ech.) appels=736 (1.5 par tick)
+  loc_06E9                       cout=70 (0.8 % des ech.) appels=512 (1.1 par tick)
+  VBlank_Handler                 cout=61 (0.7 % des ech.) appels=1022 (2.1 par tick)
+  loc_06B9                       cout=61 (0.7 % des ech.) appels=272 (0.6 par tick)
+  loc_0AD6                       cout=40 (0.5 % des ech.) appels=742 (1.5 par tick)
+  VDP_SetAddress                 cout=34 (0.4 % des ech.) appels=476 (1.0 par tick)
+  loc_5176                       cout=14 (0.2 % des ech.) appels=80 (0.2 par tick)
+  loc_5080                       cout=11 (0.1 % des ech.) appels=64 (0.1 par tick)
+  sub_0AEA                       cout=2 (0.0 % des ech.) appels=34 (0.1 par tick)
+  b7_loc_8491                    cout=1 (0.0 % des ech.) appels=4 (0.0 par tick)
+  sub_5067                       cout=1 (0.0 % des ech.) appels=4 (0.0 par tick)
+  loc_02AE                       cout=0 (0.0 % des ech.) appels=4 (0.0 par tick)
+  sub_029A                       cout=0 (0.0 % des ech.) appels=6 (0.0 par tick)
+sites (adresse+decalage type) :
+  Pad_Read+0 in_pad1                       cout=61 appels=368
+  loc_06E9+0 outc_e                        cout=35 appels=256
+  loc_06E9+2 outc_d                        cout=35 appels=256
+  loc_06B9+0 outi                          cout=34 appels=136
+  loc_06B9+2 data_a                        cout=27 appels=136
+  VDP_SetAddress+4 outc_h                  cout=22 appels=238
+  Pad_Read+29 in_pad2                      cout=14 appels=368
+  VDP_SetAddress+2 outc_l                  cout=12 appels=238
+  loc_5176+4 outi                          cout=10 appels=40
+  loc_5080+3 outc_a                        cout=7 appels=32
+  loc_5176+11 outc_a                       cout=4 appels=40
+  loc_5080+11 outc_a                       cout=4 appels=32
+  VBlank_Handler+0 irq                     cout=1 appels=1
+  loc_0AD6+5 ctrl_a                        cout=1 appels=15
+  loc_0AD6+9 ctrl_a                        cout=1 appels=15
+  b7_loc_8491+9 otir                       cout=1 appels=4
+  sub_0AEA+11 ctrl_a                       cout=1 appels=17
+  sub_0AEA+15 ctrl_a                       cout=1 appels=17
+  sub_5067+11 outc_a                       cout=1 appels=2
+  VBlank_Handler+5 in_pad2                 cout=0 appels=1
+types d'operation (cout ; appels) :
+  in_pad1    cout=61 appels=368
+  irq        cout=44 appels=511
+  outi       cout=44 appels=176
+  ctrl_a     cout=42 appels=784
+  outc_e     cout=35 appels=256
+  outc_d     cout=35 appels=256
+  in_pad2    cout=31 appels=879
+  data_a     cout=27 appels=136
+  outc_h     cout=22 appels=238
+  outc_a     cout=16 appels=108
+  outc_l     cout=12 appels=238
+  otir       cout=1 appels=4
+  in_stat    cout=0 appels=2
+appels directs dans le shim sans RST (cout par routine de l'etage 2) :
+  sr_c                 458
+  vdp_cmd              416
+  vdp_busy             268
+  vd_cram              191
+  sr_l                 166
+  L_EA0C               163
+  vdata                155
+  ob_sl                110
+  __tail               93
+  vs_a                 87
+--- ligne 13 marche 1
+cible=valeur 13 (stage 3 acte 1) marche=1 fenetre=600 images
+menu_pret_image=239
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=370 echantillons=8722 dont_dans_E000-EFFF=4463 (51.2 %)
+routines du jeu (cout = echantillons dans le shim ; appels) :
+  Pad_Read                       cout=45 (0.5 % des ech.) appels=604 (1.6 par tick)
+  b2_sub_9F1D                    cout=43 (0.5 % des ech.) appels=390 (1.1 par tick)
+  VBlank_Handler                 cout=37 (0.4 % des ech.) appels=958 (2.6 par tick)
+  loc_0AD6                       cout=36 (0.4 % des ech.) appels=608 (1.6 par tick)
+  VDP_SetAddress                 cout=24 (0.3 % des ech.) appels=316 (0.9 par tick)
+  loc_06B9                       cout=22 (0.3 % des ech.) appels=136 (0.4 par tick)
+  loc_0AC8                       cout=16 (0.2 % des ech.) appels=88 (0.2 par tick)
+  loc_0B18                       cout=14 (0.2 % des ech.) appels=150 (0.4 par tick)
+  loc_5176                       cout=11 (0.1 % des ech.) appels=60 (0.2 par tick)
+  loc_5080                       cout=10 (0.1 % des ech.) appels=44 (0.1 par tick)
+  loc_0ABC                       cout=7 (0.1 % des ech.) appels=88 (0.2 par tick)
+  sub_0AEA                       cout=4 (0.0 % des ech.) appels=58 (0.2 par tick)
+  sub_5067                       cout=1 (0.0 % des ech.) appels=2 (0.0 par tick)
+  b7_loc_8491                    cout=0 (0.0 % des ech.) appels=2 (0.0 par tick)
+  loc_02AE                       cout=0 (0.0 % des ech.) appels=2 (0.0 par tick)
+  sub_029A                       cout=0 (0.0 % des ech.) appels=3 (0.0 par tick)
+sites (adresse+decalage type) :
+  Pad_Read+0 in_pad1                       cout=42 appels=302
+  VDP_SetAddress+4 outc_h                  cout=16 appels=158
+  b2_sub_9F1D+15 inc_c                     cout=15 appels=130
+  loc_06B9+0 outi                          cout=15 appels=68
+  b2_sub_9F1D+3 outc_l                     cout=14 appels=130
+  b2_sub_9F1D+8 ctrl_a                     cout=14 appels=130
+  loc_0B18+20 ctrl_a                       cout=11 appels=75
+  VDP_SetAddress+2 outc_l                  cout=8 appels=158
+  loc_06B9+2 data_a                        cout=7 appels=68
+  loc_5080+11 outc_a                       cout=6 appels=22
+  loc_0AC8+2 outi                          cout=6 appels=22
+  loc_5176+4 outi                          cout=6 appels=30
+  loc_5176+11 outc_a                       cout=5 appels=30
+  loc_5080+3 outc_a                        cout=4 appels=22
+  Pad_Read+29 in_pad2                      cout=3 appels=302
+  loc_0B18+16 ctrl_a                       cout=3 appels=75
+  loc_0ABC+1 outc_l                        cout=3 appels=22
+  loc_0AC8+4 outi                          cout=3 appels=22
+  loc_0AD6+9 ctrl_a                        cout=2 appels=28
+  sub_0AEA+11 ctrl_a                       cout=2 appels=29
+types d'operation (cout ; appels) :
+  ctrl_a     cout=68 appels=950
+  in_pad1    cout=42 appels=302
+  outi       cout=37 appels=186
+  irq        cout=28 appels=479
+  outc_l     cout=26 appels=332
+  outc_h     cout=19 appels=202
+  outc_a     cout=16 appels=76
+  inc_c      cout=15 appels=130
+  in_pad2    cout=12 appels=781
+  data_a     cout=7 appels=68
+  otir       cout=0 appels=2
+  in_stat    cout=0 appels=1
+appels directs dans le shim sans RST (cout par routine de l'etage 2) :
+  cr_byte              841
+  emit_row             542
+  ob_row               306
+  vset_w               285
+  vdp_cmd              264
+  vdp_busy             245
+  sr_c                 224
+  vd_cram              133
+  __tail               126
+  ob_sl                85
+--- ligne 6 marche 1
+cible=valeur 6 (stage 1 acte 2) marche=1 fenetre=600 images
+menu_pret_image=239
+espace_image=313 SEL=3 (entree attendue 3)
+fenetre_debut_image=823 stage=1 acte=2
+fenetre : images=600 ticks=493 echantillons=8721 dont_dans_E000-EFFF=3392 (38.9 %)
+routines du jeu (cout = echantillons dans le shim ; appels) :
+  loc_0AC8                       cout=84 (1.0 % des ech.) appels=352 (0.7 par tick)
+  Pad_Read                       cout=81 (0.9 % des ech.) appels=846 (1.7 par tick)
+  VBlank_Handler                 cout=56 (0.6 % des ech.) appels=1114 (2.3 par tick)
+  loc_0AD6                       cout=40 (0.5 % des ech.) appels=852 (1.7 par tick)
+  VDP_SetAddress                 cout=27 (0.3 % des ech.) appels=378 (0.8 par tick)
+  loc_0ABC                       cout=27 (0.3 % des ech.) appels=352 (0.7 par tick)
+  loc_06B9                       cout=24 (0.3 % des ech.) appels=136 (0.3 par tick)
+  loc_0B18                       cout=21 (0.2 % des ech.) appels=212 (0.4 par tick)
+  loc_5176                       cout=12 (0.1 % des ech.) appels=60 (0.1 par tick)
+  loc_5080                       cout=6 (0.1 % des ech.) appels=44 (0.1 par tick)
+  b7_loc_8491                    cout=1 (0.0 % des ech.) appels=3 (0.0 par tick)
+  sub_0AEA                       cout=0 (0.0 % des ech.) appels=82 (0.2 par tick)
+  loc_02AE                       cout=0 (0.0 % des ech.) appels=2 (0.0 par tick)
+  sub_5067                       cout=0 (0.0 % des ech.) appels=2 (0.0 par tick)
+  sub_029A                       cout=0 (0.0 % des ech.) appels=3 (0.0 par tick)
+sites (adresse+decalage type) :
+  Pad_Read+0 in_pad1                       cout=69 appels=423
+  loc_0AC8+2 outi                          cout=24 appels=88
+  loc_0AC8+4 outi                          cout=18 appels=88
+  loc_06B9+0 outi                          cout=17 appels=68
+  VDP_SetAddress+4 outc_h                  cout=15 appels=189
+  loc_0B18+20 ctrl_a                       cout=13 appels=106
+  VDP_SetAddress+2 outc_l                  cout=12 appels=189
+  Pad_Read+29 in_pad2                      cout=12 appels=423
+  loc_5176+4 outi                          cout=10 appels=30
+  loc_0B18+16 ctrl_a                       cout=8 appels=106
+  loc_0ABC+3 outc_h                        cout=8 appels=88
+  loc_06B9+2 data_a                        cout=7 appels=68
+  loc_0ABC+1 outc_l                        cout=5 appels=88
+  loc_5080+3 outc_a                        cout=3 appels=22
+  loc_5080+11 outc_a                       cout=3 appels=22
+  loc_0AD6+9 ctrl_a                        cout=2 appels=40
+  loc_5176+11 outc_a                       cout=2 appels=30
+  loc_0AD6+5 ctrl_a                        cout=1 appels=40
+  b7_loc_8491+9 otir                       cout=1 appels=3
+  VBlank_Handler+0 irq                     cout=0 appels=1
+types d'operation (cout ; appels) :
+  outi       cout=111 appels=450
+  in_pad1    cout=69 appels=423
+  ctrl_a     cout=61 appels=1150
+  irq        cout=41 appels=557
+  outc_h     cout=30 appels=365
+  in_pad2    cout=27 appels=980
+  outc_l     cout=24 appels=365
+  outc_a     cout=8 appels=76
+  data_a     cout=7 appels=68
+  otir       cout=1 appels=3
+  in_stat    cout=0 appels=1
+appels directs dans le shim sans RST (cout par routine de l'etage 2) :
+  L_EA0C               293
+  sr_c                 224
+  __tail               207
+  vdp_cmd              169
+  vd_cram              159
+  vdp_busy             132
+  su_r2                126
+  ob_sl                108
+  L_EA2F               107
+  su_fwd               102

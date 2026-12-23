@@ -1,0 +1,201 @@
+name: Ninja Gaiden - decodage complet des animations de tuiles
+
+# Assemble les sources SMS, decode les 8 x 4 enregistrements d'animation de $20BC sans limite d'images, deduplique les blocs et totalise les octets a preconvertir.
+# Rapport : games/NinjaGaiden/ci-logs/extrait5-anim-blocs.txt. Aucun emulateur.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/ninja-gaiden]
+    paths:
+      - '.github/workflows/ninja-gaiden-decode-anim2.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-decode-anim2-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NG_SRC_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+
+jobs:
+  decode:
+    name: Decodage complet des animations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore z88dk 2.5 cache
+        id: z88dk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Install build dependencies (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          mkdir -p ci-logs
+          sudo sh environment/install-dependencies.sh 2>&1 | tail -n 40 | tee -a ci-logs/setup.log
+
+      - name: Compile z88dk 2.5 (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          sh environment/install-z88dk.sh 2>&1 | tail -n 80 | tee -a ci-logs/setup.log
+
+      - name: Save z88dk cache
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Fetch SMS sources (SHA-256 verifie)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ng_src_raw"
+          curl -fsSL "$NG_SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          echo "$NG_SRC_SHA256  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+
+      - name: Assemblage et decodage complet
+        run: |
+          set -eu
+          . tools/env.sh
+          Z="$Z88DK_HOME/bin/z88dk-z80asm"
+          D="$RUNNER_TEMP/dec"
+          R="$RUNNER_TEMP/decode2.txt"
+          rm -rf "$D"
+          mkdir -p "$D"
+          cp -r "$NG_SMS_SRC"/. "$D"/
+          cd "$D"
+          "$Z" -b fixe.asm > /dev/null
+          for b in 02 03 04 05 06 07 08 09 10 11 12 13 14 15; do "$Z" -b banque$b.asm > /dev/null; done
+          echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}" > "$R"
+          python3 - "$D" >> "$R" <<'PY'
+          import os, sys
+          D = sys.argv[1]
+          SHADOW = {6, 8, 9, 10, 11, 12, 13, 14, 15}
+          def rd(n):
+              p = os.path.join(D, n)
+              return open(p, 'rb').read() if os.path.exists(p) else b''
+          fixe = rd('fixe.bin')
+          banks = {b: rd('banque%02d.bin' % b) for b in range(2, 16)}
+          def w(b, o):
+              return b[o] | (b[o + 1] << 8)
+          def byte(bank, a):
+              if a < 0x8000:
+                  b, o = fixe, a
+              else:
+                  b, o = banks.get(bank, b''), a - 0x8000
+              return b[o] if 0 <= o < len(b) else None
+          def word(bank, a):
+              lo, hi = byte(bank, a), byte(bank, a + 1)
+              return None if lo is None or hi is None else lo | (hi << 8)
+          def h(v):
+              return '----' if v is None else '%04X' % v
+          def merge(ivs):
+              out = []
+              for a, b in sorted(ivs):
+                  if out and a <= out[-1][1]:
+                      out[-1][1] = max(out[-1][1], b)
+                  else:
+                      out.append([a, b])
+              return out
+          print('=== correspondance stage-acte -> enregistrement ($20BC + 8 x stage + 2 x acte)')
+          recs = {}
+          for st in range(8):
+              row = []
+              for ac in range(4):
+                  p = w(fixe, 0x20BC + 8 * st + 2 * ac)
+                  recs.setdefault(p, []).append('%d-%d' % (st, ac))
+                  row.append('%04X' % p)
+              print('  stage %d : %s' % (st, ' '.join(row)))
+          bank_iv = {}
+          need_iv = {}
+          for ptr, users in sorted(recs.items()):
+              rec = fixe[ptr:ptr + 6]
+              n, ft, dt, bank = rec[0], w(rec, 1), w(rec, 3), rec[5]
+              print('=== enregistrement %04X (%s) : images=%d FT=%04X DT=%04X banque=%d' % (ptr, ' '.join(users), n, ft, dt, bank))
+              if n == 0 or not (2 <= bank <= 15):
+                  print('  aucune animation decodable')
+                  continue
+              blocks = {}
+              ids = {}
+              seq = []
+              bad = 0
+              for f in range(n):
+                  dest = word(bank, ft + 4 * f)
+                  src = word(bank, ft + 4 * f + 2)
+                  d = word(bank, dt + 2 * f)
+                  cnt = byte(bank, d) if d is not None else None
+                  if dest is None or src is None or cnt is None:
+                      bad += 1
+                      continue
+                  key = (src, cnt)
+                  if key not in ids:
+                      ids[key] = len(ids)
+                  seq.append(ids[key])
+                  blocks.setdefault(key, set()).add(dest & 0x3FFF)
+              tiles = sum(c for (s, c) in blocks)
+              mods = sorted(set(s & 3 for (s, c) in blocks))
+              cnts = [c for (s, c) in blocks]
+              dests = sorted(set(x for v in blocks.values() for x in v))
+              print('  images illisibles : %d ; blocs distincts : %d ; tuiles distinctes : %d (%d octets) ; mod4 : %s' % (bad, len(blocks), tiles, tiles * 32, mods))
+              if cnts:
+                  print('  tuiles par bloc : %d-%d ; destinations VRAM : %s' % (min(cnts), max(cnts), ' '.join('%04X' % x for x in dests[:12])))
+              print('  sequence des images (identifiants de blocs) : ' + ','.join(str(x) for x in seq[:120]))
+              for (src, cnt), dd in sorted(blocks.items())[:40]:
+                  print('    src=%s cnt=%d mod4=%d dest=%s' % (h(src), cnt, src & 3, ' '.join('%04X' % x for x in sorted(dd))))
+              for (src, cnt) in blocks:
+                  iv = (src, src + 32 * cnt)
+                  bank_iv.setdefault(bank, set()).add(iv)
+                  if (src & 3) != 0 or bank not in SHADOW:
+                      need_iv.setdefault(bank, set()).add(iv)
+          print('=== intervalles fusionnes par banque (tous les blocs)')
+          tot = 0
+          for bank in sorted(bank_iv):
+              for a, b in merge(bank_iv[bank]):
+                  print('  banque %2d : %04X-%04X (%d octets) mod4_debut=%d miroir=%s' % (bank, a, b - 1, b - a, a & 3, 'oui' if bank in SHADOW else 'non'))
+                  tot += b - a
+          print('  total : %d octets' % tot)
+          print('=== a preconvertir (source non alignee ou banque sans miroir)')
+          tot2 = 0
+          for bank in sorted(need_iv):
+              l = sorted(need_iv[bank])
+              conf = sum(1 for i in range(1, len(l)) if l[i][0] < l[i - 1][1] and (l[i][0] - l[i - 1][0]) % 4)
+              for a, b in merge(need_iv[bank]):
+                  print('  banque %2d : %04X-%04X (%d octets) mod4_debut=%d' % (bank, a, b - 1, b - a, a & 3))
+                  tot2 += b - a
+              print('  banque %2d : chevauchements entre restes differents : %d' % (bank, conf))
+          print('  total : %d octets = %d banque(s) Konami de 8192 octets' % (tot2, -(-tot2 // 8192)))
+          PY
+          wc -l "$R"
+
+      - name: Commit report (text only)
+        if: ${{ !cancelled() && github.ref_type == 'branch' }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
+            mkdir -p games/NinjaGaiden/ci-logs
+            cp "$RUNNER_TEMP/decode2.txt" games/NinjaGaiden/ci-logs/extrait5-anim-blocs.txt
+            git add -A games/NinjaGaiden/ci-logs
+            git commit -q -m "CI decodage complet des animations : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 3
+          done
+          exit 1

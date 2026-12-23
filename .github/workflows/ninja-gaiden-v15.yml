@@ -1,0 +1,182 @@
+name: Ninja Gaiden - ROM v15 (blocs d'animation preconvertis) et mesure a l'arret
+
+# Construit la ROM v15 (v14 + zone miroir des blocs d'animation non alignes), la teste sous openMSX avec la meme sonde que la v14
+# (stage_menu_test.tcl, sans entree apres le choix) sur les lignes 13 (3-1), 20 (5-0), 24 (6-0), 8 (2-0), 6 (1-2), 2 et 31 (controles),
+# et publie la ROM en artefact (ninja-gaiden-v15-<run>, 7 jours).
+# Rapport texte : resume lisible en un appel dans games/NinjaGaiden/ci-logs/v15-last.txt ; detail brut par ligne dans games/NinjaGaiden/ci-logs/v15/ligne-<n>.txt.
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/ninja-gaiden]
+    paths:
+      - 'games/NinjaGaiden/msx/v15/**'
+      - 'games/NinjaGaiden/tools/apply_v15.py'
+      - 'games/NinjaGaiden/tools/anim_extract.py'
+      - 'games/NinjaGaiden/build-shim-v15.sh'
+      - '.github/workflows/ninja-gaiden-v15.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ninja-gaiden-v15-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NG_SRC_URL: https://github.com/erebos007/sms2msx-/releases/download/SMSrom/NinjaGaiden_src.tgz
+  NG_SRC_SHA256: 763bd6873cfc0477c179a18a81f05181e8c9b158ed43bdbe71b60957520d9eed
+
+jobs:
+  v15:
+    name: Build ROM v15 et mesure a l'arret
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dossiers de sortie et dependances Python
+        run: |
+          mkdir -p ci-logs ci-artifacts
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-numpy python3-pil
+
+      - name: Restore z88dk 2.5 cache
+        id: z88dk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Install build dependencies (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          sudo sh environment/install-dependencies.sh 2>&1 | tail -n 40 | tee -a ci-logs/setup.log
+
+      - name: Compile z88dk 2.5 (cache miss only)
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          sh environment/install-z88dk.sh 2>&1 | tail -n 80 | tee -a ci-logs/setup.log
+
+      - name: Save z88dk cache
+        if: steps.z88dk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/z88dk-2.5
+          key: sms2msx-z88dk-2.5-linux-v1
+
+      - name: Fetch SMS sources (SHA-256 verifie)
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/ng_src_raw"
+          curl -fsSL "$NG_SRC_URL" -o "$RUNNER_TEMP/ng_src.tgz"
+          echo "$NG_SRC_SHA256  $RUNNER_TEMP/ng_src.tgz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/ng_src.tgz" -C "$RUNNER_TEMP/ng_src_raw"
+          first=$(find "$RUNNER_TEMP/ng_src_raw" -name banque00.asm | head -n 1)
+          test -n "$first"
+          echo "NG_SMS_SRC=$(dirname "$first")" >> "$GITHUB_ENV"
+
+      - name: Build ROM v15
+        run: |
+          set -o pipefail
+          . tools/env.sh
+          export NG_Z80ASM="$Z88DK_HOME/bin/z88dk-z80asm"
+          NG_SRC="$NG_SMS_SRC" sh games/NinjaGaiden/build-shim-v15.sh 2>&1 | tee ci-logs/build-v15.log
+          cp games/NinjaGaiden/build-v15/ng_msx2.rom ci-artifacts/ng_v15.rom
+
+      - name: Restore openMSX 22.0 cache
+        id: openmsx-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Install openMSX 22.0 and runtime libraries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb xauth libsdl2-2.0-0 libsdl2-ttf-2.0-0 libglew2.2 libpng16-16 libtheora0 libvorbis0a libogg0 libtcl8.6 libfreetype6 libfontconfig1
+          if [ "${{ steps.openmsx-cache.outputs.cache-hit }}" != "true" ]; then
+            sh environment/install-openmsx.sh
+          fi
+
+      - name: Save openMSX cache
+        if: steps.openmsx-cache.outputs.cache-hit != 'true' && hashFiles('.tools/openmsx-22.0/bin/openmsx') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .tools/openmsx-22.0
+          key: sms2msx-openmsx-22.0-linux-v1
+
+      - name: Test openMSX a l'arret (lignes 13, 20, 24, 8, 6, 2 et 31)
+        continue-on-error: true
+        run: |
+          . tools/env.sh
+          mkdir -p "$OPENMSX_USER_DATA/machines" "$OPENMSX_USER_DATA/systemroms"
+          cp tests/openmsx/machines/C-BIOS_MSX2_64K.xml "$OPENMSX_USER_DATA/machines/"
+          for rom in cbios_main_msx2.rom cbios_logo_msx2.rom cbios_sub.rom; do
+            src=$(find "$OPENMSX_HOME" -type f -name "$rom" -print -quit)
+            test -n "$src" || { echo "C-BIOS introuvable : $rom" >&2; exit 3; }
+            cp "$src" "$OPENMSX_USER_DATA/systemroms/"
+          done
+          export SDL_AUDIODRIVER=dummy
+          for sel in 13 20 24 8 6 2 31; do
+            PROBE_OUT="$PWD/ci-artifacts/menu-$sel.txt" NG_MENU_SEL=$sel SHOT_PREFIX="$PWD/ci-artifacts/menu_$sel" \
+              timeout 600 xvfb-run -a "$OPENMSX_HOME/bin/openmsx" -machine C-BIOS_MSX2_64K -cart ci-artifacts/ng_v15.rom -romtype ASCII8 \
+              -script games/NinjaGaiden/tools/stage_menu_test.tcl 2>&1 | tail -n 10 | tee ci-artifacts/openmsx-menu-$sel.log
+          done
+
+      - name: Publish artifacts (7 days)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ninja-gaiden-v15-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 7
+          path: |
+            ci-artifacts/
+            ci-logs/
+
+      - name: Commit report (text only)
+        if: ${{ !cancelled() && github.ref_type == 'branch' }}
+        run: |
+          set -eu
+          REP="$RUNNER_TEMP/v15-report.txt"
+          DET="$RUNNER_TEMP/v15-detail"
+          rm -rf "$DET"; mkdir -p "$DET"
+          {
+            echo "run: ${GITHUB_RUN_NUMBER}  commit: ${GITHUB_SHA}"
+            echo "rom : $(sha256sum ci-artifacts/ng_v15.rom 2>/dev/null | cut -d' ' -f1)  taille : $(wc -c < ci-artifacts/ng_v15.rom 2>/dev/null)"
+            echo "--- extracteur et patch"; grep -E 'selftest|anim_extract|^v15 ' ci-logs/build-v15.log 2>/dev/null | sort -u || true
+            echo "--- fin du journal de build"; tail -n 12 ci-logs/build-v15.log 2>/dev/null || true
+            for sel in 13 20 24 8 6 2 31; do
+              f="ci-artifacts/menu-$sel.txt"
+              echo "--- ligne $sel (detail : ci-logs/v15/ligne-$sel.txt)"
+              if [ -f "$f" ]; then
+                cp "$f" "$DET/ligne-$sel.txt"
+                grep -E '^(cible|SEL_avant_espace|intervalle_entre_presentations|duree_des_ticks|conversions_de_motifs_sh_try|lignes_motif_chemin_lent_emit_row|stock_de_tuiles_hors_animation|fin :)' "$f" || true
+                awk '/^duree_des_ticks/ { n = 0; s = 0; for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+:[0-9]+$/) { split($i, a, ":"); if (a[1] > 0) { n += a[2]; s += a[1] * a[2] } } printf "ticks_par_image : ticks=%d images=%d rapport=%.3f\n", n, s, (s > 0 ? n / s : 0) }' "$f"
+              else
+                echo "pas de sortie"
+              fi
+            done
+          } > "$REP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch -q origin "$GITHUB_REF_NAME"
+            git checkout -q -B ci-report "origin/$GITHUB_REF_NAME"
+            mkdir -p games/NinjaGaiden/ci-logs
+            rm -rf games/NinjaGaiden/ci-logs/v15
+            mkdir -p games/NinjaGaiden/ci-logs/v15
+            cp "$REP" games/NinjaGaiden/ci-logs/v15-last.txt
+            cp "$DET"/* games/NinjaGaiden/ci-logs/v15/ 2>/dev/null || true
+            git add -A games/NinjaGaiden/ci-logs
+            git commit -q -m "CI v15 : rapport du run ${GITHUB_RUN_NUMBER}" || exit 0
+            if git push -q origin "ci-report:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep 3
+          done
+          exit 1

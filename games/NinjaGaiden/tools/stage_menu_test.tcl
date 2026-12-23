@@ -16,6 +16,10 @@
 # d'echantillons a F=1 est la latence de l'IRQ (1 echantillon = 1,37 ms). La duree de chaque appel du moteur ($EA34 -> $EA37) est mesuree dans la meme unite.
 # En fin de test : somme des octets des stocks de tuiles (page brute VRAM $18000 et page recoloree $1C000, 14 Kio chacune) hors emplacements animes (ceux vus par sh_try dans la fenetre),
 # pour comparer deux ROM, et file d'attente v14 ($ED10 = nombre de tuiles en attente ; sans objet avant v14).
+# Sonde de la file v14 : les adresses de tf1, tf_all, wfc_step, tile_sh et L_EBC9 sont lues dans ci-logs/build-v14.log (ligne « v14 symboles : »), absentes pour les autres ROM.
+# Rafales : a chaque appel de tile_sh, DEFER ($ED12) vaut 1 si la tuile est enfilee, 0 si elle est convertie tout de suite ; comptes par image.
+# Trace par image : passages de wfc_step, tuiles converties par tf1 (file non vide et L_EBC9 nul), vidages forces (tf_all avec file a 32), taille de la file au debut de l'image.
+# Ticks : compteur $DFF9 lu a chaque image, entrees du gestionnaire d'IRQ (h_irq, $E555) comptees par image ; ligne ticks_vidages_v14 = images -3 a +4 autour de chaque vidage force.
 # Toute erreur Tcl est journalisee et termine openMSX (sinon le processus reste vivant jusqu'au delai du workflow).
 catch { set throttle off }
 catch { set mute on }
@@ -196,6 +200,204 @@ proc eng_leave {} {
 }
 catch { debug set_bp 0xea34 {} {eng_enter} }
 catch { debug set_bp 0xea37 {} {eng_leave} }
+set wf_n 0
+set t1_n 0
+set t1_vide 0
+set t1_refus 0
+set ta_n 0
+set ta_pleine 0
+set q_syms absentes
+set q_ebc9 0
+set ts_enq [dict create]
+set ts_imm [dict create]
+set tr_wf [dict create]
+set tr_cv [dict create]
+set tr_fl [dict create]
+set tr_q [dict create]
+set tk_v [dict create]
+set irq_n [dict create]
+proc ng_irq_hit {} {
+    global f irq_n
+    if {$f < 800 || $f >= 1100} { return }
+    dict incr irq_n $f
+}
+catch { debug set_bp 0xe555 {} {ng_irq_hit} }
+proc ng_wf_hit {} {
+    global f wf_n tr_wf
+    if {$f < 800 || $f >= 1100} { return }
+    incr wf_n
+    dict incr tr_wf $f
+}
+proc ng_t1_hit {} {
+    global f t1_n t1_vide t1_refus q_ebc9 tr_cv
+    if {$f < 800 || $f >= 1100} { return }
+    incr t1_n
+    if {[peek 0xed10] == 0} {
+        incr t1_vide
+    } elseif {[peek $q_ebc9] != 0} {
+        incr t1_refus
+    } else {
+        dict incr tr_cv $f
+    }
+}
+proc ng_ta_hit {} {
+    global f ta_n ta_pleine tr_fl
+    if {$f < 800 || $f >= 1100} { return }
+    incr ta_n
+    if {[peek 0xed10] >= 32} {
+        incr ta_pleine
+        dict incr tr_fl $f
+    }
+}
+proc ng_ts_hit {} {
+    global f ts_enq ts_imm
+    if {$f < 800 || $f >= 1100} { return }
+    if {[peek 0xed12] != 0} {
+        dict incr ts_enq $f
+    } else {
+        dict incr ts_imm $f
+    }
+}
+catch {
+    set lf [open "ci-logs/build-v14.log" r]
+    set lt [read $lf]
+    close $lf
+    if {[regexp {v14 symboles : ([^\n]*)} $lt -> lst]} {
+        set q_syms $lst
+        foreach tok $lst {
+            if {[regexp {^([A-Za-z0-9_]+)=([0-9A-Fa-f]{4})$} $tok -> nm hx]} {
+                scan $hx %x ad
+                if {$nm eq "tf1"} { debug set_bp $ad {} {ng_t1_hit} }
+                if {$nm eq "tf_all"} { debug set_bp $ad {} {ng_ta_hit} }
+                if {$nm eq "wfc_step"} { debug set_bp $ad {} {ng_wf_hit} }
+                if {$nm eq "tile_sh"} { debug set_bp $ad {} {ng_ts_hit} }
+                if {$nm eq "L_EBC9"} { set q_ebc9 $ad }
+            }
+        }
+    }
+}
+proc q_report {} {
+    global wf_n t1_n t1_vide t1_refus ta_n ta_pleine q_syms
+    return [format "sonde_file_v14 (images 800 a 1100) : symboles=%s ; wfc_step=%d tf1=%d (file_vide=%d refus_instantane_moteur=%d) tf_all=%d dont_file_pleine=%d" $q_syms $wf_n $t1_n $t1_vide $t1_refus $ta_n $ta_pleine]
+}
+proc ts_report {} {
+    global ts_enq ts_imm
+    set fl [lsort -integer [dict keys $ts_enq]]
+    set tot 0
+    set mx 0
+    set hist [dict create]
+    foreach fr $fl {
+        set n [dict get $ts_enq $fr]
+        incr tot $n
+        if {$n > $mx} { set mx $n }
+        dict incr hist $n
+    }
+    set hl {}
+    dict for {k v} $hist { lappend hl [list $k $v] }
+    set hl [lsort -integer -index 0 $hl]
+    set hs {}
+    foreach p $hl { lappend hs [join $p :] }
+    set eps {}
+    set s -1
+    set last -1
+    set sum 0
+    foreach fr $fl {
+        set n [dict get $ts_enq $fr]
+        if {$s < 0} {
+            set s $fr
+            set last $fr
+            set sum $n
+        } elseif {$fr - $last <= 1} {
+            set last $fr
+            incr sum $n
+        } else {
+            lappend eps "${s}+[expr {$last - $s + 1}]:$sum"
+            set s $fr
+            set last $fr
+            set sum $n
+        }
+    }
+    if {$s >= 0} { lappend eps "${s}+[expr {$last - $s + 1}]:$sum" }
+    set itot 0
+    dict for {k v} $ts_imm { incr itot $v }
+    return [format "rafales_tuiles_v14 (images 800 a 1100) : enfilees=%d sur %d images, max_par_image=%d ; histogramme (tuiles_par_image:images) : %s ; episodes (debut+duree_en_images:tuiles, %d en tout, 15 premiers) : %s ; envois_immediats=%d sur %d images" $tot [llength $fl] $mx [join $hs { }] [llength $eps] [join [lrange $eps 0 14] { }] $itot [dict size $ts_imm]]
+}
+proc ng_dget {d k} {
+    if {[dict exists $d $k]} { return [dict get $d $k] }
+    return 0
+}
+proc ng_hist_str {h} {
+    set l {}
+    dict for {k v} $h { lappend l [list $k $v] }
+    set l [lsort -integer -index 0 $l]
+    set s {}
+    foreach p $l { lappend s [join $p :] }
+    return [join $s { }]
+}
+proc tr_report {} {
+    global ts_enq tr_wf tr_cv tr_fl tr_q
+    set wh [dict create]
+    set ch [dict create]
+    set zeros 0
+    set zrun 0
+    set zmax 0
+    for {set fr 800} {$fr < 1100} {incr fr} {
+        set w [ng_dget $tr_wf $fr]
+        dict incr wh $w
+        dict incr ch [ng_dget $tr_cv $fr]
+        if {$w == 0} {
+            incr zeros
+            incr zrun
+            if {$zrun > $zmax} { set zmax $zrun }
+        } else {
+            set zrun 0
+        }
+    }
+    set bl {}
+    for {set b 800} {$b < 1100} {incr b 15} {
+        set se 0
+        set sw 0
+        set sc 0
+        set qm 0
+        for {set fr $b} {$fr < $b + 15} {incr fr} {
+            incr se [ng_dget $ts_enq $fr]
+            incr sw [ng_dget $tr_wf $fr]
+            incr sc [ng_dget $tr_cv $fr]
+            set q [ng_dget $tr_q $fr]
+            if {$q > $qm} { set qm $q }
+        }
+        lappend bl "${b}:$se/$sw/$sc/$qm"
+    }
+    set fl [lsort -integer [dict keys $tr_fl]]
+    set pf {}
+    foreach fr [lrange $fl 0 7] {
+        set seg {}
+        for {set g [expr {$fr - 6}]} {$g <= $fr} {incr g} {
+            lappend seg "${g}:[ng_dget $ts_enq $g]/[ng_dget $tr_wf $g]/[ng_dget $tr_cv $g]/[ng_dget $tr_q $g]"
+        }
+        lappend pf [join $seg ,]
+    }
+    return [format "trace_file_v14 (images 800 a 1100) : wfc_step_par_image (n:images) : %s ; images_sans_wfc_step=%d dont_plus_longue_serie=%d ; conversions_par_image (n:images) : %s ; blocs_de_15_images (debut:enfilees/wfc_step/converties/file_max) : %s ; images_avec_vidage_force=%s ; avant_chaque_vidage (image:enfilees/wfc_step/converties/file_au_debut) : %s" [ng_hist_str $wh] $zeros $zmax [ng_hist_str $ch] [join $bl { }] [join $fl { }] [join $pf { | }]]
+}
+proc tk_report {} {
+    global tk_v irq_n tr_fl tr_wf tr_q
+    set noirq 0
+    set irqt 0
+    for {set fr 800} {$fr < 1100} {incr fr} {
+        set n [ng_dget $irq_n $fr]
+        incr irqt $n
+        if {$n == 0} { incr noirq }
+    }
+    set pf {}
+    foreach fr [lrange [lsort -integer [dict keys $tr_fl]] 0 6] {
+        set seg {}
+        for {set g [expr {$fr - 3}]} {$g <= $fr + 4} {incr g} {
+            lappend seg "${g}:[ng_dget $tk_v $g]/[ng_dget $irq_n $g]/[ng_dget $tr_wf $g]/[ng_dget $tr_q $g]"
+        }
+        lappend pf "vidage@${fr} [join $seg ,]"
+    }
+    return [format "ticks_vidages_v14 (images 800 a 1100) : irq_servies=%d images_sans_irq=%d ; (image:tick/irq/wfc_step/file) : %s" $irqt $noirq [join $pf { | }]]
+}
 proc lat_report {} {
     global lat_hist lat_f lat_f_eng lat_err lat_total eng_dur
     set l {}
@@ -276,9 +478,11 @@ proc step_body {} {
     incr f
     if {$f > 8000} { puts $out "ECHEC : delai depasse (images=$f)" ; close $out ; exit }
     if {$f >= 800 && $f < 1100} {
-        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum
+        global pe_eng erun erun_hist eng_frames iff_off eng_n qmax qsum tr_q tk_v
         incr eng_n
         set q [peek 0xed10]
+        dict set tr_q $f $q
+        dict set tk_v $f [peek 0xdff9]
         if {$q > $qmax} { set qmax $q }
         incr qsum $q
         if {$pe_eng} {
@@ -320,6 +524,10 @@ proc step_body {} {
             }
             puts $out [cmd_report]
             catch { puts $out [lat_report] }
+            catch { puts $out [q_report] }
+            catch { puts $out [ts_report] }
+            catch { puts $out [tr_report] }
+            catch { puts $out [tk_report] }
             catch { puts $out [stock_report] }
             puts $out "fin : [state] RESULTAT=$res"
             close $out

@@ -1,0 +1,477 @@
+banque00.asm:62	VDP_SetAddress	out:(c)	out (c),l
+banque00.asm:63	VDP_SetAddress	out:(c)	out (c),h
+banque00.asm:450	sub_029A	in:PORT_VDP_CTRL	in a,(PORT_VDP_CTRL)
+banque00.asm:456	sub_029A	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:458	sub_029A	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:473	loc_02AE	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:475	loc_02AE	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:483	Pad_Read	in:PORT_IO_A	in a,(PORT_IO_A)
+banque00.asm:500	Pad_Read	in:PORT_IO_B	in a,(PORT_IO_B)
+banque00.asm:528	Palette_Upload	in:PORT_VDP_CTRL	in a,(PORT_VDP_CTRL)
+banque00.asm:534	loc_031E	bloc_outi	outi
+banque00.asm:535	loc_031E	out:(c)	out (c),a
+banque00.asm:542	loc_032D	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:568	SAT_Upload	out:(c)	out (c),e
+banque00.asm:569	SAT_Upload	out:(c)	out (c),d
+banque00.asm:571	SAT_Upload	bloc_outd	outd
+banque00.asm:572	SAT_Upload	bloc_outd	outd
+banque00.asm:573	SAT_Upload	bloc_outd	outd
+banque00.asm:574	SAT_Upload	bloc_outd	outd
+banque00.asm:575	SAT_Upload	bloc_outd	outd
+banque00.asm:576	SAT_Upload	bloc_outd	outd
+banque00.asm:577	SAT_Upload	bloc_outd	outd
+banque00.asm:578	SAT_Upload	bloc_outd	outd
+banque00.asm:579	SAT_Upload	bloc_outd	outd
+banque00.asm:580	SAT_Upload	bloc_outd	outd
+banque00.asm:581	SAT_Upload	bloc_outd	outd
+banque00.asm:582	SAT_Upload	bloc_outd	outd
+banque00.asm:583	SAT_Upload	bloc_outd	outd
+banque00.asm:584	SAT_Upload	bloc_outd	outd
+banque00.asm:585	SAT_Upload	bloc_outd	outd
+banque00.asm:586	SAT_Upload	bloc_outd	outd
+banque00.asm:587	SAT_Upload	bloc_outd	outd
+banque00.asm:588	SAT_Upload	bloc_outd	outd
+banque00.asm:589	SAT_Upload	bloc_outd	outd
+banque00.asm:590	SAT_Upload	bloc_outd	outd
+banque00.asm:591	SAT_Upload	bloc_outd	outd
+banque00.asm:592	SAT_Upload	bloc_outd	outd
+banque00.asm:593	SAT_Upload	bloc_outd	outd
+banque00.asm:594	SAT_Upload	bloc_outd	outd
+banque00.asm:595	SAT_Upload	bloc_outd	outd
+banque00.asm:596	SAT_Upload	bloc_outd	outd
+banque00.asm:597	SAT_Upload	bloc_outd	outd
+banque00.asm:598	SAT_Upload	bloc_outd	outd
+banque00.asm:599	SAT_Upload	bloc_outd	outd
+banque00.asm:600	SAT_Upload	bloc_outd	outd
+banque00.asm:601	SAT_Upload	bloc_outd	outd
+banque00.asm:602	SAT_Upload	bloc_outd	outd
+banque00.asm:603	SAT_Upload	bloc_outd	outd
+banque00.asm:604	SAT_Upload	bloc_outd	outd
+banque00.asm:605	SAT_Upload	bloc_outd	outd
+banque00.asm:606	SAT_Upload	bloc_outd	outd
+banque00.asm:607	SAT_Upload	bloc_outd	outd
+banque00.asm:608	SAT_Upload	bloc_outd	outd
+banque00.asm:609	SAT_Upload	bloc_outd	outd
+banque00.asm:610	SAT_Upload	bloc_outd	outd
+banque00.asm:611	SAT_Upload	bloc_outd	outd
+banque00.asm:612	SAT_Upload	bloc_outd	outd
+banque00.asm:613	SAT_Upload	bloc_outd	outd
+banque00.asm:614	SAT_Upload	bloc_outd	outd
+banque00.asm:615	SAT_Upload	bloc_outd	outd
+banque00.asm:616	SAT_Upload	bloc_outd	outd
+banque00.asm:617	SAT_Upload	bloc_outd	outd
+banque00.asm:618	SAT_Upload	bloc_outd	outd
+banque00.asm:619	SAT_Upload	bloc_outd	outd
+banque00.asm:620	SAT_Upload	bloc_outd	outd
+banque00.asm:621	SAT_Upload	bloc_outd	outd
+banque00.asm:622	SAT_Upload	bloc_outd	outd
+banque00.asm:623	SAT_Upload	bloc_outd	outd
+banque00.asm:624	SAT_Upload	bloc_outd	outd
+banque00.asm:625	SAT_Upload	bloc_outd	outd
+banque00.asm:626	SAT_Upload	bloc_outd	outd
+banque00.asm:627	SAT_Upload	bloc_outd	outd
+banque00.asm:628	SAT_Upload	bloc_outd	outd
+banque00.asm:629	SAT_Upload	bloc_outd	outd
+banque00.asm:630	SAT_Upload	bloc_outd	outd
+banque00.asm:631	SAT_Upload	bloc_outd	outd
+banque00.asm:632	SAT_Upload	bloc_outd	outd
+banque00.asm:633	SAT_Upload	bloc_outd	outd
+banque00.asm:634	SAT_Upload	bloc_outd	outd
+banque00.asm:638	SAT_Upload	out:(c)	out (c),e
+banque00.asm:639	SAT_Upload	out:(c)	out (c),d
+banque00.asm:641	SAT_Upload	bloc_outi	outi
+banque00.asm:642	SAT_Upload	bloc_outd	outd
+banque00.asm:645	SAT_Upload	bloc_outi	outi
+banque00.asm:646	SAT_Upload	bloc_outd	outd
+banque00.asm:649	SAT_Upload	bloc_outi	outi
+banque00.asm:650	SAT_Upload	bloc_outd	outd
+banque00.asm:653	SAT_Upload	bloc_outi	outi
+banque00.asm:654	SAT_Upload	bloc_outd	outd
+banque00.asm:657	SAT_Upload	bloc_outi	outi
+banque00.asm:658	SAT_Upload	bloc_outd	outd
+banque00.asm:661	SAT_Upload	bloc_outi	outi
+banque00.asm:662	SAT_Upload	bloc_outd	outd
+banque00.asm:665	SAT_Upload	bloc_outi	outi
+banque00.asm:666	SAT_Upload	bloc_outd	outd
+banque00.asm:669	SAT_Upload	bloc_outi	outi
+banque00.asm:670	SAT_Upload	bloc_outd	outd
+banque00.asm:673	SAT_Upload	bloc_outi	outi
+banque00.asm:674	SAT_Upload	bloc_outd	outd
+banque00.asm:677	SAT_Upload	bloc_outi	outi
+banque00.asm:678	SAT_Upload	bloc_outd	outd
+banque00.asm:681	SAT_Upload	bloc_outi	outi
+banque00.asm:682	SAT_Upload	bloc_outd	outd
+banque00.asm:685	SAT_Upload	bloc_outi	outi
+banque00.asm:686	SAT_Upload	bloc_outd	outd
+banque00.asm:689	SAT_Upload	bloc_outi	outi
+banque00.asm:690	SAT_Upload	bloc_outd	outd
+banque00.asm:693	SAT_Upload	bloc_outi	outi
+banque00.asm:694	SAT_Upload	bloc_outd	outd
+banque00.asm:697	SAT_Upload	bloc_outi	outi
+banque00.asm:698	SAT_Upload	bloc_outd	outd
+banque00.asm:701	SAT_Upload	bloc_outi	outi
+banque00.asm:702	SAT_Upload	bloc_outd	outd
+banque00.asm:705	SAT_Upload	bloc_outi	outi
+banque00.asm:706	SAT_Upload	bloc_outd	outd
+banque00.asm:709	SAT_Upload	bloc_outi	outi
+banque00.asm:710	SAT_Upload	bloc_outd	outd
+banque00.asm:713	SAT_Upload	bloc_outi	outi
+banque00.asm:714	SAT_Upload	bloc_outd	outd
+banque00.asm:717	SAT_Upload	bloc_outi	outi
+banque00.asm:718	SAT_Upload	bloc_outd	outd
+banque00.asm:721	SAT_Upload	bloc_outi	outi
+banque00.asm:722	SAT_Upload	bloc_outd	outd
+banque00.asm:725	SAT_Upload	bloc_outi	outi
+banque00.asm:726	SAT_Upload	bloc_outd	outd
+banque00.asm:729	SAT_Upload	bloc_outi	outi
+banque00.asm:730	SAT_Upload	bloc_outd	outd
+banque00.asm:733	SAT_Upload	bloc_outi	outi
+banque00.asm:734	SAT_Upload	bloc_outd	outd
+banque00.asm:737	SAT_Upload	bloc_outi	outi
+banque00.asm:738	SAT_Upload	bloc_outd	outd
+banque00.asm:741	SAT_Upload	bloc_outi	outi
+banque00.asm:742	SAT_Upload	bloc_outd	outd
+banque00.asm:745	SAT_Upload	bloc_outi	outi
+banque00.asm:746	SAT_Upload	bloc_outd	outd
+banque00.asm:749	SAT_Upload	bloc_outi	outi
+banque00.asm:750	SAT_Upload	bloc_outd	outd
+banque00.asm:753	SAT_Upload	bloc_outi	outi
+banque00.asm:754	SAT_Upload	bloc_outd	outd
+banque00.asm:757	SAT_Upload	bloc_outi	outi
+banque00.asm:758	SAT_Upload	bloc_outd	outd
+banque00.asm:761	SAT_Upload	bloc_outi	outi
+banque00.asm:762	SAT_Upload	bloc_outd	outd
+banque00.asm:765	SAT_Upload	bloc_outi	outi
+banque00.asm:766	SAT_Upload	bloc_outd	outd
+banque00.asm:769	SAT_Upload	bloc_outi	outi
+banque00.asm:770	SAT_Upload	bloc_outd	outd
+banque00.asm:773	SAT_Upload	bloc_outi	outi
+banque00.asm:774	SAT_Upload	bloc_outd	outd
+banque00.asm:777	SAT_Upload	bloc_outi	outi
+banque00.asm:778	SAT_Upload	bloc_outd	outd
+banque00.asm:781	SAT_Upload	bloc_outi	outi
+banque00.asm:782	SAT_Upload	bloc_outd	outd
+banque00.asm:785	SAT_Upload	bloc_outi	outi
+banque00.asm:786	SAT_Upload	bloc_outd	outd
+banque00.asm:789	SAT_Upload	bloc_outi	outi
+banque00.asm:790	SAT_Upload	bloc_outd	outd
+banque00.asm:793	SAT_Upload	bloc_outi	outi
+banque00.asm:794	SAT_Upload	bloc_outd	outd
+banque00.asm:797	SAT_Upload	bloc_outi	outi
+banque00.asm:798	SAT_Upload	bloc_outd	outd
+banque00.asm:801	SAT_Upload	bloc_outi	outi
+banque00.asm:802	SAT_Upload	bloc_outd	outd
+banque00.asm:805	SAT_Upload	bloc_outi	outi
+banque00.asm:806	SAT_Upload	bloc_outd	outd
+banque00.asm:809	SAT_Upload	bloc_outi	outi
+banque00.asm:810	SAT_Upload	bloc_outd	outd
+banque00.asm:813	SAT_Upload	bloc_outi	outi
+banque00.asm:814	SAT_Upload	bloc_outd	outd
+banque00.asm:817	SAT_Upload	bloc_outi	outi
+banque00.asm:818	SAT_Upload	bloc_outd	outd
+banque00.asm:821	SAT_Upload	bloc_outi	outi
+banque00.asm:822	SAT_Upload	bloc_outd	outd
+banque00.asm:825	SAT_Upload	bloc_outi	outi
+banque00.asm:826	SAT_Upload	bloc_outd	outd
+banque00.asm:829	SAT_Upload	bloc_outi	outi
+banque00.asm:830	SAT_Upload	bloc_outd	outd
+banque00.asm:833	SAT_Upload	bloc_outi	outi
+banque00.asm:834	SAT_Upload	bloc_outd	outd
+banque00.asm:837	SAT_Upload	bloc_outi	outi
+banque00.asm:838	SAT_Upload	bloc_outd	outd
+banque00.asm:841	SAT_Upload	bloc_outi	outi
+banque00.asm:842	SAT_Upload	bloc_outd	outd
+banque00.asm:845	SAT_Upload	bloc_outi	outi
+banque00.asm:846	SAT_Upload	bloc_outd	outd
+banque00.asm:849	SAT_Upload	bloc_outi	outi
+banque00.asm:850	SAT_Upload	bloc_outd	outd
+banque00.asm:853	SAT_Upload	bloc_outi	outi
+banque00.asm:854	SAT_Upload	bloc_outd	outd
+banque00.asm:857	SAT_Upload	bloc_outi	outi
+banque00.asm:858	SAT_Upload	bloc_outd	outd
+banque00.asm:861	SAT_Upload	bloc_outi	outi
+banque00.asm:862	SAT_Upload	bloc_outd	outd
+banque00.asm:865	SAT_Upload	bloc_outi	outi
+banque00.asm:866	SAT_Upload	bloc_outd	outd
+banque00.asm:869	SAT_Upload	bloc_outi	outi
+banque00.asm:870	SAT_Upload	bloc_outd	outd
+banque00.asm:873	SAT_Upload	bloc_outi	outi
+banque00.asm:874	SAT_Upload	bloc_outd	outd
+banque00.asm:877	SAT_Upload	bloc_outi	outi
+banque00.asm:878	SAT_Upload	bloc_outd	outd
+banque00.asm:881	SAT_Upload	bloc_outi	outi
+banque00.asm:882	SAT_Upload	bloc_outd	outd
+banque00.asm:885	SAT_Upload	bloc_outi	outi
+banque00.asm:886	SAT_Upload	bloc_outd	outd
+banque00.asm:889	SAT_Upload	bloc_outi	outi
+banque00.asm:890	SAT_Upload	bloc_outd	outd
+banque00.asm:893	SAT_Upload	bloc_outi	outi
+banque00.asm:894	SAT_Upload	bloc_outd	outd
+banque00.asm:918	loc_0588	bloc_outi	outi
+banque00.asm:919	loc_0588	bloc_outi	outi
+banque00.asm:920	loc_0588	bloc_outi	outi
+banque00.asm:921	loc_0588	bloc_outi	outi
+banque00.asm:922	loc_0588	bloc_outi	outi
+banque00.asm:923	loc_0588	bloc_outi	outi
+banque00.asm:924	loc_0588	bloc_outi	outi
+banque00.asm:925	loc_0588	bloc_outi	outi
+banque00.asm:926	loc_0588	bloc_outi	outi
+banque00.asm:927	loc_0588	bloc_outi	outi
+banque00.asm:928	loc_0588	bloc_outi	outi
+banque00.asm:929	loc_0588	bloc_outi	outi
+banque00.asm:930	loc_0588	bloc_outi	outi
+banque00.asm:931	loc_0588	bloc_outi	outi
+banque00.asm:932	loc_0588	bloc_outi	outi
+banque00.asm:933	loc_0588	bloc_outi	outi
+banque00.asm:934	loc_0588	bloc_outi	outi
+banque00.asm:935	loc_0588	bloc_outi	outi
+banque00.asm:936	loc_0588	bloc_outi	outi
+banque00.asm:937	loc_0588	bloc_outi	outi
+banque00.asm:938	loc_0588	bloc_outi	outi
+banque00.asm:939	loc_0588	bloc_outi	outi
+banque00.asm:940	loc_0588	bloc_outi	outi
+banque00.asm:941	loc_0588	bloc_outi	outi
+banque00.asm:942	loc_0588	bloc_outi	outi
+banque00.asm:943	loc_0588	bloc_outi	outi
+banque00.asm:944	loc_0588	bloc_outi	outi
+banque00.asm:945	loc_0588	bloc_outi	outi
+banque00.asm:946	loc_0588	bloc_outi	outi
+banque00.asm:947	loc_0588	bloc_outi	outi
+banque00.asm:948	loc_0588	bloc_outi	outi
+banque00.asm:949	loc_0588	bloc_outi	outi
+banque00.asm:950	loc_0588	bloc_outi	outi
+banque00.asm:951	loc_0588	bloc_outi	outi
+banque00.asm:952	loc_0588	bloc_outi	outi
+banque00.asm:953	loc_0588	bloc_outi	outi
+banque00.asm:954	loc_0588	bloc_outi	outi
+banque00.asm:955	loc_0588	bloc_outi	outi
+banque00.asm:956	loc_0588	bloc_outi	outi
+banque00.asm:957	loc_0588	bloc_outi	outi
+banque00.asm:958	loc_0588	bloc_outi	outi
+banque00.asm:959	loc_0588	bloc_outi	outi
+banque00.asm:960	loc_0588	bloc_outi	outi
+banque00.asm:961	loc_0588	bloc_outi	outi
+banque00.asm:962	loc_0588	bloc_outi	outi
+banque00.asm:963	loc_0588	bloc_outi	outi
+banque00.asm:964	loc_0588	bloc_outi	outi
+banque00.asm:965	loc_0588	bloc_outi	outi
+banque00.asm:966	loc_0588	bloc_outi	outi
+banque00.asm:967	loc_0588	bloc_outi	outi
+banque00.asm:968	loc_0588	bloc_outi	outi
+banque00.asm:969	loc_0588	bloc_outi	outi
+banque00.asm:970	loc_0588	bloc_outi	outi
+banque00.asm:971	loc_0588	bloc_outi	outi
+banque00.asm:972	loc_0588	bloc_outi	outi
+banque00.asm:973	loc_0588	bloc_outi	outi
+banque00.asm:974	loc_0588	bloc_outi	outi
+banque00.asm:975	loc_0588	bloc_outi	outi
+banque00.asm:976	loc_0588	bloc_outi	outi
+banque00.asm:977	loc_0588	bloc_outi	outi
+banque00.asm:978	loc_0588	bloc_outi	outi
+banque00.asm:979	loc_0588	bloc_outi	outi
+banque00.asm:980	loc_0588	bloc_outi	outi
+banque00.asm:981	loc_0588	bloc_outi	outi
+banque00.asm:988	sub_0608	bloc_outi	outi
+banque00.asm:989	sub_0608	bloc_outi	outi
+banque00.asm:990	sub_0608	bloc_outi	outi
+banque00.asm:991	sub_0608	bloc_outi	outi
+banque00.asm:992	sub_0608	bloc_outi	outi
+banque00.asm:993	sub_0608	bloc_outi	outi
+banque00.asm:994	sub_0608	bloc_outi	outi
+banque00.asm:995	sub_0608	bloc_outi	outi
+banque00.asm:996	sub_0608	bloc_outi	outi
+banque00.asm:997	sub_0608	bloc_outi	outi
+banque00.asm:998	sub_0608	bloc_outi	outi
+banque00.asm:999	sub_0608	bloc_outi	outi
+banque00.asm:1000	sub_0608	bloc_outi	outi
+banque00.asm:1001	sub_0608	bloc_outi	outi
+banque00.asm:1002	sub_0608	bloc_outi	outi
+banque00.asm:1003	sub_0608	bloc_outi	outi
+banque00.asm:1004	sub_0608	bloc_outi	outi
+banque00.asm:1005	sub_0608	bloc_outi	outi
+banque00.asm:1006	sub_0608	bloc_outi	outi
+banque00.asm:1007	sub_0608	bloc_outi	outi
+banque00.asm:1008	sub_0608	bloc_outi	outi
+banque00.asm:1009	sub_0608	bloc_outi	outi
+banque00.asm:1010	sub_0608	bloc_outi	outi
+banque00.asm:1011	sub_0608	bloc_outi	outi
+banque00.asm:1012	sub_0608	bloc_outi	outi
+banque00.asm:1013	sub_0608	bloc_outi	outi
+banque00.asm:1014	sub_0608	bloc_outi	outi
+banque00.asm:1015	sub_0608	bloc_outi	outi
+banque00.asm:1016	sub_0608	bloc_outi	outi
+banque00.asm:1017	sub_0608	bloc_outi	outi
+banque00.asm:1018	sub_0608	bloc_outi	outi
+banque00.asm:1019	sub_0608	bloc_outi	outi
+banque00.asm:1026	sub_0648	bloc_outi	outi
+banque00.asm:1027	sub_0648	bloc_outi	outi
+banque00.asm:1028	sub_0648	bloc_outi	outi
+banque00.asm:1029	sub_0648	bloc_outi	outi
+banque00.asm:1030	sub_0648	bloc_outi	outi
+banque00.asm:1031	sub_0648	bloc_outi	outi
+banque00.asm:1032	sub_0648	bloc_outi	outi
+banque00.asm:1033	sub_0648	bloc_outi	outi
+banque00.asm:1034	sub_0648	bloc_outi	outi
+banque00.asm:1035	sub_0648	bloc_outi	outi
+banque00.asm:1036	sub_0648	bloc_outi	outi
+banque00.asm:1037	sub_0648	bloc_outi	outi
+banque00.asm:1038	sub_0648	bloc_outi	outi
+banque00.asm:1039	sub_0648	bloc_outi	outi
+banque00.asm:1040	sub_0648	bloc_outi	outi
+banque00.asm:1041	sub_0648	bloc_outi	outi
+banque00.asm:1042	sub_0648	bloc_outi	outi
+banque00.asm:1043	sub_0648	bloc_outi	outi
+banque00.asm:1044	sub_0648	bloc_outi	outi
+banque00.asm:1045	sub_0648	bloc_outi	outi
+banque00.asm:1046	sub_0648	bloc_outi	outi
+banque00.asm:1047	sub_0648	bloc_outi	outi
+banque00.asm:1048	sub_0648	bloc_outi	outi
+banque00.asm:1049	sub_0648	bloc_outi	outi
+banque00.asm:1050	sub_0648	bloc_outi	outi
+banque00.asm:1051	sub_0648	bloc_outi	outi
+banque00.asm:1052	sub_0648	bloc_outi	outi
+banque00.asm:1053	sub_0648	bloc_outi	outi
+banque00.asm:1054	sub_0648	bloc_outi	outi
+banque00.asm:1055	sub_0648	bloc_outi	outi
+banque00.asm:1056	sub_0648	bloc_outi	outi
+banque00.asm:1057	sub_0648	bloc_outi	outi
+banque00.asm:1068	loc_069F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1073	loc_069F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1092	loc_06B9	bloc_outi	outi
+banque00.asm:1093	loc_06B9	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1115	loc_06CF	bloc_outi	outi
+banque00.asm:1119	loc_06CF	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1133	loc_06E9	out:(c)	out (c),e
+banque00.asm:1134	loc_06E9	out:(c)	out (c),d
+banque00.asm:1154	loc_06FE	out:(c)	out (c),e
+banque00.asm:1157	loc_06FE	out:(c)	out (c),d
+banque00.asm:1212	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1216	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1220	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1224	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1228	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1232	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1236	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1240	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1244	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1248	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1252	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1256	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1260	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1264	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1268	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1272	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1276	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1280	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1284	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1288	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1292	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1296	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1300	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1304	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1308	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1312	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1316	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1320	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1324	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1328	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1332	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1336	loc_073F	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1629	Gfx_SetupStream	out:(c)	out (c),e
+banque00.asm:1630	Gfx_SetupStream	out:(c)	out (c),d
+banque00.asm:1694	loc_09AE	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1749	loc_09F2	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1774	loc_0A18	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:1806	VBlank_Handler	in:PORT_VDP_CTRL	in a,(PORT_VDP_CTRL)
+banque00.asm:1808	VBlank_Handler	in:PORT_IO_B	in a,(PORT_IO_B)
+banque00.asm:1857	VBlank_DeferredCopy	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1859	VBlank_DeferredCopy	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1886	loc_0ABC	out:(c)	out (c),l
+banque00.asm:1887	loc_0ABC	out:(c)	out (c),h
+banque00.asm:1896	loc_0AC8	bloc_outi	outi
+banque00.asm:1897	loc_0AC8	bloc_outi	outi
+banque00.asm:1905	loc_0AD6	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1907	loc_0AD6	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1924	sub_0AEA	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1926	sub_0AEA	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1958	loc_0B18	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:1961	loc_0B18	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:3176	loc_14F3	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:3183	loc_14FD	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:3645	loc_183A	out:(c)	out (c),a
+banque00.asm:3649	loc_183A	out:(c)	out (c),a
+banque00.asm:3684	loc_1880	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:3686	loc_1880	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:3690	loc_1880	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:3762	loc_18CD	out:(c)	out (c),a
+banque00.asm:3818	sub_1919	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:3820	sub_1919	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:3824	sub_1919	out:PORT_VDP_DATA	out (PORT_VDP_DATA),a
+banque00.asm:5863	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5865	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5870	loc_38BB	in:PORT_VDP_DATA	in a,(PORT_VDP_DATA)
+banque00.asm:5874	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5876	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5881	loc_38BB	in:PORT_VDP_DATA	in a,(PORT_VDP_DATA)
+banque00.asm:5885	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5887	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5892	loc_38BB	in:PORT_VDP_DATA	in a,(PORT_VDP_DATA)
+banque00.asm:5896	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5898	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5903	loc_38BB	in:PORT_VDP_DATA	in a,(PORT_VDP_DATA)
+banque00.asm:5907	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5909	loc_38BB	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque00.asm:5914	loc_38BB	in:PORT_VDP_DATA	in a,(PORT_VDP_DATA)
+banque01.asm:633	sub_5067	out:(c)	out (c),a
+banque01.asm:638	sub_5067	out:(c)	out (c),a
+banque01.asm:652	loc_5080	out:(c)	out (c),a
+banque01.asm:657	loc_5080	out:(c)	out (c),a
+banque01.asm:816	loc_5176	bloc_outi	outi
+banque01.asm:819	loc_5176	out:(c)	out (c),a
+banque01.asm:1002	sub_5395	in:(c)	in l,(c)
+banque02.asm:1452	b2_sub_9F1D	out:(c)	out (c),l
+banque02.asm:1455	b2_sub_9F1D	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque02.asm:1459	b2_sub_9F1D	in:(c)	in c,(c)
+banque03.asm:141	b3_loc_8167	out:(c)	out (c),a
+banque03.asm:145	b3_loc_8167	out:(c)	out (c),a
+banque03.asm:195	b3_loc_81CC	in:(c)	in a,(c)
+banque03.asm:199	b3_loc_81CC	in:(c)	in a,(c)
+banque04.asm:1189	b4_loc_B94B	out:(c)	out (c),b
+banque04.asm:1193	b4_loc_B94B	out:(c)	out (c),a
+banque04.asm:1242	b4_loc_B990	out:(c)	out (c),a
+banque04.asm:1246	b4_loc_B990	out:(c)	out (c),a
+banque04.asm:1436	b4_loc_BBA0	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque04.asm:1439	b4_loc_BBA0	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque04.asm:1444	b4_loc_BBA0	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque04.asm:1446	b4_loc_BBA0	out:PORT_VDP_CTRL	out (PORT_VDP_CTRL),a
+banque05.asm:1167	b5_loc_BC03	out:(c)	out (c),a
+banque05.asm:1171	b5_loc_BC03	out:(c)	out (c),a
+banque05.asm:1220	b5_loc_BC51	out:(c)	out (c),a
+banque05.asm:1224	b5_loc_BC51	out:(c)	out (c),a
+banque07.asm:279	b7_loc_81D2	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:479	b7_loc_8303	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:720	b7_loc_8491	bloc_otir	otir
+banque07.asm:839	b7_loc_85AD	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:847	b7_loc_85AD	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:861	b7_loc_85D4	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:1009	b7_loc_86CF	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:1141	b7_loc_87A4	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:1203	b7_dat_87F5	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:1210	b7_loc_8864	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:1217	b7_loc_8864	out:PORT_PSG	out (PORT_PSG),a
+banque07.asm:1274	b7_loc_88EB	out:PORT_PSG	out (PORT_PSG),a
+banque15.asm:996	b15_sub_BAD2	out:PORT_IO_CTRL	out (PORT_IO_CTRL),a
+banque15.asm:997	b15_sub_BAD2	in:PORT_IO_B	in a,(PORT_IO_B)
+banque15.asm:1002	b15_sub_BAD2	out:PORT_IO_CTRL	out (PORT_IO_CTRL),a
+banque15.asm:1003	b15_sub_BAD2	in:PORT_IO_B	in a,(PORT_IO_B)
+banque15.asm:1061	b15_sub_BB37	out:PORT_MEM_CTRL	out (PORT_MEM_CTRL),a
+banque15.asm:1063	b15_sub_BB37	out:PORT_FM_CTRL	out (PORT_FM_CTRL),a
+banque15.asm:1066	b15_sub_BB37	out:PORT_MEM_CTRL	out (PORT_MEM_CTRL),a
+banque15.asm:1068	b15_sub_BB37	out:PORT_IO_CTRL	out (PORT_IO_CTRL),a
+banque15.asm:1072	b15_loc_BB4E	in:PORT_VDP_CTRL	in a,(PORT_VDP_CTRL)
+banque15.asm:1074	b15_loc_BB53	in:PORT_VDP_CTRL	in a,(PORT_VDP_CTRL)
+banque15.asm:1082	b15_loc_BB59	in:PORT_VDP_CTRL	in a,(PORT_VDP_CTRL)
+banque15.asm:1238	b15_loc_BC67	out:(c)	out (c),a
+banque15.asm:1243	b15_loc_BC67	out:(c)	out (c),a
+banque15.asm:1295	b15_sub_BCFD	out:(c)	out (c),d
+banque15.asm:1299	b15_sub_BCFD	out:(c)	out (c),a

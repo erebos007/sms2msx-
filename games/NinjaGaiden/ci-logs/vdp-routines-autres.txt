@@ -1,0 +1,691 @@
+=== banque01.asm:626 sub_5067 (sites : 633,638)
+sub_5067:
+    ld hl,$781E
+    ld de,ram_DFC7
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    ld a,(de)
+    add a,$9C
+    out (c),a
+    dec de
+    inc hl
+    neg
+    ld a,$19
+    out (c),a
+    ei
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_507E
+; Appelée/référencée par : sub_4FC0, sub_505C, sub_5133
+; ----------------------------------------------------------------------------
+sub_507E:
+
+=== banque01.asm:649 loc_5080 (sites : 652,657)
+loc_5080:
+    ld a,(de)
+    add a,$9D
+    out (c),a
+    dec de
+    inc hl
+    neg
+    ld a,$19
+    out (c),a
+    djnz loc_5080
+    ei
+    ret
+
+; ----------------------------------------------------------------------------
+; sub_5091
+; Appelée/référencée par : sub_16DD, sub_1749, sub_53DD
+; ----------------------------------------------------------------------------
+sub_5091:
+    ld a,(ram_DFBB)
+    or a
+    jp nz,sub_5133
+
+=== banque01.asm:813 loc_5176 (sites : 816,819)
+loc_5176:
+    xor $00
+    xor $00
+    outi
+    ld a,(ix+0)
+    ld a,$19
+    out (c),a
+    jr nz,loc_5176
+    ei
+    ret
+    db $DD,$7E,$1A,$80,$FE,$15,$38,$02,$3E,$14,$DD,$77,$1A,$21,$6A,$78  ; $5187
+    db $C3,$6B,$51                                                      ; $5197
+
+; ----------------------------------------------------------------------------
+; sub_519A
+; Appelée/référencée par : b2_sub_B4DF
+; ----------------------------------------------------------------------------
+sub_519A:
+    ld a,(ix+26)
+    sub b
+    jr nc,loc_51A1
+
+=== banque01.asm:991 sub_5395 (sites : 1002)
+sub_5395:
+    call sub_0CF9
+    ld bc,$0202
+    call sub_0D2B
+    ld a,$38
+    or h
+    ld h,a
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    nop
+    nop
+    nop
+    in l,(c)
+    ld h,$C7
+    ld a,(hl)
+    and $B0
+    ret nz
+    ld a,(ix+2)
+    add a,$04
+    ld (ix+2),a
+    ret nc
+    ccf
+
+=== banque02.asm:1449 b2_sub_9F1D (sites : 1452,1455,1459)
+b2_sub_9F1D:
+    di
+    ld c,$BF
+    out (c),l
+    ld a,h
+    or $38
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    dec c
+    add iy,de
+    ld b,$C7
+    in c,(c)
+    ei
+    ld a,(bc)
+    ret
+
+; ----------------------------------------------------------------------------
+; b2_sub_9F31
+; Appelée/référencée par : b2_sub_915E, b2_sub_B510
+; ----------------------------------------------------------------------------
+b2_sub_9F31:
+    ld hl,ram_C818
+
+=== banque03.asm:132 b3_loc_8167 (sites : 141,145)
+b3_loc_8167:
+    ld a,(ix+0)
+    inc ix
+    cp $14
+    jr c,b3_loc_819C
+    cp $FF
+    jp z,b3_loc_81AC
+    di
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    out (c),a
+    push af
+    pop af
+    ld a,$08
+    out (c),a
+    ei
+    push hl
+    ld a,(ram_PadNow)
+    and $30
+    jp nz,b3_loc_8196
+    ld a,(ram_Stage)
+    cp $08
+    call nz,Api_ReadPad            ; -> -> Pad_Read
+
+=== banque03.asm:194 b3_loc_81CC (sites : 195,199)
+b3_loc_81CC:
+    in a,(c)
+    ld (iy+0),a
+    push ix
+    pop ix
+    in a,(c)
+    inc iy
+    push ix
+    pop ix
+    djnz b3_loc_81CC
+    ei
+    ld bc,$0080
+    add hl,bc
+    ld bc,$001C
+    add iy,bc
+    dec d
+    jr nz,b3_loc_81C4
+    ld hl,dat_7B84
+    ld de,ram_C400
+    ld bc,$1C0A
+    ld a,$08
+
+=== banque04.asm:1187 b4_loc_B94B (sites : 1189,1193)
+b4_loc_B94B:
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    out (c),b
+    xor a
+    push ix
+    pop ix
+    out (c),a
+    ret
+b4_loc_B956:
+    ld a,$93
+    ld (ram_C104),a
+    ld b,$3C
+    call Wait_Frames               ; -> attend B images
+    ld a,$C0
+    ld (ram_C104),a
+    call Api_FadeOrLoad            ; -> -> $08C6 (?)
+    ld a,(ram_C6D8)
+    or a
+    jp nz,b4_loc_B907
+    ld hl,ram_Act                  ; acte courant 0-3
+    ld a,(hl)
+
+=== banque04.asm:1235 b4_loc_B990 (sites : 1242,1246)
+b4_loc_B990:
+    inc a
+    sbc hl,de
+    jr nc,b4_loc_B990
+    add hl,de
+    dec a
+    add a,$30
+    out (c),a
+    push ix
+    pop ix
+    xor a
+    out (c),a
+    ei
+    ret
+; lue par : Gfx_DrawList
+b4_dat_B9A4:
+    db $01,$A7,$B9,$08,$00,$46,$00,$80                                  ; $B9A4
+; lue par : sub_07FB
+b4_dat_B9AC:
+    db $00,$00,$3F,$2A,$15,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ; $B9AC
+    db $00,$00,$0F,$0A,$05,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ; $B9BC
+
+=== banque04.asm:1426 b4_loc_BBA0 (sites : 1436,1439,1444,1446)
+b4_loc_BBA0:
+    push af
+    ld a,$01
+    call Wait_VBlank               ; -> arme ram_FrameWait puis attend que l'IRQ l'efface
+    call Api_ReadPad               ; -> -> Pad_Read
+    ld a,(ram_PadNow)              ; manette 1 : état courant (bits actifs = appuyé)
+    and $30
+    jp nz,b4_loc_BA97
+    pop af
+    add a,$08
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    push af
+    ld a,$89
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    pop af
+    cp $E0
+    jr nz,b4_loc_BBA0
+    xor a
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld a,$89
+    out (PORT_VDP_CTRL),a          ; VDP : contrôle (adresse, registres) / statut
+    ld b,$1E
+    jp Wait_Frames
+
+; ----------------------------------------------------------------------------
+; b4_sub_BBCC
+; Appelée/référencée par : b4_sub_B98F
+; ----------------------------------------------------------------------------
+b4_sub_BBCC:
+
+=== banque05.asm:1165 b5_loc_BC03 (sites : 1167,1171)
+b5_loc_BC03:
+    ld a,(de)
+    out (c),a
+    push af
+    pop af
+    ld a,$01
+    out (c),a
+    inc de
+    djnz b5_loc_BC03
+    ei
+    pop de
+    ex de,hl
+    ld de,$0008
+    add hl,de
+    ex de,hl
+    pop hl
+    ld bc,$0040
+    add hl,bc
+    pop bc
+    dec c
+    jr nz,b5_loc_BBFE
+
+=== banque05.asm:1218 b5_loc_BC51 (sites : 1220,1224)
+b5_loc_BC51:
+    ld a,(de)
+    out (c),a
+    push af
+    pop af
+    ld a,$00
+    out (c),a
+    inc de
+    djnz b5_loc_BC51
+    ei
+    ld a,(ram_C700)
+    inc a
+    ld (ram_C700),a
+    jp b5_loc_BC34
+
+; ----------------------------------------------------------------------------
+; b5_sub_BC68
+; Appelée/référencée par : Mode5_Cutscene2
+; ----------------------------------------------------------------------------
+b5_sub_BC68:
+    ld a,(ram_Stage)               ; stage courant 0-7
+
+=== banque07.asm:273 b7_loc_81D2 (sites : 279)
+b7_loc_81D2:
+    ld iy,ram_C260
+    bit 6,(iy+0)
+    jr nz,b7_loc_81E4
+    set 2,(iy+0)
+    ld a,$FF
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+b7_loc_81E4:
+    ld de,ram_C230
+    ld iy,ram_C1A0
+    jr b7_loc_81F4
+b7_loc_81ED:
+    ld de,ram_C200
+    ld iy,ram_C170
+b7_loc_81F4:
+    call b7_sub_81FB
+    djnz b7_loc_81BE
+    jr b7_loc_81A6
+
+; ----------------------------------------------------------------------------
+; b7_sub_81FB
+
+=== banque07.asm:474 b7_loc_8303 (sites : 479)
+b7_loc_8303:
+    ld (hl),a
+    inc hl
+    ld a,(hl)
+    add a,$1F
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+b7_loc_830A:
+    ex af,af'
+    ret
+
+; ----------------------------------------------------------------------------
+; b7_sub_830C
+; Appelée/référencée par : b7_sub_8558
+; ----------------------------------------------------------------------------
+b7_sub_830C:
+    bit 7,(ix+7)
+    ret z
+    bit 1,(ix+0)
+    ret nz
+    ld e,(ix+16)
+    ld d,(ix+17)
+
+=== banque07.asm:714 b7_loc_8491 (sites : 720)
+b7_loc_8491:
+    push hl
+    push bc
+    ld hl,b7_dat_84A1
+    ld b,$0A
+    ld c,$7F
+    otir
+    pop bc
+    pop hl
+    jp b7_loc_81A6
+b7_dat_84A1:
+    db $80,$00,$A0,$00,$C0,$00,$9F,$BF,$DF,$FF                          ; $84A1
+
+; ----------------------------------------------------------------------------
+; b7_sub_84AB
+; Appelée/référencée par : b7_sub_83E6
+; ----------------------------------------------------------------------------
+b7_sub_84AB:
+    and $7F
+    add a,(ix+5)
+    ld hl,b7_dat_84CC
+
+=== banque07.asm:834 b7_loc_85AD (sites : 839,847)
+b7_loc_85AD:
+    ld c,a
+    ld a,l
+    and $0F
+    or c
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    ld a,l
+    and $F0
+    or h
+    rrca
+    rrca
+    rrca
+    rrca
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+b7_loc_85BE:
+    call b7_sub_85DC
+    bit 2,(ix+0)
+    ret nz
+    bit 4,(ix+0)
+    ret nz
+    add a,(ix+6)
+    bit 4,a
+
+=== banque07.asm:858 b7_loc_85D4 (sites : 861)
+b7_loc_85D4:
+    or (ix+1)
+    add a,$10
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    ret
+
+; ----------------------------------------------------------------------------
+; b7_sub_85DC
+; Appelée/référencée par : b7_sub_8558
+; ----------------------------------------------------------------------------
+b7_sub_85DC:
+    ld a,(ix+8)
+    or a
+    ret z
+    jp p,b7_loc_8693
+    bit 4,(ix+29)
+    jr z,b7_loc_8604
+    ld d,(ix+32)
+    ld a,(ix+31)
+    sub d
+    jr nc,b7_loc_85F4
+
+=== banque07.asm:1003 b7_loc_86CF (sites : 1009)
+b7_loc_86CF:
+    set 4,(ix+0)
+    bit 2,(ix+0)
+    ret nz
+    ld a,$1F
+    add a,(ix+1)
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    ret
+
+; ----------------------------------------------------------------------------
+; b7_sub_86E0
+; Appelée/référencée par : Sound_Update
+; ----------------------------------------------------------------------------
+b7_sub_86E0:
+    dec (ix+10)
+    jp nz,b7_loc_85BE
+    res 4,(ix+0)
+    ld e,(ix+3)
+    ld d,(ix+4)
+b7_loc_86F0:
+    ld a,(de)
+
+=== banque07.asm:1131 b7_loc_87A4 (sites : 1141)
+b7_loc_87A4:
+    ld (ix+8),a
+    ld a,(ram_C116)
+    add a,b
+    ld (ix+6),a
+    bit 2,(ix+0)
+    ret nz
+    ld a,(ram_C115)
+    add a,c
+    ld (ram_C111),a
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    ret
+b7_loc_87BD:
+    ld hl,$87D1
+b7_loc_87C0:
+    push hl
+    sub $E0
+    ld hl,b7_dat_87D5
+    add a,a
+    ld c,a
+    ld b,$00
+
+=== banque07.asm:1164 b7_dat_87F5 (sites : 1203)
+b7_dat_87F5:
+    db $5A,$89,$9C,$89,$B0,$88,$3B,$88,$98,$88,$94,$88,$9C,$88,$39,$89  ; $87F5
+    db $0C,$89,$26,$89,$37,$88,$30,$88,$24,$88,$A2,$88,$24,$88,$24,$88  ; $8805
+    ex af,af'
+    ld a,(ram_C109)
+    or a
+    ret nz
+    ex af,af'
+    add a,(ix+6)
+    and $0F
+    ld (ix+6),a
+    ret
+    ld c,a
+    ld a,(ram_C116)
+    add a,c
+    and $0F
+    ld (ram_C116),a
+    ret
+    add a,(ix+5)
+    ld (ix+5),a
+    ret
+    db $DD,$77,$02,$C9                                                  ; $8837
+    ex af,af'
+    ld a,(ram_C10D)
+    or a
+    jp m,b7_loc_8864
+    ex af,af'
+    or $FC
+    inc a
+    jr nz,b7_loc_8864
+    ld hl,ram_C230
+    bit 7,(hl)
+    jr z,b7_loc_8864
+
+=== banque07.asm:1208 b7_loc_8864 (sites : 1210,1217)
+b7_loc_8864:
+    ld a,(de)
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    ld hl,ram_C1A0
+    ld iy,ram_C230
+    or $FC
+    inc a
+    jr nz,b7_loc_8882
+    ld a,$DF
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    res 6,(ix+0)
+    set 2,(hl)
+    set 2,(iy+0)
+    ret
+b7_loc_8882:
+    set 6,(ix+0)
+    bit 7,(iy+0)
+    jr nz,b7_loc_888F
+    res 2,(hl)
+    ret
+b7_loc_888F:
+
+=== banque07.asm:1270 b7_loc_88EB (sites : 1274)
+b7_loc_88EB:
+    res 2,(hl)
+    set 4,(hl)
+    or $1F
+    out (PORT_PSG),a               ; PSG SN76489 (son)
+    xor a
+    ld (ram_C10F),a
+    ld (ix+0),a
+    ld a,(ram_C10C)
+    or a
+    jr z,b7_loc_8909
+    push hl
+    push ix
+    call b7_sub_8285
+    pop ix
+    pop hl
+b7_loc_8909:
+    pop bc
+    pop bc
+    ret
+    ld c,a
+
+=== banque15.asm:989 b15_sub_BAD2 (sites : 996,997,1002,1003)
+b15_sub_BAD2:
+    ld hl,(ram_DFF6)
+    ld de,dat_5253
+    xor a
+    sbc hl,de
+    ret z
+    ld a,$F5
+    out (PORT_IO_CTRL),a           ; contrôle E/S (broches TH/TR, test de région)
+    in a,(PORT_IO_B)               ; manette 2, Reset, broches TH (région)
+    and $C0
+    cp $C0
+    jr nz,b15_loc_BAF2
+    ld a,$55
+    out (PORT_IO_CTRL),a           ; contrôle E/S (broches TH/TR, test de région)
+    in a,(PORT_IO_B)               ; manette 2, Reset, broches TH (région)
+    and $C0
+    or a
+    ret z
+b15_loc_BAF2:
+    ld b,$14
+b15_loc_BAF4:
+    ld hl,$2E9B
+b15_loc_BAF7:
+
+=== banque15.asm:1058 b15_sub_BB37 (sites : 1061,1063,1066,1068)
+b15_sub_BB37:
+    ld a,(ram_C000)
+    or $04
+    out (PORT_MEM_CTRL),a          ; contrôle mémoire (activation cartouche/BIOS/RAM)
+    xor a
+    out (PORT_FM_CTRL),a           ; unité FM : contrôle audio (détection / choix PSG-FM)
+    ld (ram_C100),a
+    ld a,(ram_C000)
+    out (PORT_MEM_CTRL),a          ; contrôle mémoire (activation cartouche/BIOS/RAM)
+    ld a,$FF
+    out (PORT_IO_CTRL),a           ; contrôle E/S (broches TH/TR, test de région)
+    ret
+b15_loc_BB4E:
+    ld bc,$0A96
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+b15_loc_BB53:
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    and a
+    jp p,b15_loc_BB53
+b15_loc_BB59:
+    dec bc
+
+=== banque15.asm:1070 b15_loc_BB4E (sites : 1072)
+b15_loc_BB4E:
+    ld bc,$0A96
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+b15_loc_BB53:
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    and a
+    jp p,b15_loc_BB53
+b15_loc_BB59:
+    dec bc
+    ld a,c
+    or b
+    jp nz,b15_loc_BB59
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    and a
+    ld a,$00
+    jp m,b15_loc_BB68
+    dec a
+b15_loc_BB68:
+    ld (ram_DFF1),a
+    ret
+b15_dat_BB6C:
+
+=== banque15.asm:1073 b15_loc_BB53 (sites : 1074)
+b15_loc_BB53:
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    and a
+    jp p,b15_loc_BB53
+b15_loc_BB59:
+    dec bc
+    ld a,c
+    or b
+    jp nz,b15_loc_BB59
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    and a
+    ld a,$00
+    jp m,b15_loc_BB68
+    dec a
+b15_loc_BB68:
+    ld (ram_DFF1),a
+    ret
+b15_dat_BB6C:
+    db $00,$05,$00,$00                                                  ; $BB6C
+
+; ----------------------------------------------------------------------------
+
+=== banque15.asm:1077 b15_loc_BB59 (sites : 1082)
+b15_loc_BB59:
+    dec bc
+    ld a,c
+    or b
+    jp nz,b15_loc_BB59
+    in a,(PORT_VDP_CTRL)           ; VDP : contrôle (adresse, registres) / statut
+    and a
+    ld a,$00
+    jp m,b15_loc_BB68
+    dec a
+b15_loc_BB68:
+    ld (ram_DFF1),a
+    ret
+b15_dat_BB6C:
+    db $00,$05,$00,$00                                                  ; $BB6C
+
+; ----------------------------------------------------------------------------
+; Mode4_Cutscene : mode 4 : scène d'histoire (le catcheur : « YOUR FRIENDS THOUGHT THEY WERE PRETTY TOUGH TOO… », vérifié)
+; ----------------------------------------------------------------------------
+Mode4_Cutscene:
+    ld hl,ram_C100
+
+=== banque15.asm:1236 b15_loc_BC67 (sites : 1238,1243)
+b15_loc_BC67:
+    add a,b
+    out (c),a
+    push af
+    pop af
+    nop
+    xor a
+    out (c),a
+    ret
+    db $89,$BC,$9C,$BC,$AF,$BC,$B6,$BC,$BC,$BC,$0F,$00,$91,$BC,$A4,$BC  ; $BC71
+    db $AF,$BC,$B6,$BC,$C6,$BC,$0F,$00,$21,$C1,$DF,$35,$C0,$36,$01,$C9  ; $BC81
+    db $21,$C1,$DF,$34,$7E,$FE,$09,$D8,$36,$08,$C9,$21,$C2,$DF,$35,$C0  ; $BC91
+    db $36,$01,$C9,$21,$C2,$DF,$34,$7E,$FE,$0A,$D8,$36,$09,$C9,$21,$C3  ; $BCA1
+    db $DF,$7E,$2F,$77,$C9,$21,$C4,$DF,$C3,$B2,$BC,$21,$C5,$DF,$7E,$3D  ; $BCB1
+    db $FE,$80,$D8,$77,$C9,$21,$C5,$DF,$7E,$3C,$FE,$B3,$D0,$77,$C9      ; $BCC1
+
+; ----------------------------------------------------------------------------
+; b15_sub_BCD0
+; Appelée/référencée par : Mode4_Cutscene
+; (jamais exécutée pendant les parties de test : code trouvé par analyse statique)
+; ----------------------------------------------------------------------------
+
+=== banque15.asm:1289 b15_sub_BCFD (sites : 1295,1299)
+b15_sub_BCFD:
+    ld hl,$BD16
+    rst $28                        ; -> RST $28 : HL = mot n°A de la table HL
+    rst $18                        ; -> RST $18 : écrit HL sur le port de contrôle VDP ($BF), C = $BE en sortie
+    push ix
+    pop ix
+    out (c),d
+    push ix
+    pop ix
+    xor a
+    out (c),a
+    ret
+b15_dat_BD10:
+    db $00,$00,$04,$00,$00,$81,$0A,$79,$8A,$79,$0A,$7A,$8A,$7A,$0A,$7B  ; $BD10
+    db $CA                                                              ; $BD20
+    db "{=====MODE=SELECT==============================="
+    db "=============?=ROUND=NUMBER==>=01==============="
+    db "=======PLAYER=NUMBER=>=04======================N"
+    db "INJYUTU=MODE=>=00======================HIT=CHECK"
+    db "=====>=00======================SOUND=========>=8"
+    db "1==========================================GAME="
+

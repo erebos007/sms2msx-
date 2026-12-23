@@ -1,0 +1,52 @@
+cible=valeur 13 (stage 3 acte 1) entree=10 touches=10
+sonde : after#6
+menu_pret_image=239 SEL=0
+SEL_avant_espace=10 (attendu 10)
++100 images : FF40=3 FF41=1 DFD0=0 DFD1=0 mode=0
++200 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++300 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++400 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++500 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++600 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++700 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++800 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
++900 images : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1
+sonde moteur : images 800 a 1200
+images_par_etat_moteur (ESTATE) : etat0=112 etat1=104 etat2=48 etat3=67 etat4=6 etat5=24 etat6=40
+valeurs_R18 (valeur : images ; changements=0) : 0:401
+intervalle_entre_presentations (images video) : n=30 min=4 median=10 moyenne=12.6 max=55
+intervalles : 55 26 13 12 10 5 32 6 4 4 4 4 4 4 4 8 10 11 17 43 11 9 4 8 13 16 16 13 7 5
+duree_des_ticks (images video entre deux ticks : nombre) : 0:1 1:164 2:51 3:14 4:4 5:1 24:1 25:1
+ticks_par_classe (images video par tick : 1 ; ticks=164 ; echantillons moyens par tick : tot=14.6 inl=0.0 eng=6.9 sh=0.7 game=3.6 conv=1.1 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
+ticks_par_classe (images video par tick : 2-3 ; ticks=66 ; echantillons moyens par tick : tot=31.7 inl=0.2 eng=10.4 sh=4.7 game=7.6 conv=6.5 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
+ticks_par_classe (images video par tick : 4+ ; ticks=7 ; echantillons moyens par tick : tot=145.3 inl=0.0 eng=129.9 sh=2.9 game=6.6 conv=3.7 ; inl = moteur appele en ligne par L_EBCA, eng = moteur total, sh = sh_try, game = jeu, conv = entrees dans sh_try2 par tick)
+conversions_par_tick (classe/nombre_de_conversions=ticks) : 1/0=60 1/1=83 1/2=4 1/3=7 1/4=3 1/5=1 1/6=1 1/7=2 1/8=2 1/9=1 2-3/0=15 2-3/1=3 2-3/2=2 2-3/3=2 2-3/4=1 2-3/6=4 2-3/7=6 2-3/8=4 2-3/9=6 2-3/10=5 2-3/11=12 2-3/12=2 2-3/13=2 2-3/14=2 4+/0=2 4+/1=1 4+/2=1 4+/3=1 4+/4=1 4+/16=1
+terrain_coherence (cellules dont la page du terrain differe du cache de tuiles ; obsoletes_non_marquees = absentes de la table des cellules sales) : image1000 : obsoletes_non_marquees=234 marquees_sales=1 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1100 : obsoletes_non_marquees=236 marquees_sales=0 exemples=12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3/12,4/13,4/14,4/15,4 ; image1190 : obsoletes_non_marquees=243 marquees_sales=0 exemples=17,0/18,0/17,1/18,1/12,2/13,2/14,2/15,2/12,3/13,3/14,3/15,3
+moteur_vdp_recouvrement (CE1 = commande VDP en cours, CE0 = VDP libre ; zone : echantillons) : CE0/moteur_remap:964 CE0/moteur_A1:288 CE1/moteur_attente_vdp:281 CE0/moteur_vdp_cmd:198 CE1/moteur_lecture_statut:165 CE0/moteur_A0:116 CE0/moteur_pal_nearest:114 CE0/moteur_AE:101 CE0/moteur_A5:94 CE1/moteur_A4:88 CE1/moteur_A0:88 CE0/moteur_A6:86 CE0/moteur_A4:74 CE0/moteur_AF:53 CE0/moteur_A7:49 CE1/moteur_AF:47 CE1/moteur_AE:35 CE0/moteur_autre:28 CE0/moteur_A3:27 CE0/moteur_ptb:25 CE0/moteur_lecture_statut:24 CE0/moteur_l2c:20 CE1/moteur_vdp_cmd:13 CE0/moteur_attente_vdp:13 CE0/moteur_palcmp:12 CE1/moteur_A1:11 CE1/moteur_A5:10 CE1/moteur_A6:9 CE0/moteur_pal_convert:5 CE0/moteur_A2:3
+commandes_par_etat_et_code (etat/code=nombre ; etat = ESTATE a l'emission, D0 = HMMM, 98 = LMMM) : etat1/D0=988 etat2/D0=26 etat3/98=488 etat5/D0=488 etat6/D0=394
+hmmm_deja_identiques (HMMM dont la destination valait deja la source avant la commande) : etat1=350 etat2=3 etat5=242 etat6=30
+destinations_repetees_dans_une_presentation (memes x,y,largeur,hauteur deja ecrits depuis la presentation precedente) : etat1=28
+presentations_dans_la_fenetre : 30
+etat1_cellules (destination de l'etat 1) : distinctes=586 copies=988 sans_effet=350 cellules_dont_toutes_les_copies_sont_sans_effet=12
+etat1_cellules_top (colonne,ligne=copies/sans_effet ; 30 plus copiees) : 1,0=18/17 3,0=18/17 4,0=18/17 0,0=17/16 2,0=17/16 5,0=17/16 6,0=17/16 7,0=15/14 24,10=15/15 30,10=15/15 22,10=14/14 26,10=14/14 27,10=14/14 28,10=14/14 29,10=14/14 31,10=14/14 23,10=13/13 25,10=13/13 0,11=13/13 1,11=13/13 8,0=8/7 9,0=8/7 10,0=8/7 11,0=6/5 15,1=5/1 28,0=4/0 14,1=3/1 29,0=3/1 30,0=3/1 23,0=3/0
+etat1_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,768=128/0 64,840=111/72 72,840=108/68 232,992=87/76 16,856=74/0 224,992=53/42 216,840=45/13 224,840=44/13 24,856=42/0 176,848=38/0 56,1000=34/0 64,856=32/0 0,856=18/0 152,1000=18/17 160,1000=18/17 144,1000=17/16 32,856=15/0 40,856=14/0 72,1000=11/2 192,848=10/0 232,840=7/0 80,840=6/0 216,848=4/0 64,1000=4/0 232,1000=4/2
+etat1_retours_par_cellule (source de la copie comparee aux deux copies precedentes de la meme cellule) : autre=36 meme_que_la_precedente=366 premiere=586
+etat5_sources_top (sx,sy=copies/sans_effet ; 25 plus copiees) : 0,896=29/14 8,896=29/15 16,896=29/15 24,896=29/14 32,896=29/14 40,896=29/14 96,896=29/15 104,896=29/15 112,896=29/15 120,896=29/15 48,896=25/12 56,896=25/11 176,936=15/9 184,936=15/9 192,936=15/9 200,936=15/9 208,936=15/9 216,936=15/9 224,936=15/9 232,936=15/9 64,896=4/0 72,896=4/0 80,896=4/0 88,896=4/1 120,912=1/0
+cpu_par_zone (echantillons : nombre, total=5814) : moteur_remap:964 jeu_0000_7fff:698 v9_sh_try:452 jeu_8000_bfff:435 moteur_A1:299 moteur_attente_vdp:294 etage2_E6:226 moteur_vdp_cmd:211 moteur_A0:204 etage2_E8:194 moteur_lecture_statut:189 moteur_A4:162 moteur_AE:136 etage2_ED:120 etage2_E7:117 moteur_pal_nearest:114 moteur_A5:104 etage2_EE:103 moteur_AF:100 moteur_A6:95 etage2_EF:64 etage2_E2:59 etage2_EB:53 etage2_E5:52 etage2_E1:52 moteur_A7:49 etage2_EA:47 etage2_E4:46 v9_nm20:45 moteur_autre:28 moteur_A3:27 moteur_ptb:25 moteur_l2c:20 moteur_palcmp:12 etage2_E3:9 moteur_pal_convert:5 moteur_A2:3 etage2_E0:1
+cpu_etage2_par_routine (echantillons : nombre, total=1143) : engine_glue:303 vdata:217 msx_outi32:194 calc_off:77 shim_rst0:56 msx_bank_a:52 handlers:37 sat_upload:37 mark_tdirty:31 vctrl:29 wait_loop:24 tramp_ea2f:16 read_pad:14 do_outc:12 h_irq:8 vram_store:8 msx_wfc:7 tables:6 used_upd:6 mark_cell:3 vread:2 vram_load:2 sh_try:1 vprefetch:1
+images_ecran_eteint (R1 bit 6 a 0) : n=0 premieres=
+
+commandes_vdp (images 800 a 1100 = 300 images = 6000 ms) : n=2014, surface=446240 px, duree VDP estimee=1057 ms (17.6 % du temps) ; par code:LxH : D0:8x8=1270 98:8x8=402 D0:10x8=302 D0:16x8=7 D0:256x16=6 D0:80x8=6 D0:248x8=6 D0:256x176=4 D0:64x8=4 D0:248x176=2 D0:8x176=2 D0:96x8=1 D0:48x8=1 D0:40x8=1
+cellules_terrain_redessinees : total=850, distinctes=581, restaurations_vers_pages=360, autres_HMMM=402 ; top (colonne,ligne=nombre) : 1,0=12 3,0=12 4,0=12 0,0=11 2,0=11 5,0=11 6,0=11 7,0=11 24,10=11 22,10=10 23,10=9 25,10=9 26,10=9 27,10=9 28,10=9 29,10=9 30,10=9 31,10=9 0,11=9 1,11=9 8,0=6 9,0=6 10,0=6 11,0=5 15,1=4 28,0=4 14,1=3 29,0=3 30,0=3 26,0=3
+conversions_de_motifs_sh_try : n=443, emplacements_distincts=24, identiques_au_precedent=8 (1.8 %), premiers_vus=24
+lignes_motif_chemin_lent_emit_row : n=0, identiques_a_la_VRAM=0 (0.0 %)
+recopies_completes_du_terrain (cache invalide) : n=6 ; raisons : drapeau_invalide(rects=21)=2 SX:0->248=2 drapeau_invalide(rects=255)=1 drapeau_invalide(rects=0)=1
+moteur_actif_aux_limites_d_image (images 800 a 1100) : 66 sur 300 images, interruptions coupees dans 0 ; series_consecutives (longueur:nombre) : 1:8 2:6 23:2
+latence_irq_vblank (echantillons de 1,37 ms, 4361 echantillons dans la fenetre, 0 erreurs de lecture) : echantillons_F=1 : 1001 dont moteur_actif=891 ; series (longueur:nombre) : 1:70 2:33 3:4 4:4 5:3 6:4 8:1 13:1 19:1 29:1 30:2 334:1 335:1
+appels_du_moteur (duree en echantillons de 1,37 ms : nombre) : n=769, duree moyenne=4.1 ms ; 0:523 1:45 2:17 3:11 4:11 5:19 6:13 7:11 8:12 9:46 10:35 11:18 12:2 29:1 36:1 37:1 38:1 343:2
+sonde_file_v14 (images 800 a 1100) : symboles=absentes ; wfc_step=0 tf1=0 (file_vide=0 refus_instantane_moteur=0) tf_all=0 dont_file_pleine=0
+rafales_tuiles_v14 (images 800 a 1100) : enfilees=0 sur 0 images, max_par_image=0 ; histogramme (tuiles_par_image:images) :  ; episodes (debut+duree_en_images:tuiles, 0 en tout, 15 premiers) :  ; envois_immediats=0 sur 0 images
+trace_file_v14 (images 800 a 1100) : wfc_step_par_image (n:images) : 0:300 ; images_sans_wfc_step=300 dont_plus_longue_serie=300 ; conversions_par_image (n:images) : 0:300 ; blocs_de_15_images (debut:enfilees/wfc_step/converties/file_max) : 800:0/0/0/0 815:0/0/0/31 830:0/0/0/32 845:0/0/0/32 860:0/0/0/32 875:0/0/0/32 890:0/0/0/31 905:0/0/0/11 920:0/0/0/0 935:0/0/0/0 950:0/0/0/0 965:0/0/0/0 980:0/0/0/24 995:0/0/0/32 1010:0/0/0/32 1025:0/0/0/32 1040:0/0/0/27 1055:0/0/0/32 1070:0/0/0/32 1085:0/0/0/16 ; images_avec_vidage_force= ; avant_chaque_vidage (image:enfilees/wfc_step/converties/file_au_debut) : 
+ticks_vidages_v14 (images 800 a 1100) : irq_servies=247 images_sans_irq=79 ; (image:tick/irq/wfc_step/file) : 
+stock_de_tuiles_hors_animation : emplacements_animes=24, octets_sommes=27136, somme=2140914 ; file_d_attente_v14 ($ED10) : max=32 moyenne=16.86 a_la_fin=26
+fin : FF40=3 FF41=1 DFD0=3 DFD1=1 mode=1 RESULTAT=OK

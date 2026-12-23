@@ -1,0 +1,37 @@
+=== symboles des banques (banque adresse nom)
+--- banque 13, AF00-B700 : 0 symboles
+--- banque 07, B000-BD00 : 1 symboles
+07 B013 b7_dat_B013
+--- banque 13, 9800-9900 : 0 symboles
+=== ram_C800 dans la source d'origine (10 lignes avant, 4 apres)
+/home/runner/work/_temp/sym/banque00.asm-1937-    ex de,hl
+/home/runner/work/_temp/sym/banque00.asm-1938-    call sub_0648
+/home/runner/work/_temp/sym/banque00.asm-1939-    ex de,hl
+/home/runner/work/_temp/sym/banque00.asm-1940-    dec a
+/home/runner/work/_temp/sym/banque00.asm-1941-    jp nz,loc_0B04
+/home/runner/work/_temp/sym/banque00.asm-1942-    ret
+/home/runner/work/_temp/sym/banque00.asm-1943-loc_0B12:
+/home/runner/work/_temp/sym/banque00.asm-1944-    call sub_0B3D
+/home/runner/work/_temp/sym/banque00.asm-1945-    jp VRAM_NameTable_Update
+/home/runner/work/_temp/sym/banque00.asm-1946-loc_0B18:
+/home/runner/work/_temp/sym/banque00.asm:1947:    ld hl,ram_C800
+/home/runner/work/_temp/sym/banque00.asm-1948-    ld a,(hl)
+/home/runner/work/_temp/sym/banque00.asm-1949-    or a
+/home/runner/work/_temp/sym/banque00.asm-1950-    ret z
+/home/runner/work/_temp/sym/banque00.asm-1951-    ld (hl),$00
+--
+/home/runner/work/_temp/sym/banque00.asm-3957-    or a
+/home/runner/work/_temp/sym/banque00.asm-3958-    jr z,loc_19F1
+/home/runner/work/_temp/sym/banque00.asm-3959-    ld c,a
+/home/runner/work/_temp/sym/banque00.asm-3960-    ld b,$00
+/home/runner/work/_temp/sym/banque00.asm-3961-    ld a,(hl)
+/home/runner/work/_temp/sym/banque00.asm-3962-    inc hl
+/home/runner/work/_temp/sym/banque00.asm-3963-    ld e,a
+/home/runner/work/_temp/sym/banque00.asm-3964-    ld d,$C7
+/home/runner/work/_temp/sym/banque00.asm-3965-    ldir
+/home/runner/work/_temp/sym/banque00.asm-3966-    ld a,(ram_C80C)
+/home/runner/work/_temp/sym/banque00.asm:3967:    ld (ram_C800),a
+/home/runner/work/_temp/sym/banque00.asm-3968-    pop af
+/home/runner/work/_temp/sym/banque00.asm-3969-    ld (MAPPER_SLOT2),a            ; mapper : banque en $8000-$BFFF
+/home/runner/work/_temp/sym/banque00.asm-3970-    ret
+/home/runner/work/_temp/sym/banque00.asm-3971-loc_19F1:

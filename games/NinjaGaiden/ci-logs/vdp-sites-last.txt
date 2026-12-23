@@ -1,0 +1,90 @@
+fichiers analyses : 17 ; sites d'E/S : 477
+
+par categorie :
+  bloc_outi                    198
+  bloc_outd                    128
+  out:PORT_VDP_DATA            44
+  out:(c)                      38
+  out:PORT_VDP_CTRL            31
+  out:PORT_PSG                 11
+  in:PORT_VDP_CTRL             6
+  in:PORT_VDP_DATA             5
+  in:PORT_IO_B                 4
+  in:(c)                       4
+  out:PORT_IO_CTRL             3
+  out:PORT_MEM_CTRL            2
+  in:PORT_IO_A                 1
+  bloc_otir                    1
+  out:PORT_FM_CTRL             1
+
+par fichier :
+  banque00.asm         424
+  banque01.asm         7
+  banque02.asm         3
+  banque03.asm         4
+  banque04.asm         8
+  banque05.asm         4
+  banque07.asm         12
+  banque15.asm         15
+
+par routine (60 premieres) :
+  banque00.asm   SAT_Upload                   196  bloc_outd=128 bloc_outi=64 out:(c)=4
+  banque00.asm   loc_0588                      64  bloc_outi=64
+  banque00.asm   sub_0608                      32  bloc_outi=32
+  banque00.asm   sub_0648                      32  bloc_outi=32
+  banque00.asm   loc_073F                      32  out:PORT_VDP_DATA=32
+  banque00.asm   loc_38BB                      15  out:PORT_VDP_CTRL=10 in:PORT_VDP_DATA=5
+  banque04.asm   b4_loc_BBA0                    4  out:PORT_VDP_CTRL=4
+  banque15.asm   b15_sub_BAD2                   4  out:PORT_IO_CTRL=2 in:PORT_IO_B=2
+  banque15.asm   b15_sub_BB37                   4  out:PORT_MEM_CTRL=2 out:PORT_FM_CTRL=1 out:PORT_IO_CTRL=1
+  banque00.asm   sub_029A                       3  out:PORT_VDP_CTRL=2 in:PORT_VDP_CTRL=1
+  banque00.asm   loc_1880                       3  out:PORT_VDP_CTRL=2 out:PORT_VDP_DATA=1
+  banque00.asm   sub_1919                       3  out:PORT_VDP_CTRL=2 out:PORT_VDP_DATA=1
+  banque02.asm   b2_sub_9F1D                    3  out:(c)=1 out:PORT_VDP_CTRL=1 in:(c)=1
+  banque00.asm   VDP_SetAddress                 2  out:(c)=2
+  banque00.asm   loc_02AE                       2  out:PORT_VDP_CTRL=2
+  banque00.asm   Pad_Read                       2  in:PORT_IO_A=1 in:PORT_IO_B=1
+  banque00.asm   loc_031E                       2  bloc_outi=1 out:(c)=1
+  banque00.asm   loc_069F                       2  out:PORT_VDP_DATA=2
+  banque00.asm   loc_06B9                       2  bloc_outi=1 out:PORT_VDP_DATA=1
+  banque00.asm   loc_06CF                       2  bloc_outi=1 out:PORT_VDP_DATA=1
+  banque00.asm   loc_06E9                       2  out:(c)=2
+  banque00.asm   loc_06FE                       2  out:(c)=2
+  banque00.asm   Gfx_SetupStream                2  out:(c)=2
+  banque00.asm   VBlank_Handler                 2  in:PORT_VDP_CTRL=1 in:PORT_IO_B=1
+  banque00.asm   VBlank_DeferredCopy            2  out:PORT_VDP_CTRL=2
+  banque00.asm   loc_0ABC                       2  out:(c)=2
+  banque00.asm   loc_0AC8                       2  bloc_outi=2
+  banque00.asm   loc_0AD6                       2  out:PORT_VDP_CTRL=2
+  banque00.asm   sub_0AEA                       2  out:PORT_VDP_CTRL=2
+  banque00.asm   loc_0B18                       2  out:PORT_VDP_CTRL=2
+  banque00.asm   loc_183A                       2  out:(c)=2
+  banque01.asm   sub_5067                       2  out:(c)=2
+  banque01.asm   loc_5080                       2  out:(c)=2
+  banque01.asm   loc_5176                       2  bloc_outi=1 out:(c)=1
+  banque03.asm   b3_loc_8167                    2  out:(c)=2
+  banque03.asm   b3_loc_81CC                    2  in:(c)=2
+  banque04.asm   b4_loc_B94B                    2  out:(c)=2
+  banque04.asm   b4_loc_B990                    2  out:(c)=2
+  banque05.asm   b5_loc_BC03                    2  out:(c)=2
+  banque05.asm   b5_loc_BC51                    2  out:(c)=2
+  banque07.asm   b7_loc_85AD                    2  out:PORT_PSG=2
+  banque07.asm   b7_loc_8864                    2  out:PORT_PSG=2
+  banque15.asm   b15_loc_BC67                   2  out:(c)=2
+  banque15.asm   b15_sub_BCFD                   2  out:(c)=2
+  banque00.asm   Palette_Upload                 1  in:PORT_VDP_CTRL=1
+  banque00.asm   loc_032D                       1  out:PORT_VDP_DATA=1
+  banque00.asm   loc_09AE                       1  out:PORT_VDP_DATA=1
+  banque00.asm   loc_09F2                       1  out:PORT_VDP_DATA=1
+  banque00.asm   loc_0A18                       1  out:PORT_VDP_DATA=1
+  banque00.asm   loc_14F3                       1  out:PORT_VDP_DATA=1
+  banque00.asm   loc_14FD                       1  out:PORT_VDP_DATA=1
+  banque00.asm   loc_18CD                       1  out:(c)=1
+  banque01.asm   sub_5395                       1  in:(c)=1
+  banque07.asm   b7_loc_81D2                    1  out:PORT_PSG=1
+  banque07.asm   b7_loc_8303                    1  out:PORT_PSG=1
+  banque07.asm   b7_loc_8491                    1  bloc_otir=1
+  banque07.asm   b7_loc_85D4                    1  out:PORT_PSG=1
+  banque07.asm   b7_loc_86CF                    1  out:PORT_PSG=1
+  banque07.asm   b7_loc_87A4                    1  out:PORT_PSG=1
+  banque07.asm   b7_dat_87F5                    1  out:PORT_PSG=1

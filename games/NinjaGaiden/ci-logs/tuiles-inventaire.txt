@@ -1,0 +1,354 @@
+run: 1  commit: baf57ec686570d3c546f286298fd877162ba6e84
+rom : 2e00b1c457756ea9b38828fdf0ba9800ffa3a4cf420736a81535917979191cf7
+--- entree 2
+cible=valeur 2 (stage 0 acte 2) fenetre=600 images
+espace_image=289 SEL=0 (entree attendue 0)
+fenetre_debut_image=773 stage=0 acte=2
+fenetre : images=600 ticks=496 msx_outi32=1235
+  differe                   1098 (88.9 %)
+  cram                       124 (10.0 %)
+  file_pleine                 13 (1.1 %)
+blocs hors chemin rapide : 5 (30 premiers)
+  file_pleine            banque 13 src=8CB0 (mod4=0) dest=2B20 tuiles=3 envois/tuile=1-3
+  file_pleine            banque 13 src=8DF0 (mod4=0) dest=2B20 tuiles=2 envois/tuile=1-2
+  file_pleine            banque 15 src=8160 (mod4=0) dest=0060 tuiles=1 envois/tuile=1-1
+  file_pleine            banque 15 src=81A0 (mod4=0) dest=00A0 tuiles=1 envois/tuile=2-2
+  file_pleine            banque 15 src=81E0 (mod4=0) dest=00E0 tuiles=1 envois/tuile=2-2
+--- entree 3
+cible=valeur 3 (stage 0 acte 3) fenetre=600 images
+espace_image=297 SEL=1 (entree attendue 1)
+fenetre_debut_image=816 stage=0 acte=3
+fenetre : images=600 ticks=487 msx_outi32=914
+  differe                    720 (78.8 %)
+  cram                       184 (20.1 %)
+  file_pleine                 10 (1.1 %)
+blocs hors chemin rapide : 5 (30 premiers)
+  file_pleine            banque 13 src=8CB0 (mod4=0) dest=2B20 tuiles=3 envois/tuile=1-1
+  file_pleine            banque 13 src=8DF0 (mod4=0) dest=2B20 tuiles=1 envois/tuile=1-1
+  file_pleine            banque 13 src=8E30 (mod4=0) dest=2B60 tuiles=1 envois/tuile=2-2
+  file_pleine            banque 13 src=8ED0 (mod4=0) dest=2C00 tuiles=1 envois/tuile=1-1
+  file_pleine            banque 15 src=8180 (mod4=0) dest=0080 tuiles=2 envois/tuile=1-2
+--- entree 5
+cible=valeur 5 (stage 1 acte 1) fenetre=600 images
+espace_image=305 SEL=2 (entree attendue 2)
+fenetre_debut_image=816 stage=1 acte=1
+fenetre : images=600 ticks=508 msx_outi32=742
+  differe                    488 (65.8 %)
+  src_non_alignee            127 (17.1 %)
+  cram                       127 (17.1 %)
+blocs hors chemin rapide : 3 (30 premiers)
+  src_non_alignee        banque 13 src=987A (mod4=2) dest=32A0 tuiles=1 envois/tuile=88-88
+  src_non_alignee        banque 13 src=989A (mod4=2) dest=32A0 tuiles=1 envois/tuile=6-6
+  src_non_alignee        banque 13 src=98BA (mod4=2) dest=32A0 tuiles=1 envois/tuile=33-33
+--- entree 6
+cible=valeur 6 (stage 1 acte 2) fenetre=600 images
+espace_image=313 SEL=3 (entree attendue 3)
+fenetre_debut_image=823 stage=1 acte=2
+fenetre : images=600 ticks=490 msx_outi32=737
+  differe                    492 (66.8 %)
+  cram                       123 (16.7 %)
+  src_non_alignee            122 (16.6 %)
+blocs hors chemin rapide : 3 (30 premiers)
+  src_non_alignee        banque 13 src=987A (mod4=2) dest=32A0 tuiles=1 envois/tuile=83-83
+  src_non_alignee        banque 13 src=989A (mod4=2) dest=32A0 tuiles=1 envois/tuile=6-6
+  src_non_alignee        banque 13 src=98BA (mod4=2) dest=32A0 tuiles=1 envois/tuile=33-33
+--- entree 7
+cible=valeur 7 (stage 1 acte 3) fenetre=600 images
+espace_image=321 SEL=4 (entree attendue 4)
+fenetre_debut_image=834 stage=1 acte=3
+fenetre : images=600 ticks=452 msx_outi32=461
+  differe                    221 (47.9 %)
+  cram                       134 (29.1 %)
+  src_non_alignee            106 (23.0 %)
+blocs hors chemin rapide : 3 (30 premiers)
+  src_non_alignee        banque 13 src=987A (mod4=2) dest=32A0 tuiles=1 envois/tuile=80-80
+  src_non_alignee        banque 13 src=989A (mod4=2) dest=32A0 tuiles=1 envois/tuile=4-4
+  src_non_alignee        banque 13 src=98BA (mod4=2) dest=32A0 tuiles=1 envois/tuile=22-22
+--- entree 8
+cible=valeur 8 (stage 2 acte 0) fenetre=600 images
+espace_image=329 SEL=5 (entree attendue 5)
+fenetre_debut_image=845 stage=2 acte=0
+fenetre : images=600 ticks=462 msx_outi32=925
+  differe                    462 (49.9 %)
+  src_non_alignee            348 (37.6 %)
+  cram                       115 (12.4 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=A4C6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+  src_non_alignee        banque 13 src=A526 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+  src_non_alignee        banque 13 src=A586 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+  src_non_alignee        banque 13 src=A5E6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+--- entree 9
+cible=valeur 9 (stage 2 acte 1) fenetre=600 images
+espace_image=337 SEL=6 (entree attendue 6)
+fenetre_debut_image=847 stage=2 acte=1
+fenetre : images=600 ticks=461 msx_outi32=941
+  differe                    478 (50.8 %)
+  src_non_alignee            348 (37.0 %)
+  cram                       115 (12.2 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=A4C6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+  src_non_alignee        banque 13 src=A526 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+  src_non_alignee        banque 13 src=A586 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+  src_non_alignee        banque 13 src=A5E6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=29-29
+--- entree 10
+cible=valeur 10 (stage 2 acte 2) fenetre=600 images
+espace_image=345 SEL=7 (entree attendue 7)
+fenetre_debut_image=855 stage=2 acte=2
+fenetre : images=600 ticks=497 msx_outi32=993
+  differe                    496 (49.9 %)
+  src_non_alignee            372 (37.5 %)
+  cram                       125 (12.6 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=A4C6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=31-31
+  src_non_alignee        banque 13 src=A526 (mod4=2) dest=28E0 tuiles=3 envois/tuile=31-31
+  src_non_alignee        banque 13 src=A586 (mod4=2) dest=28E0 tuiles=3 envois/tuile=31-31
+  src_non_alignee        banque 13 src=A5E6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=31-31
+--- entree 11
+cible=valeur 11 (stage 2 acte 3) fenetre=600 images
+espace_image=353 SEL=8 (entree attendue 8)
+fenetre_debut_image=900 stage=2 acte=3
+fenetre : images=600 ticks=435 msx_outi32=681
+  src_non_alignee            306 (44.9 %)
+  differe                    245 (36.0 %)
+  cram                       130 (19.1 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=A4C6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=26-26
+  src_non_alignee        banque 13 src=A526 (mod4=2) dest=28E0 tuiles=3 envois/tuile=25-25
+  src_non_alignee        banque 13 src=A586 (mod4=2) dest=28E0 tuiles=3 envois/tuile=25-25
+  src_non_alignee        banque 13 src=A5E6 (mod4=2) dest=28E0 tuiles=3 envois/tuile=26-26
+--- entree 12
+cible=valeur 12 (stage 3 acte 0) fenetre=600 images
+espace_image=361 SEL=9 (entree attendue 9)
+fenetre_debut_image=845 stage=3 acte=0
+fenetre : images=600 ticks=352 msx_outi32=1493
+  src_non_alignee           1056 (70.7 %)
+  differe                    349 (23.4 %)
+  cram                        88 (5.9 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=B001 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B181 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B301 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B481 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+--- entree 13
+cible=valeur 13 (stage 3 acte 1) fenetre=600 images
+espace_image=369 SEL=10 (entree attendue 10)
+fenetre_debut_image=860 stage=3 acte=1
+fenetre : images=600 ticks=348 msx_outi32=1494
+  src_non_alignee           1055 (70.6 %)
+  differe                    352 (23.6 %)
+  cram                        87 (5.8 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=B001 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B181 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B301 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B481 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=21-22
+--- entree 14
+cible=valeur 14 (stage 3 acte 2) fenetre=600 images
+espace_image=377 SEL=11 (entree attendue 11)
+fenetre_debut_image=869 stage=3 acte=2
+fenetre : images=600 ticks=352 msx_outi32=1496
+  src_non_alignee           1056 (70.6 %)
+  differe                    352 (23.5 %)
+  cram                        88 (5.9 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=B001 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B181 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B301 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B481 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+--- entree 15
+cible=valeur 15 (stage 3 acte 3) fenetre=600 images
+espace_image=385 SEL=12 (entree attendue 12)
+fenetre_debut_image=901 stage=3 acte=3
+fenetre : images=600 ticks=359 msx_outi32=1382
+  src_non_alignee           1075 (77.8 %)
+  differe                    217 (15.7 %)
+  cram                        90 (6.5 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 13 src=B001 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+  src_non_alignee        banque 13 src=B181 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=23-23
+  src_non_alignee        banque 13 src=B301 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-23
+  src_non_alignee        banque 13 src=B481 (mod4=1) dest=2AC0 tuiles=12 envois/tuile=22-22
+--- entree 16
+cible=valeur 16 (stage 4 acte 0) fenetre=600 images
+espace_image=393 SEL=13 (entree attendue 13)
+fenetre_debut_image=881 stage=4 acte=0
+fenetre : images=600 ticks=575 msx_outi32=720
+  differe                    576 (80.0 %)
+  cram                       144 (20.0 %)
+blocs hors chemin rapide : 0 (30 premiers)
+--- entree 17
+cible=valeur 17 (stage 4 acte 1) fenetre=600 images
+espace_image=297 SEL=14 (entree attendue 14)
+fenetre_debut_image=783 stage=4 acte=1
+fenetre : images=600 ticks=574 msx_outi32=719
+  differe                    576 (80.1 %)
+  cram                       143 (19.9 %)
+blocs hors chemin rapide : 0 (30 premiers)
+--- entree 18
+cible=valeur 18 (stage 4 acte 2) fenetre=600 images
+espace_image=305 SEL=15 (entree attendue 15)
+fenetre_debut_image=795 stage=4 acte=2
+fenetre : images=600 ticks=558 msx_outi32=699
+  differe                    560 (80.1 %)
+  cram                       139 (19.9 %)
+blocs hors chemin rapide : 0 (30 premiers)
+--- entree 19
+cible=valeur 19 (stage 4 acte 3) fenetre=600 images
+espace_image=313 SEL=16 (entree attendue 16)
+fenetre_debut_image=843 stage=4 acte=3
+fenetre : images=600 ticks=433 msx_outi32=375
+  differe                    245 (65.3 %)
+  cram                       130 (34.7 %)
+blocs hors chemin rapide : 0 (30 premiers)
+--- entree 20
+cible=valeur 20 (stage 5 acte 0) fenetre=600 images
+espace_image=321 SEL=17 (entree attendue 17)
+fenetre_debut_image=803 stage=5 acte=0
+fenetre : images=600 ticks=382 msx_outi32=1431
+  src_non_alignee            951 (66.5 %)
+  differe                    384 (26.8 %)
+  cram                        96 (6.7 %)
+blocs hors chemin rapide : 10 (30 premiers)
+  src_non_alignee        banque  7 src=B013 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B153 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-8
+  src_non_alignee        banque  7 src=B293 (mod4=3) dest=2C20 tuiles=10 envois/tuile=9-9
+  src_non_alignee        banque  7 src=B3D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=8-8
+  src_non_alignee        banque  7 src=B513 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B653 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B793 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=B8D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=BA13 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+  src_non_alignee        banque  7 src=BB53 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+--- entree 21
+cible=valeur 21 (stage 5 acte 1) fenetre=600 images
+espace_image=329 SEL=18 (entree attendue 18)
+fenetre_debut_image=811 stage=5 acte=1
+fenetre : images=600 ticks=382 msx_outi32=1424
+  src_non_alignee            950 (66.7 %)
+  differe                    378 (26.5 %)
+  cram                        96 (6.7 %)
+blocs hors chemin rapide : 10 (30 premiers)
+  src_non_alignee        banque  7 src=B013 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B153 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B293 (mod4=3) dest=2C20 tuiles=10 envois/tuile=9-9
+  src_non_alignee        banque  7 src=B3D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=8-8
+  src_non_alignee        banque  7 src=B513 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B653 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B793 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=B8D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=BA13 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+  src_non_alignee        banque  7 src=BB53 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+--- entree 22
+cible=valeur 22 (stage 5 acte 2) fenetre=600 images
+espace_image=337 SEL=19 (entree attendue 19)
+fenetre_debut_image=820 stage=5 acte=2
+fenetre : images=600 ticks=370 msx_outi32=1390
+  src_non_alignee            930 (66.9 %)
+  differe                    368 (26.5 %)
+  cram                        92 (6.6 %)
+blocs hors chemin rapide : 10 (30 premiers)
+  src_non_alignee        banque  7 src=B013 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B153 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B293 (mod4=3) dest=2C20 tuiles=10 envois/tuile=8-8
+  src_non_alignee        banque  7 src=B3D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B513 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B653 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B793 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=B8D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=BA13 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+  src_non_alignee        banque  7 src=BB53 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+--- entree 23
+cible=valeur 23 (stage 5 acte 3) fenetre=600 images
+espace_image=345 SEL=20 (entree attendue 20)
+fenetre_debut_image=865 stage=5 acte=3
+fenetre : images=600 ticks=366 msx_outi32=1255
+  src_non_alignee            919 (73.2 %)
+  differe                    245 (19.5 %)
+  cram                        91 (7.3 %)
+blocs hors chemin rapide : 10 (30 premiers)
+  src_non_alignee        banque  7 src=B013 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B153 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B293 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-8
+  src_non_alignee        banque  7 src=B3D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B513 (mod4=3) dest=2C20 tuiles=10 envois/tuile=6-6
+  src_non_alignee        banque  7 src=B653 (mod4=3) dest=2C20 tuiles=10 envois/tuile=7-7
+  src_non_alignee        banque  7 src=B793 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=B8D3 (mod4=3) dest=2C20 tuiles=10 envois/tuile=15-15
+  src_non_alignee        banque  7 src=BA13 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+  src_non_alignee        banque  7 src=BB53 (mod4=3) dest=2C20 tuiles=10 envois/tuile=10-10
+--- entree 24
+cible=valeur 24 (stage 6 acte 0) fenetre=600 images
+espace_image=353 SEL=21 (entree attendue 21)
+fenetre_debut_image=864 stage=6 acte=0
+fenetre : images=600 ticks=396 msx_outi32=1288
+  src_non_alignee            797 (61.9 %)
+  differe                    392 (30.4 %)
+  cram                        99 (7.7 %)
+blocs hors chemin rapide : 4 (30 premiers)
+  src_non_alignee        banque 14 src=B0EB (mod4=3) dest=2EE0 tuiles=8 envois/tuile=24-25
+  src_non_alignee        banque 14 src=B1EB (mod4=3) dest=2EE0 tuiles=8 envois/tuile=25-25
+  src_non_alignee        banque 14 src=B2EB (mod4=3) dest=2EE0 tuiles=8 envois/tuile=25-25
+  src_non_alignee        banque 14 src=B3EB (mod4=3) dest=2EE0 tuiles=8 envois/tuile=24-25
+--- entree 25
+cible=valeur 25 (stage 6 acte 1) fenetre=600 images
+espace_image=361 SEL=22 (entree attendue 22)
+fenetre_debut_image=839 stage=6 acte=1
+fenetre : images=600 ticks=510 msx_outi32=794
+  differe                    512 (64.5 %)
+  src_non_alignee            155 (19.5 %)
+  cram                       127 (16.0 %)
+blocs hors chemin rapide : 7 (30 premiers)
+  src_non_alignee        banque 14 src=B4EB (mod4=3) dest=29C0 tuiles=6 envois/tuile=4-4
+  src_non_alignee        banque 14 src=B5AB (mod4=3) dest=29C0 tuiles=6 envois/tuile=4-4
+  src_non_alignee        banque 14 src=B66B (mod4=3) dest=29C0 tuiles=6 envois/tuile=4-4
+  src_non_alignee        banque 14 src=B72B (mod4=3) dest=29C0 tuiles=6 envois/tuile=3-4
+  src_non_alignee        banque 14 src=B7EB (mod4=3) dest=29C0 tuiles=9 envois/tuile=4-4
+  src_non_alignee        banque 14 src=B90B (mod4=3) dest=2A80 tuiles=3 envois/tuile=4-4
+  src_non_alignee        banque 14 src=B96B (mod4=3) dest=2A80 tuiles=3 envois/tuile=4-6
+--- entree 26
+cible=valeur 26 (stage 6 acte 2) fenetre=600 images
+espace_image=369 SEL=23 (entree attendue 23)
+fenetre_debut_image=848 stage=6 acte=2
+fenetre : images=600 ticks=508 msx_outi32=792
+  differe                    507 (64.0 %)
+  src_non_alignee            158 (19.9 %)
+  cram                       127 (16.0 %)
+blocs hors chemin rapide : 10 (30 premiers)
+  src_non_alignee        banque 14 src=B9CB (mod4=3) dest=2A20 tuiles=6 envois/tuile=3-3
+  src_non_alignee        banque 14 src=BA8B (mod4=3) dest=2A20 tuiles=6 envois/tuile=3-3
+  src_non_alignee        banque 14 src=BB4B (mod4=3) dest=2A20 tuiles=6 envois/tuile=3-3
+  src_non_alignee        banque 14 src=BC0B (mod4=3) dest=2A20 tuiles=6 envois/tuile=4-4
+  src_non_alignee        banque 14 src=BCCB (mod4=3) dest=2A20 tuiles=9 envois/tuile=2-4
+  src_non_alignee        banque 14 src=BDEB (mod4=3) dest=2AE0 tuiles=3 envois/tuile=2-4
+  src_non_alignee        banque 14 src=BE4B (mod4=3) dest=2AE0 tuiles=3 envois/tuile=2-4
+  src_non_alignee        banque 14 src=BEAB (mod4=3) dest=2AE0 tuiles=3 envois/tuile=2-4
+  src_non_alignee        banque 14 src=BF0B (mod4=3) dest=2AE0 tuiles=3 envois/tuile=2-4
+  src_non_alignee        banque 14 src=BF6B (mod4=3) dest=2AE0 tuiles=3 envois/tuile=3-5
+--- entree 27
+cible=valeur 27 (stage 6 acte 3) fenetre=600 images
+espace_image=377 SEL=24 (entree attendue 24)
+fenetre_debut_image=914 stage=6 acte=3
+fenetre : images=600 ticks=432 msx_outi32=449
+  differe                    219 (48.8 %)
+  cram                       129 (28.7 %)
+  src_non_alignee            101 (22.5 %)
+blocs hors chemin rapide : 3 (30 premiers)
+  src_non_alignee        banque 13 src=987A (mod4=2) dest=32A0 tuiles=1 envois/tuile=75-75
+  src_non_alignee        banque 13 src=989A (mod4=2) dest=32A0 tuiles=1 envois/tuile=4-4
+  src_non_alignee        banque 13 src=98BA (mod4=2) dest=32A0 tuiles=1 envois/tuile=22-22
+--- entree 30
+cible=valeur 30 (stage 7 acte 2) fenetre=600 images
+espace_image=385 SEL=25 (entree attendue 25)
+fenetre_debut_image=872 stage=7 acte=2
+fenetre : images=600 ticks=563 msx_outi32=675
+  differe                    534 (79.1 %)
+  cram                       141 (20.9 %)
+blocs hors chemin rapide : 0 (30 premiers)
+--- entree 31
+cible=valeur 31 (stage 7 acte 3) fenetre=600 images
+espace_image=393 SEL=26 (entree attendue 26)
+fenetre_debut_image=647 stage=7 acte=3
+fenetre : images=600 ticks=483 msx_outi32=320
+  cram                       204 (63.8 %)
+  differe                    116 (36.2 %)
+blocs hors chemin rapide : 0 (30 premiers)

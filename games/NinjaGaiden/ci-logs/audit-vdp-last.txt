@@ -1,0 +1,45 @@
+run: 1  commit: 99bce460db94df84978bd66efc8b5481220856b9
+routines avec E/S VDP : 41 ; instructions E/S VDP au total : 455
+fichier ; routine ; lignes ; E/S par type ; appels directs ; appelants (5 premiers)
+banque00.asm ; SAT_Upload ; 352 ; out_c=4 outd=128 outi=64 ; 2 ; VBlank_Full,VBlank_Normal
+banque00.asm ; VRAM_NameTable_Update ; 75 ; outi=64 ; 3 ; Palette_Upload,VBlank_Normal,sub_0AEA
+banque00.asm ; sub_0648 ; 62 ; out_data=2 outi=32 ; 4 ; VRAM_NameTable_Update,sub_0715,sub_0AEA
+banque00.asm ; sub_0608 ; 38 ; outi=32 ; 1 ; SAT_Upload
+banque00.asm ; sub_0731 ; 152 ; out_data=32 ; 1 ; sub_07FB
+banque00.asm ; sub_3896 ; 171 ; in_data=5 out_ctrl=10 ; 1 ; sub_387D
+banque00.asm ; VBlank_Full ; 38 ; out_c=2 out_ctrl=2 outi=2 ; 0 ; 
+banque00.asm ; sub_029A ; 33 ; in_stat=1 out_ctrl=4 ; 2 ; sub_0200,sub_07FB
+banque00.asm ; Palette_Upload ; 34 ; in_stat=1 out_c=1 out_data=1 outi=1 ; 6 ; Api_Palette,Gfx_PutWindow,sub_1598,sub_1645,sub_1724
+banque00.asm ; VRAM_CopyDI ; 40 ; out_c=2 out_data=1 outi=1 ; 7 ; Api_VRAM_CopyDI,VRAM_CopyDI,b2_sub_AC56,dat_5400,sub_1B79
+banque00.asm ; sub_0AEA ; 61 ; out_ctrl=4 ; 1 ; sub_2D86
+banque04.asm ; b4_loc_BBA0 ; 28 ; out_ctrl=4 ; 0 ; 
+banque00.asm ; Gfx_DecodeOp ; 126 ; out_data=3 ; 1 ; Gfx_DecodeLoop
+banque00.asm ; sub_1860 ; 50 ; out_ctrl=2 out_data=1 ; 1 ; sub_1805
+banque00.asm ; sub_1919 ; 15 ; out_ctrl=2 out_data=1 ; 1 ; sub_18E1
+banque02.asm ; b2_sub_9F1D ; 19 ; in_c=1 out_c=1 out_ctrl=1 ; 8 ; b2_loc_951D,b2_loc_958F,b2_loc_95C2,b2_sub_95EA,b2_sub_9F11
+banque00.asm ; VDP_SetAddress ; 11 ; out_c=2 ; 0 ; 
+banque00.asm ; VRAM_Copy ; 20 ; out_data=1 outi=1 ; 5 ; Api_VRAM_Copy,VBlank_DeferredCopy,VRAM_Copy,sub_4FE2,sub_5006
+banque00.asm ; sub_06F9 ; 26 ; out_c=2 ; 3 ; sub_0221,sub_06F9,sub_166D
+banque00.asm ; Gfx_SetupStream ; 18 ; out_c=2 ; 1 ; Gfx_LoadStream
+banque00.asm ; VBlank_DeferredCopy ; 22 ; out_ctrl=2 ; 0 ; 
+banque00.asm ; sub_14E2 ; 29 ; out_data=2 ; 4 ; sub_11F9,sub_1234,sub_12B1,sub_1436
+banque00.asm ; sub_1805 ; 48 ; out_c=2 ; 1 ; sub_155F
+banque01.asm ; sub_5067 ; 20 ; out_c=2 ; 1 ; sub_4FE2
+banque01.asm ; sub_507E ; 20 ; out_c=2 ; 3 ; sub_4FC0,sub_505C,sub_5133
+banque01.asm ; sub_516B ; 24 ; out_c=1 outi=1 ; 3 ; sub_4FE2,sub_5133,sub_519A
+banque03.asm ; b3_loc_8167 ; 24 ; out_c=2 ; 2 ; b3_loc_8196,b3_loc_819C
+banque03.asm ; b3_loc_81CC ; 31 ; in_c=2 ; 0 ; 
+banque04.asm ; b4_loc_B94B ; 8 ; out_c=2 ; 0 ; 
+banque04.asm ; b4_loc_B990 ; 15 ; out_c=2 ; 0 ; 
+banque05.asm ; b5_loc_BC03 ; 32 ; out_c=2 ; 0 ; 
+banque05.asm ; b5_loc_BC51 ; 19 ; out_c=2 ; 0 ; 
+banque15.asm ; b15_loc_BC67 ; 21 ; out_c=2 ; 0 ; 
+banque15.asm ; b15_sub_BCFD ; 12 ; out_c=2 ; 1 ; b15_loc_BCEF
+banque00.asm ; VBlank_Handler ; 25 ; in_stat=1 ; 1 ; IRQ_Vector
+banque00.asm ; sub_18B2 ; 45 ; out_c=1 ; 1 ; sub_18A1
+banque01.asm ; sub_5395 ; 28 ; in_c=1 ; 1 ; sub_5324
+banque07.asm ; b7_loc_8491 ; 10 ; otir=1 ; 1 ; Sound_Update
+banque15.asm ; b15_loc_BB4E ; 3 ; in_stat=1 ; 1 ; Mode0_IntroStory
+banque15.asm ; b15_loc_BB53 ; 4 ; in_stat=1 ; 1 ; b15_loc_BB53
+banque15.asm ; b15_loc_BB59 ; 10 ; in_stat=1 ; 1 ; b15_loc_BB59
+E/S VDP par fichier : banque00.asm=421 banque01.asm=7 banque02.asm=3 banque03.asm=4 banque04.asm=8 banque05.asm=4 banque07.asm=1 banque15.asm=7
