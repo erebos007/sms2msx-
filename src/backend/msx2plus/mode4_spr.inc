@@ -2,10 +2,11 @@
 ; S'utilise avec mode4_bg.inc : decor et objets changent au meme VBlank.
 ;
 ; Avant inclusion des deux fichiers, definir :
-;   M4SPR_RAM            M4SPR_SIZE (1392) octets de RAM exclusifs, adresse multiple de 256
+;   M4SPR_RAM            M4SPR_SIZE octets de RAM exclusifs (880 + M4SPR_PLANS), adresse multiple de 256
+;   M4SPR_PLANS          nombre maximal de plans, multiple de 256 (512 par defaut : 1392 octets)
 ;   M4BG_MODE = $62      sprites 16 x 16
 ; et fournir m4_bank : place la banque de 16 Ko A en $8000 ; ne detruit que AF.
-; Donnees : tools/mode4/convert.py --objets (format : tools/mode4/sprites.py), 512 plans au plus.
+; Donnees : tools/mode4/convert.py --objets (format : tools/mode4/sprites.py).
 ;
 ;   m4spr_init   A       A = banque des poses, les plans suivent. Apres m4bg_load, interruptions coupees
 ; puis, a chaque pas du jeu, interruptions permises :
@@ -21,42 +22,45 @@
 ; Toutes detruisent AF, BC, DE et HL ; m4spr_put aussi IX, DE' et HL'. Elles changent la banque en $8000.
 ; VRAM, page 1 : motifs $A000-$A7FF, table 0 $B000-$B27F, table 1 $B400-$B67F.
 
-defc M4SPR_SIZE  = 1392
+IFNDEF M4SPR_PLANS
+defc M4SPR_PLANS = 512
+ENDIF
+defc M4SPR_SIZE  = M4SPR_PLANS+880
 
 defc m4spr_map   = M4SPR_RAM            ; plan -> case de motif, $FF = absent
-defc m4spr_age   = M4SPR_RAM+512        ; case -> derniere image construite qui s'en sert
-defc m4spr_idl   = M4SPR_RAM+576        ; case -> plan
-defc m4spr_idh   = M4SPR_RAM+640
-defc m4spr_own   = M4SPR_RAM+768        ; par table, par sprite : plan dont les couleurs sont en VRAM
-defc m4spr_sat   = M4SPR_RAM+896        ; attributs en construction
-defc m4spr_buf   = M4SPR_RAM+1024       ; blocs de l'objet : Y, X, EC, plans, numero (u16)
-defc m4spr_front = M4SPR_RAM+1144       ; table affichee
-defc m4spr_fid   = M4SPR_RAM+1145       ; image construite affichee
-defc m4spr_cur   = M4SPR_RAM+1146       ; image en construction
-defc m4spr_rdy   = M4SPR_RAM+1147
-defc m4spr_n     = M4SPR_RAM+1148       ; plans poses
-defc m4spr_y0    = M4SPR_RAM+1149
-defc m4spr_next  = M4SPR_RAM+1150       ; derniere case attribuee
-defc m4spr_bank  = M4SPR_RAM+1151
-defc m4spr_x     = M4SPR_RAM+1152
-defc m4spr_y     = M4SPR_RAM+1154
-defc m4spr_blk   = M4SPR_RAM+1156       ; blocs retenus
-defc m4spr_ptr   = M4SPR_RAM+1157       ; version en cours de lecture
-defc m4spr_tot   = M4SPR_RAM+1159       ; m4spr_n, avec l'objet en cours
-defc m4spr_cut   = M4SPR_RAM+1160
-defc m4spr_lost  = M4SPR_RAM+1162
-defc m4spr_try   = M4SPR_RAM+1164
-defc m4spr_nl    = M4SPR_RAM+1165       ; blocs poses dans l'image
-defc m4spr_nl0   = M4SPR_RAM+1166       ; idem avant l'objet en cours
-defc m4spr_ec    = M4SPR_RAM+1167
-defc m4spr_miss  = M4SPR_RAM+1168       ; 1 = bloc retire de l'objet en cours
-defc m4spr_lst   = M4SPR_RAM+1280       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
+defc m4spr_age   = M4SPR_RAM+M4SPR_PLANS        ; case -> derniere image construite qui s'en sert
+defc m4spr_idl   = M4SPR_RAM+M4SPR_PLANS+64        ; case -> plan
+defc m4spr_idh   = M4SPR_RAM+M4SPR_PLANS+128
+defc m4spr_own   = M4SPR_RAM+M4SPR_PLANS+256        ; par table, par sprite : plan dont les couleurs sont en VRAM
+defc m4spr_sat   = M4SPR_RAM+M4SPR_PLANS+384        ; attributs en construction
+defc m4spr_buf   = M4SPR_RAM+M4SPR_PLANS+512       ; blocs de l'objet : Y, X, EC, plans, numero (u16)
+defc m4spr_front = M4SPR_RAM+M4SPR_PLANS+632       ; table affichee
+defc m4spr_fid   = M4SPR_RAM+M4SPR_PLANS+633       ; image construite affichee
+defc m4spr_cur   = M4SPR_RAM+M4SPR_PLANS+634       ; image en construction
+defc m4spr_rdy   = M4SPR_RAM+M4SPR_PLANS+635
+defc m4spr_n     = M4SPR_RAM+M4SPR_PLANS+636       ; plans poses
+defc m4spr_y0    = M4SPR_RAM+M4SPR_PLANS+637
+defc m4spr_next  = M4SPR_RAM+M4SPR_PLANS+638       ; derniere case attribuee
+defc m4spr_bank  = M4SPR_RAM+M4SPR_PLANS+639
+defc m4spr_x     = M4SPR_RAM+M4SPR_PLANS+640
+defc m4spr_y     = M4SPR_RAM+M4SPR_PLANS+642
+defc m4spr_blk   = M4SPR_RAM+M4SPR_PLANS+644       ; blocs retenus
+defc m4spr_ptr   = M4SPR_RAM+M4SPR_PLANS+645       ; version en cours de lecture
+defc m4spr_tot   = M4SPR_RAM+M4SPR_PLANS+647       ; m4spr_n, avec l'objet en cours
+defc m4spr_cut   = M4SPR_RAM+M4SPR_PLANS+648
+defc m4spr_lost  = M4SPR_RAM+M4SPR_PLANS+650
+defc m4spr_try   = M4SPR_RAM+M4SPR_PLANS+652
+defc m4spr_nl    = M4SPR_RAM+M4SPR_PLANS+653       ; blocs poses dans l'image
+defc m4spr_nl0   = M4SPR_RAM+M4SPR_PLANS+654       ; idem avant l'objet en cours
+defc m4spr_ec    = M4SPR_RAM+M4SPR_PLANS+655
+defc m4spr_miss  = M4SPR_RAM+M4SPR_PLANS+656       ; 1 = bloc retire de l'objet en cours
+defc m4spr_lst   = M4SPR_RAM+M4SPR_PLANS+768       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
 
 m4spr_init:
         ld   (m4spr_bank),a
         ld   hl,M4SPR_RAM
         ld   de,M4SPR_RAM+1
-        ld   bc,511
+        ld   bc,M4SPR_PLANS-1
         ld   (hl),$FF
         ldir
         ld   hl,m4spr_age

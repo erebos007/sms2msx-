@@ -2,7 +2,7 @@
 """Decor SMS mode 4 -> banque de 16 Ko pour src/backend/msx2plus/mode4_bg.inc (MSX2+, SCREEN 5).
 
   convert.py ECRAN.dump IMAGE SORTIE.bin [--ref REFERENCE.png] [--prev PREVISION.png] [--parcours RUN.bin [--fin N]]
-             [--objets JEU.objs --poses POSES.bin]
+             [--objets JEU.objs --poses POSES.bin] [--catalogue CATALOGUE.bin [--index INDEX.txt]]
 
 ECRAN.dump vient de screen_dump.c ; IMAGE est le numero d'un de ses releves. Les autres releves de meme palette
 servent a choisir les 16 couleurs. REFERENCE = decor vu sur SMS, PREVISION = decor attendu sur MSX (256 x 192).
@@ -17,6 +17,8 @@ Banque, vue en $8000 :
                  drapeaux (bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques), premiere entree changee
   $9746    18 o  premiere cellule animee (255 = aucune), 0, puis par groupe anime (8 au plus) : premiere cellule, nombre
                  de cellules n ; la phase p d'une cellule c est la cellule c + p x n
+  $9758    32 o  indice CRAM (0-31) dont vient chaque couleur : terrain, puis HUD ; 255 = aucun. Pour recalculer la
+                 palette quand le jeu change la sienne
   $9800          cellules 8 x 8, 4 bits par pixel, 32 octets chacune, 256 au plus
 
 --parcours : les images IMAGE a N se suivent (PAS = 1 dans screen_dump). SORTIE contient alors les cellules de tout le
@@ -28,6 +30,11 @@ parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm, en u
   [nombre de cases du HUD, puis position et nom], [nombre de groupes animes, puis groupe et phase]
 
 --objets : personnages (format : sprites.py). POSES.bin = une banque de poses, puis les banques de plans.
+
+--catalogue : ce que le jeu peut afficher en plus du parcours releve, pour une version jouable. Fiches a la suite :
+  u8 1 (HUD) ou 2 (terrain), u16 nom SMS sur 12 bits, 32 octets de tuile
+  u8 3 (pose), u32 cle choisie par le jeu, u32 poids (images d'affichage), u8 p, p fois i8 dy, i8 dx, u8 tuile, p x 32 octets de tuile
+--index : une ligne « cle numero » par pose du catalogue, puis « anim groupe phase tuile contenu » par tuile animee.
 
 Non gere : colonnes de droite verrouillees (bit 7 du registre 0), registres changes en cours d'image, priorite du
 decor sur les sprites.
@@ -214,6 +221,33 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi, phases):
     print(f'parcours : {len(images)} images, {colonnes} colonnes, {maj} mises a jour du HUD, {len(palettes)} palettes, {len(rom) // 16384} banques')
 
 
+def lire_catalogue(chemin):
+    d, p, cases, poses = open(chemin, 'rb').read(), 0, [], []
+    while p < len(d):
+        if d[p] < 3:
+            z, nom = struct.unpack_from('<BH', d, p)
+            cases.append((z - 1, nom, d[p + 3:p + 35]))
+            p += 35
+        else:
+            cle, poids, k = struct.unpack_from('<IIB', d, p + 1)
+            p += 10
+            parties = tuple(struct.unpack_from('<bbB', d, p + 3 * i) for i in range(k))
+            p += 3 * k
+            poses.append((cle, poids, parties, tuple(d[p + 32 * i:p + 32 * i + 32] for i in range(k))))
+            p += 32 * k
+    return cases, poses
+
+
+def origine(v, p, cram, poids):
+    """Pour chaque entree MSX, l'indice CRAM qui lui donne sa couleur ; 255 = aucun."""
+    r = bytearray(b'\xff' * 16)
+    for e in range(16):
+        g = [i for i in range(32) if v[i] == e and cram[i] == p[e]] or [i for i in range(32) if cram[i] == p[e]]
+        if g:
+            r[e] = max(g, key=lambda i: poids[i])
+    return bytes(r)
+
+
 def octets(q):
     return (q[:, 0::2] << 4 | q[:, 1::2]).tobytes()
 
@@ -233,11 +267,12 @@ def animations(images, vus, animes):
         if len(r) == 8 or n * len(liste) > 96:
             continue
         contenus = [{x: motifs(np.frombuffer(e[p] + bytes(32 * 511), np.uint8))[0] for x, e in tuiles} for p in range(n)]
-        r.append((liste, contenus, suite))
+        r.append((liste, contenus, suite, [{x: e[p] for x, e in tuiles} for p in range(n)]))
     return r
 
 
-def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None):
+def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None,
+         catalogue=None, index=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -276,8 +311,9 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         return [int(c) for c in q]
 
     suivi, jeu = [[]] * len(images), None
+    cases, en_plus = lire_catalogue(catalogue) if catalogue else ([], [])
     if objets:
-        jeu = sprites.Poses(images, sprites.lire(objets), DIST[:, pal].argmin(1)[cram][16:])
+        jeu = sprites.Poses(images, sprites.lire(objets), DIST[:, pal].argmin(1)[cram][16:], en_plus)
         suivi = jeu.suivi
         garde, memo = (hud > 0) @ (DIST == 0)[:, pal], {}   # couleurs du terrain dont le HUD se sert
 
@@ -320,6 +356,9 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
                     vus[z][nom] = k, cellule(t, nom)
                 elif a[0] != k and z < 2:
                     animes.add(nom)
+    for z, nom, o in cases:
+        if nom not in vus[z]:
+            vus[z][nom] = o, cellule({nom & 511: motifs(np.frombuffer(o + bytes(32 * 511), np.uint8))[0]}, nom)
     groupes = animations(images, vus, animes)
     for z in (2, 0, 1):
         for nom, (_, c) in vus[z].items():
@@ -333,7 +372,7 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     entete = bytearray(18)
     entete[0] = len(stock) if groupes else 255
     cellules = list(stock)
-    for j, (liste, contenus, _) in enumerate(groupes):
+    for j, (liste, contenus, _, _) in enumerate(groupes):
         entete[2 + 2 * j:4 + 2 * j] = bytes((len(cellules), len(liste)))
         for p, dessins in enumerate(contenus):
             for i, nom in enumerate(liste):
@@ -359,6 +398,10 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     b[0x1720:0x1740] = b''.join(map(msx, pal_hud))
     b[0x1740:0x1748] = bytes((len(cellules) & 255, s, defile_y, int(v_ter[bord]), verrou | bool(regs[0] & 32) << 1, debut, 0, 0))
     b[0x1746:0x1758] = entete
+    p = np.zeros(32)
+    for _, v, c, g in memes[::max(1, len(memes) // 40)]:
+        p += np.bincount(ecran_sms(v, g, 16 + (g[7] & 15)).ravel(), minlength=32) + pixels_sprites(v, g)
+    b[0x1758:0x1778] = origine(v_ter, pal, cram, p) + origine(v_hud, pal_hud, cram, p)
     o = b''.join(cellules)
     b[0x1800:0x1800 + len(o)] = o
     open(sortie, 'wb').write(b)
@@ -373,6 +416,9 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
             open(fixes, 'wb').write(jeu.banque_fixes(place))
             for i, q in jeu.fixes.items():
                 print(f'pose {i} immobile : {len(q)} exemplaires, {min(q)} a {max(q)} images, dessinee dans le decor')
+        if index:
+            open(index, 'w').write(''.join(f'{c} {i}\n' for c, i in jeu.cles) + ''.join(
+                f'anim {j} {p} {x} {t.hex()}\n' for j, q in enumerate(groupes) for p, d in enumerate(q[3]) for x, t in d.items()))
         print(f'{len(jeu.blocs)} poses, {len(plans)} plans, {len(b)} banques')
     e = ecran_sms(vram, regs, bord)
     h = 16 if verrou else 0
@@ -405,9 +451,11 @@ if __name__ == '__main__':
     a.add_argument('--objets')
     a.add_argument('--poses')
     a.add_argument('--fixes')
+    a.add_argument('--catalogue')
+    a.add_argument('--index')
     o = a.parse_args()
     if o.fixes and not o.objets:
         a.error('--fixes demande --objets')
     if bool(o.objets) != bool(o.poses):
         a.error('--objets et --poses vont ensemble')
-    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes)
+    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes, o.catalogue, o.index)

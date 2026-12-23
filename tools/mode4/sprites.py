@@ -103,8 +103,9 @@ def immobiles(images, suivi, duree=50):
 
 
 class Poses:
-    def __init__(self, images, objets, groupe):
-        """images : releves (image, vram, cram, registres) ; groupe : indice SMS 0..15 -> couleur retenue 0..15."""
+    def __init__(self, images, objets, groupe, en_plus=()):
+        """images : releves (image, vram, cram, registres) ; groupe : indice SMS 0..15 -> couleur retenue 0..15 ;
+        en_plus : poses absentes du releve (cle, poids, parties, tuiles)."""
         self.num, self.suivi, self.blocs, self.dessins = {}, [], [], []
         usage = collections.Counter()
         for f, v, _, g in images:
@@ -117,6 +118,11 @@ class Poses:
                 usage[i] += 1
                 liste.append((y, x, i))
             self.suivi.append(liste)
+        self.cles = []
+        for cle, poids, parties, tuiles in en_plus:
+            i = self.num.setdefault((parties, tuiles), len(self.num))
+            usage[i] += poids
+            self.cles.append((cle, i))
         self.fixes = immobiles(images, self.suivi)
         for parties, tuiles in self.num:
             y0, x0, m = dessin(parties, tuiles)

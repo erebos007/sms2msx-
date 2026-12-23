@@ -83,6 +83,20 @@ Avec des tuiles animées : définir `M4ANI_RAM` (293 octets, adresse multiple de
 
 Interruptions coupées pendant `m4bg_init`, `m4bg_load`, `m4bg_show`, `m4bg_vblank`, `m4bg_line` et les `_init`. Ne pas les couper pour les autres : cela retarde la coupure du HUD. AF, BC, DE et HL sont détruits.
 
+## Rendre un stage jouable
+
+Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
+
+- `convert.py --catalogue CAT.bin` ajoute des tuiles et des poses jamais vues dans le parcours. Enregistrements : `1` (HUD) ou `2` (décor), nom sur 2 octets, 32 octets de tuile ; `3` (pose), clé sur 4 octets, poids sur 4 octets, nombre `n`, `n` × (dy, dx, tuile), `n` × 32 octets.
+- `convert.py --index INDEX.txt` donne le numéro de chaque pose (`clé numéro`) et de chaque tuile animée (`anim groupe phase tuile contenu`), pour faire le lien avec le code du jeu.
+- `$9758` de la banque d'écran : couleur SMS (0 à 31) de chaque couleur MSX, pour les fondus.
+- `M4BG_NAMES` peut être défini avant l'inclusion, pour lire la table de noms du jeu.
+- `frameskip.inc` : `m4skip_ask` dit s'il faut construire l'image de ce pas. Le jeu garde sa vitesse, seules des images sautent.
+- `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
+- `sn76489_ay.inc` : son SMS vers PSG MSX. `sn_init`, puis `sn76489` avec l'octet dans A.
+
+Exemple complet : `games/NinjaGaiden/msx/foret` et `games/NinjaGaiden/docs/FORET_NATIVE.md`.
+
 ## Choix techniques
 
 - **Anneau.** La page 0 reboucle sur 256 pixels, comme la table de noms SMS. `R#26`/`R#27` la font défiler sans rien redessiner.
@@ -129,7 +143,7 @@ Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié su
 - Tuiles animées : 8 groupes, 4 cases par colonne. Au-delà, ou sous un bonus, la case reste figée. Pas de motifs du HUD changés en cours de jeu.
 - HUD : seuls les caractères vus dans le relevé sont convertis. Relever un parcours où ils apparaissent tous.
 - Objets immobiles : 32 × 32 pixels et 15 poses au plus, 6 à la fois, sans recouvrement entre eux. Un personnage passe toujours devant.
-- Sprites SMS de 8 × 8 seulement, 512 plans et 256 poses par stage au plus. Pas de sprite derrière le décor (priorité des tuiles).
+- Sprites SMS de 8 × 8 seulement, 512 plans (réglable par `M4SPR_PLANS`, multiple de 256) et 256 poses par stage au plus. Pas de sprite derrière le décor (priorité des tuiles).
 - Une colonne par image au plus dans `--parcours`.
 - 256 cellules distinctes par écran au plus.
 - Si le jeu ne masque pas les 8 pixels de gauche, le V9958 laisse 1 à 7 colonnes à la couleur du bord quand le décalage n'est pas multiple de 8.

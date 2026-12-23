@@ -1,6 +1,6 @@
 ; Decor SMS mode 4 sur V9958, en SCREEN 5. ASM Z80 (z88dk-z80asm), sans appel BIOS, sans rien de propre a un jeu.
 ;
-; Avant inclusion, definir M4BG_RAM : M4BG_SIZE (174) octets de RAM exclusifs.
+; Avant inclusion, definir M4BG_RAM : M4BG_SIZE (206) octets de RAM exclusifs.
 ; Donnees : une banque de 16 Ko par ecran, vue en $8000, produite par tools/mode4/convert.py.
 ; Mode d'emploi : docs/FRAMEWORK_MODE4_BG.md.
 ;
@@ -19,6 +19,7 @@
 ;                        M4BG_COL0. Banque de l'ecran en $8000. A appeler AVANT le m4bg_scroll qui la montre
 ;   m4bg_work            lance une cellule si le VDP est libre. A appeler en boucle dans l'attente d'image du jeu.
 ;                        Rend Z quand tout est dessine
+;   m4bg_flush           dessine d'un trait tout ce que la prochaine image attend. Plus rapide que m4bg_work en boucle
 ;   m4bg_wants           rend Z si la prochaine image a deja tout son decor (detruit AF et HL)
 ;   m4bg_palette HL      64 octets : palette du terrain, puis du HUD. Prise en compte au VBlank suivant
 ;
@@ -31,7 +32,7 @@
 ; HUD verrouille (bit 6 du registre 0 SMS) : 16 lignes fixes. R#19 = M4BG_IRQ, 4 couleurs changees pendant la ligne 15,
 ; puis R#26 et R#27 a la fin de la ligne 15.
 
-defc M4BG_SIZE  = 174
+defc M4BG_SIZE  = 206
 IFNDEF M4BG_IRQ
 defc M4BG_IRQ   = 10            ; ligne d'interruption : m4bg_l0 doit etre atteint pendant la ligne 13
 ENDIF
@@ -63,9 +64,14 @@ defc m4bg_palt  = m4bg_pal+32
 defc m4bg_pre   = M4BG_RAM+110  ; prochaine copie : SX, SY, DY, NY, commande
 defc m4bg_slots = M4BG_RAM+115  ; 2 cases
 defc m4bg_swap  = M4BG_RAM+173  ; premiere entree propre au HUD
+defc m4bg_celp  = M4BG_RAM+174  ; prochaine cellule de la colonne en cours, et la ligne ou elle va
+defc m4bg_rowp  = M4BG_RAM+176
+defc m4bg_rows  = M4BG_RAM+178  ; ligne de chacune des 28 rangees
 
 defc M4BG_TABLE = $8000         ; nom SMS sur 12 bits -> numero de cellule
-defc M4BG_NAMES = $9000
+IFNDEF M4BG_NAMES
+defc M4BG_NAMES = $9000         ; table de noms de depart. Jeu reel : la definir avant, a l'adresse de sa copie en RAM
+ENDIF
 defc M4BG_PAL   = $9700
 defc M4BG_PALH  = $9720
 defc M4BG_COUNT = $9740
@@ -74,6 +80,7 @@ defc M4BG_Y     = $9742
 defc M4BG_EDGE  = $9743
 defc M4BG_FLAGS = $9744         ; bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques
 defc M4BG_SWAP  = $9745         ; premiere des entrees propres au HUD
+defc M4BG_CIDX  = $9758         ; indice CRAM SMS de chaque couleur : 16 du terrain, 16 du HUD, 255 = aucun
 defc M4BG_CELLS = $9800
 
 ; ---------------------------------------------------------------- mise en route
@@ -146,6 +153,16 @@ m4bg_load:
 
         ld   a,(M4BG_Y)
         ld   (m4bg_org),a
+        ld   hl,m4bg_rows
+        ld   b,28
+        ld   c,0
+m4bg_i2:
+        ld   a,c
+        call m4bg_rowy
+        ld   (hl),a
+        inc  hl
+        inc  c
+        djnz m4bg_i2
         call m4bg_cells
         call m4bg_draw
 IFDEF M4HUD_RAM
@@ -545,6 +562,8 @@ ENDIF
         call z,m4bg_open
         cp   M4BG_COLN+1
         jr   z,m4bg_o3
+; Lance la cellule preparee, VDP libre ; A = m4bg_row. Prepare la suivante. Rend NZ.
+m4bg_cell:
         inc  a
         ld   (m4bg_row),a
         ld   hl,m4bg_pre
@@ -570,8 +589,7 @@ ENDIF
         out  ($99),a
         ei
         ld   a,(m4bg_row)
-        dec  a
-        cp   M4BG_COLN
+        cp   M4BG_COLN+1
         call nz,m4bg_prep
         or   1                  ; NZ
         ret
@@ -606,12 +624,24 @@ ENDIF
 
 ; Lance la commande dont les 15 registres sont en HL. Rend NZ.
 m4bg_send:
-        ld   b,15
-        ld   d,$A0
+        ld   d,32               ; par 3 registres : l'interruption de ligne se sert aussi de R#17
+        ld   b,5
 m4bg_s1:
-        ld   a,(hl)
-        inc  hl
-        call m4bg_dreg
+        ld   a,d
+        ld   c,$9B
+        di
+        out  ($99),a
+        ld   a,$91
+        out  ($99),a
+        outi
+        outi
+        outi
+        ei
+        inc  b                  ; OUTI compte dans B
+        inc  b
+        inc  b
+        inc  d
+        inc  d
         inc  d
         djnz m4bg_s1
         or   1
@@ -622,6 +652,8 @@ m4bg_open:
         ld   a,(m4bg_qr)
         call m4bg_slot
         ld   a,(hl)
+        inc  hl
+        ld   (m4bg_celp),hl
         add  a,a
         add  a,a
         add  a,a
@@ -639,40 +671,76 @@ m4bg_n1:
         jr   nz,m4bg_n1
         ld   hl,$D008
         ld   (m4bg_pre+3),hl
-        xor  a
+        ld   hl,m4bg_rows+M4BG_COL0
+        ld   (m4bg_rowp),hl
         call m4bg_prep
         ld   a,1
         ret
 m4bg_oreg:
         defb $A1,0, $A3,1, $A5,0, $A7,0, $A8,8, $A9,0, $AB,0, $AD,0
 
-; Prepare la copie de la cellule A de la colonne en cours.
+; Prepare la copie de la cellule suivante de la colonne en cours.
 m4bg_prep:
-        ld   c,a
-        ld   a,(m4bg_qr)
-        call m4bg_slot
-        ld   b,0
+        ld   hl,(m4bg_rowp)
+        ld   c,(hl)
         inc  hl
-        add  hl,bc
+        ld   (m4bg_rowp),hl
+        ld   hl,(m4bg_celp)
         ld   b,(hl)
-        ld   a,c
-        add  a,M4BG_COL0
-        call m4bg_rowy
-        ld   hl,m4bg_pre+2
-        ld   (hl),a
-        dec  hl
+        inc  hl
+        ld   (m4bg_celp),hl
+        ld   hl,m4bg_pre
+        ld   a,b
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   (hl),a             ; SX
+        inc  hl
         ld   a,b
         rrca
         rrca
         and  $38
-        ld   (hl),a
-        dec  hl
-        ld   a,b
-        add  a,a
-        add  a,a
-        add  a,a
-        ld   (hl),a
+        ld   (hl),a             ; SY
+        inc  hl
+        ld   (hl),c             ; DY
         ret
+
+; Finit les colonnes en attente et les objets fixes.
+m4bg_flush:
+        ld   a,(m4bg_row)
+        or   a
+        jr   z,m4bg_f3
+        cp   M4BG_COLN+1
+        jr   z,m4bg_f3
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)
+        or   a
+        jr   nz,m4bg_f3
+ENDIF
+        ld   c,$8F
+m4bg_f1:
+        ld   a,2
+        di
+        out  ($99),a
+        ld   a,c
+        out  ($99),a
+        in   a,($99)
+        ld   b,a
+        xor  a
+        out  ($99),a
+        ld   a,c
+        out  ($99),a
+        ei
+        bit  0,b
+        jr   nz,m4bg_f1
+        ld   a,(m4bg_row)
+        call m4bg_cell
+        jr   m4bg_flush
+m4bg_f3:
+        call m4bg_wants
+        ret  z
+        call m4bg_work
+        jr   m4bg_flush
 
 ; Registre D - 128 = A
 m4bg_dreg:
