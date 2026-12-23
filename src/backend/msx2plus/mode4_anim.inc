@@ -339,14 +339,30 @@ m4ani_next:
         ld   a,(m4ani_col)
         inc  a
         cp   33
-        jr   c,m4ani_c1
-        xor  a
-        ld   (m4ani_col),a
-        jr   m4ani_step
+        jr   nc,m4ani_n1
 m4ani_c1:                       ; A = colonne + 1
-        ld   (m4ani_col),a
+        ld   c,a
         dec  a
         call m4ani_block
+        ld   de,32
+m4ani_n0:                       ; saute les colonnes sans tuile animee
+        ld   a,(hl)
+        or   a
+        jr   nz,m4ani_n2
+        ld   (m4ani_clean),a
+        add  hl,de
+        inc  c
+        ld   a,c
+        cp   33
+        jr   c,m4ani_n0
+m4ani_n1:
+        xor  a
+        ld   (m4ani_clean),a
+        ld   (m4ani_col),a
+        jr   m4ani_step
+m4ani_n2:
+        ld   a,c
+        ld   (m4ani_col),a
         ld   (m4ani_epos),hl
         xor  a
         ld   (m4ani_redo),a
@@ -357,11 +373,6 @@ m4ani_c1:                       ; A = colonne + 1
         ld   (m4ani_cmd+8),a
         ld   d,m4ani_grps/256   ; une bande a redessiner ?
         ld   c,l
-        ld   a,(hl)
-        or   a
-        jr   nz,m4ani_c2
-        ld   (m4ani_clean),a
-        jr   m4ani_next
 m4ani_c2:
         inc  l
         inc  l

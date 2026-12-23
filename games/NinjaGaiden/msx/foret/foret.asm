@@ -54,7 +54,8 @@ defc PAS      = $EFB2           ; pas de jeu termines
 defc PRET     = $EFB4
 defc VU       = $EFB6           ; pas de jeu affiche
 defc TOUCHE_P = $EFB8
-defc SN_RAM   = $EFB9           ; 13 octets
+defc SN_REG   = $EFB9
+defc SN_OCT   = $EFE0           ; 32 octets
 defc R9_VU    = $EFC7           ; et celle de la derniere image
 defc V_R9     = $EFC6           ; ligne du decor en haut de l'image
 defc CASLT    = $EFC8
@@ -183,7 +184,7 @@ sauts:
         nop
         jp   rx                 ; nop
         nop
-        jp   h_psg
+h_son:  jp   rx                 ; son : voir msx_rst0
         nop
 
 ; Banque SMS A en $8000. Preserve tout.
@@ -222,10 +223,15 @@ msx_rst0:
         push af
         ld   a,(hl)
         inc  hl
+        cp   h_son-sauts        ; le son d'abord : dix fois par pas de jeu
+        jr   z,rst_1
         push hl
         ld   l,a
         ld   h,sauts/256
         jp   (hl)
+rst_1:  pop  af
+        ex   (sp),hl
+        jp   sn76489
 rx:
         pop  hl
         pop  af
@@ -339,12 +345,6 @@ h_inc_l:
 h_inc_c:
         call inc_v
         ld   c,a
-        jp   rx
-h_psg:
-        ld   hl,3
-        add  hl,sp
-        ld   a,(hl)
-        call sn76489
         jp   rx
 inc_v:  bit  0,c
         jp   z,vread
@@ -868,6 +868,8 @@ vb_fin:
         call msx_bank_a
         ei
         call $8000              ; musique et bruitages
+        call sn_tour
+sn_fait:
         di
         pop  af
         call seg_a

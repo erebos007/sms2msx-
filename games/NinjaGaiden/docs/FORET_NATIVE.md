@@ -69,6 +69,8 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 - 26 parcours au hasard de 1 600 pas, un par partie sauf le 8-2 : RAM identique à la SMS, hors écarts connus ci-dessus.
 - 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et décors animés : leur dessin n'est pas toujours au même point que sur SMS (voir Limites).
 - Vitesse 47 à 50 pas par seconde, 26 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
+- 3-1, le plus chargé : 26 en moyenne, mais 10 à 13 pendant un peu plus du quart du parcours, quand 6 à 9 objets sont à l'écran. Un pas de jeu y prend environ 14 ms sur 20, et une image environ 30.
+- Son : registres de l'AY comparés à chaque image au calcul octet par octet, 4 parties, 6 042 images : identiques.
 - Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
 
 ### Salles de boss : boss, tirs et flammes en bitmap
