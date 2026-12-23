@@ -9,7 +9,7 @@ O=${NG_OUT:-$PWD/build-foret}; M=../../src/backend/msx2plus
 rm -rf "$O"; mkdir -p "$O/a"
 python3 tools/patch_sources.py "$NG_SRC" "$O/src"
 python3 tools/foret.py adapter "$O/src"
-for f in msx/foret/* $M/mode4_*.inc $M/frameskip.inc $M/sn76489_ay.inc; do sed 's/\r$//' "$f" > "$O/a/$(basename "$f")"; done
+for f in msx/foret/* $M/*.inc; do sed 's/\r$//' "$f" > "$O/a/$(basename "$f")"; done
 python3 tools/foret.py tables "$NG_ROM" "$NG_DATA" "$O/a"
 cp -r "$NG_SRC" "$O/orig"
 ( cd "$O/orig" && $Z -b -m fixe.asm >/dev/null )

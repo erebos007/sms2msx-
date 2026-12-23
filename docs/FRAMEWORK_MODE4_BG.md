@@ -101,6 +101,19 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - `m4bg_redraw` redessine tout le décor d'après la table de noms. Obligatoire quand le jeu change d'écran d'un coup sans l'éteindre (porte, passage, salle suivante), sinon l'ancien décor reste affiché alors que les collisions suivent le nouveau. Chercher dans le jeu SMS les routines qui réécrivent toute la table de noms.
 - `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
 - `sn76489_ay.inc` : son SMS vers PSG MSX. `sn_init`, puis `sn76489` avec l'octet dans A : il ne fait que le retenir. Appeler `sn_tour` une fois par image, après la musique du jeu : sans lui, aucun son.
+- `manette_sms.inc` : clavier et joystick MSX, rendus comme le port $DC de la SMS. `manette` rend A.
+
+## Commun, propre au jeu, à généraliser
+
+| Pièce | État |
+|---|---|
+| Décor, sprites, objets en bitmap ou fixes, HUD, tuiles animées, frameskip, son, manette : `src/backend/msx2plus`, `tools/mode4` | commun, sans adresse de jeu |
+| Adresses de la RAM du jeu, points d'accroche, menu, rythmes de l'eau : `foret.asm`, `foret.py`, `menu.asm` | propre à Ninja Gaiden |
+| Accès au VDP SMS remplacés par `RST $00` et table de sauts (`msx_rst0`, `vctrl`, `vdata`, `vread`), et la réécriture des sources qui va avec (`patch_sources.py`) | à généraliser : utile à tout jeu SMS réassemblé |
+| Changement de segments et de banques, interruption, attente d'image (`msx_wfc`, `msx_isr`), chargement d'une partie | à généraliser : l'ordre des appels est commun, les adresses non |
+| Rangement de la cartouche (`foret.py ranger`) et catalogue des poses (`catalogue_foret.py`) | à généraliser : le format est commun, la lecture des données du jeu non |
+
+Testé avec un seul jeu : le deuxième dira ce qui manque.
 
 Exemple complet : `games/NinjaGaiden/msx/foret` et `games/NinjaGaiden/docs/FORET_NATIVE.md`.
 

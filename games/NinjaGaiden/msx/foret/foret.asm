@@ -898,7 +898,7 @@ isr_fin:
         ei
         ret
 
-        include "manette.inc"
+        include "manette_sms.inc"
         include "sn76489_ay.inc"
 
 LIAISON_FIN:
