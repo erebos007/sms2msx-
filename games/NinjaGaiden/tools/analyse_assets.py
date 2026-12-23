@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Faisabilite d'un rendu natif V9958 (MSX2+, SCREEN 5, sprites mode 2) a partir des sauvegardes de dump_state.tcl.
-Fond : pixels 4 bits exacts (SCREEN 5) ; palette de 16 entrees (3 bits par composante) partagee par le fond et les sprites.
+Fond : pixels 4 bits exacts (SCREEN 5) ; palette de 16 entrees (3 bits par composante) partagee par le fond et les sprites ; indicateurs de la table de noms (miroirs, priorite, palette).
 Sprites : mode 2 = 1 couleur par ligne de sprite, 8 sprites par ligne, 32 sprites. Decomposition en plans de bits : l'indice de palette v (1 a 15) d'un pixel est la somme des plans
 dont le bit est a 1 ; le plan k est un sprite de couleur 2^k avec CC=1 (sauf le plan de plus bas numero, CC=0) ; l'OR des couleurs reconstitue v (exact). Nombre de plans d'un sprite = longueur en bits de son indice maximal.
-Les couleurs de sprites les plus frequentes recoivent les indices les plus bas pour reduire le nombre de plans. Usage : analyse_assets.py <dossier> -> rapport texte."""
+Usage : analyse_assets.py <dossier> -> rapport texte."""
 import sys, glob, os
 from collections import Counter
 
@@ -79,15 +79,28 @@ def analyse(path):
     bank = 256 if regs[6] & 4 else 0
     out.append('regs R0=%02X R1=%02X R6=%02X R8(sx)=%d R9(sy)=%d ; sprites %s, banque de motifs de sprites %d' % (regs[0], regs[1], regs[6], sx, sy, '8x16' if size16 else '8x8', bank))
     counts = Counter()
+    hf = vf = pr = pal = 0
+    combos = set()
+    tiles_seen = set()
+    prio_rows = Counter()
     for i in range(768):
         lo, hi = names[2 * i], names[2 * i + 1]
         t = lo | ((hi & 1) << 8)
         if t >= 448:
             continue
         base = 16 if hi & 8 else 0
+        hf += 1 if hi & 2 else 0
+        vf += 1 if hi & 4 else 0
+        pal += 1 if hi & 8 else 0
+        if hi & 16:
+            pr += 1
+            prio_rows[i >> 5] += 1
+        combos.add((t, hi & 0x1E))
+        tiles_seen.add(t)
         for r in tile_rows(raw, t):
             for p in r:
                 counts[rgb(cram[base + p])] += 1
+    out.append('noms (rangees 0 a 23) : miroir horizontal %d cellules, miroir vertical %d, priorite sur les sprites %d (rangees %s), palette des sprites %d ; combinaisons (tuile, indicateurs) distinctes %d pour %d tuiles' % (hf, vf, pr, ','.join('%d:%d' % kv for kv in sorted(prio_rows.items())) or '-', pal, len(combos), len(tiles_seen)))
     bg_colors = len(counts)
     spr = []
     for i in range(64):
@@ -135,7 +148,7 @@ def analyse(path):
             if ly < 192:
                 lines[ly] += need
     tp = sum(k * v for k, v in hist.items())
-    out.append('sprites SMS visibles : %d ; couleurs de sprites %d -> indices 1 a %d ; sprites par nombre de plans (bits) : %s ; plans au total : %d (limite 32)' % (len(vis), len(sprc), len(sprc), ' '.join('%d:%d' % kv for kv in sorted(hist.items())), tp))
+    out.append('sprites SMS visibles : %d ; couleurs de sprites %d ; sprites par nombre de plans (bits) : %s ; plans au total : %d (limite 32)' % (len(vis), len(sprc), ' '.join('%d:%d' % kv for kv in sorted(hist.items())), tp))
     out.append('sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : %d (limite 8), lignes au-dessus de 8 : %d sur 192' % (max(lines[:192] or [0]), sum(1 for v in lines[:192] if v > 8)))
     return out
 
