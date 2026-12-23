@@ -1,85 +1,62 @@
-run: 2  commit: 9ce1d5cf0adea32603ffb5694664f9223847ae69
+run: 3  commit: 915ca83935e70f3b43f551620a3c66177c68a915
 rom : e7b20bc13da0935c7116088be422503de8f7d124a60d5f01c84b05f701ea63b1
 === st-13.txt.dump1000
 regs R0=76 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 18 couleurs RGB 3 bits, sprites 6, union 19 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.83 % des pixels modifies, erreur moyenne 54/255 sur ceux-la, maximum 103/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 16 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 50 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:42.1% 2:18.2% 3:24.0% 4:13.2% 5:2.5%
-sprites : maximum par ligne avec une couche par couleur : 10 (limite 8), lignes au-dessus de 8 : 24 sur 192
+palette : fond 18 couleurs RGB 3 bits, sprites 6, union 19 ; ajustement a 16 entrees : 0.83 % des pixels modifies, erreur moyenne 54/255 sur ceux-la, maximum 103/255
+sprites SMS visibles : 16 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:4 3:12 ; plans au total : 44 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 9 (limite 8), lignes au-dessus de 8 : 8 sur 192
 === st-13.txt.dump1100
 regs R0=76 R1=E0 R6=FB R8(sx)=248 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 18 couleurs RGB 3 bits, sprites 6, union 19 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.80 % des pixels modifies, erreur moyenne 54/255 sur ceux-la, maximum 103/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 10 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 41 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:18.9% 2:27.0% 3:24.3% 4:24.3% 5:5.4%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 16 sur 192
+palette : fond 18 couleurs RGB 3 bits, sprites 6, union 19 ; ajustement a 16 entrees : 0.80 % des pixels modifies, erreur moyenne 54/255 sur ceux-la, maximum 103/255
+sprites SMS visibles : 10 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 3:10 ; plans au total : 30 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 6 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-20.txt.dump1000
 regs R0=76 R1=E0 R6=FB R8(sx)=240 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 15 couleurs RGB 3 bits, sprites 3, union 15 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 8 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 24 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:20.0% 2:60.0% 3:20.0%
-sprites : maximum par ligne avec une couche par couleur : 6 (limite 8), lignes au-dessus de 8 : 0 sur 192
+palette : fond 15 couleurs RGB 3 bits, sprites 3, union 15 ; ajustement a 16 entrees : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
+sprites SMS visibles : 8 ; couleurs de sprites 3 -> indices 1 a 3 ; sprites par nombre de plans (bits) : 2:8 ; plans au total : 16 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 4 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-20.txt.dump1100
 regs R0=76 R1=E0 R6=FB R8(sx)=200 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 15 couleurs RGB 3 bits, sprites 6, union 16 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 8 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 29 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:15.4% 2:32.7% 3:32.7% 4:17.3% 5:1.9%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 8 sur 192
+palette : fond 15 couleurs RGB 3 bits, sprites 6, union 16 ; ajustement a 16 entrees : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
+sprites SMS visibles : 8 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:2 3:6 ; plans au total : 22 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 6 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-24.txt.dump1000
 regs R0=76 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 14 couleurs RGB 3 bits, sprites 6, union 15 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 16 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 65 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:15.4% 2:24.0% 3:27.9% 4:27.9% 5:4.8%
-sprites : maximum par ligne avec une couche par couleur : 18 (limite 8), lignes au-dessus de 8 : 24 sur 192
+palette : fond 14 couleurs RGB 3 bits, sprites 6, union 15 ; ajustement a 16 entrees : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
+sprites SMS visibles : 16 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:2 3:14 ; plans au total : 46 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 12 (limite 8), lignes au-dessus de 8 : 16 sur 192
 === st-24.txt.dump1100
 regs R0=76 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 14 couleurs RGB 3 bits, sprites 6, union 15 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 16 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 64 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:18.2% 2:24.5% 3:29.1% 4:23.6% 5:4.5%
-sprites : maximum par ligne avec une couche par couleur : 18 (limite 8), lignes au-dessus de 8 : 32 sur 192
+palette : fond 14 couleurs RGB 3 bits, sprites 6, union 15 ; ajustement a 16 entrees : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
+sprites SMS visibles : 16 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:1 3:15 ; plans au total : 47 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 12 (limite 8), lignes au-dessus de 8 : 16 sur 192
 === st-31.txt.dump1000
 regs R0=16 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 1 couleurs RGB 3 bits, sprites 6, union 6 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 15 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 32 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:11.6% 2:32.6% 3:32.6% 4:20.9% 5:2.3%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 8 sur 192
+palette : fond 1 couleurs RGB 3 bits, sprites 6, union 6 ; ajustement a 16 entrees : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
+sprites SMS visibles : 15 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 1:9 2:2 3:4 ; plans au total : 25 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 6 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-31.txt.dump1100
 regs R0=16 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 1 couleurs RGB 3 bits, sprites 0, union 1 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 9 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 9 (limite 32)
-sprites : maximum par ligne avec une couche par couleur : 3 (limite 8), lignes au-dessus de 8 : 0 sur 192
+palette : fond 1 couleurs RGB 3 bits, sprites 0, union 1 ; ajustement a 16 entrees : 0.00 % des pixels modifies, erreur moyenne 0/255 sur ceux-la, maximum 0/255
+sprites SMS visibles : 9 ; couleurs de sprites 0 -> indices 1 a 0 ; sprites par nombre de plans (bits) : 1:9 ; plans au total : 9 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 3 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-6.txt.dump1000
 regs R0=76 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.39 % des pixels modifies, erreur moyenne 60/255 sur ceux-la, maximum 73/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 8 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 29 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:22.8% 2:31.6% 3:33.3% 4:10.5% 5:1.8%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 16 sur 192
+palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees : 0.39 % des pixels modifies, erreur moyenne 60/255 sur ceux-la, maximum 73/255
+sprites SMS visibles : 8 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 3:8 ; plans au total : 24 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 9 (limite 8), lignes au-dessus de 8 : 8 sur 192
 === st-6.txt.dump1100
 regs R0=76 R1=E0 R6=FB R8(sx)=240 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.38 % des pixels modifies, erreur moyenne 59/255 sur ceux-la, maximum 73/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 8 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 29 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:15.4% 2:32.7% 3:32.7% 4:17.3% 5:1.9%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 8 sur 192
+palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees : 0.38 % des pixels modifies, erreur moyenne 59/255 sur ceux-la, maximum 73/255
+sprites SMS visibles : 8 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:2 3:6 ; plans au total : 22 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 6 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-8.txt.dump1000
 regs R0=76 R1=E0 R6=FB R8(sx)=0 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.62 % des pixels modifies, erreur moyenne 73/255 sur ceux-la, maximum 73/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 16 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 64 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:18.2% 2:24.5% 3:29.1% 4:23.6% 5:4.5%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 48 sur 192
+palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees : 0.62 % des pixels modifies, erreur moyenne 73/255 sur ceux-la, maximum 73/255
+sprites SMS visibles : 16 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:1 3:15 ; plans au total : 47 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 8 (limite 8), lignes au-dessus de 8 : 0 sur 192
 === st-8.txt.dump1100
 regs R0=76 R1=E0 R6=FB R8(sx)=210 R9(sy)=0 ; sprites 8x8, banque de motifs de sprites 0
-palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : 0.65 % des pixels modifies, erreur moyenne 73/255 sur ceux-la, maximum 73/255
-cellules du fond qui utilisent la palette des sprites : 64 sur 768
-sprites SMS visibles : 16 (sur 64 dans la SAT) ; sprites V9938 si une couche par couleur : 63 (limite 32)
-sprites : lignes non vides par nombre de couleurs : 1:18.4% 2:26.3% 3:28.9% 4:21.9% 5:4.4%
-sprites : maximum par ligne avec une couche par couleur : 9 (limite 8), lignes au-dessus de 8 : 44 sur 192
+palette : fond 17 couleurs RGB 3 bits, sprites 6, union 18 ; ajustement a 16 entrees : 0.65 % des pixels modifies, erreur moyenne 73/255 sur ceux-la, maximum 73/255
+sprites SMS visibles : 16 ; couleurs de sprites 6 -> indices 1 a 6 ; sprites par nombre de plans (bits) : 2:1 3:15 ; plans au total : 47 (limite 32)
+sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : 8 (limite 8), lignes au-dessus de 8 : 0 sur 192
