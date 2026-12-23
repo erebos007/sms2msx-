@@ -118,10 +118,15 @@ mt_flush:
     jp mark_tdirty
 
 ; remplace `call L_EA0C` de msx_wfc : une tuile puis le moteur
+; Wait_FlagClear (SMS) ne touche ni BC ni DE : tf1 les detruit, or $00AE compte ses attentes dans B.
 wfc_step:
+    push bc
+    push de
     push hl
     call tf1
     pop hl
+    pop de
+    pop bc
     jp L_EA0C
 
 tf_all:
@@ -136,7 +141,7 @@ tf_one:
     ld a,(L_EBC9)
     or a
     call nz,L_EBCA
-    jp tf1
+    ; enchaine sur tf1, place juste apres
 
 ; convertit la plus ancienne tuile de la file (rien si file vide ou instantane du moteur en cours)
 tf1:
