@@ -1,6 +1,6 @@
 #!/bin/sh
 # Ninja Gaiden, foret (1-1), jouable sur MSX2+ avec l'affichage de src/backend/msx2plus. Voir docs/FORET_NATIVE.md.
-# NG_SRC : sources SMS privees. NG_ROM : ROM SMS. NG_DATA : un dossier par partie (02, 03, 11...), rempli par convert.py : ps.bin, poses.bin, fixes.bin, index.txt.
+# NG_SRC : sources SMS privees. NG_ROM : ROM SMS. NG_DATA : un dossier par partie (02, 03, 11...), rempli par convert.py --carte : ps.bin, sources.bin, index.txt, avec son cat.bin ; et commun, par commun.py poses.
 # NG_OUT : dossier de sortie, recree. NG_DEFS : options de z88dk-z80asm.
 set -eu
 cd "$(dirname "$0")"
@@ -19,4 +19,4 @@ echo 'defc ram_GameMode = $DFF2' >> "$O/a/jeu.inc"
 python3 tools/foret.py lier "$O/a/foret.map" "$O/src"
 ( cd "$O/src" && $Z -b -m fixe.asm >/dev/null && mv fixe.bin fixe.map ../a/ )
 for b in 02 03 04 05 06 07 08 09 10 11 12 13 14 15; do ( cd "$O/src" && $Z -b banque$b.asm >/dev/null && mv banque$b.bin ../a/ ); done
-python3 tools/foret.py ranger "$O/a" "$O/foret.rom"
+python3 tools/foret.py ranger "$O/a" "$NG_ROM" "$O/foret.rom"

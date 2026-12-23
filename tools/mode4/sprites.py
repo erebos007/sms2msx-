@@ -6,12 +6,13 @@ Fichier d'objets, une fiche par image du releve, dans le meme ordre :
 
 Banque des poses, vue en $8000 :
   mots : adresse de chaque pose
-  pose : version complete, puis version reduite a 2 plans par bloc
+  pose : version complete, puis version reduite a 2 plans par bloc ; l'octet d'avant est son numero d'objet fixe
   version : nombre de blocs, puis par bloc : dy, dx, nombre de plans, numero du premier plan (u16)
 Banque des objets fixes (--fixes), vue en $8000, 15 poses au plus :
   nombre de poses, nombre de lignes, puis par pose : pose, largeur, hauteur, dx, dy, x et y du dessin, x du masque
-  $8080 : lignes de 128 octets a poser en page 1, a partir de la ligne 144
-Banques des plans : 64 octets par plan, 256 plans par banque : 32 de motif, 16 de couleurs, 16 libres.
+  $8080 : lignes de 128 octets a poser en page 1, a partir de la ligne 144, tassees (voir tasser)
+  $BFFF de la banque des poses : nombre de banques de motifs
+Banques des motifs : 32 octets par plan. Banques des couleurs, a la suite : 16 octets par plan.
 """
 import collections
 import itertools
@@ -257,19 +258,51 @@ class Poses:
             x, haut = x + 2 * l, max(haut, h)
         n = y + haut
         b = bytes((len(table), n)) + b''.join(table)
-        return (b.ljust(0x80, b'\0') + (page[:n, 0::2] << 4 | page[:n, 1::2]).tobytes()).ljust(0x4000, b'\xff')
+        b = b.ljust(0x80, b'\0') + tasser((page[:n, 0::2] << 4 | page[:n, 1::2]).tobytes())
+        return b.ljust(0x4000, b'\xff')
 
-    def banques(self, plans):
-        n = len(self.versions)
-        d, corps = bytearray(), bytearray()
-        for v in self.versions:
-            d += (0x8000 + 2 * n + len(corps)).to_bytes(2, 'little')
+    def banques(self, plans, fixes=None):
+        """fixes : pose -> son numero parmi les objets fixes ; par defaut, son propre numero (256 poses au plus).
+        Rend les banques, et l'adresse de la fiche de chaque pose."""
+        n, d, corps, adresses = len(self.versions), bytearray(), bytearray(), []
+        for i, v in enumerate(self.versions):
+            corps.append(fixes.get(i, 0) if fixes is not None else i & 255)
+            adresses.append(0x8000 + 2 * n + len(corps))
+            d += adresses[-1].to_bytes(2, 'little')
             for w in v:
                 corps.append(len(w))
                 for y, x, k, i in w:
                     corps += struct.pack('<bbBH', y, x, k, i)
         d += corps
-        if len(d) > 0x4000 or n > 256:
-            raise SystemExit(f'{n} poses, {len(d)} octets : trop pour une banque')
-        p = b''.join(plans)
-        return [bytes(d).ljust(0x4000, b'\xff')] + [p[i:i + 0x4000].ljust(0x4000, b'\xff') for i in range(0, len(p), 0x4000)]
+        if len(d) > 0x3FFF:
+            raise SystemExit(f'fiches des poses : {len(d)} octets, 16383 au plus')
+        motifs, couleurs = b''.join(p[:32] for p in plans), b''.join(p[32:48] for p in plans)
+        k = -(-len(motifs) // 0x4000)
+        return (d.ljust(0x3FFF, b'\xff') + bytes((k,)) + motifs.ljust(k * 0x4000, b'\xff')
+                + couleurs.ljust(-(-len(couleurs) // 0x4000) * 0x4000, b'\xff')), adresses
+
+
+def tasser(d):
+    """Compression par repetitions : n < 128, n + 1 octets tels quels ; n > 128, l'octet suivant 257 - n fois."""
+    r, i, brut = bytearray(), 0, bytearray()
+
+    def vider():
+        if brut:
+            r.append(len(brut) - 1)
+            r.extend(brut)
+            brut.clear()
+    while i < len(d):
+        n = 1
+        while i + n < len(d) and n < 128 and d[i + n] == d[i]:
+            n += 1
+        if n > 2:
+            vider()
+            r += bytes((257 - n, d[i]))
+            i += n
+        else:
+            brut.append(d[i])
+            i += 1
+            if len(brut) == 128:
+                vider()
+    vider()
+    return bytes(r)

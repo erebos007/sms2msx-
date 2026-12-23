@@ -101,6 +101,18 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 
 Exemple complet : `games/NinjaGaiden/msx/foret` et `games/NinjaGaiden/docs/FORET_NATIVE.md`.
 
+## Tenir dans une cartouche de taille normale
+
+Un jeu complet a des dizaines d'écrans. Convertis un par un, ils répètent les mêmes personnages et les mêmes tuiles : Ninja Gaiden prenait 4 Mo, il en prend 512 Ko avec ce qui suit.
+
+1. `commun.py carte CARTE.json "NOM=RELEVES.dump;IMAGE;CATALOGUE.bin" … --exactes 2,3,4,5,6` choisit une place de palette par couleur de sprite, la même dans tous les écrans. `--exactes` : couleurs du héros, rendues sans écart partout ; c'est le décor qui s'adapte. La commande affiche l'écart de chaque écran, à côté de celui d'une palette faite pour lui seul.
+2. `convert.py … --carte CARTE.json --nom NOM --sources sources.bin` pour chaque écran, sans `--poses`.
+3. `commun.py poses DOSSIER CARTE.json NOM=DOSSIER_ECRAN …` range chaque pose une seule fois, et donne l'adresse de sa fiche. Le jeu la passe à `m4spr_pose`.
+4. `mode4_tiles.inc` refait les cellules au chargement depuis les tuiles SMS d'origine, chacune rangée une fois. Compter environ 2 ms par cellule. `M4BG_KEPT` évite de recommencer quand le jeu éteint puis rallume le même écran.
+5. `M4BG_HEAD`, `M4BG_TABLE` et `M4SPR_MAP` peuvent être placés en RAM : la banque de l'écran n'est alors plus lue en jeu.
+
+Exemple : `charger` dans `games/NinjaGaiden/msx/foret/foret.asm`, et `tables` dans `games/NinjaGaiden/tools/foret.py`, qui loge aussi des données à la place des motifs de sprites SMS, que l'affichage ne lit plus.
+
 ## Choix techniques
 
 - **Anneau.** La page 0 reboucle sur 256 pixels, comme la table de noms SMS. `R#26`/`R#27` la font défiler sans rien redessiner.
@@ -147,7 +159,7 @@ Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié su
 - Tuiles animées : 8 groupes, 4 cases par colonne. Au-delà, ou sous un bonus, la case reste figée. Pas de motifs du HUD changés en cours de jeu.
 - HUD : seuls les caractères vus dans le relevé sont convertis. Relever un parcours où ils apparaissent tous.
 - Objets immobiles : 32 × 32 pixels et 15 poses au plus, 6 à la fois, sans recouvrement entre eux. Un personnage passe toujours devant.
-- Sprites SMS de 8 × 8 seulement, 512 plans (réglable par `M4SPR_PLANS`, multiple de 256) et 256 poses par stage au plus. Pas de sprite derrière le décor (priorité des tuiles).
+- Sprites SMS de 8 × 8 seulement, 512 plans (réglable par `M4SPR_PLANS`, multiple de 256) et 256 poses par stage au plus, sauf avec `commun.py` (fiches des poses : 16 Ko). Pas de sprite derrière le décor (priorité des tuiles).
 - Une colonne par image au plus dans `--parcours`.
 - 256 cellules distinctes par écran au plus.
 - Si le jeu ne masque pas les 8 pixels de gauche, le V9958 laisse 1 à 7 colonnes à la couleur du bord quand le décalage n'est pas multiple de 8.

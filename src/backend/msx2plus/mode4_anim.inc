@@ -19,7 +19,7 @@ defc m4ani_ptr    = M4ANI_RAM+259       ; 16 bits : case suivante de la colonne 
 defc m4ani_grps   = M4ANI_RAM+261       ; 8 x : premiere cellule, nombre, decalage de la phase, a redessiner
 ; M4ANI_RAM : 32 colonnes de 4 cases, rangee + 1 (0 = fin) ; M4ANI_RAM+128 : leurs cellules en phase 0
 
-defc M4ANI_HEAD   = $9746               ; premiere cellule animee, 0, puis 8 x (premiere cellule, nombre)
+defc M4ANI_HEAD   = M4BG_HEAD+$46               ; premiere cellule animee, 0, puis 8 x (premiere cellule, nombre)
 
 m4ani_init:
         ld   hl,M4ANI_RAM

@@ -5,6 +5,7 @@
 ; et fournir m4_bank (voir mode4_spr.inc).
 ; Donnees : tools/mode4/convert.py --fixes.
 ;
+;   m4fix_load   HL      comme m4fix_init, donnees en HL dans la banque deja en place
 ;   m4fix_init   A       A = banque des objets fixes. Apres m4bg_load, interruptions coupees
 ; puis, a chaque image, interruptions permises, APRES les m4bg_column du pas et AVANT m4bg_scroll :
 ;   m4fix_begin  B, C    ceux que recevra m4bg_scroll
@@ -42,19 +43,28 @@ defc m4fix_cmd   = M4FIX_RAM+232        ; R#32 a R#46
 
 m4fix_init:
         call m4_bank
+        ld   hl,$8000
+; HL = donnees, banque deja en place
+m4fix_load:
+        push hl
         ld   hl,M4FIX_RAM
         ld   de,M4FIX_RAM+1
         ld   bc,255
         ld   (hl),0
         ldir
-        ld   hl,$8000
+        pop  hl
+        push hl
         ld   de,m4fix_tab
         ld   bc,2+M4FIX_POSES*8
         ldir
+        pop  hl
         ld   a,(m4fix_tab+1)
         or   a
         ret  z
-        ld   e,a
+        ld   d,a                ; DE = 128 x lignes
+        ld   e,0
+        srl  d
+        rr   e
         ld   a,14               ; page 1, ligne 144
         ld   b,3
         call m4bg_wreg
@@ -62,13 +72,43 @@ m4fix_init:
         out  ($99),a
         ld   a,$48
         out  ($99),a
-        ld   hl,$8080
+        ld   bc,$80
+        add  hl,bc
         ld   c,$98
-m4fix_i1:
-        ld   b,128
+m4fix_i1:                       ; octets tasses : voir tasser() dans sprites.py
+        ld   a,(hl)
+        inc  hl
+        bit  7,a
+        jr   nz,m4fix_i2
+        inc  a
+        ld   b,a
+        call m4fix_i4
         otir
-        dec  e
+        jr   m4fix_i3
+m4fix_i2:
+        neg
+        inc  a
+        ld   b,a
+        call m4fix_i4
+        ld   a,(hl)
+        inc  hl
+m4fix_i5:
+        out  ($98),a
+        djnz m4fix_i5
+m4fix_i3:
+        ld   a,d
+        or   e
         jr   nz,m4fix_i1
+        ret
+m4fix_i4:                       ; DE = DE - A
+        push hl
+        ex   de,hl
+        ld   e,a
+        ld   d,0
+        or   a
+        sbc  hl,de
+        ex   de,hl
+        pop  hl
         ret
 
 m4fix_begin:

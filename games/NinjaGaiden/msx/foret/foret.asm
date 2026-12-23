@@ -1,15 +1,18 @@
 ; Ninja Gaiden, foret (1-1), jouable sur MSX2+. Le code SMS tourne tel quel ; l'affichage est src/backend/msx2plus.
 ; Aucune VRAM SMS emulee : seules la table de noms (NOMS) et la palette (CRAM) ont une copie en RAM.
 ;
-; Cartouche ASCII16 : banque 0 = demarrage, 1 a 16 = banques SMS 0 a 15, 17 = moteur (vu en $4000), 18 = ecran,
-; puis poses et objets fixes. Banque SMS 0 : copiee en RAM, page 0. Banque SMS 1 : page 1, sauf pendant le moteur.
-; RAM $C000-$DFFF : celle du jeu. $E000-$FFDF : ce fichier et le moteur.
+; Cartouche ASCII16, 512 Ko : banque 0 = demarrage et menu, 1 a 16 = banques SMS 0 a 15, 17 = moteur (vu en $4000),
+; 18 et suivantes = poses et tuiles communes a toutes les parties. Les fiches des parties sont dans les trous (foret.py).
+; Banque SMS 0 : copiee en RAM, page 0. Banque SMS 1 : page 1, sauf pendant le moteur.
+; RAM $C000-$DFFF : celle du jeu. $E000-$FFDF : ce fichier et le moteur. Pendant le moteur, la page 0 montre un autre
+; segment de RAM, SEG_DECOR : les donnees de la partie en cours.
 
         include "banques.inc"           ; ecrit par foret.py : adresses de la banque de tables
         include "jeu.inc"               ; adresses du code SMS : Init, GameMode_Loop
 
 defc B_SMS1   = 2
 defc B_MOTEUR = 17
+defc B_POSES  = 18              ; commun.py : fiches, motifs, couleurs
 
 ; ---- jeu
 defc DECOR_X   = $C6C0
@@ -56,12 +59,14 @@ defc R9_VU    = $EFC7           ; et celle de la derniere image
 defc V_R9     = $EFC6           ; ligne du decor en haut de l'image
 defc CASLT    = $EFC8
 defc ECRAN_NEUF = $EFC9        ; pose par sub_14E2 (foret.py) : tout le decor vient de changer
-defc A_ECRAN  = $EFCA           ; banques de la partie en cours : ecran, poses, objets fixes, tables ; etapes d'animation
-defc A_POSES  = $EFCB
-defc A_FIXES  = $EFCC
-defc A_TABLES = $EFCD
-defc A_ANIM   = $EFCE
+defc SEG_JEU  = $EFCA           ; segments de RAM vus en page 0 : code du jeu, donnees du decor ; celui en place
+defc SEG_DECOR = $EFCB
+defc SEG      = $EFCC
+defc M4BG_KEPT = $EFCD           ; 1 = la partie en cours est rallumee : tuiles deja converties
+defc A_ANIM   = $EFCE           ; etapes d'animation de la partie en cours
 defc A_ACTE   = $EFCF           ; acte dont le decor est charge
+defc CHARGEE  = $EFD0           ; stage * 4 + acte + 1 deplie dans SEG_DECOR ; 0 = aucun
+defc FICHE    = $EFD1           ; banque et adresse de ses objets fixes
 defc CHOIX    = $FFE2           ; stage et acte choisis au menu
 defc CRAM     = $F000
 defc CIDX     = $F020
@@ -75,7 +80,16 @@ defc M4SKIP_DUE  = DUS
 defc M4SKIP_RAM  = SAUTS
 defc M4BG_NAMES  = NOMS
 defc M4SPR_RAM   = $F100
-defc M4SPR_PLANS = 1280
+defc M4SPR_PLANS = 0
+; Segment SEG_DECOR, vu en page 0 pendant le moteur. $0000-$00FF : copie des vecteurs du jeu, pour l'interruption
+defc M4BG_HEAD  = $0100
+defc M4TIL_MAP  = $0180
+defc anim_table = $0200
+defc M4TIL_LIST = $0400
+defc M4BG_TABLE = $1000
+defc M4SPR_MAP  = $2000
+defc M4SPR_MAPN = 4096
+defc M4TIL_RAM  = $F500
 defc M4FIX_RAM   = $FA00
 defc M4ANI_RAM   = $FB00
 defc M4BG_RAM    = $FC30
@@ -116,7 +130,7 @@ boot:
         ld   de,$E000
         ld   bc,$0800
         ldir
-        jp   entree
+        jp   demarre
 
 ; ================================================================ RAM $E000
         section LIAISON
@@ -164,8 +178,6 @@ sauts:
         nop
         jp   h_psg
         nop
-entree:
-        jp   demarre
 
 ; Banque SMS A en $8000. Preserve tout.
         defs $0100-$
@@ -177,6 +189,15 @@ msx_bank_a:
         ld   ($7000),a
         pop  af
         ret
+; Page 0 : donnees du decor pour le moteur, ou code du jeu.
+seg_decor:
+        ld   a,(SEG_DECOR)
+seg_a:  ld   (SEG),a
+        out  ($FC),a
+        ret
+seg_jeu:
+        ld   a,(SEG_JEU)
+        jr   seg_a
 ; Banque physique A en $8000. Ne detruit que AF.
 m4_bank:
         ld   (P2),a
@@ -658,8 +679,10 @@ msx_wfc:
         ld   b,(hl)
         ld   a,B_MOTEUR
         call page1
+        call seg_decor
         ld   a,b
         call pas
+        call seg_jeu
         ld   a,B_SMS1
         call page1
         ld   a,(BANQUE2)
@@ -709,8 +732,10 @@ allume:
         call tout
         ld   a,B_MOTEUR
         call page1
+        call seg_decor
         call charger            ; retenue : partie sans donnees
         jp   c,msx_fin
+        call seg_jeu
         ld   a,B_SMS1
         call page1
         ld   a,(BANQUE2)
@@ -748,60 +773,7 @@ msx_fin:
         out  ($A8),a
         jp   0
 
-; Appele une fois, cartouche en pages 1 et 2, RAM en page 3. Met la RAM en page 0 et y copie la banque SMS 0.
-demarre:
-        di
-        ld   sp,PILE
-        in   a,($A8)            ; RAM de la page 3 -> page 0
-        rlca
-        rlca
-        and  3
-        ld   c,a                ; son slot
-        ld   b,0
-        ld   hl,$FCC1
-        add  hl,bc
-        bit  7,(hl)
-        jr   z,de_1
-        ld   a,($FFFF)
-        cpl
-        rlca
-        rlca
-        and  3
-        ld   b,a
-        ld   a,($FFFF)
-        cpl
-        and  $FC
-        or   b
-        ld   ($FFFF),a          ; meme sous-slot en page 0
-de_1:   in   a,($A8)
-        and  $FC
-        or   c
-        out  ($A8),a
-        in   a,($FF)            ; memory mapper : un segment libre en page 0
-        and  3
-        ld   b,a
-        xor  a
-        cp   b
-        jr   nz,de_2
-        inc  a
-de_2:   out  ($FC),a
-        ld   a,1
-        ld   ($7000),a
-        ld   hl,$8000
-        ld   de,0
-        ld   bc,$4000
-        ldir
-        ld   hl,$C000           ; RAM du jeu, variables de liaison, moteur
-        ld   de,$C001
-        ld   bc,$1FFF
-        ld   (hl),0
-        ldir
-        ld   hl,NOMS
-        ld   de,NOMS+1
-        ld   bc,$15FF
-        ld   (hl),0
-        ldir
-        call sn_init
+demarre_2:
         ld   a,B_MOTEUR
         call page1
         call initialiser
@@ -856,6 +828,9 @@ vb_fin:
         push bc
         ld   a,(BANQUE2)
         push af
+        ld   a,(SEG)
+        push af
+        call seg_jeu
         ld   a,B_SMS1
         call page1
         ld   a,7
@@ -863,6 +838,8 @@ vb_fin:
         ei
         call $8000              ; musique et bruitages
         di
+        pop  af
+        call seg_a
         pop  af
         ld   (BANQUE2),a
         pop  bc
@@ -919,8 +896,6 @@ pas:
         ; attente 3 : tout l'ecran
         ld   hl,PARITE
         inc  (hl)
-        ld   a,(A_ECRAN)
-        call m4_bank
         ld   a,(PHASE)
         dec  a
         jr   z,pas_4
@@ -986,8 +961,6 @@ cb_1:   cp   3                  ; 8-2 choisi au menu : le jeu ne peut y entrer q
 ; Le heros sort par un bord : le jeu change tout le decor d'un coup, ecran allume.
 ecran:
         push bc
-        ld   a,(A_ECRAN)
-        call m4_bank
         call m4bg_redraw
         pop  bc
         xor  a
@@ -1061,8 +1034,6 @@ animer:
         add  hl,hl
         ld   de,anim_table
         add  hl,de
-        ld   a,(A_TABLES)
-        call m4_bank
         ld   b,(hl)             ; deux fois : groupe, phase ; groupe 255 = rien a changer
         inc  hl
         ld   c,(hl)
@@ -1070,8 +1041,6 @@ animer:
         ld   d,(hl)
         inc  hl
         ld   e,(hl)
-        ld   a,(A_ECRAN)
-        call m4_bank
         push de
         call an_1
         pop  bc
@@ -1137,11 +1106,9 @@ image:
         xor  a
         ld   (OBJ_NEUF),a
         call m4bg_work
-        ld   a,(A_TABLES)
+        ld   a,B_POSES
         call m4_bank
         call traduire
-        ld   a,(A_ECRAN)
-        call m4_bank
         ld   a,(V_R9)
         ld   (R9_VU),a
         ld   a,(DECOR_X)
@@ -1168,44 +1135,62 @@ im_1:   push bc
         call m4bg_scroll
         jp   m4bg_flush
 
-; BRUT -> LISTE : nombre, puis numero de pose, x, y
+; BRUT -> LISTE : nombre, puis adresse de la fiche, x, y
 traduire:
+        xor  a
+        ld   (LISTE),a
         ld   a,(OBJ_N)
-        ld   de,LISTE+1
-        ld   c,0
         or   a
-        jr   z,tr_9
+        ret  z
         ld   b,a
+        ld   de,LISTE+1
         ld   hl,BRUT
-tr_1:   push hl
+tr_1:   push bc
+        ld   c,(hl)
+        inc  l
         ld   a,(hl)
         inc  l
+        push hl
+        ld   l,a
+        dec  a
+        jr   z,tr_3
+        ld   h,pose_haut/256    ; autres objets : adresse du dessin. Liste des dessins de meme octet haut
+        ld   a,(hl)
+        inc  h
         ld   h,(hl)
         ld   l,a
         ld   a,h
-        dec  a
-        jr   z,tr_3
-        push hl                 ; autres objets : adresse du dessin
-        ld   l,h
-        ld   h,pose_haut/256
-        ld   a,(hl)
-        pop  hl
-        inc  a
+        or   a
         jr   z,tr_8
-        add  a,pose_autres/256-1
-        ld   h,a
-        ld   a,(hl)
-        inc  a
-        jr   z,tr_8
-        dec  a
+        ld   b,(hl)
+        inc  hl
+        ld   a,c
+tr_2:   cp   (hl)
+        inc  hl
+        jr   z,tr_6
+        inc  hl
+        inc  hl
+        djnz tr_2
+        jr   tr_8
+tr_6:   ld   c,(hl)
+        inc  hl
+        ld   b,(hl)
         jr   tr_4
-tr_3:   ld   h,pose_ninja/256
-        ld   a,(hl)
-tr_4:   ld   (de),a
-        inc  e
+tr_3:   ld   l,c                ; le heros : son numero de dessin
+        ld   h,pose_ninja/256
+        ld   c,(hl)
+        inc  h
+        ld   b,(hl)
+        inc  b
+        dec  b
+        jr   z,tr_8
+tr_4:   ex   de,hl
+        ld   (hl),c
+        inc  l
+        ld   (hl),b
+        inc  l
+        ex   de,hl
         pop  hl
-        inc  l
-        inc  l
         ld   a,(hl)             ; x
         ld   (de),a
         inc  e
@@ -1221,19 +1206,19 @@ tr_4:   ld   (de),a
         ld   (de),a
         inc  e
         inc  l
-        inc  c
-tr_5:   djnz tr_1
-tr_9:   ld   a,c
-        ld   (LISTE),a
-        ret
+        push hl
+        ld   hl,LISTE
+        inc  (hl)
+        pop  hl
+        jr   tr_5
 tr_8:   ld   hl,MANQUE          ; dessin inconnu : objet non affiche
         inc  (hl)
         pop  hl
         inc  l
         inc  l
-        inc  l
-        inc  l
-        jr   tr_5
+tr_5:   pop  bc
+        djnz tr_1
+        ret
 
 ; Le heros d'abord ; les autres dans un ordre, puis dans l'autre quand il en manque.
 objets:
@@ -1245,7 +1230,7 @@ objets:
         call poser
         dec  b
         ret  z
-        ld   de,5
+        ld   de,6
         ld   a,(m4spr_lost)
         rra
         jr   nc,ob_12
@@ -1255,7 +1240,7 @@ objets:
 ob_11:  add  hl,de
         dec  a
         jr   nz,ob_11
-        ld   de,-10
+        ld   de,-12
         jr   ob_13
 ob_12:  ld   de,0
 ob_13:  call poser
@@ -1263,11 +1248,11 @@ ob_13:  call poser
         djnz ob_13
         ret
 
-; Pose l'objet en HL, avance de 5. Preserve B et DE.
+; Pose l'objet en HL, avance de 6. Preserve B et DE.
 poser:  push bc
         push de
-        ld   a,(hl)
-        inc  hl
+        ld   a,B_POSES
+        call m4_bank
         ld   c,(hl)
         inc  hl
         ld   b,(hl)
@@ -1276,21 +1261,27 @@ poser:  push bc
         inc  hl
         ld   d,(hl)
         inc  hl
-        push hl
-        ld   h,b
-        ld   l,c
-        push af
+        push de
+        ld   e,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        ex   (sp),hl
+        dec  bc
+        ld   a,(bc)             ; son numero d'objet fixe, 0 = aucun
+        inc  bc
+        or   a
+        jr   z,po_1
+        push bc
         push de
         push hl
         call m4fix_put
         pop  hl
         pop  de
-        jr   nc,po_1
-        pop  af
-        call m4spr_put
-        push af
-po_1:   pop  af
-        call m4bg_work
+        pop  bc
+        jr   nc,po_2
+po_1:   call m4spr_pose
+po_2:   call m4bg_work
         pop  hl
         pop  de
         pop  bc
@@ -1364,6 +1355,7 @@ vdef_1: ld   a,(hl)
 vdp_zero:
         defb 0,1,23,18,19,25,26,27,255
 
+; La partie STAGE, ACTE : sa fiche (foret.py) est depliee dans SEG_DECOR, deja en page 0. Retenue s'il n'y en a pas.
 charger:
         ld   a,(STAGE)
         and  7
@@ -1372,33 +1364,101 @@ charger:
         ld   hl,ACTE
         add  a,(hl)             ; stage * 4 + acte
         ld   c,a
+        inc  a
+        ld   hl,CHARGEE
+        cp   (hl)
+        ld   a,1
+        jp   z,ch_4             ; meme partie, ecran rallume
+        ld   (hl),c
+        inc  (hl)
         ld   b,0
-        ld   l,a
-        ld   h,b
-        add  hl,hl
-        add  hl,hl
+        ld   hl,parties
         add  hl,bc
-        ld   bc,parties
+        add  hl,bc
         add  hl,bc
         ld   a,(hl)
-        cp   1
-        ret  c
-        ld   de,A_ECRAN
-        ld   bc,5
-        ldir
-        ld   a,(ACTE)
-        ld   (de),a             ; A_ACTE
-        ld   a,(A_ECRAN)
         call m4_bank
+        inc  hl
+        ld   e,(hl)
+        inc  hl
+        ld   a,(hl)
+        or   a
+        scf
+        ret  z
+        ld   d,a
+        ex   de,hl
+        ld   a,(ACTE)
+        ld   (A_ACTE),a
+        ld   de,M4BG_HEAD
+        ld   bc,120
+        ldir
+        ld   de,M4TIL_MAP
+        ld   bc,64
+        ldir
+        ld   a,(hl)             ; etapes d'animation
+        inc  hl
+        ld   (A_ANIM),a
+        or   a
+        jr   z,ch_1
+        ld   c,a
+        ld   b,0
+        sla  c
+        rl   b
+        sla  c
+        rl   b
+        ld   de,anim_table
+        ldir
+ch_1:   ld   a,(hl)             ; cellules, 0 = 256
+        inc  hl
+        ld   c,a
+        ld   b,0
+        or   a
+        jr   nz,ch_2
+        inc  b
+ch_2:   sla  c
+        rl   b
+        ld   de,M4TIL_LIST
+        ldir
+        push hl
+        ld   hl,M4BG_TABLE
+        ld   de,M4BG_TABLE+1
+        ld   bc,4095
+        ld   (hl),0
+        ldir
+        pop  hl
+        ld   c,(hl)             ; noms : nom, cellule
+        inc  hl
+        ld   b,(hl)
+        inc  hl
+ch_3:   ld   e,(hl)
+        inc  hl
+        ld   a,(hl)
+        inc  hl
+        or   M4BG_TABLE/256
+        ld   d,a
+        ld   a,(hl)
+        inc  hl
+        ld   (de),a
+        dec  bc
+        ld   a,b
+        or   c
+        jr   nz,ch_3
+        ld   a,(P2)
+        ld   (FICHE),a
+        ld   (FICHE+1),hl       ; objets fixes
+        xor  a
+ch_4:   ld   (M4BG_KEPT),a
         call m4bg_load
         ld   hl,M4BG_CIDX
         ld   de,CIDX
         ld   bc,32
         ldir
-        ld   a,(A_POSES)
+        ld   a,B_POSES
         call m4spr_init
-        ld   a,(A_FIXES)
-        call m4fix_init
+        ld   a,(FICHE)
+        call m4_bank
+        ld   hl,(FICHE+1)
+        call m4fix_load
         di
         ld   hl,64
         ld   (HUD_DE),hl
@@ -1445,7 +1505,101 @@ pause:
         include "mode4_fix.inc"
         include "mode4_hud.inc"
         include "mode4_anim.inc"
+        include "mode4_tiles.inc"
         align 256
         include "tables.inc"            ; foret.py : couleurs, parties
 
         include "menu.asm"
+
+; Appele une fois, cartouche en pages 1 et 2, RAM en page 3. Met la RAM en page 0 et y copie la banque SMS 0.
+demarre:
+        di
+        ld   sp,PILE
+        in   a,($A8)            ; RAM de la page 3 -> page 0
+        rlca
+        rlca
+        and  3
+        ld   c,a                ; son slot
+        ld   b,0
+        ld   hl,$FCC1
+        add  hl,bc
+        bit  7,(hl)
+        jr   z,de_1
+        ld   a,($FFFF)
+        cpl
+        rlca
+        rlca
+        and  3
+        ld   b,a
+        ld   a,($FFFF)
+        cpl
+        and  $FC
+        or   b
+        ld   ($FFFF),a          ; meme sous-slot en page 0
+de_1:   in   a,($A8)
+        and  $FC
+        or   c
+        out  ($A8),a
+        in   a,($FF)            ; memory mapper : un segment libre en page 0
+        and  3
+        ld   b,a
+        xor  a
+        cp   b
+        jr   nz,de_2
+        inc  a
+de_2:   out  ($FC),a
+        ld   a,1
+        ld   ($7000),a
+        ld   hl,$8000
+        ld   de,0
+        ld   bc,$4000
+        ldir
+        in   a,($FF)            ; second segment libre : memes 256 premiers octets
+        and  3
+        ld   b,a
+        ld   a,2
+        cp   b
+        jr   nz,de_3
+        inc  a
+de_3:   ld   c,a
+        ld   a,b
+        cp   1
+        sbc  a,a
+        and  1
+        ld   b,a                ; celui du code : 0, ou 1 si la page 3 a pris le 0
+        push bc
+        ld   hl,0
+        ld   de,NOMS
+        ld   bc,$100
+        ldir
+        pop  bc
+        push bc
+        ld   a,c
+        out  ($FC),a
+        ld   hl,NOMS
+        ld   de,0
+        ld   bc,$100
+        ldir
+        pop  bc
+        push bc
+        ld   a,b
+        out  ($FC),a
+        ld   hl,$C000           ; RAM du jeu, variables de liaison, moteur
+        ld   de,$C001
+        ld   bc,$1FFF
+        ld   (hl),0
+        ldir
+        ld   hl,NOMS
+        ld   de,NOMS+1
+        ld   bc,$15FF
+        ld   (hl),0
+        ldir
+        pop  bc
+        ld   a,b
+        ld   (SEG_JEU),a
+        ld   (SEG),a
+        ld   a,c
+        ld   (SEG_DECOR),a
+        call sn_init
+        jp   demarre_2
+

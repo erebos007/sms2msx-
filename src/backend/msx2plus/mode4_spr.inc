@@ -12,6 +12,7 @@
 ; puis, a chaque pas du jeu, interruptions permises :
 ;   m4spr_begin  C       C = registre 9 SMS
 ;   m4spr_put    A,HL,DE pose A, en x = HL et y = DE (signes). Dans l'ordre de priorite : les premiers passent toujours
+;   m4spr_pose   BC,HL,DE  la meme chose, BC = adresse de la fiche de la pose (plus de 256 poses : commun.py)
 ;   m4spr_again          facultatif, apres les m4spr_put. NZ : des blocs manquent, recommencer a m4spr_begin ; les objets
 ;                        passeront tous en version reduite, pour cette image et les M4SPR_LOW suivantes
 ;   m4spr_end
@@ -29,7 +30,11 @@ defc M4SPR_PLANS = 512
 ENDIF
 defc M4SPR_SIZE  = M4SPR_PLANS+880
 
-defc m4spr_map   = M4SPR_RAM            ; plan -> case de motif, $FF = absent
+IFNDEF M4SPR_MAP                 ; autre adresse, multiple de 256 : la RAM en M4SPR_RAM reste comptee avec M4SPR_PLANS = 0
+defc M4SPR_MAP   = M4SPR_RAM
+defc M4SPR_MAPN  = M4SPR_PLANS
+ENDIF
+defc m4spr_map   = M4SPR_MAP            ; plan -> case de motif, $FF = absent
 IFNDEF M4SPR_LOW
 defc M4SPR_LOW   = 25           ; images faites en versions reduites apres un manque
 ENDIF
@@ -61,13 +66,20 @@ defc m4spr_ec    = M4SPR_RAM+M4SPR_PLANS+655
 defc m4spr_miss  = M4SPR_RAM+M4SPR_PLANS+656       ; 1 = bloc retire de l'objet en cours
 defc m4spr_low   = M4SPR_RAM+M4SPR_PLANS+657       ; images restant a faire en versions reduites
 defc m4spr_was   = M4SPR_RAM+M4SPR_PLANS+658       ; m4spr_lost au debut de l'image
+defc m4spr_cbk   = M4SPR_RAM+M4SPR_PLANS+659       ; premiere banque des couleurs
 defc m4spr_lst   = M4SPR_RAM+M4SPR_PLANS+768       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
 
 m4spr_init:
         ld   (m4spr_bank),a
-        ld   hl,M4SPR_RAM
-        ld   de,M4SPR_RAM+1
-        ld   bc,M4SPR_PLANS-1
+        ld   c,a
+        call m4_bank
+        ld   a,($BFFF)          ; nombre de banques de motifs
+        add  a,c
+        inc  a
+        ld   (m4spr_cbk),a
+        ld   hl,m4spr_map
+        ld   de,m4spr_map+1
+        ld   bc,M4SPR_MAPN-1
         ld   (hl),$FF
         ldir
         ld   hl,m4spr_age
@@ -161,19 +173,25 @@ m4spr_b1:
 
 ; ---------------------------------------------------------------- un objet
 m4spr_put:
-        ld   (m4spr_x),hl
-        ld   hl,16
-        add  hl,de
-        ld   (m4spr_y),hl       ; y + 16
+        push hl
         ld   l,a
         ld   h,$40
         add  hl,hl              ; $8000 + 2 x pose
         ld   a,(m4spr_bank)
         call m4_bank
-        ld   a,(hl)
+        ld   c,(hl)
         inc  hl
-        ld   h,(hl)
-        ld   l,a
+        ld   b,(hl)
+        pop  hl
+m4spr_pose:
+        ld   (m4spr_x),hl
+        ld   hl,16
+        add  hl,de
+        ld   (m4spr_y),hl       ; y + 16
+        ld   a,(m4spr_bank)
+        call m4_bank
+        ld   h,b
+        ld   l,c
         ld   a,(m4spr_low)
         or   a
         jp   nz,m4spr_p2        ; image en versions reduites
@@ -511,28 +529,46 @@ m4spr_e9:
         call m4spr_color
         jr   m4spr_e5
 
-; Plan DE -> HL = donnees, banque en place
+; Plan DE -> HL = son motif, banque en place
 m4spr_data:
-        ld   a,(m4spr_bank)
+        ld   a,d
+        srl  a
+        ld   hl,m4spr_bank
+        add  a,(hl)
         inc  a
-        add  a,d
         call m4_bank
-        ld   h,e                ; $8000 + 64 x (DE & 255)
-        xor  a
-        srl  h
-        rra
-        srl  h
-        rra
-        ld   l,a
-        set  7,h
+        ld   l,e
+        ld   a,d
+        and  1
+        or   4                  ; ($400 + (DE & 511)) x 32
+        ld   h,a
+        add  hl,hl
+        jr   m4spr_x16
+; Plan DE -> HL = ses couleurs, banque en place
+m4spr_datc:
+        ld   a,d
+        srl  a
+        srl  a
+        ld   hl,m4spr_cbk
+        add  a,(hl)
+        call m4_bank
+        ld   l,e
+        ld   a,d
+        and  3
+        or   8                  ; ($800 + (DE & 1023)) x 16
+        ld   h,a
+m4spr_x16:
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
         ret
 
 ; Couleurs du plan DE pour le sprite que designe C. Preserve BC et DE.
 m4spr_color:
         push bc
         push de
-        call m4spr_data
-        set  5,l                ; les couleurs suivent les 32 octets du motif
+        call m4spr_datc
         ld   a,c                ; $3000 + $400 x table + 16 x sprite ; C = 2 x sprite + 64 x table
         rrca
         rrca

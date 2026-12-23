@@ -11,8 +11,11 @@ Une partie = un stage et un acte du jeu, un dossier de même nom dans `NG_DATA` 
 1. Relever, sur un émulateur SMS instrumenté, tout ce que la partie peut montrer (poses et cases) et un parcours de référence (`.dump`, `.objs`).
    Pour voir toutes les salles sans savoir jouer : écrire salle, y, x en `$DFD3-5` et faire recharger le jeu (`$C80D` ≠ 0, `$DFC8` = 0).
 2. Catalogue : `tools/catalogue_foret.py ROM cat.bin POSES.bin NOMS.bin`.
-3. Conversion : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --poses poses.bin --fixes fixes.bin --catalogue cat.bin --index index.txt`.
-4. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : ASCII16, 4 Mo, 252 banques utilisées sur 256.
+3. Couleurs communes : `commun.py carte carte.json "02=02.dump;150;02/cat.bin" … --exactes 2,3,4,5,6` (les couleurs de Ryu). Image 720 pour 73.
+4. Conversion : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --catalogue cat.bin --index index.txt`.
+5. Personnages : `commun.py poses NG_DATA/commun carte.json 02=NG_DATA/02 …`.
+6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : ASCII16, 512 Ko, dont 26 Ko libres.
+   Il faut 64 Ko de RAM avec memory mapper.
 
 Sources SMS, ROM et données converties sont privées : jamais dans le dépôt.
 
@@ -31,7 +34,17 @@ Flèches, Espace et N pour les deux boutons, P pour la pause. Une manette en por
 
 L'objet est noté à l'appel `$1A53` ; l'image est construite à l'attente `$00BC`. La région est fixée à PAL.
 
-Chaque partie a ses banques : écran, poses, objets fixes, tables. La table `parties` donne leurs numéros ; `charger` les prend quand le jeu rallume l'écran.
+| Banques de 16 Ko | Contenu |
+|---|---|
+| 0 | démarrage, menu |
+| 1 à 16 | code et données du jeu SMS ; les zones de motifs de sprites reçoivent des données MSX |
+| 17 | moteur |
+| 18 à 29 | 407 poses, 3 311 plans, une seule copie |
+| 30, 31 et trous | 1 487 tuiles de décor, fiches des 27 parties |
+
+Le jeu SMS n'est pas un fichier inclus tel quel : c'est son programme réassemblé, avec affichage, son et manettes remplacés. Sur les 26 parcours, 148 Ko sur 256 sont lus, motifs compris.
+
+La table `parties` dit où est la fiche de chaque partie ; `charger` la déplie quand le jeu rallume l'écran, dans un segment de RAM vu en page 0 pendant le moteur.
 Exception : le 8-2 change de décor écran allumé (`combat`). Fin de partie ou fin du jeu : la machine redémarre sur le menu.
 
 ## Mesures (openMSX, C-BIOS MSX2+)

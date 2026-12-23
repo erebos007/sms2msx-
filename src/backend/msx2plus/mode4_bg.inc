@@ -72,19 +72,22 @@ defc m4bg_celp  = M4BG_RAM+174  ; prochaine cellule de la colonne en cours, et l
 defc m4bg_rowp  = M4BG_RAM+176
 defc m4bg_rows  = M4BG_RAM+178  ; ligne de chacune des 28 rangees
 
-defc M4BG_TABLE = $8000         ; nom SMS sur 12 bits -> numero de cellule
+IFNDEF M4BG_HEAD                 ; autre emplacement des donnees, en RAM par exemple : definir les deux
+defc M4BG_HEAD   = $9700        ; $9700 a $9777 de la banque
+defc M4BG_TABLE  = $8000        ; nom SMS sur 12 bits -> numero de cellule
+ENDIF
 IFNDEF M4BG_NAMES
 defc M4BG_NAMES = $9000         ; table de noms de depart. Jeu reel : la definir avant, a l'adresse de sa copie en RAM
 ENDIF
-defc M4BG_PAL   = $9700
-defc M4BG_PALH  = $9720
-defc M4BG_COUNT = $9740
-defc M4BG_X     = $9741
-defc M4BG_Y     = $9742
-defc M4BG_EDGE  = $9743
-defc M4BG_FLAGS = $9744         ; bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques
-defc M4BG_SWAP  = $9745         ; premiere des entrees propres au HUD
-defc M4BG_CIDX  = $9758         ; indice CRAM SMS de chaque couleur : 16 du terrain, 16 du HUD, 255 = aucun
+defc M4BG_PAL   = M4BG_HEAD+$00
+defc M4BG_PALH  = M4BG_HEAD+$20
+defc M4BG_COUNT = M4BG_HEAD+$40
+defc M4BG_X     = M4BG_HEAD+$41
+defc M4BG_Y     = M4BG_HEAD+$42
+defc M4BG_EDGE  = M4BG_HEAD+$43
+defc M4BG_FLAGS = M4BG_HEAD+$44         ; bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques
+defc M4BG_SWAP  = M4BG_HEAD+$45         ; premiere des entrees propres au HUD
+defc M4BG_CIDX  = M4BG_HEAD+$58         ; indice CRAM SMS de chaque couleur : 16 du terrain, 16 du HUD, 255 = aucun
 defc M4BG_CELLS = $9800
 
 ; ---------------------------------------------------------------- mise en route
@@ -167,7 +170,13 @@ m4bg_i2:
         inc  hl
         inc  c
         djnz m4bg_i2
+IFDEF M4BG_KEPT                 ; octet non nul : les cellules de cet ecran sont deja en VRAM
+        ld   a,(M4BG_KEPT)
+        or   a
+        call z,m4bg_cells
+ELSE
         call m4bg_cells
+ENDIF
         call m4bg_draw
 IFDEF M4HUD_RAM
         call m4hud_init
@@ -190,6 +199,9 @@ m4bg_cells:
         ld   hl,M4BG_CELLS
         ld   c,0
 m4bg_c1:
+IFDEF M4TIL_RAM
+        call m4til_cell         ; HL = la cellule, refaite depuis la tuile SMS
+ENDIF
         ld   a,c
         and  31
         add  a,a

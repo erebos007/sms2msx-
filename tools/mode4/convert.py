@@ -29,17 +29,22 @@ parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm, en u
   camera X, [palette], [colonne, 22 noms], nombre d'objets, puis par objet : pose, x et y sur 16 bits,
   [nombre de cases du HUD, puis position et nom], [nombre de groupes animes, puis groupe et phase]
 
---objets : personnages (format : sprites.py). POSES.bin = une banque de poses, puis les banques de plans.
+--objets : personnages (format : sprites.py).
 
 --catalogue : ce que le jeu peut afficher en plus du parcours releve, pour une version jouable. Fiches a la suite :
   u8 1 (HUD) ou 2 (terrain), u16 nom SMS sur 12 bits, 32 octets de tuile
   u8 3 (pose), u32 cle choisie par le jeu, u32 poids (images d'affichage), u8 p, p fois i8 dy, i8 dx, u8 tuile, p x 32 octets de tuile
+--carte CARTE.json --nom NOM : couleurs et places choisies par commun.py pour plusieurs parties ; les poses sont alors
+rangees par commun.py, pas ici.
+--sources FICHIER : de quoi refaire les cellules depuis les tuiles SMS : entree MSX des 32 couleurs CRAM pour le terrain,
+puis pour le HUD, puis par cellule : 32 octets de tuile, 1 octet (bits 0-2 = miroirs et palette du nom SMS, bit 7 = HUD).
 --index : une ligne « cle numero » par pose du catalogue, puis « anim groupe phase tuile contenu » par tuile animee.
 
 Non gere : colonnes de droite verrouillees (bit 7 du registre 0), registres changes en cours d'image, priorite du
 decor sur les sprites.
 """
 import argparse
+import json
 import struct
 import sys
 import numpy as np
@@ -272,7 +277,7 @@ def animations(images, vus, animes):
 
 
 def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None,
-         catalogue=None, index=None):
+         catalogue=None, index=None, carte=None, sources=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -296,6 +301,8 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         np.add.at(terrain, c, pixels_sprites(v, g) * POIDS_SPRITES)
     pal = choisir(terrain, 16, (0,))   # noir impose : entree 0
     pal += [0] * (16 - len(pal))
+    if carte:
+        pal = carte[1]
 
     images = [r for r in tous if r[0] >= tick and (fin is None or r[0] <= fin)] if run or fin else choix
     if (run or fin) and [r[0] for r in images] != list(range(tick, tick + len(images))):
@@ -313,7 +320,8 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     suivi, jeu = [[]] * len(images), None
     cases, en_plus = lire_catalogue(catalogue) if catalogue else ([], [])
     if objets:
-        jeu = sprites.Poses(images, sprites.lire(objets), DIST[:, pal].argmin(1)[cram][16:], en_plus, bool(en_plus) and not run)
+        jeu = sprites.Poses(images, sprites.lire(objets),
+                            np.array(carte[0]) if carte else DIST[:, pal].argmin(1)[cram][16:], en_plus, bool(en_plus) and not run)
         suivi = jeu.suivi
         garde, memo = (hud > 0) @ (DIST == 0)[:, pal], {}   # couleurs du terrain dont le HUD se sert
 
@@ -325,7 +333,7 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
             for c, e in enumerate(place):
                 u[e] = int(garde[c])
             return 2000 * min(sum(u[i:i + NSWAP]) for i in range(1, 17 - NSWAP))
-        place = jeu.ordre(penalite)
+        place = list(range(16)) if carte else jeu.ordre(penalite)
         pal = [pal[place.index(e)] for e in range(16)]
     debut = 1
     if verrou:
@@ -365,12 +373,14 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         for _, v, _, _ in images:
             change |= (np.frombuffer(v, np.uint8)[:16384].reshape(512, 32) != base).any(1)
         animes |= {nom for z, nom, _ in cases if z == 1 and change[nom & 511]}
-    groupes = animations(images, vus, animes)
+    groupes, fiches = animations(images, vus, animes), []
     for z in (2, 0, 1):
         for nom, (_, c) in vus[z].items():
             o = octets((v_hud if z == 0 else v_ter)[c])
             if z == 2 and (nom in vus[0] or nom in vus[1]):
                 continue
+            if o not in stock:
+                fiches.append(vus[z][nom][0] + bytes((nom >> 9 & 7 | (z == 0) << 7,)))
             i = stock.setdefault(o, len(stock))
             if z == 1 and nom in vus[0] and table[nom] != i & 255:
                 conflits += 1
@@ -378,13 +388,14 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     entete = bytearray(18)
     entete[0] = len(stock) if groupes else 255
     cellules = list(stock)
-    for j, (liste, contenus, _, _) in enumerate(groupes):
+    for j, (liste, contenus, _, bruts) in enumerate(groupes):
         entete[2 + 2 * j:4 + 2 * j] = bytes((len(cellules), len(liste)))
         for p, dessins in enumerate(contenus):
             for i, nom in enumerate(liste):
                 if not p:
                     table[nom] = len(cellules)
                 cellules.append(octets(v_ter[cellule({nom & 511: dessins[nom & 511]}, nom)]))
+                fiches.append(bruts[p][nom & 511] + bytes((nom >> 9 & 7,)))
                 if len(cellules) > 255:
                     sys.exit('plus de 255 cellules avec les tuiles animees')
         print(f'groupe anime {j} : {len(liste)} cellules, {len(contenus)} phases')
@@ -411,13 +422,17 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     o = b''.join(cellules)
     b[0x1800:0x1800 + len(o)] = o
     open(sortie, 'wb').write(b)
+    if sources:
+        open(sources, 'wb').write(bytes(v_ter) + bytes(v_hud) + b''.join(fiches))
 
     if run:
         parcours(images, run, v_ter, v_hud, pal, pal_hud, verrou, suivi, [q[2] for q in groupes])
     if jeu:
-        plans = jeu.convertir(place, DIST[np.ix_(pal, pal)])
-        b = jeu.banques(plans)
-        open(poses, 'wb').write(b''.join(b))
+        if poses:
+            plans = jeu.convertir(place, DIST[np.ix_(pal, pal)])
+            b = jeu.banques(plans)[0]
+            open(poses, 'wb').write(b)
+            print(f'{len(jeu.blocs)} poses, {len(plans)} plans, {len(b) // 16384} banques')
         if fixes:
             open(fixes, 'wb').write(jeu.banque_fixes(place))
             for i, q in jeu.fixes.items():
@@ -425,7 +440,6 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         if index:
             open(index, 'w').write(''.join(f'{c} {i}\n' for c, i in jeu.cles) + ''.join(
                 f'anim {j} {p} {x} {t.hex()}\n' for j, q in enumerate(groupes) for p, d in enumerate(q[3]) for x, t in d.items()))
-        print(f'{len(jeu.blocs)} poses, {len(plans)} plans, {len(b)} banques')
     e = ecran_sms(vram, regs, bord)
     h = 16 if verrou else 0
     if reference:
@@ -459,9 +473,16 @@ if __name__ == '__main__':
     a.add_argument('--fixes')
     a.add_argument('--catalogue')
     a.add_argument('--index')
+    a.add_argument('--carte')
+    a.add_argument('--nom')
+    a.add_argument('--sources')
     o = a.parse_args()
     if o.fixes and not o.objets:
         a.error('--fixes demande --objets')
-    if bool(o.objets) != bool(o.poses):
-        a.error('--objets et --poses vont ensemble')
-    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes, o.catalogue, o.index)
+    if bool(o.objets) != bool(o.poses or o.carte):
+        a.error('--objets va avec --poses ou --carte')
+    if bool(o.carte) != bool(o.nom):
+        a.error('--carte et --nom vont ensemble')
+    c = json.load(open(o.carte)) if o.carte else None
+    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes, o.catalogue, o.index,
+         c and (c['carte'], c['palettes'][o.nom]), o.sources)

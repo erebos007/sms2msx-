@@ -70,24 +70,20 @@ msx_14E2:
 OCTETS = lambda b: ''.join('        defb ' + ','.join(map(str, b[i:i + 16])) + '\n' for i in range(0, len(b), 16))
 
 
-def table_partie(rom, partie, dossier):
-    """Banque de tables d'une partie, vue en $8000 : poses du heros, poses des autres objets, etapes de l'animation du decor."""
+B_POSES, TROU_MOTEUR, TROU_BOOT = 18, 0x2800, 0x1400      # place laissee au moteur (banque 17), au demarrage et au menu (0)
+
+
+def etapes(rom, partie, index):
+    """Etapes de l'animation du decor : pour chacune, deux fois groupe et phase (255 = rien)."""
     mot = lambda a: rom[a] | rom[a + 1] << 8
-    cles, anim = {}, {}
-    for l in open(dossier / 'index.txt'):
+    anim = {}
+    for l in open(index):
         q = l.split()
         if q[0] == 'anim':
             anim.setdefault((int(q[1]), int(q[2])), {})[int(q[3])] = bytes.fromhex(q[4])
-        else:
-            cles[int(q[0])] = int(q[1])
-    ninja = [cles.get(0x10000 + i, 255) for i in range(256)]
-    autres = {c: n for c, n in cles.items() if c < 0x10000}
-    pages = sorted({c >> 8 for c in autres})
-    haut = [pages.index(h) if h in pages else 255 for h in range(256)]
-    page = [autres.get(h << 8 | b, 255) for h in pages for b in range(256)]
     d = mot(0x20BC + 2 * partie)                    # sub_1983, sub_1992, loc_0B18
     n, t1, t2, banque = rom[d], mot(d + 1), mot(d + 3), rom[d + 5]
-    etapes, melees = [], 0
+    r, melees = [], 0
     for i in range(n):
         dest, source, k = mot(t1 + 4 * i) & 0x3FFF, mot(t1 + 4 * i + 2), rom[mot(t2 + 2 * i)]
         s = banque * 0x4000 + (source & 0x3FFF)
@@ -95,35 +91,121 @@ def table_partie(rom, partie, dossier):
         vus = {g for g, t in anim.items() if all(charge.get(x) == o for x, o in t.items())}
         vus = {(j, min(p for i, p in vus if i == j)) for j, _ in vus}
         melees += len(vus) > 2
-        etapes += (sorted(vus) + [(255, 0)] * 2)[:2]
+        r += (sorted(vus) + [(255, 0)] * 2)[:2]
     if melees:
         print(f'partie {partie >> 2}-{partie & 3} : {melees} etapes touchent plus de deux groupes, deux suivis')
-    b = bytes(ninja + haut + page).ljust(0x3E00, b'\xff') + bytes(x for e in etapes for x in e)
-    assert len(b) <= 0x4000 and n < 129
-    return b.ljust(0x4000, b'\xff'), n
+    assert n < 129
+    return bytes((n,)) + bytes(x for e in r for x in e)
+
+
+def catalogue(chemin):
+    """Tuiles des cases et des poses d'un catalogue (format : convert.py)."""
+    d, p, cases, poses = chemin.read_bytes(), 0, set(), set()
+    while p < len(d):
+        if d[p] < 3:
+            cases.add(d[p + 3:p + 35])
+            p += 35
+        else:
+            k = d[p + 9]
+            p += 10 + 3 * k
+            poses |= {d[p + 32 * i:p + 32 * i + 32] for i in range(k)}
+            p += 32 * k
+    return cases, poses
+
+
+def trous(rom, cases, poses):
+    """Zones de la ROM SMS qui ne contiennent que des motifs de sprites : l'affichage ne les lit plus."""
+    libre = bytearray(len(rom))
+    for tuiles, v in ((poses, 1), (cases, 0)):
+        for t in tuiles:
+            o = rom.find(t)
+            while o >= 0:
+                libre[o:o + 32] = bytes((v,)) * 32
+                o = rom.find(t, o + 1)
+    r = []
+    for b in range(0x8000, len(rom), 0x4000):       # la banque 1 du jeu reste en page 1 : ne pas y toucher
+        for m in re.finditer(b'\1{2048,}', libre[b:b + 0x4000]):
+            r.append((b + m.start(), b + m.end()))
+    return r
 
 
 def tables(rom, donnees, sortie):
-    """donnees : un dossier par partie, nomme stage et acte du jeu (02, 03, 11...), avec ps, poses, fixes et index.txt."""
-    rom, sortie = open(rom, 'rb').read(), Path(sortie)
+    """donnees : un dossier par partie, nomme stage et acte du jeu (02, 03, 11...), et commun, rempli par commun.py poses.
+    Ecrit tables.inc, banques.inc, poses.bin, et donnees.txt : ce que ranger() pose dans les trous."""
+    rom, sortie, donnees = open(rom, 'rb').read(), Path(sortie), Path(donnees)
     niv = (0, 2, 5, 7)
     couleurs = b''.join(bytes((niv[c & 3] << 4 | niv[c >> 4], niv[c >> 2 & 3])) for c in range(64))
-    fiches, suite, banque, vues = [0] * 160, b'', 18, {}
-    for d in sorted(Path(donnees).iterdir()):
-        if not (d / 'ps.bin').exists():
-            continue
-        p = int(d.name[0]) * 4 + int(d.name[1])
-        t, n = table_partie(rom, p, d)
-        f = []
-        for q in ((d / 'ps.bin').read_bytes(), (d / 'poses.bin').read_bytes(), (d / 'fixes.bin').read_bytes(), t):
-            if q not in vues:
-                vues[q], banque, suite = banque, banque + len(q) // 0x4000, suite + q
-            f.append(vues[q])
-        fiches[5 * p:5 * p + 5] = f + [n]
-    assert banque <= 256, f'{banque} banques, 256 au plus'
-    (sortie / 'parties.bin').write_bytes(suite)
-    (sortie / 'tables.inc').write_text('couleurs:\n' + OCTETS(couleurs) + 'parties:                        ; ecran, poses, fixes, tables, etapes ; 0 = absente\n' + OCTETS(fiches))
-    (sortie / 'banques.inc').write_text('defc pose_ninja = $8000\ndefc pose_haut = $8100\ndefc pose_autres = $8200\ndefc anim_table = $BE00\n')
+    # Poses communes, et ou les trouver : le heros par numero, les autres par l'adresse de leur dessin
+    commun = donnees / 'commun'
+    poses = bytearray((commun / 'poses.bin').read_bytes())
+    cles = {int(a): int(b) for a, b in (l.split() for l in open(commun / 'poses.idx'))}
+    fin = lambda a, b: b - next((i for i in range(b - a) if poses[b - 1 - i] != 255), b - a)
+    base = fin(0, 0x3FFF) + 255 & ~255
+    ninja = [cles.get(0x10000 + i, 0) for i in range(256)]
+    haut, listes = [0] * 256, bytearray()
+    for h in range(256):
+        q = [(c & 255, a) for c, a in cles.items() if c >> 8 == h]
+        if q:
+            haut[h] = 0x8000 + base + 0x400 + len(listes)
+            listes += bytes((len(q),)) + b''.join(bytes((c, a & 255, a >> 8)) for c, a in q)
+    t = b''.join(bytes(x & 255 for x in v) + bytes(x >> 8 for x in v) for v in (ninja, haut)) + listes
+    assert base + len(t) <= 0x3FFF
+    poses[base:base + len(t)] = t
+    motifs = poses[0x3FFF]
+    libres = [(B_POSES, base + len(t), 0x3FFF)]
+    for b, p in ((motifs, 32), (len(poses) // 0x4000 - 1, 16)):
+        libres.append((B_POSES + b, fin(b * 0x4000, b * 0x4000 + 0x4000) - b * 0x4000 + p - 1 & -p, 0x4000))
+    (sortie / 'poses.bin').write_bytes(poses)
+    suivante = B_POSES + len(poses) // 0x4000
+    # Tuiles du decor, chacune une fois
+    parties = [d for d in sorted(donnees.iterdir()) if (d / 'ps.bin').exists()]
+    tuiles, cases, motifs_poses = {}, set(), set()
+    for d in parties:
+        q = (d / 'sources.bin').read_bytes()
+        for i in range(64, len(q), 33):
+            tuiles.setdefault(q[i:i + 32], len(tuiles))
+        c, p = catalogue(d / 'cat.bin')
+        cases |= c
+        motifs_poses |= p
+    assert len(tuiles) <= 2048, len(tuiles)
+    for a, b in trous(rom, cases, motifs_poses):
+        libres.append((1 + a // 0x4000, a % 0x4000, (b - 1) % 0x4000 + 1))
+    libres += [(17, TROU_MOTEUR, 0x4000), (0, TROU_BOOT, 0x4000)] + [(b, 0, 0x4000) for b in range(suivante, 32)]
+    total, pose = sum(c - b for _, b, c in libres), []
+
+    def placer(o, pas=1):
+        """Le plus petit trou qui suffit."""
+        q = [(c - b, n) for n, (_, b, c) in enumerate(libres) if c - (b + pas - 1 & -pas) >= len(o)]
+        if not q:
+            sys.exit(f'plus de place pour {len(o)} octets ; il reste {sorted(c - b for _, b, c in libres)[-5:]}')
+        n = min(q)[1]
+        b, a, c = libres[n]
+        a = a + pas - 1 & -pas
+        libres[n] = b, a + len(o), c
+        pose.append((b, a, o))
+        return b, 0x8000 + a
+    octets = b''.join(tuiles)
+    groupes = [placer(octets[i:i + 0x2000], 32) for i in range(0, len(octets), 0x2000)]
+    fiches = {}
+    for d in parties:
+        p, ps, src = int(d.name[0]) * 4 + int(d.name[1]), (d / 'ps.bin').read_bytes(), (d / 'sources.bin').read_bytes()
+        cel = [(tuiles[src[i:i + 32]], src[i + 32]) for i in range(64, len(src), 33)]
+        assert len(cel) & 255 == ps[0x1740]
+        noms = [(n, ps[n]) for n in range(4096) if ps[n]]
+        fiches[p] = (ps[0x1700:0x1778] + src[:64] + etapes(rom, p, d / 'index.txt') + bytes((len(cel) & 255,))
+                     + b''.join((n | (f & 7) << 11 | (f & 128) << 8).to_bytes(2, 'little') for n, f in cel)
+                     + len(noms).to_bytes(2, 'little') + b''.join(n.to_bytes(2, 'little') + bytes((c,)) for n, c in noms)
+                     + (commun / f'{d.name}.fix').read_bytes().rstrip(b'\xff'))
+    adresses = [(0, 0)] * 32
+    for p in sorted(fiches, key=lambda p: -len(fiches[p])):
+        adresses[p] = placer(fiches[p])
+    print(f'{len(tuiles)} tuiles de decor, {len(parties)} parties : {sum(map(len, fiches.values())) // 1024} Ko ; '
+          f'libre {sum(c - b for _, b, c in libres) // 1024} Ko sur {total // 1024}')
+    (sortie / 'donnees.txt').write_text(''.join(f'{b} {a} {o.hex()}\n' for b, a, o in pose))
+    fiche = lambda q: OCTETS(b''.join(bytes((b, a & 255, a >> 8)) for b, a in q))
+    (sortie / 'tables.inc').write_text('couleurs:\n' + OCTETS(couleurs) + 'parties:                        ; banque, adresse ; 0 = absente\n'
+                                       + fiche(adresses) + 'm4til_banks:\n' + fiche(groupes))
+    (sortie / 'banques.inc').write_text(f'defc pose_ninja = ${0x8000 + base:04X}\ndefc pose_haut = ${0x8200 + base:04X}\n')
 
 
 def symboles(carte):
@@ -143,11 +225,12 @@ def lier(carte, src):
             m.write(f'{n} equ ${s[n]:04X}\n')
 
 
-def ranger(bins, sortie):
-    b = Path(bins)
+def ranger(bins, rom, sortie):
+    b, rom = Path(bins), open(rom, 'rb').read()
     lire = lambda p: p.read_bytes()
     boot, liaison, moteur, menu = (lire(b / f'foret_{n}.bin') for n in ('BOOT', 'LIAISON', 'MOTEUR', 'MENU'))
-    assert len(boot) <= 0x100 and len(liaison) <= 0x800 and len(moteur) <= 0x4000, (len(boot), len(liaison), len(moteur))
+    assert len(boot) <= 0x100 and len(liaison) <= 0x800 and len(moteur) <= TROU_MOTEUR and 0x900 + len(menu) <= TROU_BOOT, (
+        len(boot), len(liaison), len(moteur), len(menu))
     sms = lire(b / 'fixe.bin')
     assert len(sms) == 0x8000
     for i in range(2, 16):
@@ -155,9 +238,18 @@ def ranger(bins, sortie):
         assert len(q) == 0x4000, i
         sms += q
     r = ((boot.ljust(0x100, b'\xff') + liaison).ljust(0x900, b'\xff') + menu).ljust(0x4000, b'\xff') + sms + moteur.ljust(0x4000, b'\xff')
-    r += lire(b / 'parties.bin')
+    r = bytearray((r + lire(b / 'poses.bin')).ljust(0x80000, b'\xff'))
+    for l in open(b / 'donnees.txt'):
+        q, a, o = l.split()
+        a, o = int(q) * 0x4000 + int(a), bytes.fromhex(o)
+        if 0 < int(q) < 17:                         # trou de la ROM SMS : bien les octets attendus, pas du code deplace
+            assert r[a:a + len(o)] == rom[a - 0x4000:a - 0x4000 + len(o)], hex(a)
+        else:
+            assert set(r[a:a + len(o)]) <= {255}, hex(a)
+        r[a:a + len(o)] = o
+    assert len(r) == 0x80000, len(r)
     print(f'liaison {len(liaison)} octets, moteur {len(moteur)}, cartouche {len(r) // 1024} Ko')
-    open(sortie, 'wb').write(r.ljust(1 << (len(r) - 1).bit_length(), b'\xff'))
+    open(sortie, 'wb').write(r)
 
 
 globals()[sys.argv[1]](*sys.argv[2:])
