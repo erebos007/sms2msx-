@@ -92,7 +92,7 @@ defc M4SPR_MAP  = $2000
 defc M4SPR_MAPN = 4096
 defc M4TIL_RAM  = $F500
 defc M4FIX_RAM   = $FA00
-defc M4ANI_RAM   = $FB00
+defc M4ANI_RAM   = $0600           ; dans SEG_DECOR
 defc M4BG_RAM    = $FC30
 defc M4HUD_RAM   = $FD00
 
@@ -1314,7 +1314,9 @@ po_2:   call m4bg_work
 
 ; ---------------------------------------------------------------- chargement, interruptions coupees
 initialiser:
+        call seg_decor
         call m4bg_init
+        call seg_jeu
         ld   hl,64
         ld   (HUD_DE),hl
         ret

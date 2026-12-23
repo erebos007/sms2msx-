@@ -92,6 +92,10 @@ defc M4BG_CELLS = $9800
 
 ; ---------------------------------------------------------------- mise en route
 m4bg_init:
+IFDEF M4ANI_RAM
+        xor  a                  ; m4bg_idle peut servir avant le premier ecran
+        ld   (m4ani_busy),a
+ENDIF
         ld   hl,m4bg_regs
 m4bg_i1:
         ld   a,(hl)
@@ -576,11 +580,15 @@ m4bg_slot:
 
 ; Sections interdites aux interruptions : 120 T au plus, pour ne pas gener la coupure du HUD.
 ; La copie suivante est calculee pendant que le VDP execute la precedente.
-; Entre deux petits travaux : une cellule de colonne si le VDP est libre deja, sinon rien. Preserve IX, IY et l'autre jeu.
+; Entre deux petits travaux : une cellule de colonne, ou une copie d'animation, si le VDP est libre deja, sinon rien. Preserve IX, IY et l'autre jeu.
 m4bg_pump:
         ld   a,(m4bg_qn)
         or   a
+IFDEF M4ANI_RAM
+        jp   z,m4bg_pu1
+ELSE
         ret  z
+ENDIF
 IFDEF M4FIX_RAM
         ld   a,(m4fix_seq)
         or   a
@@ -697,6 +705,18 @@ IFDEF M4ANI_RAM
 m4bg_idle:
         call m4bg_work
         ret  nz
+        jr   m4bg_pu2
+m4bg_pu1:                       ; de m4bg_pump, colonnes a jour : seulement si l'animation est en retard
+        ld   a,(m4ani_late)
+        cp   M4ANI_LATE
+        ret  c
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)
+        ld   hl,m4fix_busy
+        or   (hl)
+        ret  nz
+ENDIF
+m4bg_pu2:
         ld   a,(m4ani_busy)
         or   a
         ret  z

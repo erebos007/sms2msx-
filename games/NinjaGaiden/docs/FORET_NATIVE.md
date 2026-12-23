@@ -12,7 +12,7 @@ Une partie = un stage et un acte du jeu, un dossier de même nom dans `NG_DATA` 
    Pour voir toutes les salles sans savoir jouer : écrire salle, y, x en `$DFD3-5` et faire recharger le jeu (`$C80D` ≠ 0, `$DFC8` = 0).
 2. Catalogue : `tools/catalogue_foret.py ROM cat.bin POSES.bin NOMS.bin`.
 3. Couleurs communes : `commun.py carte carte.json "02=02.dump;150;02/cat.bin" … --exactes 2,3,4,5,6` (les couleurs de Ryu). Image 720 pour 73.
-4. Conversion : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --catalogue cat.bin --index index.txt`.
+4. Tuiles animées, lues dans la table du jeu : `foret.py animations ROM.sms STAGE_ACTE anims.txt`. Puis conversion, avec `--animations anims.txt` : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --catalogue cat.bin --index index.txt`.
 5. Personnages : `commun.py poses NG_DATA/commun carte.json 02=NG_DATA/02 …`.
 6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : ASCII16, 512 Ko, dont 26 Ko libres.
    Il faut 64 Ko de RAM avec memory mapper.
@@ -67,13 +67,13 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 ### Les 27 parties
 
 - 26 parcours au hasard de 1 600 pas, un par partie sauf le 8-2 : RAM identique à la SMS, hors écarts connus ci-dessus.
-- 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et eau et lave (voir Limites).
+- 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et eau et lave quand la capture tombe pendant un changement de dessin (voir Limites).
 - Vitesse 47 à 50 pas par seconde, 26 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
 - Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
 
 ## Limites
 
-- Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : plus de 4 cases animées par colonne. Une partie reste figée ou en retard.
+- Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : toute la surface bouge, mais un passage complet prend jusqu'à 0,27 s quand l'écran est chargé, contre 0,08 s par dessin sur SMS. Des dessins sont alors sautés, et le changement balaie l'écran colonne par colonne.
 - Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : le changement de décor est immédiat, sans fondu par cases.
 - Un dessin vu sous plusieurs contenus de tuiles ne garde que le plus fréquent.
 - Pas de titre, d'introduction, de scène entre les stages, d'écran « continuer » ni de fin.

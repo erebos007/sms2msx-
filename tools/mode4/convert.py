@@ -38,6 +38,8 @@ parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm, en u
 rangees par commun.py, pas ici.
 --sources FICHIER : de quoi refaire les cellules depuis les tuiles SMS : entree MSX des 32 couleurs CRAM pour le terrain,
 puis pour le HUD, puis par cellule : 32 octets de tuile, 1 octet (bits 0-2 = miroirs et palette du nom SMS, bit 7 = HUD).
+--animations : tuiles animees du decor, d'apres la ROM du jeu, au lieu de les reconnaitre sur le releve. Une ligne
+« groupe phase tuile contenu » par dessin (32 octets en hexadecimal).
 --index : une ligne « cle numero » par pose du catalogue, puis « anim groupe phase tuile contenu » par tuile animee.
 
 Non gere : colonnes de droite verrouillees (bit 7 du registre 0), registres changes en cours d'image, priorite du
@@ -276,8 +278,33 @@ def animations(images, vus, animes):
     return r
 
 
+def animations_rom(images, vus, chemin):
+    """Comme animations(), mais les groupes et leurs dessins viennent d'un fichier."""
+    lus = {}
+    for l in open(chemin):
+        g, p, x, t = l.split()
+        lus.setdefault(int(g), {}).setdefault(int(p), {})[int(x)] = bytes.fromhex(t)
+    r = []
+    for g, phases in sorted(lus.items()):
+        phases = [phases[p] for p in range(len(phases))]
+        liste = sorted(n for n in vus[1] if n & 511 in phases[0] and n not in vus[0])
+        if not liste:
+            continue
+        utiles = {n & 511 for n in liste}
+        phases = [{x: t for x, t in d.items() if x in utiles} for d in phases]
+        contenus = [{x: motifs(np.frombuffer(t + bytes(32 * 511), np.uint8))[0] for x, t in d.items()} for d in phases]
+        suite, p = [], 0
+        for _, v, _, _ in images:
+            p = next((i for i, d in enumerate(phases) if all(v[32 * x:32 * x + 32].tobytes() == t for x, t in d.items())), p)
+            suite.append(p)
+        r.append((liste, contenus, suite, phases))
+    if len(r) > 8:
+        sys.exit('plus de 8 groupes animes')
+    return r
+
+
 def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None,
-         catalogue=None, index=None, carte=None, sources=None):
+         catalogue=None, index=None, carte=None, sources=None, anims=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -373,7 +400,7 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         for _, v, _, _ in images:
             change |= (np.frombuffer(v, np.uint8)[:16384].reshape(512, 32) != base).any(1)
         animes |= {nom for z, nom, _ in cases if z == 1 and change[nom & 511]}
-    groupes, fiches = animations(images, vus, animes), []
+    groupes, fiches = animations_rom(images, vus, anims) if anims else animations(images, vus, animes), []
     for z in (2, 0, 1):
         for nom, (_, c) in vus[z].items():
             o = octets((v_hud if z == 0 else v_ter)[c])
@@ -476,6 +503,7 @@ if __name__ == '__main__':
     a.add_argument('--carte')
     a.add_argument('--nom')
     a.add_argument('--sources')
+    a.add_argument('--animations')
     o = a.parse_args()
     if o.fixes and not o.objets:
         a.error('--fixes demande --objets')
@@ -485,4 +513,4 @@ if __name__ == '__main__':
         a.error('--carte et --nom vont ensemble')
     c = json.load(open(o.carte)) if o.carte else None
     main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes, o.catalogue, o.index,
-         c and (c['carte'], c['palettes'][o.nom]), o.sources)
+         c and (c['carte'], c['palettes'][o.nom]), o.sources, o.animations)

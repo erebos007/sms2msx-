@@ -2,6 +2,7 @@
 """Etapes Python de build-foret.sh.
 
   foret.py adapter SRC            remplace, dans les sources deja traitees par patch_sources.py, les routines d'affichage
+  foret.py animations ROM.sms STAGE_ACTE SORTIE   dessins des tuiles animees, pour convert.py --animations
   foret.py tables ROM.sms INDEX.txt POSES.bin SORTIE  tables.inc et banques.inc
   foret.py lier FORET.map SRC     adresses de la liaison -> materiel.inc
   foret.py ranger BIN DONNEES SORTIE.rom"""
@@ -74,6 +75,28 @@ OCTETS = lambda b: ''.join('        defb ' + ','.join(map(str, b[i:i + 16])) + '
 
 
 B_POSES, TROU_MOTEUR, TROU_BOOT = 18, 0x2800, 0x1400      # place laissee au moteur (banque 17), au demarrage et au menu (0)
+
+
+def animations(rom, partie, sortie):
+    """Dessins des tuiles animees de la partie (stage et acte, « 30 »), pour convert.py --animations."""
+    rom, partie = open(rom, 'rb').read(), int(partie[0]) * 4 + int(partie[1])
+    mot = lambda a: rom[a] | rom[a + 1] << 8
+    d = mot(0x20BC + 2 * partie)                    # sub_1983, sub_1992, loc_0B18
+    n, t1, t2, banque = rom[d], mot(d + 1), mot(d + 3), rom[d + 5]
+    ecrits = {}                                     # tuile -> {etape: dessin}
+    for i in range(n if n < 129 else 0):
+        dest, source, k = (mot(t1 + 4 * i) & 0x3FFF) // 32, mot(t1 + 4 * i + 2), rom[mot(t2 + 2 * i)]
+        s = banque * 0x4000 + (source & 0x3FFF)
+        for j in range(k):
+            ecrits.setdefault(dest + j, {})[i] = rom[s + 32 * j:s + 32 * j + 32]
+    groupes = {}                                    # tuiles toujours ecrites aux memes etapes
+    for x, e in ecrits.items():
+        groupes.setdefault(tuple(e), []).append(x)
+    with open(sortie, 'w') as f:
+        for g, (etapes_g, tuiles) in enumerate(groupes.items()):
+            phases = dict.fromkeys(tuple(ecrits[x][i] for x in tuiles) for i in etapes_g)
+            for p, dessin in enumerate(phases):
+                f.writelines(f'{g} {p} {x} {t.hex()}\n' for x, t in zip(tuiles, dessin))
 
 
 def etapes(rom, partie, index):

@@ -58,7 +58,7 @@ Les relevés, banques, images et ROM contiennent des graphismes du jeu : ne pas 
 1. Définir `M4BG_RAM` (174 octets), puis inclure `mode4_bg.inc`.
 2. `m4bg_init` une fois ; placer la banque de l'écran en `$8000`, puis `m4bg_load` et `m4bg_show`.
 3. À chaque pas du jeu, dans cet ordre : `m4bg_column` pour la colonne que le jeu vient d'écrire, puis `m4bg_scroll`, avec B = position de la caméra (registre 8 SMS changé de signe) et C = registre 9.
-4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes. Avec des tuiles animées, `m4bg_idle` à la place, là seulement : l'animation ne prend alors que du temps perdu.
+4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes. Avec des tuiles animées, `m4bg_idle` à la place, là seulement : l'animation ne prend alors que du temps perdu. Exception : quand un passage dure plus de `M4ANI_LATE` phases (2 par défaut, 255 = jamais), `m4bg_pump` l'aide pendant les calculs du jeu, au prix de quelques images.
 5. `m4bg_vblank` à chaque VBlank, `m4bg_line` en tête de `H.KEYI`.
 
 Avec des personnages, en plus :
@@ -75,7 +75,7 @@ Avec des objets immobiles (bonus, coffres, portes) :
 
 Avec un HUD qui change (score, temps, barres de vie) : définir `M4HUD_RAM` (130 octets, adresse multiple de 256), inclure `mode4_hud.inc`, et appeler `m4hud_put` là où le jeu SMS écrit ses noms dans les deux rangées du haut. Banque de l'écran en `$8000`. Rien d'autre : `m4bg_load` prépare tout et `m4bg_work` dessine.
 
-Avec des tuiles animées : définir `M4ANI_RAM` (293 octets, adresse multiple de 256), inclure `mode4_anim.inc`, et appeler `m4ani_set` (A = groupe, B = phase) là où le jeu SMS renvoie leurs motifs.
+Avec des tuiles animées : définir `M4ANI_RAM` (1 120 octets, adresse multiple de 256), inclure `mode4_anim.inc`, et appeler `m4ani_set` (A = groupe, B = phase) là où le jeu SMS renvoie leurs motifs.
 
 **Frameskip adaptatif.** Si le jeu est en retard d'un pas, ou si une image prête attend encore son décor (`m4bg_wants`), ne pas construire l'image de ce pas, trois fois de suite au plus. Les colonnes, elles, sont toujours données. Exemple : `p_3` à `p_5` dans `replay.asm`.
 
@@ -90,6 +90,7 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - Sans `--parcours`, `--fin N` lit quand même les images jusqu'à N : palette, tuiles animées et objets immobiles en viennent. Avec un catalogue, seules ses poses sont gardées.
 - Tuile animée : une case connue du seul catalogue est animée aussi, si son motif change pendant le relevé.
 - `convert.py --catalogue CAT.bin` ajoute des tuiles et des poses jamais vues dans le parcours. Enregistrements : `1` (HUD) ou `2` (décor), nom sur 2 octets, 32 octets de tuile ; `3` (pose), clé sur 4 octets, poids sur 4 octets, nombre `n`, `n` × (dy, dx, tuile), `n` × 32 octets.
+- `convert.py --animations FICHIER` donne les tuiles animées au lieu de les deviner : une ligne `groupe phase tuile contenu` par image de tuile, `contenu` étant ses 32 octets SMS en hexadécimal. À préférer quand le code du jeu en a la table : le relevé ne voit que ce qui passe à l'écran. Un groupe = des tuiles toujours changées ensemble.
 - `convert.py --index INDEX.txt` donne le numéro de chaque pose (`clé numéro`) et de chaque tuile animée (`anim groupe phase tuile contenu`), pour faire le lien avec le code du jeu.
 - `$9758` de la banque d'écran : couleur SMS (0 à 31) de chaque couleur MSX, pour les fondus.
 - `M4BG_NAMES` peut être défini avant l'inclusion, pour lire la table de noms du jeu.
@@ -156,7 +157,7 @@ Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié su
 
 ## Limites
 
-- Tuiles animées : 8 groupes, 4 cases par colonne. Au-delà, ou sous un bonus, la case reste figée. Pas de motifs du HUD changés en cours de jeu.
+- Tuiles animées : 8 groupes, 7 bandes par colonne (une bande = des cases identiques l'une sous l'autre, hauteur libre). Au-delà, ou sous un bonus, la case reste figée. Une grande surface (chute d'eau, lave) est étirée par le VDP : une copie par bande, une seule pour plusieurs colonnes semblables. Si un passage dure plus qu'une phase, l'animation en saute. Pas de motifs du HUD changés en cours de jeu.
 - HUD : seuls les caractères vus dans le relevé sont convertis. Relever un parcours où ils apparaissent tous.
 - Objets immobiles : 32 × 32 pixels et 15 poses au plus, 6 à la fois, sans recouvrement entre eux. Un personnage passe toujours devant.
 - Sprites SMS de 8 × 8 seulement, 512 plans (réglable par `M4SPR_PLANS`, multiple de 256) et 256 poses par stage au plus, sauf avec `commun.py` (fiches des poses : 16 Ko). Pas de sprite derrière le décor (priorité des tuiles).
