@@ -1,6 +1,8 @@
-# Ninja Gaiden SMS vers MSX2+ : avis d'architecture (23/12/2026, version corrigée)
+# Ninja Gaiden SMS vers MSX2+ : avis d'architecture (23/12/2026, version 3)
 
-**Ce qui change par rapport à la première version**
+**Ce qui change dans la version 3** : le contrat du portage est posé en §0 et l'interface vérifiée contre lui ; la cadence adaptative de Penguin Land et Ghouls'n Ghosts est intégrée (§6) ; le débit VDP du fond animé est corrigé (§3).
+
+**Ce qui avait changé dans la version 2**
 
 | Sujet | Première version | Version corrigée |
 |---|---|---|
@@ -21,13 +23,40 @@ Base : le brief, la branche `work/ninja-gaiden` au commit 9832b70 (ADR et journa
 
 ---
 
+## 0. Contrat du portage
+
+1. **Logique et comportement : repris du code d'origine**, sans déduction ni invention.
+2. **Affichage : libre**, mais le résultat doit être le plus fidèle possible à l'original.
+3. **Cadence adaptative autorisée** : on peut sauter des présentations, jamais des ticks.
+
+Ce que cela impose au moteur :
+
+- Pas d'interpolation ni de position prédite entre deux ticks : on n'affiche que des états calculés par le code d'origine.
+- Aucune décision d'affichage (objet réduit, en rotation, non dessiné) ne doit être écrite dans la RAM du jeu.
+- Toute accroche doit laisser la RAM et les registres relus par le jeu comme l'original les laisse.
+
+### La frontière est propre [SMS]
+
+| Élément | Qui le relit | Conclusion |
+|---|---|---|
+| Table de sprites `$C300` | `SAT_Upload` seulement (4 parcours) | Libre : la logique ne la consulte pas |
+| Région `$DFF1` | `$0B3D` seulement (recherche dans toute la ROM) | N'agit que sur une attente d'affichage |
+| Parité `$DFF9` | `SAT_Upload` et `$0B3D` seulement (toute la ROM) | Libre |
+| Table de noms en VRAM | 5 lectures de collision | **Contractuelle** : copie RAM exacte |
+| Boucle `$1A3C` | – | **Contractuelle** : supprime les objets hors écran |
+| Gestionnaire VBlank | Envois vidéo, puis son en banque 7 | Aucune logique vue dans les parties lues ; à confirmer dans les sources |
+
+La recherche dans la ROM ne trouve que les accès directs à l'adresse. Un accès par pointeur calculé reste possible : à confirmer dans vos sources.
+
+---
+
 ## 1. Verdict
 
-**L'architecture tient, et 50 images/s est réaliste pour les actes ordinaires.** Les combats demandent un second mode de rendu. Quatre points du plan sont à corriger avant d'écrire le moteur.
+**L'architecture tient, et 50 images/s est réaliste pour les actes ordinaires.** Les combats demandent un second mode de rendu, et la cadence adaptative donne la marge pour l'absorber. Quatre points du plan sont à corriger avant d'écrire le moteur.
 
 | # | Point | Mesure | Conséquence |
 |---|---|---|---|
-| 1 | « Seule la colonne entrante est dessinée » est faux | Des tuiles de fond sont animées toutes les 4 images : 112 à 119 cellules au 3-1, 160 au 5-2, 260 au 3-2, 440 au 3-0 [SMS] | Ce sera le premier poste VDP. Au 3-0, la cadence d'origine est impossible en bitmap |
+| 1 | « Seule la colonne entrante est dessinée » est faux | Des tuiles de fond sont animées toutes les 4 images : 112 à 119 cellules au 3-1, 160 au 5-2, 260 au 3-2, 440 au 3-0 [SMS] | Ce sera le premier poste VDP. Au 3-0, la cadence d'origine saturerait le VDP |
 | 2 | La limite de 8 plans par ligne est sous-estimée | Avec les vrais objets et la fusion 16×16, au moins une ligne dépasse 8 plans dans 23 % des images des actes ordinaires, et dans 70 % des actes 3 et du 7-2 [SMS] | Il faut une version réduite des poses et un rendu séparé pour les combats |
 | 3 | La priorité du fond sur les sprites n'est pas traitée | Bit 12 de la table de noms : 64 cellules (le HUD) partout, et en moyenne jusqu'à 245 cellules de plus au 5-3 [SMS] | Le V9958 n'a pas cette fonction : découpe des motifs, ou écart accepté |
 | 4 | « Seule la table d'attributs est visible » est faux | **Une seule routine, `$0BF8`, place les sprites pendant le jeu** ; `$1A62` ne fait que vider la fin de la table [SMS, 11 parcours] | Le groupement en objets est donné par le jeu : rien à deviner |
@@ -129,14 +158,18 @@ Le stock est petit : 137 combinaisons (tuile, retournement, palette, priorité) 
 
 ### Fond animé
 
-| Stage | Cellules par mise à jour | VDP nécessaire | Part de 4 images (80 ms) |
-|---|---|---|---|
-| 3-1 | 112 | 23,5 ms | 29 % |
-| 5-2 | 160 | 33,6 ms | 42 % |
-| 3-2 | 260 | 54,6 ms | 68 % |
-| 3-0 | 440 | 92 ms | **115 % : impossible** |
+Le débit moyen sur des images entières est meilleur que pendant l'affichage seul, car le VDP est plus rapide dans les bordures : **5,4 µs par octet, soit 3 700 octets par image** [VDP, un HMMM de 128×176].
 
-Les textures du stage 3 ont 4 phases. Politique proposée : une phase toutes les 4 images jusqu'à 160 cellules, toutes les 8 images au-delà. C'est un écart visuel limité au décor ; la logique n'est pas touchée. Fusionner les cellules voisines en rectangles est indispensable : la pompe n'offre que 22 lancements par image, soit au plus 66 sur les 3 images sans colonne, pour 112 cellules.
+| Stage | Cellules par mise à jour | Octets | Part de 4 images |
+|---|---|---|---|
+| 3-1 | 112 | 3 584 | 24 % |
+| 5-2 | 160 | 5 120 | 35 % |
+| 3-2 | 260 | 8 320 | 56 % |
+| 3-0 | 440 | 14 080 | **95 % : impraticable avec les colonnes** |
+
+Ces parts supposent de grands rectangles. Par cellules 8×8, la pompe est limitante : 22 lancements par image, soit 66 sur les 3 images sans colonne.
+
+Les textures du stage 3 ont 4 phases. **Garder la cadence d'origine partout, sauf au 3-0** : une phase toutes les 8 images quand plus de 300 cellules sont visibles. J'ai vérifié si une rotation de palette pouvait remplacer ces copies : non, l'animation demande 146 suites de couleurs distinctes.
 
 ### Palette
 
@@ -232,19 +265,77 @@ Ne remplacez pas les 455 instructions d'E/S. Remplacez **les sorties de haut niv
 - **C doit avancer comme sur SMS**, donc du nombre de sprites 8×8 visibles : `$1A62` s'en sert pour vider la table. Si la table `$C300` n'est plus utilisée, neutraliser aussi ce vidage.
 - **La copie RAM de la table de noms doit être mise à jour immédiatement**, même si le dessin est différé : les collisions la lisent.
 - **Les copies différées gardent un pointeur et un numéro de banque.** Copier les données, pas le pointeur.
-- **Attentes sur le statut** : le bit VBlank SMS (`$BF`) n'existe plus. Seules l'attente de VBlank et la détection PAL/NTSC le lisent. Forcer le résultat de la détection dans `$DFF1`.
+- **Attentes sur le statut** : le bit VBlank SMS (`$BF`) n'existe plus. Seules l'attente de VBlank et la détection PAL/NTSC le lisent. La détection de région n'agit que sur l'attente `$0B3D` ; écrire dans `$DFF1` la valeur obtenue par une SMS PAL suffit.
 - **Séquence `$99` coupée par une interruption** : toute paire d'écritures doit être sous `DI`. Laisser `R#15 = 2` par défaut ; l'interruption le restaure.
 - **R#17 est partagé** entre la pompe, la coupure HUD et les envois de registres. Lancer toutes les commandes VDP depuis l'interruption supprime le conflit ; tout autre usage de R#17 doit être sous `DI`.
-- **Dépassement** : si la logique n'a pas armé `ram_FrameWait`, le VBlank ne fait rien. Garder ce comportement, mais exécuter toujours la coupure HUD, le son et les registres.
+- **Dépassement** : à l'origine, si la logique n'a pas armé `ram_FrameWait` à temps, le VBlank n'envoie rien et le tick suivant attend une image de plus. Le rattrapage du §6 remplace cette attente. La coupure HUD, le son et les registres restent toujours servis.
 
 ---
 
-## 6. Cadence
+## 6. Cadence adaptative
 
-- La ROM européenne vise 50 ticks/s. Le V9958 peut être forcé à 50 Hz (`R#9` bit 1), quel que soit le pays. **C'est le mode de référence** : 1 tick par image.
-- Un moniteur NTSC strict peut refuser le 50 Hz. Prévoir une option 60 Hz : **5 ticks pour 6 images**, motif fixe. La vitesse reste exacte ; le défilement montre une répétition régulière. Ce n'est pas un saut adaptatif.
-- Ne pas faire 60 ticks/s : le jeu irait 20 % trop vite, et une image chargée ne tient pas en 16,7 ms.
-- **Son** : appeler `Sound_Update` depuis l'interruption, 50 fois par seconde (5 fois sur 6 à 60 Hz), même si la logique déborde. Vérifier d'abord qu'il ne dépend pas d'une banque sélectionnée par le jeu.
+### Ce qui existe
+
+| | Penguin Land | Ghouls'n Ghosts |
+|---|---|---|
+| Horloge | `JIFFY`, échéance par tick | Compteur d'interruptions, estampille par tick |
+| Décision | Après la logique : si le tick suivant est déjà dû, ne pas dessiner | Même principe |
+| Rendus sautés de suite, au plus | 3 | 3, 5 ou 6 selon le lot |
+| Dette au-delà du plafond | 4 ticks, puis **abandonnée** | 6 à 12, puis resynchronisée |
+| Résultat publié | Marche de 64 pixels : 1,085 s contre 1,068 s sur SMS | 53 à 56 ticks/s et 12 à 16 présentations/s (GNG12A) |
+
+Le principe est bon et respecte le contrat. Deux limites :
+
+- **C'est du tout ou rien.** Une image trop chère supprime aussi le défilement et les sprites, qui sont bon marché.
+- **La dette abandonnée ralentit le jeu.** C'est un écart de cadence, donc de comportement.
+
+### Où le brancher ici
+
+L'attente d'image d'origine est minuscule : `$00BC` écrit `$C6E0`, puis `$00BD` boucle jusqu'à ce que le VBlank l'efface. C'est le seul point à modifier.
+
+1. L'interruption compte les ticks dus, joue le son et **mémorise une lecture de manette par tick dû**.
+2. À `$00BC` : si un tick est déjà dû, continuer tout de suite ; sinon attendre.
+3. **Consommer d'abord les données que le VBlank aurait envoyées** (colonne `$C600`, tuiles, palette, copie des noms). Le numéro écrit dans `$C6E0` choisit le type d'envoi : l'ignorer perdrait des données.
+4. Le tick lit sa propre manette dans la file, avec le `Pad_Read` d'origine pour les fronts.
+5. Pendant un chargement, écran éteint, remettre l'horloge à zéro : ce temps n'est pas une dette.
+
+Avec l'anneau, **sauter une présentation ne dispense jamais de dessiner une colonne**. Sinon le décor est faux jusqu'à son prochain passage.
+
+### L'amélioration : des couches au lieu du tout ou rien
+
+| Priorité | Contenu | Règle |
+|---|---|---|
+| 0 | Logique, son, copie des noms | Jamais sautés |
+| 1 | Colonne entrante | Jamais sautée ; au plus tard avant d'être visible |
+| 2 | Défilement et sprites matériels | À chaque tick ; sautés en dernier recours, 3 fois de suite au plus |
+| 3 | Boss ou acteurs en bitmap | Dans le temps restant, interruptibles ; page montrée seulement complète |
+| 4 | Fond animé | Dans le temps restant ; une phase peut être retardée, jamais dessinée à moitié |
+
+### Ce que cela donne [SMS + simulation]
+
+Simulation sur les coûts de logique mesurés tick par tick. « Couche lourde » = temps CPU d'une mise à jour bitmap. Les ticks restent à 50 par seconde dans tous les cas, sauf 49,9 en combat à 20 ms avec le tout ou rien.
+
+| Couche lourde | Système actuel : tout | En couches : défilement et sprites | En couches : partie lourde |
+|---|---|---|---|
+| 8 ms | 46 images/s | 50 | 50 |
+| 12 ms | 43 | 50 | 42 |
+| 16 ms | 35 | 50 | 31 |
+| 20 ms | 29 | 50 | 25 |
+
+**Même sans amélioration, le système actuel tient 25 images/s avec 20 ms de rendu lourd par image.** Les couches ajoutent un défilement et un héros toujours à 50. Avec une logique 15 % plus lente que mesuré, on garde 27 et 23 images/s sur la dernière ligne.
+
+### Limites à accepter
+
+- **Décalage entre couches** : un boss en bitmap peut montrer l'état d'un ou deux ticks plus tôt que le héros. Le dessiner depuis une copie figée de son état et refuser plus de 2 ticks de retard. Au-delà, revenir au tout ou rien.
+- **Effets indexés par présentation** : un clignotement piloté par la parité des ticks peut disparaître si l'on saute une présentation sur deux. GnG l'a rencontré sur ses sorts. Indexer la rotation des sprites sur les présentations.
+- **Régularité** : mieux vaut 25 images/s fixes que 25 à 35 variables pour la couche lourde. À juger à l'œil.
+- La simulation suppose une couche lourde découpable et ignore les attentes du VDP.
+
+### 50 ou 60 Hz, et le son
+
+- Référence : V9958 forcé à 50 Hz (`R#9` bit 1), 1 tick par image. La ROM européenne vise 50 ticks/s.
+- Option 60 Hz pour les écrans qui refusent le 50 Hz : la même horloge, avec 5 ticks pour 6 images. Ne pas faire 60 ticks/s : le jeu irait 20 % trop vite.
+- **Son** : `Sound_Update` depuis l'interruption, à 50 Hz, comme à l'origine. Il est appelé à chaque VBlank, même quand la logique déborde.
 - Les périodes de tons du SN76489 et du PSG MSX sont identiques à horloge égale (3,58 MHz). Le bruit et les pas de volume diffèrent (2 dB contre environ 3 dB).
 
 ---
@@ -270,14 +361,14 @@ Ne remplacez pas les 455 instructions d'E/S. Remplacez **les sorties de haut niv
 |---|---|---|
 | **0. Référence** | Trace par tick de la SMS : `$C6C0`, objets, table de noms, position du héros | Deux exécutions identiques sur 3 000 ticks |
 | **1. Preuve matérielle** | ROM de test fournie, sur un vrai MSX2+ | Tableau du §7 rempli. **Décide de la suite** |
-| **2. Logique sans vidéo** | Accroches du §5 vers des routines vides, `$0B3D` supprimé, copie RAM des noms | 0 divergence sur 3 000 ticks ; p95 ≤ 9,5 ms, p99 ≤ 11 ms |
+| **2. Logique sans vidéo** | Accroches du §5 vers des routines vides, `$0B3D` supprimé, copie RAM des noms, horloge adaptative à `$00BC` | 0 divergence sur 3 000 ticks ; p95 ≤ 9,5 ms, p99 ≤ 11 ms |
 | **3. Fond** | Stock, anneau, coupure HUD, pompe par interruption, colonne (1-1 puis 3-1) | 50 images/s ; colonne finie avant la ligne 192 ; pompe ≤ 3,5 ms ; 0 pixel faux hors ligne 16 et écart de palette |
-| **4. Fond animé et palettes** | File à deux priorités, phases, flash | 3-1 : VDP ≤ 45 % ; 3-0 : une phase par 8 images ; flash ≤ 0,3 ms |
+| **4. Fond animé et palettes** | File à deux priorités, phases, flash | 3-1 : VDP ≤ 35 % ; cadence d'origine partout sauf 3-0 ; flash ≤ 0,3 ms |
 | **5. Sprites** | Convertisseur, cache, constructeur, rotation | Héros exact à 100 % ; constructeur ≤ 3 ms pour 28 plans ; aucun groupe coupé |
 | **6. Combats** | Double page et boss en LMMM, 0-3 à 6-3 puis 7-2 | Boss ≥ 25 images/s, héros à 50 |
-| **7. Ensemble** | 27 entrées, trois scénarios | ≥ 99 % des ticks en une image ; 0 divergence ; son à 50 Hz ± 0,1 % |
+| **7. Ensemble** | 27 entrées, trois scénarios | 50 ticks/s ± 0,1 %, aucun tick abandonné ; défilement et sprites ≥ 99 % à 50 images/s ; couche lourde ≥ 25 ; 0 divergence de logique, **y compris avec des retards provoqués** ; son à 50 Hz ± 0,1 % |
 
-Si l'étape 2 dépasse 12 ms au p95, arrêtez-vous là : 50 images/s ne tiendra pas, et il faudra viser 25 présentations/s avec 50 ticks/s.
+Si l'étape 2 dépasse 12 ms au p95, 50 images/s ne tiendra pas partout. Le portage reste viable : la cadence adaptative garde 50 ticks/s et réduit seulement les présentations.
 
 **Carte de la VRAM** : page 0 = anneau ; page 1 = stock de 1 024 cellules ; page 2 = seconde page des combats, ou phases supplémentaires ; page 3 = deux banques de motifs, couleurs et attributs.
 
@@ -437,4 +528,6 @@ Restent à écrire : la découpe aux bords (dont EC), le compteur par bande de 8
 5. **Les 2 plans par bloc sont un comptage**, pas une image jugée acceptable. À valider à l'œil.
 6. **Écart de palette de 0 à 0,83 %** : repris de votre rapport, non recalculé.
 7. **Budget de la section 1** : une estimation image par image à partir de coûts mesurés séparément, pas un moteur en marche.
-8. **Pompe par interruption, boss en LMMM, fond animé, découpe des bords, option 60 Hz** : calculs seulement.
+8. **Simulation de cadence** : les coûts de rendu y sont estimés, pas mesurés dans un moteur.
+9. **Lecture de la ROM désassemblée** : les rôles donnés au §0 et au §5 viennent du code et de traces, pas de vos sources commentées. Elles font foi en cas de désaccord.
+10. **Pompe par interruption, boss en LMMM, fond animé, découpe des bords, option 60 Hz** : calculs seulement.

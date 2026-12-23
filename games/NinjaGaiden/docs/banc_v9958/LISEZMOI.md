@@ -24,6 +24,10 @@ Les mesures de durée passent par le port $2F, lu par le script openMSX : sur un
 
 SCRIPT : 1 = droite, 2 = droite + boutons, 3 = sauts + boutons. La vie est forcée au maximum.
 
+## Cadence adaptative
+
+    python3 cadence_sim.py            # apres banc_sms : compare tout-ou-rien et couches
+
 ## Constructeur de table d'attributs
 
     sjasmplus constructeur_sat.asm && gcc -O2 -w mesure_sat.c -o mesure_sat && ./mesure_sat
