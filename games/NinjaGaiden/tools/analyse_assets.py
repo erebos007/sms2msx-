@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Faisabilite d'un rendu natif V9938 (SCREEN 4, sprites mode 2) a partir des sauvegardes de dump_state.tcl.
-Fond : par rangee de 8 pixels, le mode SCREEN 4 n'offre que 2 couleurs (premier plan / arriere-plan). Sprites : mode 2 = 1 couleur par ligne de sprite, 8 sprites par ligne,
-32 sprites, les sprites superposes en mode OR permettent de combiner des couleurs. Usage : analyse_assets.py <dossier> -> rapport texte."""
+"""Faisabilite d'un rendu natif V9958 (MSX2+, SCREEN 5, sprites mode 2) a partir des sauvegardes de dump_state.tcl.
+Fond : pixels 4 bits exacts (SCREEN 5) ; la contrainte est la palette de 16 entrees (3 bits par composante) partagee par le fond et les sprites.
+Sprites : mode 2 = 1 couleur par ligne de sprite, 8 sprites par ligne, 32 sprites ; les sprites superposes en mode OR combinent des couleurs.
+Usage : analyse_assets.py <dossier> -> rapport texte."""
 import sys, glob, os
 from collections import Counter
+
+MSX3 = [0, 2, 5, 7]
 
 
 def load(path):
@@ -29,7 +32,41 @@ def tile_rows(raw, t):
 
 
 def rgb(c):
-    return ((c & 3), ((c >> 2) & 3), ((c >> 4) & 3))
+    return (MSX3[c & 3], MSX3[(c >> 2) & 3], MSX3[(c >> 4) & 3])
+
+
+def d2(a, b):
+    return sum((x - y) ** 2 for x, y in zip(a, b))
+
+
+def fit(counts, limit=16):
+    cl = [[tuple(float(v) for v in c), w, [c]] for c, w in counts.items()]
+    while len(cl) > limit:
+        best = None
+        for i in range(len(cl)):
+            for j in range(i + 1, len(cl)):
+                cost = cl[i][1] * cl[j][1] / (cl[i][1] + cl[j][1]) * d2(cl[i][0], cl[j][0])
+                if best is None or cost < best[0]:
+                    best = (cost, i, j)
+        _, i, j = best
+        a, b = cl[i], cl[j]
+        w = a[1] + b[1]
+        c = tuple((a[0][k] * a[1] + b[0][k] * b[1]) / w for k in range(3))
+        cl[i] = [c, w, a[2] + b[2]]
+        del cl[j]
+    moved = 0
+    tot = sum(counts.values())
+    err = 0.0
+    worst = 0.0
+    for c, members, w in [(cc[0], cc[2], cc[1]) for cc in cl]:
+        ent = tuple(int(round(v)) for v in c)
+        for m in members:
+            if m != ent:
+                dd = d2(m, ent) ** 0.5 * 255.0 / 7.0
+                moved += counts[m]
+                err += dd * counts[m]
+                worst = max(worst, dd)
+    return len(counts), moved, tot, (err / moved if moved else 0.0), worst
 
 
 def analyse(path):
@@ -39,51 +76,30 @@ def analyse(path):
     sx, sy = d['scroll'][0], d['scroll'][1]
     size16 = bool(regs[1] & 2)
     bank = 256 if regs[6] & 4 else 0
-    out.append('regs R0=%02X R1=%02X R2=%02X R6=%02X R8(sx)=%d R9(sy)=%d ; sprites %s, banque de motifs de sprites %d' % (regs[0], regs[1], regs[2], regs[6], sx, sy, '8x16' if size16 else '8x8', bank))
-    bgcols = Counter()
+    out.append('regs R0=%02X R1=%02X R6=%02X R8(sx)=%d R9(sy)=%d ; sprites %s, banque de motifs de sprites %d' % (regs[0], regs[1], regs[6], sx, sy, '8x16' if size16 else '8x8', bank))
+    counts = Counter()
     use = Counter()
-    pal_sel = 0
-    for i in range(768):
-        lo, hi = names[2 * i], names[2 * i + 1]
-        t = lo | ((hi & 1) << 8)
-        if t < 448:
-            use[t] += 1
-        if hi & 8:
-            pal_sel += 1
-    rows_hist = Counter()
-    tiles_ok = 0
-    cells_ok = 0
-    for t, n in use.items():
-        worst = 0
-        for r in tile_rows(raw, t):
-            k = len(set(r))
-            rows_hist[k] += n
-            worst = max(worst, k)
-        if worst <= 2:
-            tiles_ok += 1
-            cells_ok += n
-    tot_rows = sum(rows_hist.values())
-    out.append('fond (lignes 0 a 23 de la table de noms) : %d tuiles distinctes, %d cellules, %d cellules avec la palette des sprites' % (len(use), sum(use.values()), pal_sel))
-    out.append('fond : rangees de 8 pixels par nombre de couleurs (ponderees par l usage) : ' + ' '.join('%d:%.1f%%' % (k, 100.0 * rows_hist[k] / tot_rows) for k in sorted(rows_hist)))
-    out.append('fond : tuiles dont toutes les rangees ont au plus 2 couleurs : %d/%d (%.1f %%) ; cellules concernees %.1f %%' % (tiles_ok, len(use), 100.0 * tiles_ok / max(1, len(use)), 100.0 * cells_ok / max(1, sum(use.values()))))
-    bgpal = set()
-    sprpal = set()
+    pal_cells = 0
     for i in range(768):
         lo, hi = names[2 * i], names[2 * i + 1]
         t = lo | ((hi & 1) << 8)
         if t >= 448:
             continue
         base = 16 if hi & 8 else 0
+        if hi & 8:
+            pal_cells += 1
+        use[t] += 1
         for r in tile_rows(raw, t):
             for p in r:
-                bgpal.add(rgb(cram[base + p]))
+                counts[rgb(cram[base + p])] += 1
+    bg_colors = len(counts)
     spr = []
     for i in range(64):
         y = sat[i]
         if y == 0xD0:
             break
-        x, n = sat[128 + 2 * i], sat[128 + 2 * i + 1]
-        spr.append((y, x, n))
+        spr.append((y, sat[128 + 2 * i], sat[128 + 2 * i + 1]))
+    sprc = Counter()
     row_hist = Counter()
     layers_total = 0
     lines = [0] * 256
@@ -106,22 +122,25 @@ def analyse(path):
             if cols:
                 row_hist[len(cols)] += 1
                 need = max(need, len(cols))
-                for p in cols:
-                    sprpal.add(rgb(cram[16 + p]))
+                for p in r:
+                    if p:
+                        sprc[rgb(cram[16 + p])] += 1
         layers_total += need
         for k in range(h):
             ly = (top + k) & 255
             if ly < 192:
                 lines[ly] += need
+    allc = Counter(counts)
+    for c, w in sprc.items():
+        allc[c] += w * 4
+    n, moved, tot, mean, worst = fit(allc)
+    out.append('palette : fond %d couleurs RGB 3 bits, sprites %d, union %d ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : %.2f %% des pixels modifies, erreur moyenne %.0f/255 sur ceux-la, maximum %.0f/255' % (bg_colors, len(sprc), n, 100.0 * moved / tot, mean, worst))
+    out.append('cellules du fond qui utilisent la palette des sprites : %d sur 768' % pal_cells)
     tr = sum(row_hist.values())
-    out.append('sprites SMS visibles : %d (sur %d dans la SAT) ; sprites V9938 necessaires en superposant un sprite par couleur : %d (limite 32)' % (visible, len(spr), layers_total))
+    out.append('sprites SMS visibles : %d (sur %d dans la SAT) ; sprites V9938 si une couche par couleur : %d (limite 32)' % (visible, len(spr), layers_total))
     if tr:
-        out.append('sprites : lignes non vides par nombre de couleurs (hors transparent) : ' + ' '.join('%d:%.1f%%' % (k, 100.0 * row_hist[k] / tr) for k in sorted(row_hist)))
-    busy = [v for v in lines[:192] if v]
-    over = sum(1 for v in lines[:192] if v > 8)
-    out.append('sprites : maximum par ligne d ecran avec une couche par couleur : %d (limite 8), lignes au-dessus de 8 : %d sur 192' % (max(lines[:192] or [0]), over))
-    allc = bgpal | sprpal
-    out.append('couleurs RGB distinctes utilisees : fond %d, sprites %d, union %d (palette V9938 : 16 entrees dont la 0)' % (len(bgpal), len(sprpal), len(allc)))
+        out.append('sprites : lignes non vides par nombre de couleurs : ' + ' '.join('%d:%.1f%%' % (k, 100.0 * row_hist[k] / tr) for k in sorted(row_hist)))
+    out.append('sprites : maximum par ligne avec une couche par couleur : %d (limite 8), lignes au-dessus de 8 : %d sur 192' % (max(lines[:192] or [0]), sum(1 for v in lines[:192] if v > 8)))
     return out
 
 
