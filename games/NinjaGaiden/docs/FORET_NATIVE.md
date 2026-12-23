@@ -34,6 +34,9 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 - Pixels du boss, sans le HUD : 9 captures, 0 à 82 pixels d'écart (feuilles en retard d'une phase, sprites réduits à 8 par ligne). 0 pendant un tremblement.
 - Enchaînement forêt, boss, victoire, retour au 1-1 : joué au clavier simulé, énergie du héros et du boss forcées.
 
+- Passages d'un écran à l'autre (`sub_14E2`, position 1280 vers 1536 et retour) : décor redessiné en 5 images environ.
+- Parcours au hasard : 8 de 5 490 pas, avec allers-retours et passages, plus 2 avec bonus ramassé. RAM identique à la SMS, captures à moins de 500 pixels d'écart, sauf pendant l'éclair du pouvoir ninja dont les couleurs sont approchées.
+
 ## Limites
 
 - Après le boss, le jeu passe au stage suivant, non fait : la cartouche relance le 1-1.

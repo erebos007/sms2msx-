@@ -93,6 +93,7 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - `M4BG_NAMES` peut être défini avant l'inclusion, pour lire la table de noms du jeu.
 - `frameskip.inc` : `m4skip_ask` dit s'il faut construire l'image de ce pas. Le jeu garde sa vitesse, seules des images sautent.
 - `m4bg_pump`, semé dans les longs calculs, lance une cellule de colonne si le VDP est libre. Le constructeur de sprites l'appelle déjà.
+- `m4bg_redraw` redessine tout le décor d'après la table de noms. Obligatoire quand le jeu change d'écran d'un coup sans l'éteindre (porte, passage, salle suivante), sinon l'ancien décor reste affiché alors que les collisions suivent le nouveau. Chercher dans le jeu SMS les routines qui réécrivent toute la table de noms.
 - `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
 - `sn76489_ay.inc` : son SMS vers PSG MSX. `sn_init`, puis `sn76489` avec l'octet dans A.
 

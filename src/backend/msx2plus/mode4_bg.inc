@@ -17,6 +17,8 @@
 ; Interruptions permises (elles les reautorisent) :
 ;   m4bg_column  A, HL   colonne A (0-31) a redessiner ; HL = ses M4BG_COLN noms SMS, a partir de la rangee
 ;                        M4BG_COL0. Banque de l'ecran en $8000. A appeler AVANT le m4bg_scroll qui la montre
+;   m4bg_redraw          redessine les 32 colonnes d'apres M4BG_NAMES : le jeu vient de changer tout l'ecran sans l'eteindre
+;                        (porte, passage, salle suivante). Meme banque que m4bg_column. Environ 4 images
 ;   m4bg_work            lance une cellule si le VDP est libre. A appeler en boucle dans l'attente d'image du jeu.
 ;   m4bg_idle            avec mode4_anim.inc, a la place de m4bg_work dans cette attente, et la seulement : anime les tuiles
 ;                        Rend Z quand tout est dessine
@@ -505,6 +507,51 @@ ENDIF
         ld   hl,m4bg_qn
         inc  (hl)
         ret
+
+m4bg_redraw:
+        ld   hl,-2*M4BG_COLN    ; une colonne de noms, dans la pile
+        add  hl,sp
+        ld   sp,hl
+        xor  a
+m4bg_r1:
+        push af
+        add  a,a
+        ld   l,a
+        ld   h,0
+        ld   de,M4BG_NAMES+M4BG_COL0*64
+        add  hl,de
+        ex   de,hl
+        ld   hl,2
+        add  hl,sp
+        push hl
+        ld   b,M4BG_COLN
+m4bg_r2:
+        ld   a,(de)
+        ld   (hl),a
+        inc  hl
+        inc  de
+        ld   a,(de)
+        ld   (hl),a
+        inc  hl
+        ld   a,e
+        add  a,63
+        ld   e,a
+        jr   nc,m4bg_r3
+        inc  d
+m4bg_r3:
+        djnz m4bg_r2
+        pop  hl
+        pop  af
+        push af
+        call m4bg_column
+        pop  af
+        inc  a
+        cp   32
+        jr   nz,m4bg_r1
+        ld   hl,2*M4BG_COLN
+        add  hl,sp
+        ld   sp,hl
+        jp   m4bg_flush
 
 ; A impair ou pair -> HL = case. L'ancien HL passe dans DE.
 m4bg_slot:

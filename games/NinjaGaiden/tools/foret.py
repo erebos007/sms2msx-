@@ -30,6 +30,34 @@ def adapter(src):
             t = remplace(t, 'VRAM_NameTable_Update:\n    ld hl,ram_C000', 'VRAM_NameTable_Update:\n    jp msx_pal')
             t, k = re.subn(r'(    or \(ix\+5\)\n    jr nz,loc_1A69\n    ld a,c\n)    call Object_Anim[^\n]*', r'\1    call msx_objet                 ; MSX2 : note l\'objet', t)
             assert k == 1
+            # sub_14E2 ecrit les 22 rangees du decor : ici dans la table de noms en RAM ($E800), et previent le moteur
+            t, k = re.subn(r'sub_14E2:\n.*?\n    ret\n', '''sub_14E2:
+    ld a,(ram_C6C3)
+    ld c,a
+    ld hl,ram_C400
+    ld de,$E880
+msx_14E2:
+    ld a,(hl)
+    inc hl
+    ld (de),a
+    inc de
+    cp c
+    sbc a,a
+    cpl
+    and $10
+    or $01
+    ld (de),a
+    inc de
+    ld a,l
+    cp $C0
+    jr nz,msx_14E2
+    bit 1,h
+    jr z,msx_14E2
+    ld ($EFC9),a
+    ret
+    nop
+''', t, flags=re.S)
+            assert k == 1
             i = t.index('GameMode_Table:\n')            # modes 1 a 10 : une partie
             j = t.index('loc_0EB3:', i)
             t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + '    db $02\n    dw msx_partie\n' * 10 + t[j:]

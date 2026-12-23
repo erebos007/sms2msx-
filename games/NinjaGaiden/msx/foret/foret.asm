@@ -56,6 +56,7 @@ defc SN_RAM   = $EFB9           ; 13 octets
 defc R9_VU    = $EFC7           ; et celle de la derniere image
 defc V_R9     = $EFC6           ; ligne du decor en haut de l'image
 defc CASLT    = $EFC8
+defc ECRAN_NEUF = $EFC9        ; pose par sub_14E2 (foret.py) : tout le decor vient de changer
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
@@ -907,6 +908,9 @@ pas:
         ld   a,(V_R1)
         or   a
         jr   z,pas_9
+        ld   a,(ECRAN_NEUF)
+        or   a
+        call nz,ecran
         ld   a,b
         dec  a
         jr   z,pas_1
@@ -951,6 +955,17 @@ pas_9:
         ld   hl,(PAS)
         inc  hl
         ld   (PAS),hl
+        ret
+
+; Le heros sort par un bord : le jeu change tout le decor d'un coup, ecran allume.
+ecran:
+        push bc
+        ld   a,B_ECRAN
+        call m4_bank
+        call m4bg_redraw
+        pop  bc
+        xor  a
+        ld   (ECRAN_NEUF),a
         ret
 
 ; ---------------------------------------------------------------- decor
@@ -1267,6 +1282,7 @@ charger:
         xor  a
         ld   (DUS),a
         ld   (SAUTS),a
+        ld   (ECRAN_NEUF),a
         inc  a
         ld   (OBJ_NEUF),a
         jp   m4bg_show
