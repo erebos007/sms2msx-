@@ -1,0 +1,654 @@
+; Objets SMS en sprites du V9958 (mode 2, 16 x 16). ASM Z80 (z88dk-z80asm), sans appel BIOS, sans rien de propre a un jeu.
+; S'utilise avec mode4_bg.inc : decor et objets changent au meme VBlank.
+;
+; Avant inclusion des deux fichiers, definir :
+;   M4SPR_RAM            M4SPR_SIZE (1392) octets de RAM exclusifs, adresse multiple de 256
+;   M4BG_MODE = $62      sprites 16 x 16
+; et fournir m4_bank : place la banque de 16 Ko A en $8000 ; ne detruit que AF.
+; Donnees : tools/mode4/convert.py --objets (format : tools/mode4/sprites.py), 512 plans au plus.
+;
+;   m4spr_init   A       A = banque des poses, les plans suivent. Apres m4bg_load, interruptions coupees
+; puis, a chaque pas du jeu, interruptions permises :
+;   m4spr_begin  C       C = registre 9 SMS
+;   m4spr_put    A,HL,DE pose A, en x = HL et y = DE (signes). Dans l'ordre de priorite : les premiers passent toujours
+;   m4spr_end
+;   m4bg_scroll          rend l'ensemble visible au prochain VBlank ou les colonnes sont pretes
+;
+; Limite du V9958 : 8 plans par ligne. Un objet qui la depasse est pose en version reduite (3 couleurs par ligne), puis
+; omis pour cette image s'il depasse encore. m4spr_cut et m4spr_lost comptent ces cas, modulo 65536.
+; Pour que l'omission alterne, inverser l'ordre des objets secondaires quand m4spr_lost change.
+;
+; Toutes detruisent AF, BC, DE et HL ; m4spr_put aussi IX, DE' et HL'. Elles changent la banque en $8000.
+; VRAM, page 1 : motifs $A000-$A7FF, table 0 $B000-$B27F, table 1 $B400-$B67F.
+
+defc M4SPR_SIZE  = 1392
+
+defc m4spr_map   = M4SPR_RAM            ; plan -> case de motif, $FF = absent
+defc m4spr_age   = M4SPR_RAM+512        ; case -> derniere image construite qui s'en sert
+defc m4spr_idl   = M4SPR_RAM+576        ; case -> plan
+defc m4spr_idh   = M4SPR_RAM+640
+defc m4spr_own   = M4SPR_RAM+768        ; par table, par sprite : plan dont les couleurs sont en VRAM
+defc m4spr_sat   = M4SPR_RAM+896        ; attributs en construction
+defc m4spr_buf   = M4SPR_RAM+1024       ; blocs de l'objet : Y, X, EC, plans, numero (u16)
+defc m4spr_front = M4SPR_RAM+1144       ; table affichee
+defc m4spr_fid   = M4SPR_RAM+1145       ; image construite affichee
+defc m4spr_cur   = M4SPR_RAM+1146       ; image en construction
+defc m4spr_rdy   = M4SPR_RAM+1147
+defc m4spr_n     = M4SPR_RAM+1148       ; plans poses
+defc m4spr_y0    = M4SPR_RAM+1149
+defc m4spr_next  = M4SPR_RAM+1150       ; derniere case attribuee
+defc m4spr_bank  = M4SPR_RAM+1151
+defc m4spr_x     = M4SPR_RAM+1152
+defc m4spr_y     = M4SPR_RAM+1154
+defc m4spr_blk   = M4SPR_RAM+1156       ; blocs retenus
+defc m4spr_ptr   = M4SPR_RAM+1157       ; version en cours de lecture
+defc m4spr_tot   = M4SPR_RAM+1159       ; m4spr_n, avec l'objet en cours
+defc m4spr_cut   = M4SPR_RAM+1160
+defc m4spr_lost  = M4SPR_RAM+1162
+defc m4spr_try   = M4SPR_RAM+1164
+defc m4spr_nl    = M4SPR_RAM+1165       ; blocs poses dans l'image
+defc m4spr_nl0   = M4SPR_RAM+1166       ; idem avant l'objet en cours
+defc m4spr_ec    = M4SPR_RAM+1167
+defc m4spr_lst   = M4SPR_RAM+1280       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
+
+m4spr_init:
+        ld   (m4spr_bank),a
+        ld   hl,M4SPR_RAM
+        ld   de,M4SPR_RAM+1
+        ld   bc,511
+        ld   (hl),$FF
+        ldir
+        ld   hl,m4spr_age
+        ld   de,m4spr_age+1
+        ld   bc,m4spr_bank-m4spr_age-1
+        ld   (hl),0
+        ldir
+        ld   hl,m4spr_idh
+        ld   de,m4spr_idh+1
+        ld   bc,m4spr_sat-m4spr_idh-1
+        ld   (hl),$FF
+        ldir
+        ld   hl,0
+        ld   (m4spr_cut),hl
+        ld   (m4spr_lost),hl
+        ld   a,1                ; differe de m4spr_age : toutes les cases sont libres
+        ld   (m4spr_fid),a
+        ld   de,$3200           ; deux tables vides
+        call m4spr_stop
+        ld   de,$3600
+        call m4spr_stop
+        ld   a,6
+        ld   b,$14              ; motifs en $A000
+        call m4bg_wreg
+        ld   a,11
+        ld   b,1
+        call m4bg_wreg
+        ld   a,5
+        ld   b,$67
+        call m4bg_wreg
+        ld   a,8
+        ld   b,$28              ; sprites actifs, couleur 0 pleine
+        jp   m4bg_wreg
+
+m4spr_stop:
+        call m4spr_va
+        ld   a,216
+        out  ($98),a
+        ret
+
+; Ecriture en VRAM a $8000 + DE. Preserve BC, DE et HL.
+m4spr_vram:
+        di
+        call m4spr_va
+        ei
+        ret
+m4spr_va:
+        ld   a,2
+        out  ($99),a
+        ld   a,$8E
+        out  ($99),a
+        ld   a,e
+        out  ($99),a
+        ld   a,d
+        or   $40
+        out  ($99),a
+        ret
+
+; ---------------------------------------------------------------- debut d'image
+m4spr_begin:
+        di
+        xor  a                  ; retire une image prete mais pas encore montree
+        ld   (m4bg_dirty),a
+        ld   (m4spr_rdy),a
+        ei
+        ld   (m4spr_n),a
+        ld   (m4spr_nl),a
+        ld   a,c
+        ld   (m4spr_y0),a
+        ld   a,(m4spr_fid)
+        ld   c,a
+        ld   hl,m4spr_cur
+m4spr_b1:
+        inc  (hl)
+        jr   z,m4spr_b1
+        ld   a,(hl)
+        cp   c
+        jr   z,m4spr_b1
+        ret
+
+; ---------------------------------------------------------------- un objet
+m4spr_put:
+        ld   (m4spr_x),hl
+        ld   hl,16
+        add  hl,de
+        ld   (m4spr_y),hl       ; y + 16
+        ld   l,a
+        ld   h,$40
+        add  hl,hl              ; $8000 + 2 x pose
+        ld   a,(m4spr_bank)
+        call m4_bank
+        ld   a,(hl)
+        inc  hl
+        ld   h,(hl)
+        ld   l,a
+        ld   a,2
+m4spr_p1:
+        ld   (m4spr_try),a
+        ld   (m4spr_ptr),hl
+        ld   a,(m4spr_nl)
+        ld   (m4spr_nl0),a
+        ld   a,(m4spr_n)
+        ld   (m4spr_tot),a
+        xor  a
+        ld   (m4spr_blk),a
+        ld   b,(hl)
+        inc  hl
+        ld   ix,m4spr_buf
+m4spr_r1:
+        push bc
+        ld   e,(hl)             ; dy
+        inc  hl
+        push hl
+        ld   a,e
+        rla
+        sbc  a,a
+        ld   d,a
+        ld   hl,(m4spr_y)
+        add  hl,de              ; 1 a 207 si visible
+        ld   a,h
+        or   a
+        jp   nz,m4spr_r8
+        ld   a,l
+        or   a
+        jp   z,m4spr_r8
+        cp   208
+        jp   nc,m4spr_r8
+        ld   c,a
+        ld   a,(m4spr_y0)
+        add  a,c
+        sub  17
+        cp   216                ; 216 arreterait la table
+        jr   nz,m4spr_r2
+        inc  a
+m4spr_r2:
+        ld   (ix+0),a
+        pop  hl
+        ld   e,(hl)             ; dx
+        push hl
+        ld   a,e
+        rla
+        sbc  a,a
+        ld   d,a
+        ld   hl,(m4spr_x)
+        add  hl,de
+        ld   a,h
+        or   a
+        jr   z,m4spr_r3
+        inc  a
+        jp   nz,m4spr_r8
+        ld   a,l                ; x negatif : bit EC, 32 pixels vers la gauche
+        cp   $F1
+        jp   c,m4spr_r8
+        add  a,32
+        ld   l,a
+        ld   h,$80
+m4spr_r3:
+        ld   (ix+1),l
+        ld   (ix+2),h
+        pop  hl
+        inc  hl
+        ld   e,(hl)
+        inc  hl
+        ld   (ix+3),e
+        ld   a,(hl)
+        inc  hl
+        ld   (ix+4),a
+        ld   a,(hl)
+        inc  hl
+        ld   (ix+5),a
+        push hl
+        ld   d,e                ; D = plans sur la premiere ligne du bloc ; bit 7 = depassement
+        ld   a,(m4spr_tot)
+        add  a,e
+        ld   (m4spr_tot),a
+        cp   33                 ; 32 plans par image
+        jr   c,m4spr_r4
+        set  7,d
+m4spr_r4:
+        ; Le maximum par ligne est toujours atteint sur la premiere ligne d'un bloc : il suffit de tenir celles-la.
+        ld   hl,m4spr_lst
+        ld   a,(m4spr_nl)
+        or   a
+        jr   z,m4spr_w6
+        ld   b,a
+m4spr_w1:
+        ld   a,(hl)
+        inc  l
+        sub  c
+        cp   16
+        jr   c,m4spr_w2
+        cp   241
+        jr   c,m4spr_w4
+        ld   a,d                ; bloc commence plus haut : present sur notre premiere ligne
+        add  a,(hl)
+        ld   d,a
+m4spr_w4:
+        inc  l
+        inc  l
+        djnz m4spr_w1
+        jr   m4spr_w6
+m4spr_w2:
+        or   a
+        jr   nz,m4spr_w3
+        ld   a,d                ; meme ligne
+        add  a,(hl)
+        ld   d,a
+m4spr_w3:
+        inc  l
+        ld   a,(hl)             ; nous sommes presents sur la sienne
+        add  a,e
+        ld   (hl),a
+        inc  l
+        cp   9
+        jr   c,m4spr_w5
+        set  7,d
+m4spr_w5:
+        djnz m4spr_w1
+m4spr_w6:
+        ld   (hl),c
+        inc  l
+        ld   (hl),e
+        inc  l
+        ld   (hl),d
+        ld   hl,m4spr_nl
+        inc  (hl)
+        ld   a,d
+        cp   9
+        jr   nc,m4spr_over
+        ld   hl,m4spr_blk
+        inc  (hl)
+        ld   de,6
+        add  ix,de
+        pop  hl
+        pop  bc
+        dec  b
+        jp   nz,m4spr_r1
+        jr   m4spr_emit
+m4spr_r8:                       ; bloc hors ecran
+        pop  hl
+        ld   de,4
+        add  hl,de              ; HL etait sur dx
+        pop  bc
+        dec  b
+        jp   nz,m4spr_r1
+        jr   m4spr_emit
+
+m4spr_over:                     ; trop de plans : annule, puis version reduite
+        pop  hl
+        pop  hl
+m4spr_u1:
+        ld   hl,m4spr_nl
+        dec  (hl)
+        ld   a,(hl)
+        ld   b,a
+        ld   e,a
+        add  a,a
+        add  a,e
+        ld   l,a                ; m4spr_lst est aligne
+        ld   h,m4spr_lst/256
+        ld   c,(hl)
+        inc  l
+        ld   e,(hl)
+        ld   a,b
+        or   a
+        jr   z,m4spr_u4
+        ld   l,0
+m4spr_u2:
+        ld   a,(hl)
+        inc  l
+        inc  l
+        sub  c
+        cp   16
+        jr   nc,m4spr_u3
+        ld   a,(hl)
+        sub  e
+        ld   (hl),a
+m4spr_u3:
+        inc  l
+        djnz m4spr_u2
+m4spr_u4:
+        ld   a,(m4spr_nl0)
+        ld   hl,m4spr_nl
+        cp   (hl)
+        jr   nz,m4spr_u1
+        ld   a,(m4spr_try)
+        dec  a
+        jr   z,m4spr_p2
+        ld   hl,(m4spr_cut)
+        inc  hl
+        ld   (m4spr_cut),hl
+        ld   hl,(m4spr_ptr)
+        ld   e,(hl)
+        inc  hl
+        ld   d,0
+        add  hl,de
+        add  hl,de
+        add  hl,de
+        add  hl,de
+        add  hl,de
+        jp   m4spr_p1
+m4spr_p2:
+        ld   hl,(m4spr_lost)
+        inc  hl
+        ld   (m4spr_lost),hl
+        ret
+
+; ---------------------------------------------------------------- pose les blocs retenus
+; C = 64 x table cachee + 2 x sprite ; HL' = attributs, D' = Y, E' = X
+m4spr_emit:
+        ld   a,(m4spr_blk)
+        or   a
+        ret  z
+        ld   a,(m4spr_n)
+        add  a,a
+        ld   c,a
+        add  a,a
+        add  a,m4spr_sat & 255
+        exx
+        ld   l,a
+        ld   h,m4spr_sat/256
+        exx
+        ld   a,(m4spr_front)
+        xor  1
+        rrca
+        rrca
+        or   c
+        ld   c,a
+        ld   a,(m4spr_tot)
+        ld   (m4spr_n),a
+        ld   ix,m4spr_buf
+m4spr_e2:
+        ld   a,(ix+0)
+        ld   b,(ix+1)
+        exx
+        ld   d,a
+        exx
+        ld   a,b
+        exx
+        ld   e,a
+        exx
+        ld   a,(ix+2)
+        ld   (m4spr_ec),a
+        ld   b,(ix+3)
+        ld   e,(ix+4)
+        ld   d,(ix+5)           ; DE = plan
+m4spr_e3:
+        ld   hl,m4spr_map
+        add  hl,de
+        ld   a,(hl)
+        cp   $FF
+        jr   z,m4spr_e7
+        ld   l,a
+        ld   h,m4spr_age/256
+        ld   a,(m4spr_cur)
+        ld   (hl),a
+        ld   a,l
+m4spr_e4:
+        add  a,a
+        add  a,a
+        exx
+        ld   (hl),d
+        inc  l
+        ld   (hl),e
+        inc  l
+        ld   (hl),a
+        inc  l
+        inc  l
+        exx
+        ld   l,c                ; couleurs deja en place dans la table cachee ?
+        ld   h,m4spr_own/256
+        ld   a,(m4spr_ec)
+        or   d
+        cp   (hl)
+        jr   nz,m4spr_e8
+        inc  l
+        ld   a,e
+        cp   (hl)
+        jr   nz,m4spr_e9
+m4spr_e5:
+        inc  c
+        inc  c
+        inc  de
+        djnz m4spr_e3
+        ld   de,6
+        add  ix,de
+        ld   hl,m4spr_blk
+        dec  (hl)
+        jr   nz,m4spr_e2
+        ret
+m4spr_e7:
+        call m4spr_slot
+        jr   m4spr_e4
+m4spr_e8:
+        ld   (hl),a
+        inc  l
+m4spr_e9:
+        ld   (hl),e
+        call m4spr_color
+        jr   m4spr_e5
+
+; Plan DE -> HL = donnees, banque en place
+m4spr_data:
+        ld   a,(m4spr_bank)
+        inc  a
+        add  a,d
+        call m4_bank
+        ld   h,e                ; $8000 + 64 x (DE & 255)
+        ld   l,0
+        srl  h
+        rr   l
+        srl  h
+        rr   l
+        set  7,h
+        ret
+
+; Couleurs du plan DE pour le sprite que designe C. Preserve BC et DE.
+m4spr_color:
+        push bc
+        push de
+        call m4spr_data
+        ld   de,32
+        add  hl,de
+        ld   a,c                ; $3000 + $400 x table + 16 x sprite
+        and  63
+        add  a,a
+        add  a,a
+        ld   e,a
+        ld   d,$30/2
+        sla  e
+        rl   d
+        bit  6,c
+        jr   z,m4spr_c1
+        set  2,d
+m4spr_c1:
+        call m4spr_vram
+        ld   a,(m4spr_ec)
+        or   a
+        jr   nz,m4spr_c2
+        ld   c,$98
+        call m4spr_o16
+        jr   m4spr_c4
+m4spr_c2:
+        ld   b,16
+        ld   c,a
+m4spr_c3:
+        ld   a,(hl)
+        or   c
+        out  ($98),a
+        inc  hl
+        djnz m4spr_c3
+m4spr_c4:
+        pop  de
+        pop  bc
+        ret
+
+; Plan DE absent de la VRAM (HL = m4spr_map + DE) -> A = case attribuee, motif envoye. Preserve BC et DE.
+m4spr_slot:
+        push bc
+        push hl
+        ld   a,(m4spr_cur)
+        ld   b,a
+        ld   a,(m4spr_fid)
+        ld   c,a
+        ld   a,(m4spr_next)
+        ld   h,m4spr_age/256
+m4spr_s2:                       ; case ni affichee ni deja prise : 64 cases pour 2 x 32 plans, il y en a toujours une
+        inc  a
+        and  63
+        ld   l,a                ; m4spr_age est aligne
+        ld   a,(hl)
+        cp   b
+        jr   z,m4spr_s3
+        cp   c
+        jr   nz,m4spr_s4
+m4spr_s3:
+        ld   a,l
+        jr   m4spr_s2
+m4spr_s4:
+        ld   (hl),b
+        ld   a,l
+        ld   (m4spr_next),a
+        ld   c,a
+        add  a,m4spr_idl & 255
+        ld   l,a
+        ld   a,(hl)             ; oublie l'ancien plan
+        ld   (hl),e
+        ld   b,a
+        ld   a,l
+        add  a,64
+        ld   l,a
+        ld   a,(hl)
+        ld   (hl),d
+        cp   $FF
+        jr   z,m4spr_s5
+        add  a,m4spr_map/256
+        ld   h,a
+        ld   l,b
+        ld   (hl),$FF
+m4spr_s5:
+        pop  hl
+        ld   (hl),c
+        push bc
+        push de
+        call m4spr_data
+        ld   a,c                ; VRAM $A000 + 32 x case
+        rrca
+        rrca
+        rrca
+        ld   d,a
+        and  $E0
+        ld   e,a
+        ld   a,d
+        and  $07
+        or   $20
+        ld   d,a
+        call m4spr_vram
+        ld   c,$98
+        call m4spr_o16
+        call m4spr_o16
+        pop  de
+        pop  bc
+        ld   a,c
+        pop  bc
+        ret
+
+m4spr_o16:
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        ret
+
+; ---------------------------------------------------------------- fin d'image : attributs vers la table cachee
+m4spr_end:
+        ld   de,$3200
+        ld   a,(m4spr_front)
+        or   a
+        jr   nz,m4spr_f1
+        ld   d,$36
+m4spr_f1:
+        call m4spr_vram
+        ld   a,(m4spr_n)
+        ld   hl,m4spr_sat
+        ld   c,$98
+        or   a
+        jr   z,m4spr_f3
+        ld   e,a
+m4spr_f2:
+        outi
+        outi
+        outi
+        outi
+        dec  e
+        jr   nz,m4spr_f2
+        cp   32
+        jr   z,m4spr_f4
+m4spr_f3:
+        ld   a,216
+        out  ($98),a
+m4spr_f4:
+        ld   a,1
+        ld   (m4spr_rdy),a
+        ret
+
+; Appele par m4bg_vblank quand le defilement demande est montre
+m4spr_flip:
+        ld   a,(m4spr_rdy)
+        or   a
+        ret  z
+        xor  a
+        ld   (m4spr_rdy),a
+        ld   a,(m4spr_cur)
+        ld   (m4spr_fid),a
+        ld   a,(m4spr_front)
+        xor  1
+        ld   (m4spr_front),a
+        add  a,a
+        add  a,a
+        add  a,a
+        or   $67
+        ld   b,a
+        ld   a,5
+        jp   m4bg_wreg

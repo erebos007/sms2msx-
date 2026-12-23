@@ -1,6 +1,6 @@
 ; Decor SMS mode 4 sur V9958, en SCREEN 5. ASM Z80 (z88dk-z80asm), sans appel BIOS, sans rien de propre a un jeu.
 ;
-; Avant inclusion, definir M4BG_RAM : M4BG_SIZE (173) octets de RAM exclusifs.
+; Avant inclusion, definir M4BG_RAM : M4BG_SIZE (174) octets de RAM exclusifs.
 ; Donnees : une banque de 16 Ko par ecran, vue en $8000, produite par tools/mode4/convert.py.
 ; Mode d'emploi : docs/FRAMEWORK_MODE4_BG.md.
 ;
@@ -28,15 +28,18 @@
 ; HUD verrouille (bit 6 du registre 0 SMS) : 16 lignes fixes. R#19 = M4BG_IRQ, 4 couleurs changees pendant la ligne 15,
 ; puis R#26 et R#27 a la fin de la ligne 15.
 
-defc M4BG_SIZE  = 173
+defc M4BG_SIZE  = 174
 IFNDEF M4BG_IRQ
 defc M4BG_IRQ   = 10            ; ligne d'interruption : m4bg_l0 doit etre atteint pendant la ligne 13
 ENDIF
 IFNDEF M4BG_COL0
 defc M4BG_COL0  = 2             ; premiere rangee des colonnes entrantes
-defc M4BG_COLN  = 22            ; nombre de rangees, 28 au plus (agrandir alors M4BG_SIZE de 12)
+defc M4BG_COLN  = 22            ; nombre de rangees, 28 au plus
 ENDIF
-defc M4BG_NSWAP = 4             ; couleurs propres au HUD : entrees 1 a 4
+IFNDEF M4BG_MODE
+defc M4BG_MODE  = $60           ; R#1 ecran allume ; $62 avec mode4_spr.inc
+ENDIF
+defc M4BG_NSWAP = 4             ; couleurs propres au HUD
 defc M4BG_SLOT  = M4BG_COLN+1   ; numero de colonne, puis ses cellules
 
 defc m4bg_cmd   = M4BG_RAM      ; 15 octets pour R#32..R#46
@@ -56,6 +59,7 @@ defc m4bg_pal   = M4BG_RAM+70   ; palette affichee, meme forme
 defc m4bg_palt  = m4bg_pal+32
 defc m4bg_pre   = M4BG_RAM+110  ; prochaine copie : SX, SY, DY, NY, commande
 defc m4bg_slots = M4BG_RAM+115  ; 2 cases
+defc m4bg_swap  = M4BG_RAM+173  ; premiere entree propre au HUD
 
 defc M4BG_TABLE = $8000         ; nom SMS sur 12 bits -> numero de cellule
 defc M4BG_NAMES = $9000
@@ -66,6 +70,7 @@ defc M4BG_X     = $9741
 defc M4BG_Y     = $9742
 defc M4BG_EDGE  = $9743
 defc M4BG_FLAGS = $9744         ; bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques
+defc M4BG_SWAP  = $9745         ; premiere des entrees propres au HUD
 defc M4BG_CELLS = $9800
 
 ; ---------------------------------------------------------------- mise en route
@@ -95,7 +100,7 @@ m4bg_regs:
 
 m4bg_show:
         ld   a,1
-        ld   b,$60
+        ld   b,M4BG_MODE
         jp   m4bg_wreg
 
 ; ---------------------------------------------------------------- chargement
@@ -131,6 +136,8 @@ m4bg_load:
         ld   (m4bg_row),a
         ld   (m4bg_late),a
         ld   (m4bg_late+1),a
+        ld   a,(M4BG_SWAP)
+        ld   (m4bg_swap),a
         ld   hl,M4BG_PAL
         call m4bg_palette
 
@@ -309,6 +316,9 @@ m4bg_vblank:
         ld   (m4bg_now),hl
         ld   a,(m4bg_next+2)
         ld   (m4bg_nowy),a
+IFDEF M4SPR_RAM
+        call m4spr_flip
+ENDIF
         jr   m4bg_v2
 m4bg_v1:
         ld   hl,(m4bg_late)
@@ -344,10 +354,17 @@ m4bg_v3:
         ld   b,a
         ld   a,19
         call m4bg_wreg
-        ld   a,16               ; couleurs du HUD
-        ld   b,1
+        ld   a,(m4bg_swap)      ; couleurs du HUD
+        ld   b,a
+        ld   hl,m4bg_pal
+        add  a,a
+        add  a,l
+        ld   l,a
+        jr   nc,m4bg_v5
+        inc  h
+m4bg_v5:
+        ld   a,16
         call m4bg_wreg
-        ld   hl,m4bg_pal+2
         ld   bc,M4BG_NSWAP*2*256+$9A
         otir
         ld   hl,0
@@ -369,15 +386,22 @@ m4bg_palette:
         ld   a,(m4bg_lock)
         or   a
         jr   z,m4bg_p1
+        ld   a,(m4bg_swap)
+        add  a,a
+        ld   c,a
         push hl
-        ld   hl,m4bg_paln+2     ; couleurs du terrain, pour la coupure
+        ld   hl,m4bg_paln       ; couleurs du terrain, pour la coupure
+        add  hl,bc
         ld   de,m4bg_paln+32
+        push bc
         ld   c,M4BG_NSWAP*2
         ldir
+        pop  bc
+        ld   hl,m4bg_paln
+        add  hl,bc
+        ex   de,hl
         pop  hl
-        inc  hl
-        inc  hl
-        ld   de,m4bg_paln+2     ; couleurs du HUD, pour le haut de l'ecran
+        add  hl,bc              ; couleurs du HUD, pour le haut de l'ecran
         ld   c,M4BG_NSWAP*2
         ldir
 m4bg_p1:
@@ -617,7 +641,7 @@ m4bg_line:
         out  ($99),a
         ld   a,$8F
         out  ($99),a
-        ld   a,1                ; palette a partir de l'entree 1
+        ld   a,(m4bg_swap)      ; premiere entree a changer
         out  ($99),a
         ld   a,$90
         out  ($99),a

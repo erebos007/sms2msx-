@@ -1,14 +1,16 @@
-# Décor SMS sur MSX2+ : `mode4_bg`
+# Décor et personnages SMS sur MSX2+ : `mode4_bg`, `mode4_spr`
 
-Affiche le décor de n'importe quel jeu Master System (mode 4) sur V9958, en SCREEN 5, avec défilement matériel. Rien n'y est propre à un jeu.
+Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SCREEN 5, avec défilement et sprites matériels. Rien n'y est propre à un jeu.
 
 | Pièce | Rôle |
 |---|---|
 | `tools/mode4/screen_dump.c` | fait tourner une ROM SMS et relève l'écran (VRAM, palette, registres) |
 | `tools/mode4/convert.py` | convertit un relevé en banque de 16 Ko : cellules, table de noms, 16 couleurs |
 | `src/backend/msx2plus/mode4_bg.inc` | moteur Z80 : charge la banque, fait défiler, fixe le HUD |
+| `tools/mode4/sprites.py` | convertit les poses des objets en sprites 16 × 16, choisit l'ordre de la palette |
+| `src/backend/msx2plus/mode4_spr.inc` | moteur Z80 : construit les sprites de chaque image, facultatif |
 | `tests/msx2plus/viewer.asm` | exemple complet, le plus court possible |
-| `tests/msx2plus/replay.asm` | rejoue le défilement d'un stage entier, colonnes entrantes comprises |
+| `tests/msx2plus/replay.asm` | rejoue un stage entier : défilement, colonnes entrantes, personnages, frameskip adaptatif |
 | `tools/mode4/pack.py` | assemble la cartouche ASCII16 |
 | `tools/mode4/compare.py` | compare une capture openMSX au résultat attendu, pixel par pixel |
 
@@ -34,15 +36,27 @@ Relever chaque image (`PAS` = 1), puis convertir tout le parcours :
 
 `-DCHARGE=9` ajoute 9 ms de calcul par pas, pour voir ce qui reste au jeu.
 
+Avec les personnages, il faut aussi la liste des objets de chaque image (format en tête de `tools/mode4/sprites.py`), relevée là où le jeu les compose :
+
+    python3 tools/mode4/convert.py stage.dump 150 ecran.bin --parcours parcours.bin --objets stage.objs --poses poses.bin
+    z88dk-z80asm -b -m -DOBJETS -Isrc/backend/msx2plus tests/msx2plus/replay.asm
+    python3 tools/mode4/pack.py tests/msx2plus/replay.bin stage.rom ecran.bin parcours.bin poses.bin
+
 Les relevés, banques, images et ROM contiennent des graphismes du jeu : ne pas les publier.
 
 ## L'utiliser dans un portage
 
-1. Définir `M4BG_RAM` (173 octets), puis inclure `mode4_bg.inc`.
+1. Définir `M4BG_RAM` (174 octets), puis inclure `mode4_bg.inc`.
 2. `m4bg_init` une fois ; placer la banque de l'écran en `$8000`, puis `m4bg_load` et `m4bg_show`.
 3. À chaque pas du jeu, dans cet ordre : `m4bg_column` pour la colonne que le jeu vient d'écrire, puis `m4bg_scroll`, avec B = position de la caméra (registre 8 SMS changé de signe) et C = registre 9.
 4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes.
 5. `m4bg_vblank` à chaque VBlank, `m4bg_line` en tête de `H.KEYI`.
+
+Avec des personnages, en plus :
+
+1. Définir aussi `M4SPR_RAM` (1 392 octets, adresse multiple de 256) et `M4BG_MODE = $62`, fournir `m4_bank`, puis inclure `mode4_spr.inc`. Après `m4bg_load` : `m4spr_init`, avec A = première banque des poses.
+2. À chaque image : `m4spr_begin`, un `m4spr_put` par objet (le héros en premier), `m4spr_end`, puis `m4bg_scroll`. Décor et personnages changent au même VBlank.
+3. **Frameskip adaptatif.** Si `m4bg_dirty` n'est pas nul au début d'un pas, une image prête attend encore : ne pas construire la suivante, finir les colonnes avec `m4bg_work`, continuer la logique. Sans cette règle, un jeu en retard remplace sans cesse l'image prête et l'écran se fige. Modèle : `p_3` à `p_5` de `replay.asm`.
 
 `m4bg_palette` change toutes les couleurs (flash, fondu) sans toucher aux dessins.
 
@@ -51,26 +65,42 @@ Interruptions coupées pendant les appels, sauf `m4bg_column`, `m4bg_work` et `m
 ## Choix techniques
 
 - **Anneau.** La page 0 reboucle sur 256 pixels, comme la table de noms SMS. `R#26`/`R#27` la font défiler sans rien redessiner.
-- **Colonnes.** 22 copies HMMM de 8 × 8. Une position de caméra n'est montrée qu'une fois ses colonnes dessinées : en cas de retard, l'image précédente reste affichée, le jeu garde sa vitesse, et le décor n'est jamais faux. `m4bg_late` compte ces images.
+- **Colonnes.** 22 copies HMMM de 8 × 8. Une position de caméra n'est montrée qu'une fois ses colonnes dessinées : en cas de retard, l'image précédente reste affichée, le jeu garde sa vitesse, et le décor reste juste, sauf au bord gauche si le jeu prend plusieurs pas de retard (voir Mesures). `m4bg_late` compte ces images.
 - **Couleurs.** La SMS en affiche 32, SCREEN 5 en a 16. `convert.py` garde les 16 qui minimisent l'écart visible, sprites compris. Un HUD verrouillé reçoit 4 couleurs à lui.
+- **Personnages.** Un sprite V9958 n'a qu'une couleur par ligne : on en superpose 2 ou 3 dont les couleurs se combinent (OU). L'ordre de la palette est choisi pour qu'il en faille le moins possible.
+- **8 sprites par ligne.** Au-delà, l'objet passe en version simplifiée (2 sprites superposés au lieu de 3), puis est omis pour cette image s'il dépasse encore. Le premier objet passe avant les autres. `m4spr_cut` et `m4spr_lost` comptent ces cas.
 - **Coupure du HUD.** Interruption, calage en deux lectures du HBlank, puis durée fixe. `m4bg_l0` doit être atteint pendant la ligne 13 : si une section `DI` du jeu ou un BIOS plus lent retarde l'interruption de plus de 160 T environ, régler `M4BG_IRQ`.
 
 ## Mesures
 
-openMSX, C-BIOS MSX2+ 50 Hz. Ninja Gaiden, stage 1 acte 1 : 2 270 images, 1 280 pixels, 158 colonnes. Terrain comparé au relevé SMS à chaque image, au début et à la fin de son affichage : aucun pixel faux.
+Décor seul. openMSX, C-BIOS MSX2+ 50 Hz. Ninja Gaiden, stage 1 acte 1 : 2 270 images, 1 280 pixels, 158 colonnes. Terrain comparé au relevé SMS à chaque image, au début et à la fin de son affichage : aucun pixel faux.
 
 | Calcul simulé par pas | Images répétées | Vitesse du parcours |
 |---|---:|---:|
 | 0 ms | 0 | 100 % |
 | 7 ms | 0 | 100 % |
-| 9 ms | 38 | 100 % |
+| 9 ms | 52 | 100 % |
 | 12 ms | 158, une par colonne | 100 % |
+
+Avec les personnages, même parcours, au plus 6 objets et 23 sprites par image :
+
+| Calcul simulé par pas | Images distinctes par seconde | Plus longue image figée | Vitesse du parcours |
+|---|---:|---:|---:|
+| 0 ms | 49,7 | 2 images | 100 % |
+| 7 ms | 45,6 | 3 images | 100 % |
+| 9 ms | 42,6 | 3 images | 100 % |
+| 12 ms | 36,6 | 3 images | 100 % |
+
+- Sans charge, sur 2 268 images : 2 072 identiques à la SMS au pixel près, 157 avec un objet simplifié, 38 avec un objet omis, plus l'écran de départ avant le premier pas. Image recalculée depuis la VRAM ; 11 captures d'écran réelles le confirment.
+- Préparer un pas (lecture du parcours, colonne, sprites) prend 5,3 ms en moyenne, 10,3 ms dans 95 % des cas, 17,3 ms au pire.
+- En retard, une colonne du pas suivant peut mordre sur le bord gauche de l'image encore affichée : 2 pixels sur 0,8 % des relevés à 7 ms, jusqu'à 6 pixels sur 5,5 % à 12 ms.
 
 Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié sur machine réelle.
 
 ## Limites
 
-- Décor seulement : ni sprites, ni tuiles animées, ni mise à jour du HUD (score, temps).
+- Ni tuiles de décor animées, ni mise à jour du HUD (score, temps).
+- Sprites SMS de 8 × 8 seulement, 512 plans et 256 poses par stage au plus. Pas de sprite derrière le décor (priorité des tuiles).
 - Une colonne par image au plus dans `--parcours`.
 - 256 cellules distinctes par écran au plus.
 - Si le jeu ne masque pas les 8 pixels de gauche, le V9958 laisse 1 à 7 colonnes à la couleur du bord quand le décalage n'est pas multiple de 8.

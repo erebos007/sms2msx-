@@ -1,5 +1,5 @@
-; Rejoue le defilement d'un stage SMS : une position de camera et au plus une colonne par image.
-; Cartouche ASCII16 : ce code, l'ecran de depart, puis le parcours (convert.py --parcours). Espace : recommencer.
+; Rejoue un stage SMS : a chaque image, la camera, au plus une colonne, et les objets (option -DOBJETS).
+; Cartouche ASCII16 : ce code, l'ecran de depart, le parcours (convert.py --parcours), les poses. Espace : recommencer.
 ; -DCHARGE=n : occupe le Z80 environ n ms par pas avant l'affichage, a la place de la logique du jeu.
 
 defc GTTRIG  = $00D8
@@ -7,17 +7,25 @@ defc H_KEYI  = $FD9A
 defc H_TIMI  = $FD9F
 
 defc M4BG_RAM = $C000
+IFDEF OBJETS
+defc M4SPR_RAM = $C200
+defc M4BG_MODE = $62
+ENDIF
 defc DUS      = $C100           ; pas de jeu dus
 defc LECTURE  = $C102           ; position dans le parcours
 defc PAS      = $C104           ; 16 bits : pas de jeu termines
 defc VU       = $C106           ; 16 bits : pas de jeu affiche
 defc TAMPON   = $C108           ; drapeaux, X, palette, colonne, noms
+defc BANQUE   = $C140           ; banque du parcours
+defc PRET     = $C142           ; pas de l'image prete
+defc LISTE    = $C800           ; nombre d'objets, puis pose, x, y
 
         org $4000
         defb "AB"
         defw debut
         defs 12
-nombre: defb 0                  ; ecrit par pack.py
+nombre: defb 0                  ; ecrits par pack.py : nombre de fichiers, premiere banque de chacun
+premier: defs 8
 
 debut:
         di
@@ -32,13 +40,19 @@ charge:
         ld   a,$C9
         ld   (H_KEYI),a
         ld   (H_TIMI),a
-        ld   a,2
+        ld   a,(premier+1)
+        ld   (BANQUE),a
         ld   ($7000),a
         ld   hl,($8002)
         ld   (LECTURE),hl
         ld   a,1
         ld   ($7000),a
         call m4bg_load
+IFDEF OBJETS
+        ld   a,(premier+2)
+        call m4spr_init
+        di
+ENDIF
         xor  a
         ld   (DUS),a
         ld   h,a
@@ -72,7 +86,7 @@ ch_2:   djnz ch_2
 ENDIF
 ; ---------------------------------------------------------------- un pas : lire, dessiner, deplacer
 pas:
-        ld   a,2
+        ld   a,(BANQUE)
         ld   ($7000),a
         ld   hl,(LECTURE)
         ld   de,TAMPON
@@ -80,10 +94,21 @@ pas:
         ldi
         ld   a,(TAMPON)
         add  a,a
-        jr   c,fin
-        and  4                  ; bit 1 du drapeau : palette
+        jp   c,fin
+        jp   p,p_0
+        ld   hl,BANQUE          ; suite dans la banque suivante
+        inc  (hl)
+        ld   hl,$8000
+        ld   (LECTURE),hl
+        jr   pas
+p_0:    and  4                  ; bit 1 du drapeau : palette
         jr   z,p_1
-        ld   a,(hl)
+        push hl                 ; les palettes sont dans la premiere banque du parcours
+        ld   a,(premier+1)
+        ld   c,(hl)
+        ld   ($7000),a
+        ld   a,c
+        pop  hl
         inc  hl
         push hl
         ld   h,0
@@ -98,13 +123,25 @@ pas:
         add  hl,de
         call m4bg_palette
         pop  hl
+        ld   a,(BANQUE)
+        ld   ($7000),a
 p_1:    ld   a,(TAMPON)
         rra
         jr   nc,p_2
         ld   de,TAMPON+2
         ld   bc,1+M4BG_COLN*2
         ldir
-p_2:    ld   (LECTURE),hl
+p_2:    ld   c,(hl)             ; objets
+        ld   a,c
+        add  a,a
+        add  a,a
+        add  a,c
+        inc  a
+        ld   c,a
+        ld   b,0
+        ld   de,LISTE
+        ldir
+        ld   (LECTURE),hl
         ld   a,1
         ld   ($7000),a
         ld   a,(TAMPON)
@@ -114,7 +151,17 @@ p_2:    ld   (LECTURE),hl
         ld   hl,TAMPON+3
 colonne:
         call m4bg_column
-p_3:    ld   a,(TAMPON+1)
+p_3:
+IFDEF OBJETS
+        ld   a,(m4bg_dirty)     ; une image prete attend encore : ne pas la remplacer, sauter celle-ci
+        or   a
+        jr   nz,p_4
+        call m4bg_work          ; la colonne avance pendant la construction des sprites
+        call objets
+ENDIF
+        ld   a,1                ; M4BG_Y est dans la banque de l'ecran
+        ld   ($7000),a
+        ld   a,(TAMPON+1)
         ld   b,a
         ld   a,(M4BG_Y)
         ld   c,a
@@ -122,9 +169,15 @@ p_3:    ld   a,(TAMPON+1)
         call m4bg_scroll
         ld   hl,(PAS)
         inc  hl
-        ld   (PAS),hl
+        ld   (PRET),hl
         ei
-        jr   attente
+        jr   p_5
+p_4:    call m4bg_work          ; l'image prete attend ses colonnes : les finir d'abord
+        jr   nz,p_4
+p_5:    ld   hl,(PAS)
+        inc  hl
+        ld   (PAS),hl
+        jp   attente
 
 fin:    xor  a
         call GTTRIG
@@ -132,17 +185,82 @@ fin:    xor  a
         jr   z,fin
         jp   charge
 
+IFDEF OBJETS
+; Le premier objet (le heros) toujours d'abord ; les autres dans un ordre, puis dans l'autre.
+objets: ld   a,(M4BG_Y)
+        ld   c,a
+        call m4spr_begin
+        ld   a,(LISTE)
+        or   a
+        jp   z,m4spr_end
+        ld   hl,LISTE+1
+        ld   b,a
+        call poser
+        dec  b
+        jp   z,m4spr_end
+        ld   de,5
+        ld   a,(m4spr_lost)     ; des objets omis : changer de sens
+        rra
+        jr   nc,o_2             ; HL est deja sur le deuxieme
+        ld   a,b
+        dec  a
+        jr   z,o_2
+o_1:    add  hl,de
+        dec  a
+        jr   nz,o_1
+        ld   de,-10             ; du dernier au deuxieme
+        jr   o_3
+o_2:    ld   de,0
+o_3:    call poser
+        add  hl,de
+        djnz o_3
+        jp   m4spr_end
+
+; Pose l'objet en HL, avance de 5. Preserve B et DE.
+poser:  push bc
+        push de
+        ld   a,(hl)
+        inc  hl
+        ld   c,(hl)
+        inc  hl
+        ld   b,(hl)
+        inc  hl
+        ld   e,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        push hl
+        ld   h,b
+        ld   l,c
+        call m4spr_put
+        call m4bg_work
+        pop  hl
+        pop  de
+        pop  bc
+        ret
+
+m4_bank:
+        ld   ($7000),a
+        ret
+ENDIF
+
 vblank: push af
         ld   hl,DUS
         inc  (hl)
-        call m4bg_vblank
         ld   a,(m4bg_dirty)
-        or   a
-        jr   nz,vb_fin
-        ld   hl,(PAS)
+        push af
+        call m4bg_vblank
+        pop  af
+        ld   hl,m4bg_dirty
+        sub  (hl)               ; 1 si une nouvelle image vient d'etre montree
+        jr   z,vb_fin
+        ld   hl,(PRET)
         ld   (VU),hl
 vb_fin: pop  af
         ret
 
         include "page2.inc"
         include "mode4_bg.inc"
+IFDEF OBJETS
+        include "mode4_spr.inc"
+ENDIF

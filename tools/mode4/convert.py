@@ -2,6 +2,7 @@
 """Decor SMS mode 4 -> banque de 16 Ko pour src/backend/msx2plus/mode4_bg.inc (MSX2+, SCREEN 5).
 
   convert.py ECRAN.dump IMAGE SORTIE.bin [--ref REFERENCE.png] [--prev PREVISION.png] [--parcours RUN.bin [--fin N]]
+             [--objets JEU.objs --poses POSES.bin]
 
 ECRAN.dump vient de screen_dump.c ; IMAGE est le numero d'un de ses releves. Les autres releves de meme palette
 servent a choisir les 16 couleurs. REFERENCE = decor vu sur SMS, PREVISION = decor attendu sur MSX (256 x 192).
@@ -11,23 +12,28 @@ Banque, vue en $8000 :
   $8000  4096 o  nom SMS sur 12 bits -> numero de cellule
   $9000  1792 o  table de noms
   $9700    32 o  palette du terrain (R et B, puis G)
-  $9720    32 o  palette du HUD verrouille : seules les entrees 1 a 4 different
-  $9740     5 o  nombre de cellules (0 = 256), camera X (- registre 8), decalage Y (registre 9), couleur du bord,
-                 drapeaux (bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques)
+  $9720    32 o  palette du HUD verrouille : seules 4 entrees de suite different
+  $9740     6 o  nombre de cellules (0 = 256), camera X (- registre 8), decalage Y (registre 9), couleur du bord,
+                 drapeaux (bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques), premiere entree changee
   $9800          cellules 8 x 8, 4 bits par pixel, 32 octets chacune, 256 au plus
 
 --parcours : les images IMAGE a N se suivent (PAS = 1 dans screen_dump). SORTIE contient alors les cellules de tout le
-parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm :
-  $8000     1 o  nombre de palettes ; $8002 : adresse du premier pas
+parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm, en une ou plusieurs banques :
+  $8000     1 o  nombre de palettes ; $8002 : adresse du premier pas (premiere banque seulement)
   $8040    64 o  par palette : terrain, puis HUD
-  puis, par image : drapeaux (bit 0 = colonne, bit 1 = palette, bit 7 = fin), camera X, [palette], [colonne, 22 noms]
+  puis, par image : drapeaux (bit 0 = colonne, 1 = palette, 6 = suite en $8000 de la banque suivante, 7 = fin),
+  camera X, [palette], [colonne, 22 noms], nombre d'objets, puis par objet : pose, x et y sur 16 bits
+
+--objets : personnages (format : sprites.py). POSES.bin = une banque de poses, puis les banques de plans.
 
 Non gere : colonnes de droite verrouillees (bit 7 du registre 0), registres changes en cours d'image, priorite du
 decor sur les sprites.
 """
 import argparse
+import struct
 import sys
 import numpy as np
+import sprites
 from PIL import Image
 
 NSWAP = 4            # entrees de palette changees entre le HUD et le terrain
@@ -151,7 +157,7 @@ def recolorer(vers, base, cram, poids):
     return p
 
 
-def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou):
+def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
     """Ecrit le defilement : une colonne au plus par image, rangees 2 a 23."""
     p_ter, p_hud = np.zeros(32), np.zeros(32)
     for _, v, _, g in images[::max(1, len(images) // 40)]:
@@ -159,8 +165,8 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou):
         h = 16 if verrou else 0
         p_hud += np.bincount(e[:h].ravel(), minlength=32)
         p_ter += np.bincount(e[h:].ravel(), minlength=32)
-    palettes, flux, avant, colonnes = {}, bytearray(), None, 0
-    for f, v, c, g in images:
+    palettes, flux, avant, colonnes = {}, [], None, 0
+    for (f, v, c, g), objets in zip(images, suivi):
         n, d = noms(v, g), 0
         k = c.tobytes()
         if k not in palettes:
@@ -177,21 +183,27 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou):
             if len(ch):
                 d, colonnes = d | 1, colonnes + 1
                 fin += bytes((int(ch[0]),)) + n[2:24, ch[0]].astype('<u2').tobytes()
-            flux += bytes((d, -int(g[8]) & 255)) + fin
+            fin += bytes((len(objets),)) + b''.join(struct.pack('<Bhh', i, x, y) for y, x, i in objets)
+            flux.append(bytes((d, -int(g[8]) & 255)) + fin)
         avant = n, k
-    flux += b'\x80\0'
+    flux.append(b'\x80\0')
     if len(palettes) > 8:
         sys.exit(f'{len(palettes)} palettes, 8 au plus')
     b = bytearray(0x40)
     b[0], b[2:4] = len(palettes), (0x8040 + 64 * len(palettes)).to_bytes(2, 'little')
-    b += b''.join(p for _, p in palettes.values()) + flux
-    if len(b) > 0x4000:
-        sys.exit(f'parcours de {len(b)} octets, 16384 au plus : reduire --fin')
-    open(sortie, 'wb').write(b.ljust(0x4000, b'\xff'))
-    print(f'parcours : {len(images)} images, {colonnes} colonnes, {len(palettes)} palettes, {len(b)} octets')
+    b += b''.join(p for _, p in palettes.values())
+    rom = b''
+    for e in flux:
+        if len(b) + len(e) > 0x3FFE:
+            rom += bytes(b + b'\x40\0').ljust(0x4000, b'\xff')
+            b = bytearray()
+        b += e
+    rom += b.ljust(0x4000, b'\xff')
+    open(sortie, 'wb').write(rom)
+    print(f'parcours : {len(images)} images, {colonnes} colonnes, {len(palettes)} palettes, {len(rom) // 16384} banques')
 
 
-def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None):
+def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -216,26 +228,44 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None)
     pal = choisir(terrain, 16, (0,))   # noir impose : entree 0
     pal += [0] * (16 - len(pal))
 
-    # HUD : NSWAP entrees remplacees, celles dont le HUD a le moins besoin
+    images = [r for r in tous if r[0] >= tick and (fin is None or r[0] <= fin)] if run else choix
+    if run and [r[0] for r in images] != list(range(tick, tick + len(images))):
+        sys.exit('images non consecutives : relever avec PAS = 1')
+
+    # HUD : NSWAP entrees de suite remplacees, la ou le HUD en a le moins besoin
     cout = lambda s: float((DIST[:, s].min(1) * hud).sum())
-    pal_hud, places = list(pal), []
-    for _ in range(NSWAP if verrou else 0):
-        essais = [(cout(pal_hud[:i] + [c] + pal_hud[i + 1:]), i, c) for i in range(16) if i not in places and pal[i] != 0
-                  for c in range(64) if hud[c]]
-        _, i, c = min(essais)
-        pal_hud[i] = c
-        places.append(i)
-    # ordre final : 0 = noir, 1..NSWAP = entrees echangees, puis le reste
-    ordre = [pal.index(0)] + places + [i for i in range(16) if i != pal.index(0) and i not in places]
-    pal, pal_hud = [pal[i] for i in ordre], [pal_hud[i] for i in ordre]
+
+    def palette_hud(p, debut):
+        q = list(p)
+        for i in range(debut, debut + NSWAP):
+            q[i] = min(np.nonzero(hud)[0], key=lambda c: cout(q[:i] + [int(c)] + q[i + 1:]))
+        return [int(c) for c in q]
+
+    suivi, jeu = [[]] * len(images), None
+    if objets:
+        jeu = sprites.Poses(images, sprites.lire(objets), DIST[:, pal].argmin(1)[cram][16:])
+        suivi = jeu.suivi
+        garde, memo = (hud > 0) @ (DIST == 0)[:, pal], {}   # couleurs du terrain dont le HUD se sert
+
+        def penalite(place):
+            """Un HUD infidele coute cher : au moins 4 entrees de suite doivent lui etre inutiles."""
+            if not verrou:
+                return 0
+            u = [0] * 16
+            for c, e in enumerate(place):
+                u[e] = int(garde[c])
+            return 2000 * min(sum(u[i:i + NSWAP]) for i in range(1, 17 - NSWAP))
+        place = jeu.ordre(penalite)
+        pal = [pal[place.index(e)] for e in range(16)]
+    debut = 1
+    if verrou:
+        debut = min(range(1, 17 - NSWAP), key=lambda i: cout(palette_hud(pal, i)))
+    pal_hud = palette_hud(pal, debut) if verrou else list(pal)
 
     vers = lambda p: DIST[:, p].argmin(1)[cram].astype(np.uint8)   # indice CRAM -> entree MSX
     v_ter, v_hud = vers(pal), vers(pal_hud)
 
     # Stock : cellules distinctes apres conversion. Le terrain passe apres le HUD, et l'emporte en cas de conflit.
-    images = [r for r in tous if r[0] >= tick and (fin is None or r[0] <= fin)] if run else choix
-    if run and [r[0] for r in images] != list(range(tick, tick + len(images))):
-        sys.exit('images non consecutives : relever avec PAS = 1')
     n, stock, table = noms(vram, regs), {}, bytearray(4096)
     vus = [{}, {}, {}]                      # nom -> motif : HUD, terrain, hors ecran
     animes, conflits = set(), 0
@@ -275,13 +305,18 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None)
     b[0x1000:0x1700] = n.astype('<u2').tobytes()
     b[0x1700:0x1720] = b''.join(map(msx, pal))
     b[0x1720:0x1740] = b''.join(map(msx, pal_hud))
-    b[0x1740:0x1748] = bytes((len(stock) & 255, s, defile_y, int(v_ter[bord]), verrou | bool(regs[0] & 32) << 1, 0, 0, 0))
+    b[0x1740:0x1748] = bytes((len(stock) & 255, s, defile_y, int(v_ter[bord]), verrou | bool(regs[0] & 32) << 1, debut, 0, 0))
     o = b''.join(stock)
     b[0x1800:0x1800 + len(o)] = o
     open(sortie, 'wb').write(b)
 
     if run:
-        parcours(images, run, v_ter, v_hud, pal, pal_hud, verrou)
+        parcours(images, run, v_ter, v_hud, pal, pal_hud, verrou, suivi)
+    if jeu:
+        plans = jeu.convertir(place, DIST[np.ix_(pal, pal)])
+        b = jeu.banques(plans)
+        open(poses, 'wb').write(b''.join(b))
+        print(f'{len(jeu.blocs)} poses, {len(plans)} plans, {len(b)} banques')
     e = ecran_sms(vram, regs, bord)
     h = 16 if verrou else 0
     if reference:
@@ -296,7 +331,7 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None)
     faux = np.concatenate([np.array(pal_hud)[v_hud[e[:h]]] != vus[:h], np.array(pal)[v_ter[e[h:]]] != vus[h:]])
     print(f'image {gf} : {len(stock)} cellules, decalage {s},{defile_y}, HUD verrouille : {"oui" if verrou else "non"}, '
           f'{np.count_nonzero(terrain)} couleurs utiles -> 16')
-    print('palette', ' '.join(f'{c:02X}' for c in pal), '| HUD', ' '.join(f'{c:02X}' for c in pal_hud[1:NSWAP + 1]))
+    print('palette', ' '.join(f'{c:02X}' for c in pal), '| HUD', ' '.join(f'{c:02X}' for c in pal_hud[debut:debut + NSWAP]), 'en', debut)
     rem = sorted(((int((vus == c).sum()), c) for c in set(vus[faux].tolist())), reverse=True)
     print(f'pixels de teinte approchee : {100 * faux.mean():.1f} %', ' '.join(f'{c:02X}:{k}' for k, c in rem))
 
@@ -310,5 +345,9 @@ if __name__ == '__main__':
     a.add_argument('--prev')
     a.add_argument('--parcours')
     a.add_argument('--fin', type=int)
+    a.add_argument('--objets')
+    a.add_argument('--poses')
     o = a.parse_args()
-    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin)
+    if bool(o.objets) != bool(o.poses):
+        a.error('--objets et --poses vont ensemble')
+    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses)
