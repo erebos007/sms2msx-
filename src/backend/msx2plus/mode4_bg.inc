@@ -147,6 +147,9 @@ m4bg_load:
         ld   (m4bg_org),a
         call m4bg_cells
         call m4bg_draw
+IFDEF M4HUD_RAM
+        call m4hud_init
+ENDIF
         ld   a,(M4BG_X)
         ld   b,a
         ld   a,(M4BG_Y)
@@ -480,9 +483,12 @@ m4bg_work:
 IFDEF M4FIX_RAM
         ld   hl,m4fix_busy
         or   (hl)
-ELSE
-        or   a
 ENDIF
+IFDEF M4HUD_RAM
+        ld   hl,m4hud_busy
+        or   (hl)
+ENDIF
+        or   a
         ret  z
         ld   e,3
         ld   c,$8F
@@ -510,10 +516,10 @@ IFDEF M4FIX_RAM
         ld   a,(m4fix_seq)      ; finir la tranche commencee, puis les colonnes, puis les autres tranches
         or   a
         jp   nz,m4fix_step
+ENDIF
         ld   a,(m4bg_qn)
         or   a
-        jp   z,m4fix_scan
-ENDIF
+        jr   z,m4bg_rest
         ld   a,(m4bg_row)
         or   a
         call z,m4bg_open
@@ -557,11 +563,33 @@ m4bg_o3:                        ; colonne finie, derniere copie comprise
         ld   (m4bg_qr),a
         ld   hl,m4bg_qn
         dec  (hl)
-IFDEF M4FIX_RAM
         ret  nz
+; File de colonnes vide : objets fixes, puis HUD. Rend Z quand il ne reste rien.
+m4bg_rest:
+IFDEF M4FIX_RAM
         ld   a,(m4fix_busy)
         or   a
+        jp   nz,m4fix_scan
 ENDIF
+IFDEF M4HUD_RAM
+        ld   a,(m4hud_busy)
+        or   a
+        jp   nz,m4hud_step
+ENDIF
+        xor  a
+        ret
+
+; Lance la commande dont les 15 registres sont en HL. Rend NZ.
+m4bg_send:
+        ld   b,15
+        ld   d,$A0
+m4bg_s1:
+        ld   a,(hl)
+        inc  hl
+        call m4bg_dreg
+        inc  d
+        djnz m4bg_s1
+        or   1
         ret
 
 ; Debut de colonne : registres communs a ses cellules, puis premiere copie. Rend A = 1.

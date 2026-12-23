@@ -165,7 +165,7 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
         h = 16 if verrou else 0
         p_hud += np.bincount(e[:h].ravel(), minlength=32)
         p_ter += np.bincount(e[h:].ravel(), minlength=32)
-    palettes, flux, avant, colonnes = {}, [], None, 0
+    palettes, flux, avant, colonnes, maj = {}, [], None, 0, 0
     for (f, v, c, g), objets in zip(images, suivi):
         n, d = noms(v, g), 0
         k = c.tobytes()
@@ -184,6 +184,11 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
                 d, colonnes = d | 1, colonnes + 1
                 fin += bytes((int(ch[0]),)) + n[2:24, ch[0]].astype('<u2').tobytes()
             fin += bytes((len(objets),)) + b''.join(struct.pack('<Bhh', i, x, y) for y, x, i in objets)
+            if verrou:
+                cases = np.nonzero((n[:2] != avant[0][:2]).ravel())[0]
+                if len(cases):
+                    d, maj = d | 4, maj + 1
+                    fin += bytes((len(cases),)) + b''.join(struct.pack('<BH', p, n[p >> 5, p & 31]) for p in cases.tolist())
             flux.append(bytes((d, -int(g[8]) & 255)) + fin)
         avant = n, k
     flux.append(b'\x80\0')
@@ -200,7 +205,7 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
         b += e
     rom += b.ljust(0x4000, b'\xff')
     open(sortie, 'wb').write(rom)
-    print(f'parcours : {len(images)} images, {colonnes} colonnes, {len(palettes)} palettes, {len(rom) // 16384} banques')
+    print(f'parcours : {len(images)} images, {colonnes} colonnes, {maj} mises a jour du HUD, {len(palettes)} palettes, {len(rom) // 16384} banques')
 
 
 def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None):

@@ -438,7 +438,7 @@ m4fix_w2:
         pop  ix
         xor  a
         ld   (m4fix_busy),a
-        ret
+        jp   m4bg_rest
 
 ; Tranche dans l'etat D -> Z, HL = son etat, IX = sa case, C = son numero ; NZ si aucune
 m4fix_find:
@@ -574,13 +574,4 @@ m4fix_t3:
 m4fix_send:
         pop  ix
         ld   hl,m4fix_cmd
-        ld   bc,$0F00
-        ld   d,$A0
-m4fix_g1:
-        ld   a,(hl)
-        inc  hl
-        call m4bg_dreg
-        inc  d
-        djnz m4fix_g1
-        or   1                  ; NZ : a rappeler
-        ret
+        jp   m4bg_send

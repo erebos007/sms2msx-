@@ -1,5 +1,5 @@
 ; Rejoue un stage SMS : a chaque image, la camera, au plus une colonne, et les objets (option -DOBJETS), les immobiles dans
-; le decor (option -DFIXES en plus).
+; le decor (option -DFIXES en plus), le HUD mis a jour (option -DHUD).
 ; Cartouche ASCII16 : ce code, l'ecran de depart, le parcours (convert.py --parcours), les poses, les objets fixes. Espace : recommencer.
 ; -DCHARGE=n : occupe le Z80 environ n ms par pas avant l'affichage, a la place de la logique du jeu.
 
@@ -15,6 +15,9 @@ ENDIF
 IFDEF FIXES
 defc M4FIX_RAM = $C900
 ENDIF
+IFDEF HUD
+defc M4HUD_RAM = $CA00
+ENDIF
 defc DUS      = $C100           ; pas de jeu dus
 defc LECTURE  = $C102           ; position dans le parcours
 defc PAS      = $C104           ; 16 bits : pas de jeu termines
@@ -22,6 +25,7 @@ defc VU       = $C106           ; 16 bits : pas de jeu affiche
 defc TAMPON   = $C108           ; drapeaux, X, palette, colonne, noms
 defc BANQUE   = $C140           ; banque du parcours
 defc PRET     = $C142           ; pas de l'image prete
+defc CASES    = $CB00           ; nombre de cases du HUD, puis position et nom
 defc LISTE    = $C800           ; nombre d'objets, puis pose, x, y
 
         org $4000
@@ -149,9 +153,40 @@ p_2:    ld   c,(hl)             ; objets
         ld   b,0
         ld   de,LISTE
         ldir
-        ld   (LECTURE),hl
+        ld   a,(TAMPON)
+        and  4
+        jr   z,p_6
+        ld   a,(hl)             ; HUD
+        ld   c,a
+        add  a,a
+        add  a,c
+        inc  a
+        ld   c,a
+        ld   de,CASES
+        ldir
+p_6:    ld   (LECTURE),hl
         ld   a,1
         ld   ($7000),a
+IFDEF HUD
+        ld   a,(TAMPON)
+        and  4
+        jr   z,p_8
+        ld   hl,CASES
+        ld   b,(hl)
+        inc  hl
+p_7:    push bc
+        ld   a,(hl)
+        inc  hl
+        push hl
+        ld   b,1
+        call m4hud_put
+        pop  hl
+        inc  hl
+        inc  hl
+        pop  bc
+        djnz p_7
+p_8:
+ENDIF
         ld   a,(TAMPON)
         rra
         jr   nc,p_3
@@ -298,4 +333,7 @@ IFDEF OBJETS
 ENDIF
 IFDEF FIXES
         include "mode4_fix.inc"
+ENDIF
+IFDEF HUD
+        include "mode4_hud.inc"
 ENDIF
