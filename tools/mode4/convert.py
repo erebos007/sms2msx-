@@ -203,7 +203,7 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
     print(f'parcours : {len(images)} images, {colonnes} colonnes, {len(palettes)} palettes, {len(rom) // 16384} banques')
 
 
-def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None):
+def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -316,6 +316,10 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         plans = jeu.convertir(place, DIST[np.ix_(pal, pal)])
         b = jeu.banques(plans)
         open(poses, 'wb').write(b''.join(b))
+        if fixes:
+            open(fixes, 'wb').write(jeu.banque_fixes(place))
+            for i, q in jeu.fixes.items():
+                print(f'pose {i} immobile : {len(q)} exemplaires, {min(q)} a {max(q)} images, dessinee dans le decor')
         print(f'{len(jeu.blocs)} poses, {len(plans)} plans, {len(b)} banques')
     e = ecran_sms(vram, regs, bord)
     h = 16 if verrou else 0
@@ -347,7 +351,10 @@ if __name__ == '__main__':
     a.add_argument('--fin', type=int)
     a.add_argument('--objets')
     a.add_argument('--poses')
+    a.add_argument('--fixes')
     o = a.parse_args()
+    if o.fixes and not o.objets:
+        a.error('--fixes demande --objets')
     if bool(o.objets) != bool(o.poses):
         a.error('--objets et --poses vont ensemble')
-    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses)
+    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes)

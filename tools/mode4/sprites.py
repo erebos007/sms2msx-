@@ -8,6 +8,9 @@ Banque des poses, vue en $8000 :
   mots : adresse de chaque pose
   pose : version complete, puis version reduite a 2 plans par bloc
   version : nombre de blocs, puis par bloc : dy, dx, nombre de plans, numero du premier plan (u16)
+Banque des objets fixes (--fixes), vue en $8000, 15 poses au plus :
+  nombre de poses, nombre de lignes, puis par pose : pose, largeur, hauteur, dx, dy, x et y du dessin, x du masque
+  $8080 : lignes de 128 octets a poser en page 1, a partir de la ligne 144
 Banques des plans : 64 octets par plan, 256 plans par banque : 32 de motif, 16 de couleurs, 16 libres.
 """
 import collections
@@ -79,10 +82,30 @@ def decouper(m):
     return best
 
 
+def immobiles(images, suivi, duree=50):
+    """Poses qui ne bougent jamais par rapport au decor, et restent au moins `duree` images en moyenne."""
+    pistes, vives, x, y, avant = collections.defaultdict(list), {}, 0, 0, None
+    for (_, _, _, g), objets in zip(images, suivi):
+        if avant is not None:
+            x += (int(avant[8]) - int(g[8]) + 128 & 255) - 128
+            y += (int(g[9]) - int(avant[9]) + 112) % 224 - 112
+        avant, neuves = g, {}
+        for oy, ox, i in objets:
+            k = i, ox + x, oy + y
+            if k in neuves:
+                continue
+            neuves[k] = vives.get(k) or [0]
+            if k not in vives:
+                pistes[i].append(neuves[k])
+            neuves[k][0] += 1
+        vives = neuves
+    return {i: [n for n, in p] for i, p in sorted(pistes.items()) if sum(n for n, in p) >= duree * len(p)}
+
+
 class Poses:
     def __init__(self, images, objets, groupe):
         """images : releves (image, vram, cram, registres) ; groupe : indice SMS 0..15 -> couleur retenue 0..15."""
-        self.num, self.suivi, self.blocs = {}, [], []
+        self.num, self.suivi, self.blocs, self.dessins = {}, [], [], []
         usage = collections.Counter()
         for f, v, _, g in images:
             if g[1] & 3:
@@ -94,16 +117,18 @@ class Poses:
                 usage[i] += 1
                 liste.append((y, x, i))
             self.suivi.append(liste)
+        self.fixes = immobiles(images, self.suivi)
         for parties, tuiles in self.num:
             y0, x0, m = dessin(parties, tuiles)
             m = np.where(m >= 0, groupe[m], -1)
+            self.dessins.append((y0, x0, m))
             self.blocs.append([(y0 + y, x0 + x, b) for y, x, b in decouper(m)])
         # ensembles de couleurs par ligne, pour l'ordre de la palette
         ens, self.poids = {}, []
         for i, bl in enumerate(self.blocs):
             for _, _, b in bl:
                 s = {frozenset(r[r >= 0].tolist()) for r in b} - {frozenset()}
-                self.poids.append((usage[i], [ens.setdefault(e, len(ens)) for e in s]))
+                self.poids.append((usage[i] / (50 if i in self.fixes else 1), [ens.setdefault(e, len(ens)) for e in s]))
         self.ens, self.memo = list(ens), {}
 
     def besoin(self, masque):
@@ -200,6 +225,28 @@ class Poses:
             o = np.packbits(motif[i], axis=1)
             res.append(o[:, 0].tobytes() + o[:, 1].tobytes() + coul[i].tobytes() + bytes(16))
         return res
+
+    def banque_fixes(self, place):
+        """Dessins et masques des poses immobiles, ranges de gauche a droite puis de haut en bas."""
+        page, table, x, y, haut = np.zeros((112, 256), np.uint8), [], 0, 0, 0
+        for i in self.fixes:
+            y0, x0, m = self.dessins[i]
+            h, l = m.shape
+            if h > 32 or l > 32 or len(table) == 15:
+                print(f'pose {i} : trop grande ou trop nombreuse pour le decor, reste en sprite')
+                continue
+            if x + 2 * l > 256:
+                x, y, haut = 0, y + haut, 0
+            if y + h > 112:
+                print(f'pose {i} : plus de place, reste en sprite')
+                continue
+            page[y:y + h, x:x + l] = np.where(m >= 0, np.array(place)[m], 0)
+            page[y:y + h, x + l:x + 2 * l] = np.where(m >= 0, 0, 15)
+            table.append(struct.pack('<BBBbbBBB', i, l, h, x0, y0, x, 144 + y, x + l))
+            x, haut = x + 2 * l, max(haut, h)
+        n = y + haut
+        b = bytes((len(table), n)) + b''.join(table)
+        return (b.ljust(0x80, b'\0') + (page[:n, 0::2] << 4 | page[:n, 1::2]).tobytes()).ljust(0x4000, b'\xff')
 
     def banques(self, plans):
         n = len(self.versions)

@@ -66,9 +66,7 @@ pas_d:  cp   7
 pas_g:  ld   b,(hl)
         ld   a,(M4BG_Y)
         ld   c,a
-        di
         call m4bg_scroll
-        ei
         xor  a
         call GTTRIG
         or   a

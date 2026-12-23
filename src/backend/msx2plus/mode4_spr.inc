@@ -15,7 +15,7 @@
 ;   m4bg_scroll          rend l'ensemble visible au prochain VBlank ou les colonnes sont pretes
 ;
 ; Limite du V9958 : 8 plans par ligne. Un objet qui la depasse est pose en version reduite (3 couleurs par ligne), puis
-; omis pour cette image s'il depasse encore. m4spr_cut et m4spr_lost comptent ces cas, modulo 65536.
+; prive, pour cette image, des seuls blocs de 16 x 16 qui depassent encore. m4spr_cut et m4spr_lost comptent ces cas, modulo 65536.
 ; Pour que l'omission alterne, inverser l'ordre des objets secondaires quand m4spr_lost change.
 ;
 ; Toutes detruisent AF, BC, DE et HL ; m4spr_put aussi IX, DE' et HL'. Elles changent la banque en $8000.
@@ -49,6 +49,7 @@ defc m4spr_try   = M4SPR_RAM+1164
 defc m4spr_nl    = M4SPR_RAM+1165       ; blocs poses dans l'image
 defc m4spr_nl0   = M4SPR_RAM+1166       ; idem avant l'objet en cours
 defc m4spr_ec    = M4SPR_RAM+1167
+defc m4spr_miss  = M4SPR_RAM+1168       ; 1 = bloc retire de l'objet en cours
 defc m4spr_lst   = M4SPR_RAM+1280       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
 
 m4spr_init:
@@ -71,6 +72,8 @@ m4spr_init:
         ld   hl,0
         ld   (m4spr_cut),hl
         ld   (m4spr_lost),hl
+        xor  a
+        ld   (m4spr_miss),a
         ld   a,1                ; differe de m4spr_age : toutes les cases sont libres
         ld   (m4spr_fid),a
         ld   de,$3200           ; deux tables vides
@@ -293,7 +296,7 @@ m4spr_w6:
         pop  bc
         dec  b
         jp   nz,m4spr_r1
-        jr   m4spr_emit
+        jp   m4spr_emit
 m4spr_r8:                       ; bloc hors ecran
         pop  hl
         ld   de,4
@@ -301,12 +304,50 @@ m4spr_r8:                       ; bloc hors ecran
         pop  bc
         dec  b
         jp   nz,m4spr_r1
-        jr   m4spr_emit
+        jp   m4spr_emit
 
 m4spr_over:                     ; trop de plans : annule, puis version reduite
+        ld   a,(m4spr_try)
+        dec  a
+        jr   nz,m4spr_u0
+        ; deja reduite : retire ce bloc seulement
+        call m4spr_undo
+        ld   a,(m4spr_tot)
+        sub  e
+        ld   (m4spr_tot),a
+        ld   a,1
+        ld   (m4spr_miss),a
+        pop  hl
+        pop  bc
+        dec  b
+        jp   nz,m4spr_r1
+        jp   m4spr_emit
+m4spr_u0:
         pop  hl
         pop  hl
 m4spr_u1:
+        call m4spr_undo
+        ld   a,(m4spr_nl0)
+        ld   hl,m4spr_nl
+        cp   (hl)
+        jr   nz,m4spr_u1
+        ld   hl,(m4spr_cut)
+        inc  hl
+        ld   (m4spr_cut),hl
+        ld   hl,(m4spr_ptr)
+        ld   e,(hl)
+        inc  hl
+        ld   d,0
+        add  hl,de
+        add  hl,de
+        add  hl,de
+        add  hl,de
+        add  hl,de
+        ld   a,1
+        jp   m4spr_p1
+
+; Retire le dernier bloc compte. Rend E = ses plans.
+m4spr_undo:
         ld   hl,m4spr_nl
         dec  (hl)
         ld   a,(hl)
@@ -337,35 +378,20 @@ m4spr_u3:
         inc  l
         djnz m4spr_u2
 m4spr_u4:
-        ld   a,(m4spr_nl0)
-        ld   hl,m4spr_nl
-        cp   (hl)
-        jr   nz,m4spr_u1
-        ld   a,(m4spr_try)
-        dec  a
-        jr   z,m4spr_p2
-        ld   hl,(m4spr_cut)
-        inc  hl
-        ld   (m4spr_cut),hl
-        ld   hl,(m4spr_ptr)
-        ld   e,(hl)
-        inc  hl
-        ld   d,0
-        add  hl,de
-        add  hl,de
-        add  hl,de
-        add  hl,de
-        add  hl,de
-        jp   m4spr_p1
-m4spr_p2:
-        ld   hl,(m4spr_lost)
-        inc  hl
-        ld   (m4spr_lost),hl
         ret
 
 ; ---------------------------------------------------------------- pose les blocs retenus
 ; C = 64 x table cachee + 2 x sprite ; HL' = attributs, D' = Y, E' = X
 m4spr_emit:
+        ld   hl,m4spr_miss
+        ld   a,(hl)
+        or   a
+        jr   z,m4spr_e1
+        ld   (hl),0
+        ld   hl,(m4spr_lost)
+        inc  hl
+        ld   (m4spr_lost),hl
+m4spr_e1:
         ld   a,(m4spr_blk)
         or   a
         ret  z

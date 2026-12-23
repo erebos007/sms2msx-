@@ -1,5 +1,6 @@
-; Rejoue un stage SMS : a chaque image, la camera, au plus une colonne, et les objets (option -DOBJETS).
-; Cartouche ASCII16 : ce code, l'ecran de depart, le parcours (convert.py --parcours), les poses. Espace : recommencer.
+; Rejoue un stage SMS : a chaque image, la camera, au plus une colonne, et les objets (option -DOBJETS), les immobiles dans
+; le decor (option -DFIXES en plus).
+; Cartouche ASCII16 : ce code, l'ecran de depart, le parcours (convert.py --parcours), les poses, les objets fixes. Espace : recommencer.
 ; -DCHARGE=n : occupe le Z80 environ n ms par pas avant l'affichage, a la place de la logique du jeu.
 
 defc GTTRIG  = $00D8
@@ -10,6 +11,9 @@ defc M4BG_RAM = $C000
 IFDEF OBJETS
 defc M4SPR_RAM = $C200
 defc M4BG_MODE = $62
+ENDIF
+IFDEF FIXES
+defc M4FIX_RAM = $C900
 ENDIF
 defc DUS      = $C100           ; pas de jeu dus
 defc LECTURE  = $C102           ; position dans le parcours
@@ -52,6 +56,10 @@ IFDEF OBJETS
         ld   a,(premier+2)
         call m4spr_init
         di
+ENDIF
+IFDEF FIXES
+        ld   a,(premier+3)
+        call m4fix_init
 ENDIF
         xor  a
         ld   (DUS),a
@@ -165,12 +173,10 @@ ENDIF
         ld   b,a
         ld   a,(M4BG_Y)
         ld   c,a
-        di
-        call m4bg_scroll
         ld   hl,(PAS)
         inc  hl
         ld   (PRET),hl
-        ei
+        call m4bg_scroll
         jr   p_5
 p_4:    call m4bg_work          ; l'image prete attend ses colonnes : les finir d'abord
         jr   nz,p_4
@@ -189,8 +195,20 @@ IFDEF OBJETS
 ; Le premier objet (le heros) toujours d'abord ; les autres dans un ordre, puis dans l'autre.
 objets: ld   a,(M4BG_Y)
         ld   c,a
+IFDEF FIXES
+        ld   a,(TAMPON+1)
+        ld   b,a
+        push bc
+        call m4fix_begin
+        pop  bc
+ENDIF
         call m4spr_begin
-        ld   a,(LISTE)
+        call o_0
+IFDEF FIXES
+        call m4fix_end
+ENDIF
+        ret
+o_0:    ld   a,(LISTE)
         or   a
         jp   z,m4spr_end
         ld   hl,LISTE+1
@@ -232,7 +250,21 @@ poser:  push bc
         push hl
         ld   h,b
         ld   l,c
+IFDEF FIXES
+        push af
+        push de
+        push hl
+        call m4fix_put
+        pop  hl
+        pop  de
+        jr   nc,po_1
+        pop  af
         call m4spr_put
+        push af
+po_1:   pop  af
+ELSE
+        call m4spr_put
+ENDIF
         call m4bg_work
         pop  hl
         pop  de
@@ -263,4 +295,7 @@ vb_fin: pop  af
         include "mode4_bg.inc"
 IFDEF OBJETS
         include "mode4_spr.inc"
+ENDIF
+IFDEF FIXES
+        include "mode4_fix.inc"
 ENDIF

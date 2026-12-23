@@ -8,8 +8,10 @@
 ;   m4bg_init            registres du VDP, ecran eteint
 ;   m4bg_load            charge la banque deja placee en $8000 : palette, cellules, decor, defilement
 ;   m4bg_show            allume l'ecran et l'interruption de VBlank
+; Interruptions indifferentes :
 ;   m4bg_scroll  B, C    B = position de la camera (registre 8 SMS change de signe), C = registre 9 SMS
 ;                        horizontal : libre ; vertical : -16 a +16 autour de la valeur chargee
+; Interruptions coupees :
 ;   m4bg_vblank          a appeler a chaque VBlank
 ;   m4bg_line            a appeler en tete de chaque interruption (H.KEYI), pour le HUD verrouille
 ; Interruptions permises (elles les reautorisent) :
@@ -285,6 +287,8 @@ m4bg_wreg:
 ; ---------------------------------------------------------------- defilement : pris en compte au VBlank suivant
 ; R#26 = ((B + 7) >> 3) & 31 ; R#27 = -B & 7 ; R#23 = C
 m4bg_scroll:
+        xor  a                  ; le VBlank ignore une demande incomplete : inutile de couper les interruptions
+        ld   (m4bg_dirty),a
         ld   hl,m4bg_next
         ld   a,b
         add  a,7
@@ -311,6 +315,11 @@ m4bg_vblank:
         ld   a,(m4bg_qn)
         or   a
         jr   nz,m4bg_v1
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_busy)
+        or   a
+        jr   nz,m4bg_v1
+ENDIF
         ld   (m4bg_dirty),a
         ld   hl,(m4bg_next)
         ld   (m4bg_now),hl
@@ -412,6 +421,9 @@ m4bg_p1:
 ; ---------------------------------------------------------------- colonnes entrantes
 ; Les noms sont traduits tout de suite : m4bg_work n'a plus besoin de la banque de l'ecran.
 m4bg_column:
+IFDEF M4FIX_RAM
+        call m4fix_col
+ENDIF
         ld   c,a
 m4bg_k1:
         ld   a,(m4bg_qn)        ; file pleine : dessiner jusqu'a liberer une case
@@ -465,7 +477,12 @@ m4bg_slot:
 ; La copie suivante est calculee pendant que le VDP execute la precedente.
 m4bg_work:
         ld   a,(m4bg_qn)
+IFDEF M4FIX_RAM
+        ld   hl,m4fix_busy
+        or   (hl)
+ELSE
         or   a
+ENDIF
         ret  z
         ld   e,3
         ld   c,$8F
@@ -489,6 +506,14 @@ m4bg_o0:
         inc  e                  ; NZ : a rappeler
         ret
 m4bg_o1:
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)      ; finir la tranche commencee, puis les colonnes, puis les autres tranches
+        or   a
+        jp   nz,m4fix_step
+        ld   a,(m4bg_qn)
+        or   a
+        jp   z,m4fix_scan
+ENDIF
         ld   a,(m4bg_row)
         or   a
         call z,m4bg_open
@@ -532,6 +557,11 @@ m4bg_o3:                        ; colonne finie, derniere copie comprise
         ld   (m4bg_qr),a
         ld   hl,m4bg_qn
         dec  (hl)
+IFDEF M4FIX_RAM
+        ret  nz
+        ld   a,(m4fix_busy)
+        or   a
+ENDIF
         ret
 
 ; Debut de colonne : registres communs a ses cellules, puis premiere copie. Rend A = 1.
