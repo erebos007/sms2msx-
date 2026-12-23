@@ -1,0 +1,27 @@
+sparse_full_w64 11 36 0 12 9.195816 0
+sparse_full_w256 11 36 0 12 9.195818 0
+sparse_dirty_w64 43 229 587 0 35.947298 0
+sparse_dirty_w256 27 167 358 0 22.571549 0
+sparse_adapt6_w64 43 192 587 2 35.947264 0
+sparse_adapt6_w256 29 141 383 2 24.243487 0
+sparse_adapt9_w64 43 192 587 2 35.947264 0
+sparse_adapt9_w256 29 141 383 2 24.243487 0
+overlap_full_w64 11 47 0 12 9.195812 0
+overlap_full_w256 11 47 0 12 9.195812 0
+overlap_dirty_w64 12 265 57 0 10.031795 0
+overlap_dirty_w256 10 216 50 0 8.359837 0
+overlap_adapt6_w64 11 47 0 12 9.195812 0
+overlap_adapt6_w256 11 47 0 12 9.195812 0
+overlap_adapt9_w64 12 61 8 12 10.031797 0
+overlap_adapt9_w256 11 61 8 11 9.195816 0
+dense_full_w64 10 39 0 11 8.359835 0
+dense_full_w256 9 39 0 10 7.523846 0
+dense_dirty_w64 9 271 26 0 7.523851 0
+dense_dirty_w256 8 218 28 0 6.687671 0
+dense_adapt6_w64 10 39 0 11 8.359833 0
+dense_adapt6_w256 9 39 0 10 7.523853 0
+dense_adapt9_w64 10 39 0 11 8.359833 0
+dense_adapt9_w256 9 39 0 10 7.523853 0
+clustered 12 265 57 0 10.031802 19
+negative {'bad_shared': {'first_failure_event': 'hit', 'first_failure_frame': 7, 'violations': 735}, 'bad_erase': {'first_failure_event': 'cmd', 'first_failure_frame': 1, 'violations': 1173}}
+PASS: 25 nominal scenarios and 2 negative controls detected.

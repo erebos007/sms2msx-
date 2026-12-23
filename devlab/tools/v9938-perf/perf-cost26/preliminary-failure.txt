@@ -1,0 +1,33 @@
+# PERF-26 preliminary experiments (diagnostics, not release)
+
+1. Dual-draw provisional publication and split-first early IRQ:
+   physical list forecasts four restore segments (68 lines) + two
+   draws (96 lines). Nominal 9-row band plus 2 repairs blocked the
+   early compositor at tick148/149, with a VBlank fault on NTSC.
+   PAL short passed. Row count alone did not model stream cost.
+2. Stream height chosen from physical compositor and repair costs:
+   PAL/NTSC short and directed traces had zero physical faults or
+   rejects. Independent line-counter validation found missing SAT
+   split IRQs at directed ticks 149, 151, 157, 159 (pre deadline
+   110/111 too close to line112). Normalized nearby deadlines to
+   104/112, with shared split+deadline IRQ at 112.
+3. Full 1800-tick NTSC and 305-tick directed qualification passed:
+   no unintended holds, cache miss, geometry reject, compositor
+   fault or missing split. 27 dual-draw publications in long
+   profile. Added independent physical cost and forced budget checks
+   to complete release suite.
+
+Preliminary traces below are intentionally retained as failure evidence.
+
+af4b910dacfd41c3164dc33821639dbb96101b396051c8f8db0cb467e35846a3  experiment-cost1/edges.tsv
+2c56bc9e00dc3e95a8fdd735b99c4e74e532d482aa8a6b62264ee05e041910c2  experiment-cost1/multi-ntsc.tsv
+46f5aa2c15b53e306a77ecda10040a93ff87be89149b5c652779bda0564836a6  experiment-cost1/multi-pal.tsv
+1a2d18e75736d326a992a6e0028b003c01397460864ce33d9a449a8d3581bb2f  experiment-cost2/edges.tsv
+31a19d5a86c3d04c3fce7417dd6ece781e86fb0cf3e68cd8af175280399564a1  experiment-cost2/multi-ntsc.tsv
+245cf1e74788f7bfd48b655bff4359b7c4c9f63e26cfac4ac9812611dc682a65  experiment-cost2/multi-pal.tsv
+
+4. First complete campaigns passed the budget-negative control. A review of the fallback without a prepared list identified a missing late-plan rejection guard. Added guard and a second deliberate late-plan negative.
+
+3b35d6372e197df9453b0ca39780afa263b92bb321d77a3a240058e960b30b60  experiment-cost3/bad-cost.tsv
+9ef5a5d29eadff432a7de7bd036f165264866376eebed6b6da37771af38ebb55  experiment-cost3/edges.tsv
+37cc2f876724ed34acaaa37904656b59c52d730f28449766a64fc6a575614ef5  experiment-cost3/multi-ntsc.tsv

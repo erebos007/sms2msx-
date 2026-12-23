@@ -1,0 +1,27 @@
+sparse_full_h16_w64 59 240 0 24.668072 2 0.003253
+sparse_full_h16_w256 59 240 0 24.668066 2 0.006342
+sparse_full_h32_w64 39 160 0 16.306013 3 0.003533
+sparse_full_h32_w256 39 160 0 16.306015 3 0.00511
+sparse_dirty_h16_w64 117 86 386 48.918035 2 0.008549
+sparse_dirty_h16_w256 117 86 386 48.918023 2 0.003253
+sparse_dirty_h32_w64 97 84 307 40.555987 3 0.035101
+sparse_dirty_h32_w256 97 84 307 40.555982 3 0.003812
+mixed_full_h16_w64 59 240 0 24.668072 2 0.003253
+mixed_full_h16_w256 59 240 0 24.668066 2 0.006342
+mixed_full_h32_w64 39 160 0 16.306013 3 0.003533
+mixed_full_h32_w256 39 160 0 16.306015 3 0.00511
+mixed_dirty_h16_w64 108 268 167 45.155083 2 0.008549
+mixed_dirty_h16_w256 71 194 93 29.6853 2 0.037894
+mixed_dirty_h32_w64 58 168 68 24.24996 3 0.035101
+mixed_dirty_h32_w256 58 167 67 24.249943 3 0.091812
+dense_full_h16_w64 59 240 0 24.668072 2 0.003253
+dense_full_h16_w256 59 240 0 24.668066 2 0.006342
+dense_full_h32_w64 39 160 0 16.306013 3 0.003533
+dense_full_h32_w256 39 160 0 16.306015 3 0.00511
+dense_dirty_h16_w64 59 240 0 24.668072 2 0.008549
+dense_dirty_h16_w256 59 240 0 24.668066 2 0.014444
+dense_dirty_h32_w64 39 160 0 16.306013 3 0.003812
+dense_dirty_h32_w256 39 160 0 16.306015 3 0.013326
+external 117 87 385 48.918035 2 0.018327
+negative {'bad_shared': {'first_failure_event': 'hit', 'first_failure_frame': 3, 'violations': 857}, 'bad_sat': {'first_failure_event': 'flip', 'first_failure_frame': 3, 'violations': 577}, 'bad_invalidate': {'first_failure_event': 'hit', 'first_failure_frame': 40, 'violations': 468}}
+PASS: 25 nominal scenarios and 3 negative controls detected.

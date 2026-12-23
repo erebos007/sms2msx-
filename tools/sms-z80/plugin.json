@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "Sébastien G"
+  },
+  "description": "Désassembler et documenter une ROM Master System fournie, puis vérifier sa reconstruction octet par octet.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "composerIcon": "./assets/chip.svg",
+        "defaultPrompt": "Désassemble la ROM Master System fournie, commente les sources et vérifie que la reconstruction est identique octet par octet.",
+        "developerName": "Sébastien G",
+        "displayName": "SMS Z80",
+        "logo": "./assets/chip.svg",
+        "longDescription": "Désassemblage Z80, cartographie RAM, traces distinctes, tests de routines, blocs graphiques compatibles, capture PSG et reconstruction vérifiée octet par octet.",
+        "shortDescription": "Désassemblage Master System"
+      }
+    }
+  },
+  "name": "sms-z80",
+  "version": "1.1.0"
+}

@@ -1,0 +1,12 @@
+{
+  "tick": 96,
+  "cost": 144,
+  "ops": [
+    8,
+    9,
+    10
+  ],
+  "margin_ms": 2.968534,
+  "pixel_and_sat_capture_identical": true,
+  "native_signature_identical": true
+}

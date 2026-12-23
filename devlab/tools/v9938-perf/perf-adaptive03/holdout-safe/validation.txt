@@ -1,0 +1,21 @@
+2905 ops 42 batches
+direct PASS 2905 6f9e73a2ae624fe5b3f65b6e6c010a8e47c66a3a508b5fb0b8bbb018a98a70f0
+cache PASS 2905 6e1181ef77d10601c8ec6a1c4010bb34dfababcb094c24ac515e8cf977326d80
+adaptive control PASS
+adaptive PASS 2905 52aa5ccd2e8d5eb6fd05fd753b9ae6ffa4818f9699dec9a155ca99b251c8b1cf
+hinted control PASS
+hinted PASS 2905 b4966b04f82dddf1f90cd91358a6a5017af2252cff16d8978ad39a078a7df198
+phase direct/cache/adaptive ms | adaptive hit | probe/cache/direct renders | adaptive vs direct/cache
+reusable        261.66   109.16   115.52  742/960 [320, 640, 0]        +55.9%   -5.8%
+misclassified   156.80    50.68    79.24  384/576 [128, 320, 128]      +49.5%  -56.4%
+unknown         225.51   244.28   236.76   31/768 [128, 192, 448]       -5.0%   +3.1%
+transient       104.53   120.13   111.71   16/384 [128, 64, 192]        -6.9%   +7.0%
+HINTED by phase: direct/cache/hinted ms; gain vs cache
+reusable 261.663 109.156 112.591 -3.15
+misclassified 156.798 50.678 52.596 -3.79
+unknown 225.51 244.283 247.35 -1.26
+transient 104.532 120.132 105.832 11.9
+direct total ms 748.5040696513163
+cache total ms 524.2490316506547
+adaptive total ms 543.2313324738157
+hinted total ms 518.3686753484102

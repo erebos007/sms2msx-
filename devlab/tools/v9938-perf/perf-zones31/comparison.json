@@ -1,0 +1,12 @@
+{
+  "baseline_commit": "8d66a147c1c2279f0fc7a729aceb4941e7ad4af7",
+  "native_route_ticks": 1800,
+  "identical_to_perf30": true,
+  "previous_ntsc_physical_commands": 7464,
+  "current_ntsc_physical_commands": 7244,
+  "exact_merged_restores": 208,
+  "previous_early_min_ms": 0.662375,
+  "current_early_min_ms": 0.433854,
+  "geometry_changed": true,
+  "direct_speedup_comparison_valid": false
+}

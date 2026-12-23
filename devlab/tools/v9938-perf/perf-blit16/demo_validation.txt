@@ -1,0 +1,3 @@
+pixel-courier {'frames': 160, 'updates': 160, 'score': 4, 'missed_vblanks': 0, 'mean_fps': 50.158978, 'max_interval_ms': 19.93773, 'mean_render_ms': 11.301077, 'max_render_ms': 12.252395, 'rom_sha256': 'a1eca1362346439d6cbcc9360fcd1349a1d969f42d27f4934bdd4c22f66ed229'}
+pixel-courier-ntsc {'frames': 160, 'updates': 160, 'score': 4, 'missed_vblanks': 0, 'mean_fps': 59.922737, 'max_interval_ms': 16.689272, 'mean_render_ms': 11.425254, 'max_render_ms': 12.330617, 'rom_sha256': 'f6a85424c380508d7c8141d5141abb9a8d7bc6cbfcfc8b663bc275a22d9cee5a'}
+PASS: input, collision/score recurrence, entire visible page, immutable assets, VBlank cadence.

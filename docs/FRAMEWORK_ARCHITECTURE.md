@@ -51,6 +51,10 @@ Owns target-specific implementation:
 
 Keep CPU-stream and VDP-command rendering paths independent where their performance or correctness characteristics differ. The primary target remains MSX2 with 128 KiB VRAM; 64 KiB VRAM compatibility must not degrade the primary target.
 
+## Scrolling design and research
+
+See [V9938 scrolling contracts and qualification plan](FRAMEWORK_SCROLLING.md) for horizontal fine scrolling, CPU/VDP scheduling, R18/CE safety, border masking and overlay lifetime. This is a research/design note; no shared scrolling implementation is implied.
+
 ## Evidence-to-abstraction workflow
 
 The [SMS2MSX porting skill](../skills/sms2msx-port/SKILL.md) turns this

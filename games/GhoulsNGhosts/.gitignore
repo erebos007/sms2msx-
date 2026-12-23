@@ -1,0 +1,10 @@
+*.sms
+*.bin
+*.vgm
+*.png
+*.zip
+/src/
+/tiles/
+/zones/
+/sons/
+/index/

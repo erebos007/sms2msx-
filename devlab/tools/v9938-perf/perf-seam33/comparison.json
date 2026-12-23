@@ -1,0 +1,110 @@
+{
+  "baseline_commit": "5da87dd4bf8e3919e028ae006e66d896d06d0757",
+  "native_route_ticks": 1800,
+  "identical_native_route": true,
+  "unchanged_mixed_geometry": true,
+  "multi-ntsc": {
+    "physical_commands": [
+      7212,
+      7212
+    ],
+    "min_early_to_vblank_ms": [
+      0.987835,
+      0.786692
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "multi-pal": {
+    "physical_commands": [
+      6673,
+      6673
+    ],
+    "min_early_to_vblank_ms": [
+      2.146921,
+      2.146921
+    ],
+    "min_stream_to_vblank_ms": [
+      1.563327,
+      1.563327
+    ],
+    "min_predeadline_margin_ms": [
+      7.65209,
+      7.65209
+    ]
+  },
+  "multi-ascii8": {
+    "physical_commands": [
+      7212,
+      7212
+    ],
+    "min_early_to_vblank_ms": [
+      1.007391,
+      0.786692
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "edges": {
+    "physical_commands": [
+      1300,
+      1300
+    ],
+    "min_early_to_vblank_ms": [
+      0.774121,
+      0.748978
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      3.148724,
+      3.148724
+    ]
+  },
+  "unions": {
+    "physical_commands": [
+      1200,
+      1200
+    ],
+    "min_early_to_vblank_ms": [
+      1.028343,
+      0.97247
+    ],
+    "min_stream_to_vblank_ms": [
+      0.994819,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      2.710959,
+      2.710959
+    ]
+  },
+  "middle_early_fence_metrics": {
+    "112": {
+      "transactions": 12,
+      "minimum_margin_ms": 1.349613
+    },
+    "120": {
+      "transactions": 9,
+      "minimum_margin_ms": 1.609422
+    }
+  },
+  "union_order_coverage": {
+    "covered": 66,
+    "total": 66
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "normal": {
+    "ticks": 632,
+    "frames": 530,
+    "commands": 302,
+    "faults": 0,
+    "deferred": 0,
+    "injections": 0,
+    "min_gap_ms": 16.241,
+    "max_gap_ms": 17.326,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [],
+    "rom_sha256": "bec9a3bfe6d14ca5c69855fe35f3ae931c3fc7f6a56d0822d7720b5dc013b900"
+  },
+  "drop": {
+    "ticks": 632,
+    "frames": 530,
+    "commands": 302,
+    "faults": 1,
+    "deferred": 0,
+    "injections": 1,
+    "min_gap_ms": 16.237,
+    "max_gap_ms": 23.638,
+    "max_schedule_error_ms": 0.006,
+    "fault_details": [
+      {
+        "frame": 85,
+        "expected": 2,
+        "observed": 1,
+        "pending": 0,
+        "time": 6.086464620503444,
+        "arm_delay_ms": 0.083
+      }
+    ],
+    "rom_sha256": "d6621f001e21c86d8849cfada45901ecb7f7c2beba0828edb2f136f7a0616592"
+  },
+  "mask": {
+    "ticks": 630,
+    "frames": 530,
+    "commands": 302,
+    "faults": 2,
+    "deferred": 0,
+    "injections": 2,
+    "min_gap_ms": 16.242,
+    "max_gap_ms": 39.874,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [
+      {
+        "frame": 101,
+        "expected": 2,
+        "observed": 0,
+        "pending": 0,
+        "time": 6.405450972120758,
+        "arm_delay_ms": 0.083
+      },
+      {
+        "frame": 301,
+        "expected": 1,
+        "observed": 0,
+        "pending": 0,
+        "time": 10.392772824479088,
+        "arm_delay_ms": 0.083
+      }
+    ],
+    "rom_sha256": "a29e8fd52e861c98ec2375a99b3fd1497ea15085790b2b6c731d238039ab7214"
+  },
+  "longdi": {
+    "ticks": 630,
+    "frames": 530,
+    "commands": 302,
+    "faults": 2,
+    "deferred": 0,
+    "injections": 1,
+    "min_gap_ms": 16.239,
+    "max_gap_ms": 73.249,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [
+      {
+        "frame": 11,
+        "expected": 1,
+        "observed": 0,
+        "pending": 1,
+        "time": 4.637674900022209,
+        "arm_delay_ms": 0.083
+      },
+      {
+        "frame": 12,
+        "expected": 1,
+        "observed": 0,
+        "pending": 0,
+        "time": 4.651027993781332,
+        "arm_delay_ms": 0.083
+      }
+    ],
+    "rom_sha256": "f6323fb56929ae770a595e7fbdc713462ede70b46abb091b319bd54beeb617ec"
+  },
+  "drop_defer": {
+    "ticks": 631,
+    "frames": 530,
+    "commands": 302,
+    "faults": 1,
+    "deferred": 1,
+    "injections": 1,
+    "min_gap_ms": 16.236,
+    "max_gap_ms": 43.575,
+    "max_schedule_error_ms": 0.007,
+    "fault_details": [
+      {
+        "frame": 85,
+        "expected": 2,
+        "observed": 1,
+        "pending": 0,
+        "time": 6.086464620503444,
+        "arm_delay_ms": 19.95
+      }
+    ],
+    "rom_sha256": "8a77a1b91b7d37eda4986e805d6dc8ea2e49b12e0deb6bc1ff347eeb9691543d"
+  },
+  "mask_defer": {
+    "ticks": 628,
+    "frames": 530,
+    "commands": 302,
+    "faults": 2,
+    "deferred": 2,
+    "injections": 2,
+    "min_gap_ms": 16.242,
+    "max_gap_ms": 59.81,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [
+      {
+        "frame": 101,
+        "expected": 2,
+        "observed": 0,
+        "pending": 0,
+        "time": 6.405450972120758,
+        "arm_delay_ms": 19.949
+      },
+      {
+        "frame": 301,
+        "expected": 1,
+        "observed": 0,
+        "pending": 0,
+        "time": 10.392773383209319,
+        "arm_delay_ms": 19.949
+      }
+    ],
+    "rom_sha256": "95e4a20e27711f504e9616e6ae17ded211ab420379cb6386eada1e09d61aa06c"
+  },
+  "longdi_defer": {
+    "ticks": 630,
+    "frames": 530,
+    "commands": 302,
+    "faults": 1,
+    "deferred": 1,
+    "injections": 1,
+    "min_gap_ms": 16.239,
+    "max_gap_ms": 73.249,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [
+      {
+        "frame": 11,
+        "expected": 1,
+        "observed": 0,
+        "pending": 1,
+        "time": 4.637674900022209,
+        "arm_delay_ms": 13.367
+      }
+    ],
+    "rom_sha256": "345ec1d1de7bba41e53eed37c7e36d88a83e276e76b070c21d8da647c386be14"
+  },
+  "drop_pending": {
+    "ticks": 632,
+    "frames": 530,
+    "commands": 302,
+    "faults": 1,
+    "deferred": 0,
+    "injections": 1,
+    "min_gap_ms": 16.236,
+    "max_gap_ms": 23.638,
+    "max_schedule_error_ms": 0.006,
+    "fault_details": [
+      {
+        "frame": 85,
+        "expected": 2,
+        "observed": 1,
+        "pending": 0,
+        "time": 6.086464620503444,
+        "arm_delay_ms": 0.088
+      }
+    ],
+    "rom_sha256": "d6553a910e9b58dbd08441bae186c3dfc8a4348092bb903c460aff4514e61f34"
+  },
+  "mask_pending": {
+    "ticks": 630,
+    "frames": 530,
+    "commands": 302,
+    "faults": 2,
+    "deferred": 0,
+    "injections": 2,
+    "min_gap_ms": 16.242,
+    "max_gap_ms": 39.873,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [
+      {
+        "frame": 101,
+        "expected": 2,
+        "observed": 0,
+        "pending": 0,
+        "time": 6.405450972120758,
+        "arm_delay_ms": 0.088
+      },
+      {
+        "frame": 301,
+        "expected": 1,
+        "observed": 0,
+        "pending": 0,
+        "time": 10.392772265748858,
+        "arm_delay_ms": 0.088
+      }
+    ],
+    "rom_sha256": "6671800595667c1547973f4ff6379f2efadaeb9fb074200a7dbd4614a9973c8d"
+  },
+  "longdi_pending": {
+    "ticks": 630,
+    "frames": 530,
+    "commands": 302,
+    "faults": 1,
+    "deferred": 1,
+    "injections": 1,
+    "min_gap_ms": 16.239,
+    "max_gap_ms": 73.25,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [
+      {
+        "frame": 11,
+        "expected": 1,
+        "observed": 0,
+        "pending": 1,
+        "time": 4.637674900022209,
+        "arm_delay_ms": 13.368
+      }
+    ],
+    "rom_sha256": "08651820d48cc0f694473b06abf52ef32f781b8626dc831b72f7b3d47cfcbc6a"
+  },
+  "normal_pending": {
+    "ticks": 632,
+    "frames": 530,
+    "commands": 302,
+    "faults": 0,
+    "deferred": 0,
+    "injections": 0,
+    "min_gap_ms": 16.241,
+    "max_gap_ms": 17.326,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [],
+    "rom_sha256": "b7b1c2b649e3ad29fed83f17b28dea897dd4fcb11f6933fc592e1d809a59a2f6"
+  },
+  "control": {
+    "ticks": 632,
+    "frames": 530,
+    "commands": 302,
+    "faults": 0,
+    "deferred": 0,
+    "injections": 0,
+    "min_gap_ms": 16.241,
+    "max_gap_ms": 17.326,
+    "max_schedule_error_ms": 0.004,
+    "fault_details": [],
+    "rom_sha256": "b7b1c2b649e3ad29fed83f17b28dea897dd4fcb11f6933fc592e1d809a59a2f6"
+  }
+}

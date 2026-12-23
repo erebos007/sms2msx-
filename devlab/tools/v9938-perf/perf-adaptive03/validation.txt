@@ -1,0 +1,53 @@
+5186 ops 73 batches
+direct PASS 5186 3e340d5938caba367c2ef7295a0387d2a0f032cec9b6b391f9b2113b6dc546e8
+cache PASS 5186 5a6f9149a3a9c08de020e375420976f63f1e58bec328522f0145a950041655d1
+adaptive control PASS
+adaptive PASS 5186 ee917b23110f3ac595808ad719f0d2af5398e1ef73c27276b2c44dc0de32fb31
+h1 PASS 5186 213168b17f7eb4b00f5b9ef0c6c448f48d892a05b843996f77bb3eeee439f8f3
+h2 PASS 5186 7deec1aabfc0f7df9eba656456925aabf13bb9289e14e4224c739639e0efd01d
+h5 PASS 5186 3933d86309d717131607e42430bcda12c2ade3c865cedb732669dffed42e4989
+h7 PASS 5186 78db42c0ac76c816db969ebc843cd80b16d5bebfd8fde023ba660c0b0d9af569
+jitter PASS 5186 bb82ef073304cf6ce188096f18ad14681ece2038e549146a2d7bec75a1e0451c
+h2_lo PASS 5186 7b7f1cc82e99a3dfe53f7019d082b60a390b29a5c3d71433e69f8779e0590ff8
+hyst3 PASS 5186 76e473566c2a601dd143b28d7c00865f5fbed576445488015e1ae3e0d69b6766
+hyst7 PASS 5186 5080f02be6f449456d25aa7be570c93362fa86afc0d100d2e5675c967955234d
+hyst_jitter PASS 5186 7d0e7decafead241efeb2a1f45b3150045f10fa8037d75b4293928632af6a2ee
+hinted control PASS
+hinted PASS 5186 1400f1ed8c740eec94d1f3ea622b399815a33ee3f489d89c02d9757ae59ec361
+broken EXPECTED FAIL (265, 'stable', 4)
+hinted_broken EXPECTED FAIL (3935, 'alternating', 55)
+phase direct/cache/adaptive ms | adaptive hit | probe/cache/direct renders | adaptive vs direct/cache
+cold_start       69.69    82.99    74.12    0/256 [64, 0, 192]          -6.4%  +10.7%
+stable          209.06    44.35    48.89  752/768 [192, 576, 0]        +76.6%  -10.2%
+streaming       209.06   248.97   222.36    0/768 [192, 0, 576]         -6.4%  +10.7%
+mixed           209.06    66.12    70.32  672/768 [192, 576, 0]        +66.4%   -6.4%
+mutations       141.50    50.35    53.21  434/512 [128, 384, 0]        +62.4%   -5.7%
+external         74.28    22.28    23.80  240/256 [64, 192, 0]         +68.0%   -6.9%
+wrap             34.66    28.74    29.31   34/ 64 [64, 0, 0]           +15.4%   -2.0%
+alternating     209.06   170.06   205.45   98/768 [192, 192, 384]       +1.7%  -20.8%
+random           95.97   109.10   100.10    2/320 [64, 0, 256]          -4.3%   +8.2%
+hint_boundary    52.27    36.12    43.93   48/192 [64, 0, 128]         +16.0%  -21.6%
+HINTED by phase: direct/cache/hinted ms; gain vs cache
+cold_start 69.688 82.99 70.541 15.0
+stable 209.065 44.351 47.146 -6.3
+streaming 209.065 248.971 211.643 14.99
+mixed 209.065 66.119 68.914 -4.23
+mutations 141.504 50.346 52.051 -3.39
+external 74.279 22.277 23.129 -3.83
+wrap 34.662 28.736 28.949 -0.74
+alternating 209.065 170.062 153.975 9.46
+random 95.968 109.101 110.676 -1.44
+hint_boundary 52.266 36.121 33.693 6.72
+direct total ms 1304.6253085238448
+cache total ms 859.0737090887282
+adaptive total ms 871.5012662223645
+h1 total ms 905.522908637828
+h2 total ms 926.4238890696519
+h5 total ms 927.3712161741212
+h7 total ms 961.9060523055381
+jitter total ms 868.9006563683295
+h2_lo total ms 926.4238890696519
+hyst3 total ms 895.2232755839225
+hyst7 total ms 1000.4928000625899
+hyst_jitter total ms 867.1484783680437
+hinted total ms 800.7160127893446

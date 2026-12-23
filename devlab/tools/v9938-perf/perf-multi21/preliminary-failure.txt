@@ -1,0 +1,9 @@
+Rejected experiment: all four bitmap ops postponed to line 160; no phase split.
+multi-pal: first OVFAULT at event hold, VB=163, publications=1005, total holds=795, busy holds=95.
+SHA256 rejected experiment trace: 9ec160448c5a6f7795e2e442068a247da47e2658770d9e38f2d1718159089136
+First fault row (PERF-21 preliminary 113-field schema):
+hold	8.219844142202431	163	163	110	0	0	1	0	0	1	126	104	160	0	0	163	1	2	0	127	2	152	12	1	162	367	366	3	1	53	0	255	7	1	0	1	2	1	1	0	1	0	161	162	0	1	52	0	160	1	0	160	104	76	31	0	231	0	1	1	0	80	64	104	0	8	5	11	162	1	160	104	1	1	0	0	80	1	0	0	4	3	80	1	1	0	51	50	0	50	40	32	55	128	120	72	104	96	55	41	128	105	40	128	104	160	0	1	112	1	1	1
+multi-ntsc: first OVFAULT at event hold, VB=163, publications=1005, total holds=795, busy holds=95.
+SHA256 rejected experiment trace: 57cef63517c75d09a8a8f05426863f068f2dc1cde860c0a8a4425843afd6a038
+First fault row (PERF-21 preliminary 113-field schema):
+hold	7.704294819592993	163	163	110	0	0	1	0	0	1	126	104	160	0	0	163	1	2	0	127	2	152	12	1	162	367	366	3	1	53	0	255	7	1	0	1	2	1	1	0	1	0	161	162	0	1	52	0	160	1	0	160	104	76	31	0	231	0	1	1	0	80	64	104	0	8	5	11	162	1	160	104	1	1	0	0	80	1	0	0	4	3	80	1	1	0	51	50	0	50	40	32	55	128	120	72	104	96	55	41	128	105	40	128	104	160	0	1	112	1	1	1

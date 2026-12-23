@@ -1,0 +1,23 @@
+# PERF-24 diagnostic path (not release candidates)
+
+1. Geometry-first scheduler with fixed prior streaming budget:
+NTSC first sustained compositor fault at tick 149; PAL cache hold near tick 240.
+2. Budget scaled by actual deferred physical operations, dynamic deep deadline:
+short PAL passed; NTSC busy hold at tick 234 when post-pre band collided
+with three repairs. Heavy post band now capped to one row with >=2 repairs.
+3. 1800-tick qualification isolated one NTSC overrun at tick 1557:
+five overlay commands, three repair strips, stage band 3 rows. Last
+LMMM completion after the next VBlank. New cap lowers that specific
+ordinary early raster band to one row. Directed edge run: 182 publishes,
+0 faults, 12 dual-deep publishes. Resume delay at tick 110 is 2.770 ms;
+updated oracle ceiling to 3.0 ms while retaining strict CE-before-retrace.
+These trace files are diagnostic evidence, not release results.
+
+3fb7d93b6554e67c3c7ca642f7af3b8646dda8e48fb7475e02b825d9704df34e  experiment-geom/edges.tsv
+00f0965a5687b91b719b4f06b0006c34e5c15f36b4e1fe2ab934d49b8dfbb43e  experiment-geom/multi-ntsc.tsv
+d9c1e7302d9a01ed7efb756b89cfdd167ec672f4f2c4b12e2e19cd7e31cd61a0  experiment-geom/multi-pal.tsv
+41d185f4dfac8e2a293a8d771f8ee604c70b9dd9e4470aa5a0d87b3615587c47  experiment-heavy/edges.tsv
+38ba5695422db9d6250900077bf8274bd603589c3187ee377a9bad509863f244  experiment-heavy/multi-ntsc.tsv
+c79aeef302e70ca71d1e43369e95a71688c3c90c13ce79db7259f5c12d4f755b  experiment-heavy/multi-pal.tsv
+141779bb5aa95594b247a9bacfb09b793784ff0f25ec2523e2591fe6eb5beb89  experiment-long/edges.tsv
+8d4de0bd3befb6233260ebe6b22ab853da70c301caa207feaa260fbb483d5aac  experiment-long/multi-ntsc.tsv

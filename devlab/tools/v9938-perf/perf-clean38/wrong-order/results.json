@@ -1,0 +1,17 @@
+{
+  "tick": 146,
+  "unsafe_ops": [
+    12,
+    13,
+    2,
+    10
+  ],
+  "first_cache_failure": "ovdone",
+  "native_signature_identical": true,
+  "changed_bitmap_bytes": 50,
+  "changed_pixels": 92,
+  "affected_rows": [
+    112,
+    119
+  ]
+}

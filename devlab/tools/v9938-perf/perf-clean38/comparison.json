@@ -1,0 +1,563 @@
+{
+  "baseline_commit": "15a7d2e3251a367e2ef35ee443756ce7e550cbf6",
+  "native_route_ticks": 1800,
+  "identical_native_route": true,
+  "counterfactual": {
+    "rejected_ticks": [
+      80,
+      82,
+      84,
+      86,
+      88,
+      90,
+      92,
+      94,
+      96,
+      98,
+      100,
+      102,
+      104,
+      106,
+      108,
+      110
+    ],
+    "nominal_early_cost": 124,
+    "earlyline": 120,
+    "cap": 208,
+    "recovered_at": 113,
+    "native_signature_identical": true,
+    "publications": 166
+  },
+  "front-negative": {
+    "reject_tick": 112,
+    "front": 1,
+    "earlyline": 120,
+    "cost_early": 124,
+    "recovered_at": 115,
+    "native_signature_identical": true
+  },
+  "wrong-order": {
+    "tick": 146,
+    "unsafe_ops": [
+      12,
+      13,
+      2,
+      10
+    ],
+    "first_cache_failure": "ovdone",
+    "native_signature_identical": true,
+    "changed_bitmap_bytes": 50,
+    "changed_pixels": 92,
+    "affected_rows": [
+      112,
+      119
+    ]
+  },
+  "clean-no-pair": {
+    "tick": 96,
+    "cost": 144,
+    "ops": [
+      8,
+      9,
+      10
+    ],
+    "margin_ms": 2.968534,
+    "pixel_and_sat_capture_identical": true,
+    "native_signature_identical": true
+  },
+  "multi-ntsc": {
+    "physical_commands": [
+      7147,
+      7147
+    ],
+    "min_early_to_vblank_ms": [
+      0.623264,
+      0.623264
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.146769,
+      3.146769
+    ],
+    "full_transactions": [
+      37,
+      37
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ],
+    "trace_identical_to_baseline": true
+  },
+  "multi-pal": {
+    "physical_commands": [
+      6692,
+      6692
+    ],
+    "min_early_to_vblank_ms": [
+      0.891175,
+      0.891175
+    ],
+    "min_stream_to_vblank_ms": [
+      1.564724,
+      1.564724
+    ],
+    "min_predeadline_margin_ms": [
+      7.652928,
+      7.652928
+    ],
+    "full_transactions": [
+      37,
+      37
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ],
+    "trace_identical_to_baseline": true
+  },
+  "multi-ascii8": {
+    "physical_commands": [
+      7147,
+      7147
+    ],
+    "min_early_to_vblank_ms": [
+      0.637232,
+      0.637232
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.146769,
+      3.146769
+    ],
+    "full_transactions": [
+      37,
+      37
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ],
+    "trace_identical_to_baseline": true
+  },
+  "edges": {
+    "physical_commands": [
+      1292,
+      1292
+    ],
+    "min_early_to_vblank_ms": [
+      0.59393,
+      0.59393
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.150121,
+      3.150121
+    ],
+    "full_transactions": [
+      6,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "unions": {
+    "physical_commands": [
+      1186,
+      1186
+    ],
+    "min_early_to_vblank_ms": [
+      0.617676,
+      0.617676
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      2.677435,
+      2.677435
+    ],
+    "full_transactions": [
+      6,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "middle": {
+    "physical_commands": [
+      1264,
+      1265
+    ],
+    "min_early_to_vblank_ms": [
+      0.62047,
+      0.62047
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.148165,
+      3.148165
+    ],
+    "full_transactions": [
+      5,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.721041
+    ],
+    "directed": {
+      "tick": 272,
+      "before": {
+        "publication_to_band_ms": 6.252471,
+        "band_rows": 7,
+        "complete_relative_to_publication_ms": 5.422198,
+        "deferred_phases": 1
+      },
+      "after": {
+        "publication_to_band_ms": 0.943416,
+        "band_rows": 12,
+        "complete_relative_to_publication_ms": -5.46941,
+        "deferred_phases": 0
+      },
+      "full": {
+        "mode": 8,
+        "tick": 272,
+        "old_dirty": 0,
+        "cost": 144,
+        "earlyline": 32,
+        "ops": 3,
+        "margin_ms": 2.968534
+      }
+    }
+  },
+  "pair": {
+    "physical_commands": [
+      1104,
+      1103
+    ],
+    "min_early_to_vblank_ms": [
+      0.645613,
+      0.64701
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.146769,
+      3.150121
+    ],
+    "full_transactions": [
+      6,
+      7
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.721041
+    ],
+    "directed": {
+      "tick": 96,
+      "before": {
+        "publication_to_band_ms": 3.635378,
+        "band_rows": 10,
+        "complete_relative_to_publication_ms": 2.793651,
+        "deferred_phases": 1
+      },
+      "after": {
+        "publication_to_band_ms": 0.943416,
+        "band_rows": 12,
+        "complete_relative_to_publication_ms": -7.649855,
+        "deferred_phases": 0
+      },
+      "full": {
+        "mode": 8,
+        "tick": 96,
+        "old_dirty": 0,
+        "cost": 108,
+        "earlyline": 32,
+        "ops": 2,
+        "margin_ms": 5.148978
+      }
+    }
+  },
+  "revisit": {
+    "physical_commands": [
+      1195,
+      1194
+    ],
+    "min_early_to_vblank_ms": [
+      0.64701,
+      0.64701
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.986438
+    ],
+    "min_predeadline_margin_ms": [
+      3.150121,
+      3.146769
+    ],
+    "full_transactions": [
+      5,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ],
+    "directed": {
+      "tick": 96,
+      "before": {
+        "publication_to_band_ms": 3.635378,
+        "band_rows": 10,
+        "complete_relative_to_publication_ms": 2.793651,
+        "deferred_phases": 1
+      },
+      "after": {
+        "publication_to_band_ms": 0.943416,
+        "band_rows": 12,
+        "complete_relative_to_publication_ms": -7.649855,
+        "deferred_phases": 0
+      },
+      "full": {
+        "mode": 8,
+        "tick": 96,
+        "old_dirty": 0,
+        "cost": 108,
+        "earlyline": 32,
+        "ops": 2,
+        "margin_ms": 5.148978
+      }
+    }
+  },
+  "revisit-pal": {
+    "physical_commands": [
+      1110,
+      1110
+    ],
+    "min_early_to_vblank_ms": [
+      0.892572,
+      0.892572
+    ],
+    "min_stream_to_vblank_ms": [
+      1.566121,
+      1.566121
+    ],
+    "min_predeadline_margin_ms": [
+      7.652928,
+      7.652928
+    ],
+    "full_transactions": [
+      5,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ],
+    "directed": {
+      "tick": 96,
+      "before": {
+        "publication_to_band_ms": 2.829131,
+        "band_rows": 12,
+        "complete_relative_to_publication_ms": 2.025397,
+        "deferred_phases": 1
+      },
+      "after": {
+        "publication_to_band_ms": 0.917714,
+        "band_rows": 12,
+        "complete_relative_to_publication_ms": -7.649855,
+        "deferred_phases": 0
+      },
+      "full": {
+        "mode": 8,
+        "tick": 96,
+        "old_dirty": 0,
+        "cost": 108,
+        "earlyline": 32,
+        "ops": 2,
+        "margin_ms": 5.148978
+      }
+    }
+  },
+  "revisit-ascii8": {
+    "physical_commands": [
+      1195,
+      1194
+    ],
+    "min_early_to_vblank_ms": [
+      0.64701,
+      0.645613
+    ],
+    "min_stream_to_vblank_ms": [
+      0.986438,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.146769,
+      3.146769
+    ],
+    "full_transactions": [
+      5,
+      6
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.719645
+    ],
+    "directed": {
+      "tick": 96,
+      "before": {
+        "publication_to_band_ms": 3.635378,
+        "band_rows": 10,
+        "complete_relative_to_publication_ms": 2.793651,
+        "deferred_phases": 1
+      },
+      "after": {
+        "publication_to_band_ms": 0.943416,
+        "band_rows": 12,
+        "complete_relative_to_publication_ms": -7.649855,
+        "deferred_phases": 0
+      },
+      "full": {
+        "mode": 8,
+        "tick": 96,
+        "old_dirty": 0,
+        "cost": 108,
+        "earlyline": 32,
+        "ops": 2,
+        "margin_ms": 5.148978
+      }
+    }
+  },
+  "cross": {
+    "physical_commands": [
+      1101,
+      1101
+    ],
+    "min_early_to_vblank_ms": [
+      0.64701,
+      0.64701
+    ],
+    "min_stream_to_vblank_ms": [
+      0.985041,
+      0.985041
+    ],
+    "min_predeadline_margin_ms": [
+      3.150121,
+      3.150121
+    ],
+    "full_transactions": [
+      8,
+      8
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "cross-pal": {
+    "physical_commands": [
+      1024,
+      1024
+    ],
+    "min_early_to_vblank_ms": [
+      0.891175,
+      0.891175
+    ],
+    "min_stream_to_vblank_ms": [
+      1.862248,
+      1.862248
+    ],
+    "min_predeadline_margin_ms": [
+      7.525537,
+      7.525537
+    ],
+    "full_transactions": [
+      8,
+      8
+    ],
+    "min_full_margin_ms": [
+      0.719645,
+      0.719645
+    ]
+  },
+  "cross-ascii8": {
+    "physical_commands": [
+      1101,
+      1101
+    ],
+    "min_early_to_vblank_ms": [
+      0.64701,
+      0.64701
+    ],
+    "min_stream_to_vblank_ms": [
+      0.986438,
+      0.986438
+    ],
+    "min_predeadline_margin_ms": [
+      3.146769,
+      3.146769
+    ],
+    "full_transactions": [
+      8,
+      8
+    ],
+    "min_full_margin_ms": [
+      0.721041,
+      0.721041
+    ]
+  },
+  "clean-disabled-pair": {
+    "before": {
+      "publication_to_band_ms": 3.635378,
+      "band_rows": 10,
+      "complete_relative_to_publication_ms": 2.793651,
+      "deferred_phases": 1
+    },
+    "after": {
+      "publication_to_band_ms": 0.943416,
+      "band_rows": 12,
+      "complete_relative_to_publication_ms": -7.649855,
+      "deferred_phases": 0
+    },
+    "native_signature_identical": true,
+    "trace_identical_to_baseline": true,
+    "bit_identical_captures": 74
+  },
+  "clean-disabled-middle": {
+    "before": {
+      "publication_to_band_ms": 6.252471,
+      "band_rows": 7,
+      "complete_relative_to_publication_ms": 5.422198,
+      "deferred_phases": 1
+    },
+    "after": {
+      "publication_to_band_ms": 0.943416,
+      "band_rows": 12,
+      "complete_relative_to_publication_ms": -5.46941,
+      "deferred_phases": 0
+    },
+    "native_signature_identical": true,
+    "trace_identical_to_baseline": true,
+    "bit_identical_captures": 49
+  }
+}

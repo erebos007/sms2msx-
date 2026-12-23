@@ -1,0 +1,12 @@
+# GNG-07B — reprise après rejet de GNG-07A (2026-12-16)
+
+GNG07A code commit 995a22a3297a0ba2ffc6bff177d5cab53fe708f2. Les tests instrumentés passent mais le propriétaire rejette le rendu : fluidité meilleure, violet mal placé dans l'armure, violet persistant en caleçon et âgé, Arthur fantôme devant le décor (régression signalée). Ne pas qualifier GNG07A. Cause non démontrée. Priorité P0 transparence, puis fidélité graphique avec conservation cadence. Ne pas modifier le gameplay original.
+
+## Réutilisation des ressources privées
+Le convertisseur fourni par le propriétaire `sms_to_msx5.py`, les 82 crops PNG/BIN et palette `arthur_sprites_msx2.zip`, l'étude ennemis et `GNG-v1.2-final.zip` sont déjà dans le checkpoint privé historique GNG03 imbriqué dans GNG04. Ils sont exposés dans le dossier outils-graphiques du nouveau paquet privé de reprise GNG07B. Référence historique acceptée GNG02B trois couches. Ne pas répéter les extractions. Le convertisseur produit des palettes RGB333 et exports bitmap SC5 4bpp, pas directement des sprites matériels : adapter la sortie aux masques et SCT. Lire import_arthur.py (ordre des poses), pose.py, wide.py, sprites16.asm, build.py, détails des palettes et du cache. GNG07A ne modifiait que les formes spéciales du premier répertoire; build sans --arthur. L'armure normale reste à traiter.
+
+## Exécution
+Comparer les captures des ROM existantes et les actifs avant compilation. Isoler transparence (index 0, SCT/CC/EC/IC, priorité, limites de ligne, motifs, cache et interaction décor). Intégrer le convertisseur fourni et comparer les planches en couleurs réellement actives. Un build par lot cohérent, préserver six sorts, contrôles, PSG et cadence. Commit vérifié, source et preuves archivées, ROM privée livrée au propriétaire. Puis charge/tirs, plantes, squelette, inversion caméra, performances et niveaux. Maintenir ORIGINAL_Z80_REVIEW.md pour les défauts originaux suspectés; arbitrage final du propriétaire. Ne pas multiplier les annonces et vérifications.
+
+## Checkpoint
+Archive privée GNG07B-REPRISE-COMPLETE.zip préparée; restauration testée sans recompilation : GNG04 original + overlay GNG06R + GNG07.patch, six blobs Git concordants, SHA256 ROM GNG07A 60602ac788fed872430dfe4d9fa64761f340c37636d6cf95196e744fd8cf103b. Copie build pertinente, non identité du tree complet. Aucun nouveau correctif ni build GNG07B. Pas de ROM/actifs privés publiés. Voir le paquet privé transmis au propriétaire, README-REPRISE.md et PROMPT-SUCCESSEUR.md.

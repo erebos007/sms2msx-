@@ -1,0 +1,76 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+DEVENV="${DEVENV:-$(realpath ../DevEnv-v1.1)}"
+python3 assets.py
+mkdir -p output
+build() {
+ local name=$1;shift
+ "$DEVENV/bin/z88dk-z80asm" -b -m "$@" -o=output/"$name".rom scroll.asm
+}
+run() {
+ local name=$1 ticks=$2 profile=$3
+ # Prevent stale captures from a previous longer run entering the oracle.
+ rm -f output/"$name"-[0-9]*.bin
+ for pair in START:start_marker TICK:tick_marker PUB:pub_marker FENCE:fence_marker HOLD:hold_marker ADMIT:admit_marker CANCEL:cancel_marker BAND:band_marker SUBMIT:submit_marker COMPLETE:complete_marker CACHE:cache_marker LINE:line_marker EARLY:early_marker STREAMPREP:stream_prep_marker PREBUILD:prebuild_marker PREBEGIN:pre_begin_marker PREDEADLINE:pre_deadline_marker PREFAULT:pre_fault_marker LATE:late_marker TOP:top_marker OVSTAGE:ov_stage_marker PLAN:plan_marker OVBEGIN:ov_begin_marker OVRESUME:ov_resume_marker OVDONE:ov_done_marker OVDROP:stage_drop_marker REJECT:reject_marker COSTREJECT:cost_reject_marker; do
+  key=${pair%:*};sym=${pair#*:}
+  export "$key=0x$(awk -v sym="$sym" '$1==sym{print substr($3,2)}' output/"$name".map)"
+ done
+ local romtype=Normal
+ if [[ "$profile" == ascii8 ]]; then
+  romtype=ASCII8
+  export BANK="0x$(awk '$1=="bank_load_marker"{print substr($3,2)}' output/"$name".map)"
+ fi
+ export TICKS="$ticks" PROFILE="$profile"
+ export TRACE="$(realpath -m output/"$name".tsv)" ATLAS="$(realpath world.bin)" MAP="$(realpath map.bin)" COLORS="$(realpath colors.bin)" PATTERNS="$(realpath patterns.bin)" SAT="$(realpath sat.bin)" BITMAP="$(realpath bitmap.bin)" CAPTURE="$(realpath -m output/"$name")"
+ H=$(mktemp -d)
+ HOME="$H" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout 180 "$DEVENV/bin/openmsx" -machine C-BIOS_MSX2_EU -cart output/"$name".rom -romtype "$romtype" -script "$(pwd)/probe.tcl" >output/"$name".log 2>&1 || { cat output/"$name".log;rm -rf "$H";exit 1; }
+ rm -rf "$H"
+}
+if [[ "${1:-}" == "--cost-negative-only" ]]; then
+ build bad-cost -DNTSC -DBAD_COST
+ run bad-cost 321 mixed
+ exit 0
+fi
+if [[ "${1:-}" == "--qualify" ]]; then
+ build multi-ntsc -DNTSC
+ build edges -DNTSC -DEDGE_CASES
+ run multi-ntsc 1800 mixed
+ run edges 305 edges
+ exit 0
+fi
+if [[ "${1:-}" == "--quick" ]]; then
+ build multi-pal
+ build multi-ntsc -DNTSC
+ build edges -DNTSC -DEDGE_CASES
+ run multi-pal 321 mixed
+ run multi-ntsc 321 mixed
+ run edges 305 edges
+ exit 0
+fi
+if [[ "${1:-}" == "--edges-only" ]]; then
+ build edges -DNTSC -DEDGE_CASES
+ run edges 305 edges
+ exit 0
+fi
+build multi-pal
+build multi-ntsc -DNTSC
+build control-ntsc -DNTSC -DNO_BITMAP
+build bad-patch -DNTSC -DBAD_PATCH
+build bad-late -DNTSC -DBAD_LATE
+build edges -DNTSC -DEDGE_CASES
+build bad-bounds -DNTSC -DBAD_BOUNDS
+build bad-pre -DNTSC -DBAD_PREDEADLINE
+build bad-cost -DNTSC -DBAD_COST
+build multi-ascii8 -DNTSC -DASCII8
+python3 pack_ascii8.py output/multi-ascii8.rom
+run multi-pal 1800 mixed
+run multi-ntsc 1800 mixed
+run control-ntsc 1800 control
+run bad-patch 320 mixed
+run bad-late 320 mixed
+run edges 305 edges
+run bad-bounds 321 mixed
+run bad-pre 321 badpre
+run bad-cost 321 mixed
+run multi-ascii8 1800 ascii8

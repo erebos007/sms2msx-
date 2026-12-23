@@ -1,0 +1,46 @@
+{
+  "serial": {
+    "independent": {
+      "seconds": 0.45817666770497656,
+      "polls": 33564,
+      "ops": 60
+    },
+    "saturation": {
+      "seconds": 1.4534808194896316,
+      "polls": 168264,
+      "ops": 176
+    },
+    "dependencies": {
+      "seconds": 0.28924681768213745,
+      "polls": 33800,
+      "ops": 36
+    },
+    "mixed": {
+      "seconds": 1.231868854840501,
+      "polls": 71527,
+      "ops": 203
+    }
+  },
+  "queue": {
+    "independent": {
+      "seconds": 0.3211980852315044,
+      "polls": 16829,
+      "ops": 60
+    },
+    "saturation": {
+      "seconds": 1.4445604120076636,
+      "polls": 164807,
+      "ops": 176
+    },
+    "dependencies": {
+      "seconds": 0.2897077701216251,
+      "polls": 33707,
+      "ops": 36
+    },
+    "mixed": {
+      "seconds": 0.8790041751116462,
+      "polls": 28181,
+      "ops": 203
+    }
+  }
+}

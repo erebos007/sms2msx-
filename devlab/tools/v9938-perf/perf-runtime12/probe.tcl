@@ -1,0 +1,106 @@
+set throttle off
+set renderer none
+set mute on
+set fh [open $::env(TRACE) w]
+set finished 0
+set initial0 ""
+set initial1 ""
+proc byte {a} {debug read memory $a}
+proc word {a} {expr {[byte $a]+256*[byte [expr {$a+1}]]}}
+proc page {p} {debug read_block VRAM [expr {$p*32768}] 27136}
+proc state {} {
+ return [list [byte 0xc030] [byte 0xc031] [byte 0xc032] [byte 0xc033] [byte 0xc034] [byte 0xc035] [byte 0xc036] [byte 0xc037] [byte 0xc038] [byte 0xc039] [byte 0xc03a] [byte 0xc03b] [byte 0xc03c] [word 0xc03d] [byte 0xc00a] [word 0xc00d] [word 0xc00f] [debug read "VDP regs" 2] [expr {[debug read "VDP status regs" 2]&1}]]
+}
+proc log_event {event {extra {}}} {
+ global fh
+ set row [list $event [machine_info time] [word 0xc000] [word 0xc002] [word 0xc004] [word 0xc012] [word 0xc016] [byte 0xc006] [debug read "VDP regs" 19] [debug read "VDP regs" 23] [debug read "VDP regs" 15]]
+ puts $fh [join [concat $row [state] [list [word 0xc0a4] [word 0xc0a2] [debug read "VDP regs" 5] [byte 0xc0a8] [byte 0xc0a9] [byte 0xc0aa] [byte 0xc0ab] [word 0xc63c] [word 0xc63e]] $extra] "\t"]
+}
+set oh [open $::env(ORACLE) rb]
+fconfigure $oh -translation binary -encoding binary
+set pixels [read $oh]
+close $oh
+proc sat_ok {p gen} {
+ set addr [expr {0x10200+0x400*$p}]
+ if {$gen==0} {return [expr {[debug read VRAM $addr]==216}]}
+ set expected {}
+ for {set i 0} {$i<10} {incr i} {
+  set y [expr {40+($gen%32)+($::env(CLUSTERED)?0:12*$i)}]
+  lappend expected $y [expr {(3*$gen+19*$i)%256}] 0 0
+ }
+ lappend expected 216 0 0 0
+ expr {[debug read_block VRAM $addr 44] eq [binary format c* $expected]}
+}
+proc sprite_static_ok {} {
+ set col [string repeat [binary format c 15] 160]
+ expr {[debug read_block VRAM 0x10000 160] eq $col && [debug read_block VRAM 0x10400 160] eq $col && [debug read_block VRAM 0x12000 8] eq [string repeat [binary format c 255] 8]}
+}
+proc oracle {pageid gen} {
+ global initial0 initial1 pixels
+ if {$gen==0} {return [expr {$pageid ? $initial1 : $initial0}]}
+ set off [expr {$gen*27136}]
+ string range $pixels $off [expr {$off+27135}]
+}
+proc cell_ok {} {
+ set p [byte 0xc031]
+ set b [expr {[byte 0xc037]-1}]
+ set want [oracle $p [byte 0xc032]]
+ if {$::env(NB)==1 || [byte 0xc0aa]} {return [expr {[page $p] eq $want}]}
+ set x [expr {($b%4)*32}]
+ set y [expr {($b/4)*53}]
+ for {set j $y} {$j<$y+53} {incr j} {
+  set off [expr {$j*128+$x}]
+  if {[debug read_block VRAM [expr {$p*32768+$off}] 32] ne [string range $want $off [expr {$off+31}]]} {return 0}
+ }
+ return 1
+}
+proc front_ok {} {
+ set p [byte 0xc030]
+ expr {[page $p] eq [oracle $p [byte 0xc038]] && [sat_ok $p [byte 0xc038]] && [sprite_static_ok] && [debug read "VDP regs" 5]==7+8*$p && [debug read "VDP regs" 11]==2 && [debug read "VDP regs" 6]==0x24}
+}
+debug set_bp $::env(INIT) {} {
+ set initial0 [page 0]
+ set initial1 [page 1]
+ log_event init
+}
+debug set_bp $::env(FRAME) {} {log_event frame [list [front_ok]]}
+debug set_bp $::env(ARM) {} {log_event arm}
+debug set_bp $::env(FAULT) {} {log_event fault}
+debug set_bp $::env(LINE) {} {
+ set psg {}
+ foreach r {0 2 4 8 9 10} {lappend psg [debug read "PSG regs" $r]}
+ log_event line $psg
+}
+debug set_bp $::env(START) {} {log_event start [list [front_ok]]}
+debug set_bp $::env(SUBMIT) {} {log_event submit [list [front_ok]]}
+debug set_bp $::env(PREPBEGIN) {} {log_event prepbegin}
+debug set_bp $::env(PREPEND) {} {log_event prepend}
+debug set_bp $::env(CELL) {} {log_event cell [list [front_ok]]}
+debug set_bp $::env(CMD) {} {
+ set x [byte 0xc020]
+ set y [byte 0xc022]
+ set w [word 0xc024]
+ set h [word 0xc026]
+ set colour [byte 0xc028]
+ set p [byte 0xc031]
+ set ok 1
+ set expected [string repeat [binary format c $colour] [expr {$w/2}]]
+ for {set j $y} {$j<$y+$h} {incr j} {
+  if {[debug read_block VRAM [expr {$p*32768+$j*128+$x/2}] [expr {$w/2}]] ne $expected} {set ok 0;break}
+ }
+ set final [expr {[byte 0xc0a8]!=0 || [cell_ok]}]
+ log_event cmd [list $ok $final [front_ok] $x $y $w $h $colour]
+}
+debug set_bp $::env(HIT) {} {log_event hit [list [cell_ok] [front_ok]]}
+debug set_bp $::env(SPRITE) {} {log_event sprite [list [sat_ok [byte 0xc031] [byte 0xc032]] [front_ok]]}
+debug set_bp $::env(READY) {} {
+ set p [byte 0xc031]
+ log_event ready [list [expr {[page $p] eq [oracle $p [byte 0xc032]] && [sat_ok $p [byte 0xc032]]}] [front_ok]]
+}
+debug set_bp $::env(FLIP) {} {log_event flip [list [front_ok]]}
+debug set_bp $::env(DONE) {!$finished} {
+ set finished 1
+ log_event done [list [front_ok]]
+ close $fh;exit
+}
+after time 20 {if {!$finished} {set finished 1;log_event timeout;close $fh;exit}}

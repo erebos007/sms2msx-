@@ -1,0 +1,10 @@
+PERF-28 trial evidence (not final release results).
+Trial 1: non-gap mode4 and idle-only prefix preparation. Short PAL/NTSC/edges pass; directed NTSC minimum prebuilt-path deadline margin 0.601752 ms. Some descriptors not prebuilt when the streamer finished late.
+Trial 2: prepare deep prefix concurrently with HMMM. Directed route: 82 descriptors built with active CE, 4 idle, margin 1.180038 ms. Mixed PAL passed. Mixed NTSC: four-repair post band finishes too close to frame fence at 672 and 1184; held publications and subsequent cache delay at 1266. Avoid zero-slack scheduling by reducing mode4 post cost budget only when initial repair union >=3 and prepare mode4 descriptors concurrently too. Added fast seam candidate to avoid redundant geometric scanning.
+Directed X-overlap extension: actual X65/72 with vertical overlap in six mode4 stages, exact page/command oracles pass in 305 ticks. Included in final EDGE_CASES suite.
+9c2471823e03deb82878e9282c1368ddfccd0c577e00ac79aa6c65ac9d81d8b7  experiment1/edges.tsv
+6fdb76a0f3b3f5f8b2a82a0a088c3b0990554e7a965aec4731c3a11c109c0b87  experiment1/multi-ntsc.tsv
+c92df83b5d472176bcea0d07695aaccbc1404fa64661f45696d7b733364db0c7  experiment1/multi-pal.tsv
+69e5549075c5affb681e319fe036a9de687951ae3a8cb1214720b249fae10ffa  experiment2/edges.tsv
+359bc5c1f65cfbf08af542d89a15705354210e491518c60ec4690329202f7d04  experiment2/multi-ntsc.tsv
+9223aea2e87b6811d465ea9a0a09786489d79e82c387b107e058e23f474a2cef  experiment2/multi-pal.tsv

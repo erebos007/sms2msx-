@@ -1,0 +1,10 @@
+serial PASS 56 7f491bc70754375e63f8365a6c7405de9183f298b790dd7ed911d7d0902d18a9
+overlap PASS 56 663100166e29e98b46a5f189e8790fd2faa4f23942d621c0d7cf1524ed78ff22
+broken EXPECTED FAIL at 0
+8x0 25.200 -> 25.033 ms, reduction +0.67%, polls 2873 -> 2853
+8x40 30.321 -> 24.069 ms, reduction +20.62%, polls 2812 -> 2066
+8x400 81.059 -> 57.509 ms, reduction +29.05%, polls 2818 -> 8
+64x0 189.325 -> 189.123 ms, reduction +0.11%, polls 22456 -> 22432
+64x40 196.767 -> 190.154 ms, reduction +3.36%, polls 22672 -> 21883
+64x400 246.567 -> 189.182 ms, reduction +23.27%, polls 22566 -> 15719
+64x1600 414.898 -> 226.469 ms, reduction +45.42%, polls 22491 -> 8

@@ -1,0 +1,2 @@
+skoolkit==10.2
+Pillow==13.0.0

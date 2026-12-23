@@ -1,0 +1,192 @@
+{
+  "stream-pal": {
+    "ticks": 2400,
+    "simulation_hz": 50.158957,
+    "visual_publishes": 2400,
+    "holds": 0,
+    "holdbusy": 0,
+    "holdpace": 0,
+    "holdcache": 0,
+    "camera_moves": 1120,
+    "coarse_swaps": 69,
+    "wrap_crossings": 2,
+    "distinct_coarse_tags": 65,
+    "max_camera_lag_px": 0,
+    "full_cache_builds": 66,
+    "cancels": 3,
+    "physical_commands": 3004,
+    "worst_band_ms": 7.771658,
+    "mean_band_ms": 7.351708,
+    "worst_presentation_gap_ms": 20.03439,
+    "top_sat_max_ms": 1.873702,
+    "bottom_sat_max_ms": 3.356572,
+    "line_irq_min_ms": 13.405335,
+    "line_irq_max_ms": 13.496687,
+    "line_irqs": 2399,
+    "line_overflow": 0,
+    "max_sprites_per_line": 4,
+    "score": 15,
+    "raster_samples": 15,
+    "negative_mask_controls": 1,
+    "transitions": [],
+    "rom_sha256": "81c6db3c75017e44bfa4369ccacd4c7a462f779e5cb1c1b87bf8b740164ae68c"
+  },
+  "stream-ntsc": {
+    "ticks": 2400,
+    "simulation_hz": 59.922721,
+    "visual_publishes": 2400,
+    "holds": 0,
+    "holdbusy": 0,
+    "holdpace": 0,
+    "holdcache": 0,
+    "camera_moves": 1120,
+    "coarse_swaps": 69,
+    "wrap_crossings": 2,
+    "distinct_coarse_tags": 65,
+    "max_camera_lag_px": 0,
+    "full_cache_builds": 66,
+    "cancels": 3,
+    "physical_commands": 3004,
+    "worst_band_ms": 8.801677,
+    "mean_band_ms": 8.50743,
+    "worst_presentation_gap_ms": 16.785932,
+    "top_sat_max_ms": 1.873702,
+    "bottom_sat_max_ms": 3.356572,
+    "line_irq_min_ms": 10.156598,
+    "line_irq_max_ms": 10.279798,
+    "line_irqs": 2399,
+    "line_overflow": 0,
+    "max_sprites_per_line": 4,
+    "score": 15,
+    "raster_samples": 15,
+    "negative_mask_controls": 1,
+    "transitions": [],
+    "rom_sha256": "0fb3cd9a86ee4e9f9d068caad38bf9df078d9279d6334f8552903c8dcf74ccdd"
+  },
+  "heavy-ntsc": {
+    "ticks": 600,
+    "simulation_hz": 59.922655,
+    "visual_publishes": 464,
+    "holds": 136,
+    "holdbusy": 73,
+    "holdpace": 63,
+    "holdcache": 0,
+    "camera_moves": 200,
+    "coarse_swaps": 12,
+    "wrap_crossings": 2,
+    "distinct_coarse_tags": 14,
+    "max_camera_lag_px": 0,
+    "full_cache_builds": 12,
+    "cancels": 0,
+    "physical_commands": 316,
+    "worst_band_ms": 18.686453,
+    "mean_band_ms": 13.032121,
+    "worst_presentation_gap_ms": 33.432182,
+    "top_sat_max_ms": 1.910857,
+    "bottom_sat_max_ms": 3.393727,
+    "line_irq_min_ms": 10.16889,
+    "line_irq_max_ms": 10.337068,
+    "line_irqs": 599,
+    "line_overflow": 0,
+    "max_sprites_per_line": 4,
+    "score": 2,
+    "raster_samples": 9,
+    "negative_mask_controls": 0,
+    "transitions": [
+      [
+        66,
+        1
+      ],
+      [
+        338,
+        0
+      ]
+    ],
+    "rom_sha256": "639ab9bf1f18405013bfc8a98c8407d5ac026eacb6441339593eb4e1a11ce96d",
+    "phases": {
+      "light": {
+        "pubs": 59,
+        "gaps": {
+          "1": 58
+        },
+        "fps": 59.920409
+      },
+      "heavy": {
+        "pubs": 101,
+        "gaps": {
+          "2": 100
+        },
+        "fps": 29.961377
+      },
+      "recovery": {
+        "pubs": 241,
+        "gaps": {
+          "1": 240
+        },
+        "fps": 59.922777
+      }
+    }
+  },
+  "stream-ntsc-control": {
+    "ticks": 600,
+    "simulation_hz": 59.922655,
+    "visual_publishes": 600,
+    "holds": 0,
+    "holdbusy": 0,
+    "holdpace": 0,
+    "holdcache": 0,
+    "camera_moves": 200,
+    "coarse_swaps": 12,
+    "wrap_crossings": 2,
+    "distinct_coarse_tags": 14,
+    "max_camera_lag_px": 0,
+    "full_cache_builds": 12,
+    "cancels": 0,
+    "physical_commands": 528,
+    "worst_band_ms": 8.801677,
+    "mean_band_ms": 8.49599,
+    "worst_presentation_gap_ms": 16.784815,
+    "top_sat_max_ms": 1.873702,
+    "bottom_sat_max_ms": 3.356572,
+    "line_irq_min_ms": 10.161627,
+    "line_irq_max_ms": 10.279798,
+    "line_irqs": 599,
+    "line_overflow": 0,
+    "max_sprites_per_line": 4,
+    "score": 2,
+    "raster_samples": 9,
+    "negative_mask_controls": 1,
+    "transitions": [],
+    "rom_sha256": "0fb3cd9a86ee4e9f9d068caad38bf9df078d9279d6334f8552903c8dcf74ccdd",
+    "phases": {
+      "light": {
+        "pubs": 59,
+        "gaps": {
+          "1": 58
+        },
+        "fps": 59.920409
+      },
+      "heavy": {
+        "pubs": 201,
+        "gaps": {
+          "1": 200
+        },
+        "fps": 59.922738
+      },
+      "recovery": {
+        "pubs": 241,
+        "gaps": {
+          "1": 240
+        },
+        "fps": 59.922768
+      }
+    }
+  },
+  "matched_route": {
+    "ticks": 600,
+    "identical": true
+  },
+  "bad-split": {
+    "rejected_line_switches": 239
+  }
+}

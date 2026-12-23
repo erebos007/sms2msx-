@@ -1,0 +1,26 @@
+oldest_b1_h8_w64 119 1 1 1 0 0.001594
+oldest_b1_h8_w256 119 1 1 1 0 0.002974
+oldest_b1_h16_w64 119 1 1 1 0 0.002682
+oldest_b1_h16_w256 119 1 1 1 0 0.001036
+oldest_b1_h32_w64 119 1 1 1 0 0.003271
+oldest_b1_h32_w256 119 1 1 1 0 0.003812
+oldest_b4_h8_w64 119 1 1 1 0 0.076155
+oldest_b4_h8_w256 83 19.168675 37 37 0 0.003536
+oldest_b4_h16_w64 59 31 60 61 0 0.056891
+oldest_b4_h16_w256 59 31 60 61 0 0.061656
+oldest_b4_h32_w64 39 41 79 81 0 0.004638
+oldest_b4_h32_w256 39 41 79 81 0 0.003812
+latest_b1_h8_w64 119 1 1 1 0 0.001594
+latest_b1_h8_w256 119 1 1 1 0 0.002974
+latest_b1_h16_w64 119 1 1 1 0 0.002682
+latest_b1_h16_w256 119 1 1 1 0 0.001036
+latest_b1_h32_w64 119 1 1 1 0 0.003271
+latest_b1_h32_w256 119 1 1 1 0 0.003812
+latest_b4_h8_w64 119 1 1 1 0 0.076155
+latest_b4_h8_w256 83 1.433735 2 1 36 0.003536
+latest_b4_h16_w64 59 2 2 3 59 0.056891
+latest_b4_h16_w256 59 2 2 3 59 0.061656
+latest_b4_h32_w64 39 3 3 5 78 0.004638
+latest_b4_h32_w256 39 3 3 5 78 0.003812
+negative {'bad_ready': {'first_failure_event': 'flip', 'first_failure_frame': 2, 'violations': 61}, 'bad_front': {'first_failure_event': 'submit', 'first_failure_frame': 1, 'violations': 661}}
+PASS: 24 nominal scenarios; 2 negative controls detected.

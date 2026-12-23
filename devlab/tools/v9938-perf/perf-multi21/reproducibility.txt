@@ -1,0 +1,20 @@
+Two independent source-only campaigns. 8 ROMs and primary traces identical.
+Directed edge-only test regenerated after adding same-strip union coverage; all other source changes confined to EDGE_CASES or comments.
+Both final validation runs PASS. DevEnv z88dk-z80asm; openMSX 22.0 C-BIOS_MSX2_EU. No CI.
+df9dd6d8f5387d49d8a515ec390f5d5a53e2076a6a3d186902d50d9c8fa6accf  output/multi-pal.rom
+f75c3b71085ac4f89463e7fa397010a930c9a8d7d225056c19269c5f50431aa6  output/multi-pal.tsv
+9e5829352159169f0989c505d064a6ea05115a8e4eb570608a34eddde46548a6  output/multi-ntsc.rom
+0098c0eb0d1e2852457f4ec094658fdeffb6ef82bea8bfcf61152f7eb5e290f8  output/multi-ntsc.tsv
+72c1e53025a7551f3bc2f5c8538372dd79915783bbfed6682c3aa0d8499988a3  output/control-ntsc.rom
+9fcf8e11f8f709c1b9aff4dfa89d5e422c76052de96b8c6cecc35ed8110a6f16  output/control-ntsc.tsv
+261f5e5023b71748675b56396f993c9ebe9788c42e5ff0c2bab18ac8e807c796  output/bad-patch.rom
+5e23aff0c8c448c1f81808bf126e7d1851674f255afd7a407c8179eb9af0673c  output/bad-patch.tsv
+a6c9e86dde86f51d7c0479018e28b6beaaa3dfa8ad022993787b0fe06a6e95d3  output/bad-late.rom
+2cc8bb5f5cb90806bea04b8832178cb56480ba1f3b171e62ec4a835d23d93a7a  output/bad-late.tsv
+b941f612e1020b113deee2dc58631d74c00be8380d439d1bb3f0a349c775ada0  output/edges.rom
+1387254b7ad56ac317c931a7a3d62bc5257c3f2a63ca6d236ceb0327615a64fc  output/edges.tsv
+15dd63466dcbeb0c7fa8cd9ce72f7a9dad18f1899a6a574aa25768239c2f98d3  output/bad-bounds.rom
+e7b1423f1027f8e80c92fff3c267d4c8fd94335d4b2e657c281af6d7618c79b8  output/bad-bounds.tsv
+fe677ac06f2ab13d98405347dfbc11e3c3759c28c1b4839c1692e5850fe6e57b  output/multi-ascii8.rom
+aae090d874ab0232ac3a9383e10d2aa6491623d0085dfca8ff83db8aac09cdc8  output/multi-ascii8.tsv
+aba95a5aede6156485a06db0d795e11aac6c2bf4164266f7ee2a25ab6b6853cd  results.json

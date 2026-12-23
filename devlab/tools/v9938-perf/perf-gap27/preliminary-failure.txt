@@ -1,0 +1,12 @@
+PERF-27 rejected trial evidence (not release results).
+Trial 1: first valid cut rather than highest. NTSC t190/192/194 rejected 98-line pre-phase vs 88; later t241 unfinished early draw with 9-line + 3-repair legacy band faulted at VBlank.
+Trial 2: highest cut and legacy cap; NTSC/PAL short runs no faults, but cache ready at t209 instead of t207 (holds t208/209).
+Trial 3: 8/8 gap cap and strict dual-deferred budget; short routes passed, full PAL held t688/689,1200/1201,1266; full NTSC missed SAT IRQ t673,675,1185,1187 and held busy twice. Repeated repair recomputation while IRQ disabled and throughput loss identified; release keeps initial repair union as bound, recomputes once, raises budget to account for model coefficient without shrinking prior clean row caps.
+e6091e53d64b38cd418796823dbaa6e7b7fa1e7632c964e71e55da3cd4874393  experiment1/edges.tsv
+26c5e8a4caafe413c1b5ecdc7ed95cc44a284678eeb501394192f4aa75db9850  experiment1/multi-ntsc.tsv
+7ac8d9b28b2f022256d44dbb474ed91b4985b716e6ae36c630eb506194811049  experiment1/multi-pal.tsv
+0a0231740244bfac074b2998e3e52379853b03e074bebcf7c211c99e6b3b1045  experiment2/edges.tsv
+3a38533a17e259ac46f17e880b9d2b670ec6992cc45b00ad954528b2230e1f11  experiment2/multi-ntsc.tsv
+1c65cf5a58341182460638cd6b83249ba1c6b45f8a9a290c0829a4dd2e75e467  experiment2/multi-pal.tsv
+764018bb6f3bffdd6ea37a32a416dc7bebba1c9684688994227f2c95aae27856  experiment3/multi-ntsc.tsv
+97a84a9f6633c7528159117d47bb258b5d276b671ec1dd9711cc732295b4290d  experiment3/multi-pal.tsv

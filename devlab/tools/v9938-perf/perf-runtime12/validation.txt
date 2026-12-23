@@ -1,0 +1,33 @@
+sparse_full_w64 11 36 0 12 9.19581 0 1.258493
+sparse_full_w256 11 36 0 12 9.19581 0 1.258493
+sparse_dirty_w64 23 156 286 0 19.227539 0 10.756104
+sparse_dirty_w256 19 135 244 0 15.883675 0 10.68362
+sparse_adapt9_w64 22 114 269 2 18.391585 0 15.065395
+sparse_adapt9_w256 19 99 227 2 15.883649 0 14.962335
+sparse_model_w64 21 109 255 2 17.555633 0 17.980688
+sparse_model_w256 18 92 226 2 15.047675 0 17.909789
+sparse_footprint_w64 27 138 343 2 22.571543 0 5.001454
+sparse_footprint_w256 26 130 330 2 21.735545 0 4.954064
+overlap_full_w64 11 47 0 12 9.195812 0 1.478144
+overlap_full_w256 11 43 0 12 9.195814 0 1.471463
+overlap_dirty_w64 10 219 50 0 8.359829 0 13.401043
+overlap_dirty_w256 8 189 38 0 6.687866 0 13.137579
+overlap_adapt9_w64 9 38 0 10 7.523846 0 16.632505
+overlap_adapt9_w256 9 38 0 10 7.523848 0 16.632505
+overlap_model_w64 9 157 32 3 7.523844 0 25.461867
+overlap_model_w256 8 104 32 4 6.687862 0 24.305945
+overlap_footprint_w64 10 43 0 11 8.359827 0 4.651937
+overlap_footprint_w256 10 42 0 11 8.359833 0 4.675175
+dense_full_w64 10 39 0 11 8.359831 0 1.492191
+dense_full_w256 9 39 0 10 7.523846 0 1.490916
+dense_dirty_w64 8 218 27 0 6.68786 0 13.955684
+dense_dirty_w256 7 198 21 0 5.851879 0 13.792326
+dense_adapt9_w64 8 34 0 9 6.68786 0 17.064863
+dense_adapt9_w256 8 31 0 9 6.687866 0 17.494123
+dense_model_w64 8 118 21 4 6.687858 0 27.010758
+dense_model_w256 7 46 5 7 5.85188 0 27.470042
+dense_footprint_w64 9 34 0 10 7.523846 0 4.600669
+dense_footprint_w256 9 34 0 10 7.52385 0 4.591561
+clustered 10 219 50 0 8.3598 18 13.401043
+negative {'bad_shared': {'first_failure_event': 'hit', 'first_failure_frame': 9, 'violations': 536}, 'bad_erase': {'first_failure_event': 'cmd', 'first_failure_frame': 1, 'violations': 816}, 'bad_footprint': {'first_failure_event': 'hit', 'first_failure_frame': 11, 'violations': 893}}
+PASS: 31 nominal scenarios and 3 negative controls detected.

@@ -1,0 +1,486 @@
+{
+  "pal": {
+    "stress": {
+      "ticks": 240,
+      "simulation_hz": 50.158415,
+      "max_tick_interval_error_ms": 0.147283,
+      "flips": 184,
+      "skipped_generations": 55,
+      "max_generation_age": 2,
+      "max_flip_gap_ms": 39.894735,
+      "queue_high": 15,
+      "submits": 1494,
+      "completes": 1494,
+      "work_slices": 7241,
+      "score": 4,
+      "audio_ticks": 240,
+      "max_render_ms": {
+        "0": 17.276497,
+        "1": 28.518988
+      },
+      "phases": [
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93773
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 25.079505,
+            "worst_ms": 39.874062
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93745
+          },
+          "mode_transitions": [
+            [
+              62,
+              1
+            ],
+            [
+              172,
+              0
+            ]
+          ]
+        }
+      ],
+      "unpublished_state": "idle",
+      "rom_sha256": "067dc9e554016f9b348b7a1581938b910b59edb1570c51bb8d9ceb040280b1eb"
+    },
+    "baseline": {
+      "ticks": 240,
+      "simulation_hz": 50.158412,
+      "max_tick_interval_error_ms": 0.083307,
+      "flips": 239,
+      "skipped_generations": 0,
+      "max_generation_age": 1,
+      "max_flip_gap_ms": 19.93773,
+      "queue_high": 9,
+      "submits": 1603,
+      "completes": 1603,
+      "work_slices": 7121,
+      "score": 4,
+      "audio_ticks": 240,
+      "max_render_ms": {
+        "0": 14.21717
+      },
+      "phases": [
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93773
+          },
+          "load": {
+            "flips": 81,
+            "gaps": {
+              "1": 80
+            },
+            "fps": 50.158982,
+            "worst_ms": 19.93745
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93745
+          },
+          "mode_transitions": []
+        }
+      ],
+      "unpublished_state": "idle"
+    },
+    "repeat": {
+      "ticks": 720,
+      "simulation_hz": 50.158787,
+      "max_tick_interval_error_ms": 0.147431,
+      "flips": 554,
+      "skipped_generations": 165,
+      "max_generation_age": 2,
+      "max_flip_gap_ms": 39.894735,
+      "queue_high": 15,
+      "submits": 4290,
+      "completes": 4290,
+      "work_slices": 21712,
+      "score": 4,
+      "audio_ticks": 720,
+      "max_render_ms": {
+        "0": 18.710479,
+        "1": 28.518988
+      },
+      "phases": [
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93773
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 25.079505,
+            "worst_ms": 39.874062
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93745
+          },
+          "mode_transitions": [
+            [
+              62,
+              1
+            ],
+            [
+              172,
+              0
+            ]
+          ]
+        },
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158949,
+            "worst_ms": 19.93745
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 25.079473,
+            "worst_ms": 39.874342
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158974,
+            "worst_ms": 19.936891
+          },
+          "mode_transitions": [
+            [
+              302,
+              1
+            ],
+            [
+              412,
+              0
+            ]
+          ]
+        },
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.159022,
+            "worst_ms": 19.93745
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 25.079505,
+            "worst_ms": 39.874342
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 50.158962,
+            "worst_ms": 19.93745
+          },
+          "mode_transitions": [
+            [
+              542,
+              1
+            ],
+            [
+              652,
+              0
+            ]
+          ]
+        }
+      ],
+      "unpublished_state": "idle"
+    },
+    "gameplay_audio_equal": true
+  },
+  "ntsc": {
+    "stress": {
+      "ticks": 240,
+      "simulation_hz": 59.921933,
+      "max_tick_interval_error_ms": 0.151362,
+      "flips": 182,
+      "skipped_generations": 57,
+      "max_generation_age": 2,
+      "max_flip_gap_ms": 33.39782,
+      "queue_high": 15,
+      "submits": 1484,
+      "completes": 1484,
+      "work_slices": 7189,
+      "score": 4,
+      "audio_ticks": 240,
+      "max_render_ms": {
+        "0": 17.361145,
+        "1": 28.709515
+      },
+      "phases": [
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.689272
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 29.961378,
+            "worst_ms": 33.377147
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.688434
+          },
+          "mode_transitions": [
+            [
+              62,
+              1
+            ],
+            [
+              176,
+              0
+            ]
+          ]
+        }
+      ],
+      "unpublished_state": "idle",
+      "rom_sha256": "8a71c870bd0769f59618b0f0f0201a6c3ef165303f576f584159a8b931f8b77d"
+    },
+    "baseline": {
+      "ticks": 240,
+      "simulation_hz": 59.921933,
+      "max_tick_interval_error_ms": 0.082746,
+      "flips": 239,
+      "skipped_generations": 0,
+      "max_generation_age": 1,
+      "max_flip_gap_ms": 16.689272,
+      "queue_high": 9,
+      "submits": 1603,
+      "completes": 1603,
+      "work_slices": 7121,
+      "score": 4,
+      "audio_ticks": 240,
+      "max_render_ms": {
+        "0": 14.21717
+      },
+      "phases": [
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.689272
+          },
+          "load": {
+            "flips": 81,
+            "gaps": {
+              "1": 80
+            },
+            "fps": 59.922693,
+            "worst_ms": 16.689272
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.689272
+          },
+          "mode_transitions": []
+        }
+      ],
+      "unpublished_state": "idle"
+    },
+    "repeat": {
+      "ticks": 720,
+      "simulation_hz": 59.922477,
+      "max_tick_interval_error_ms": 0.151211,
+      "flips": 548,
+      "skipped_generations": 171,
+      "max_generation_age": 2,
+      "max_flip_gap_ms": 33.398379,
+      "queue_high": 15,
+      "submits": 4256,
+      "completes": 4256,
+      "work_slices": 21532,
+      "score": 4,
+      "audio_ticks": 720,
+      "max_render_ms": {
+        "0": 18.604599,
+        "1": 28.709515
+      },
+      "phases": [
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.689272
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 29.961378,
+            "worst_ms": 33.377147
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.688434
+          },
+          "mode_transitions": [
+            [
+              62,
+              1
+            ],
+            [
+              176,
+              0
+            ]
+          ]
+        },
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922726,
+            "worst_ms": 16.688993
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 29.961391,
+            "worst_ms": 33.377426
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922761,
+            "worst_ms": 16.689272
+          },
+          "mode_transitions": [
+            [
+              302,
+              1
+            ],
+            [
+              416,
+              0
+            ]
+          ]
+        },
+        {
+          "light": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.688434
+          },
+          "load": {
+            "flips": 40,
+            "gaps": {
+              "2": 39
+            },
+            "fps": 29.961372,
+            "worst_ms": 33.377426
+          },
+          "recovery": {
+            "flips": 59,
+            "gaps": {
+              "1": 58
+            },
+            "fps": 59.922743,
+            "worst_ms": 16.688434
+          },
+          "mode_transitions": [
+            [
+              542,
+              1
+            ],
+            [
+              656,
+              0
+            ]
+          ]
+        }
+      ],
+      "unpublished_state": "idle"
+    },
+    "gameplay_audio_equal": true
+  },
+  "negative_controls": {
+    "early_ready_rejected": 239,
+    "skipped_logic_ticks": 58
+  }
+}

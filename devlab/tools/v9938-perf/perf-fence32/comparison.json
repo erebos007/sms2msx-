@@ -1,0 +1,91 @@
+{
+  "baseline_commit": "0ee6967cbc9f4c3a5bc055098a73f155a953783b",
+  "native_route_ticks": 1800,
+  "identical_native_route": true,
+  "matched_cached_successors": {
+    "bitmap": {
+      "count": 2295,
+      "previous_mean_ms": 0.237857423,
+      "current_mean_ms": 0.218465467,
+      "reduction_percent": 8.152765
+    },
+    "stream": {
+      "count": 1086,
+      "previous_mean_ms": 0.212940014,
+      "current_mean_ms": 0.193384456,
+      "reduction_percent": 9.1836
+    }
+  },
+  "multi-ntsc": {
+    "physical_commands": [
+      7244,
+      7212
+    ],
+    "min_early_to_vblank_ms": [
+      0.433854,
+      0.987835
+    ],
+    "min_stream_to_vblank_ms": [
+      0.600076,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      2.749791,
+      3.148724
+    ]
+  },
+  "multi-pal": {
+    "physical_commands": [
+      6673,
+      6673
+    ],
+    "min_early_to_vblank_ms": [
+      1.929575,
+      2.146921
+    ],
+    "min_stream_to_vblank_ms": [
+      1.246807,
+      1.563327
+    ],
+    "min_predeadline_margin_ms": [
+      7.416864,
+      7.65209
+    ]
+  },
+  "multi-ascii8": {
+    "physical_commands": [
+      7244,
+      7212
+    ],
+    "min_early_to_vblank_ms": [
+      0.433854,
+      1.007391
+    ],
+    "min_stream_to_vblank_ms": [
+      0.600076,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      2.749791,
+      3.148724
+    ]
+  },
+  "edges": {
+    "physical_commands": [
+      1302,
+      1300
+    ],
+    "min_early_to_vblank_ms": [
+      0.405918,
+      0.774121
+    ],
+    "min_stream_to_vblank_ms": [
+      0.600076,
+      0.994819
+    ],
+    "min_predeadline_margin_ms": [
+      2.749791,
+      3.148724
+    ]
+  }
+}

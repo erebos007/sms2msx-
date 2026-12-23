@@ -1,0 +1,13 @@
+normal {'ticks': 632, 'frames': 530, 'commands': 302, 'faults': 0, 'deferred': 0, 'injections': 0, 'min_gap_ms': 16.241, 'max_gap_ms': 17.326, 'max_schedule_error_ms': 0.004}
+drop {'ticks': 632, 'frames': 530, 'commands': 302, 'faults': 1, 'deferred': 0, 'injections': 1, 'min_gap_ms': 16.237, 'max_gap_ms': 23.638, 'max_schedule_error_ms': 0.006}
+mask {'ticks': 630, 'frames': 530, 'commands': 302, 'faults': 2, 'deferred': 0, 'injections': 2, 'min_gap_ms': 16.242, 'max_gap_ms': 39.874, 'max_schedule_error_ms': 0.004}
+longdi {'ticks': 630, 'frames': 530, 'commands': 302, 'faults': 2, 'deferred': 0, 'injections': 1, 'min_gap_ms': 16.239, 'max_gap_ms': 73.249, 'max_schedule_error_ms': 0.004}
+drop_defer {'ticks': 631, 'frames': 530, 'commands': 302, 'faults': 1, 'deferred': 1, 'injections': 1, 'min_gap_ms': 16.236, 'max_gap_ms': 43.575, 'max_schedule_error_ms': 0.007}
+mask_defer {'ticks': 628, 'frames': 530, 'commands': 302, 'faults': 2, 'deferred': 2, 'injections': 2, 'min_gap_ms': 16.242, 'max_gap_ms': 59.81, 'max_schedule_error_ms': 0.004}
+longdi_defer {'ticks': 630, 'frames': 530, 'commands': 302, 'faults': 1, 'deferred': 1, 'injections': 1, 'min_gap_ms': 16.239, 'max_gap_ms': 73.249, 'max_schedule_error_ms': 0.004}
+drop_pending {'ticks': 632, 'frames': 530, 'commands': 302, 'faults': 1, 'deferred': 0, 'injections': 1, 'min_gap_ms': 16.236, 'max_gap_ms': 23.638, 'max_schedule_error_ms': 0.006}
+mask_pending {'ticks': 630, 'frames': 530, 'commands': 302, 'faults': 2, 'deferred': 0, 'injections': 2, 'min_gap_ms': 16.242, 'max_gap_ms': 39.873, 'max_schedule_error_ms': 0.004}
+longdi_pending {'ticks': 630, 'frames': 530, 'commands': 302, 'faults': 1, 'deferred': 1, 'injections': 1, 'min_gap_ms': 16.239, 'max_gap_ms': 73.25, 'max_schedule_error_ms': 0.004}
+normal_pending {'ticks': 632, 'frames': 530, 'commands': 302, 'faults': 0, 'deferred': 0, 'injections': 0, 'min_gap_ms': 16.241, 'max_gap_ms': 17.326, 'max_schedule_error_ms': 0.004}
+control {'ticks': 632, 'frames': 530, 'commands': 302, 'faults': 0, 'deferred': 0, 'injections': 0, 'min_gap_ms': 16.241, 'max_gap_ms': 17.326, 'max_schedule_error_ms': 0.004}
+PASS: independent quotas, sequence, PSG data, VRAM, native register restoration and recovery.

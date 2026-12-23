@@ -1,0 +1,882 @@
+{
+  "multi-pal": {
+    "ticks": 1800,
+    "hz": 50.158926,
+    "visual_publishes": 1162,
+    "bitmap_transactions": 604,
+    "holds": 638,
+    "holdbusy": 0,
+    "holdcache": 0,
+    "cache_builds": 52,
+    "cache_tags": 49,
+    "physical_commands": 6673,
+    "patches": 340,
+    "dedup_repairs": 102,
+    "third_identity_repairs": 92,
+    "max_ops": 7,
+    "op_counts": {
+      "8": 600,
+      "9": 600,
+      "10": 600,
+      "12": 208,
+      "2": 421,
+      "0": 501,
+      "4": 292,
+      "1": 357,
+      "6": 234
+    },
+    "deep_actor_counts": {
+      "2": 332,
+      "0": 268,
+      "1": 268
+    },
+    "zone_receipt_classes": {
+      "0->1": 22,
+      "1->1": 309,
+      "1->2": 3,
+      "2->2": 248,
+      "0->2": 17,
+      "2->0": 2,
+      "2->1": 1,
+      "1->0": 2
+    },
+    "zone_count_changes": 6,
+    "early_lines": [
+      32,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "predeadlines": [
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166
+    ],
+    "fence_pairs": 51,
+    "vertical_ranges": [
+      [
+        0,
+        183
+      ],
+      [
+        8,
+        183
+      ],
+      [
+        0,
+        175
+      ]
+    ],
+    "overlap_publishes": 536,
+    "positions": [
+      236,
+      140,
+      224
+    ],
+    "front_transactions": 565,
+    "offscreen_transactions": 39,
+    "stream_cache_hits": 1515,
+    "stream_async": 1515,
+    "stream_after_ce": 0,
+    "bitmap_cache_hits": 3053,
+    "bitmap_async": 2178,
+    "bitmap_idle": 875,
+    "mean_cached_stream_gap_ms": 0.216946,
+    "min_stream_to_vblank_ms": 1.246807,
+    "min_early_to_vblank_ms": 1.929575,
+    "min_predeadline_margin_ms": 7.416864,
+    "mean_band_ms": 7.403666,
+    "worst_band_ms": 12.276421,
+    "worst_pre_ms": 6.480712,
+    "peak_cost_lines": [
+      154,
+      144
+    ],
+    "max_camera_lag_px": 1,
+    "max_sprites_per_line": 4,
+    "split_irqs": 1799,
+    "captures": 39,
+    "negative_bitmap_control": 1,
+    "individual_actor_omission_controls": 3,
+    "negative_split_control": 1,
+    "phases": {
+      "light": {
+        "fps": 50.15735,
+        "gaps": {
+          "1": 58
+        }
+      },
+      "heavy1": {
+        "fps": 25.079486,
+        "gaps": {
+          "2": 139
+        }
+      },
+      "recovery1": {
+        "fps": 50.161031,
+        "gaps": {
+          "1": 109
+        }
+      },
+      "heavy2": {
+        "fps": 25.079486,
+        "gaps": {
+          "2": 149
+        }
+      },
+      "recovery2": {
+        "fps": 50.158866,
+        "gaps": {
+          "1": 169
+        }
+      },
+      "heavy3": {
+        "fps": 25.079485,
+        "gaps": {
+          "2": 219
+        }
+      },
+      "recovery3": {
+        "fps": 50.159014,
+        "gaps": {
+          "1": 158
+        }
+      }
+    },
+    "rom_sha256": "8a9f894036cc1261df25c431bd3f729a952200124fb094e4ddb9ccf8202a81d4"
+  },
+  "multi-ntsc": {
+    "ticks": 1800,
+    "hz": 59.922676,
+    "visual_publishes": 1162,
+    "bitmap_transactions": 604,
+    "holds": 638,
+    "holdbusy": 0,
+    "holdcache": 0,
+    "cache_builds": 51,
+    "cache_tags": 49,
+    "physical_commands": 7244,
+    "patches": 469,
+    "dedup_repairs": 109,
+    "third_identity_repairs": 140,
+    "max_ops": 7,
+    "op_counts": {
+      "8": 600,
+      "9": 600,
+      "10": 600,
+      "12": 208,
+      "2": 421,
+      "0": 501,
+      "4": 292,
+      "1": 357,
+      "6": 234
+    },
+    "deep_actor_counts": {
+      "2": 332,
+      "0": 268,
+      "1": 268
+    },
+    "zone_receipt_classes": {
+      "0->1": 22,
+      "1->1": 309,
+      "1->2": 3,
+      "2->2": 248,
+      "0->2": 17,
+      "2->0": 2,
+      "2->1": 1,
+      "1->0": 2
+    },
+    "zone_count_changes": 6,
+    "early_lines": [
+      32,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "predeadlines": [
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166
+    ],
+    "fence_pairs": 51,
+    "vertical_ranges": [
+      [
+        0,
+        183
+      ],
+      [
+        8,
+        183
+      ],
+      [
+        0,
+        175
+      ]
+    ],
+    "overlap_publishes": 536,
+    "positions": [
+      236,
+      140,
+      224
+    ],
+    "front_transactions": 565,
+    "offscreen_transactions": 39,
+    "stream_cache_hits": 1813,
+    "stream_async": 1813,
+    "stream_after_ce": 0,
+    "bitmap_cache_hits": 3388,
+    "bitmap_async": 3096,
+    "bitmap_idle": 292,
+    "mean_cached_stream_gap_ms": 0.217652,
+    "min_stream_to_vblank_ms": 0.600076,
+    "min_early_to_vblank_ms": 0.433854,
+    "min_predeadline_margin_ms": 2.749791,
+    "mean_band_ms": 7.051458,
+    "worst_band_ms": 9.400915,
+    "worst_pre_ms": 7.921118,
+    "peak_cost_lines": [
+      154,
+      144
+    ],
+    "max_camera_lag_px": 1,
+    "max_sprites_per_line": 4,
+    "split_irqs": 1799,
+    "captures": 39,
+    "negative_bitmap_control": 1,
+    "individual_actor_omission_controls": 3,
+    "negative_split_control": 1,
+    "phases": {
+      "light": {
+        "fps": 59.920391,
+        "gaps": {
+          "1": 58
+        }
+      },
+      "heavy1": {
+        "fps": 29.961368,
+        "gaps": {
+          "2": 139
+        }
+      },
+      "recovery1": {
+        "fps": 59.925707,
+        "gaps": {
+          "1": 109
+        }
+      },
+      "heavy2": {
+        "fps": 29.961373,
+        "gaps": {
+          "2": 149
+        }
+      },
+      "recovery2": {
+        "fps": 59.922571,
+        "gaps": {
+          "1": 169
+        }
+      },
+      "heavy3": {
+        "fps": 29.961369,
+        "gaps": {
+          "2": 219
+        }
+      },
+      "recovery3": {
+        "fps": 59.922674,
+        "gaps": {
+          "1": 158
+        }
+      }
+    },
+    "rom_sha256": "40ad25cb5db0bc7f7ec11573bec0a12bcbb40711d50458f4fd7fd9884310b50c"
+  },
+  "control-ntsc": {
+    "ticks": 1800,
+    "hz": 59.922676,
+    "visual_publishes": 1800,
+    "bitmap_transactions": 0,
+    "holds": 0,
+    "holdbusy": 0,
+    "holdcache": 0,
+    "cache_builds": 52,
+    "cache_tags": 49,
+    "physical_commands": 2388,
+    "patches": 0,
+    "dedup_repairs": 0,
+    "third_identity_repairs": 0,
+    "max_ops": 0,
+    "op_counts": {},
+    "deep_actor_counts": {},
+    "zone_receipt_classes": {},
+    "zone_count_changes": 0,
+    "early_lines": [],
+    "predeadlines": [],
+    "fence_pairs": 0,
+    "vertical_ranges": [
+      null,
+      null,
+      null
+    ],
+    "overlap_publishes": 0,
+    "positions": [
+      0,
+      0,
+      0
+    ],
+    "front_transactions": 0,
+    "offscreen_transactions": 0,
+    "stream_cache_hits": 1142,
+    "stream_async": 1142,
+    "stream_after_ce": 0,
+    "bitmap_cache_hits": 0,
+    "bitmap_async": 0,
+    "bitmap_idle": 0,
+    "mean_cached_stream_gap_ms": 0.210083,
+    "min_stream_to_vblank_ms": 4.583543,
+    "min_early_to_vblank_ms": null,
+    "min_predeadline_margin_ms": null,
+    "mean_band_ms": 8.472151,
+    "worst_band_ms": 8.816763,
+    "worst_pre_ms": null,
+    "peak_cost_lines": [],
+    "max_camera_lag_px": 0,
+    "max_sprites_per_line": 4,
+    "split_irqs": 1799,
+    "captures": 45,
+    "negative_bitmap_control": 0,
+    "individual_actor_omission_controls": 0,
+    "negative_split_control": 1,
+    "phases": {
+      "light": {
+        "fps": 59.920443,
+        "gaps": {
+          "1": 58
+        }
+      },
+      "heavy1": {
+        "fps": 59.922751,
+        "gaps": {
+          "1": 280
+        }
+      },
+      "recovery1": {
+        "fps": 59.925689,
+        "gaps": {
+          "1": 109
+        }
+      },
+      "heavy2": {
+        "fps": 59.922753,
+        "gaps": {
+          "1": 300
+        }
+      },
+      "recovery2": {
+        "fps": 59.922595,
+        "gaps": {
+          "1": 169
+        }
+      },
+      "heavy3": {
+        "fps": 59.922379,
+        "gaps": {
+          "1": 440
+        }
+      },
+      "recovery3": {
+        "fps": 59.922775,
+        "gaps": {
+          "1": 158
+        }
+      }
+    },
+    "rom_sha256": "23df40ce09aac2531e6465b3d6810a469cc706b083f8e14a7dc2ac8623f7f8d8"
+  },
+  "multi-ascii8": {
+    "ticks": 1800,
+    "hz": 59.922676,
+    "visual_publishes": 1162,
+    "bitmap_transactions": 604,
+    "holds": 638,
+    "holdbusy": 0,
+    "holdcache": 0,
+    "cache_builds": 51,
+    "cache_tags": 49,
+    "physical_commands": 7244,
+    "patches": 469,
+    "dedup_repairs": 109,
+    "third_identity_repairs": 140,
+    "max_ops": 7,
+    "op_counts": {
+      "8": 600,
+      "9": 600,
+      "10": 600,
+      "12": 208,
+      "2": 421,
+      "0": 501,
+      "4": 292,
+      "1": 357,
+      "6": 234
+    },
+    "deep_actor_counts": {
+      "2": 332,
+      "0": 268,
+      "1": 268
+    },
+    "zone_receipt_classes": {
+      "0->1": 22,
+      "1->1": 309,
+      "1->2": 3,
+      "2->2": 248,
+      "0->2": 17,
+      "2->0": 2,
+      "2->1": 1,
+      "1->0": 2
+    },
+    "zone_count_changes": 6,
+    "early_lines": [
+      32,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "predeadlines": [
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166
+    ],
+    "fence_pairs": 51,
+    "vertical_ranges": [
+      [
+        0,
+        183
+      ],
+      [
+        8,
+        183
+      ],
+      [
+        0,
+        175
+      ]
+    ],
+    "overlap_publishes": 536,
+    "positions": [
+      236,
+      140,
+      224
+    ],
+    "front_transactions": 565,
+    "offscreen_transactions": 39,
+    "stream_cache_hits": 1813,
+    "stream_async": 1813,
+    "stream_after_ce": 0,
+    "bitmap_cache_hits": 3388,
+    "bitmap_async": 3096,
+    "bitmap_idle": 292,
+    "mean_cached_stream_gap_ms": 0.217652,
+    "min_stream_to_vblank_ms": 0.600076,
+    "min_early_to_vblank_ms": 0.433854,
+    "min_predeadline_margin_ms": 2.749791,
+    "mean_band_ms": 7.051724,
+    "worst_band_ms": 9.400915,
+    "worst_pre_ms": 7.921118,
+    "peak_cost_lines": [
+      154,
+      144
+    ],
+    "max_camera_lag_px": 1,
+    "max_sprites_per_line": 4,
+    "split_irqs": 1799,
+    "captures": 39,
+    "negative_bitmap_control": 1,
+    "individual_actor_omission_controls": 3,
+    "negative_split_control": 1,
+    "phases": {
+      "light": {
+        "fps": 59.920391,
+        "gaps": {
+          "1": 58
+        }
+      },
+      "heavy1": {
+        "fps": 29.961368,
+        "gaps": {
+          "2": 139
+        }
+      },
+      "recovery1": {
+        "fps": 59.925707,
+        "gaps": {
+          "1": 109
+        }
+      },
+      "heavy2": {
+        "fps": 29.961365,
+        "gaps": {
+          "2": 149
+        }
+      },
+      "recovery2": {
+        "fps": 59.922571,
+        "gaps": {
+          "1": 169
+        }
+      },
+      "heavy3": {
+        "fps": 29.961369,
+        "gaps": {
+          "2": 219
+        }
+      },
+      "recovery3": {
+        "fps": 59.922674,
+        "gaps": {
+          "1": 158
+        }
+      }
+    },
+    "rom_sha256": "d8dac66d148195cd3e427d19692c2fabbc9b27e9c8664f15c34627a0a33e09ce"
+  },
+  "matched_route": {
+    "ticks": 1800,
+    "identical": true,
+    "profiles": 4
+  },
+  "edges": {
+    "ticks": 305,
+    "hz": 59.92275,
+    "visual_publishes": 182,
+    "bitmap_transactions": 122,
+    "holds": 123,
+    "holdbusy": 0,
+    "holdcache": 0,
+    "cache_builds": 6,
+    "cache_tags": 6,
+    "physical_commands": 1302,
+    "patches": 83,
+    "dedup_repairs": 21,
+    "third_identity_repairs": 32,
+    "max_ops": 8,
+    "op_counts": {
+      "8": 122,
+      "9": 122,
+      "10": 122,
+      "12": 24,
+      "2": 93,
+      "0": 113,
+      "4": 49,
+      "1": 91,
+      "6": 58,
+      "5": 1
+    },
+    "deep_actor_counts": {
+      "2": 58,
+      "0": 64,
+      "1": 25
+    },
+    "zone_receipt_classes": {
+      "0->1": 5,
+      "1->1": 92,
+      "1->2": 1,
+      "2->2": 22,
+      "0->2": 2
+    },
+    "zone_count_changes": 1,
+    "early_lines": [
+      32,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "predeadlines": [
+      104,
+      112,
+      128,
+      129,
+      130,
+      131,
+      132,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      139,
+      140,
+      141,
+      142,
+      143,
+      144,
+      145,
+      146,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      156,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166
+    ],
+    "fence_pairs": 51,
+    "vertical_ranges": [
+      [
+        0,
+        167
+      ],
+      [
+        8,
+        183
+      ],
+      [
+        0,
+        175
+      ]
+    ],
+    "overlap_publishes": 117,
+    "positions": [
+      122,
+      71,
+      113
+    ],
+    "front_transactions": 114,
+    "offscreen_transactions": 8,
+    "stream_cache_hits": 269,
+    "stream_async": 270,
+    "stream_after_ce": 0,
+    "bitmap_cache_hits": 632,
+    "bitmap_async": 536,
+    "bitmap_idle": 96,
+    "mean_cached_stream_gap_ms": 0.216815,
+    "min_stream_to_vblank_ms": 0.600076,
+    "min_early_to_vblank_ms": 0.405918,
+    "min_predeadline_margin_ms": 2.749791,
+    "mean_band_ms": 6.821203,
+    "worst_band_ms": 8.752788,
+    "worst_pre_ms": 7.921118,
+    "peak_cost_lines": [
+      164,
+      144
+    ],
+    "max_camera_lag_px": 1,
+    "max_sprites_per_line": 4,
+    "split_irqs": 305,
+    "captures": 29,
+    "negative_bitmap_control": 1,
+    "individual_actor_omission_controls": 3,
+    "negative_split_control": 1,
+    "phases": {
+      "light": {
+        "fps": 59.920391,
+        "gaps": {
+          "1": 58
+        }
+      },
+      "heavy1": {
+        "fps": 29.961369,
+        "gaps": {
+          "2": 111
+        }
+      }
+    },
+    "rom_sha256": "dd28a98fa8acdee6d23fffbd06ada4faca01c0cd4b251283383b2ae5af9896b8"
+  },
+  "bad-bounds": {
+    "rejected_ticks": [
+      112,
+      114,
+      116,
+      200,
+      208,
+      224
+    ],
+    "recovery": true
+  },
+  "bad-patch": {
+    "first_failure_tick": 91,
+    "first_event": "cache"
+  },
+  "bad-pre": {
+    "first_fault_tick": 67,
+    "display_blanked": true
+  },
+  "ascii8_bootstrap": {
+    "verified_bytes": 512,
+    "bank": 4
+  }
+}

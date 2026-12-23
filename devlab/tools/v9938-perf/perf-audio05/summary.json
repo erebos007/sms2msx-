@@ -1,0 +1,112 @@
+{
+  "nearest": {
+    "commands": 0,
+    "ticks": 632,
+    "frames": 530,
+    "line_us": 63.69703126412897,
+    "min_ms": 14.84155109099028,
+    "max_ms": 18.534757909176136,
+    "mean_ms": 16.688154942817047,
+    "rate_hz": 59.922741814572035,
+    "worst_jitter_ms": 1.8470711002115079,
+    "cycle_rate_hz": 59.92274354496517,
+    "max_residual_lines": 0.9459126194583405,
+    "sha256": "1e1da9ee69b97f527df6b7805c6924b3961d06274d977038ff74dc576d3c68d7"
+  },
+  "optimized": {
+    "commands": 0,
+    "ticks": 632,
+    "frames": 530,
+    "line_us": 63.69703126412897,
+    "min_ms": 16.241170316337872,
+    "max_ms": 17.28040854354429,
+    "mean_ms": 16.687448782186035,
+    "rate_hz": 59.92527755755612,
+    "worst_jitter_ms": 0.5917863523425028,
+    "cycle_rate_hz": 59.92274340431231,
+    "max_residual_lines": 0.31018972620273644,
+    "sha256": "2d6a935bb32e43bc23534c22b8fee41d756fcb29bd16ce8ff54b76034e2bfc8a"
+  },
+  "nominal": {
+    "commands": 0,
+    "ticks": 635,
+    "frames": 530,
+    "line_us": 63.69703126412897,
+    "min_ms": 16.241170316337872,
+    "max_ms": 17.0069100961161,
+    "mean_ms": 16.613809890973005,
+    "rate_hz": 60.19088978159928,
+    "worst_jitter_ms": 0.44745187486391547,
+    "cycle_rate_hz": 60.19076765013625,
+    "max_residual_lines": 0.025025922728104888,
+    "sha256": "fbc587a54a9408d671722ddd2aba829b3087849f0482837da3013b90844d7ff9"
+  },
+  "ntsc": {
+    "commands": 0,
+    "ticks": 529,
+    "frames": 530,
+    "line_us": 63.69737874165038,
+    "min_ms": 16.687316404738084,
+    "max_ms": 16.68871323031418,
+    "mean_ms": 16.688155029183708,
+    "rate_hz": 59.92274150445225,
+    "worst_jitter_ms": 0.0013968255743179725,
+    "cycle_rate_hz": 59.92274150445225,
+    "max_residual_lines": 0.021929090363073556,
+    "sha256": "4e8aaec5887659cb7a69e9e4879c6316ca10c28b1b9cedc8df1c38c8f89a5729"
+  },
+  "stress": {
+    "commands": 302,
+    "ticks": 632,
+    "frames": 530,
+    "line_us": 63.69524618352167,
+    "min_ms": 16.240332220994524,
+    "max_ms": 17.308624420143026,
+    "mean_ms": 16.6874483394521,
+    "rate_hz": 59.92527914743094,
+    "worst_jitter_ms": 0.6204699200603493,
+    "cycle_rate_hz": 59.92274334403251,
+    "max_residual_lines": 0.7543859649049409,
+    "sha256": "cf6c71b3003c831e5dffee96f56eebd3075c16863ad8b16776426bd8b923d655"
+  },
+  "stress_ntsc": {
+    "commands": 302,
+    "ticks": 529,
+    "frames": 530,
+    "line_us": 63.69524618352709,
+    "min_ms": 16.684802118704933,
+    "max_ms": 16.68871323031418,
+    "mean_ms": 16.688148679976553,
+    "rate_hz": 59.92276430278095,
+    "worst_jitter_ms": 0.0033523813791624946,
+    "cycle_rate_hz": 59.92276430278095,
+    "max_residual_lines": 0.05263157896439452,
+    "sha256": "da52642418360870b706c09dfb546e675dfb00981b4b0367840f3b1e65266d4b"
+  },
+  "scroll": {
+    "expected_fail": true,
+    "ticks": 20
+  },
+  "guarded_scroll": {
+    "commands": 302,
+    "ticks": 632,
+    "frames": 530,
+    "line_us": 63.69524618352167,
+    "min_ms": 16.240332220993636,
+    "max_ms": 17.327621247952507,
+    "mean_ms": 16.6874483394521,
+    "rate_hz": 59.92527914743094,
+    "worst_jitter_ms": 0.6394667478698303,
+    "cycle_rate_hz": 59.92274330384598,
+    "max_residual_lines": 0.03947368422706177,
+    "sha256": "8278eaccb6e6a7558e898a44b8d235f0f73e292438f34714812f09325a079c74"
+  },
+  "broken": {
+    "expected_fail": true,
+    "max_residual_lines": 682.780701754428
+  },
+  "broken_scroll": {
+    "expected_fail": true,
+    "max_residual_lines": 306.00877192984353
+  }
+}

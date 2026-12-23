@@ -1,0 +1,14 @@
+{
+  "trial5_vs_trial6": {
+    "matched_transactions": 105,
+    "match": "same vb tick, early/pre cost, merge mask and operation count, before tick 272",
+    "mean_stage_to_plan_ms": [1.845874, 1.019781],
+    "worst_stage_to_plan_ms": [1.944381, 1.145397],
+    "mean_reduction_percent": 44.75,
+    "trial5_first_cache_hold_tick": 272
+  },
+  "trial6_full_ntsc_first_cache_misses": [1552,1586],
+  "trial6_full_ntsc_cache_rows_short": [6,4],
+  "trial6_full_ntsc_other_faults": 0,
+  "trial6_full_pal_publications": 1162
+}
