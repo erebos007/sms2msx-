@@ -12,7 +12,7 @@ Une partie = un stage et un acte du jeu, un dossier de même nom dans `NG_DATA` 
    Pour voir toutes les salles sans savoir jouer : écrire salle, y, x en `$DFD3-5` et faire recharger le jeu (`$C80D` ≠ 0, `$DFC8` = 0).
 2. Catalogue : `tools/catalogue_foret.py ROM cat.bin POSES.bin NOMS.bin`.
 3. Couleurs communes : `commun.py carte carte.json "02=02.dump;150;02/cat.bin" … --exactes 2,3,4,5,6` (les couleurs de Ryu). Image 720 pour 73.
-4. Tuiles animées, lues dans la table du jeu : `foret.py animations ROM.sms STAGE_ACTE anims.txt`. Puis conversion, avec `--animations anims.txt` : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --catalogue cat.bin --index index.txt`.
+4. Tuiles animées, lues dans la table du jeu : `foret.py animations ROM.sms STAGE_ACTE anims.txt`. Puis conversion, avec `--animations anims.txt` : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --mobiles mobiles.txt --premier 0x10000 --catalogue cat.bin --index index.txt`.
 5. Personnages : `commun.py poses NG_DATA/commun carte.json 02=NG_DATA/02 …`.
 6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : ASCII16, 512 Ko, dont 26 Ko libres.
    Il faut 64 Ko de RAM avec memory mapper.
@@ -70,6 +70,22 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 - 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et décors animés : leur dessin n'est pas toujours au même point que sur SMS (voir Limites).
 - Vitesse 47 à 50 pas par seconde, 26 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
 - Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
+
+### Salles de boss : boss, tirs et flammes en bitmap
+
+`mode4_mob.inc`, voir `docs/FRAMEWORK_MODE4_BG.md`. Même parcours de 1 600 pas, avant et après, sur MSX :
+
+| Partie | En bitmap | Images par seconde |
+|---|---|---|
+| 2 BOSS | boss | 37 -> 38 |
+| 3 BOSS | boss | 40 -> 35 |
+| 4 BOSS | tirs seulement : avec le boss, 21 images par seconde | 36 -> 31 |
+| 5 BOSS | boss | 41 -> 43 |
+| 6 BOSS | grosses pièces hors de la lave | 37 -> 36 |
+| 7 BOSS | boss | 37 -> 37 |
+| 8-1 | boss et flammes | 36 -> 31 |
+
+Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images dans les autres salles du tableau. 1 BOSS (156 images sur 1 600) et 8-2 restent en sprites : leurs tirs ou leurs boss bougent à chaque image, et le dessin coûterait plus qu'il ne rapporte.
 
 ## Limites
 

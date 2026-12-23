@@ -98,6 +98,9 @@ defc AN_ATTENTE  = $0B01
 defc AN_RYTHME   = $0B02
 defc M4BG_RAM    = $FC30
 defc M4HUD_RAM   = $FD00
+defc M4MOB_RAM   = $F080
+defc M4MOB_VAR   = $0C00           ; dans SEG_DECOR
+defc M4MOB_BUF   = $3000
 
 ; ================================================================ banque 0
         section BOOT
@@ -990,6 +993,7 @@ cb_1:   cp   3                  ; 8-2 choisi au menu : le jeu ne peut y entrer q
 ecran:
         push bc
         call m4bg_redraw
+        call m4mob_page
         pop  bc
         xor  a
         ld   (ECRAN_NEUF),a
@@ -1171,6 +1175,10 @@ image:
         push bc
         call m4fix_begin
         pop  bc
+        push bc
+        call m4mob_begin
+        call mobiles
+        pop  bc
 im_1:   push bc
         call m4spr_begin
         call objets
@@ -1181,12 +1189,13 @@ im_1:   push bc
         call m4fix_end
         ld   hl,(PAS)
         ld   (PRET),hl
+        call m4bg_flush
+        call m4mob_ready
         ld   a,(DECOR_X)
         ld   b,a
         ld   a,(V_R9)
         ld   c,a
-        call m4bg_scroll
-        jp   m4bg_flush
+        jp   m4bg_scroll
 
 ; BRUT -> LISTE : nombre, puis adresse de la fiche, x, y
 traduire:
@@ -1301,6 +1310,52 @@ ob_13:  call poser
         djnz ob_13
         ret
 
+; Les objets que le decor peut porter : dessines en bitmap, retires de LISTE (octet haut de la fiche a 0).
+mobiles:
+        ld   a,(m4mob_tot)
+        or   a
+        ret  z
+        ld   a,(LISTE)
+        or   a
+        jp   z,m4mob_end
+        ld   b,a
+        ld   hl,LISTE+1
+        ld   a,B_POSES
+        call m4_bank
+mo_1:   push bc
+        push hl
+        ld   c,(hl)
+        inc  hl
+        ld   b,(hl)
+        dec  bc
+        ld   a,(bc)
+        add  a,a
+        jr   nc,mo_2            ; numero d'objet mobile : 128 a 255
+        rrca
+        inc  hl
+        ld   e,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        ld   c,(hl)
+        inc  hl
+        ld   b,(hl)
+        ex   de,hl
+        ld   d,b
+        ld   e,c
+        call m4mob_put
+        jr   c,mo_2
+        pop  hl
+        push hl
+        inc  hl
+        ld   (hl),0
+mo_2:   pop  hl
+        ld   de,6
+        add  hl,de
+        pop  bc
+        djnz mo_1
+        jp   m4mob_end
+
 ; Pose l'objet en HL, avance de 6. Preserve B et DE.
 poser:  push bc
         push de
@@ -1320,11 +1375,15 @@ poser:  push bc
         ld   d,(hl)
         inc  hl
         ex   (sp),hl
-        dec  bc
-        ld   a,(bc)             ; son numero d'objet fixe, 0 = aucun
-        inc  bc
+        ld   a,b
         or   a
-        jr   z,po_1
+        jr   z,po_2             ; deja dessine par mobiles
+        dec  bc
+        ld   a,(bc)             ; son numero d'objet fixe, 0 = aucun, 128 et plus = mobile
+        inc  bc
+        dec  a
+        jp   m,po_1
+        inc  a
         push bc
         push de
         push hl
@@ -1529,6 +1588,7 @@ ch_4:   ld   (M4BG_KEPT),a
         ld   a,(FICHE)
         call m4_bank
         ld   hl,(FICHE+1)
+        call m4mob_load
         call m4fix_load
         di
         ld   hl,64
@@ -1574,6 +1634,7 @@ pause:
         include "frameskip.inc"
         include "mode4_spr.inc"
         include "mode4_fix.inc"
+        include "mode4_mob.inc"
         include "mode4_hud.inc"
         include "mode4_anim.inc"
         include "mode4_tiles.inc"

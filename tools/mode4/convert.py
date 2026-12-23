@@ -304,7 +304,7 @@ def animations_rom(images, vus, chemin):
 
 
 def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None,
-         catalogue=None, index=None, carte=None, sources=None, anims=None):
+         catalogue=None, index=None, carte=None, sources=None, anims=None, mobiles=None, premier=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -460,6 +460,14 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
             b = jeu.banques(plans)[0]
             open(poses, 'wb').write(b)
             print(f'{len(jeu.blocs)} poses, {len(plans)} plans, {len(b) // 16384} banques')
+        if mobiles:
+            import mobiles as mob
+            if not jeu.__dict__.get('versions'):
+                jeu.convertir(place, DIST[np.ix_(pal, pal)])
+            choix = mob.choisir(jeu, images, premier, {x for q in groupes for x in q[0]})
+            if choix:                                 # un seul moyen par partie : les immobiles sont alors des mobiles
+                jeu.fixes = {}
+            open(mobiles, 'w').write(''.join(' '.join(map(str, q)) + '\n' for q in choix))
         if fixes:
             open(fixes, 'wb').write(jeu.banque_fixes(place))
             for i, q in jeu.fixes.items():
@@ -498,6 +506,8 @@ if __name__ == '__main__':
     a.add_argument('--objets')
     a.add_argument('--poses')
     a.add_argument('--fixes')
+    a.add_argument('--mobiles')
+    a.add_argument('--premier', type=lambda t: int(t, 0))
     a.add_argument('--catalogue')
     a.add_argument('--index')
     a.add_argument('--carte')
@@ -513,4 +523,4 @@ if __name__ == '__main__':
         a.error('--carte et --nom vont ensemble')
     c = json.load(open(o.carte)) if o.carte else None
     main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin, o.objets, o.poses, o.fixes, o.catalogue, o.index,
-         c and (c['carte'], c['palettes'][o.nom]), o.sources, o.animations)
+         c and (c['carte'], c['palettes'][o.nom]), o.sources, o.animations, o.mobiles, o.premier)

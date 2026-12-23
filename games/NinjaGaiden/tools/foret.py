@@ -221,7 +221,7 @@ def tables(rom, donnees, sortie):
         fiches[p] = (ps[0x1700:0x1778] + src[:64] + etapes(rom, p, d / 'index.txt') + bytes((len(cel) & 255,))
                      + b''.join((n | (f & 7) << 11 | (f & 128) << 8).to_bytes(2, 'little') for n, f in cel)
                      + len(noms).to_bytes(2, 'little') + b''.join(n.to_bytes(2, 'little') + bytes((c,)) for n, c in noms)
-                     + (commun / f'{d.name}.fix').read_bytes().rstrip(b'\xff'))
+                     + (commun / f'{d.name}.mob').read_bytes() + (commun / f'{d.name}.fix').read_bytes().rstrip(b'\xff'))
     adresses = [(0, 0)] * 32
     for p in sorted(fiches, key=lambda p: -len(fiches[p])):
         adresses[p] = placer(fiches[p])

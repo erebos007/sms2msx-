@@ -126,6 +126,9 @@ m4bg_show:
 
 ; ---------------------------------------------------------------- chargement
 m4bg_load:
+IFDEF M4MOB_RAM
+        call m4mob_off
+ENDIF
         ld   a,1
         ld   b,$20
         call m4bg_wreg
@@ -355,6 +358,10 @@ m4bg_scroll:
 ; Rend A = 0 et Z si l'image demandee a tout ce qu'il lui faut. HUD et tuiles animees ne la retiennent pas.
 m4bg_wants:
         ld   a,(m4bg_qn)
+IFDEF M4MOB_RAM
+        ld   hl,m4mob_busy
+        or   (hl)
+ENDIF
 IFDEF M4FIX_RAM
         ld   hl,m4fix_busy
         or   (hl)
@@ -366,8 +373,19 @@ m4bg_vblank:
         ld   a,(m4bg_dirty)
         or   a
         jr   z,m4bg_v2
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_rdy)      ; image entiere : ce qui est venu apres ne la retient pas
+        or   a
+        jr   z,m4bg_v7
+        call m4mob_free         ; sauf la derniere commande
+        ld   a,0
+        jr   z,m4bg_v0
+        jr   m4bg_v1
+m4bg_v7:
+ENDIF
         call m4bg_wants
         jr   nz,m4bg_v1
+m4bg_v0:
         ld   (m4bg_dirty),a
         ld   hl,(m4bg_next)
         ld   (m4bg_now),hl
@@ -375,6 +393,9 @@ m4bg_vblank:
         ld   (m4bg_nowy),a
 IFDEF M4SPR_RAM
         call m4spr_flip
+ENDIF
+IFDEF M4MOB_RAM
+        call m4mob_show
 ENDIF
         jr   m4bg_v2
 m4bg_v1:
@@ -582,8 +603,21 @@ m4bg_slot:
 ; La copie suivante est calculee pendant que le VDP execute la precedente.
 ; Entre deux petits travaux : une cellule de colonne, ou une copie d'animation, si le VDP est libre deja, sinon rien. Preserve IX, IY et l'autre jeu.
 m4bg_pump:
-        ld   a,(m4bg_qn)
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_rdy)      ; image prete : ne rien lancer avant le VBlank
         or   a
+        jr   z,m4bg_g1
+        xor  a
+        ret
+m4bg_g1:
+ENDIF
+        ld   a,(m4bg_qn)
+IFDEF M4MOB_RAM
+        ld   hl,m4mob_busy
+        or   (hl)
+ELSE
+        or   a
+ENDIF
 IFDEF M4ANI_RAM
         jp   z,m4bg_pu1
 ELSE
@@ -599,7 +633,19 @@ ENDIF
         jr   m4bg_o0
 
 m4bg_work:
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_rdy)      ; image prete : ne rien lancer avant le VBlank
+        or   a
+        jr   z,m4bg_g2
+        xor  a
+        ret
+m4bg_g2:
+ENDIF
         ld   a,(m4bg_qn)
+IFDEF M4MOB_RAM
+        ld   hl,m4mob_busy
+        or   (hl)
+ENDIF
 IFDEF M4FIX_RAM
         ld   hl,m4fix_busy
         or   (hl)
@@ -687,6 +733,11 @@ m4bg_o3:                        ; colonne finie, derniere copie comprise
         ret  nz
 ; File de colonnes vide : objets fixes, puis HUD, puis tuiles animees. Rend Z quand il ne reste rien.
 m4bg_rest:
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_busy)
+        or   a
+        jp   nz,m4mob_step
+ENDIF
 IFDEF M4FIX_RAM
         ld   a,(m4fix_busy)
         or   a
@@ -705,6 +756,12 @@ IFDEF M4ANI_RAM
 m4bg_idle:
         call m4bg_work
         ret  nz
+IFDEF M4MOB_RAM
+        call m4mob_conv
+        ld   a,(m4mob_rdy)
+        or   a
+        ret  nz
+ENDIF
         jr   m4bg_pu2
 m4bg_pu1:                       ; de m4bg_pump, colonnes a jour : seulement si l'animation est en retard
         ld   a,(m4ani_late)

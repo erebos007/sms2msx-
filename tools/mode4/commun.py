@@ -13,6 +13,8 @@ poses : lit cat.bin, index.txt et fixes.bin de chaque partie, et ecrit dans DOSS
   poses.bin   banques de poses (format : sprites.py)
   poses.idx   une ligne « cle adresse » par pose : l'adresse de sa fiche, a donner a m4spr_pose
   NOM.fix     objets fixes de la partie, avec des numeros communs a toutes
+  NOM.mob     objets mobiles dessines dans le decor (mobiles.txt, facultatif) : nombre, puis par pose : numero, adresse de
+              sa fiche, x et y dans la page 3, largeur, hauteur, dx, dy. Le numero est dans l'octet d'avant la fiche
 """
 import argparse
 import json
@@ -22,6 +24,7 @@ import sys
 import time
 from pathlib import Path
 import numpy as np
+import mobiles
 import sprites
 from convert import DIST, NSWAP, POIDS_SPRITES, choisir, ecran_sms, lire_catalogue, motifs, pixels_sprites, releves
 
@@ -168,25 +171,31 @@ def poses(sortie, fichier, parties):
             if l[0].isdigit():
                 k, n = map(int, l.split())
                 locaux.setdefault(n, cle_num[k])
-        dossiers.append((nom, (d / 'fixes.bin').read_bytes(), locaux))
+        mob = [list(map(int, l.split())) for l in open(d / 'mobiles.txt')] if (d / 'mobiles.txt').exists() else []
+        dossiers.append((nom, (d / 'fixes.bin').read_bytes(), locaux, [[locaux[q[0]]] + q[1:] for q in mob]))
     fixes = {}
-    for nom, b, locaux in dossiers:
+    for nom, b, locaux, _ in dossiers:
         b = bytearray(b)
         for i in range(b[0]):
             n = locaux[b[2 + 8 * i]]
             b[2 + 8 * i] = fixes.setdefault(n, len(fixes) + 1)
         (sortie / f'{nom}.fix').write_bytes(b)
-    assert len(fixes) < 256
+    assert len(fixes) < 128
+    num = mobiles.numeroter([([q[0] for q in mob], set(locaux.values())) for _, _, locaux, mob in dossiers], fixes)
     jeu = sprites.Poses([], {}, np.array(c), [(0, 1, *k) for k in toutes], True)
     ref = np.zeros((16, 16))
     pal = list(json.load(open(fichier))['palettes'].values())
     for p in pal:                                     # ecart moyen entre deux entrees, sur toutes les parties
         ref += DIST[np.ix_(p, p)] / len(pal)
     plans = jeu.convertir(list(range(16)), ref)
-    b, adresses = jeu.banques(plans, fixes)
+    b, adresses = jeu.banques(plans, {**num, **fixes})
+    for nom, _, _, mob in dossiers:
+        mob = [q for q in mob if q[0] in num]
+        (sortie / f'{nom}.mob').write_bytes(bytes((len(mob),)) + b''.join(
+            struct.pack('<BHBBBBbb', num[i], adresses[i], x, y, l, h, x0, y0) for i, l, h, x0, y0, x, y in mob))
     (sortie / 'poses.bin').write_bytes(b)
     (sortie / 'poses.idx').write_text(''.join(f'{k} {adresses[i]}\n' for k, i in sorted(cle_num.items())))
-    print(f'{len(toutes)} poses, {len(plans)} plans, {len(fixes)} poses fixes, {len(b) // 16384} banques')
+    print(f'{len(toutes)} poses, {len(plans)} plans, {len(fixes)} poses fixes, {len(num)} mobiles, {len(b) // 16384} banques')
 
 
 if __name__ == '__main__':

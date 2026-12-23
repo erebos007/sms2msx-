@@ -9,6 +9,8 @@ Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SC
 | `src/backend/msx2plus/mode4_bg.inc` | moteur Z80 : charge la banque, fait défiler, fixe le HUD |
 | `tools/mode4/sprites.py` | convertit les poses des objets en sprites 16 × 16, choisit l'ordre de la palette |
 | `src/backend/msx2plus/mode4_spr.inc` | moteur Z80 : construit les sprites de chaque image, facultatif |
+| `src/backend/msx2plus/mode4_mob.inc` | moteur Z80 : dessine en bitmap les objets qui bougent (boss, tirs, flammes) dans une salle qui ne défile pas en largeur, facultatif |
+| `tools/mode4/mobiles.py` | choisit ces objets, d'après le relevé |
 | `src/backend/msx2plus/mode4_fix.inc` | moteur Z80 : dessine les objets immobiles (bonus) dans le décor, facultatif |
 | `src/backend/msx2plus/mode4_hud.inc` | moteur Z80 : met à jour le score, le temps et les barres de vie, facultatif |
 | `src/backend/msx2plus/mode4_anim.inc` | moteur Z80 : anime les tuiles du décor (feuilles, eau, torches), facultatif |
@@ -154,6 +156,19 @@ Avec les personnages, tous en sprites, même parcours, au plus 6 objets et 23 sp
 - En retard, une colonne du pas suivant peut mordre sur le bord gauche de l'image encore affichée : 2 pixels sur 0,8 % des relevés à 7 ms, jusqu'à 6 pixels sur 5,5 % à 12 ms.
 
 Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié sur machine réelle.
+
+## Objets mobiles en bitmap
+
+Le V9958 montre au plus 8 plans de sprites par ligne. Un boss en prend de 7 à 10 : avec le héros et quelques tirs, des morceaux disparaissent. `mode4_mob.inc` dessine alors le boss, les tirs ou les flammes dans l'image. Ils ne prennent aucun sprite et ne clignotent plus.
+
+1. Conversion : `convert.py ... --mobiles mobiles.txt`, avec `--premier CLE` pour que le personnage principal (clés du catalogue à partir de CLE) reste en sprites. L'outil compare, sur le relevé, les morceaux de sprites absents et le temps de dessin ; une liste vide veut dire que le bitmap n'y gagne pas. `commun.py poses` écrit ensuite un fichier `.mob` par partie.
+2. Définir `M4MOB_RAM`, `M4MOB_BUF` et `M4MOB_VAR` (tailles en tête du fichier), et inclure `mode4_mob.inc`.
+3. Au chargement, après `m4spr_init` : `m4mob_load`. Dans l'attente : `m4bg_idle`, qui convertit les poses peu à peu ; un objet pas encore converti est un sprite.
+4. À chaque image : `m4mob_begin`, `m4mob_put` par objet dont le numéro (octet d'avant la fiche) est de 128 à 255, `m4mob_end`. Retenue levée : le donner aux sprites. À la fin : `m4bg_flush`, `m4mob_ready`, `m4bg_scroll`, dans cet ordre.
+
+Principe : la page 2 garde le décor sans objet. Chaque rectangle qui change est refait à part (décor, puis objets), et recopié dans l'image au VBlank, en même temps que les sprites changent. Il n'y a donc ni effacement visible, ni objet à moitié dessiné. Un objet qui n'a pas changé ne coûte rien.
+
+Limites : 8 objets à la fois, 64 pixels de large et 2 816 pixels par pose, 256 lignes de poses par salle ; toujours derrière les sprites ; pas sur des tuiles animées ; pas dans une partie qui défile en largeur ou qui a des objets fixes.
 
 ## Limites
 
