@@ -8,7 +8,7 @@
 ;                        Interruptions permises. Detruit AF, BC, DE et HL
 ;
 ; convert.py forme les groupes : des tuiles qui changent toujours ensemble. Seules leurs cases sont redessinees, dans
-; m4bg_work, apres tout le reste : l'animation n'attend ni ne retarde le defilement.
+; m4bg_idle, donc dans l'attente du pas suivant : l'animation ne coute pas d'image. Jeu charge : elle prend du retard, sans plus.
 ; Limite : 4 cases animees par colonne ; les suivantes restent figees. Une case recouverte par un objet fixe aussi.
 
 defc M4ANI_SIZE   = 293
@@ -167,7 +167,7 @@ m4ani_e1:
         ld   (m4ani_pos),a
         ret
 
-; Appele par m4bg_work, VDP libre : une case de plus. Rend Z quand tout est dessine.
+; Appele par m4bg_idle, VDP libre : une case de plus. Rend Z quand tout est dessine.
 m4ani_step:
         ld   hl,m4ani_grps+3
         ld   de,4

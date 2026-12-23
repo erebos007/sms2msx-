@@ -89,7 +89,11 @@ ENDIF
 
 ; ---------------------------------------------------------------- attente d'image : le temps libre dessine les colonnes
 attente:
+IFDEF ANIM
+        call m4bg_idle
+ELSE
         call m4bg_work
+ENDIF
         ld   hl,DUS
         ld   a,(hl)
         or   a

@@ -18,7 +18,9 @@
 ;   m4bg_column  A, HL   colonne A (0-31) a redessiner ; HL = ses M4BG_COLN noms SMS, a partir de la rangee
 ;                        M4BG_COL0. Banque de l'ecran en $8000. A appeler AVANT le m4bg_scroll qui la montre
 ;   m4bg_work            lance une cellule si le VDP est libre. A appeler en boucle dans l'attente d'image du jeu.
+;   m4bg_idle            avec mode4_anim.inc, a la place de m4bg_work dans cette attente, et la seulement : anime les tuiles
 ;                        Rend Z quand tout est dessine
+;   m4bg_pump            idem, colonnes seules et sans attendre : a semer dans les longs calculs. Preserve IX et IY
 ;   m4bg_flush           dessine d'un trait tout ce que la prochaine image attend. Plus rapide que m4bg_work en boucle
 ;   m4bg_wants           rend Z si la prochaine image a deja tout son decor (detruit AF et HL)
 ;   m4bg_palette HL      64 octets : palette du terrain, puis du HUD. Prise en compte au VBlank suivant
@@ -29,7 +31,7 @@
 ; Toutes detruisent AF, BC, DE et HL. R#15 vaut 0 a l'entree et a la sortie, comme le veut le BIOS.
 ;
 ; VRAM : page 0 = decor, anneau de 256 x 256 ; page 1 = cellules de 8 x 8.
-; HUD verrouille (bit 6 du registre 0 SMS) : 16 lignes fixes. R#19 = M4BG_IRQ, 4 couleurs changees pendant la ligne 15,
+; HUD verrouille (bit 6 du registre 0 SMS) : 16 lignes, sans defilement horizontal ; le vertical les emporte, comme sur la SMS. R#19 = M4BG_IRQ, 4 couleurs changees pendant la ligne 15,
 ; puis R#26 et R#27 a la fin de la ligne 15.
 
 defc M4BG_SIZE  = 206
@@ -386,9 +388,13 @@ m4bg_v3:
         ld   a,(m4bg_lock)
         or   a
         jr   z,m4bg_v4
-        ld   a,b                ; la ligne d'interruption est comparee apres R#23
-        add  a,M4BG_IRQ
-        ld   b,a
+        ld   a,b                ; le HUD est aux lignes 0 a 15 de la page et suit R#23, comme sur la SMS
+        cp   M4BG_IRQ+1
+        jr   c,m4bg_v6
+        cp   32
+        jr   c,m4bg_v4          ; HUD sorti par le haut : rien a separer
+m4bg_v6:
+        ld   b,M4BG_IRQ
         ld   a,19
         call m4bg_wreg
         ld   a,(m4bg_swap)      ; couleurs du HUD
@@ -511,6 +517,20 @@ m4bg_slot:
 
 ; Sections interdites aux interruptions : 120 T au plus, pour ne pas gener la coupure du HUD.
 ; La copie suivante est calculee pendant que le VDP execute la precedente.
+; Entre deux petits travaux : une cellule de colonne si le VDP est libre deja, sinon rien. Preserve IX, IY et l'autre jeu.
+m4bg_pump:
+        ld   a,(m4bg_qn)
+        or   a
+        ret  z
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)
+        or   a
+        ret  nz
+ENDIF
+        ld   e,1
+        ld   c,$8F
+        jr   m4bg_o0
+
 m4bg_work:
         ld   a,(m4bg_qn)
 IFDEF M4FIX_RAM
@@ -519,10 +539,6 @@ IFDEF M4FIX_RAM
 ENDIF
 IFDEF M4HUD_RAM
         ld   hl,m4hud_busy
-        or   (hl)
-ENDIF
-IFDEF M4ANI_RAM
-        ld   hl,m4ani_busy
         or   (hl)
 ENDIF
         or   a
@@ -614,13 +630,34 @@ IFDEF M4HUD_RAM
         or   a
         jp   nz,m4hud_step
 ENDIF
-IFDEF M4ANI_RAM
-        ld   a,(m4ani_busy)
-        or   a
-        jp   nz,m4ani_step
-ENDIF
         xor  a
         ret
+
+IFDEF M4ANI_RAM
+; Pour l'attente seule : m4bg_work puis, s'il ne reste rien, une case animee.
+m4bg_idle:
+        call m4bg_work
+        ret  nz
+        ld   a,(m4ani_busy)
+        or   a
+        ret  z
+        ld   a,2                ; S#2 : copie en cours ?
+        ld   c,$8F
+        di
+        out  ($99),a
+        ld   a,c
+        out  ($99),a
+        in   a,($99)
+        ld   b,a
+        xor  a
+        out  ($99),a
+        ld   a,c
+        out  ($99),a
+        ei
+        bit  0,b
+        ret  nz
+        jp   m4ani_step
+ENDIF
 
 ; Lance la commande dont les 15 registres sont en HL. Rend NZ.
 m4bg_send:

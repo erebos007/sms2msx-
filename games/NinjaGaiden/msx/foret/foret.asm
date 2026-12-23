@@ -53,12 +53,14 @@ defc PRET     = $EFB4
 defc VU       = $EFB6           ; pas de jeu affiche
 defc TOUCHE_P = $EFB8
 defc SN_RAM   = $EFB9           ; 13 octets
+defc R9_VU    = $EFC7           ; et celle de la derniere image
+defc V_R9     = $EFC6           ; ligne du decor en haut de l'image
 defc CASLT    = $EFC8
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
 defc NOMS     = $E800
-defc LISTE    = $FD00
+defc LISTE    = $FE00
 defc PILE     = $FFE0
 
 defc M4BG_MODE   = $62
@@ -66,11 +68,11 @@ defc M4SKIP_DUE  = DUS
 defc M4SKIP_RAM  = SAUTS
 defc M4BG_NAMES  = NOMS
 defc M4SPR_RAM   = $F100
-defc M4SPR_PLANS = 1024
-defc M4FIX_RAM   = $F900
-defc M4ANI_RAM   = $FA00
-defc M4BG_RAM    = $FB30
-defc M4HUD_RAM   = $FC00
+defc M4SPR_PLANS = 1280
+defc M4FIX_RAM   = $FA00
+defc M4ANI_RAM   = $FB00
+defc M4BG_RAM    = $FC30
+defc M4HUD_RAM   = $FD00
 
 ; ================================================================ banque 0
         section BOOT
@@ -339,7 +341,15 @@ vc_1:   ld   (hl),0
         ld   l,a
         ld   (V_ADR),hl
         ret
-vc_2:   and  15                 ; registre : seul l'allumage compte, le reste vient de la RAM du jeu
+vc_9:   ld   a,(V_LO)           ; ligne du haut, 0 a 223 : les lignes 208 a 223 sont en 240 a 255
+        cp   208
+        jr   c,vc_10
+        add  a,32
+vc_10:  ld   (V_R9),a
+        ret
+vc_2:   and  15                 ; registre : seuls l'allumage et la ligne du haut comptent, le reste vient de la RAM du jeu
+        cp   9
+        jr   z,vc_9
         dec  a
         ret  nz
         ld   hl,V_R1
@@ -483,6 +493,48 @@ msx_names20:                    ; A colonnes de 5 noms, octet bas seulement
 nm_1:   push hl
         push de
         ld   c,5
+        ld   a,h                ; colonne entiere dans la table : sans controle a chaque nom
+        sub  NOMS/256
+        cp   5
+        jr   nc,nm_2
+        push bc
+        ld   bc,$0040
+        inc  de
+        inc  de
+        inc  de
+        inc  de
+        ld   a,(hl)
+        ld   (de),a
+        add  hl,bc
+        inc  de
+        inc  de
+        inc  de
+        inc  de
+        ld   a,(hl)
+        ld   (de),a
+        add  hl,bc
+        inc  de
+        inc  de
+        inc  de
+        inc  de
+        ld   a,(hl)
+        ld   (de),a
+        add  hl,bc
+        inc  de
+        inc  de
+        inc  de
+        inc  de
+        ld   a,(hl)
+        ld   (de),a
+        add  hl,bc
+        inc  de
+        inc  de
+        inc  de
+        inc  de
+        ld   a,(hl)
+        ld   (de),a
+        pop  bc
+        jr   nm_7
 nm_2:   inc  de
         inc  de
         inc  de
@@ -500,7 +552,7 @@ nm_3:   ld   (de),a
         inc  h
 nm_5:   dec  c
         jr   nz,nm_2
-        pop  de
+nm_7:   pop  de
         inc  de
         pop  hl
         ld   a,l
@@ -647,6 +699,7 @@ allume:
         or   a
         jr   nz,autre
         ld   a,h
+        and  $FE                ; actes 2 et 3
         cp   2
         jr   nz,autre
         di
@@ -882,11 +935,14 @@ pas_6:  call colonne
 pas_1:  ld   hl,PARITE          ; attente 1 : fondus
         inc  (hl)
         call palette
-        ld   a,(OBJ_NEUF)
-        or   a
+        ld   a,(V_R9)           ; le decor a pu trembler juste avant le gel
+        ld   hl,R9_VU
+        sub  (hl)
+        ld   hl,OBJ_NEUF
+        or   (hl)
         call nz,image
 pas_9:
-        call m4bg_work
+        call m4bg_idle
         ld   hl,DUS
         ld   a,(hl)
         or   a
@@ -1026,20 +1082,29 @@ image:
         ld   (OBJ_NEUF),a
         call m4bg_work
         call traduire
+        ld   a,(V_R9)
+        ld   (R9_VU),a
         ld   a,(DECOR_X)
         ld   b,a
-        ld   c,0
+        ld   a,(V_R9)
+        ld   c,a
         push bc
         call m4fix_begin
         pop  bc
+im_1:   push bc
         call m4spr_begin
         call objets
+        call m4spr_again
+        pop  bc
+        jr   nz,im_1
+        call m4spr_end
         call m4fix_end
         ld   hl,(PAS)
         ld   (PRET),hl
         ld   a,(DECOR_X)
         ld   b,a
-        ld   c,0
+        ld   a,(V_R9)
+        ld   c,a
         call m4bg_scroll
         jp   m4bg_flush
 
@@ -1114,12 +1179,12 @@ tr_8:   ld   hl,MANQUE          ; dessin inconnu : objet non affiche
 objets:
         ld   a,(LISTE)
         or   a
-        jp   z,m4spr_end
+        ret  z
         ld   hl,LISTE+1
         ld   b,a
         call poser
         dec  b
-        jp   z,m4spr_end
+        ret  z
         ld   de,5
         ld   a,(m4spr_lost)
         rra
@@ -1136,7 +1201,7 @@ ob_12:  ld   de,0
 ob_13:  call poser
         add  hl,de
         djnz ob_13
-        jp   m4spr_end
+        ret
 
 ; Pose l'objet en HL, avance de 5. Preserve B et DE.
 poser:  push bc
@@ -1195,7 +1260,8 @@ charger:
         call palette_1
         ld   a,(DECOR_X)
         ld   b,a
-        ld   c,0
+        ld   a,(V_R9)
+        ld   c,a
         call m4bg_scroll
         call m4bg_vblank
         xor  a

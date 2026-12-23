@@ -58,7 +58,7 @@ Les relevés, banques, images et ROM contiennent des graphismes du jeu : ne pas 
 1. Définir `M4BG_RAM` (174 octets), puis inclure `mode4_bg.inc`.
 2. `m4bg_init` une fois ; placer la banque de l'écran en `$8000`, puis `m4bg_load` et `m4bg_show`.
 3. À chaque pas du jeu, dans cet ordre : `m4bg_column` pour la colonne que le jeu vient d'écrire, puis `m4bg_scroll`, avec B = position de la caméra (registre 8 SMS changé de signe) et C = registre 9.
-4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes.
+4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes. Avec des tuiles animées, `m4bg_idle` à la place, là seulement : l'animation ne prend alors que du temps perdu.
 5. `m4bg_vblank` à chaque VBlank, `m4bg_line` en tête de `H.KEYI`.
 
 Avec des personnages, en plus :
@@ -92,6 +92,7 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - `$9758` de la banque d'écran : couleur SMS (0 à 31) de chaque couleur MSX, pour les fondus.
 - `M4BG_NAMES` peut être défini avant l'inclusion, pour lire la table de noms du jeu.
 - `frameskip.inc` : `m4skip_ask` dit s'il faut construire l'image de ce pas. Le jeu garde sa vitesse, seules des images sautent.
+- `m4bg_pump`, semé dans les longs calculs, lance une cellule de colonne si le VDP est libre. Le constructeur de sprites l'appelle déjà.
 - `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
 - `sn76489_ay.inc` : son SMS vers PSG MSX. `sn_init`, puis `sn76489` avec l'octet dans A.
 
@@ -103,7 +104,7 @@ Exemple complet : `games/NinjaGaiden/msx/foret` et `games/NinjaGaiden/docs/FORET
 - **Colonnes.** 22 copies HMMM de 8 × 8. Une position de caméra n'est montrée qu'une fois ses colonnes dessinées : en cas de retard, l'image précédente reste affichée, le jeu garde sa vitesse, et le décor reste juste, sauf au bord gauche si le jeu prend plusieurs pas de retard (voir Mesures). `m4bg_late` compte ces images.
 - **Couleurs.** La SMS en affiche 32, SCREEN 5 en a 16. `convert.py` garde les 16 qui minimisent l'écart visible, sprites compris. Un HUD verrouillé reçoit 4 couleurs à lui.
 - **Personnages.** Un sprite V9958 n'a qu'une couleur par ligne : on en superpose 2 ou 3 dont les couleurs se combinent (OU). L'ordre de la palette est choisi pour qu'il en faille le moins possible.
-- **8 sprites par ligne.** Au-delà, l'objet passe en version simplifiée (2 sprites superposés au lieu de 3), puis perd, pour cette image, les seuls blocs de 16 × 16 qui dépassent encore. Le premier objet passe avant les autres. `m4spr_cut` et `m4spr_lost` comptent ces cas.
+- **8 sprites par ligne.** Au-delà, l'objet passe en version simplifiée (2 sprites superposés au lieu de 3), puis perd, pour cette image, les seuls blocs de 16 × 16 qui dépassent encore. Le premier objet passe avant les autres. `m4spr_cut` et `m4spr_lost` comptent ces cas. **`m4spr_again`**, facultatif, appelé avant `m4spr_end` : s'il manque un bloc, il fait recommencer l'image avec tous les objets en version simplifiée, puis garde ce choix 25 images (`M4SPR_LOW`). Évite presque tous les trous d'un gros personnage au contact d'un autre.
 - **Objets immobiles.** Le décor est sauvegardé par tranches de 8 pixels, puis l'objet y est posé (masque ET, dessin OU). Il défile sans coût et n'occupe plus de sprite. Une colonne redessinée par le jeu le fait reposer tout seul.
 - **Coupure du HUD.** Interruption, calage en deux lectures du HBlank, puis durée fixe. `m4bg_l0` doit être atteint pendant la ligne 13 : si une section `DI` du jeu ou un BIOS plus lent retarde l'interruption de plus de 160 T environ, régler `M4BG_IRQ`.
 
@@ -149,4 +150,5 @@ Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié su
 - Si le jeu ne masque pas les 8 pixels de gauche, le V9958 laisse 1 à 7 colonnes à la couleur du bord quand le décalage n'est pas multiple de 8.
 - Vertical : ±16 lignes autour de la position chargée. Un jeu à défilement vertical continu demandera de dessiner les rangées entrantes.
 - Colonnes de droite verrouillées et registres modifiés en cours d'image : refusés ou non gérés.
-- MSX2 (V9938) : pas de défilement horizontal matériel, donc décor fixe seulement.
+- MSX2 (V9938) : pas de défilement horizontal matériel, donc décor fixe seulement. Redessiner l'écran à chaque cran de 8 pixels demanderait environ 0,2 s (704 cellules à 0,3 ms, calculé). Un jeu qui défile demanderait un autre moteur, en SCREEN 4.
+- Tremblement vertical (registre 9 de 240 à 255 ou de 1 à 16) : le HUD suit, comme sur la SMS.

@@ -12,6 +12,8 @@
 ; puis, a chaque pas du jeu, interruptions permises :
 ;   m4spr_begin  C       C = registre 9 SMS
 ;   m4spr_put    A,HL,DE pose A, en x = HL et y = DE (signes). Dans l'ordre de priorite : les premiers passent toujours
+;   m4spr_again          facultatif, apres les m4spr_put. NZ : des blocs manquent, recommencer a m4spr_begin ; les objets
+;                        passeront tous en version reduite, pour cette image et les M4SPR_LOW suivantes
 ;   m4spr_end
 ;   m4bg_scroll          rend l'ensemble visible au prochain VBlank ou les colonnes sont pretes
 ;
@@ -28,6 +30,9 @@ ENDIF
 defc M4SPR_SIZE  = M4SPR_PLANS+880
 
 defc m4spr_map   = M4SPR_RAM            ; plan -> case de motif, $FF = absent
+IFNDEF M4SPR_LOW
+defc M4SPR_LOW   = 25           ; images faites en versions reduites apres un manque
+ENDIF
 defc m4spr_age   = M4SPR_RAM+M4SPR_PLANS        ; case -> derniere image construite qui s'en sert
 defc m4spr_idl   = M4SPR_RAM+M4SPR_PLANS+64        ; case -> plan
 defc m4spr_idh   = M4SPR_RAM+M4SPR_PLANS+128
@@ -54,6 +59,8 @@ defc m4spr_nl    = M4SPR_RAM+M4SPR_PLANS+653       ; blocs poses dans l'image
 defc m4spr_nl0   = M4SPR_RAM+M4SPR_PLANS+654       ; idem avant l'objet en cours
 defc m4spr_ec    = M4SPR_RAM+M4SPR_PLANS+655
 defc m4spr_miss  = M4SPR_RAM+M4SPR_PLANS+656       ; 1 = bloc retire de l'objet en cours
+defc m4spr_low   = M4SPR_RAM+M4SPR_PLANS+657       ; images restant a faire en versions reduites
+defc m4spr_was   = M4SPR_RAM+M4SPR_PLANS+658       ; m4spr_lost au debut de l'image
 defc m4spr_lst   = M4SPR_RAM+M4SPR_PLANS+768       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
 
 m4spr_init:
@@ -78,6 +85,7 @@ m4spr_init:
         ld   (m4spr_lost),hl
         xor  a
         ld   (m4spr_miss),a
+        ld   (m4spr_low),a
         ld   a,1                ; differe de m4spr_age : toutes les cases sont libres
         ld   (m4spr_fid),a
         ld   de,$3200           ; deux tables vides
@@ -132,6 +140,14 @@ m4spr_begin:
         ld   (m4spr_nl),a
         ld   a,c
         ld   (m4spr_y0),a
+        ld   a,(m4spr_lost)
+        ld   (m4spr_was),a
+        ld   hl,m4spr_low
+        ld   a,(hl)
+        or   a
+        jr   z,m4spr_b2
+        dec  (hl)
+m4spr_b2:
         ld   a,(m4spr_fid)
         ld   c,a
         ld   hl,m4spr_cur
@@ -158,6 +174,9 @@ m4spr_put:
         inc  hl
         ld   h,(hl)
         ld   l,a
+        ld   a,(m4spr_low)
+        or   a
+        jp   nz,m4spr_p2        ; image en versions reduites
         ld   a,2
 m4spr_p1:
         ld   (m4spr_try),a
@@ -296,6 +315,7 @@ m4spr_w6:
         inc  (hl)
         ld   de,6
         add  ix,de
+        call m4bg_pump          ; le decor avance pendant ce temps
         pop  hl
         pop  bc
         dec  b
@@ -339,6 +359,7 @@ m4spr_u1:
         inc  hl
         ld   (m4spr_cut),hl
         ld   hl,(m4spr_ptr)
+m4spr_p2:
         ld   e,(hl)
         inc  hl
         ld   d,0
@@ -472,6 +493,9 @@ m4spr_e5:
         djnz m4spr_e3
         ld   de,6
         add  ix,de
+        push bc
+        call m4bg_pump
+        pop  bc
         ld   hl,m4spr_blk
         dec  (hl)
         jr   nz,m4spr_e2
@@ -494,11 +518,12 @@ m4spr_data:
         add  a,d
         call m4_bank
         ld   h,e                ; $8000 + 64 x (DE & 255)
-        ld   l,0
+        xor  a
         srl  h
-        rr   l
+        rra
         srl  h
-        rr   l
+        rra
+        ld   l,a
         set  7,h
         ret
 
@@ -507,27 +532,56 @@ m4spr_color:
         push bc
         push de
         call m4spr_data
-        ld   de,32
-        add  hl,de
-        ld   a,c                ; $3000 + $400 x table + 16 x sprite
-        and  63
-        add  a,a
-        add  a,a
+        set  5,l                ; les couleurs suivent les 32 octets du motif
+        ld   a,c                ; $3000 + $400 x table + 16 x sprite ; C = 2 x sprite + 64 x table
+        rrca
+        rrca
+        rrca
+        rrca
+        rrca
+        ld   b,a
+        and  $F8
         ld   e,a
-        ld   d,$30/2
-        sla  e
-        rl   d
+        ld   a,b
+        and  1
         bit  6,c
         jr   z,m4spr_c1
-        set  2,d
+        or   4
 m4spr_c1:
-        call m4spr_vram
+        or   $70                ; bit 6 : ecriture
+        ld   d,a
+        ld   c,$99
+        ld   a,2
+        di
+        out  ($99),a
+        ld   a,$8E
+        out  ($99),a
+        out  (c),e
+        out  (c),d
+        ei
         ld   a,(m4spr_ec)
         or   a
         jr   nz,m4spr_c2
-        ld   c,$98
-        call m4spr_o16
-        jr   m4spr_c4
+        dec  c
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        outi
+        pop  de
+        pop  bc
+        ret
 m4spr_c2:
         ld   b,16
         ld   c,a
@@ -632,6 +686,23 @@ m4spr_o16:
         ret
 
 ; ---------------------------------------------------------------- fin d'image : attributs vers la table cachee
+; Rend NZ s'il manque un bloc a cette image et que des versions reduites partout peuvent l'eviter
+m4spr_again:
+        ld   a,(m4spr_lost)
+        ld   hl,m4spr_was
+        sub  (hl)
+        ret  z
+        ld   hl,m4spr_low
+        ld   a,(hl)
+        ld   (hl),M4SPR_LOW+1
+        or   a
+        jr   z,m4spr_a1
+        xor  a                  ; elles y etaient deja
+        ret
+m4spr_a1:
+        inc  a
+        ret
+
 m4spr_end:
         ld   de,$3200
         ld   a,(m4spr_front)

@@ -22,6 +22,9 @@ def adapter(src):
     for f in sorted(src.glob('banque*.asm')):
         t = f.read_text(encoding='utf8')
         t = re.sub(r'^    out \(PORT_PSG\),a[^\n]*', f'    rst $00                        ; MSX2 : son\n    db {ID_PSG}', t, flags=re.M)
+        # DI protegeait l'acces au VDP SMS : ici il retarderait la fin du HUD et la musique
+        i = t.index('IRQ_Vector:') + 40 if f.name == 'banque00.asm' else 0
+        t = t[:i] + re.sub(r'^    di\b', '    nop', t[i:], flags=re.M)
         if f.name == 'banque00.asm':
             t = remplace(t, 'IRQ_Vector:\n    di\n    push af\n    push bc\n', 'IRQ_Vector:\n    jp msx_isr\n')
             t = remplace(t, 'VRAM_NameTable_Update:\n    ld hl,ram_C000', 'VRAM_NameTable_Update:\n    jp msx_pal')
