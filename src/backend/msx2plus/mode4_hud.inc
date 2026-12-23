@@ -71,7 +71,7 @@ m4hud_s1:
         djnz m4hud_s1
         xor  a
         ld   (m4hud_busy),a
-        ret
+        jp   m4bg_rest
 m4hud_s2:
         ld   (hl),a
         ld   b,a                ; cellule

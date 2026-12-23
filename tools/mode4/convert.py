@@ -15,14 +15,17 @@ Banque, vue en $8000 :
   $9720    32 o  palette du HUD verrouille : seules 4 entrees de suite different
   $9740     6 o  nombre de cellules (0 = 256), camera X (- registre 8), decalage Y (registre 9), couleur du bord,
                  drapeaux (bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques), premiere entree changee
+  $9746    18 o  premiere cellule animee (255 = aucune), 0, puis par groupe anime (8 au plus) : premiere cellule, nombre
+                 de cellules n ; la phase p d'une cellule c est la cellule c + p x n
   $9800          cellules 8 x 8, 4 bits par pixel, 32 octets chacune, 256 au plus
 
 --parcours : les images IMAGE a N se suivent (PAS = 1 dans screen_dump). SORTIE contient alors les cellules de tout le
 parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm, en une ou plusieurs banques :
   $8000     1 o  nombre de palettes ; $8002 : adresse du premier pas (premiere banque seulement)
   $8040    64 o  par palette : terrain, puis HUD
-  puis, par image : drapeaux (bit 0 = colonne, 1 = palette, 6 = suite en $8000 de la banque suivante, 7 = fin),
-  camera X, [palette], [colonne, 22 noms], nombre d'objets, puis par objet : pose, x et y sur 16 bits
+  puis, par image : drapeaux (bit 0 = colonne, 1 = palette, 2 = HUD, 3 = tuiles animees, 6 = suite en $8000 de la banque suivante, 7 = fin),
+  camera X, [palette], [colonne, 22 noms], nombre d'objets, puis par objet : pose, x et y sur 16 bits,
+  [nombre de cases du HUD, puis position et nom], [nombre de groupes animes, puis groupe et phase]
 
 --objets : personnages (format : sprites.py). POSES.bin = une banque de poses, puis les banques de plans.
 
@@ -157,7 +160,7 @@ def recolorer(vers, base, cram, poids):
     return p
 
 
-def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
+def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi, phases):
     """Ecrit le defilement : une colonne au plus par image, rangees 2 a 23."""
     p_ter, p_hud = np.zeros(32), np.zeros(32)
     for _, v, _, g in images[::max(1, len(images) // 40)]:
@@ -166,7 +169,7 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
         p_hud += np.bincount(e[:h].ravel(), minlength=32)
         p_ter += np.bincount(e[h:].ravel(), minlength=32)
     palettes, flux, avant, colonnes, maj = {}, [], None, 0, 0
-    for (f, v, c, g), objets in zip(images, suivi):
+    for t, ((f, v, c, g), objets) in enumerate(zip(images, suivi)):
         n, d = noms(v, g), 0
         k = c.tobytes()
         if k not in palettes:
@@ -189,6 +192,9 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
                 if len(cases):
                     d, maj = d | 4, maj + 1
                     fin += bytes((len(cases),)) + b''.join(struct.pack('<BH', p, n[p >> 5, p & 31]) for p in cases.tolist())
+            change = [(j, p[t]) for j, p in enumerate(phases) if p[t] != p[t - 1]]
+            if change:
+                d, fin = d | 8, fin + bytes((len(change),)) + bytes(x for q in change for x in q)
             flux.append(bytes((d, -int(g[8]) & 255)) + fin)
         avant = n, k
     flux.append(b'\x80\0')
@@ -206,6 +212,29 @@ def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou, suivi):
     rom += b.ljust(0x4000, b'\xff')
     open(sortie, 'wb').write(rom)
     print(f'parcours : {len(images)} images, {colonnes} colonnes, {maj} mises a jour du HUD, {len(palettes)} palettes, {len(rom) // 16384} banques')
+
+
+def octets(q):
+    return (q[:, 0::2] << 4 | q[:, 1::2]).tobytes()
+
+
+def animations(images, vus, animes):
+    """Groupes de tuiles du terrain qui changent ensemble : [noms, dessins de chaque phase, phase a chaque image]."""
+    groupes = {}
+    for x in sorted({n & 511 for n in animes if n in vus[1] and n not in vus[0]}):
+        etats, suite = {}, []
+        for _, v, _, _ in images:
+            suite.append(etats.setdefault(v[32 * x:32 * x + 32].tobytes(), len(etats)))
+        groupes.setdefault(tuple(suite), []).append((x, list(etats)))
+    r = []
+    for suite, tuiles in groupes.items():
+        liste = sorted(n for n in vus[1] if n & 511 in dict(tuiles) and n not in vus[0])
+        n = max(suite) + 1
+        if len(r) == 8 or n * len(liste) > 96:
+            continue
+        contenus = [{x: motifs(np.frombuffer(e[p] + bytes(32 * 511), np.uint8))[0] for x, e in tuiles} for p in range(n)]
+        r.append((liste, contenus, suite))
+    return r
 
 
 def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None, objets=None, poses=None, fixes=None):
@@ -269,6 +298,10 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
 
     vers = lambda p: DIST[:, p].argmin(1)[cram].astype(np.uint8)   # indice CRAM -> entree MSX
     v_ter, v_hud = vers(pal), vers(pal_hud)
+    if verrou:                      # a couleur egale, une entree fixe : les autres changent pendant la derniere ligne du HUD
+        d = DIST[:, pal_hud].astype(float)
+        d[:, debut:debut + NSWAP] += 1e-6
+        v_hud = d.argmin(1)[cram].astype(np.uint8)
 
     # Stock : cellules distinctes apres conversion. Le terrain passe apres le HUD, et l'emporte en cas de conflit.
     n, stock, table = noms(vram, regs), {}, bytearray(4096)
@@ -287,16 +320,30 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
                     vus[z][nom] = k, cellule(t, nom)
                 elif a[0] != k and z < 2:
                     animes.add(nom)
+    groupes = animations(images, vus, animes)
     for z in (2, 0, 1):
         for nom, (_, c) in vus[z].items():
-            q = (v_hud if z == 0 else v_ter)[c]
-            o = (q[:, 0::2] << 4 | q[:, 1::2]).tobytes()
+            o = octets((v_hud if z == 0 else v_ter)[c])
             if z == 2 and (nom in vus[0] or nom in vus[1]):
                 continue
             i = stock.setdefault(o, len(stock))
             if z == 1 and nom in vus[0] and table[nom] != i & 255:
                 conflits += 1
             table[nom] = i & 255
+    entete = bytearray(18)
+    entete[0] = len(stock) if groupes else 255
+    cellules = list(stock)
+    for j, (liste, contenus, _) in enumerate(groupes):
+        entete[2 + 2 * j:4 + 2 * j] = bytes((len(cellules), len(liste)))
+        for p, dessins in enumerate(contenus):
+            for i, nom in enumerate(liste):
+                if not p:
+                    table[nom] = len(cellules)
+                cellules.append(octets(v_ter[cellule({nom & 511: dessins[nom & 511]}, nom)]))
+                if len(cellules) > 255:
+                    sys.exit('plus de 255 cellules avec les tuiles animees')
+        print(f'groupe anime {j} : {len(liste)} cellules, {len(contenus)} phases')
+    animes -= {x for q in groupes for x in q[0]}
     if animes:
         print('attention : motifs animes, figes a leur premiere image :', len(animes))
     if conflits:
@@ -310,13 +357,14 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     b[0x1000:0x1700] = n.astype('<u2').tobytes()
     b[0x1700:0x1720] = b''.join(map(msx, pal))
     b[0x1720:0x1740] = b''.join(map(msx, pal_hud))
-    b[0x1740:0x1748] = bytes((len(stock) & 255, s, defile_y, int(v_ter[bord]), verrou | bool(regs[0] & 32) << 1, debut, 0, 0))
-    o = b''.join(stock)
+    b[0x1740:0x1748] = bytes((len(cellules) & 255, s, defile_y, int(v_ter[bord]), verrou | bool(regs[0] & 32) << 1, debut, 0, 0))
+    b[0x1746:0x1758] = entete
+    o = b''.join(cellules)
     b[0x1800:0x1800 + len(o)] = o
     open(sortie, 'wb').write(b)
 
     if run:
-        parcours(images, run, v_ter, v_hud, pal, pal_hud, verrou, suivi)
+        parcours(images, run, v_ter, v_hud, pal, pal_hud, verrou, suivi, [q[2] for q in groupes])
     if jeu:
         plans = jeu.convertir(place, DIST[np.ix_(pal, pal)])
         b = jeu.banques(plans)
@@ -338,7 +386,7 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
         Image.fromarray(p).save(prevision)
     vus = cram[e]
     faux = np.concatenate([np.array(pal_hud)[v_hud[e[:h]]] != vus[:h], np.array(pal)[v_ter[e[h:]]] != vus[h:]])
-    print(f'image {gf} : {len(stock)} cellules, decalage {s},{defile_y}, HUD verrouille : {"oui" if verrou else "non"}, '
+    print(f'image {gf} : {len(cellules)} cellules, decalage {s},{defile_y}, HUD verrouille : {"oui" if verrou else "non"}, '
           f'{np.count_nonzero(terrain)} couleurs utiles -> 16')
     print('palette', ' '.join(f'{c:02X}' for c in pal), '| HUD', ' '.join(f'{c:02X}' for c in pal_hud[debut:debut + NSWAP]), 'en', debut)
     rem = sorted(((int((vus == c).sum()), c) for c in set(vus[faux].tolist())), reverse=True)

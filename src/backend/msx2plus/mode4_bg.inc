@@ -19,6 +19,7 @@
 ;                        M4BG_COL0. Banque de l'ecran en $8000. A appeler AVANT le m4bg_scroll qui la montre
 ;   m4bg_work            lance une cellule si le VDP est libre. A appeler en boucle dans l'attente d'image du jeu.
 ;                        Rend Z quand tout est dessine
+;   m4bg_wants           rend Z si la prochaine image a deja tout son decor (detruit AF et HL)
 ;   m4bg_palette HL      64 octets : palette du terrain, puis du HUD. Prise en compte au VBlank suivant
 ;
 ; Le defilement n'est montre qu'une fois ses colonnes dessinees : un retard repete une image, sans jamais montrer
@@ -149,6 +150,9 @@ m4bg_load:
         call m4bg_draw
 IFDEF M4HUD_RAM
         call m4hud_init
+ENDIF
+IFDEF M4ANI_RAM
+        call m4ani_init
 ENDIF
         ld   a,(M4BG_X)
         ld   b,a
@@ -311,18 +315,22 @@ m4bg_scroll:
         ld   (m4bg_dirty),a
         ret
 
+; Rend A = 0 et Z si l'image demandee a tout ce qu'il lui faut. HUD et tuiles animees ne la retiennent pas.
+m4bg_wants:
+        ld   a,(m4bg_qn)
+IFDEF M4FIX_RAM
+        ld   hl,m4fix_busy
+        or   (hl)
+ENDIF
+        or   a
+        ret
+
 m4bg_vblank:
         ld   a,(m4bg_dirty)
         or   a
         jr   z,m4bg_v2
-        ld   a,(m4bg_qn)
-        or   a
+        call m4bg_wants
         jr   nz,m4bg_v1
-IFDEF M4FIX_RAM
-        ld   a,(m4fix_busy)
-        or   a
-        jr   nz,m4bg_v1
-ENDIF
         ld   (m4bg_dirty),a
         ld   hl,(m4bg_next)
         ld   (m4bg_now),hl
@@ -427,6 +435,9 @@ m4bg_column:
 IFDEF M4FIX_RAM
         call m4fix_col
 ENDIF
+IFDEF M4ANI_RAM
+        call m4ani_open
+ENDIF
         ld   c,a
 m4bg_k1:
         ld   a,(m4bg_qn)        ; file pleine : dessiner jusqu'a liberer une case
@@ -459,6 +470,11 @@ m4bg_k3:
         ld   h,a
         ld   l,c
         ld   a,(hl)
+IFDEF M4ANI_RAM
+        ld   hl,m4ani_first
+        cp   (hl)
+        call nc,m4ani_add
+ENDIF
         pop  hl
         ld   (de),a
         inc  de
@@ -486,6 +502,10 @@ IFDEF M4FIX_RAM
 ENDIF
 IFDEF M4HUD_RAM
         ld   hl,m4hud_busy
+        or   (hl)
+ENDIF
+IFDEF M4ANI_RAM
+        ld   hl,m4ani_busy
         or   (hl)
 ENDIF
         or   a
@@ -564,7 +584,7 @@ m4bg_o3:                        ; colonne finie, derniere copie comprise
         ld   hl,m4bg_qn
         dec  (hl)
         ret  nz
-; File de colonnes vide : objets fixes, puis HUD. Rend Z quand il ne reste rien.
+; File de colonnes vide : objets fixes, puis HUD, puis tuiles animees. Rend Z quand il ne reste rien.
 m4bg_rest:
 IFDEF M4FIX_RAM
         ld   a,(m4fix_busy)
@@ -575,6 +595,11 @@ IFDEF M4HUD_RAM
         ld   a,(m4hud_busy)
         or   a
         jp   nz,m4hud_step
+ENDIF
+IFDEF M4ANI_RAM
+        ld   a,(m4ani_busy)
+        or   a
+        jp   nz,m4ani_step
 ENDIF
         xor  a
         ret

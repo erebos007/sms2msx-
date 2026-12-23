@@ -1,5 +1,6 @@
 ; Rejoue un stage SMS : a chaque image, la camera, au plus une colonne, et les objets (option -DOBJETS), les immobiles dans
-; le decor (option -DFIXES en plus), le HUD mis a jour (option -DHUD).
+; le decor (option -DFIXES en plus), le HUD mis a jour (option -DHUD),
+; les tuiles animees (option -DANIM).
 ; Cartouche ASCII16 : ce code, l'ecran de depart, le parcours (convert.py --parcours), les poses, les objets fixes. Espace : recommencer.
 ; -DCHARGE=n : occupe le Z80 environ n ms par pas avant l'affichage, a la place de la logique du jeu.
 
@@ -18,6 +19,9 @@ ENDIF
 IFDEF HUD
 defc M4HUD_RAM = $CA00
 ENDIF
+IFDEF ANIM
+defc M4ANI_RAM = $CC00
+ENDIF
 defc DUS      = $C100           ; pas de jeu dus
 defc LECTURE  = $C102           ; position dans le parcours
 defc PAS      = $C104           ; 16 bits : pas de jeu termines
@@ -25,7 +29,9 @@ defc VU       = $C106           ; 16 bits : pas de jeu affiche
 defc TAMPON   = $C108           ; drapeaux, X, palette, colonne, noms
 defc BANQUE   = $C140           ; banque du parcours
 defc PRET     = $C142           ; pas de l'image prete
+defc SAUTS    = $C144           ; images sautees de suite pour rattraper le jeu
 defc CASES    = $CB00           ; nombre de cases du HUD, puis position et nom
+defc PHASES   = $CBE0           ; nombre de groupes animes, puis groupe et phase
 defc LISTE    = $C800           ; nombre d'objets, puis pose, x, y
 
         org $4000
@@ -164,7 +170,16 @@ p_2:    ld   c,(hl)             ; objets
         ld   c,a
         ld   de,CASES
         ldir
-p_6:    ld   (LECTURE),hl
+p_6:    ld   a,(TAMPON)
+        and  8
+        jr   z,p_9
+        ld   a,(hl)             ; tuiles animees
+        add  a,a
+        inc  a
+        ld   c,a
+        ld   de,PHASES
+        ldir
+p_9:    ld   (LECTURE),hl
         ld   a,1
         ld   ($7000),a
 IFDEF HUD
@@ -187,6 +202,25 @@ p_7:    push bc
         djnz p_7
 p_8:
 ENDIF
+IFDEF ANIM
+        ld   a,(TAMPON)
+        and  8
+        jr   z,p_11
+        ld   hl,PHASES
+        ld   b,(hl)
+        inc  hl
+p_10:   push bc
+        ld   a,(hl)
+        inc  hl
+        ld   b,(hl)
+        inc  hl
+        push hl
+        call m4ani_set
+        pop  hl
+        pop  bc
+        djnz p_10
+p_11:
+ENDIF
         ld   a,(TAMPON)
         rra
         jr   nc,p_3
@@ -199,6 +233,16 @@ IFDEF OBJETS
         ld   a,(m4bg_dirty)     ; une image prete attend encore : ne pas la remplacer, sauter celle-ci
         or   a
         jr   nz,p_4
+        ld   a,(DUS)            ; le jeu est en retard : sauter l'image, 3 de suite au plus
+        or   a
+        jr   z,p_12
+        ld   hl,SAUTS
+        inc  (hl)
+        ld   a,(hl)
+        cp   4
+        jr   c,p_4
+p_12:   xor  a
+        ld   (SAUTS),a
         call m4bg_work          ; la colonne avance pendant la construction des sprites
         call objets
 ENDIF
@@ -213,7 +257,8 @@ ENDIF
         ld   (PRET),hl
         call m4bg_scroll
         jr   p_5
-p_4:    call m4bg_work          ; l'image prete attend ses colonnes : les finir d'abord
+p_4:    call m4bg_work          ; l'image prete attend ses colonnes : les finir d'abord, sans plus
+        call m4bg_wants
         jr   nz,p_4
 p_5:    ld   hl,(PAS)
         inc  hl
@@ -336,4 +381,7 @@ IFDEF FIXES
 ENDIF
 IFDEF HUD
         include "mode4_hud.inc"
+ENDIF
+IFDEF ANIM
+        include "mode4_anim.inc"
 ENDIF

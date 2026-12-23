@@ -1,4 +1,4 @@
-# Décor et personnages SMS sur MSX2+ : `mode4_bg`, `mode4_spr`, `mode4_fix`, `mode4_hud`
+# Décor et personnages SMS sur MSX2+ : `mode4_bg`, `mode4_spr`, `mode4_fix`, `mode4_hud`, `mode4_anim`
 
 Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SCREEN 5, avec défilement et sprites matériels. Rien n'y est propre à un jeu.
 
@@ -11,6 +11,7 @@ Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SC
 | `src/backend/msx2plus/mode4_spr.inc` | moteur Z80 : construit les sprites de chaque image, facultatif |
 | `src/backend/msx2plus/mode4_fix.inc` | moteur Z80 : dessine les objets immobiles (bonus) dans le décor, facultatif |
 | `src/backend/msx2plus/mode4_hud.inc` | moteur Z80 : met à jour le score, le temps et les barres de vie, facultatif |
+| `src/backend/msx2plus/mode4_anim.inc` | moteur Z80 : anime les tuiles du décor (feuilles, eau, torches), facultatif |
 | `tests/msx2plus/viewer.asm` | exemple complet, le plus court possible |
 | `tests/msx2plus/replay.asm` | rejoue un stage entier : défilement, colonnes entrantes, personnages, frameskip adaptatif |
 | `tools/mode4/pack.py` | assemble la cartouche ASCII16 |
@@ -48,6 +49,8 @@ Pour dessiner les objets immobiles dans le décor, ajouter `--fixes fixes.bin` �
 
 `-DHUD` à l'assemblage fait vivre le HUD : ses changements sont déjà dans `parcours.bin`.
 
+`-DANIM` anime les tuiles du décor. `convert.py` reconnaît seul celles qui changent ensemble, et annonce les groupes.
+
 Les relevés, banques, images et ROM contiennent des graphismes du jeu : ne pas les publier.
 
 ## L'utiliser dans un portage
@@ -71,6 +74,10 @@ Avec des objets immobiles (bonus, coffres, portes) :
 3. Pour effacer un bonus ramassé, ne plus le donner. Le moteur remet le décor qu'il avait sauvegardé.
 
 Avec un HUD qui change (score, temps, barres de vie) : définir `M4HUD_RAM` (130 octets, adresse multiple de 256), inclure `mode4_hud.inc`, et appeler `m4hud_put` là où le jeu SMS écrit ses noms dans les deux rangées du haut. Banque de l'écran en `$8000`. Rien d'autre : `m4bg_load` prépare tout et `m4bg_work` dessine.
+
+Avec des tuiles animées : définir `M4ANI_RAM` (293 octets, adresse multiple de 256), inclure `mode4_anim.inc`, et appeler `m4ani_set` (A = groupe, B = phase) là où le jeu SMS renvoie leurs motifs.
+
+**Frameskip adaptatif.** Si le jeu est en retard d'un pas, ou si une image prête attend encore son décor (`m4bg_wants`), ne pas construire l'image de ce pas, trois fois de suite au plus. Les colonnes, elles, sont toujours données. Exemple : `p_3` à `p_5` dans `replay.asm`.
 
 `m4bg_palette` change toutes les couleurs (flash, fondu) sans toucher aux dessins.
 
@@ -109,6 +116,8 @@ Avec les personnages, tous en sprites, même parcours, au plus 6 objets et 23 sp
 - Sans charge, sur 2 268 images : 2 072 identiques à la SMS au pixel près, 157 avec un objet simplifié, 38 avec un objet incomplet ou omis, plus l'écran de départ avant le premier pas. Image recalculée depuis la VRAM ; 11 captures d'écran réelles le confirment.
 - Avec les bonus dans le décor : 2 208 images complètes sur 2 267, 44 simplifiées, 2 privées d'un bloc, 13 répétées. Sur 17 des images complètes, la SMS elle-même perd un morceau de sprite. Images distinctes par seconde : 49,7, 45,4, 42,8 et 36,8 pour 0, 7, 9 et 12 ms ; plus longue image figée : 4 images. Coupure du HUD à la bonne ligne sur toutes les images.
 - HUD : 43 changements sur le parcours, 3 cases au plus à la fois. Sans charge, il est exact sur toutes les images. À 7 et 12 ms, 2 et 8 images montrent un mélange de cases anciennes et nouvelles. 11 captures réelles exactes, HUD et flashs compris.
+- Stage 1-1 (la forêt), 1 470 images, 1 280 pixels, 112 colonnes, 10 tuiles animées. Sans charge : 1 360 images exactes, 55 simplifiées, 24 privées d'un bloc, 28 répétées. Images distinctes par seconde : 49,0, 42,2, 36,9 et 24,7 pour 0, 7, 9 et 12 ms. Le jeu garde sa vitesse dans tous les cas.
+- Les feuilles changent parfois avec quelques images d'écart : elles passent après tout le reste.
 - Essai forcé : bonus décalé de 5 et 3 pixels, ramassé puis remis toutes les 80 images ; aucun reste dans le décor.
 - Préparer un pas (lecture du parcours, colonne, sprites) prend 5,3 ms en moyenne, 10,3 ms dans 95 % des cas, 17,3 ms au pire.
 - En retard, une colonne du pas suivant peut mordre sur le bord gauche de l'image encore affichée : 2 pixels sur 0,8 % des relevés à 7 ms, jusqu'à 6 pixels sur 5,5 % à 12 ms.
@@ -117,7 +126,7 @@ Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié su
 
 ## Limites
 
-- Pas de tuiles de décor animées, ni de motifs du HUD changés en cours de jeu.
+- Tuiles animées : 8 groupes, 4 cases par colonne. Au-delà, ou sous un bonus, la case reste figée. Pas de motifs du HUD changés en cours de jeu.
 - HUD : seuls les caractères vus dans le relevé sont convertis. Relever un parcours où ils apparaissent tous.
 - Objets immobiles : 32 × 32 pixels et 15 poses au plus, 6 à la fois, sans recouvrement entre eux. Un personnage passe toujours devant.
 - Sprites SMS de 8 × 8 seulement, 512 plans et 256 poses par stage au plus. Pas de sprite derrière le décor (priorité des tuiles).
