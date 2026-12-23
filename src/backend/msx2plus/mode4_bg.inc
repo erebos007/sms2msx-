@@ -1,36 +1,61 @@
 ; Decor SMS mode 4 sur V9958, en SCREEN 5. ASM Z80 (z88dk-z80asm), sans appel BIOS, sans rien de propre a un jeu.
 ;
-; Avant inclusion, definir M4BG_RAM : M4BG_SIZE (40) octets de RAM exclusifs.
+; Avant inclusion, definir M4BG_RAM : M4BG_SIZE (173) octets de RAM exclusifs.
 ; Donnees : une banque de 16 Ko par ecran, vue en $8000, produite par tools/mode4/convert.py.
 ; Mode d'emploi : docs/FRAMEWORK_MODE4_BG.md.
 ;
+; Interruptions coupees :
 ;   m4bg_init            registres du VDP, ecran eteint
 ;   m4bg_load            charge la banque deja placee en $8000 : palette, cellules, decor, defilement
-;   m4bg_scroll  B, C    B = decalage du decor vers la droite (registre 8 SMS change de signe), C = registre 9 SMS
-;                        horizontal : libre ; vertical : -16 a +16 autour de la valeur chargee
 ;   m4bg_show            allume l'ecran et l'interruption de VBlank
+;   m4bg_scroll  B, C    B = position de la camera (registre 8 SMS change de signe), C = registre 9 SMS
+;                        horizontal : libre ; vertical : -16 a +16 autour de la valeur chargee
 ;   m4bg_vblank          a appeler a chaque VBlank
 ;   m4bg_line            a appeler en tete de chaque interruption (H.KEYI), pour le HUD verrouille
+; Interruptions permises (elles les reautorisent) :
+;   m4bg_column  A, HL   colonne A (0-31) a redessiner ; HL = ses M4BG_COLN noms SMS, a partir de la rangee
+;                        M4BG_COL0. Banque de l'ecran en $8000. A appeler AVANT le m4bg_scroll qui la montre
+;   m4bg_work            lance une cellule si le VDP est libre. A appeler en boucle dans l'attente d'image du jeu.
+;                        Rend Z quand tout est dessine
+;   m4bg_palette HL      64 octets : palette du terrain, puis du HUD. Prise en compte au VBlank suivant
 ;
-; Toutes s'appellent interruptions coupees et detruisent AF, BC, DE et HL.
-; R#15 vaut 0 a l'entree et a la sortie, comme le veut le BIOS.
+; Le defilement n'est montre qu'une fois ses colonnes dessinees : un retard repete une image, sans jamais montrer
+; un decor faux. m4bg_late (16 bits) compte ces images repetees.
+;
+; Toutes detruisent AF, BC, DE et HL. R#15 vaut 0 a l'entree et a la sortie, comme le veut le BIOS.
 ;
 ; VRAM : page 0 = decor, anneau de 256 x 256 ; page 1 = cellules de 8 x 8.
 ; HUD verrouille (bit 6 du registre 0 SMS) : 16 lignes fixes. R#19 = M4BG_IRQ, 4 couleurs changees pendant la ligne 15,
 ; puis R#26 et R#27 a la fin de la ligne 15.
 
-defc M4BG_SIZE  = 40
+defc M4BG_SIZE  = 173
 IFNDEF M4BG_IRQ
 defc M4BG_IRQ   = 10            ; ligne d'interruption : m4bg_l0 doit etre atteint pendant la ligne 13
 ENDIF
+IFNDEF M4BG_COL0
+defc M4BG_COL0  = 2             ; premiere rangee des colonnes entrantes
+defc M4BG_COLN  = 22            ; nombre de rangees, 28 au plus (agrandir alors M4BG_SIZE de 12)
+ENDIF
 defc M4BG_NSWAP = 4             ; couleurs propres au HUD : entrees 1 a 4
+defc M4BG_SLOT  = M4BG_COLN+1   ; numero de colonne, puis ses cellules
 
 defc m4bg_cmd   = M4BG_RAM      ; 15 octets pour R#32..R#46
-defc m4bg_palt  = M4BG_RAM+15   ; couleurs du terrain
-defc m4bg_palh  = M4BG_RAM+23   ; couleurs du HUD
-defc m4bg_next  = M4BG_RAM+31   ; R#26, R#27, R#23 demandes
-defc m4bg_now   = M4BG_RAM+34   ; R#26, R#27 de l'image en cours
-defc m4bg_lock  = M4BG_RAM+36   ; 1 = HUD verrouille
+defc m4bg_next  = M4BG_RAM+15   ; R#26, R#27, R#23 demandes
+defc m4bg_now   = M4BG_RAM+18   ; R#26, R#27 affiches
+defc m4bg_nowy  = M4BG_RAM+20   ; R#23 affiche
+defc m4bg_dirty = M4BG_RAM+21   ; defilement demande, pas encore affiche
+defc m4bg_late  = M4BG_RAM+22   ; 16 bits : images repetees faute de colonne prete
+defc m4bg_lock  = M4BG_RAM+24   ; 1 = HUD verrouille
+defc m4bg_org   = M4BG_RAM+25   ; registre 9 au chargement
+defc m4bg_qn    = M4BG_RAM+26   ; colonnes en attente, 2 au plus
+defc m4bg_qr    = M4BG_RAM+27   ; case en cours de dessin, 0 ou 1
+defc m4bg_row   = M4BG_RAM+28   ; 0 = colonne pas commencee, sinon 1 + cellules lancees
+defc m4bg_palq  = M4BG_RAM+29   ; palette demandee
+defc m4bg_paln  = M4BG_RAM+30   ; palette demandee : 32 octets a envoyer, puis 8 pour la coupure
+defc m4bg_pal   = M4BG_RAM+70   ; palette affichee, meme forme
+defc m4bg_palt  = m4bg_pal+32
+defc m4bg_pre   = M4BG_RAM+110  ; prochaine copie : SX, SY, DY, NY, commande
+defc m4bg_slots = M4BG_RAM+115  ; 2 cases
 
 defc M4BG_TABLE = $8000         ; nom SMS sur 12 bits -> numero de cellule
 defc M4BG_NAMES = $9000
@@ -100,21 +125,17 @@ m4bg_load:
         ld   a,7
         call m4bg_wreg
 
-        ld   hl,M4BG_PAL+2
-        ld   de,m4bg_palt
-        ld   bc,M4BG_NSWAP*2
-        ldir
-        ld   hl,M4BG_PALH+2
-        ld   de,m4bg_palh
-        ld   bc,M4BG_NSWAP*2
-        ldir
-        ld   a,16
-        ld   b,0
-        call m4bg_wreg
+        xor  a
+        ld   (m4bg_qn),a
+        ld   (m4bg_qr),a
+        ld   (m4bg_row),a
+        ld   (m4bg_late),a
+        ld   (m4bg_late+1),a
         ld   hl,M4BG_PAL
-        ld   bc,$209A
-        otir
+        call m4bg_palette
 
+        ld   a,(M4BG_Y)
+        ld   (m4bg_org),a
         call m4bg_cells
         call m4bg_draw
         ld   a,(M4BG_X)
@@ -168,8 +189,6 @@ m4bg_c3:
         ret
 
 ; Table de noms -> page 0, une copie HMMM par cellule.
-; L'anneau SMS fait 224 lignes, celui du V9958 256 : chaque rangee est posee a sa distance de la premiere ligne
-; visible, de -16 a +207.
 m4bg_draw:
         ld   hl,m4bg_cmd
         ld   de,m4bg_cmd+1
@@ -186,21 +205,8 @@ m4bg_draw:
         ld   hl,M4BG_NAMES
         ld   c,0                ; rangee
 m4bg_d1:
-        ld   a,(M4BG_Y)
-        ld   b,a
         ld   a,c
-        add  a,a
-        add  a,a
-        add  a,a
-        sub  b
-        jr   nc,m4bg_d2
-        add  a,224
-m4bg_d2:
-        cp   208
-        jr   c,m4bg_d3
-        add  a,32               ; - 224
-m4bg_d3:
-        add  a,b
+        call m4bg_rowy
         ld   (m4bg_cmd+6),a
         xor  a
 m4bg_d4:
@@ -287,18 +293,52 @@ m4bg_scroll:
         ld   (hl),a
         inc  hl
         ld   (hl),c
+        ld   a,1
+        ld   (m4bg_dirty),a
         ret
 
 m4bg_vblank:
+        ld   a,(m4bg_dirty)
+        or   a
+        jr   z,m4bg_v2
+        ld   a,(m4bg_qn)
+        or   a
+        jr   nz,m4bg_v1
+        ld   (m4bg_dirty),a
         ld   hl,(m4bg_next)
         ld   (m4bg_now),hl
         ld   a,(m4bg_next+2)
+        ld   (m4bg_nowy),a
+        jr   m4bg_v2
+m4bg_v1:
+        ld   hl,(m4bg_late)
+        inc  hl
+        ld   (m4bg_late),hl
+m4bg_v2:
+        ld   a,(m4bg_palq)
+        or   a
+        jr   z,m4bg_v3
+        xor  a
+        ld   (m4bg_palq),a
+        ld   hl,m4bg_paln
+        ld   de,m4bg_pal
+        ld   bc,40
+        ldir
+        ld   b,a
+        ld   a,16
+        call m4bg_wreg
+        ld   hl,m4bg_pal
+        ld   bc,$209A
+        otir
+m4bg_v3:
+        ld   a,(m4bg_nowy)
         ld   b,a
         ld   a,23
         call m4bg_wreg
+        ld   hl,(m4bg_now)
         ld   a,(m4bg_lock)
         or   a
-        jr   z,m4bg_v1
+        jr   z,m4bg_v4
         ld   a,b                ; la ligne d'interruption est comparee apres R#23
         add  a,M4BG_IRQ
         ld   b,a
@@ -307,17 +347,257 @@ m4bg_vblank:
         ld   a,16               ; couleurs du HUD
         ld   b,1
         call m4bg_wreg
-        ld   hl,m4bg_palh
+        ld   hl,m4bg_pal+2
         ld   bc,M4BG_NSWAP*2*256+$9A
         otir
         ld   hl,0
-m4bg_v1:
+m4bg_v4:
         ld   b,l
         ld   a,26
         call m4bg_wreg
         ld   b,h
         ld   a,27
         jp   m4bg_wreg
+
+; ---------------------------------------------------------------- palette
+m4bg_palette:
+        xor  a                  ; le VBlank ignore une demande incomplete
+        ld   (m4bg_palq),a
+        ld   de,m4bg_paln
+        ld   bc,32
+        ldir
+        ld   a,(m4bg_lock)
+        or   a
+        jr   z,m4bg_p1
+        push hl
+        ld   hl,m4bg_paln+2     ; couleurs du terrain, pour la coupure
+        ld   de,m4bg_paln+32
+        ld   c,M4BG_NSWAP*2
+        ldir
+        pop  hl
+        inc  hl
+        inc  hl
+        ld   de,m4bg_paln+2     ; couleurs du HUD, pour le haut de l'ecran
+        ld   c,M4BG_NSWAP*2
+        ldir
+m4bg_p1:
+        ld   a,1
+        ld   (m4bg_palq),a
+        ret
+
+; ---------------------------------------------------------------- colonnes entrantes
+; Les noms sont traduits tout de suite : m4bg_work n'a plus besoin de la banque de l'ecran.
+m4bg_column:
+        ld   c,a
+m4bg_k1:
+        ld   a,(m4bg_qn)        ; file pleine : dessiner jusqu'a liberer une case
+        cp   2
+        jr   c,m4bg_k2
+        push bc
+        push hl
+        call m4bg_work
+        pop  hl
+        pop  bc
+        jr   m4bg_k1
+m4bg_k2:
+        ld   b,a                ; case = (en cours + en attente) & 1
+        ld   a,(m4bg_qr)
+        add  a,b
+        call m4bg_slot
+        ex   de,hl              ; DE = case, HL = noms
+        ld   a,c
+        ld   (de),a
+        inc  de
+        ld   b,M4BG_COLN
+m4bg_k3:
+        ld   c,(hl)
+        inc  hl
+        ld   a,(hl)
+        inc  hl
+        push hl
+        and  $0F
+        or   M4BG_TABLE/256
+        ld   h,a
+        ld   l,c
+        ld   a,(hl)
+        pop  hl
+        ld   (de),a
+        inc  de
+        djnz m4bg_k3
+        ld   hl,m4bg_qn
+        inc  (hl)
+        ret
+
+; A impair ou pair -> HL = case. L'ancien HL passe dans DE.
+m4bg_slot:
+        ex   de,hl
+        ld   hl,m4bg_slots
+        rra
+        ret  nc
+        ld   hl,m4bg_slots+M4BG_SLOT
+        ret
+
+; Sections interdites aux interruptions : 120 T au plus, pour ne pas gener la coupure du HUD.
+; La copie suivante est calculee pendant que le VDP execute la precedente.
+m4bg_work:
+        ld   a,(m4bg_qn)
+        or   a
+        ret  z
+        ld   e,3
+        ld   c,$8F
+m4bg_o0:
+        ld   a,2                ; S#2 : copie en cours ?
+        di
+        out  ($99),a
+        ld   a,c
+        out  ($99),a
+        in   a,($99)
+        ld   b,a
+        xor  a
+        out  ($99),a
+        ld   a,c
+        out  ($99),a
+        ei
+        bit  0,b
+        jr   z,m4bg_o1
+        dec  e
+        jr   nz,m4bg_o0
+        inc  e                  ; NZ : a rappeler
+        ret
+m4bg_o1:
+        ld   a,(m4bg_row)
+        or   a
+        call z,m4bg_open
+        cp   M4BG_COLN+1
+        jr   z,m4bg_o3
+        inc  a
+        ld   (m4bg_row),a
+        ld   hl,m4bg_pre
+        ld   c,$99
+        di
+        outi
+        ld   a,$A0              ; R#32 : SX
+        out  ($99),a
+        outi
+        ld   a,$A2              ; R#34 : SY
+        out  ($99),a
+        outi
+        ld   a,$A6              ; R#38 : DY
+        out  ($99),a
+        ei
+        nop
+        di
+        outi
+        ld   a,$AA              ; R#42 : NY, use par la copie precedente
+        out  ($99),a
+        outi
+        ld   a,$AE              ; R#46 : HMMM
+        out  ($99),a
+        ei
+        ld   a,(m4bg_row)
+        dec  a
+        cp   M4BG_COLN
+        call nz,m4bg_prep
+        or   1                  ; NZ
+        ret
+m4bg_o3:                        ; colonne finie, derniere copie comprise
+        xor  a
+        ld   (m4bg_row),a
+        ld   a,(m4bg_qr)
+        xor  1
+        ld   (m4bg_qr),a
+        ld   hl,m4bg_qn
+        dec  (hl)
+        ret
+
+; Debut de colonne : registres communs a ses cellules, puis premiere copie. Rend A = 1.
+m4bg_open:
+        ld   a,(m4bg_qr)
+        call m4bg_slot
+        ld   a,(hl)
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   d,$A4              ; R#36 : DX
+        call m4bg_dreg
+        ld   hl,m4bg_oreg
+m4bg_n1:
+        ld   d,(hl)
+        inc  hl
+        ld   a,(hl)
+        inc  hl
+        call m4bg_dreg
+        ld   a,d
+        cp   $AD
+        jr   nz,m4bg_n1
+        ld   hl,$D008
+        ld   (m4bg_pre+3),hl
+        xor  a
+        call m4bg_prep
+        ld   a,1
+        ret
+m4bg_oreg:
+        defb $A1,0, $A3,1, $A5,0, $A7,0, $A8,8, $A9,0, $AB,0, $AD,0
+
+; Prepare la copie de la cellule A de la colonne en cours.
+m4bg_prep:
+        ld   c,a
+        ld   a,(m4bg_qr)
+        call m4bg_slot
+        ld   b,0
+        inc  hl
+        add  hl,bc
+        ld   b,(hl)
+        ld   a,c
+        add  a,M4BG_COL0
+        call m4bg_rowy
+        ld   hl,m4bg_pre+2
+        ld   (hl),a
+        dec  hl
+        ld   a,b
+        rrca
+        rrca
+        and  $38
+        ld   (hl),a
+        dec  hl
+        ld   a,b
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   (hl),a
+        ret
+
+; Registre D - 128 = A
+m4bg_dreg:
+        di
+        out  ($99),a
+        ld   e,a
+        ld   a,d
+        out  ($99),a
+        ei
+        ld   a,e
+        ret
+
+; Rangee A -> ligne A dans l'anneau. L'anneau SMS fait 224 lignes, celui du V9958 256 : chaque rangee est posee a sa
+; distance de la premiere ligne visible au chargement, de -16 a +207. Detruit D et E.
+m4bg_rowy:
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   e,a
+        ld   a,(m4bg_org)
+        ld   d,a
+        ld   a,e
+        sub  d
+        jr   nc,m4bg_y1
+        add  a,224
+m4bg_y1:
+        cp   208
+        jr   c,m4bg_y2
+        add  a,32               ; - 224
+m4bg_y2:
+        add  a,d
+        ret
 
 ; ---------------------------------------------------------------- fin du HUD
 ; La scrutation du HBlank a 33 T de gigue, trop pour deux ecritures dans les 57 T disponibles. Une seconde lecture,
@@ -345,7 +625,7 @@ m4bg_line:
         out  ($99),a
         ld   a,$91
         out  ($99),a
-        ld   b,12               ; 171 T : vise le milieu de la ligne 13, soit une marge d'environ 100 T
+        ld   b,8                ; 115 T : laisse environ 160 T de retard possible (sections DI, BIOS plus lent)
 m4bg_la:
         djnz m4bg_la
 m4bg_l0:

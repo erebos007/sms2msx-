@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decor SMS mode 4 -> banque de 16 Ko pour src/backend/msx2plus/mode4_bg.inc (MSX2+, SCREEN 5).
 
-  convert.py ECRAN.dump IMAGE SORTIE.bin [--ref REFERENCE.png] [--prev PREVISION.png]
+  convert.py ECRAN.dump IMAGE SORTIE.bin [--ref REFERENCE.png] [--prev PREVISION.png] [--parcours RUN.bin [--fin N]]
 
 ECRAN.dump vient de screen_dump.c ; IMAGE est le numero d'un de ses releves. Les autres releves de meme palette
 servent a choisir les 16 couleurs. REFERENCE = decor vu sur SMS, PREVISION = decor attendu sur MSX (256 x 192).
@@ -12,9 +12,15 @@ Banque, vue en $8000 :
   $9000  1792 o  table de noms
   $9700    32 o  palette du terrain (R et B, puis G)
   $9720    32 o  palette du HUD verrouille : seules les entrees 1 a 4 different
-  $9740     5 o  nombre de cellules (0 = 256), decalage X (- registre 8), decalage Y (registre 9), couleur du bord,
+  $9740     5 o  nombre de cellules (0 = 256), camera X (- registre 8), decalage Y (registre 9), couleur du bord,
                  drapeaux (bit 0 = HUD verrouille, bit 1 = 8 pixels de gauche masques)
   $9800          cellules 8 x 8, 4 bits par pixel, 32 octets chacune, 256 au plus
+
+--parcours : les images IMAGE a N se suivent (PAS = 1 dans screen_dump). SORTIE contient alors les cellules de tout le
+parcours, et RUN.bin le defilement a rejouer par tests/msx2plus/replay.asm :
+  $8000     1 o  nombre de palettes ; $8002 : adresse du premier pas
+  $8040    64 o  par palette : terrain, puis HUD
+  puis, par image : drapeaux (bit 0 = colonne, bit 1 = palette, bit 7 = fin), camera X, [palette], [colonne, 22 noms]
 
 Non gere : colonnes de droite verrouillees (bit 7 du registre 0), registres changes en cours d'image, priorite du
 decor sur les sprites.
@@ -135,7 +141,57 @@ def rgb(c, niv=(0, 85, 170, 255)):
     return [niv[c >> (2 * k) & 3] for k in range(3)]
 
 
-def main(dump, tick, sortie, reference=None, prevision=None):
+def recolorer(vers, base, cram, poids):
+    """Palette MSX pour une autre CRAM, sans changer les cellules : meilleure couleur de chaque groupe d'indices."""
+    p = list(base)
+    for e in range(16):
+        g = np.nonzero(vers == e)[0]
+        if len(g):
+            p[e] = int((DIST[:, cram[g]] * (poids[g] + 1e-3)).sum(1).argmin())
+    return p
+
+
+def parcours(images, sortie, v_ter, v_hud, pal, pal_hud, verrou):
+    """Ecrit le defilement : une colonne au plus par image, rangees 2 a 23."""
+    p_ter, p_hud = np.zeros(32), np.zeros(32)
+    for _, v, _, g in images[::max(1, len(images) // 40)]:
+        e = ecran_sms(v, g, 16 + (g[7] & 15))
+        h = 16 if verrou else 0
+        p_hud += np.bincount(e[:h].ravel(), minlength=32)
+        p_ter += np.bincount(e[h:].ravel(), minlength=32)
+    palettes, flux, avant, colonnes = {}, bytearray(), None, 0
+    for f, v, c, g in images:
+        n, d = noms(v, g), 0
+        k = c.tobytes()
+        if k not in palettes:
+            a, b = (pal, pal_hud) if not palettes else (recolorer(v_ter, pal, c, p_ter), recolorer(v_hud, pal_hud, c, p_hud))
+            a, b = list(a), list(b)
+            palettes[k] = len(palettes), b''.join(map(msx, a)) + b''.join(map(msx, b))
+        fin = b''
+        if avant is not None:
+            if avant[1] != k:
+                d, fin = 2, bytes((palettes[k][0],))
+            ch = np.nonzero((n[2:24] != avant[0][2:24]).any(0))[0]
+            if len(ch) > 1:
+                sys.exit(f'image {f} : {len(ch)} colonnes changees, une seule geree')
+            if len(ch):
+                d, colonnes = d | 1, colonnes + 1
+                fin += bytes((int(ch[0]),)) + n[2:24, ch[0]].astype('<u2').tobytes()
+            flux += bytes((d, -int(g[8]) & 255)) + fin
+        avant = n, k
+    flux += b'\x80\0'
+    if len(palettes) > 8:
+        sys.exit(f'{len(palettes)} palettes, 8 au plus')
+    b = bytearray(0x40)
+    b[0], b[2:4] = len(palettes), (0x8040 + 64 * len(palettes)).to_bytes(2, 'little')
+    b += b''.join(p for _, p in palettes.values()) + flux
+    if len(b) > 0x4000:
+        sys.exit(f'parcours de {len(b)} octets, 16384 au plus : reduire --fin')
+    open(sortie, 'wb').write(b.ljust(0x4000, b'\xff'))
+    print(f'parcours : {len(images)} images, {colonnes} colonnes, {len(palettes)} palettes, {len(b)} octets')
+
+
+def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None):
     tous = list(releves(dump))
     choix = [r for r in tous if r[0] == tick]
     if not choix:
@@ -176,22 +232,40 @@ def main(dump, tick, sortie, reference=None, prevision=None):
     vers = lambda p: DIST[:, p].argmin(1)[cram].astype(np.uint8)   # indice CRAM -> entree MSX
     v_ter, v_hud = vers(pal), vers(pal_hud)
 
-    # Stock : cellules distinctes apres conversion ; les rangees 0-1 (HUD) utilisent leur palette
-    t, n = motifs(vram), noms(vram, regs)
-    en_hud = [verrou and (8 * r - defile_y) % 224 < 16 for r in range(28)]
-    stock, vus_noms, table = {}, {}, bytearray(4096)
-    conflits = set()
-    for r in sorted(range(28), key=lambda r: not en_hud[r]):
-        for c in range(32):
-            nom = int(n[r, c]) & 0xFFF
-            q = (v_hud if en_hud[r] else v_ter)[cellule(t, nom)]
+    # Stock : cellules distinctes apres conversion. Le terrain passe apres le HUD, et l'emporte en cas de conflit.
+    images = [r for r in tous if r[0] >= tick and (fin is None or r[0] <= fin)] if run else choix
+    if run and [r[0] for r in images] != list(range(tick, tick + len(images))):
+        sys.exit('images non consecutives : relever avec PAS = 1')
+    n, stock, table = noms(vram, regs), {}, bytearray(4096)
+    vus = [{}, {}, {}]                      # nom -> motif : HUD, terrain, hors ecran
+    animes, conflits = set(), 0
+    for _, v, _, g in images:
+        m, t, o = noms(v, g), None, v[:16384].reshape(512, 32)
+        for r in range(28):
+            y = (8 * r - int(g[9])) % 224
+            z = 0 if verrou and y < 16 else 1 if y < 192 or y > 216 else 2
+            for nom in set((m[r] & 0xFFF).tolist()):
+                k = o[nom & 511].tobytes()
+                a = vus[z].get(nom)
+                if a is None:
+                    t = motifs(v) if t is None else t
+                    vus[z][nom] = k, cellule(t, nom)
+                elif a[0] != k and z < 2:
+                    animes.add(nom)
+    for z in (2, 0, 1):
+        for nom, (_, c) in vus[z].items():
+            q = (v_hud if z == 0 else v_ter)[c]
             o = (q[:, 0::2] << 4 | q[:, 1::2]).tobytes()
+            if z == 2 and (nom in vus[0] or nom in vus[1]):
+                continue
             i = stock.setdefault(o, len(stock))
-            if vus_noms.setdefault(nom, i) != i:
-                conflits.add(nom)
+            if z == 1 and nom in vus[0] and table[nom] != i & 255:
+                conflits += 1
             table[nom] = i & 255
+    if animes:
+        print('attention : motifs animes, figes a leur premiere image :', len(animes))
     if conflits:
-        print('attention : cellules communes au HUD et au terrain, couleurs du terrain retenues :', len(conflits))
+        print('attention : cellules communes au HUD et au terrain, couleurs du terrain retenues :', conflits)
     if len(stock) > 256:
         sys.exit(f'{len(stock)} cellules, 256 au plus')
 
@@ -206,6 +280,8 @@ def main(dump, tick, sortie, reference=None, prevision=None):
     b[0x1800:0x1800 + len(o)] = o
     open(sortie, 'wb').write(b)
 
+    if run:
+        parcours(images, run, v_ter, v_hud, pal, pal_hud, verrou)
     e = ecran_sms(vram, regs, bord)
     h = 16 if verrou else 0
     if reference:
@@ -232,5 +308,7 @@ if __name__ == '__main__':
     a.add_argument('sortie')
     a.add_argument('--ref')
     a.add_argument('--prev')
+    a.add_argument('--parcours')
+    a.add_argument('--fin', type=int)
     o = a.parse_args()
-    main(o.dump, o.image, o.sortie, o.ref, o.prev)
+    main(o.dump, o.image, o.sortie, o.ref, o.prev, o.parcours, o.fin)
