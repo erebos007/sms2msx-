@@ -18,6 +18,9 @@ defc SEL = $D000
 defc LASTD = $D001
 defc HELD = $D002
 defc READY = $D003
+defc SNSMAT = $0141
+defc INV = $D004            ; 1 = invincible
+defc TOUCHE = $D005
 defc NENT = 27
 menu:
     di
@@ -34,6 +37,9 @@ menu:
     ld (SEL),a
     ld (LASTD),a
     ld (HELD),a
+    ld (INV),a
+    inc a
+    ld (TOUCHE),a
     call draw_all
     ld a,$5A
     ld (READY),a
@@ -135,6 +141,20 @@ moved:
     ld d,'>'
     call mark
 chk_fire:
+    ld a,3                      ; touche I : invincible ou non
+    call SNSMAT
+    and $40
+    ld hl,TOUCHE
+    cp (hl)
+    ld (hl),a
+    jr z,cf_1
+    or a
+    jr nz,cf_1
+    ld a,(INV)
+    xor 1
+    ld (INV),a
+    call dessine_inv
+cf_1:
     call getfire
     or a
     jp z,ml
@@ -149,6 +169,8 @@ chk_fire:
     ld a,c
     and 3
     ld (CHOIX+1),a
+    ld a,(INV)
+    ld (INVINCIBLE),a
     ret
 entry_val:
     call entry_adr
@@ -227,7 +249,22 @@ da_l:
     ld a,(SEL)
     ld d,'>'
     call mark
-    ret
+    ld h,3
+    ld l,22
+    call POSIT
+    ld hl,txt_echap
+    call puts
+dessine_inv:
+    ld h,3
+    ld l,21
+    call POSIT
+    ld hl,txt_inv
+    call puts
+    ld a,(INV)
+    or a
+    ld hl,txt_non
+    jr z,puts
+    ld hl,txt_oui
 puts:
     ld a,(hl)
     or a
@@ -277,6 +314,14 @@ txt_title:
     db "NINJA GAIDEN MSX2+ - CHOIX DU STAGE",0
 txt_help:
     db "CURSEURS : CHOISIR   ESPACE : JOUER",0
+txt_inv:
+    db "I : INVINCIBLE  ",0
+txt_non:
+    db "NON",0
+txt_oui:
+    db "OUI",0
+txt_echap:
+    db "ECHAP : REVENIR A CE MENU",0
 entries:                        ; stage * 4 + acte
     db 2,"1-1   ",0
     db 3,"1 BOSS",0

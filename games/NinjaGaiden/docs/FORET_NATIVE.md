@@ -44,6 +44,10 @@ L'objet est noté à l'appel `$1A53` ; l'image est construite à l'attente `$00B
 
 Le jeu SMS n'est pas un fichier inclus tel quel : c'est son programme réassemblé, avec affichage, son et manettes remplacés. Sur les 26 parcours, 148 Ko sur 256 sont lus, motifs compris.
 
+Touches : flèches, Espace (bouton 1), N (bouton 2), M (les deux boutons au même instant, le pouvoir ninja), Échap (retour au menu, lu à chaque VBlank ; sans effet pendant un chargement, interruptions coupées).
+
+Option « invincible » du menu (touche I) : elle pose `$DFC4`, un drapeau que le jeu SMS lit déjà mais n'écrit jamais. Ni coup, ni chute mortelle, pouvoir gratuit. Ajout MSX, `msx_trou` : au fond d'un trou, le héros resaute, sinon il y resterait. Option éteinte, la logique est celle de la SMS.
+
 La table `parties` dit où est la fiche de chaque partie ; `charger` la déplie quand le jeu rallume l'écran, dans un segment de RAM vu en page 0 pendant le moteur.
 Exception : le 8-2 change de décor écran allumé (`combat`). Fin de partie ou fin du jeu : la machine redémarre sur le menu.
 

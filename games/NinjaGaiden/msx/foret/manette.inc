@@ -1,4 +1,4 @@
-; Manette 1 du code SMS : fleches, Espace et N du clavier, joystick du port 1. Rend A comme le port $DC (0 = appuye).
+; Manette 1 du code SMS : fleches, Espace et N du clavier, M pour les deux boutons a la fois, joystick du port 1. Rend A comme le port $DC (0 = appuye).
 ; Preserve BC, DE et HL. Le PSG est aussi ecrit par la musique, sous interruption : ses acces sont proteges.
 manette:
         push de
@@ -34,10 +34,16 @@ rp5:
         or $04
         out ($AA),a
         in a,($A9)
-        bit 3,a
+        ld d,a
+        bit 3,d
         jr nz,rp6
         res 5,e
 rp6:
+        bit 2,d
+        jr nz,rp6m
+        res 4,e
+        res 5,e
+rp6m:
         di
         ld a,$0F
         out ($A0),a

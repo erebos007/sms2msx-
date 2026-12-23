@@ -30,6 +30,9 @@ def adapter(src):
             t = remplace(t, 'VRAM_NameTable_Update:\n    ld hl,ram_C000', 'VRAM_NameTable_Update:\n    jp msx_pal')
             t, k = re.subn(r'(    or \(ix\+5\)\n    jr nz,loc_1A69\n    ld a,c\n)    call Object_Anim[^\n]*', r'\1    call msx_objet                 ; MSX2 : note l\'objet', t)
             assert k == 1
+            # fond d'un trou : l'option invincible fait resauter le heros au lieu de l'y laisser
+            t, k = re.subn(r'(    jr c,loc_367E\n)    ld a,\(ram_DFC4\)', r'\1    call msx_trou', t)
+            assert k == 1, 'accroche des trous introuvable'
             # sub_14E2 ecrit les 22 rangees du decor : ici dans la table de noms en RAM ($E800), et previent le moteur
             t, k = re.subn(r'sub_14E2:\n.*?\n    ret\n', '''sub_14E2:
     ld a,(ram_C6C3)
@@ -221,7 +224,7 @@ def lier(carte, src):
     s = symboles(carte)
     assert s['msx_bank_a'] == 0xE100 and s['msx_rst0'] == 0xE200
     with open(Path(src) / 'materiel.inc', 'a', encoding='utf8') as m:
-        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_partie msx_suite msx_fin'.split():
+        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_trou msx_partie msx_suite msx_fin'.split():
             m.write(f'{n} equ ${s[n]:04X}\n')
 
 

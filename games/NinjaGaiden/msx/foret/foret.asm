@@ -68,6 +68,7 @@ defc A_ACTE   = $EFCF           ; acte dont le decor est charge
 defc CHARGEE  = $EFD0           ; stage * 4 + acte + 1 deplie dans SEG_DECOR ; 0 = aucun
 defc FICHE    = $EFD1           ; banque et adresse de ses objets fixes
 defc CHOIX    = $FFE2           ; stage et acte choisis au menu
+defc INVINCIBLE = $FFE4         ; 1 = option du menu
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
@@ -623,6 +624,19 @@ msx_pal:
         ld   (PAL_NEUVE),a
         ret
 
+; Fond d'un trou (sub_3643). Rend A = 0 si la chute tue, comme sur SMS. Invincible : depart de saut, comme loc_3473.
+msx_trou:
+        ld   a,($DFC4)
+        or   a
+        ret  z
+        xor  a
+        ld   (ix+30),a
+        ld   (ix+31),a
+        ld   (ix+11),a
+        inc  a
+        ld   (ix+17),a
+        ld   (ix+8),$52
+        ret
 ; A la place de l'appel qui posait les sprites d'un objet (IX). C = $40 : la liste SMS n'est plus a completer.
 msx_objet:
         ld   a,c
@@ -803,7 +817,18 @@ isr_1:  djnz isr_1
         cp   5
         jr   nc,isr_2
         inc  (hl)
-isr_2:  ex   af,af'
+isr_2:  in   a,($AA)            ; Echap : retour au menu
+        ld   b,a
+        and  $F0
+        or   7
+        out  ($AA),a
+        in   a,($A9)
+        ld   c,a
+        ld   a,b
+        out  ($AA),a
+        bit  2,c
+        jp   z,msx_fin
+        ex   af,af'
         push af
         exx
         push bc
@@ -1306,6 +1331,8 @@ partie:
         ldir
         ld   a,($DFC2)
         ld   ($DFC7),a
+        ld   a,(INVINCIBLE)     ; mode cache du jeu SMS : ni coup, ni chute mortelle, pouvoir gratuit
+        ld   ($DFC4),a
         ld   hl,$BB6C
         ld   de,$DFB8
         ld   bc,4
