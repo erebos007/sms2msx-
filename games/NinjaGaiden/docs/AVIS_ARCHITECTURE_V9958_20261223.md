@@ -42,7 +42,7 @@ Ce que cela impose au moteur :
 | Table de sprites `$C300` | `SAT_Upload` seulement (4 parcours) | Libre : la logique ne la consulte pas |
 | Région `$DFF1` | `$0B3D` seulement (recherche dans toute la ROM) | N'agit que sur une attente d'affichage |
 | Parité `$DFF9` | `SAT_Upload` et `$0B3D` seulement (toute la ROM) | Libre |
-| Table de noms en VRAM | 5 lectures de collision | **Contractuelle** : copie RAM exacte |
+| Table de noms en VRAM | 9 sites de lecture (voir REPONSE_CONTOURNER_LE_SHIM_20261223.md) | **Contractuelle** : copie RAM exacte |
 | Boucle `$1A3C` | – | **Contractuelle** : supprime les objets hors écran |
 | Gestionnaire VBlank | Envois vidéo, puis son en banque 7 | Aucune logique vue dans les parties lues ; à confirmer dans les sources |
 
@@ -256,7 +256,7 @@ Ne remplacez pas les 455 instructions d'E/S. Remplacez **les sorties de haut niv
 | `$0B3D` | Attente active | `RET` |
 | `sub_0648`, `$0731`, `VRAM_Copy` | Tuiles et noms | Table « emplacement SMS → cellule du stock », puis marquage |
 | `Palette_Upload` | CRAM | Choix d'une palette précalculée |
-| 5 lectures de VRAM | Collisions, jusqu'à 45 octets par image | Lecture d'une copie RAM de 1 792 octets |
+| 9 sites de lecture de VRAM | Collisions, jusqu'à 45 octets par image | Lecture d'une copie RAM de 1 792 octets |
 | `Gfx_DecodeOp` | Décompression | Hors affichage : identifiant de lot → données déjà converties en ROM |
 
 ### Pièges
