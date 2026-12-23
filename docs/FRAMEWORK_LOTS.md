@@ -1,7 +1,8 @@
 ## 23 décembre 2026 — cadence adaptative en couches
 
 - `src/backend/msx2/adaptive_layers.inc` : logique jamais sautée, base (défilement, sprites) prioritaire sur la couche lourde, une manette mémorisée par tick, dette comptée, chargements suspendus. Module facultatif ; `adaptive.inc`, Penguin Land et Ghouls'n Ghosts inchangés. [Contrat, mesures et limites](FRAMEWORK_ADAPTIVE_LAYERS.md).
-- Fixture openMSX synthétique PASS à 50 et 60 Hz, deux contrôles fautifs détectés. Suite : premier branchement dans Ninja Gaiden, puis comparaison avec GNG13H avant toute migration de GnG.
+- Relecture du même jour : la première version pouvait lancer un pas dans la page encore affichée. Verrou `alay_flip` ajouté, file de manettes simplifiée, option `ALAY_DIRECT` et reprise dans le tick pour le décor animé.
+- Fixture openMSX synthétique PASS à 50 et 60 Hz, trois contrôles fautifs détectés. Suite : premier branchement dans Ninja Gaiden, puis comparaison avec GNG13H avant toute migration de GnG.
 
 ## 18 décembre 2026 — GNG13I, propriété indépendante des sauvegardes
 

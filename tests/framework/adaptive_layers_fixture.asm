@@ -1,8 +1,9 @@
 ; Charge synthetique pour adaptive_layers.inc. Aucun code ni actif de jeu.
 ; Marques lues par openMSX : $2C tick (A = manette), $2D couche de base,
-; $2E couche lourde publiee (A = retard en ticks), $2F ticks dus dans l'IRQ.
+; $2E couche lourde publiee (A = retard en ticks), $2F ticks dus dans l'IRQ,
+; $2B debut d'un pas lourd.
 defc ALAY_BASE = $c200
-defc mode   = $c101     ; 1 = tout ou rien, 2 = couches
+defc mode   = $c101     ; 1 = tout ou rien, 2 = couches, 3 = couches avec reprise
 defc load   = $c102     ; 0 = table, 1 = pointe rattrapable, 2 = surcharge, 3 = chargement
 defc heavy  = $c103     ; pas lourds de 1 ms par mise a jour, 0 = aucune
 defc ticks  = $c104     ; 16 bits
@@ -69,6 +70,7 @@ no_base:
 step:
     call alay_heavy_go
     jr z,tick
+    out ($2b),a
     ld a,10
     call busy
     ld hl,left
@@ -76,21 +78,33 @@ step:
     jr nz,step
     ld a,(heavy)
     ld (hl),a
+    ld a,(alay_age)
+    out ($2e),a             ; bascule demandee avant alay_heavy_end
     call alay_heavy_end
-    out ($2e),a
-    jr tick
+    jp z,tick
+    ld a,(mode)
+    cp 3
+    jp nz,tick
+    call alay_heavy_begin
+    jr step
 
 whole_heavy:
     ld a,(heavy)
     or a
     ret z
     ld b,a
+whole_flip:
+    ld a,(alay_flip)        ; meme contrainte de page que les couches
+    or a
+    jr nz,whole_flip
 whole_step:
     ld a,10
     push bc
     call busy
     pop bc
     djnz whole_step
+    ld a,1
+    ld (alay_flip),a
     ret
 
 logic:

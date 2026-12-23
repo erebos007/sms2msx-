@@ -4,12 +4,14 @@
 ; Principe : la logique ne saute jamais. Une image trop chere retarde d'abord la
 ; couche lourde (bitmap, decor anime), puis la couche de base (defilement, SAT).
 ;
-; Avant inclusion, definir ALAY_BASE : ALAY_SIZE (21) octets de RAM exclusifs.
+; Avant inclusion, definir ALAY_BASE : ALAY_SIZE (20) octets de RAM exclusifs.
 ; Reglages facultatifs :
 ;   ALAY_CAP       presentations de base sautees de suite, au plus (3)
 ;   ALAY_DEBT      ticks en retard conserves, 1 a 8 (8)
 ;   ALAY_AGE       age en ticks a partir duquel la couche lourde est forcee (2)
 ;   ALAY_FORCE     dette a partir de laquelle le forcage s'arrete (2)
+;   ALAY_DIRECT    a definir si la couche lourde est dessinee sur la page visible
+;                  (decor anime) : pas de page a attendre apres alay_heavy_end
 ;
 ; Boucle type :
 ;   tick:  call alay_tick_wait      ; A = manette de CE tick
@@ -18,9 +20,19 @@
 ;          <si couche lourde inactive : figer son etat, call alay_heavy_begin>
 ;   lourd: call alay_heavy_go       ; NZ : executer UN pas court
 ;          jr z,tick
-;          <un pas ; au dernier : publier, call alay_heavy_end>
-;          jr lourd
-; Sans pas a executer, retourner a alay_tick_wait, qui dort jusqu'au prochain tick.
+;          <un pas>
+;          jr <pas restants>,lourd
+;          <demander la bascule de page>
+;          call alay_heavy_end      ; NZ : l'etat dessine est deja depasse
+;          jr z,tick
+;          <figer l'etat courant>, call alay_heavy_begin, jr lourd
+; Le dernier saut est facultatif. Il recupere le temps restant du tick.
+;
+; Page cachee : apres alay_heavy_end, l'ancienne page visible ne redevient libre
+; qu'a la bascule, au VBlank. alay_heavy_go repond Z jusque-la. L'IRQ doit donc
+; basculer la page AVANT d'appeler alay_vblank.
+; Demander la bascule AVANT alay_heavy_end : dans l'ordre inverse, un VBlank entre
+; les deux libererait la page sans l'avoir changee.
 ;
 ; Les pas bornent le retard ajoute a la logique : viser 1 ms ou moins.
 ;
@@ -28,20 +40,19 @@
 ; lourde n'est plus borne. Lire alay_age avant de continuer et refiger l'etat s'il
 ; est trop vieux. Au-dela de ALAY_DEBT, des ticks sont perdus et comptes.
 
-defc ALAY_SIZE    = 21
+defc ALAY_SIZE    = 20
 defc alay_display = ALAY_BASE       ; VBlanks par seconde
 defc alay_game    = ALAY_BASE+1     ; ticks par seconde, <= 2 x alay_display
 defc alay_phase   = ALAY_BASE+2
 defc alay_due     = ALAY_BASE+3     ; ticks dus, non executes
-defc alay_read    = ALAY_BASE+4
-defc alay_write   = ALAY_BASE+5
-defc alay_streak  = ALAY_BASE+6
-defc alay_active  = ALAY_BASE+7     ; couche lourde en cours
-defc alay_age     = ALAY_BASE+8     ; ticks depuis l'etat fige
-defc alay_held    = ALAY_BASE+9     ; horloge suspendue
-defc alay_lost    = ALAY_BASE+10    ; 16 bits : ticks abandonnes, doit rester a 0
-defc alay_spare   = ALAY_BASE+12
-defc alay_pads    = ALAY_BASE+13    ; 8 lectures de manette
+defc alay_last    = ALAY_BASE+4     ; indice de la derniere manette rangee
+defc alay_pads    = ALAY_BASE+5     ; 8 lectures de manette
+defc alay_streak  = ALAY_BASE+13
+defc alay_active  = ALAY_BASE+14    ; couche lourde en cours
+defc alay_age     = ALAY_BASE+15    ; ticks depuis l'etat fige
+defc alay_flip    = ALAY_BASE+16    ; bascule demandee, pas encore faite
+defc alay_held    = ALAY_BASE+17    ; horloge suspendue
+defc alay_lost    = ALAY_BASE+18    ; 16 bits : ticks abandonnes, doit rester a 0
 
 IFNDEF ALAY_CAP
 defc ALAY_CAP = 3
@@ -78,84 +89,89 @@ alay_init:
 ; Le compte est rendu meme horloge suspendue ou dette pleine. Detruit F, BC, DE, HL.
 alay_vblank:
     ld c,a
-    ld b,0
-    ld hl,alay_phase
-    ld a,(alay_game)
-    add a,(hl)
+    xor a
+    ld (alay_flip),a
+    ld d,a
     ld hl,alay_display
+    ld e,(hl)
+    inc hl
+    ld a,(hl)
+    inc hl
+    add a,(hl)
 alay_vblank_next:
-    cp (hl)
-    jr c,alay_vblank_done
-    sub (hl)
-    inc b
-    push af
-    push hl
-    call alay_queue
-    pop hl
-    pop af
+    cp e
+    jr c,alay_vblank_phase
+    sub e
+    inc d
     jr alay_vblank_next
-alay_vblank_done:
-    ld (alay_phase),a
-    ld a,b
-    ret
-
-alay_queue:
+alay_vblank_phase:
+    ld (hl),a
     ld a,(alay_held)
     or a
-    ret nz
+    jr nz,alay_vblank_out
+    ld b,d
+    inc b
+    jr alay_queue_test
+alay_queue:
     ld hl,alay_due
     ld a,(hl)
     cp ALAY_DEBT
     jr nc,alay_drop
     inc (hl)
-    ld hl,alay_write
+    inc hl
     ld a,(hl)
-    ld e,a
     inc a
     and 7
     ld (hl),a
-    ld d,0
-    ld hl,alay_pads
-    add hl,de
+    inc hl
+    add a,l
+    ld l,a
+    jr nc,alay_queue_put
+    inc h
+alay_queue_put:
     ld (hl),c
+alay_queue_test:
+    djnz alay_queue
+alay_vblank_out:
+    ld a,d
     ret
 alay_drop:
     ld hl,(alay_lost)
     inc hl
     ld (alay_lost),hl
-    ret
+    jr alay_queue_test
 
 ; Attend un tick du, le consomme. Sortie : A = manette memorisee pour ce tick.
 ; Retour immediat en rattrapage. Rend la main interruptions actives.
-; Detruit F, C, DE, HL. Ne pas appeler horloge suspendue.
+; Detruit F, HL. Ne pas appeler horloge suspendue.
+alay_tick_sleep:
+    ei
+    halt
 alay_tick_wait:
     di
     ld hl,alay_due
     ld a,(hl)
     or a
-    jr nz,alay_tick_ready
-    ei
-    halt
-    jr alay_tick_wait
-alay_tick_ready:
-    dec (hl)
-    ld hl,alay_read
-    ld a,(hl)
-    ld e,a
-    inc a
-    and 7
+    jr z,alay_tick_sleep
+    dec a
     ld (hl),a
-    ld d,0
-    ld hl,alay_pads
-    add hl,de
-    ld c,(hl)
+    inc hl
+    ; Plus ancienne lecture en attente : derniere - ticks encore dus.
+    sub (hl)
+    neg
+    and 7
+    inc hl
+    add a,l
+    ld l,a
+    jr nc,alay_tick_pad
+    inc h
+alay_tick_pad:
+    ld a,(hl)
     ei
     ld hl,alay_age
     inc (hl)
-    jr nz,alay_tick_out
+    ret nz
     dec (hl)
-alay_tick_out:
-    ld a,c
     ret
 
 ; Apres la logique. NZ (A=1) : presenter la couche de base. Z : la sauter.
@@ -187,10 +203,16 @@ alay_heavy_begin:
 
 ; NZ : un pas lourd peut partir. Z : rien a faire, ou un tick passe avant.
 ; Une couche trop agee avance malgre un tick du, tant que la dette reste faible.
+; Z aussi tant que la page a dessiner est encore affichee (sauf ALAY_DIRECT).
 alay_heavy_go:
     ld a,(alay_active)
     or a
     ret z
+IFNDEF ALAY_DIRECT
+    ld a,(alay_flip)
+    or a
+    jr nz,alay_heavy_no
+ENDIF
     ld a,(alay_due)
     or a
     jr z,alay_heavy_yes
@@ -207,11 +229,17 @@ alay_heavy_yes:
     or a
     ret
 
-; Couche lourde publiee. Sortie : A = son retard en ticks sur la logique.
+; Couche lourde terminee, bascule demandee. Sortie : A = son retard en ticks sur
+; la logique. NZ : la logique a avance depuis l'etat dessine. Detruit F.
 alay_heavy_end:
     xor a
     ld (alay_active),a
+IFNDEF ALAY_DIRECT
+    inc a
+    ld (alay_flip),a
+ENDIF
     ld a,(alay_age)
+    or a
     ret
 
 ; Chargement ou ecran eteint : le temps qui passe n'est plus une dette.
@@ -221,17 +249,15 @@ alay_suspend:
     ld (alay_held),a
     ret
 
-; Fin de chargement : repart sans dette, sans ancienne manette. alay_lost est garde.
-; Rend la main interruptions actives. Detruit AF, HL.
+; Fin de chargement : repart sans dette ni couche en cours. alay_lost est garde.
+; Rend la main interruptions actives. Detruit AF.
 alay_resume:
     di
     xor a
     ld (alay_due),a
     ld (alay_active),a
     ld (alay_streak),a
+    ld (alay_flip),a
     ld (alay_held),a
-    ld hl,(alay_write)      ; L = write, H = streak (0)
-    ld a,l
-    ld (alay_read),a
     ei
     ret

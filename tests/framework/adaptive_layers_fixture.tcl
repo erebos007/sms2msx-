@@ -15,12 +15,13 @@ proc ready {} {
 }
 debug set_bp $::env(BEGIN) {} {
  set t0 [machine_info time]
+ debug set_watchpoint write_io 0x2b {} {mark step}
  debug set_watchpoint write_io 0x2c {} {mark tick}
  debug set_watchpoint write_io 0x2d {} {mark base}
  debug set_watchpoint write_io 0x2e {} {mark heavy}
  debug set_watchpoint write_io 0x2f {} {mark due}
  after time 12 {
-  puts $f [list end [debug read memory 0xc203] [expr {[debug read memory 0xc20a]+256*[debug read memory 0xc20b]}]]
+  puts $f [list end [debug read memory 0xc203] [expr {[debug read memory 0xc212]+256*[debug read memory 0xc213]}]]
   close $f
   exit
  }

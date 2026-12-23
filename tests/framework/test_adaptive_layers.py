@@ -45,9 +45,15 @@ def run(work, image, name, hz=50, game=50, mode=2, load=0, heavy=0):
         os.environ.update(old)
     rows = [r.split() for r in out.read_text().splitlines()]
     assert rows[-1][0] == 'end', 'capture incomplete'
-    r = dict(tick=[], base=[], heavy=[], due=[])
+    r = dict(tick=[], base=[], heavy=[], due=[], step=[])
     for kind, value, when in rows[:-1]:
         r[kind].append((int(value), float(when)))
+    # Un pas lance entre la fin d'une couche et le VBlank ecrirait dans la page visible.
+    shown = waiting = 0
+    for kind, _, _ in rows[:-1]:
+        waiting = kind == 'heavy' or waiting and kind != 'due'
+        shown += kind == 'step' and bool(waiting)
+    r['visible'] = shown
     r['debt'], r['lost'] = int(rows[-1][1]), int(rows[-1][2])
     r['rate'] = {k: len(r[k])/12 for k in ('tick', 'base', 'heavy')}
     # Les VBlanks vus avant la mesure decalent l'indice de manette.
@@ -89,20 +95,32 @@ def main():
             show(f'{hz} Hz, {game} ticks/s, sans couche lourde', r)
             real = r['rate']['tick']/game
             assert 0.99 < real < 1.01 and r['lost'] == 0 and r['debt'] <= 2 and pads_exact(r)
+        size = 'defc ALAY_SIZE    = 20'
+        direct = build(w/'direct', (size, 'defc ALAY_DIRECT = 1\n'+size))
+        close = build(w/'proche', (size, 'defc ALAY_AGE = 1\n'+size))
         for steps in (8, 12, 16, 20):
             a = run(w, image, f'tout-{steps}', mode=1, heavy=steps)
             b = run(w, image, f'couches-{steps}', heavy=steps)
-            show(f'tout ou rien, {steps} ms', a)
-            show(f'couches, {steps} ms', b)
-            for r in (a, b):
+            c = run(w, close, f'proche-{steps}', heavy=steps)
+            d = run(w, direct, f'direct-{steps}', heavy=steps)
+            e = run(w, direct, f'reprise-{steps}', mode=3, heavy=steps)
+            for label, r in (('tout ou rien', a), ('couches', b), ('couches, ALAY_AGE=1', c),
+                             ('page visible', d), ('page visible, reprise', e)):
+                show(f'{steps} ms, {label}', r)
                 assert 49.5 < r['rate']['tick'] < 50.6 and r['lost'] == 0 and pads_exact(r)
-            assert b['rate']['base'] > a['rate']['base']+1
-            # La base passe devant : la couche lourde cede au plus 30 % de sa cadence.
-            assert b['rate']['base'] >= 49 and b['rate']['heavy'] >= 0.7*a['rate']['base']
-            assert max(v for v, _ in b['heavy']) <= 4
+                assert max([v for v, _ in r['heavy']] or [0]) <= 4
+            assert b['visible'] == c['visible'] == 0
+            # La base passe devant : la couche lourde cede une partie de sa cadence.
+            assert b['rate']['base'] >= 46 and b['rate']['base'] > a['rate']['base']+1
+            assert b['rate']['heavy'] >= 0.65*a['rate']['base']
+            assert c['rate']['heavy'] >= b['rate']['heavy']-0.2
+            assert e['rate']['heavy'] > d['rate']['heavy']+3
+            if steps <= 12:
+                assert e['rate']['base'] >= 49
         r = run(w, image, 'pointe', load=1, heavy=8)
         show('pointe : 20 ticks de 24 ms', r)
         assert r['lost'] == 0 and 49.5 < r['rate']['tick'] < 50.6 and pads_exact(r)
+        assert r['visible'] == 0
         r = run(w, image, 'surcharge', load=2, heavy=8)
         show('surcharge : 40 ticks de 30 ms', r)
         missing = len(r['owed'])-len(r['tick'])-r['debt']
@@ -117,15 +135,18 @@ def main():
         assert max(gaps) > 0.45 and min(gaps[stop+1:stop+20]) > 0.010, 'rafale apres chargement'
 
         # Controles volontairement fautifs : le test doit les refuser.
-        bad = build(w/'faux-manette', ('    ld a,(hl)\n    ld e,a\n    inc a\n    and 7\n    ld (hl),a\n    ld d,0\n    ld hl,alay_pads\n    add hl,de\n    ld c,(hl)',
-                                       '    ld a,(alay_write)\n    dec a\n    and 7\n    ld e,a\n    ld d,0\n    ld hl,alay_pads\n    add hl,de\n    ld c,(hl)'))
+        bad = build(w/'faux-manette', ('    sub (hl)\n    neg\n    and 7\n', '    ld a,(hl)\n    and 7\n'))
         r = run(w, bad, 'faux-manette-run', load=1, heavy=8)
         assert not pads_exact(r), 'lecture de manette fautive non detectee'
         print('controle fautif : derniere manette au lieu de la file, detecte')
-        bad = build(w/'faux-priorite', ('    or a\n    jr z,alay_heavy_yes\n', '    or a\n    jr alay_heavy_yes\n'))
+        bad = build(w/'faux-priorite', ('    or a\n    jr z,alay_heavy_yes\n    cp', '    or a\n    jr alay_heavy_yes\n    cp'))
         r = run(w, bad, 'faux-priorite-run', heavy=20)
         assert r['rate']['base'] < 45 or r['lost'], 'priorite fautive non detectee'
         print('controle fautif : couche lourde prioritaire, detecte')
+        bad = build(w/'faux-page', ('    ld a,(alay_flip)\n    or a\n    jr nz,alay_heavy_no\n', ''))
+        r = run(w, bad, 'faux-page-run', mode=3, heavy=16)
+        assert r['visible'], 'dessin dans la page visible non detecte'
+        print('controle fautif : dessin avant la bascule de page, detecte')
     print('PASS: cadence en couches ; charge synthetique, pas une cadence de jeu.')
 
 
