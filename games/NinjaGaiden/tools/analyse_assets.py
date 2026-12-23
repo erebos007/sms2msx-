@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Faisabilite d'un rendu natif V9958 (MSX2+, SCREEN 5, sprites mode 2) a partir des sauvegardes de dump_state.tcl.
-Fond : pixels 4 bits exacts (SCREEN 5) ; la contrainte est la palette de 16 entrees (3 bits par composante) partagee par le fond et les sprites.
-Sprites : mode 2 = 1 couleur par ligne de sprite, 8 sprites par ligne, 32 sprites ; les sprites superposes en mode OR combinent des couleurs.
-Usage : analyse_assets.py <dossier> -> rapport texte."""
+Fond : pixels 4 bits exacts (SCREEN 5) ; palette de 16 entrees (3 bits par composante) partagee par le fond et les sprites.
+Sprites : mode 2 = 1 couleur par ligne de sprite, 8 sprites par ligne, 32 sprites. Decomposition en plans de bits : l'indice de palette v (1 a 15) d'un pixel est la somme des plans
+dont le bit est a 1 ; le plan k est un sprite de couleur 2^k avec CC=1 (sauf le plan de plus bas numero, CC=0) ; l'OR des couleurs reconstitue v (exact). Nombre de plans d'un sprite = longueur en bits de son indice maximal.
+Les couleurs de sprites les plus frequentes recoivent les indices les plus bas pour reduire le nombre de plans. Usage : analyse_assets.py <dossier> -> rapport texte."""
 import sys, glob, os
 from collections import Counter
 
@@ -58,9 +59,9 @@ def fit(counts, limit=16):
     tot = sum(counts.values())
     err = 0.0
     worst = 0.0
-    for c, members, w in [(cc[0], cc[2], cc[1]) for cc in cl]:
-        ent = tuple(int(round(v)) for v in c)
-        for m in members:
+    for cc in cl:
+        ent = tuple(int(round(v)) for v in cc[0])
+        for m in cc[2]:
             if m != ent:
                 dd = d2(m, ent) ** 0.5 * 255.0 / 7.0
                 moved += counts[m]
@@ -78,17 +79,12 @@ def analyse(path):
     bank = 256 if regs[6] & 4 else 0
     out.append('regs R0=%02X R1=%02X R6=%02X R8(sx)=%d R9(sy)=%d ; sprites %s, banque de motifs de sprites %d' % (regs[0], regs[1], regs[6], sx, sy, '8x16' if size16 else '8x8', bank))
     counts = Counter()
-    use = Counter()
-    pal_cells = 0
     for i in range(768):
         lo, hi = names[2 * i], names[2 * i + 1]
         t = lo | ((hi & 1) << 8)
         if t >= 448:
             continue
         base = 16 if hi & 8 else 0
-        if hi & 8:
-            pal_cells += 1
-        use[t] += 1
         for r in tile_rows(raw, t):
             for p in r:
                 counts[rgb(cram[base + p])] += 1
@@ -99,11 +95,8 @@ def analyse(path):
         if y == 0xD0:
             break
         spr.append((y, sat[128 + 2 * i], sat[128 + 2 * i + 1]))
+    vis = []
     sprc = Counter()
-    row_hist = Counter()
-    layers_total = 0
-    lines = [0] * 256
-    visible = 0
     for y, x, n in spr:
         h = 16 if size16 else 8
         top = y + 1
@@ -112,35 +105,38 @@ def analyse(path):
         tiles = [(n & 0xFE) + bank, (n | 1) + bank] if size16 else [n + bank]
         if any(t >= 448 for t in tiles):
             continue
-        visible += 1
         rows = []
         for t in tiles:
             rows += tile_rows(raw, t)
-        need = 1
+        vis.append((top, h, rows))
         for r in rows:
-            cols = set(r) - {0}
-            if cols:
-                row_hist[len(cols)] += 1
-                need = max(need, len(cols))
-                for p in r:
-                    if p:
-                        sprc[rgb(cram[16 + p])] += 1
-        layers_total += need
-        for k in range(h):
-            ly = (top + k) & 255
-            if ly < 192:
-                lines[ly] += need
+            for p in r:
+                if p:
+                    sprc[rgb(cram[16 + p])] += 1
     allc = Counter(counts)
     for c, w in sprc.items():
         allc[c] += w * 4
     n, moved, tot, mean, worst = fit(allc)
-    out.append('palette : fond %d couleurs RGB 3 bits, sprites %d, union %d ; ajustement a 16 entrees (poids : pixels du fond + 4 x pixels de sprites) : %.2f %% des pixels modifies, erreur moyenne %.0f/255 sur ceux-la, maximum %.0f/255' % (bg_colors, len(sprc), n, 100.0 * moved / tot, mean, worst))
-    out.append('cellules du fond qui utilisent la palette des sprites : %d sur 768' % pal_cells)
-    tr = sum(row_hist.values())
-    out.append('sprites SMS visibles : %d (sur %d dans la SAT) ; sprites V9938 si une couche par couleur : %d (limite 32)' % (visible, len(spr), layers_total))
-    if tr:
-        out.append('sprites : lignes non vides par nombre de couleurs : ' + ' '.join('%d:%.1f%%' % (k, 100.0 * row_hist[k] / tr) for k in sorted(row_hist)))
-    out.append('sprites : maximum par ligne avec une couche par couleur : %d (limite 8), lignes au-dessus de 8 : %d sur 192' % (max(lines[:192] or [0]), sum(1 for v in lines[:192] if v > 8)))
+    out.append('palette : fond %d couleurs RGB 3 bits, sprites %d, union %d ; ajustement a 16 entrees : %.2f %% des pixels modifies, erreur moyenne %.0f/255 sur ceux-la, maximum %.0f/255' % (bg_colors, len(sprc), n, 100.0 * moved / tot, mean, worst))
+    order = [c for c, _ in sprc.most_common()]
+    idx = {c: i + 1 for i, c in enumerate(order)}
+    hist = Counter()
+    lines = [0] * 256
+    for top, h, rows in vis:
+        m = 0
+        for r in rows:
+            for p in r:
+                if p:
+                    m = max(m, idx[rgb(cram[16 + p])])
+        need = max(1, m.bit_length())
+        hist[need] += 1
+        for k in range(h):
+            ly = (top + k) & 255
+            if ly < 192:
+                lines[ly] += need
+    tp = sum(k * v for k, v in hist.items())
+    out.append('sprites SMS visibles : %d ; couleurs de sprites %d -> indices 1 a %d ; sprites par nombre de plans (bits) : %s ; plans au total : %d (limite 32)' % (len(vis), len(sprc), len(sprc), ' '.join('%d:%d' % kv for kv in sorted(hist.items())), tp))
+    out.append('sprites : si chaque sprite SMS devient un objet a part, plans maximum sur une ligne : %d (limite 8), lignes au-dessus de 8 : %d sur 192' % (max(lines[:192] or [0]), sum(1 for v in lines[:192] if v > 8)))
     return out
 
 
