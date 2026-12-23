@@ -1,3 +1,8 @@
+## 23 décembre 2026 — cadence adaptative en couches
+
+- `src/backend/msx2/adaptive_layers.inc` : logique jamais sautée, base (défilement, sprites) prioritaire sur la couche lourde, une manette mémorisée par tick, dette comptée, chargements suspendus. Module facultatif ; `adaptive.inc`, Penguin Land et Ghouls'n Ghosts inchangés. [Contrat, mesures et limites](docs/FRAMEWORK_ADAPTIVE_LAYERS.md).
+- Fixture openMSX synthétique PASS à 50 et 60 Hz, deux contrôles fautifs détectés. Suite : premier branchement dans Ninja Gaiden, puis comparaison avec GNG13H avant toute migration de GnG.
+
 ## 18 décembre 2026 — GnG GNG14B, dernier candidat
 
 ROM locale `GNG14B-test.rom`, ASCII8 1 Mio SHA-256 `b82b0ce207eb5121bdaa6050b1ada68f21259022d117810e002d43aaaa96a4ec`. Profil GNG13K + `GNG_LANCE_DIRECT=1`. [Rapport GNG14B](games/GhoulsNGhosts/GNG-14B-LANCE-SAT.md). Coût SAT zone1 6.058→5.527 ms, publications 13.460→14.151/s, ticks stables; états visibles échantillonnés mixtes. Naturel, plantes, sorts et fixture lance PASS, pilote audio inchangé. Conserver GNG13K comme témoin. Prochain chantier: mesurer les mises à jour des poses/SAT et les fenêtres CE sur un parcours naturel plus long.

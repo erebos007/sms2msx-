@@ -28,6 +28,8 @@ Pour un bitmap déjà empaqueté en 4 bits, `python3 tools/mapper/pack_frontend_
 
 L’horloge lit JIFFY et accumule la fraction PAL/NTSC. Après un retard, elle autorise jusqu’à quatre ticks par image présentée et abandonne la dette entière au-delà, en gardant la phase. Les écarts JIFFY sont calculés sur l’octet bas. Les blocages dépassant 255 vblanks nécessitent une réinitialisation de l’horloge. Les tests comparent séparément les ticks et les présentations. Cette synchronisation règle le temps logique dans le budget disponible. Elle ne promet pas 60 images rendues.
 
+Pour garder défilement et sprites fluides quand une partie du rendu est lourde, voir la [cadence en couches](FRAMEWORK_ADAPTIVE_LAYERS.md), facultative.
+
 ```sh
 mkdir -p build
 sh tools/build-framework-rom.sh build/framework-demo tests/framework/demo.asm
