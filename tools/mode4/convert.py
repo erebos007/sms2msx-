@@ -297,8 +297,8 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     pal = choisir(terrain, 16, (0,))   # noir impose : entree 0
     pal += [0] * (16 - len(pal))
 
-    images = [r for r in tous if r[0] >= tick and (fin is None or r[0] <= fin)] if run else choix
-    if run and [r[0] for r in images] != list(range(tick, tick + len(images))):
+    images = [r for r in tous if r[0] >= tick and (fin is None or r[0] <= fin)] if run or fin else choix
+    if (run or fin) and [r[0] for r in images] != list(range(tick, tick + len(images))):
         sys.exit('images non consecutives : relever avec PAS = 1')
 
     # HUD : NSWAP entrees de suite remplacees, la ou le HUD en a le moins besoin
@@ -313,7 +313,7 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     suivi, jeu = [[]] * len(images), None
     cases, en_plus = lire_catalogue(catalogue) if catalogue else ([], [])
     if objets:
-        jeu = sprites.Poses(images, sprites.lire(objets), DIST[:, pal].argmin(1)[cram][16:], en_plus)
+        jeu = sprites.Poses(images, sprites.lire(objets), DIST[:, pal].argmin(1)[cram][16:], en_plus, bool(en_plus) and not run)
         suivi = jeu.suivi
         garde, memo = (hud > 0) @ (DIST == 0)[:, pal], {}   # couleurs du terrain dont le HUD se sert
 
@@ -359,6 +359,12 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
     for z, nom, o in cases:
         if nom not in vus[z]:
             vus[z][nom] = o, cellule({nom & 511: motifs(np.frombuffer(o + bytes(32 * 511), np.uint8))[0]}, nom)
+    if cases:                       # cases connues du seul catalogue : animees si leur motif change pendant le releve
+        base = np.frombuffer(vram, np.uint8)[:16384].reshape(512, 32)
+        change = np.zeros(512, bool)
+        for _, v, _, _ in images:
+            change |= (np.frombuffer(v, np.uint8)[:16384].reshape(512, 32) != base).any(1)
+        animes |= {nom for z, nom, _ in cases if z == 1 and change[nom & 511]}
     groupes = animations(images, vus, animes)
     for z in (2, 0, 1):
         for nom, (_, c) in vus[z].items():

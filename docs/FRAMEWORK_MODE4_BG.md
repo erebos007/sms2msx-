@@ -87,6 +87,8 @@ Interruptions coupées pendant `m4bg_init`, `m4bg_load`, `m4bg_show`, `m4bg_vbla
 
 Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 
+- Sans `--parcours`, `--fin N` lit quand même les images jusqu'à N : palette, tuiles animées et objets immobiles en viennent. Avec un catalogue, seules ses poses sont gardées.
+- Tuile animée : une case connue du seul catalogue est animée aussi, si son motif change pendant le relevé.
 - `convert.py --catalogue CAT.bin` ajoute des tuiles et des poses jamais vues dans le parcours. Enregistrements : `1` (HUD) ou `2` (décor), nom sur 2 octets, 32 octets de tuile ; `3` (pose), clé sur 4 octets, poids sur 4 octets, nombre `n`, `n` × (dy, dx, tuile), `n` × 32 octets.
 - `convert.py --index INDEX.txt` donne le numéro de chaque pose (`clé numéro`) et de chaque tuile animée (`anim groupe phase tuile contenu`), pour faire le lien avec le code du jeu.
 - `$9758` de la banque d'écran : couleur SMS (0 à 31) de chaque couleur MSX, pour les fondus.

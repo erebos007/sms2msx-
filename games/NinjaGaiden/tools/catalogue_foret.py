@@ -38,6 +38,11 @@ for i in range(heros):
     for j in range(k):
         s = 15 * 0x4000 + (t[parties[3 * j + 2]] & 0x3FFF)
         b += rom[s:s + 32]
+for cle in [c for c in vues if 0xC000 <= c < 0x10000]:                      # assemblage fabrique en RAM (boss du 5-3) : dessin fini de la ROM
+    n, parties, _ = vues[cle]
+    fini = [v for c, v in vues.items() if c < 0xC000 and v[1][2::3] == parties[2::3]]
+    if fini:
+        vues[cle] = n, *fini[0][1:]
 for cle, (n, parties, tuiles) in sorted(vues.items()):
     if cle < 0x10000:
         b += struct.pack('<BIIB', 3, cle, max(1, int(n * ech)), len(parties) // 3) + parties + tuiles

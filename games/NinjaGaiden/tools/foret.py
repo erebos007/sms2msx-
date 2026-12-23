@@ -58,23 +58,26 @@ msx_14E2:
     nop
 ''', t, flags=re.S)
             assert k == 1
-            i = t.index('GameMode_Table:\n')            # modes 1 a 10 : une partie
+            i = t.index('GameMode_Table:\n')            # 1 : une partie ; 2 a 8 : la suite ; 9, 10 : le menu
             j = t.index('loc_0EB3:', i)
-            t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + '    db $02\n    dw msx_partie\n' * 10 + t[j:]
+            t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + ''.join(f'    db $02\n    dw msx_{m}\n' for m in ['partie'] + ['suite'] * 7 + ['fin', 'fin']) + t[j:]
         if f.name == 'banque15.asm':                    # region : PAL, sans mesurer la vitesse du processeur
             t = remplace(t, 'b15_loc_BB4E:\n    ld bc,$0A96\n    rst $00', 'b15_loc_BB4E:\n    ld a,$FF\n    jr b15_loc_BB68\n    rst $00')
             t = re.sub(r'(    jr b15_loc_BB68\n)    rst \$00[^\n]*\n    db \d+\n', r'\1    nop\n', t)
         f.write_text(t, encoding='utf8')
 
 
-def tables(rom, index, poses, sortie):
-    rom, sortie = open(rom, 'rb').read(), Path(sortie)
+OCTETS = lambda b: ''.join('        defb ' + ','.join(map(str, b[i:i + 16])) + '\n' for i in range(0, len(b), 16))
+
+
+def table_partie(rom, partie, dossier):
+    """Banque de tables d'une partie, vue en $8000 : poses du heros, poses des autres objets, etapes de l'animation du decor."""
     mot = lambda a: rom[a] | rom[a + 1] << 8
     cles, anim = {}, {}
-    for l in open(index):
+    for l in open(dossier / 'index.txt'):
         q = l.split()
         if q[0] == 'anim':
-            anim[int(q[3]), bytes.fromhex(q[4])] = int(q[1]), int(q[2])
+            anim.setdefault((int(q[1]), int(q[2])), {})[int(q[3])] = bytes.fromhex(q[4])
         else:
             cles[int(q[0])] = int(q[1])
     ninja = [cles.get(0x10000 + i, 255) for i in range(256)]
@@ -82,24 +85,45 @@ def tables(rom, index, poses, sortie):
     pages = sorted({c >> 8 for c in autres})
     haut = [pages.index(h) if h in pages else 255 for h in range(256)]
     page = [autres.get(h << 8 | b, 255) for h in pages for b in range(256)]
-    # etapes de l'animation du stage 0, acte 2 (sub_1983, sub_1992, loc_0B18)
-    d = mot(0x20BC + 2 * 2)
+    d = mot(0x20BC + 2 * partie)                    # sub_1983, sub_1992, loc_0B18
     n, t1, t2, banque = rom[d], mot(d + 1), mot(d + 3), rom[d + 5]
-    etapes = []
+    etapes, melees = [], 0
     for i in range(n):
         dest, source, k = mot(t1 + 4 * i) & 0x3FFF, mot(t1 + 4 * i + 2), rom[mot(t2 + 2 * i)]
-        vus = {anim.get((dest // 32 + j, rom[(s := banque * 0x4000 + (source & 0x3FFF) + 32 * j):s + 32])) for j in range(k)} - {None}
-        assert len(vus) < 2, f'etape {i} : {vus}'
-        etapes.append(vus.pop() if vus else (255, 0))
-    print('animation :', etapes)
+        s = banque * 0x4000 + (source & 0x3FFF)
+        charge = {dest // 32 + j: rom[s + 32 * j:s + 32 * j + 32] for j in range(k)}
+        vus = {g for g, t in anim.items() if all(charge.get(x) == o for x, o in t.items())}
+        vus = {(j, min(p for i, p in vus if i == j)) for j, _ in vus}
+        melees += len(vus) > 2
+        etapes += (sorted(vus) + [(255, 0)] * 2)[:2]
+    if melees:
+        print(f'partie {partie >> 2}-{partie & 3} : {melees} etapes touchent plus de deux groupes, deux suivis')
+    b = bytes(ninja + haut + page).ljust(0x3E00, b'\xff') + bytes(x for e in etapes for x in e)
+    assert len(b) <= 0x4000 and n < 129
+    return b.ljust(0x4000, b'\xff'), n
+
+
+def tables(rom, donnees, sortie):
+    """donnees : un dossier par partie, nomme stage et acte du jeu (02, 03, 11...), avec ps, poses, fixes et index.txt."""
+    rom, sortie = open(rom, 'rb').read(), Path(sortie)
     niv = (0, 2, 5, 7)
     couleurs = b''.join(bytes((niv[c & 3] << 4 | niv[c >> 4], niv[c >> 2 & 3])) for c in range(64))
-    octets = lambda b: ''.join('        defb ' + ','.join(map(str, b[i:i + 16])) + '\n' for i in range(0, len(b), 16))
-    paires = [x for e in etapes for x in e]
-    (sortie / 'tables.inc').write_text('couleurs:\n' + octets(couleurs) + '        align 256\npose_ninja:\n' + octets(ninja) + 'pose_haut:\n' + octets(haut)
-                                       + 'pose_autres:\n' + octets(page) + 'anim_table:\n' + octets(paires))
-    b = len(open(poses, 'rb').read()) // 0x4000
-    (sortie / 'banques.inc').write_text(f'defc B_POSES = 19\ndefc B_FIXES = {19 + b}\ndefc ANIM_N = {n}\n')
+    fiches, suite, banque, vues = [0] * 160, b'', 18, {}
+    for d in sorted(Path(donnees).iterdir()):
+        if not (d / 'ps.bin').exists():
+            continue
+        p = int(d.name[0]) * 4 + int(d.name[1])
+        t, n = table_partie(rom, p, d)
+        f = []
+        for q in ((d / 'ps.bin').read_bytes(), (d / 'poses.bin').read_bytes(), (d / 'fixes.bin').read_bytes(), t):
+            if q not in vues:
+                vues[q], banque, suite = banque, banque + len(q) // 0x4000, suite + q
+            f.append(vues[q])
+        fiches[5 * p:5 * p + 5] = f + [n]
+    assert banque <= 256, f'{banque} banques, 256 au plus'
+    (sortie / 'parties.bin').write_bytes(suite)
+    (sortie / 'tables.inc').write_text('couleurs:\n' + OCTETS(couleurs) + 'parties:                        ; ecran, poses, fixes, tables, etapes ; 0 = absente\n' + OCTETS(fiches))
+    (sortie / 'banques.inc').write_text('defc pose_ninja = $8000\ndefc pose_haut = $8100\ndefc pose_autres = $8200\ndefc anim_table = $BE00\n')
 
 
 def symboles(carte):
@@ -115,14 +139,14 @@ def lier(carte, src):
     s = symboles(carte)
     assert s['msx_bank_a'] == 0xE100 and s['msx_rst0'] == 0xE200
     with open(Path(src) / 'materiel.inc', 'a', encoding='utf8') as m:
-        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_partie'.split():
+        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_partie msx_suite msx_fin'.split():
             m.write(f'{n} equ ${s[n]:04X}\n')
 
 
-def ranger(bins, donnees, sortie):
-    b, d = Path(bins), Path(donnees)
+def ranger(bins, sortie):
+    b = Path(bins)
     lire = lambda p: p.read_bytes()
-    boot, liaison, moteur = lire(b / 'foret_BOOT.bin'), lire(b / 'foret_LIAISON.bin'), lire(b / 'foret_MOTEUR.bin')
+    boot, liaison, moteur, menu = (lire(b / f'foret_{n}.bin') for n in ('BOOT', 'LIAISON', 'MOTEUR', 'MENU'))
     assert len(boot) <= 0x100 and len(liaison) <= 0x800 and len(moteur) <= 0x4000, (len(boot), len(liaison), len(moteur))
     sms = lire(b / 'fixe.bin')
     assert len(sms) == 0x8000
@@ -130,11 +154,10 @@ def ranger(bins, donnees, sortie):
         q = lire(b / f'banque{i:02}.bin')
         assert len(q) == 0x4000, i
         sms += q
-    r = (boot.ljust(0x100, b'\xff') + liaison).ljust(0x4000, b'\xff') + sms + moteur.ljust(0x4000, b'\xff')
-    for n in ('ps', 'poses', 'fixes'):
-        r += lire(d / f'{n}.bin')
+    r = ((boot.ljust(0x100, b'\xff') + liaison).ljust(0x900, b'\xff') + menu).ljust(0x4000, b'\xff') + sms + moteur.ljust(0x4000, b'\xff')
+    r += lire(b / 'parties.bin')
     print(f'liaison {len(liaison)} octets, moteur {len(moteur)}, cartouche {len(r) // 1024} Ko')
-    open(sortie, 'wb').write(r.ljust(0x80000, b'\xff'))
+    open(sortie, 'wb').write(r.ljust(1 << (len(r) - 1).bit_length(), b'\xff'))
 
 
 globals()[sys.argv[1]](*sys.argv[2:])

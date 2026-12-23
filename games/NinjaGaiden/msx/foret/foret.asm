@@ -5,12 +5,11 @@
 ; puis poses et objets fixes. Banque SMS 0 : copiee en RAM, page 0. Banque SMS 1 : page 1, sauf pendant le moteur.
 ; RAM $C000-$DFFF : celle du jeu. $E000-$FFDF : ce fichier et le moteur.
 
-        include "banques.inc"           ; ecrit par foret.py : B_POSES, B_FIXES, ANIM_N
+        include "banques.inc"           ; ecrit par foret.py : adresses de la banque de tables
         include "jeu.inc"               ; adresses du code SMS : Init, GameMode_Loop
 
 defc B_SMS1   = 2
 defc B_MOTEUR = 17
-defc B_ECRAN  = 18
 
 ; ---- jeu
 defc DECOR_X   = $C6C0
@@ -57,6 +56,13 @@ defc R9_VU    = $EFC7           ; et celle de la derniere image
 defc V_R9     = $EFC6           ; ligne du decor en haut de l'image
 defc CASLT    = $EFC8
 defc ECRAN_NEUF = $EFC9        ; pose par sub_14E2 (foret.py) : tout le decor vient de changer
+defc A_ECRAN  = $EFCA           ; banques de la partie en cours : ecran, poses, objets fixes, tables ; etapes d'animation
+defc A_POSES  = $EFCB
+defc A_FIXES  = $EFCC
+defc A_TABLES = $EFCD
+defc A_ANIM   = $EFCE
+defc A_ACTE   = $EFCF           ; acte dont le decor est charge
+defc CHOIX    = $FFE2           ; stage et acte choisis au menu
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
@@ -103,6 +109,8 @@ boot:
         ld   ($FFE1),a          ; slot de la cartouche
         ld   h,$80
         call $0024              ; ENASLT : page 2
+        ei
+        call menu
         di
         ld   hl,$4100           ; la liaison, placee ici par foret.py
         ld   de,$E000
@@ -695,21 +703,14 @@ rend:   pop  iy
 
 ; Le jeu allume l'ecran : le decor est pret dans NOMS.
 allume:
-        ld   hl,(STAGE)
-        ld   a,l
-        or   a
-        jr   nz,autre
-        ld   a,h
-        and  $FE                ; actes 2 et 3
-        cp   2
-        jr   nz,autre
         di
         ld   (SPS),sp
         ld   sp,PILE
         call tout
         ld   a,B_MOTEUR
         call page1
-        call charger
+        call charger            ; retenue : partie sans donnees
+        jp   c,msx_fin
         ld   a,B_SMS1
         call page1
         ld   a,(BANQUE2)
@@ -719,37 +720,33 @@ allume:
         ld   sp,(SPS)
         ei
         ret
-autre:  ld   sp,$C100           ; seule la foret est portee : nouvelle partie
-        xor  a
-        ld   (V_R1),a
-        ld   l,a
-        ld   h,a
-        inc  l
-        ld   (ram_GameMode),hl
-        ei
-        jp   GameMode_Loop
 
-; Modes 1 et suivants du jeu : une partie, comme le debut de Mode4_Cutscene puis Mode_Stage.
+; Mode 1 du jeu : la partie choisie au menu.
 msx_partie:
-        ld   hl,$C100
-        ld   bc,$1EE0
-        xor  a
-        rst  $08
-        ld   a,15
-        call msx_bank_a
-        ld   hl,$BD10
-        ld   de,$DFC0
-        ld   bc,6
-        ldir
-        ld   a,($DFC2)
-        ld   ($DFC7),a
-        ld   hl,$BB6C
-        ld   de,$DFB8
-        ld   bc,4
-        ldir
-        ld   a,2
-        call msx_bank_a
+        ld   a,B_MOTEUR
+        call page1
+        call partie
+        ld   a,B_SMS1
+        call page1
         jp   $1507
+; Modes 2 a 8 : stage termine, le jeu a deja passe au suivant. Les scenes entre stages ne sont pas portees.
+msx_suite:
+        ld   a,1
+        ld   (ram_GameMode),a
+        jp   $1507
+; Modes 9 et 10 : plus de vies, ou fin du jeu : retour au menu
+msx_fin:
+        di
+        ld   a,B_MOTEUR
+        call page1
+        call vdp_defaut
+        xor  a                  ; la cartouche telle qu'a l'allumage, puis le BIOS en page 0
+        call page1
+        ld   ($7000),a
+        in   a,($A8)
+        and  $FC
+        out  ($A8),a
+        jp   0
 
 ; Appele une fois, cartouche en pages 1 et 2, RAM en page 3. Met la RAM en page 0 et y copie la banque SMS 0.
 demarre:
@@ -908,6 +905,9 @@ pas:
         ld   a,(V_R1)
         or   a
         jr   z,pas_9
+        push bc
+        call combat
+        pop  bc
         ld   a,(ECRAN_NEUF)
         or   a
         call nz,ecran
@@ -919,7 +919,7 @@ pas:
         ; attente 3 : tout l'ecran
         ld   hl,PARITE
         inc  (hl)
-        ld   a,B_ECRAN
+        ld   a,(A_ECRAN)
         call m4_bank
         ld   a,(PHASE)
         dec  a
@@ -957,10 +957,36 @@ pas_9:
         ld   (PAS),hl
         ret
 
+; Dernier combat (stage 7) : le jeu passe de l'acte 2 a l'acte 3 et change les motifs du decor sans eteindre l'ecran.
+combat:
+        ld   hl,(STAGE)
+        ld   a,l
+        cp   7
+        ret  nz
+        ld   a,(A_ACTE)
+        cp   h
+        jr   z,cb_1
+        di
+        call charger
+        ei
+        ret
+cb_1:   cp   3                  ; 8-2 choisi au menu : le jeu ne peut y entrer que par la fin du 8-1
+        ret  z
+        ld   hl,(CHOIX)
+        ld   a,h
+        cp   3
+        ret  nz
+        ld   a,l
+        cp   7
+        ret  nz
+        ld   a,1
+        ld   ($C80D),a
+        ret
+
 ; Le heros sort par un bord : le jeu change tout le decor d'un coup, ecran allume.
 ecran:
         push bc
-        ld   a,B_ECRAN
+        ld   a,(A_ECRAN)
         call m4_bank
         call m4bg_redraw
         pop  bc
@@ -1026,16 +1052,31 @@ animer:
         ret  z
         ld   (hl),0
         ld   a,(ANIM_ETAPE)
-        cp   ANIM_N
+        ld   hl,A_ANIM
+        cp   (hl)
         ret  nc
-        add  a,a
         ld   l,a
         ld   h,0
+        add  hl,hl
+        add  hl,hl
         ld   de,anim_table
         add  hl,de
-        ld   a,(hl)             ; groupe, phase ; 255 = ce groupe n'est jamais a l'ecran
+        ld   a,(A_TABLES)
+        call m4_bank
+        ld   b,(hl)             ; deux fois : groupe, phase ; groupe 255 = rien a changer
         inc  hl
-        ld   b,(hl)
+        ld   c,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        ld   e,(hl)
+        ld   a,(A_ECRAN)
+        call m4_bank
+        push de
+        call an_1
+        pop  bc
+an_1:   ld   a,b
+        ld   b,c
         cp   255
         ret  z
         jp   m4ani_set
@@ -1096,7 +1137,11 @@ image:
         xor  a
         ld   (OBJ_NEUF),a
         call m4bg_work
+        ld   a,(A_TABLES)
+        call m4_bank
         call traduire
+        ld   a,(A_ECRAN)
+        call m4_bank
         ld   a,(V_R9)
         ld   (R9_VU),a
         ld   a,(DECOR_X)
@@ -1257,17 +1302,102 @@ initialiser:
         ld   hl,64
         ld   (HUD_DE),hl
         ret
+partie:
+        ld   hl,$C100
+        ld   bc,$1EE0
+        xor  a
+        rst  $08
+        ld   a,15
+        call msx_bank_a
+        ld   hl,$BD10
+        ld   de,$DFC0
+        ld   bc,6
+        ldir
+        ld   a,($DFC2)
+        ld   ($DFC7),a
+        ld   hl,$BB6C
+        ld   de,$DFB8
+        ld   bc,4
+        ldir
+        ld   hl,(CHOIX)
+        ld   (STAGE),hl
+        ld   a,h
+        cp   3
+        ld   a,l
+        jr   z,pt_1
+        cp   7
+        jr   nz,pt_2
+pt_1:   cp   7                  ; stage 7 : toujours par l'acte 2, voir combat
+        jr   nz,pt_3
+        ld   a,2
+        ld   (ACTE),a
+pt_3:   ld   hl,$1BF8           ; combat de fin : le temps, que l'acte precedent aurait mis
+        ld   de,$DFB0
+        ld   bc,5
+        ldir
+pt_2:   ld   a,2
+        jp   msx_bank_a
+
+; Avant de redemarrer pour le menu (il a besoin du BIOS) : interruptions du VDP et defilement a zero.
+vdp_defaut:
+        xor  a
+        ld   b,a
+        call m4bg_wreg
+        ld   a,15               ; interruption de ligne en attente : la lire, sinon le BIOS y tourne sans fin
+        ld   b,1
+        call m4bg_wreg
+        in   a,($99)
+        ld   a,15
+        ld   b,0
+        call m4bg_wreg
+        ld   hl,vdp_zero
+vdef_1: ld   a,(hl)
+        inc  a
+        ret  z
+        dec  a
+        ld   b,0
+        push hl
+        call m4bg_wreg
+        pop  hl
+        inc  hl
+        jr   vdef_1
+vdp_zero:
+        defb 0,1,23,18,19,25,26,27,255
+
 charger:
-        ld   a,B_ECRAN
+        ld   a,(STAGE)
+        and  7
+        add  a,a
+        add  a,a
+        ld   hl,ACTE
+        add  a,(hl)             ; stage * 4 + acte
+        ld   c,a
+        ld   b,0
+        ld   l,a
+        ld   h,b
+        add  hl,hl
+        add  hl,hl
+        add  hl,bc
+        ld   bc,parties
+        add  hl,bc
+        ld   a,(hl)
+        cp   1
+        ret  c
+        ld   de,A_ECRAN
+        ld   bc,5
+        ldir
+        ld   a,(ACTE)
+        ld   (de),a             ; A_ACTE
+        ld   a,(A_ECRAN)
         call m4_bank
         call m4bg_load
         ld   hl,M4BG_CIDX
         ld   de,CIDX
         ld   bc,32
         ldir
-        ld   a,B_POSES
+        ld   a,(A_POSES)
         call m4spr_init
-        ld   a,B_FIXES
+        ld   a,(A_FIXES)
         call m4fix_init
         di
         ld   hl,64
@@ -1285,7 +1415,9 @@ charger:
         ld   (ECRAN_NEUF),a
         inc  a
         ld   (OBJ_NEUF),a
-        jp   m4bg_show
+        call m4bg_show
+        or   a
+        ret
 
 ; ---------------------------------------------------------------- touche P : bouton Pause de la console
 pause:
@@ -1314,4 +1446,6 @@ pause:
         include "mode4_hud.inc"
         include "mode4_anim.inc"
         align 256
-        include "tables.inc"            ; foret.py : couleurs, pose_ninja, pose_haut, pose_autres, anim_table
+        include "tables.inc"            ; foret.py : couleurs, parties
+
+        include "menu.asm"
