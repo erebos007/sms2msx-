@@ -88,7 +88,7 @@ Interruptions coupées pendant `m4bg_init`, `m4bg_load`, `m4bg_show`, `m4bg_vbla
 
 ## Mesures
 
-Décor seul. openMSX, C-BIOS MSX2+ 50 Hz. Ninja Gaiden, stage 1 acte 1 : 2 270 images, 1 280 pixels, 158 colonnes. Terrain comparé au relevé SMS à chaque image, au début et à la fin de son affichage : aucun pixel faux.
+Décor seul. openMSX, C-BIOS MSX2+ 50 Hz. Ninja Gaiden, stage 2-1 (la ville ; stage 1, acte 1 dans la RAM du jeu, qui compte depuis 0) : 2 270 images, 1 280 pixels, 158 colonnes. Terrain comparé au relevé SMS à chaque image, au début et à la fin de son affichage : aucun pixel faux.
 
 | Calcul simulé par pas | Images répétées | Vitesse du parcours |
 |---|---:|---:|
