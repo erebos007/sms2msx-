@@ -93,6 +93,9 @@ defc M4SPR_MAPN = 4096
 defc M4TIL_RAM  = $F500
 defc M4FIX_RAM   = $FA00
 defc M4ANI_RAM   = $0600           ; dans SEG_DECOR
+defc AN_ETAPE    = $0B00           ; animation du decor, dans SEG_DECOR : etape montree, attente, rythme
+defc AN_ATTENTE  = $0B01
+defc AN_RYTHME   = $0B02
 defc M4BG_RAM    = $FC30
 defc M4HUD_RAM   = $FD00
 
@@ -1049,10 +1052,31 @@ animer:
         or   a
         ret  z
         ld   (hl),0
-        ld   a,(ANIM_ETAPE)
-        ld   hl,A_ANIM
+        ld   a,(A_ANIM)
+        or   a
+        ret  z
+        ld   hl,AN_ATTENTE
+        inc  (hl)
+        call m4ani_ready        ; le dessin precedent n'est pas fini : attendre, sans sauter d'etape
+        ret  c
+        ld   a,(AN_RYTHME)      ; un changement de la SMS sur AN_RYTHME
+        ld   hl,AN_ATTENTE
         cp   (hl)
+        jr   z,an_0
         ret  nc
+an_0:   ld   (hl),0
+        ld   hl,AN_ETAPE        ; la suite du jeu, a notre pas ; elle part de celle de la SMS
+        ld   a,(hl)
+        inc  a
+        jr   nz,an_2
+        ld   a,(ANIM_ETAPE)
+an_2:   ld   de,A_ANIM
+        ex   de,hl
+        cp   (hl)
+        ex   de,hl
+        jr   c,an_3
+        xor  a
+an_3:   ld   (hl),a
         ld   l,a
         ld   h,0
         add  hl,hl
@@ -1074,6 +1098,10 @@ an_1:   ld   a,b
         cp   255
         ret  z
         jp   m4ani_set
+
+; Par stage : 1 = rythme de la SMS (12,5 dessins/s), 2 = moitie. Cascades et lave : trop de surface pour tenir 1
+rythmes:
+        defb 1,1,1,2,1,2,1,1
 
 ; ---------------------------------------------------------------- palette : celle du jeu, traduite
 palette:
@@ -1427,6 +1455,20 @@ charger:
         ld   a,(hl)             ; etapes d'animation
         inc  hl
         ld   (A_ANIM),a
+        ld   a,255
+        ld   (AN_ETAPE),a
+        push hl
+        ld   hl,rythmes
+        ld   a,(STAGE)
+        ld   c,a
+        ld   b,0
+        add  hl,bc
+        ld   a,(hl)
+        pop  hl
+        ld   (AN_RYTHME),a
+        xor  a
+        ld   (AN_ATTENTE),a
+        ld   a,(A_ANIM)
         or   a
         jr   z,ch_1
         ld   c,a

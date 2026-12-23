@@ -46,7 +46,7 @@ Le jeu SMS n'est pas un fichier inclus tel quel : c'est son programme réassembl
 
 Touches : flèches, Espace (bouton 1), N (bouton 2), M (les deux boutons au même instant, le pouvoir ninja), Échap (retour au menu, lu à chaque VBlank ; sans effet pendant un chargement, interruptions coupées).
 
-Option « invincible » du menu (touche I) : elle pose `$DFC4`, un drapeau que le jeu SMS lit déjà mais n'écrit jamais. Ni coup, ni chute mortelle, pouvoir gratuit. Ajout MSX, `msx_trou` : au fond d'un trou, le héros resaute, sinon il y resterait. Option éteinte, la logique est celle de la SMS.
+Option « invincible » du menu (touche I) : elle pose `$DFC4`, un drapeau que le jeu SMS lit déjà mais n'écrit jamais. Ni coup, ni chute mortelle, pouvoir gratuit. Ajout MSX, `msx_trou` : au fond d'un trou, le héros resaute, sinon il y resterait. Sur SMS, le bas de l'écran tue, sauf là où la carte donne un écran au-dessous (`sub_1234`, table en `$C6C8` : au 4-1, seulement depuis l'écran 6). Option éteinte, la logique est celle de la SMS.
 
 La table `parties` dit où est la fiche de chaque partie ; `charger` la déplie quand le jeu rallume l'écran, dans un segment de RAM vu en page 0 pendant le moteur.
 Exception : le 8-2 change de décor écran allumé (`combat`). Fin de partie ou fin du jeu : la machine redémarre sur le menu.
@@ -67,13 +67,13 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 ### Les 27 parties
 
 - 26 parcours au hasard de 1 600 pas, un par partie sauf le 8-2 : RAM identique à la SMS, hors écarts connus ci-dessus.
-- 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et eau et lave quand la capture tombe pendant un changement de dessin (voir Limites).
+- 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et décors animés : leur dessin n'est pas toujours au même point que sur SMS (voir Limites).
 - Vitesse 47 à 50 pas par seconde, 26 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
 - Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
 
 ## Limites
 
-- Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : toute la surface bouge, mais un passage complet prend jusqu'à 0,27 s quand l'écran est chargé, contre 0,08 s par dessin sur SMS. Des dessins sont alors sautés, et le changement balaie l'écran colonne par colonne.
+- Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : coulent à la moitié de la vitesse de la SMS (0,16 s par dessin, table `rythmes`), pour ralentir moins quand l'écran est chargé : 0,24 s alors, parfois plus. Aucun dessin n'est sauté. Le changement balaie l'écran colonne par colonne.
 - Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : le changement de décor est immédiat, sans fondu par cases.
 - Un dessin vu sous plusieurs contenus de tuiles ne garde que le plus fréquent.
 - Pas de titre, d'introduction, de scène entre les stages, d'écran « continuer » ni de fin.

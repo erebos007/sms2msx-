@@ -1,16 +1,19 @@
 ; Tuiles animees du decor : feuilles, eau, lave, torches. ASM Z80 (z88dk-z80asm), sans rien de propre a un jeu.
 ; S'utilise avec mode4_bg.inc.
 ;
-; Avant inclusion des fichiers mode4, definir M4ANI_RAM : M4ANI_SIZE (1 120) octets de RAM exclusifs, adresse multiple
+; Avant inclusion des fichiers mode4, definir M4ANI_RAM : M4ANI_SIZE (1 136) octets de RAM exclusifs, adresse multiple
 ; de 256. m4bg_load prepare tout.
 ;
 ;   m4ani_set    A, B    le groupe A (0 a 7) passe a sa phase B. A appeler la ou le jeu SMS renvoie les motifs du groupe.
 ;                        Interruptions permises. Detruit AF, BC, DE et HL
+;   m4ani_ready          retenue si le changement precedent n'est pas encore tout dessine. Detruit AF et HL
+; A chaque changement voulu par le jeu : appeler m4ani_ready ; pret, donner la phase SUIVANTE de la suite du jeu ;
+; sinon attendre le changement d'apres, sans avancer dans la suite. Une eau dont on saute des dessins semble remonter.
 ;
 ; convert.py forme les groupes : des tuiles qui changent toujours ensemble. Seules leurs cases sont redessinees, dans
-; m4bg_idle, donc dans l'attente du pas suivant. Si un passage dure plus de M4ANI_LATE phases, m4bg_pump l'aide pendant les
-; calculs du jeu, au prix de quelques images. Jeu charge : l'animation saute des phases.
-; M4ANI_LATE peut etre defini avant l'inclusion (2 sinon ; 255 = jamais d'aide).
+; m4bg_idle, donc dans l'attente du pas suivant. Apres M4ANI_LATE refus de m4ani_ready, m4bg_pump l'aide pendant les
+; calculs du jeu, au prix de quelques images. Jeu charge : l'animation ralentit.
+; M4ANI_LATE peut etre defini avant l'inclusion (1 sinon ; 255 = jamais d'aide).
 ;
 ; Une grande surface (cascade, lac de lave) coute peu de commandes :
 ;   - des cases identiques l'une sous l'autre forment une bande : une copie pour la premiere, une seconde qui se recopie
@@ -18,11 +21,14 @@
 ;   - une colonne identique a sa voisine de gauche en est la copie ; plusieurs de suite partent en une copie qui se
 ;     recopie elle-meme vers la droite, M4ANI_WIDE cases au plus pour ne pas retenir le VDP.
 ; Un passage va toujours au bout, avec la phase qu'il avait au depart ; le suivant prend la phase du moment.
-; Limite : 7 bandes par colonne ; les suivantes restent figees. Une bande recouverte par un objet fixe aussi.
+; Un objet fixe devant une bande : l'eau est refaite au-dessus et au-dessous, puis dans la sauvegarde de l'objet, et la
+; tranche est recomposee hors ecran (page 1, x 240-255, lignes 112-143) avant d'etre montree : rien ne clignote.
+; Limites : 7 bandes par colonne ; les suivantes restent figees. Une bande que deux objets recouvrent aussi, et la part
+; de decor derriere un objet qui en deborde, ou qui n'a pas sa propre hauteur d'eau au-dessus ou au-dessous.
 
-defc M4ANI_SIZE   = 1120
+defc M4ANI_SIZE   = 1136
 IFNDEF M4ANI_LATE
-defc M4ANI_LATE   = 2
+defc M4ANI_LATE   = 1
 ENDIF
 defc M4ANI_WIDE   = 44                  ; 5 ms environ
 ; M4ANI_RAM : 32 colonnes de 8 x (hauteur en cases, ligne, cellule en phase 0, groupe) ; hauteur 0 = fin
@@ -38,7 +44,16 @@ defc m4ani_mode   = M4ANI_VAR+9         ; 1 = copie de la voisine
 defc m4ani_sub    = M4ANI_VAR+10        ; 1 = reste a etirer la bande
 defc m4ani_clean  = M4ANI_VAR+11        ; 1 = la voisine de gauche est a jour
 defc m4ani_redo   = M4ANI_VAR+12        ; 1 = colonne a reprendre, son contenu a change
-defc m4ani_late   = M4ANI_VAR+13        ; phases recues depuis le debut du passage
+defc m4ani_late   = M4ANI_VAR+13        ; refus de m4ani_ready depuis le debut du passage
+defc m4ani_part   = M4ANI_VAR+14        ; etape d'une bande recouverte, 0 = pas commencee
+defc m4ani_slot   = M4ANI_VAR+96        ; son objet : case, tranche, haut, hauteur
+defc m4ani_k      = M4ANI_VAR+97
+defc m4ani_haut   = M4ANI_VAR+98
+defc m4ani_h      = M4ANI_VAR+99
+defc m4ani_t      = M4ANI_VAR+100       ; la bande : premiere ligne, derniere, cellule
+defc m4ani_l      = M4ANI_VAR+101
+defc m4ani_cel    = M4ANI_VAR+102
+defc m4ani_kt     = M4ANI_VAR+103
 defc m4ani_cmd    = M4ANI_VAR+16        ; 15 registres
 defc m4ani_grps   = M4ANI_VAR+32        ; 8 x : premiere cellule, nombre, decalage de la phase, a redessiner,
                                         ; decalage et activite dans le passage, 2 libres
@@ -246,8 +261,18 @@ m4ani_e1:
         ld   a,1
         ld   (hl),a
         ld   (m4ani_busy),a
+        ret
+
+m4ani_ready:
+        ld   a,(m4ani_busy)
+        or   a
+        ret  z
         ld   hl,m4ani_late
         inc  (hl)
+        jr   nz,m4ani_e2
+        dec  (hl)
+m4ani_e2:
+        scf
         ret
 
 ; Appele par m4bg_idle et m4bg_pump, VDP libre et file de colonnes vide : une copie de plus. Rend Z quand tout est dessine.
@@ -326,6 +351,7 @@ m4ani_c1:                       ; A = colonne + 1
         xor  a
         ld   (m4ani_redo),a
         ld   (m4ani_sub),a
+        ld   (m4ani_part),a
         ld   (m4ani_mode),a
         ld   a,8
         ld   (m4ani_cmd+8),a
@@ -530,7 +556,10 @@ IFDEF M4FIX_RAM
         or   a
         jr   nz,m4ani_r1
         call m4ani_cover
-        jr   c,m4ani_r2
+        jr   z,m4ani_r1
+        dec  a
+        jp   z,m4ani_split
+        jr   m4ani_r2           ; deux objets : bande figee
 ENDIF
 m4ani_r1:
         ld   a,(hl)
@@ -650,7 +679,7 @@ m4ani_t2:
         or   a
         ret
 
-; Retenue si un objet fixe recouvre la bande HL. Garde BC et HL.
+; A = nombre d'objets fixes dessines devant la bande HL, avec Z ; m4ani_slot et la suite : le dernier. Garde BC et HL.
 m4ani_cover:
         push bc
         push hl
@@ -658,16 +687,13 @@ m4ani_cover:
         add  a,a
         add  a,a
         add  a,a
-        ld   c,a                ; hauteur
         inc  l
-        add  a,(hl)
+        ld   d,(hl)             ; D = premiere ligne
+        add  a,d
         dec  a
-        ld   e,a                ; derniere ligne
-        call m4ani_x
-        add  a,7
-        ld   d,a
+        ld   e,a                ; E = derniere
         ld   hl,m4fix_slots
-        ld   b,M4FIX_SLOTS
+        ld   bc,M4FIX_SLOTS*256 ; C = compte
 m4ani_v1:
         push hl
         ld   a,(hl)
@@ -675,51 +701,308 @@ m4ani_v1:
         jr   z,m4ani_v2
         inc  l
         inc  l
-        ld   a,d
-        sub  (hl)
-        inc  l
-        inc  l
-        push af
         ld   a,(hl)
-        add  a,6
-        ld   (m4ani_grp),a
-        pop  af
+        rrca
+        rrca
+        rrca
+        and  31
+        cpl
         push hl
-        ld   hl,m4ani_grp
-        cp   (hl)
+        ld   hl,m4ani_col
+        add  a,(hl)             ; colonne - premiere colonne de l'objet
         pop  hl
-        jr   z,m4ani_v1b
+        and  31
+        cp   5
         jr   nc,m4ani_v2
-m4ani_v1b:
-        dec  l
-        ld   a,e
-        sub  (hl)               ; derniere ligne - haut de l'objet
+        ld   (m4ani_kt),a
         inc  l
-        inc  l
-        push af
         ld   a,(hl)
-        add  a,c
-        sub  2
-        ld   (m4ani_grp),a
-        pop  af
-        ld   hl,m4ani_grp
-        cp   (hl)
-        jr   c,m4ani_v3
+        cp   e
         jr   z,m4ani_v3
+        jr   nc,m4ani_v2        ; tout en dessous
+m4ani_v3:
+        inc  l
+        inc  l
+        add  a,(hl)
+        dec  a
+        cp   d
+        jr   c,m4ani_v2         ; tout au-dessus
+        ld   a,(m4ani_kt)
+        add  a,l
+        add  a,4
+        ld   l,a
+        ld   a,(hl)
+        cp   2                  ; tranche dessinee ?
+        jr   nz,m4ani_v2
+        inc  c
+        ld   a,l
+        and  $F0
+        ld   (m4ani_slot),a
+        ld   a,(m4ani_kt)
+        ld   (m4ani_k),a
 m4ani_v2:
         pop  hl
         ld   a,l
         add  a,16
         ld   l,a
         djnz m4ani_v1
+        ld   a,c
         pop  hl
         pop  bc
         or   a
         ret
-m4ani_v3:
-        pop  hl
-        pop  hl
-        pop  bc
-        scf
+
+; Bande HL, cellule C, un seul objet devant : une copie par etape.
+m4ani_split:
+        ld   a,c
+        ld   (m4ani_cel),a
+        ld   a,(hl)
+        add  a,a
+        add  a,a
+        add  a,a
+        inc  l
+        ld   d,(hl)
+        add  a,d
+        dec  a
+        ld   (m4ani_l),a
+        ld   a,d
+        ld   (m4ani_t),a
+        ld   a,(m4ani_slot)
+        add  a,3
+        ld   l,a
+        ld   h,m4fix_slots/256
+        ld   a,(hl)
+        ld   (m4ani_haut),a
+        inc  l
+        inc  l
+        ld   a,(hl)
+        ld   (m4ani_h),a
+m4ani_p0:
+        ld   hl,m4ani_part
+        inc  (hl)
+        ld   a,(hl)
+        dec  a
+        jr   z,m4ani_p1
+        dec  a
+        jr   z,m4ani_p2
+        dec  a
+        jr   z,m4ani_p3
+        dec  a
+        jr   z,m4ani_p4
+        dec  a
+        jr   z,m4ani_p5
+        dec  a
+        jp   z,m4ani_p6
+        cp   5
+        jp   c,m4ani_p7
+m4ani_pz:
+        xor  a                  ; fini
+        ld   (m4ani_part),a
+        ld   hl,(m4ani_epos)
+        jp   m4ani_r2
+
+m4ani_up:                       ; A = lignes au-dessus de l'objet ; retenue ou Z si aucune
+        ld   a,(m4ani_t)
+        ld   c,a
+        ld   a,(m4ani_haut)
+        sub  c
         ret
+m4ani_p1:                       ; au-dessus : la premiere case...
+        call m4ani_up
+        jp   c,m4ani_p0
+        jp   z,m4ani_p0
+        ld   d,c
+        ld   e,a
+        cp   9
+        jr   c,m4ani_p1b
+        ld   e,8
+m4ani_p1b:
+        xor  a
+; Copie : lignes A et suivantes de la cellule, vers la ligne D ; hauteur E
+m4ani_from:
+        ld   l,a
+        call m4ani_x
+        ld   a,(m4ani_cel)
+        ld   c,a
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   b,a
+        ld   a,c
+        rrca
+        rrca
+        and  $38
+        add  a,l
+        ld   c,a
+        ld   a,1
+        jp   m4ani_send
+m4ani_p2:                       ; ... etiree
+        call m4ani_up
+        jp   c,m4ani_p0
+        sub  8
+        jp   c,m4ani_p0
+        jp   z,m4ani_p0
+        ld   e,a
+m4ani_down:                     ; etire la case de la ligne C sur E lignes de plus
+        ld   a,c
+        add  a,8
+        ld   d,a
+        call m4ani_x
+        ld   b,a
+        xor  a
+        jp   m4ani_send
+m4ani_p3:                       ; au-dessous : la fin d'une case entamee...
+        call m4ani_low
+        jp   c,m4ani_p0
+        jp   z,m4ani_p0
+        ld   b,a
+        ld   a,8
+        sub  b
+        ld   e,a
+        ld   a,b
+        jr   m4ani_from
+m4ani_p4:                       ; ... une case entiere...
+        call m4ani_low2
+        jp   c,m4ani_p0
+        ld   e,8
+        xor  a
+        jr   m4ani_from
+m4ani_p5:                       ; ... etiree
+        call m4ani_low2
+        jp   c,m4ani_p0
+        ld   c,d
+        ld   a,(m4ani_l)
+        sub  d
+        sub  7
+        jp   c,m4ani_p0
+        jp   z,m4ani_p0
+        ld   e,a
+        jr   m4ani_down
+
+; D = premiere ligne sous l'objet, A = son rang dans sa case ; retenue s'il n'y en a pas dans la bande
+m4ani_low:
+        ld   hl,m4ani_h
+        ld   a,(m4ani_haut)
+        add  a,(hl)
+        ret  c
+        ld   d,a
+        ld   a,(m4ani_l)
+        cp   d
+        ret  c
+        ld   a,(m4ani_t)
+        cpl
+        inc  a
+        add  a,d
+        and  7
+        ret
+; D = premiere case entiere sous l'objet ; meme retenue
+m4ani_low2:
+        call m4ani_low
+        ret  c
+        neg
+        and  7
+        add  a,d
+        ret  c
+        ld   d,a
+        ld   a,(m4ani_l)
+        cp   d
+        ret
+
+; L'eau derriere l'objet, prise dans celle qui vient d'etre refaite, passe dans sa sauvegarde
+m4ani_p6:
+        ld   a,(m4ani_h)
+        ld   e,a
+        add  a,7
+        and  $F8
+        ld   d,a                ; D = hauteur en cases entieres
+        ld   a,(m4ani_haut)
+        add  a,e
+        dec  a
+        ld   e,a                ; E = derniere ligne de l'objet
+        ld   a,(m4ani_l)
+        sub  e
+        jp   c,m4ani_pz         ; il deborde de la bande
+        ld   b,a                ; B = lignes au-dessous
+        call m4ani_up
+        jp   c,m4ani_pz
+        cp   d
+        ld   a,(m4ani_haut)
+        jr   c,m4ani_p6b
+        sub  d
+        jr   m4ani_p6c
+m4ani_p6b:
+        ld   e,a
+        ld   a,b
+        cp   d
+        jp   c,m4ani_pz
+        ld   a,e
+        add  a,d
+m4ani_p6c:
+        push ix
+        push af
+        call m4ani_fix
+        pop  af
+        ld   (m4fix_cmd+2),a
+m4ani_fs:
+        pop  ix
+        ld   hl,m4fix_cmd
+        jp   m4bg_send
+m4ani_fix:                      ; commande de sauvegarde de la tranche
+        ld   a,(m4ani_slot)
+        ld   (m4fix_cur),a
+        call m4fix_ix
+        ld   a,(m4ani_k)
+        ld   (m4fix_k),a
+        ld   c,a
+        jp   m4fix_save
+; A = 0 : sauvegarde -> brouillon ; 1 : masque ; 2 : dessin ; 3 : brouillon -> decor
+m4ani_p7:
+        dec  a
+        push ix
+        push af
+        dec  a
+        cp   2
+        jr   c,m4ani_p8
+        call m4ani_fix
+        pop  af
+        or   a
+        jr   nz,m4ani_p9
+        ld   hl,(m4fix_cmd+4)
+        ld   (m4fix_cmd),hl
+        ld   hl,(m4fix_cmd+6)
+        ld   (m4fix_cmd+2),hl
+        ld   a,240
+        ld   (m4fix_cmd+4),a
+        jr   m4ani_fs
+m4ani_p9:
+        ld   hl,(m4fix_cmd)
+        ld   (m4fix_cmd+4),hl
+        ld   hl,(m4fix_cmd+2)
+        ld   (m4fix_cmd+6),hl
+        ld   a,240
+        ld   (m4fix_cmd),a
+        ld   hl,$0100+112
+        ld   (m4fix_cmd+2),hl
+        jr   m4ani_fs
+m4ani_p8:
+        call m4ani_fix
+        pop  af
+        ld   b,(ix+8)
+        ld   c,$91
+        dec  a
+        jr   z,m4ani_p8b
+        ld   b,(ix+6)
+        inc  c
+m4ani_p8b:
+        ld   a,c
+        call m4fix_h
+        call m4fix_geom
+        ld   hl,m4fix_cmd+4
+        ld   a,(hl)
+        and  7
+        add  a,240
+        ld   (hl),a
+        ld   hl,$0100+112
+        ld   (m4fix_cmd+6),hl
+        jr   m4ani_fs
 ENDIF

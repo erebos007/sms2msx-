@@ -19,7 +19,7 @@
 ;
 ; Limites : 32 x 32 pixels, 6 objets a la fois, qui ne se recouvrent pas entre eux. Un personnage passe toujours devant.
 ; Toutes detruisent AF, BC, DE, HL et IX.
-; VRAM, page 1 : lignes 112-143 = decor sauvegarde, lignes 144-255 = dessins et masques.
+; VRAM, page 1 : lignes 112-143 = decor sauvegarde (x 0-239) et brouillon de mode4_anim (x 240-255), lignes 144-255 = dessins et masques.
 
 defc M4FIX_SLOTS = 6
 defc M4FIX_POSES = 15
@@ -450,6 +450,10 @@ m4fix_c2:
 
 ; VDP libre, pas de colonne en attente : une commande de plus. Rend Z quand tout est fait.
 m4fix_scan:
+IFDEF M4ANI_RAM
+        ld   a,1                ; une bande animee en cours sera reprise
+        ld   (m4ani_redo),a
+ENDIF
         push ix
         ld   d,3                ; effacer d'abord
         call m4fix_find
@@ -576,6 +580,14 @@ m4fix_t1:
         ld   (m4fix_seq),a
         ld   a,c
         call m4fix_h
+        call m4fix_geom
+m4fix_send:
+        pop  ix
+        ld   hl,m4fix_cmd
+        jp   m4bg_send
+
+; Source (x en B) et destination de la tranche m4fix_k de l'objet IX, dans le decor
+m4fix_geom:
         ld   a,(ix+2)
         and  7
         ld   e,a
@@ -611,7 +623,4 @@ m4fix_t3:
         ld   l,(ix+3)
         ld   h,0
         ld   (m4fix_cmd+6),hl
-m4fix_send:
-        pop  ix
-        ld   hl,m4fix_cmd
-        jp   m4bg_send
+        ret

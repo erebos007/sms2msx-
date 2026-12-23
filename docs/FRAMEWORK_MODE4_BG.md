@@ -58,7 +58,7 @@ Les relevés, banques, images et ROM contiennent des graphismes du jeu : ne pas 
 1. Définir `M4BG_RAM` (174 octets), puis inclure `mode4_bg.inc`.
 2. `m4bg_init` une fois ; placer la banque de l'écran en `$8000`, puis `m4bg_load` et `m4bg_show`.
 3. À chaque pas du jeu, dans cet ordre : `m4bg_column` pour la colonne que le jeu vient d'écrire, puis `m4bg_scroll`, avec B = position de la caméra (registre 8 SMS changé de signe) et C = registre 9.
-4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes. Avec des tuiles animées, `m4bg_idle` à la place, là seulement : l'animation ne prend alors que du temps perdu. Exception : quand un passage dure plus de `M4ANI_LATE` phases (2 par défaut, 255 = jamais), `m4bg_pump` l'aide pendant les calculs du jeu, au prix de quelques images.
+4. Dans l'attente d'image du jeu, appeler `m4bg_work` en boucle : le temps libre dessine les colonnes. Avec des tuiles animées, `m4bg_idle` à la place, là seulement : l'animation ne prend alors que du temps perdu. Exception : après `M4ANI_LATE` refus de `m4ani_ready` (1 par défaut, 255 = jamais), `m4bg_pump` l'aide pendant les calculs du jeu, au prix de quelques images.
 5. `m4bg_vblank` à chaque VBlank, `m4bg_line` en tête de `H.KEYI`.
 
 Avec des personnages, en plus :
@@ -75,7 +75,7 @@ Avec des objets immobiles (bonus, coffres, portes) :
 
 Avec un HUD qui change (score, temps, barres de vie) : définir `M4HUD_RAM` (130 octets, adresse multiple de 256), inclure `mode4_hud.inc`, et appeler `m4hud_put` là où le jeu SMS écrit ses noms dans les deux rangées du haut. Banque de l'écran en `$8000`. Rien d'autre : `m4bg_load` prépare tout et `m4bg_work` dessine.
 
-Avec des tuiles animées : définir `M4ANI_RAM` (1 120 octets, adresse multiple de 256), inclure `mode4_anim.inc`, et appeler `m4ani_set` (A = groupe, B = phase) là où le jeu SMS renvoie leurs motifs.
+Avec des tuiles animées : définir `M4ANI_RAM` (1 136 octets, adresse multiple de 256), inclure `mode4_anim.inc`, et appeler `m4ani_set` (A = groupe, B = phase) là où le jeu SMS renvoie leurs motifs. Avant, demander `m4ani_ready` : avec la retenue, le dessin précédent n'est pas fini, et il faut attendre le changement suivant **sans avancer dans la suite des phases**. Sauter des phases donne une eau qui semble remonter. Si une grande surface ne tient pas la vitesse d'origine, un rythme plus lent mais régulier se voit moins que des à-coups (exemple : `animer` dans `foret.asm`, un rythme par stage).
 
 **Frameskip adaptatif.** Si le jeu est en retard d'un pas, ou si une image prête attend encore son décor (`m4bg_wants`), ne pas construire l'image de ce pas, trois fois de suite au plus. Les colonnes, elles, sont toujours données. Exemple : `p_3` à `p_5` dans `replay.asm`.
 
@@ -157,7 +157,7 @@ Une colonne se dessine en 7,1 ms quand le Z80 est libre. Rien n'est vérifié su
 
 ## Limites
 
-- Tuiles animées : 8 groupes, 7 bandes par colonne (une bande = des cases identiques l'une sous l'autre, hauteur libre). Au-delà, ou sous un bonus, la case reste figée. Une grande surface (chute d'eau, lave) est étirée par le VDP : une copie par bande, une seule pour plusieurs colonnes semblables. Si un passage dure plus qu'une phase, l'animation en saute. Pas de motifs du HUD changés en cours de jeu.
+- Tuiles animées : 8 groupes, 7 bandes par colonne (une bande = des cases identiques l'une sous l'autre, hauteur libre). Au-delà, la case reste figée. Derrière un bonus, l'eau est recomposée hors écran (page 1, x 240-255, lignes 112-143) ; elle reste figée si deux bonus couvrent la même bande, ou s'il n'y a pas au-dessus ou au-dessous assez d'eau de la même bande. Une grande surface (chute d'eau, lave) est étirée par le VDP : une copie par bande, une seule pour plusieurs colonnes semblables. Si un passage dure plus qu'une phase, l'animation ralentit. Pas de motifs du HUD changés en cours de jeu.
 - HUD : seuls les caractères vus dans le relevé sont convertis. Relever un parcours où ils apparaissent tous.
 - Objets immobiles : 32 × 32 pixels et 15 poses au plus, 6 à la fois, sans recouvrement entre eux. Un personnage passe toujours devant.
 - Sprites SMS de 8 × 8 seulement, 512 plans (réglable par `M4SPR_PLANS`, multiple de 256) et 256 poses par stage au plus, sauf avec `commun.py` (fiches des poses : 16 Ko). Pas de sprite derrière le décor (priorité des tuiles).
