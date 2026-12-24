@@ -9,6 +9,7 @@ O=${NG_OUT:-$PWD/build-foret}; M=../../src/backend/msx2plus
 rm -rf "$O"; mkdir -p "$O/a"
 python3 tools/patch_sources.py "$NG_SRC" "$O/src"
 python3 tools/foret.py adapter "$O/src"
+for f in son son_maj boucles; do sed 's/\r$//' msx/$f.asm > "$O/src/$f.asm"; done
 for f in msx/foret/* $M/*.inc; do sed 's/\r$//' "$f" > "$O/a/$(basename "$f")"; done
 python3 tools/foret.py tables "$NG_ROM" "$NG_DATA" "$O/a"
 cp -r "$NG_SRC" "$O/orig"

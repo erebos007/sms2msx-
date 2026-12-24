@@ -68,8 +68,14 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 
 - 26 parcours au hasard de 1 600 pas, un par partie sauf le 8-2 : RAM identique à la SMS, hors écarts connus ci-dessus.
 - 8 captures par parcours : quelques centaines de pixels d'écart au plus, sauf éclair du pouvoir ninja, et décors animés : leur dessin n'est pas toujours au même point que sur SMS (voir Limites).
-- Vitesse 47 à 50 pas par seconde, 26 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
-- 3-1, le plus chargé : 26 en moyenne, mais 10 à 13 pendant un peu plus du quart du parcours, quand 6 à 9 objets sont à l'écran. Un pas de jeu y prend environ 14 ms sur 20, et une image environ 30.
+- Vitesse 47 à 50 pas par seconde, 29 (3-1) à 47 images par seconde en moyenne, chargements compris. Aucune pose manquante.
+- 3-1, le plus chargé : 29 en moyenne, mais 11 à 17 pendant un peu plus du quart du parcours, quand 6 à 9 objets sont à l'écran. Un pas de jeu y prend environ 14 ms sur 20, et une image environ 30.
+
+### Musique et boucles du jeu (v10)
+
+- `msx/son.asm`, `msx/son_maj.asm` : chemin court du pilote d'origine pour le cas courant (note qui dure, vibrato, enveloppe). Les cas rares restent au code d'origine. Mesuré en jeu sur quatre parties : 1,7 à 1,9 ms par image, contre 2,1 à 2,5.
+- `tests/compare_son.c` fait tourner les deux pilotes côte à côte : toutes les musiques, tous les bruitages, puis des demandes et des pauses au hasard. 2,2 millions d'images : même RAM, même état de la puce, mêmes registres de l'AY.
+- `msx/boucles.asm` : balayage des objets, défilement, apparitions et collisions, déroulés dans les zéros de la fin de la banque 1. RAM et liste d'objets affichés identiques sur les 26 parcours.
 - Son : registres de l'AY comparés à chaque image au calcul octet par octet, 4 parties, 6 042 images : identiques.
 - Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
 

@@ -62,9 +62,43 @@ msx_14E2:
     nop
 ''', t, flags=re.S)
             assert k == 1
+            # boucles sur la table d'objets : versions deroulees de msx/boucles.asm
+            for motif, neuf in (
+                    (r'(Objects_Scan:\n    ld c,\$00\n)    ld hl,ram_Objects[^\n]*\n    ld de,\$0020\n    ld b,\$28\n',
+                     r'\1    call bo_objets\n    jp msx_1A5A\n    nop\n    nop\n'),
+                    (r'(    djnz loc_1A3C\n)', r'\1msx_1A5A:\n'),
+                    (r'loc_1A12:\n    ld a,\(hl\)\n    add a,c\n    ld \(hl\),a\n', 'loc_1A12:\n    jp bo_droite\n'),
+                    (r'loc_1A24:\n    ld a,\(hl\)\n    sub c\n    ld \(hl\),a\n', 'loc_1A24:\n    jp bo_gauche\n'),
+                    (r'loc_2E80:\n    exx\n    bit 0,\(iy\+0\)\n', 'loc_2E80:\n    jp bo_collisions5\n    nop\n    nop\n'),
+                    (r'(    djnz loc_2E80\n)', r'\1msx_2E94:\n'),
+                    (r'loc_2E9F:\n    exx\n    bit 0,\(iy\+0\)\n', 'loc_2E9F:\n    jp bo_collisions10\n    nop\n    nop\n'),
+                    (r'(    djnz loc_2E9F\n)', r'\1msx_2EB0:\n')):
+                t, k = re.subn(motif, neuf, t)
+                assert k == 1, motif
             i = t.index('GameMode_Table:\n')            # 1 : une partie ; 2 a 8 : la suite ; 9, 10 : le menu
             j = t.index('loc_0EB3:', i)
             t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + ''.join(f'    db $02\n    dw msx_{m}\n' for m in ['partie'] + ['suite'] * 7 + ['fin', 'fin']) + t[j:]
+        if f.name == 'banque01.asm':
+            t = remplace(t, 'sub_5313:\n    ld hl,ram_CCA5\n', 'sub_5313:\n    jp bo_apparitions\n')
+            t, k = re.subn(r'    ds \$004E,\$00\n.*?dat_7D84:\n    ds \$007C,\$00\n.*?dat_7E00:\n    ds \$01F0,\$00\n',     # adresses video, pas des donnees
+                           '    ds $000E,$00\ndefc dat_7D84 = $7D84\ndefc dat_7E00 = $7E00\n    include "boucles.asm"\n    ds $7FF0-$,$00\n', t, flags=re.S)
+            assert k == 1
+        if f.name == 'banque07.asm':                    # musique : chemin court, voir msx/son.asm
+            t, k = re.subn(r'Sound_Update:\n    ld hl,ram_C108\n.*?(?=b7_sub_8069:)', 'Sound_Update:\n    include "son_maj.asm"\n    ds $69-$\n', t, flags=re.S)
+            assert k == 1
+# silence : l'original envoie dix octets par OTIR au port $7F
+            t, k = re.subn(r'(b7_loc_8491:\n).*?(?=b7_dat_84A1:)', r'''\1    ld hl,b7_dat_84A1
+    ld b,$0A
+msx_silence:
+    ld a,(hl)
+    inc hl
+    call sn76489
+    djnz msx_silence
+    jp b7_loc_81A6
+    nop
+''', t, flags=re.S)
+            assert k == 1
+            t = remplace(t, '    ds $036D,$FF', '    include "son.asm"\n    ds $4000-$,$FF             ; $ compte depuis le debut de la section')
         if f.name == 'banque15.asm':                    # region : PAL, sans mesurer la vitesse du processeur
             t = remplace(t, 'b15_loc_BB4E:\n    ld bc,$0A96\n    rst $00', 'b15_loc_BB4E:\n    ld a,$FF\n    jr b15_loc_BB68\n    rst $00')
             t = re.sub(r'(    jr b15_loc_BB68\n)    rst \$00[^\n]*\n    db \d+\n', r'\1    nop\n', t)
@@ -247,7 +281,7 @@ def lier(carte, src):
     s = symboles(carte)
     assert s['msx_bank_a'] == 0xE100 and s['msx_rst0'] == 0xE200
     with open(Path(src) / 'materiel.inc', 'a', encoding='utf8') as m:
-        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_trou msx_partie msx_suite msx_fin'.split():
+        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_trou msx_partie msx_suite msx_fin sn76489 SN_OCT SN_REG OBJ_N OBJ_NEUF BRUT'.split():
             m.write(f'{n} equ ${s[n]:04X}\n')
 
 
