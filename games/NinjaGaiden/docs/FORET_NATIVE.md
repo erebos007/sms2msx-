@@ -103,3 +103,11 @@ Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images
 - Pas de titre, d'introduction, de scène entre les stages, d'écran « continuer » ni de fin.
 - Son : conversion approchée vers le PSG du MSX, le bruit partage la voie 3. Jamais comparé à l'oreille.
 - Rien n'est essayé sur une vraie machine.
+
+### Son SCC (v11)
+
+- Au démarrage, `scc_cherche.inc` cherche une cartouche SCC ou SCC+ dans les autres slots, sous-slots compris. Si elle existe, le menu affiche « S : SON SCC » et la touche S permet de revenir au PSG. Sans cartouche, rien ne change.
+- Sur SCC : les trois notes ont les hauteurs exactes de la SMS et le bruit blanc a la voie C du PSG pour lui seul. Sur PSG, la troisième note et le bruit se partagent cette voie.
+- Pas trouvée si elle est dans le même slot primaire que le jeu (cartouche flash avec SCC intégrée, multiplicateur de slots commun aux deux).
+- Mesuré sous openMSX : registres SCC et PSG comparés au calcul à chaque image, aucun écart ; bruit périodique compris, avec des valeurs au hasard, car le jeu ne s'en sert pas. Niveau des notes : 0,3 dB d'écart avec le PSG. Envoi : 0,55 ms par image, 0,48 sur PSG. Images par seconde inchangées.
+- `son_du` : une interruption d'écran en retard pouvait relancer la musique avant la fin du tour en cours, environ une fois par partie. Avec la SCC en page 2, c'était un plantage. Le tour dû est maintenant joué à la suite.

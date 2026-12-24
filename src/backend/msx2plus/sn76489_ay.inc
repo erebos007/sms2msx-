@@ -1,22 +1,14 @@
 ; Puce sonore de la Master System (SN76489) jouee sur le PSG du MSX (AY-3-8910). ASM Z80, rien de propre a un jeu.
 ;
-; Avant inclusion, definir SN_REG : 1 octet de RAM, et SN_OCT : 32 octets, adresse multiple de 32.
-;
 ;   sn_init              silence. Interruptions coupees
-;   sn76489  A           octet que le jeu SMS ecrit sur le port $7F. Preserve tout
 ;   sn_tour              a appeler une fois par image, apres la musique du jeu : envoie a l'AY ce qui a change.
 ;                        Detruit AF, BC, DE et HL
 ;
-; Les jeux reecrivent a chaque image des valeurs qui ne changent pas, et une note en deux octets : sn76489 ne fait que
-; retenir l'octet, le calcul n'a lieu qu'une fois, dans sn_tour.
+; Les octets du jeu sont retenus par sn76489.inc, a inclure avant.
 ; Les hauteurs passent telles quelles : les deux puces divisent la meme horloge par le meme nombre.
 ; Volumes : 2 dB par pas sur SMS, environ 3 sur MSX, au plus proche.
 ; Le SN76489 a une voie de bruit en plus des trois notes : ici elle partage la voie C, au plus fort des deux volumes.
 ; Non rendu : le bruit periodique (joue comme du bruit blanc).
-
-; SN_OCT : + registre (0 a 7), dernier octet avec numero ; + 8 + registre, octet de suite des notes ;
-;          + 16 + registre, non nul si le registre a change
-defc SN_NEUF = SN_OCT+16
 
 sn_init:
         ld   hl,SN_OCT
@@ -78,6 +70,7 @@ sn_t2:  inc  l
         ld   c,9
         ld   a,(SN_OCT+3)
         call nz,sn_vol
+sn_vu_tout:                     ; tout est envoye
         ld   hl,0
         ld   (SN_NEUF),hl
         ld   (SN_NEUF+2),hl
@@ -119,50 +112,6 @@ sn_note:
         ld   d,a
         pop  hl
         ret
-
-sn76489:
-        push hl
-        push af
-        ld   h,a
-        rlca
-        jr   nc,sn_d
-        rlca
-        rlca
-        rlca
-        and  7
-        ld   (SN_REG),a
-sn_c:   add  a,SN_OCT & 255
-        ld   l,a
-        ld   a,h
-        ld   h,SN_OCT/256
-        cp   (hl)
-        jr   z,sn_vu
-        ld   (hl),a
-        res  3,l
-        set  4,l
-        ld   (hl),1
-sn_vu:  pop  af
-        pop  hl
-        ret
-sn_d:   ld   a,(SN_REG)
-        bit  0,a
-        jr   nz,sn_x
-        cp   6
-        jr   z,sn_x
-        or   8
-        jr   sn_c
-sn_x:   rrca                    ; octet de suite d'un volume ou du bruit : il regle les memes bits
-        rrca
-        rrca
-        rrca
-        or   $80
-        ld   l,a
-        ld   a,h
-        and  15
-        or   l
-        ld   h,a
-        ld   a,(SN_REG)
-        jr   sn_c
 
 ; Attenuation A -> L = volume AY. Detruit AF et DE.
 sn_niv: ld   e,a

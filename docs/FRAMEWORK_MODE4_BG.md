@@ -100,7 +100,9 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - `m4bg_pump`, semé dans les longs calculs, lance une cellule de colonne si le VDP est libre. Le constructeur de sprites l'appelle déjà.
 - `m4bg_redraw` redessine tout le décor d'après la table de noms. Obligatoire quand le jeu change d'écran d'un coup sans l'éteindre (porte, passage, salle suivante), sinon l'ancien décor reste affiché alors que les collisions suivent le nouveau. Chercher dans le jeu SMS les routines qui réécrivent toute la table de noms.
 - `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
-- `sn76489_ay.inc` : son SMS vers PSG MSX. `sn_init`, puis `sn76489` avec l'octet dans A : il ne fait que le retenir. Appeler `sn_tour` une fois par image, après la musique du jeu : sans lui, aucun son.
+- `sn76489.inc` : retient ce que le jeu SMS écrit à sa puce sonore (`sn76489`, octet dans A).
+- `sn76489_ay.inc` : l'envoie au PSG. `sn_init` au départ, puis `sn_tour` une fois par image, après la musique.
+- `sn76489_scc.inc`, facultatif : l'envoie à une cartouche SCC (`sn_scc_init`, `sn_scc_tour`, `sn_scc_muet`). `scc_cherche.inc` la trouve au démarrage, BIOS présent. Ce code et la pile doivent être hors de la page 2, et l'interruption ne doit pas rappeler la musique pendant l'envoi.
 - `manette_sms.inc` : clavier et joystick MSX, rendus comme le port $DC de la SMS. `manette` rend A.
 
 ## Commun, propre au jeu, à généraliser

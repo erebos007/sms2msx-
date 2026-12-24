@@ -2,7 +2,7 @@
    meme etat de la puce sonore. Verifie aussi que l'envoi
    limite aux changements (sn_tour) laisse l'AY comme un envoi complet. Aucun fichier du jeu n'est fourni.
    gcc -O2 -I DOSSIER_DE_z80.c compare_son.c -o compare_son
-   ./compare_son jeu.sms banque07.bin foret_LIAISON.bin ADRESSE_sn_tour [graine] */
+   ./compare_son jeu.sms banque07.bin foret_LIAISON.bin foret_MOTEUR.bin ADRESSE_sn_tour [graine] */
 #include "z80.c"
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,11 +75,13 @@ static int compare(const char *ou, int id) {
 }
 static void met(int a, int v) { A.m[a] = B.m[a] = v; }
 int main(int n, char **v) {
-    if (n < 5) return 2;
-    envoi = strtol(v[4], 0, 16); srand(n > 5 ? atoi(v[5]) : 1);
+    if (n < 6) return 2;
+    envoi = strtol(v[5], 0, 16); srand(n > 6 ? atoi(v[6]) : 1);
     init(&A, v[1], 7 * 16384L, 0); init(&B, v[2], 0, 1); init(&C, v[2], 0, 1);
     B.m[0] = 0xC3; B.m[1] = 0; B.m[2] = 0xE2;       /* RST $00 */
     FILE *f = fopen(v[3], "rb"); if (!fread(B.m + 0xE000, 1, 0x800, f)) return 2; fclose(f);
+    f = fopen(v[4], "rb"); if (!fread(B.m + 0x4000, 1, 0x4000, f)) return 2; fclose(f);   /* sn_tour, en page 1 */
+    memcpy(C.m + 0x4000, B.m + 0x4000, 0x4000);
     for (int i = 0; i < 4; i++) { B.m[0xEFE0 + 2 * i] = 0x80 + 32 * i; B.m[0xEFE1 + 2 * i] = 0x9F + 32 * i; }
     memset(B.m + 0xEFF0, 1, 8);                     /* sn_init */
     for (int i = 0; i < 4; i++) compare("depart", 0);

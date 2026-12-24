@@ -70,6 +70,7 @@ defc CHARGEE  = $EFD0           ; stage * 4 + acte + 1 deplie dans SEG_DECOR ; 0
 defc FICHE    = $EFD1           ; banque et adresse de ses objets fixes
 defc CHOIX    = $FFE2           ; stage et acte choisis au menu
 defc INVINCIBLE = $FFE4         ; 1 = option du menu
+defc SN_SCC   = $FFE5           ; slot primaire de la SCC * 16, $FF = PSG seul
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
@@ -131,6 +132,8 @@ boot:
         ld   ($FFE1),a          ; slot de la cartouche
         ld   h,$80
         call $0024              ; ENASLT : page 2
+        ld   a,($FFE1)
+        call scc_cherche
         ei
         call menu
         di
@@ -785,6 +788,7 @@ msx_fin:
         ld   a,B_MOTEUR
         call page1
         call vdp_defaut
+        call sn_scc_muet
         xor  a                  ; la cartouche telle qu'a l'allumage, puis le BIOS en page 0
         call page1
         ld   ($7000),a
@@ -796,6 +800,7 @@ msx_fin:
 demarre_2:
         ld   a,B_MOTEUR
         call page1
+        call son_debut
         call initialiser
         ld   a,B_SMS1
         call page1
@@ -817,7 +822,7 @@ isr_1:  djnz isr_1
         call m4bg_line
         in   a,($99)
         rla
-        jr   nc,isr_fin
+        jp   nc,isr_fin
         ld   hl,DUS
         ld   a,(hl)
         cp   5
@@ -852,6 +857,11 @@ isr_2:  in   a,($AA)            ; Echap : retour au menu
         ld   hl,(PRET)
         ld   (VU),hl
 vb_fin:
+        ld   hl,son_du
+        inc  (hl)
+        ld   a,(hl)
+        dec  a
+        jr   nz,vb_sans         ; la musique de l'image d'avant n'est pas finie : elle fera ce tour ensuite
         ld   a,(P1)
         ld   b,a
         ld   a,(P2)
@@ -862,15 +872,20 @@ vb_fin:
         ld   a,(SEG)
         push af
         call seg_jeu
-        ld   a,B_SMS1
-        call page1
         ld   a,7
         call msx_bank_a
+vb_son: ld   a,B_SMS1
+        call page1
         ei
         call $8000              ; musique et bruitages
-        call sn_tour
+        ld   a,B_MOTEUR
+        call page1
+        call son_envoi
 sn_fait:
         di
+        ld   hl,son_du
+        dec  (hl)
+        jr   nz,vb_son
         pop  af
         call seg_a
         pop  af
@@ -880,6 +895,7 @@ sn_fait:
         call m4_bank
         ld   a,b
         ld   (P1),a
+vb_sans:
         pop  iy
         pop  ix
         pop  hl
@@ -898,8 +914,9 @@ isr_fin:
         ei
         ret
 
+son_du: defb 0                  ; tours de musique dus
         include "manette_sms.inc"
-        include "sn76489_ay.inc"
+        include "sn76489.inc"
 
 LIAISON_FIN:
 
@@ -1409,6 +1426,21 @@ initialiser:
         ld   hl,64
         ld   (HUD_DE),hl
         ret
+
+; Son : sur la SCC si le menu en a garde une, sinon sur le PSG
+son_debut:
+        call sn_init
+        ld   a,(SN_SCC)
+        inc  a
+        ret  z
+        jp   sn_scc_init
+son_envoi:
+        ld   a,(SN_SCC)
+        inc  a
+        jp   z,sn_tour
+        jp   sn_scc_tour
+        include "sn76489_ay.inc"
+        include "sn76489_scc.inc"
 partie:
         ld   hl,$C100
         ld   bc,$1EE0
@@ -1644,6 +1676,7 @@ pause:
         include "tables.inc"            ; foret.py : couleurs, parties
 
         include "menu.asm"
+        include "scc_cherche.inc"
 
 ; Appele une fois, cartouche en pages 1 et 2, RAM en page 3. Met la RAM en page 0 et y copie la banque SMS 0.
 demarre:
@@ -1734,6 +1767,5 @@ de_3:   ld   c,a
         ld   (SEG),a
         ld   a,c
         ld   (SEG_DECOR),a
-        call sn_init
         jp   demarre_2
 
