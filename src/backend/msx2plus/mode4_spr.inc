@@ -184,6 +184,19 @@ m4spr_put:
         ld   b,(hl)
         pop  hl
 m4spr_pose:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_sn)       ; R#18 deplace aussi les sprites
+        or   a
+        jr   z,m4spr_o1
+        push de
+        ld   e,a
+        rla
+        sbc  a,a
+        ld   d,a
+        add  hl,de
+        pop  de
+m4spr_o1:
+ENDIF
         ld   (m4spr_x),hl
         ld   hl,16
         add  hl,de

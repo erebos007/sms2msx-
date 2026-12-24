@@ -95,6 +95,10 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 
 Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images dans les autres salles du tableau. 1 BOSS (156 images sur 1 600) et 8-2 restent en sprites : leurs tirs ou leurs boss bougent à chaque image, et le dessin coûterait plus qu'il ne rapporte.
 
+## MSX2 (V9938), même ROM
+
+Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique à la SMS, hors `$DFF9` (région) et `$C101`, déjà admis sur MSX2+. Images par seconde en moyenne : 1-1 : 20 ; 2-1 : 22 ; 3-1 : 13 ; 4-1 : 21 ; 6-2 : 18 ; les autres parties, de 23 à 47. Vitesse du jeu : 49 à 50 pas par seconde, sauf 3-1 (46). En 3-3 et 6-1 (46 à 47), le MSX2+ ralentit aux mêmes endroits. Le Z80 est saturé dans les stages les plus lents ; le VDP ne l'est pas. Feuilles de la forêt fixes ; eau, lave et pics animés par page neuve, donc un peu en retard.
+
 ## Limites
 
 - Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : coulent à la moitié de la vitesse de la SMS (0,16 s par dessin, table `rythmes`), pour ralentir moins quand l'écran est chargé : 0,24 s alors, parfois plus. Aucun dessin n'est sauté. Le changement balaie l'écran colonne par colonne.

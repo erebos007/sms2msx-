@@ -185,6 +185,19 @@ Principe : la page 2 garde le décor sans objet. Chaque rectangle qui change est
 
 Limites : 8 objets à la fois, 64 pixels de large et 2 816 pixels par pose, 256 lignes de poses par salle ; toujours derrière les sprites ; pas sur des tuiles animées ; pas dans une partie qui défile en largeur ou qui a des objets fixes.
 
+## Défilement sur MSX2 : `mode4_pag.inc`
+
+Le V9938 n'a pas de défilement horizontal matériel, sauf le réglage d'écran `R#18` (−8 à +7 pixels). La même ROM reconnaît la puce : sur V9958, rien ne change.
+
+- La page 0 reste l'anneau où travaillent colonnes, objets fixes et tuiles animées. Les pages 2 et 3 sont montrées tour à tour : l'une glisse par `R#18` pendant que l'autre est préparée 16 pixels plus loin.
+- Seules les bandes qui changent sont recopiées (HMMM). Les copies attendent dans une file ; le VBlank et l'interruption de ligne les lancent.
+- Le jeu n'attend jamais une page : sans page assez proche, l'image est sautée.
+- Tuiles animées : une phase par page neuve, donc plus lentes que sur MSX2+.
+- `M4SKIP_MAX` (`frameskip.inc`) : plus il est grand, mieux le jeu garde sa vitesse quand le Z80 sature, avec moins d'images.
+- Définitions et ordre des appels : en tête du fichier.
+
+Limites : image large de 240 pixels, bords noirs où un sprite peut dépasser un peu ; un demi-tour brusque peut figer le décor un instant ; `R#18` ne doit pas changer pendant une commande du VDP, ce qu'openMSX ne permet pas de vérifier. Rien n'a été essayé sur une vraie machine.
+
 ## Limites
 
 - Tuiles animées : 8 groupes, 7 bandes par colonne (une bande = des cases identiques l'une sous l'autre, hauteur libre). Au-delà, la case reste figée. Derrière un bonus, l'eau est recomposée hors écran (page 1, x 240-255, lignes 112-143) ; elle reste figée si deux bonus couvrent la même bande, ou s'il n'y a pas au-dessus ou au-dessous assez d'eau de la même bande. Une grande surface (chute d'eau, lave) est étirée par le VDP : une copie par bande, une seule pour plusieurs colonnes semblables. Si un passage dure plus qu'une phase, l'animation ralentit. Pas de motifs du HUD changés en cours de jeu.
@@ -196,5 +209,5 @@ Limites : 8 objets à la fois, 64 pixels de large et 2 816 pixels par pose, 256 
 - Si le jeu ne masque pas les 8 pixels de gauche, le V9958 laisse 1 à 7 colonnes à la couleur du bord quand le décalage n'est pas multiple de 8.
 - Vertical : ±16 lignes autour de la position chargée. Un jeu à défilement vertical continu demandera de dessiner les rangées entrantes.
 - Colonnes de droite verrouillées et registres modifiés en cours d'image : refusés ou non gérés.
-- MSX2 (V9938) : pas de défilement horizontal matériel, donc décor fixe seulement. Redessiner l'écran à chaque cran de 8 pixels demanderait environ 0,2 s (704 cellules à 0,3 ms, calculé). Un jeu qui défile demanderait un autre moteur, en SCREEN 4.
+- MSX2 (V9938) : voir « Défilement sur MSX2 ». Sans `mode4_pag.inc`, décor fixe seulement.
 - Tremblement vertical (registre 9 de 240 à 255 ou de 1 à 16) : le HUD suit, comme sur la SMS.

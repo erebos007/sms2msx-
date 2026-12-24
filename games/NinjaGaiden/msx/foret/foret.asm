@@ -82,6 +82,7 @@ defc PILE     = $FFE0
 defc M4BG_MODE   = $62
 defc M4SKIP_DUE  = DUS
 defc M4SKIP_RAM  = SAUTS
+defc M4SKIP_MAX  = 5
 defc M4BG_NAMES  = NOMS
 defc M4SPR_RAM   = $F100
 defc M4SPR_PLANS = 0
@@ -102,6 +103,9 @@ defc AN_RYTHME   = $0B02
 defc M4BG_RAM    = $FC30
 defc M4HUD_RAM   = $FD00
 defc M4MOB_RAM   = $F080
+defc M4PAG_RAM   = $F480          ; MSX2 : defilement par pages
+defc M4PAG_Q     = $FB00
+defc M4PAG_BUF   = $3000          ; dans SEG_DECOR ; jamais en meme temps que M4MOB_BUF
 defc M4MOB_VAR   = $0C00           ; dans SEG_DECOR
 defc M4MOB_BUF   = $3000
 
@@ -896,6 +900,7 @@ sn_fait:
         ld   hl,son_du
         dec  (hl)
         jr   nz,vb_son
+        call m4pag_fin
         pop  af
         call seg_a
         pop  af
@@ -967,7 +972,9 @@ pas:
 pas_4:  call animer
         jr   pas_6
 pas_5:  call palette
-pas_6:  call colonne
+pas_6:  ld   a,(DECOR_X)
+        ld   (m4pag_cur),a
+        call colonne
         call hud
         call image
         jr   pas_9
@@ -1189,6 +1196,10 @@ pa_3:   ld   l,a
 image:
         call m4skip_ask         ; en retard, ou image precedente pas encore montree : sauter celle-ci
         ret  nz
+        ld   a,(DECOR_X)
+        ld   b,a
+        call m4pag_cam
+        jp   nz,m4bg_work       ; MSX2 : aucune page a montrer encore
         xor  a
         ld   (OBJ_NEUF),a
         call m4bg_work
@@ -1224,7 +1235,7 @@ im_1:   push bc
         ld   b,a
         ld   a,(V_R9)
         ld   c,a
-        jp   m4bg_scroll
+        jp   m4bg_scrol2
 
 ; BRUT -> LISTE : nombre, puis adresse de la fiche, x, y
 traduire:
@@ -1502,6 +1513,10 @@ vdp_defaut:
         ld   b,0
         call m4bg_wreg
         ld   hl,vdp_zero
+        ld   a,(m4pag_38)
+        or   a
+        jr   z,vdef_1
+        ld   hl,vdp_zero+3       ; pas de R#25 a R#27
 vdef_1: ld   a,(hl)
         inc  a
         ret  z
@@ -1513,7 +1528,7 @@ vdef_1: ld   a,(hl)
         inc  hl
         jr   vdef_1
 vdp_zero:
-        defb 0,1,23,18,19,25,26,27,255
+        defb 25,26,27,0,1,23,18,19,255
 
 ; La partie STAGE, ACTE : sa fiche (foret.py) est depliee dans SEG_DECOR, deja en page 0. Retenue s'il n'y en a pas.
 charger:
@@ -1622,6 +1637,28 @@ ch_3:   ld   e,(hl)
         ld   (FICHE+1),hl       ; objets fixes
         xor  a
 ch_4:   ld   (M4BG_KEPT),a
+        ld   hl,(STAGE)         ; MSX2 : les parties qui defilent sont montrees par pages
+        ld   a,h
+        cp   3
+        jr   z,ch_5             ; salles de boss
+        ld   a,l
+        cp   7                  ; 8-1
+        jr   z,ch_5
+        cp   6                  ; 7-2
+        jr   nz,ch_6
+        dec  h
+        jr   z,ch_5
+ch_6:   ld   a,(m4pag_38)
+        jr   ch_7
+ch_5:   xor  a
+ch_7:   ld   (m4pag_on),a
+        or   a
+        jr   z,ch_8
+        ld   a,l                ; foret sur MSX2 : pas de feuilles animees, le VDP est pris par le defilement
+        or   a
+        jr   nz,ch_8
+        ld   (A_ANIM),a
+ch_8:
         call m4bg_load
         ld   hl,M4BG_CIDX
         ld   de,CIDX
@@ -1675,6 +1712,7 @@ pause:
         ret
 
         include "mode4_bg.inc"
+        include "mode4_pag.inc"
         include "frameskip.inc"
         include "mode4_spr.inc"
         include "mode4_fix.inc"

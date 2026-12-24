@@ -108,7 +108,7 @@ msx_silence:
 OCTETS = lambda b: ''.join('        defb ' + ','.join(map(str, b[i:i + 16])) + '\n' for i in range(0, len(b), 16))
 
 
-B_POSES, TROU_MOTEUR, TROU_BOOT = 18, 0x2800, 0x1400      # place laissee au moteur (banque 17), au demarrage et au menu (0)
+B_POSES, TROU_MOTEUR, TROU_BOOT = 18, 0x3400, 0x1400      # place laissee au moteur (banque 17), au demarrage et au menu (0)
 
 
 def animations(rom, partie, sortie):

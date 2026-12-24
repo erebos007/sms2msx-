@@ -25,6 +25,9 @@ m4skip_ask:
         jr   z,m4skip_2
         call m4bg_flush         ; l'image precedente attend son decor : le finir
 m4skip_1:
+IFDEF M4PAG_RAM
+        call m4bg_idle          ; en attendant, avancer les pages
+ENDIF
         ld   a,(m4bg_dirty)
         or   a
         jr   z,m4skip_2
