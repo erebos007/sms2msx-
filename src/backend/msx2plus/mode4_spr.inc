@@ -151,6 +151,7 @@ m4spr_begin:
         ld   (m4spr_n),a
         ld   (m4spr_nl),a
         ld   a,c
+        sub  17
         ld   (m4spr_y0),a
         ld   a,(m4spr_lost)
         ld   (m4spr_was),a
@@ -220,70 +221,74 @@ m4spr_p1:
         ld   (m4spr_blk),a
         ld   b,(hl)
         inc  hl
+        ex   de,hl              ; DE = donnees des blocs, B = blocs restants
         ld   ix,m4spr_buf
+        exx                     ; BC' = x, DE' = y + 16 de l'objet, pour tous ses blocs
+        ld   bc,(m4spr_x)
+        ld   de,(m4spr_y)
+        exx
 m4spr_r1:
-        push bc
-        ld   e,(hl)             ; dy
-        inc  hl
-        push hl
-        ld   a,e
+        ld   a,(de)             ; dy
+        inc  de
+        exx
+        ld   l,a
         rla
         sbc  a,a
-        ld   d,a
-        ld   hl,(m4spr_y)
+        ld   h,a
         add  hl,de              ; 1 a 207 si visible
         ld   a,h
         or   a
-        jp   nz,m4spr_r8
         ld   a,l
-        or   a
-        jp   z,m4spr_r8
-        cp   208
+        exx
+        jp   nz,m4spr_r8
+        dec  a
+        cp   207
         jp   nc,m4spr_r8
+        inc  a
         ld   c,a
-        ld   a,(m4spr_y0)
+        ld   a,(m4spr_y0)       ; deja moins 17
         add  a,c
-        sub  17
         cp   216                ; 216 arreterait la table
         jr   nz,m4spr_r2
         inc  a
 m4spr_r2:
         ld   (ix+0),a
-        pop  hl
-        ld   e,(hl)             ; dx
-        push hl
-        ld   a,e
+        ld   a,(de)             ; dx
+        exx
+        ld   l,a
         rla
         sbc  a,a
-        ld   d,a
-        ld   hl,(m4spr_x)
-        add  hl,de
+        ld   h,a
+        add  hl,bc
         ld   a,h
         or   a
         jr   z,m4spr_r3
         inc  a
-        jp   nz,m4spr_r8
+        jp   nz,m4spr_r7
         ld   a,l                ; x negatif : bit EC, 32 pixels vers la gauche
         cp   $F1
-        jp   c,m4spr_r8
+        jp   c,m4spr_r7
         add  a,32
         ld   l,a
         ld   h,$80
 m4spr_r3:
         ld   (ix+1),l
         ld   (ix+2),h
-        pop  hl
-        inc  hl
-        ld   e,(hl)
-        inc  hl
-        ld   (ix+3),e
-        ld   a,(hl)
-        inc  hl
+        exx
+        inc  de
+        ld   a,(de)
+        inc  de
+        ld   l,a
+        ld   (ix+3),a
+        ld   a,(de)
+        inc  de
         ld   (ix+4),a
-        ld   a,(hl)
-        inc  hl
+        ld   a,(de)
+        inc  de
         ld   (ix+5),a
-        push hl
+        push bc
+        push de
+        ld   e,l
         ld   d,e                ; D = plans sur la premiere ligne du bloc ; bit 7 = depassement
         ld   a,(m4spr_tot)
         add  a,e
@@ -347,16 +352,18 @@ m4spr_w6:
         ld   de,6
         add  ix,de
         call m4bg_pump          ; le decor avance pendant ce temps
-        pop  hl
+        pop  de
         pop  bc
         dec  b
         jp   nz,m4spr_r1
         jp   m4spr_emit
-m4spr_r8:                       ; bloc hors ecran
-        pop  hl
-        ld   de,4
-        add  hl,de              ; HL etait sur dx
-        pop  bc
+m4spr_r7:
+        exx
+m4spr_r8:                       ; bloc hors ecran : DE est sur dx
+        inc  de
+        inc  de
+        inc  de
+        inc  de
         dec  b
         jp   nz,m4spr_r1
         jp   m4spr_emit
@@ -372,7 +379,7 @@ m4spr_over:                     ; trop de plans : annule, puis version reduite
         ld   (m4spr_tot),a
         ld   a,1
         ld   (m4spr_miss),a
-        pop  hl
+        pop  de
         pop  bc
         dec  b
         jp   nz,m4spr_r1
@@ -470,14 +477,9 @@ m4spr_e1:
         ld   (m4spr_n),a
         ld   ix,m4spr_buf
 m4spr_e2:
-        ld   a,(ix+0)
-        ld   b,(ix+1)
         exx
-        ld   d,a
-        exx
-        ld   a,b
-        exx
-        ld   e,a
+        ld   d,(ix+0)
+        ld   e,(ix+1)
         exx
         ld   a,(ix+2)
         ld   (m4spr_ec),a

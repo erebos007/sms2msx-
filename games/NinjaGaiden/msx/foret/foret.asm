@@ -68,9 +68,11 @@ defc A_ANIM   = $EFCE           ; etapes d'animation de la partie en cours
 defc A_ACTE   = $EFCF           ; acte dont le decor est charge
 defc CHARGEE  = $EFD0           ; stage * 4 + acte + 1 deplie dans SEG_DECOR ; 0 = aucun
 defc FICHE    = $EFD1           ; banque et adresse de ses objets fixes
+defc NOMS_NEUF = $EFD4         ; <> 0 : NOMS a change depuis la derniere lecture de bo_cases (boucles.asm)
 defc CHOIX    = $FFE2           ; stage et acte choisis au menu
 defc INVINCIBLE = $FFE4         ; 1 = option du menu
 defc SN_SCC   = $FFE5           ; slot primaire de la SCC * 16, $FF = PSG seul
+defc BO_CASES = $FFE6           ; 22 octets, a boucles.asm : adresse et noms des cases sous le heros
 defc SN_BANQUE = P2             ; banque de 16 Ko a remettre en $9000 apres la SCC
 defc CRAM     = $F000
 defc CIDX     = $F020
@@ -462,6 +464,7 @@ vd_1:   ld   a,h
         add  a,NOMS/256-$38
         ld   h,a
         ld   (hl),e
+        ld   (NOMS_NEUF),a      ; A <> 0
         ld   h,d
 vd_2:   inc  hl
         ld   (V_ADR),hl
@@ -624,6 +627,8 @@ nm_4:   xor  a
         jr   nm_3
 
 msx_vclear:                     ; $4000 -> $3F00 octets nuls
+        ld   a,1
+        ld   (NOMS_NEUF),a
         ld   hl,NOMS
         ld   de,NOMS+1
         ld   bc,1791
@@ -1034,7 +1039,9 @@ ecran:
         call m4bg_redraw
         call m4mob_page
         pop  bc
-        xor  a
+        ld   a,1
+        ld   (NOMS_NEUF),a
+        dec  a
         ld   (ECRAN_NEUF),a
         ret
 
@@ -1044,6 +1051,7 @@ colonne:
         ld   a,(hl)
         or   a
         ret  z
+        ld   (NOMS_NEUF),a
         ld   (hl),0
         ld   de,(COL_ADR)       ; adresse VRAM de la rangee 0 ou 2, bit 14 mis
         set  7,e
@@ -1699,7 +1707,9 @@ ch_8:
         ld   c,a
         call m4bg_scroll
         call m4bg_vblank
-        xor  a
+        ld   a,1
+        ld   (NOMS_NEUF),a
+        dec  a
         ld   (DUS),a
         ld   (SAUTS),a
         ld   (ECRAN_NEUF),a

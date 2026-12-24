@@ -18,6 +18,11 @@ def remplace(t, a, b, n=1):
     return t.replace(a, b)
 
 
+def place_libre(t, n, fichier):
+    """Met un fichier dans un trou de n octets laisse par patch_sources.py."""
+    return remplace(t, f'    ds {n}\n', f'bo_trou{n}:\n    include "{fichier}"\n    ds bo_trou{n}+{n}-$\n')
+
+
 def adapter(src):
     src = Path(src)
     for f in sorted(src.glob('banque*.asm')):
@@ -72,9 +77,15 @@ msx_14E2:
                     (r'loc_2E80:\n    exx\n    bit 0,\(iy\+0\)\n', 'loc_2E80:\n    jp bo_collisions5\n    nop\n    nop\n'),
                     (r'(    djnz loc_2E80\n)', r'\1msx_2E94:\n'),
                     (r'loc_2E9F:\n    exx\n    bit 0,\(iy\+0\)\n', 'loc_2E9F:\n    jp bo_collisions10\n    nop\n    nop\n'),
-                    (r'(    djnz loc_2E9F\n)', r'\1msx_2EB0:\n')):
+                    (r'(    djnz loc_2E9F\n)', r'\1msx_2EB0:\n'),
+                    (r'loc_38BB:\n    call msx_names20[^\n]*\n', 'loc_38BB:\n    jp bo_cases\n'),
+                    (r'(    djnz loc_3921\n)', r'\1msx_3928:\n'),
+                    (r'sub_1A84:\n    ld hl,ram_C810\n', 'sub_1A84:\n    jp bo_boites\n'),
+                    (r'sub_00C2:\n    ld hl,ram_C6DF\n', 'sub_00C2:\n    jp bo_compteurs\n')):
                 t, k = re.subn(motif, neuf, t)
                 assert k == 1, motif
+            t = place_libre(t, 564, 'boucles_0.asm')
+            t = place_libre(t, 89, 'boucles_1.asm')
             i = t.index('GameMode_Table:\n')            # 1 : une partie ; 2 a 8 : la suite ; 9, 10 : le menu
             j = t.index('loc_0EB3:', i)
             t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + ''.join(f'    db $02\n    dw msx_{m}\n' for m in ['partie'] + ['suite'] * 7 + ['fin', 'fin']) + t[j:]
@@ -83,6 +94,15 @@ msx_14E2:
             t, k = re.subn(r'    ds \$004E,\$00\n.*?dat_7D84:\n    ds \$007C,\$00\n.*?dat_7E00:\n    ds \$01F0,\$00\n',     # adresses video, pas des donnees
                            '    ds $000E,$00\ndefc dat_7D84 = $7D84\ndefc dat_7E00 = $7E00\n    include "boucles.asm"\n    ds $7FF0-$,$00\n', t, flags=re.S)
             assert k == 1
+            t = remplace(t, 'sub_4D91:\n    ld ix,ram_CAC0\n', 'sub_4D91:\n    jp bo_armes\n    nop\n')
+            t = remplace(t, 'sub_4CAE:\n    ld ix,ram_CA40\n', 'sub_4CAE:\n    jp bo_tirs\n    nop\n')
+            t = remplace(t, '    djnz loc_4CB7\n', '    djnz loc_4CB7\nmsx_4CC2:\n')
+        if f.name == 'banque02.asm':
+            t = remplace(t, '    ld ix,ram_CB80\n    ld de,$0020\n    ld b,$09\n', '    jp bo_ennemis9\n    nop\n    ld de,$0020\n    ld b,$09\n')
+            t = remplace(t, '    ld ix,ram_CB60\n    ld de,$0020\n    ld b,$0A\n', '    jp bo_ennemis10\n    nop\n    ld de,$0020\n    ld b,$0A\n')
+            t, k = re.subn(r'b2_sub_9F1D:\n    nop\n    ld c,\$BF\n', 'b2_sub_9F1D:\n    jp bo_nom\n', t)
+            assert k == 1, 'b2_sub_9F1D'
+            t = remplace(t, 'b2_sub_9F31:\n    ld hl,ram_C818\n', 'b2_sub_9F31:\n    jp bo_armes_objet\n')
         if f.name == 'banque07.asm':                    # musique : chemin court, voir msx/son.asm
             t, k = re.subn(r'Sound_Update:\n    ld hl,ram_C108\n.*?(?=b7_sub_8069:)', 'Sound_Update:\n    include "son_maj.asm"\n    ds $69-$\n', t, flags=re.S)
             assert k == 1
@@ -281,7 +301,7 @@ def lier(carte, src):
     s = symboles(carte)
     assert s['msx_bank_a'] == 0xE100 and s['msx_rst0'] == 0xE200
     with open(Path(src) / 'materiel.inc', 'a', encoding='utf8') as m:
-        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear msx_isr msx_pal msx_objet msx_trou msx_partie msx_suite msx_fin sn76489 SN_OCT SN_REG OBJ_N OBJ_NEUF BRUT'.split():
+        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear NOMS_NEUF ECRAN_NEUF msx_isr msx_pal msx_objet msx_trou msx_partie msx_suite msx_fin sn76489 SN_OCT SN_REG OBJ_N OBJ_NEUF BRUT'.split():
             m.write(f'{n} equ ${s[n]:04X}\n')
 
 

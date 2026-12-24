@@ -79,6 +79,13 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 - Son : registres de l'AY comparés à chaque image au calcul octet par octet, 4 parties, 6 042 images : identiques.
 - Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
 
+### Boucles du jeu, suite (v15)
+
+- `msx/boucles_0.asm`, `msx/boucles_1.asm` : cases sous le héros (relues seulement si le héros a changé de case ou si le décor a changé), ennemis, armes et tirs actifs, boîtes de collision, compteurs, type d'une case du décor lu sans passer par le VDP. Placés dans la place libérée de la banque 0.
+- Toute nouvelle écriture dans la table des noms (`NOMS`) doit poser `NOMS_NEUF` ; `sub_14E2` passe par `ECRAN_NEUF`.
+- Mesuré sur MSX2, par pas de jeu : 3-1 de 6,7 à 5,9 ms ; 6-2 de 6,7 à 5,5 ms.
+- RAM identique à la SMS sur les 26 parcours de 1 200 pas, MSX2 et MSX2+. Tables de sprites identiques avant et après réécriture de la pose, sur 2 669 images communes de six parties (MSX2+).
+
 ### Salles de boss : boss, tirs et flammes en bitmap
 
 `mode4_mob.inc`, voir `docs/FRAMEWORK_MODE4_BG.md`. Même parcours de 1 600 pas, avant et après, sur MSX :
@@ -97,7 +104,7 @@ Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images
 
 ## MSX2 (V9938), même ROM
 
-Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique à la SMS, hors `$DFF9` (région) et `$C101`, déjà admis sur MSX2+. Images par seconde en moyenne : 1-1 : 29 ; 2-1 : 32 ; 3-1 : 19 ; 3-2 : 33 ; 4-1 : 29 ; 6-2 : 25 ; les autres parties, de 33 à 47. Vitesse du jeu : 49 à 50 pas par seconde, sauf 3-3 et 6-1 (46 à 47), où le MSX2+ ralentit aux mêmes endroits. En 3-1, le Z80 reste saturé : un pas y prend 6,7 ms de jeu, 3,8 ms de VBlank et musique, 2 ms d'interruptions de ligne ; le reste seul sert à construire les images. Le VDP, lui, a de la marge. Feuilles de la forêt fixes ; eau, lave et pics animés par page neuve, donc un peu en retard.
+Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique à la SMS, hors `$DFF9` (région) et `$C101`, déjà admis sur MSX2+. Images par seconde en moyenne : 1-1 : 31 ; 2-1 : 35 ; 3-1 : 22 ; 3-2 : 36 ; 4-1 : 32 ; 6-2 : 30 ; les autres parties, de 33 à 47. Vitesse du jeu : 49 à 50 pas par seconde, sauf 3-3 et 6-1 (46 à 47), où le MSX2+ ralentit aux mêmes endroits. En 3-1, le Z80 reste saturé : un pas y prend 5,9 ms de jeu, 3,8 ms de VBlank et musique, 2 ms d'interruptions de ligne ; le reste seul sert à construire les images. Le VDP, lui, a de la marge. Feuilles de la forêt fixes ; eau, lave et pics animés par page neuve, donc un peu en retard.
 
 ## Limites
 

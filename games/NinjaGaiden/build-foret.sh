@@ -9,7 +9,7 @@ O=${NG_OUT:-$PWD/build-foret}; M=../../src/backend/msx2plus
 rm -rf "$O"; mkdir -p "$O/a"
 python3 tools/patch_sources.py "$NG_SRC" "$O/src"
 python3 tools/foret.py adapter "$O/src"
-for f in son son_maj boucles; do sed 's/\r$//' msx/$f.asm > "$O/src/$f.asm"; done
+for f in son son_maj boucles boucles_0 boucles_1; do sed 's/\r$//' msx/$f.asm > "$O/src/$f.asm"; done
 for f in msx/foret/* $M/*.inc; do sed 's/\r$//' "$f" > "$O/a/$(basename "$f")"; done
 python3 tools/foret.py tables "$NG_ROM" "$NG_DATA" "$O/a"
 cp -r "$NG_SRC" "$O/orig"
@@ -19,5 +19,6 @@ echo 'defc ram_GameMode = $DFF2' >> "$O/a/jeu.inc"
 ( cd "$O/a" && $Z -b -m -DRETARD_LIGNE=${NG_RETARD:-6} ${NG_DEFS:-} foret.asm )
 python3 tools/foret.py lier "$O/a/foret.map" "$O/src"
 ( cd "$O/src" && $Z -b -m fixe.asm >/dev/null && mv fixe.bin fixe.map ../a/ )
+awk '$1 ~ /^bo_(ennemis9|ennemis10|armes_objet|nom)$/{printf "%s equ %s\n", $1, $3}' "$O/a/fixe.map" >> "$O/src/materiel.inc"
 for b in 02 03 04 05 06 07 08 09 10 11 12 13 14 15; do ( cd "$O/src" && $Z -b banque$b.asm >/dev/null && mv banque$b.bin ../a/ ); done
 python3 tools/foret.py ranger "$O/a" "$NG_ROM" "$O/foret.rom"
