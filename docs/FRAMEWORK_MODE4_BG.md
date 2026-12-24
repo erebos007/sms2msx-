@@ -14,6 +14,8 @@ Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SC
 | `src/backend/msx2plus/mode4_fix.inc` | moteur Z80 : dessine les objets immobiles (bonus) dans le décor, facultatif |
 | `src/backend/msx2plus/mode4_hud.inc` | moteur Z80 : met à jour le score, le temps et les barres de vie, facultatif |
 | `src/backend/msx2plus/mode4_anim.inc` | moteur Z80 : anime les tuiles du décor (feuilles, eau, torches), facultatif |
+| `src/backend/msx2plus/mode4_ecran.inc` | moteur Z80 : écrans fixes (titre, scènes, textes), sans conversion à l'avance |
+| `tools/mode4/ecrans.py` | choisit les 16 couleurs de chaque écran fixe |
 | `tests/msx2plus/viewer.asm` | exemple complet, le plus court possible |
 | `tests/msx2plus/replay.asm` | rejoue un stage entier : défilement, colonnes entrantes, personnages, frameskip adaptatif |
 | `tools/mode4/pack.py` | assemble la cartouche ASCII16 |
@@ -199,6 +201,20 @@ Le V9938 n'a pas de défilement horizontal matériel, sauf le réglage d'écran 
 - Définitions et ordre des appels : en tête du fichier.
 
 Limites : image large de 240 pixels, bords noirs où un sprite peut dépasser un peu ; un demi-tour brusque peut figer le décor un instant ; `R#18` ne doit pas changer pendant une commande du VDP, ce qu'openMSX ne permet pas de vérifier. Rien n'a été essayé sur une vraie machine.
+
+## Écrans fixes : `mode4_ecran.inc`
+
+Pour un titre, une scène ou un écran de texte. Le code du jeu reste intact : ses écritures en VRAM vont dans une copie en RAM (tuiles et noms), et seules les cases qui changent sont redessinées. MSX2 et MSX2+.
+
+1. Relever chaque écran : une liste `pickle` d'images (numéro, VRAM, CRAM, registres, 256 octets de RAM), format en tête de `ecrans.py`.
+2. `ecrans.py SORTIE.inc CAPTURE…` donne la carte des couleurs de chaque écran. Un écran inconnu reçoit une carte faite sur place, une entrée par couleur, dans l'ordre.
+3. Inclure le module et le fichier produit, puis définir les adresses décrites en tête du module : 2 816 octets de RAM, plus 14 Ko pour les tuiles et 1 Ko de table.
+4. Quand le jeu allume l'écran : `m4ec_allume`. À chaque image : `m4ec_dessine`, puis `m4ec_montre` juste après le retour de trame.
+5. En retard ? Sauter `m4ec_dessine` : les cases en attente seront dessinées au passage suivant, le jeu ne ralentit pas.
+
+- Une tuile est convertie une fois par palette, puis recopiée par le VDP. Les cases sous un sprite sont recomposées par le Z80 : aucun sprite matériel, donc ni limite par ligne ni clignotement.
+- Une couleur qui clignote n'est jamais réunie à une couleur fixe sans pénalité : sinon un détail immobile clignoterait avec elle.
+- Limites : sprites de 8 × 8 et tuiles 0 à 255 pour eux, pas de tuiles retournées ni de priorité du décor sur les sprites, les sprites ne suivent pas le défilement, qui n'est exact que sur fond noir.
 
 ## Limites
 

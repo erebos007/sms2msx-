@@ -23,7 +23,7 @@ defc INV = $D004            ; 1 = invincible
 defc TOUCHE = $D005
 defc SCC_VUE = $D006        ; SN_SCC tel que trouve
 defc TOUCHE_S = $D007
-defc NENT = 27
+defc NENT = 28
 menu:
     di
     ld a,15
@@ -368,7 +368,8 @@ txt_oui:
     db "OUI",0
 txt_echap:
     db "ECHAP : REVENIR A CE MENU",0
-entries:                        ; stage * 4 + acte
+entries:                        ; stage * 4 + acte ; 0 = le jeu depuis l'introduction
+    db 0,"DEBUT ",0
     db 2,"1-1   ",0
     db 3,"1 BOSS",0
     db 5,"2-1   ",0

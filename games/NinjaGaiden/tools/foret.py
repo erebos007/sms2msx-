@@ -86,9 +86,13 @@ msx_14E2:
                 assert k == 1, motif
             t = place_libre(t, 564, 'boucles_0.asm')
             t = place_libre(t, 89, 'boucles_1.asm')
-            i = t.index('GameMode_Table:\n')            # 1 : une partie ; 2 a 8 : la suite ; 9, 10 : le menu
+            i = t.index('GameMode_Table:\n')            # la banque de chaque mode ; son adresse est dans scenes.asm
             j = t.index('loc_0EB3:', i)
-            t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + ''.join(f'    db $02\n    dw msx_{m}\n' for m in ['partie'] + ['suite'] * 7 + ['fin', 'fin']) + t[j:]
+            t = t[:i] + 'GameMode_Table:\n    db $0F,$C0,$BA\n' + ''.join(f'    db ${b:02X}\n    dw msx_mode\n' for b in (3, 4, 2, 15, 5, 3, 2, 3, 4, 3)) + t[j:]
+            t = remplace(t, 'Gfx_LoadStream:\n    ld a,(ram_DFFF)\n', 'Gfx_LoadStream:\n    jp msx_flux\n')
+            for r, n in ('VRAM_Copy', 7), ('VRAM_CopyDI', 13):      # une rangee a la fois ; meme longueur que l'original
+                t, k = re.subn(rf'(\n{r}:\n    push bc\n).*?(    ld bc,\$0040\n)', r'\1    call msx_rangee\n' + '    nop\n' * n + ('    ei\n' if n > 7 else '') + r'\2', t, count=1, flags=re.S)
+                assert k == 1, r
         if f.name == 'banque01.asm':
             t = remplace(t, 'sub_5313:\n    ld hl,ram_CCA5\n', 'sub_5313:\n    jp bo_apparitions\n')
             t, k = re.subn(r'    ds \$004E,\$00\n.*?dat_7D84:\n    ds \$007C,\$00\n.*?dat_7E00:\n    ds \$01F0,\$00\n',     # adresses video, pas des donnees
@@ -128,7 +132,7 @@ msx_silence:
 OCTETS = lambda b: ''.join('        defb ' + ','.join(map(str, b[i:i + 16])) + '\n' for i in range(0, len(b), 16))
 
 
-B_POSES, TROU_MOTEUR, TROU_BOOT = 18, 0x3400, 0x1400      # place laissee au moteur (banque 17), au demarrage et au menu (0)
+B_POSES, TROU_MOTEUR, TROU_BOOT, TROU_SCENES = 18, 0x3400, 0x1400, 0x1200     # place laissee au moteur (banque 17), au demarrage et au menu (0), aux ecrans fixes (31)
 
 
 def animations(rom, partie, sortie):
@@ -250,7 +254,7 @@ def tables(rom, donnees, sortie):
     assert len(tuiles) <= 2048, len(tuiles)
     for a, b in trous(rom, cases, motifs_poses):
         libres.append((1 + a // 0x4000, a % 0x4000, (b - 1) % 0x4000 + 1))
-    libres += [(17, TROU_MOTEUR, 0x4000), (0, TROU_BOOT, 0x4000)] + [(b, 0, 0x4000) for b in range(suivante, 32)]
+    libres += [(17, TROU_MOTEUR, 0x4000), (0, TROU_BOOT, 0x4000)] + [(b, TROU_SCENES if b == 31 else 0, 0x4000) for b in range(suivante, 32)]
     total, pose = sum(c - b for _, b, c in libres), []
 
     def placer(o, pas=1):
@@ -301,16 +305,16 @@ def lier(carte, src):
     s = symboles(carte)
     assert s['msx_bank_a'] == 0xE100 and s['msx_rst0'] == 0xE200
     with open(Path(src) / 'materiel.inc', 'a', encoding='utf8') as m:
-        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear NOMS_NEUF ECRAN_NEUF msx_isr msx_pal msx_objet msx_trou msx_partie msx_suite msx_fin sn76489 SN_OCT SN_REG OBJ_N OBJ_NEUF BRUT'.split():
+        for n in 'msx_wfc msx_sat_upload msx_outi32 msx_names20 msx_vclear NOMS_NEUF ECRAN_NEUF msx_isr msx_pal msx_objet msx_trou msx_mode msx_flux msx_rangee msx_fin sn76489 SN_OCT SN_REG OBJ_N OBJ_NEUF BRUT'.split():
             m.write(f'{n} equ ${s[n]:04X}\n')
 
 
 def ranger(bins, rom, sortie):
     b, rom = Path(bins), open(rom, 'rb').read()
     lire = lambda p: p.read_bytes()
-    boot, liaison, moteur, menu = (lire(b / f'foret_{n}.bin') for n in ('BOOT', 'LIAISON', 'MOTEUR', 'MENU'))
-    assert len(boot) <= 0x100 and len(liaison) <= 0x800 and len(moteur) <= TROU_MOTEUR and 0x900 + len(menu) <= TROU_BOOT, (
-        len(boot), len(liaison), len(moteur), len(menu))
+    boot, liaison, moteur, menu, scenes = (lire(b / f'foret_{n}.bin') for n in ('BOOT', 'LIAISON', 'MOTEUR', 'MENU', 'SCENES'))
+    assert len(boot) <= 0x100 and len(liaison) <= 0x800 and len(moteur) <= TROU_MOTEUR and 0x900 + len(menu) <= TROU_BOOT and len(scenes) <= TROU_SCENES, (
+        len(boot), len(liaison), len(moteur), len(menu), len(scenes))
     sms = lire(b / 'fixe.bin')
     assert len(sms) == 0x8000
     for i in range(2, 16):
@@ -319,6 +323,8 @@ def ranger(bins, rom, sortie):
         sms += q
     r = ((boot.ljust(0x100, b'\xff') + liaison).ljust(0x900, b'\xff') + menu).ljust(0x4000, b'\xff') + sms + moteur.ljust(0x4000, b'\xff')
     r = bytearray((r + lire(b / 'poses.bin')).ljust(0x80000, b'\xff'))
+    assert set(r[31 * 0x4000:31 * 0x4000 + TROU_SCENES]) == {255}
+    r[31 * 0x4000:31 * 0x4000 + len(scenes)] = scenes
     for l in open(b / 'donnees.txt'):
         q, a, o = l.split()
         a, o = int(q) * 0x4000 + int(a), bytes.fromhex(o)
@@ -328,7 +334,7 @@ def ranger(bins, rom, sortie):
             assert set(r[a:a + len(o)]) <= {255}, hex(a)
         r[a:a + len(o)] = o
     assert len(r) == 0x80000, len(r)
-    print(f'liaison {len(liaison)} octets, moteur {len(moteur)}, cartouche {len(r) // 1024} Ko')
+    print(f'liaison {len(liaison)} octets, moteur {len(moteur)}, ecrans fixes {len(scenes)}, cartouche {len(r) // 1024} Ko')
     open(sortie, 'wb').write(r)
 
 

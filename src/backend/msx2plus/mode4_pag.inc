@@ -134,7 +134,17 @@ m4pag_load:
         ldir
         ld   a,(m4pag_on)
         or   a
+        jr   nz,m4pag_ld1
+        ld   a,(m4pag_38)               ; decor fixe apres un decor par pages : revenir a la page 0, sans decalage
+        or   a
         ret  z
+        ld   b,$1F
+        ld   a,2
+        call m4bg_wreg
+        ld   b,0
+        ld   a,18
+        jp   m4bg_wreg
+m4pag_ld1:
         ld   a,(M4BG_EDGE)
         and  15
         ld   b,a
@@ -1056,7 +1066,7 @@ m4pag_l0:
 m4pag_l1:
         in   a,($99)                    ; fin de la ligne 13
         and  $20
-        jr   z,m4pag_l1
+        jp   z,m4pag_l1
         ld   b,11
 m4pag_l2:
         djnz m4pag_l2

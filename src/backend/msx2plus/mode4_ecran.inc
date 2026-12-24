@@ -1,0 +1,1179 @@
+; Ecrans fixes en mode 4 SMS (titre, scenes, textes) sur V9938 et V9958, en SCREEN 5. ASM Z80 (z88dk-z80asm), sans appel
+; BIOS, sans rien de propre a un jeu. Pour les ecrans ou l'image bouge peu : le code du jeu ecrit ses tuiles et ses noms
+; dans une copie en RAM, et seules les cases qui ont change sont redessinees. Les stages, eux, passent par mode4_bg.inc.
+;
+; Avant inclusion, definir :
+;   M4EC_RAM     2 816 octets de RAM exclusifs, adresse multiple de 256
+;   M4EC_TILES   copie des motifs, adresse VRAM 0 a $37FF
+;   M4EC_TAB     1 024 octets de RAM, adresse multiple de 1 024
+;   M4EC_NAMES   table de noms, 28 rangees de 64 octets, adresse multiple de 2 048
+;   M4EC_SALE    7 octets : <> 0 si une case des rangees 4n a 4n+3 a change. A mettre en ecrivant dans M4EC_NAMES
+;   M4EC_SAT     sprites : 64 y, puis 64 fois x et tuile. 8 x 8, tuiles 0 a 255
+; et fournir :
+;   m4ec_cartes  couleurs de chaque ecran, par tools/mode4/ecrans.py : nombre ; puis cle (16 bits), entree MSX des 32
+;                couleurs SMS, couleur SMS a montrer dans chacune des 16 entrees
+;   m4ec_couleurs  64 fois 2 octets, multiple de 256 : couleur SMS -> palette MSX
+;
+;   m4ec_on             registres du VDP, ecran eteint
+;   m4ec_allume  HL     le jeu allume l'ecran, HL = les 32 couleurs ou il va : dessine tout, puis montre
+;   m4ec_tout           tout est a comparer
+;   m4ec_dessine        redessine les cases et les sprites qui ont change
+;   m4ec_montre  HL     a appeler juste apres un VBlank : palette (32 couleurs SMS) et defilement
+; m4ec_x, m4ec_y : registres 8 et 9 de la SMS. Limite : si m4ec_y > 32, le haut de l'ecran montre du vide jusqu'a la
+; rangee 0 (bon pour une image qui descend d'un fond noir). Interruptions permises ; elles ne doivent toucher ni a R#14, ni a R#17.
+; Detruisent tout sauf IY.
+;
+; VRAM : page 0 = l'ecran ; page 1 = une cellule par tuile et palette deja convertie, rangee a son numero.
+
+defc m4ec_vu    = M4EC_RAM              ; noms affiches, 28 x 64
+defc m4ec_faits = M4EC_RAM+$700         ; bits : cellules de la page 1 deja converties, 128
+defc m4ec_sous  = M4EC_RAM+$780         ; bits : cases sous un sprite, 112
+defc m4ec_spr   = M4EC_RAM+$800         ; sprites affiches : y, x, tuile, 0 ; 256
+defc m4ec_buf   = M4EC_RAM+$900         ; 8 lignes de 5 plans
+defc m4ec_carte = M4EC_RAM+$930         ; entree MSX des 32 couleurs, puis couleur SMS des 16 entrees
+defc m4ec_quart = M4EC_RAM+$960         ; comme m4ec_carte, plans dans l'ordre des registres
+defc m4ec_pal   = M4EC_RAM+$980         ; couleurs SMS envoyees, 16
+defc m4ec_cmd   = M4EC_RAM+$990         ; commande du VDP, 15
+defc m4ec_x     = M4EC_RAM+$9A0
+defc m4ec_y     = M4EC_RAM+$9A1
+defc m4ec_vide  = M4EC_RAM+$9A2         ; cellule vide, inutile a dessiner quand l'ecran vient d'etre rempli
+defc m4ec_plein = M4EC_RAM+$9A4         ; 1 = premier dessin
+defc m4ec_colx  = M4EC_RAM+$9A5         ; colonnes de decalage, x 2
+defc m4ec_xvu   = M4EC_RAM+$9A6
+defc m4ec_mode  = M4EC_RAM+$9A7
+defc m4ec_nb    = M4EC_RAM+$9A8         ; sprites visibles
+defc m4ec_chg   = M4EC_RAM+$9A9
+
+m4ec_reg:                               ; registre A = B
+        push af
+        ld   a,b
+        di
+        out  ($99),a
+        pop  af
+        or   $80
+        out  ($99),a
+        ei
+        ret
+
+m4ec_on:
+        ld   hl,m4ec_regs
+me_on1: ld   a,(hl)
+        inc  a
+        ret  z
+        dec  a
+        inc  hl
+        ld   b,(hl)
+        inc  hl
+        call m4ec_reg
+        jr   me_on1
+m4ec_regs:                              ; R#0 d'abord : plus d'interruption de ligne
+        defb 0,$06, 1,$20, 2,$1F, 7,0, 8,$2A, 9,$02, 15,0, 16,0, 18,0, 23,0, 45,0, 46,0, 255
+
+; ---------------------------------------------------------------- premier dessin
+m4ec_allume:
+        call me_carte
+        xor  a
+        ld   hl,m4ec_faits
+        ld   de,m4ec_faits+1
+        ld   bc,$FF
+        ld   (hl),a
+        ldir
+        ld   hl,m4ec_vu
+        ld   de,m4ec_vu+1
+        ld   bc,$6FF
+        ld   (hl),$FF
+        ldir
+        ld   hl,m4ec_spr
+        ld   de,m4ec_spr+1
+        ld   bc,$FF
+        ld   (hl),$E0
+        ldir
+        call m4ec_tout
+        ld   a,1
+        ld   (m4ec_plein),a
+        ld   hl,$FFFF
+        ld   (m4ec_vide),hl
+        ld   (m4ec_pal),hl              ; palette a renvoyer
+        ld   hl,m4ec_pal
+        ld   de,m4ec_pal+1
+        ld   bc,15
+        ld   (hl),$FF
+        ldir
+        ld   a,(m4ec_carte+16)          ; bord : couleur 0 des sprites
+        ld   b,a
+        ld   a,7
+        call m4ec_reg
+        ld   hl,me_fond                 ; page 0 : la couleur 0 du fond
+        ld   de,m4ec_cmd
+        ld   bc,15
+        ldir
+        ld   a,(m4ec_carte)
+        ld   c,a
+        rlca
+        rlca
+        rlca
+        rlca
+        or   c
+        ld   (m4ec_cmd+12),a
+        call me_lance
+        call m4ec_dessine
+        xor  a
+        ld   (m4ec_plein),a
+        call me_libre
+        ld   a,1
+        ld   b,$62
+        jp   m4ec_reg
+me_fond:
+        defb 0,0,0,0, 0,0,0,0, 0,1,0,1, 0,0,$C0
+
+; Couleurs : la carte dont la cle est celle des 32 couleurs en HL ; a defaut, une entree par couleur, dans l'ordre.
+me_carte:
+        push hl
+        call me_cle
+        jr   me_ca8
+me_cle: ex   de,hl                      ; HL = 32 couleurs -> DE = cle
+        ld   hl,0
+        ld   b,32
+me_ca1: push bc
+        ld   b,h
+        ld   c,l
+        add  hl,hl
+        add  hl,bc
+        ld   a,(de)
+        inc  de
+        and  63
+        ld   c,a
+        ld   b,0
+        add  hl,bc
+        pop  bc
+        djnz me_ca1
+        ex   de,hl
+        ret
+me_ca8:
+        ld   hl,m4ec_cartes
+        ld   b,(hl)
+        inc  hl
+me_ca2: ld   a,(hl)
+        inc  hl
+        cp   e
+        jr   nz,me_ca3
+        ld   a,(hl)
+        cp   d
+        jr   z,me_ca4
+me_ca3: push bc
+        ld   bc,49
+        add  hl,bc
+        pop  bc
+        djnz me_ca2
+        pop  hl
+        call me_auto
+        jr   me_ca5
+me_ca4: inc  hl
+        pop  de
+        ld   de,m4ec_carte
+        ld   bc,48
+        ldir
+me_ca5: ld   hl,m4ec_carte              ; m4ec_quart : le rang d'une couleur y a ses quatre bits retournes
+        ld   b,0
+me_ca6: ld   a,b
+        and  15
+        ld   c,a
+        xor  a
+        rr   c
+        rla
+        rr   c
+        rla
+        rr   c
+        rla
+        rr   c
+        rla
+        bit  4,b
+        jr   z,me_ca7
+        add  a,16
+me_ca7: add  a,m4ec_quart & 255
+        ld   e,a
+        ld   d,m4ec_quart/256
+        ld   a,(hl)
+        ld   (de),a
+        inc  hl
+        inc  b
+        bit  5,b
+        jr   z,me_ca6
+        ld   hl,M4EC_TAB                ; octet haut : palettes des deux pixels ; octet bas : leurs plans
+me_ta1: ld   a,h                        ; premier pixel
+        and  2
+        rlca
+        rlca
+        rlca
+        ld   c,a
+        ld   a,l
+        rrca
+        rrca
+        rrca
+        rrca
+        and  15
+        or   c
+        add  a,m4ec_quart & 255
+        ld   e,a
+        ld   d,m4ec_quart/256
+        ld   a,(de)
+        rlca
+        rlca
+        rlca
+        rlca
+        ld   b,a
+        ld   a,h
+        and  1
+        rlca
+        rlca
+        rlca
+        rlca
+        ld   c,a
+me_ta2: ld   a,l                        ; second pixel
+        and  15
+        or   c
+        add  a,m4ec_quart & 255
+        ld   e,a
+        ld   a,(de)
+        or   b
+        ld   (hl),a
+        inc  hl
+        ld   a,l
+        and  15
+        jr   nz,me_ta2
+        ld   a,h
+        cp   M4EC_TAB/256+4
+        jr   nz,me_ta1
+        ret
+; HL = 32 couleurs SMS
+me_auto:
+        push hl
+        ld   hl,m4ec_carte+32
+        ld   de,m4ec_carte+33
+        ld   bc,15
+        ld   (hl),0
+        ldir
+        pop  hl
+        ld   de,m4ec_carte
+        ld   bc,$2000                   ; B = reste, C = entrees prises
+me_au1: push bc
+        push de
+        ld   a,(hl)
+        and  63
+        ld   e,a                        ; deja la ?
+        ld   b,c
+        inc  b
+        ld   d,0
+        push hl
+me_au2: dec  b
+        jr   z,me_au4
+        push de
+        push hl
+        ld   hl,m4ec_carte+32
+        ld   e,d
+        ld   d,0
+        add  hl,de
+        ld   a,(hl)                     ; rang de la couleur de cette entree
+        pop  hl
+        pop  de
+        push hl
+        push bc
+        ld   c,a
+        ld   a,l
+        and  31
+        ld   b,a                        ; HL est aligne sur 32
+        ld   a,l
+        sub  b
+        add  a,c
+        ld   l,a
+        ld   a,(hl)
+        pop  bc
+        pop  hl
+        and  63
+        cp   e
+        ld   a,d
+        jr   z,me_au5
+        inc  d
+        jr   me_au2
+me_au4: pop  hl                         ; nouvelle ; au-dela de 16, l'entree 15
+        push hl
+        ld   a,c
+        cp   16
+        jr   c,me_au6
+        ld   a,15
+        jr   me_au5
+me_au6: ld   e,a
+        ld   a,l
+        and  31
+        ld   d,a
+        push hl
+        ld   a,m4ec_carte+32 & 255
+        add  a,e
+        ld   l,a
+        ld   h,m4ec_carte/256
+        ld   (hl),d
+        pop  hl
+        ld   a,e
+        pop  hl
+        pop  de
+        pop  bc
+        inc  c
+        jr   me_au7
+me_au5: pop  hl
+        pop  de
+        pop  bc
+me_au7: ld   (de),a
+        inc  de
+        inc  hl
+        djnz me_au1
+        ret
+
+; ---------------------------------------------------------------- VDP
+me_libre:
+        ld   a,2
+        di
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        nop
+        nop
+        in   a,($99)
+        rrca
+        ld   a,0
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        ei
+        jr   c,me_libre
+        ret
+me_lance:
+        call me_libre
+        ld   b,32
+        ld   a,17
+        call m4ec_reg
+        ld   hl,m4ec_cmd
+        ld   bc,15*256+$9B
+        otir
+        ret
+; Adresse VRAM d'ecriture : C = bits 16-14, HL = les 14 autres
+me_adr: di
+        ld   a,c
+        out  ($99),a
+        ld   a,$8E
+        out  ($99),a
+        ld   a,l
+        out  ($99),a
+        ld   a,h
+        and  $3F
+        or   $40
+        out  ($99),a
+        ei
+        ret
+
+; ---------------------------------------------------------------- cases changees
+m4ec_dessine:
+        call me_sprites
+        ld   a,(m4ec_x)
+        rrca
+        rrca
+        and  $3E
+        ld   hl,m4ec_colx
+        cp   (hl)
+        ld   (hl),a
+        call nz,m4ec_tout
+        ld   hl,m4ec_vu
+        ld   d,M4EC_NAMES/256
+me_d0:  ld   ixl,0                      ; debut de la rangee, octet bas
+        ld   a,h                        ; quatre rangees intactes ?
+        add  a,(M4EC_SALE&255)-m4ec_vu/256
+        ld   c,a
+        ld   b,M4EC_SALE/256
+        ld   a,(bc)
+        or   a
+        jr   z,me_d6
+        xor  a
+        ld   (bc),a
+me_d1:  ld   a,(m4ec_colx)
+        neg
+        and  $3E
+        ld   c,a
+        ld   b,32
+me_d2:  ld   a,c
+        or   ixl
+        ld   e,a
+        ld   a,(de)
+        cp   (hl)
+        jr   nz,me_d4
+        inc  e
+        inc  l
+        ld   a,(de)
+        cp   (hl)
+        jr   nz,me_d3
+me_d5:  inc  l
+        ld   a,c
+        add  a,2
+        and  $3E
+        ld   c,a
+        djnz me_d2
+        ld   a,ixl
+        add  a,64
+        ld   ixl,a
+        jr   nz,me_d1
+        inc  h
+me_d7:  inc  d
+        ld   a,d
+        cp   M4EC_NAMES/256+7
+        jr   nz,me_d0
+        ret
+me_d6:  inc  h
+        jr   me_d7
+m4ec_tout:
+        ld   b,7
+        ld   a,b
+        ld   hl,M4EC_SALE
+me_to1: ld   (hl),a
+        inc  hl
+        djnz me_to1
+        ret
+me_d3:  dec  e
+        dec  l
+me_d4:  push bc
+        push de
+        push hl
+        push ix
+        ld   a,(de)
+        ld   c,a
+        ld   (hl),a
+        inc  e
+        inc  l
+        ld   a,(de)
+        ld   (hl),a
+        dec  l
+        ld   b,a
+        ld   a,h
+        sub  m4ec_vu/256
+        ld   h,a                        ; HL = 2 x case, BC = nom
+        call me_case
+        pop  ix
+        pop  hl
+        pop  de
+        pop  bc
+        inc  l
+        jr   me_d5
+
+; Case HL / 2, nom BC
+me_case:
+        ld   a,(m4ec_nb)
+        or   a
+        jr   z,me_c1
+        push hl
+        call me_bit
+        ld   de,m4ec_sous
+        add  hl,de
+        and  (hl)
+        pop  hl
+        jp   nz,me_melange
+me_c1:  ld   a,b                        ; numero de cellule : tuile + 512 x palette
+        and  1
+        ld   d,a
+        ld   a,b
+        rrca
+        rrca
+        and  2
+        or   d
+        ld   b,a
+        ld   a,(m4ec_plein)
+        or   a
+        jr   z,me_c2
+        ld   a,(m4ec_vide)
+        cp   c
+        jr   nz,me_c2
+        ld   a,(m4ec_vide+1)
+        cp   b
+        ret  z
+me_c2:  push hl
+        ld   h,b
+        ld   l,c
+        add  hl,hl
+        call me_bit
+        ld   de,m4ec_faits
+        add  hl,de
+        ld   e,a
+        and  (hl)
+        ld   a,e
+        jr   nz,me_c3
+        or   (hl)
+        ld   (hl),a
+        push bc
+        call me_tuile
+        pop  bc
+me_c3:  pop  hl
+        push hl                         ; copie de cellule, page 1 -> page 0
+        push bc
+        call me_libre
+        ld   b,32
+        ld   a,17
+        call m4ec_reg
+        pop  bc
+        pop  hl
+        ld   a,c
+        and  31
+        add  a,a
+        add  a,a
+        add  a,a
+        out  ($9B),a
+        xor  a
+        out  ($9B),a
+        ld   a,c
+        and  $E0
+        rrca
+        rrca
+        ld   d,a
+        ld   a,b
+        rrca
+        rrca
+        or   d
+        out  ($9B),a
+        ld   a,1
+        out  ($9B),a
+        ld   a,l
+        and  $3E
+        add  a,a
+        add  a,a
+        out  ($9B),a
+        xor  a
+        out  ($9B),a
+        ld   a,l
+        and  $C0
+        rrca
+        rrca
+        rrca
+        ld   d,a
+        ld   a,h
+        rrca
+        rrca
+        rrca
+        or   d
+        out  ($9B),a
+        xor  a
+        out  ($9B),a
+        ld   de,$0800
+        ld   a,d
+        out  ($9B),a
+        ld   a,e
+        out  ($9B),a
+        ld   a,d
+        out  ($9B),a
+        ld   a,e
+        out  ($9B),a
+        out  ($9B),a
+        nop
+        out  ($9B),a
+        ld   a,$D0
+        out  ($9B),a
+        ret
+; HL = 2 x numero -> HL = octet, A = bit
+me_bit: ld   a,l
+        rrca
+        and  7
+        srl  h
+        rr   l
+        srl  h
+        rr   l
+        srl  h
+        rr   l
+        srl  h
+        rr   l
+        ex   de,hl
+        ld   hl,me_bits
+        add  a,l
+        ld   l,a
+        jr   nc,me_b1
+        inc  h
+me_b1:  ld   a,(hl)
+        ex   de,hl
+        ret
+me_bits:
+        defb 1,2,4,8,16,32,64,128
+
+; Convertit la cellule BC (tuile, palette) dans la page 1
+me_tuile:
+        ld   a,b
+        and  1
+        ld   h,a
+        ld   l,c
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        ld   de,M4EC_TILES
+        add  hl,de
+        push hl
+        ld   a,b                        ; vide ?
+        or   a
+        jr   nz,me_t1
+        ld   d,32
+me_t0:  or   (hl)
+        inc  hl
+        dec  d
+        jr   nz,me_t0
+        or   a
+        jr   nz,me_t1
+        ld   (m4ec_vide),bc
+me_t1:  pop  ix
+        ld   a,b
+        and  2
+        jr   z,me_t2
+        ld   a,3
+me_t2:  add  a,M4EC_TAB/256
+        ld   d,a                        ; table de la palette
+        ld   h,b                        ; adresse : $8000 + rangee x 1024 + colonne x 4
+        ld   l,c
+        ld   a,c
+        and  31
+        add  a,a
+        add  a,a
+        ld   e,a
+        ld   a,l
+        and  $E0
+        ld   l,a
+        srl  h
+        rr   l
+        srl  h
+        rr   l
+        srl  h
+        rr   l
+        ld   h,l
+        ld   l,e
+        ld   a,h
+        rlca
+        rlca
+        and  1
+        or   2
+        ld   c,a
+        ld   b,8
+me_t3:  push bc
+        call me_adr
+        push hl
+        push de
+        ld   h,d
+        ld   b,(ix+0)
+        ld   c,(ix+1)
+        ld   d,(ix+2)
+        ld   e,(ix+3)
+        REPT 4
+        xor  a
+        sla  b
+        rla
+        sla  c
+        rla
+        sla  d
+        rla
+        sla  e
+        rla
+        sla  b
+        rla
+        sla  c
+        rla
+        sla  d
+        rla
+        sla  e
+        rla
+        ld   l,a
+        ld   a,(hl)
+        out  ($98),a
+        ENDR
+        ld   de,4
+        add  ix,de
+        pop  de
+        pop  hl
+        ld   bc,128
+        add  hl,bc
+        pop  bc
+        dec  b
+        jp   nz,me_t3
+        ret
+
+; ---------------------------------------------------------------- case sous des sprites : HL = 2 x case, BC = nom
+me_melange:
+        push hl
+        push bc
+        ld   a,b
+        and  1
+        ld   h,a
+        ld   l,c
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        ld   de,M4EC_TILES
+        add  hl,de
+        pop  bc
+        ld   a,b
+        and  8
+        jr   z,me_m0
+        ld   a,255
+me_m0:  ld   de,m4ec_buf
+        ld   b,8
+me_m1:  push bc
+        ldi
+        ldi
+        ldi
+        ldi
+        ld   (de),a
+        inc  de
+        pop  bc
+        djnz me_m1
+        pop  hl
+        push hl
+        ld   a,l
+        and  $3E
+        add  a,a
+        add  a,a
+        ld   c,a                        ; x de la case
+        ld   a,l
+        and  $C0
+        srl  h
+        rra
+        srl  h
+        rra
+        srl  h
+        rra
+        ld   b,a                        ; y
+        ld   hl,m4ec_spr+255
+        ld   a,64
+me_m2:  push af
+        dec  l
+        ld   e,(hl)                     ; tuile
+        dec  l
+        ld   a,(hl)                     ; x
+        sub  c
+        ld   d,a
+        dec  l
+        ld   a,(hl)
+        cp   $E0                        ; hors ecran : $E0 a $F7
+        jr   c,me_m3
+        cp   $F8
+        jr   c,me_m6
+me_m3:  inc  a
+        sub  b
+        add  a,7
+        cp   15
+        jr   nc,me_m6
+        sub  7
+        push af
+        ld   a,d                        ; a droite du bord de l'ecran : pas de retour a gauche
+        add  a,7
+        cp   15
+        jr   nc,me_m5
+        ld   a,c
+        or   a
+        jr   nz,me_m4
+        bit  7,d
+        jr   nz,me_m5
+me_m4:  pop  af
+        push bc
+        push hl
+        call me_pose
+        pop  hl
+        pop  bc
+        jr   me_m6
+me_m5:  pop  af
+me_m6:  dec  l
+        pop  af
+        dec  a
+        jr   nz,me_m2
+        pop  hl                         ; adresse : rangee x 1024 + colonne x 4
+        ld   a,l
+        and  $3E
+        add  a,a
+        ld   e,a
+        ld   a,l
+        rlca
+        rlca
+        and  3
+        ld   l,a
+        ld   a,h
+        add  a,a
+        add  a,a
+        or   l
+        add  a,a
+        add  a,a
+        ld   h,a
+        ld   l,e
+        ld   c,0
+        bit  6,h
+        jr   z,me_m7
+        inc  c
+me_m7:  call me_libre2
+        ld   ix,m4ec_buf
+        ld   b,8
+me_m8:  push bc
+        call me_adr
+        push hl
+        ld   b,(ix+0)
+        ld   c,(ix+1)
+        ld   d,(ix+2)
+        ld   e,(ix+3)
+        ld   l,(ix+4)
+        ld   a,4
+me_m9:  push af
+        xor  a
+        sla  l
+        rla
+        sla  l
+        rla
+        add  a,M4EC_TAB/256
+        ld   h,a
+        push hl
+        xor  a
+        sla  b
+        rla
+        sla  c
+        rla
+        sla  d
+        rla
+        sla  e
+        rla
+        sla  b
+        rla
+        sla  c
+        rla
+        sla  d
+        rla
+        sla  e
+        rla
+        ld   l,a
+        ld   a,(hl)
+        out  ($98),a
+        pop  hl
+        pop  af
+        dec  a
+        jr   nz,me_m9
+        ld   de,5
+        add  ix,de
+        pop  hl
+        ld   bc,128
+        add  hl,bc
+        pop  bc
+        djnz me_m8
+        ret
+me_libre2:                              ; une copie en cours pourrait finir apres nous dans cette case
+        push bc
+        push hl
+        call me_libre
+        pop  hl
+        pop  bc
+        ret
+
+; Sprite de tuile E pose dans m4ec_buf, decale de A lignes et D colonnes
+me_pose:
+        ld   c,a
+        ld   l,e
+        ld   h,0
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        push de
+        ld   de,M4EC_TILES
+        add  hl,de
+        ld   ix,m4ec_buf
+        bit  7,c
+        jr   nz,me_p1
+        ld   a,8                        ; plus bas que la case
+        sub  c
+        ld   b,a
+        inc  c
+        ld   de,5
+me_p0:  dec  c
+        jr   z,me_p3
+        add  ix,de
+        jr   me_p0
+me_p1:  ld   a,c                        ; plus haut
+        add  a,8
+        ld   b,a
+        ld   de,4
+me_p2:  add  hl,de
+        inc  c
+        jr   nz,me_p2
+me_p3:  pop  de                         ; D = colonnes, B = lignes
+me_p4:  push bc
+        ld   a,d
+        ld   b,(hl)
+        inc  hl
+        ld   c,(hl)
+        inc  hl
+        push de
+        ld   d,(hl)
+        inc  hl
+        ld   e,(hl)
+        inc  hl
+        push hl
+        or   a
+        jr   z,me_p7
+        jp   m,me_p6
+me_p5:  srl  b
+        srl  c
+        srl  d
+        srl  e
+        dec  a
+        jr   nz,me_p5
+        jr   me_p7
+me_p6:  sla  b
+        sla  c
+        sla  d
+        sla  e
+        inc  a
+        jr   nz,me_p6
+me_p7:  ld   a,b
+        or   c
+        or   d
+        or   e
+        ld   h,a                        ; pixels pleins
+        cpl
+        ld   l,a
+        ld   a,(ix+0)
+        and  l
+        or   b
+        ld   (ix+0),a
+        ld   a,(ix+1)
+        and  l
+        or   c
+        ld   (ix+1),a
+        ld   a,(ix+2)
+        and  l
+        or   d
+        ld   (ix+2),a
+        ld   a,(ix+3)
+        and  l
+        or   e
+        ld   (ix+3),a
+        ld   a,(ix+4)
+        or   h
+        ld   (ix+4),a
+        ld   de,5
+        add  ix,de
+        pop  hl
+        pop  de
+        pop  bc
+        djnz me_p4
+        ret
+
+; ---------------------------------------------------------------- sprites changes : leurs cases sont a refaire
+me_sprites:
+        xor  a
+        ld   (m4ec_mode),a
+        ld   (m4ec_chg),a
+        ld   hl,M4EC_SAT
+        ld   de,M4EC_SAT+64
+        ld   ix,m4ec_spr
+        ld   bc,$4000                   ; C = 1 : liste finie
+me_s1:  ld   a,(hl)
+        cp   $D0
+        jr   nz,me_s2
+        ld   c,1
+me_s2:  bit  0,c
+        jr   z,me_s3
+        ld   a,$E0
+me_s3:  cp   (ix+0)
+        jr   nz,me_s4
+        cp   $E0                        ; cache avant et apres
+        jr   z,me_s5
+        ld   a,(de)
+        cp   (ix+1)
+        jr   nz,me_s4
+        inc  de
+        ld   a,(de)
+        dec  de
+        cp   (ix+2)
+        jr   z,me_s5
+me_s4:  push bc
+        push hl
+        push de
+        call me_cases
+        pop  de
+        pop  hl
+        pop  bc
+        ld   a,(hl)
+        bit  0,c
+        jr   z,me_s6
+        ld   a,$E0
+me_s6:  ld   (ix+0),a
+        ld   a,(de)
+        ld   (ix+1),a
+        inc  de
+        ld   a,(de)
+        ld   (ix+2),a
+        dec  de
+        push bc
+        push hl
+        push de
+        call me_cases
+        pop  de
+        pop  hl
+        pop  bc
+        ld   a,1
+        ld   (m4ec_chg),a
+me_s5:  inc  hl
+        inc  de
+        inc  de
+        push de
+        ld   de,4
+        add  ix,de
+        pop  de
+        djnz me_s1
+        ld   a,(m4ec_chg)
+        or   a
+        ret  z
+        ld   (m4ec_mode),a              ; 1 : refaire la carte des cases couvertes
+        ld   hl,m4ec_sous
+        ld   de,m4ec_sous+1
+        ld   bc,111
+        xor  a
+        ld   (hl),a
+        ldir
+        ld   (m4ec_nb),a
+        ld   ix,m4ec_spr
+        ld   b,64
+me_s7:  push bc
+        call me_cases
+        ld   de,4
+        add  ix,de
+        pop  bc
+        djnz me_s7
+        ret
+; Les cases du sprite IX
+me_cases:
+        ld   a,(ix+0)
+        cp   $E0
+        jr   c,me_k1
+        cp   $F8
+        ret  c
+me_k1:  inc  a
+        ld   d,a
+        call me_k2
+        ld   a,d
+        and  7
+        ret  z
+        ld   a,d
+        add  a,8
+        ld   d,a
+me_k2:  ld   a,d                        ; une rangee
+        cp   224
+        ret  nc
+        and  $F8
+        ld   l,a
+        ld   h,0
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl                      ; rangee x 64
+        ld   a,(ix+1)
+        rrca
+        rrca
+        and  $3E
+        or   l
+        ld   l,a
+        call me_k3
+        ld   a,(ix+1)
+        and  7
+        ret  z
+        ld   a,l
+        and  $3E
+        cp   $3E
+        ret  z
+        inc  l
+        inc  l
+me_k3:  ld   a,(m4ec_mode)
+        or   a
+        jr   nz,me_k4
+        push hl
+        ld   bc,m4ec_vu
+        add  hl,bc
+        ld   (hl),$FF
+        inc  l
+        ld   (hl),$FF
+        ld   a,h
+        add  a,(M4EC_SALE&255)-m4ec_vu/256
+        ld   l,a
+        ld   h,M4EC_SALE/256
+        ld   (hl),h
+        pop  hl
+        ret
+me_k4:  ld   (m4ec_nb),a
+        push hl
+        push de
+        call me_bit
+        ld   de,m4ec_sous
+        add  hl,de
+        or   (hl)
+        ld   (hl),a
+        pop  de
+        pop  hl
+        ret
+
+; ---------------------------------------------------------------- palette et defilement
+m4ec_montre:
+        ex   de,hl
+        ld   a,(m4ec_x)                 ; 0 a 7 pixels vers la droite ; les colonnes entieres sont redessinees
+        and  7
+        ld   hl,m4ec_xvu
+        cp   (hl)
+        jr   z,me_x1
+        ld   (hl),a
+        neg
+        and  15
+        ld   b,a
+        ld   a,18
+        call m4ec_reg
+me_x1:  ld   a,(m4ec_y)                 ; la SMS replie a 224 lignes, le MSX a 256
+        cp   33
+        jr   c,me_x5
+        add  a,32
+me_x5:  ld   b,a
+        ld   a,23
+        call m4ec_reg
+        ld   hl,m4ec_pal
+        ld   bc,m4ec_carte+32
+me_x2:  ld   a,(bc)                     ; couleur SMS de cette entree
+        add  a,e
+        push de
+        ld   e,a
+        jr   nc,me_x3
+        inc  d
+me_x3:  ld   a,(de)
+        pop  de
+        and  63
+        cp   (hl)
+        jr   z,me_x4
+        ld   (hl),a
+        push hl
+        push bc
+        push de
+        push af
+        ld   a,l
+        sub  m4ec_pal & 255
+        ld   b,a
+        ld   a,16
+        call m4ec_reg
+        pop  af
+        add  a,a
+        ld   l,a
+        ld   h,m4ec_couleurs/256
+        ld   a,(hl)
+        out  ($9A),a
+        inc  hl
+        ld   a,(hl)
+        out  ($9A),a
+        pop  de
+        pop  bc
+        pop  hl
+me_x4:  inc  hl
+        inc  bc
+        ld   a,l
+        cp   (m4ec_pal & 255)+16
+        jr   nz,me_x2
+        ret

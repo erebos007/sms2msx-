@@ -12,6 +12,7 @@
 
 defc B_SMS1   = 2
 defc B_MOTEUR = 17
+defc B_SCENES = 31              ; ecrans fixes : scenes.asm
 defc B_POSES  = 18              ; commun.py : fiches, motifs, couleurs
 
 ; ---- jeu
@@ -69,6 +70,16 @@ defc A_ACTE   = $EFCF           ; acte dont le decor est charge
 defc CHARGEE  = $EFD0           ; stage * 4 + acte + 1 deplie dans SEG_DECOR ; 0 = aucun
 defc FICHE    = $EFD1           ; banque et adresse de ses objets fixes
 defc NOMS_NEUF = $EFD4         ; <> 0 : NOMS a change depuis la derniere lecture de bo_cases (boucles.asm)
+defc SCENE    = $EFD5           ; 1 = ecran fixe (scenes.asm), 0 = stage
+defc V_R8     = $EFD6           ; defilement horizontal des ecrans fixes
+defc DEJA     = $EFD7           ; 1 = le choix du menu a servi
+defc SC_VU    = $EFD8
+defc SC_CLE   = $EFD9           ; 2 octets
+defc SC_DEB   = $EFDB           ; 2 octets
+defc SC_FIN   = $EFDD           ; 2 octets
+defc SC_LON   = $EFDF
+defc SC_SAUTS = $F077
+defc VISEE    = $C3C0           ; couleurs au bout du fondu
 defc CHOIX    = $FFE2           ; stage et acte choisis au menu
 defc INVINCIBLE = $FFE4         ; 1 = option du menu
 defc SN_SCC   = $FFE5           ; slot primaire de la SCC * 16, $FF = PSG seul
@@ -111,6 +122,13 @@ defc M4PAG_CQ    = $F600
 defc M4PAG_BUF   = $3000          ; dans SEG_DECOR ; jamais en meme temps que M4MOB_BUF
 defc M4MOB_VAR   = $0C00           ; dans SEG_DECOR
 defc M4MOB_BUF   = $3000
+; Ecrans fixes : a la place des donnees du moteur, que msx_retour remet a zero
+defc M4EC_RAM    = $F100
+defc M4EC_TILES  = $0100           ; dans SEG_DECOR
+defc M4EC_TAB    = $3C00
+defc M4EC_NAMES  = NOMS
+defc M4EC_SAT    = $C300
+defc M4EC_SALE   = $F070
 
 ; ================================================================ banque 0
         section BOOT
@@ -403,9 +421,14 @@ vc_9:   ld   a,(V_LO)           ; ligne du haut, 0 a 223 : les lignes 208 a 223 
         add  a,32
 vc_10:  ld   (V_R9),a
         ret
+vc_8:   ld   a,(V_LO)
+        ld   (V_R8),a
+        ret
 vc_2:   and  15                 ; registre : seuls l'allumage et la ligne du haut comptent, le reste vient de la RAM du jeu
         cp   9
         jr   z,vc_9
+        cp   8
+        jr   z,vc_8
         dec  a
         ret  nz
         ld   hl,V_R1
@@ -441,7 +464,7 @@ vdata:
         ld   a,h
         sub  $38
         cp   7
-        jr   nc,vd_2
+        jr   nc,vd_t
         ld   d,h
         or   a
         jr   nz,vd_1
@@ -465,11 +488,29 @@ vd_1:   ld   a,h
         ld   h,a
         ld   (hl),e
         ld   (NOMS_NEUF),a      ; A <> 0
+        ld   e,l
+        sub  NOMS/256-(M4EC_SALE&255)
+        ld   l,a
+        ld   h,M4EC_SALE/256
+        ld   (hl),h
+        ld   l,e
         ld   h,d
 vd_2:   inc  hl
         ld   (V_ADR),hl
         pop  de
         ret
+vd_t:   ld   a,(SCENE)           ; motif : garde pour les ecrans fixes seulement
+        or   a
+        jr   z,vd_2
+        call seg_decor
+        ld   a,h
+        inc  h                  ; M4EC_TILES
+        cp   $38
+        jr   nc,vd_6
+        ld   (hl),e
+vd_6:   ld   h,a
+        call seg_jeu
+        jr   vd_2
 vd_3:   ld   a,l
         and  31
         push hl
@@ -513,6 +554,9 @@ msx_outi32:                     ; 32 OUTI
         ld   a,(V_ADR+1)
         cp   $37
         jr   nc,o32_1
+        ld   a,(SCENE)
+        or   a
+        jr   nz,o32_1
         push de
         ld   de,32
         add  hl,de
@@ -626,6 +670,49 @@ nm_7:   pop  de
 nm_4:   xor  a
         jr   nm_3
 
+; Une rangee de VRAM_Copy et VRAM_CopyDI (foret.py) : HL = adresse VRAM, DE = octets, un par case, B = largeur,
+; A = attribut commun. Avance DE ; garde A et HL. Vers les noms d'un ecran fixe, sans passer par les ports.
+msx_rangee:
+        push hl
+        ld   c,a
+        ld   a,(SCENE)
+        or   a
+        jr   z,rg_1
+        ld   a,h
+        and  $3F
+        sub  $38
+        jr   nc,rg_2
+rg_1:   ld   a,c
+        rst  $18                ; ecrase C, garde A
+        ld   c,a
+rg_3:   ld   a,(de)
+        inc  de
+        call vdata
+        ld   a,c
+        call vdata
+        djnz rg_3
+        jr   rg_5
+rg_2:   push hl
+        add  a,M4EC_SALE & 255
+        ld   l,a
+        ld   h,M4EC_SALE/256
+        ld   (hl),h             ; la rangee peut deborder sur les quatre suivantes
+        inc  l
+        ld   (hl),h
+        add  a,NOMS/256-(M4EC_SALE&255)
+        pop  hl
+        ld   h,a
+rg_4:   ld   a,(de)
+        ld   (hl),a
+        inc  de
+        inc  hl
+        ld   (hl),c
+        inc  hl
+        djnz rg_4
+rg_5:   ld   a,c
+        pop  hl
+        ret
+
 msx_vclear:                     ; $4000 -> $3F00 octets nuls
         ld   a,1
         ld   (NOMS_NEUF),a
@@ -634,9 +721,44 @@ msx_vclear:                     ; $4000 -> $3F00 octets nuls
         ld   bc,1791
         ld   (hl),0
         ldir
-        ld   b,c
+        ld   a,(SCENE)
+        or   a
+        call nz,efface
+        ld   bc,0
         xor  a
         ret
+efface: ld   a,B_SCENES
+        call page1
+        call sc_efface
+        jr   page1_jeu
+; Gfx_LoadStream (foret.py) : B = banque, DE = adresse VRAM, HL = flux
+msx_flux:
+        ld   a,(BANQUE2)
+        push af
+        ld   a,b
+        call msx_bank_a
+        ld   a,B_SCENES
+        call page1
+        call sc_flux
+        pop  af
+        call msx_bank_a
+page1_jeu:
+        ld   a,B_SMS1
+        jp   page1
+; Tous les modes du jeu apres le mode 0 (foret.py) ; la banque du mode est deja en page 2
+msx_mode:
+        ld   a,B_SCENES
+        call page1
+        call sc_mode
+        call page1_jeu
+        jp   (hl)
+; D'un ecran fixe a un stage, ou a la demonstration
+msx_retour:
+        ld   a,B_MOTEUR
+        call page1
+        call reprendre
+        call page1_jeu
+        jp   (hl)
 
 msx_sat_upload:
         ld   hl,PARITE
@@ -719,11 +841,15 @@ msx_wfc:
         ld   sp,PILE
         call tout
         ld   b,(hl)
+        ld   a,(SCENE)
+        or   a
         ld   a,B_MOTEUR
-        call page1
+        jr   z,wf_1
+        ld   a,B_SCENES
+wf_1:   call page1
         call seg_decor
         ld   a,b
-        call pas
+        call pas                ; ou sc_pas, a la meme adresse
         call seg_jeu
         ld   a,B_SMS1
         call page1
@@ -768,6 +894,9 @@ rend:   pop  iy
 
 ; Le jeu allume l'ecran : le decor est pret dans NOMS.
 allume:
+        ld   a,(SCENE)
+        or   a
+        ret  nz
         di
         ld   (SPS),sp
         ld   sp,PILE
@@ -796,12 +925,7 @@ msx_partie:
         ld   a,B_SMS1
         call page1
         jp   $1507
-; Modes 2 a 8 : stage termine, le jeu a deja passe au suivant. Les scenes entre stages ne sont pas portees.
-msx_suite:
-        ld   a,1
-        ld   (ram_GameMode),a
-        jp   $1507
-; Modes 9 et 10 : plus de vies, ou fin du jeu : retour au menu
+; Echap, ou partie sans donnees : retour au menu
 msx_fin:
         di
         ld   a,B_MOTEUR
@@ -837,12 +961,15 @@ msx_isr:
         push hl
         ld   a,B_MOTEUR
         call page1_a
+        ld   a,(SCENE)
+        or   a
+        jr   nz,isr_s
         call m4pag_vite
         jp   z,isr_fin
         ld   b,RETARD_LIGNE-4   ; m4bg_line est regle sur le delai du BIOS
 isr_1:  djnz isr_1
         call m4bg_line
-        in   a,($99)
+isr_s:  in   a,($99)
         rla
         jp   nc,isr_fin
         ld   hl,DUS
@@ -869,6 +996,9 @@ isr_2:  in   a,($AA)            ; Echap : retour au menu
         push hl
         push ix
         push iy
+        ld   a,(SCENE)
+        or   a
+        jr   nz,vb_fin
         ld   a,(m4bg_dirty)
         push af
         call m4bg_vblank
@@ -908,7 +1038,9 @@ sn_fait:
         ld   hl,son_du
         dec  (hl)
         jr   nz,vb_son
-        call m4pag_fin
+        ld   a,(SCENE)
+        or   a
+        call z,m4pag_fin
         pop  af
         call seg_a
         pop  af
@@ -1474,6 +1606,32 @@ initialiser:
         ld   (HUD_DE),hl
         ret
 
+; Fin des ecrans fixes : le moteur repart comme au demarrage. Rend HL = ou aller
+reprendre:
+        ld   a,i
+        push af
+        di
+        ld   hl,M4SPR_RAM-$80
+        ld   de,M4SPR_RAM-$7F
+        ld   bc,$FDFF-$F080
+        xor  a
+        ld   (hl),a
+        ldir
+        ld   (SCENE),a
+        ld   (CHARGEE),a
+        call initialiser
+        pop  af
+        jp   po,rp_1
+        ei
+rp_1:   ld   hl,$1AB1
+        ld   a,(ram_GameMode)
+        cp   3
+        ret  z
+        ld   a,(INVINCIBLE)
+        ld   ($DFC4),a
+        ld   hl,$1507
+        ret
+
 ; Son : sur la SCC si le menu en a garde une, sinon sur le PSG
 son_debut:
         call sn_init
@@ -1528,6 +1686,9 @@ pt_2:   ld   a,2
 
 ; Avant de redemarrer pour le menu (il a besoin du BIOS) : interruptions du VDP et defilement a zero.
 vdp_defaut:
+        ld   a,(SCENE)          ; m4pag_38 a pu etre efface
+        or   a
+        call nz,m4bg_init
         xor  a
         ld   b,a
         call m4bg_wreg
@@ -1751,6 +1912,7 @@ pause:
         align 256
         include "tables.inc"            ; foret.py : couleurs, parties
 
+        include "scenes.asm"
         include "menu.asm"
         include "scc_cherche.inc"
 

@@ -12,9 +12,10 @@ python3 tools/foret.py adapter "$O/src"
 for f in son son_maj boucles boucles_0 boucles_1; do sed 's/\r$//' msx/$f.asm > "$O/src/$f.asm"; done
 for f in msx/foret/* $M/*.inc; do sed 's/\r$//' "$f" > "$O/a/$(basename "$f")"; done
 python3 tools/foret.py tables "$NG_ROM" "$NG_DATA" "$O/a"
+cp "$NG_DATA/commun/scenes.inc" "$O/a/"
 cp -r "$NG_SRC" "$O/orig"
 ( cd "$O/orig" && $Z -b -m fixe.asm >/dev/null )
-for s in Init GameMode_Loop; do printf 'defc %s = $%s\n' $s "$(awk -v s=$s '$1==s{print $3}' "$O/orig/fixe.map" | head -n 1 | tr -d '$')"; done > "$O/a/jeu.inc"
+for s in Init GameMode_Loop VRAM_Copy; do printf 'defc %s = $%s\n' $s "$(awk -v s=$s '$1==s{print $3}' "$O/orig/fixe.map" | head -n 1 | tr -d '$')"; done > "$O/a/jeu.inc"
 echo 'defc ram_GameMode = $DFF2' >> "$O/a/jeu.inc"
 ( cd "$O/a" && $Z -b -m -DRETARD_LIGNE=${NG_RETARD:-6} ${NG_DEFS:-} foret.asm )
 python3 tools/foret.py lier "$O/a/foret.map" "$O/src"

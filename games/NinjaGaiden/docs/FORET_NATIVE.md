@@ -29,6 +29,7 @@ Flèches, Espace et N pour les deux boutons, P pour la pause. Une manette en por
 |---|---|
 | `msx/foret/foret.asm` | démarrage, interruption, attente d'image, liaison avec le moteur |
 | `msx/foret/menu.asm` | menu de choix du stage, sous BIOS, avant le jeu |
+| `msx/foret/scenes.asm` | titre, introduction, scènes, « continuer », fin : liaison du code SMS avec `mode4_ecran.inc` |
 | `msx/foret/manette.inc` | clavier et manette, au format du port SMS |
 | `tools/foret.py` | remplace les accroches du code SMS, écrit les tables, assemble la cartouche |
 
@@ -50,6 +51,27 @@ Option « invincible » du menu (touche I) : elle pose `$DFC4`, un drapeau que l
 
 La table `parties` dit où est la fiche de chaque partie ; `charger` la déplie quand le jeu rallume l'écran, dans un segment de RAM vu en page 0 pendant le moteur.
 Exception : le 8-2 change de décor écran allumé (`combat`). Fin de partie ou fin du jeu : la machine redémarre sur le menu.
+
+### Le jeu du début à la fin (v16)
+
+Le code SMS des écrans fixes tourne tel quel : mêmes textes, mêmes durées, même enchaînement. Seul l'affichage change.
+
+| Mode du jeu | Écran | Affiché par |
+|---|---|---|
+| 1, 2 | introduction, titre | `scenes.asm` |
+| 3 | démonstration, après le titre | moteur des stages |
+| 4, 5, 6 | remise à zéro, titre de chapitre, scène d'avant | `scenes.asm` |
+| 7 | stage | moteur des stages |
+| 8, 9, 10 | scène d'après, « continuer », fin | `scenes.asm` |
+
+- `foret.py` garde la table des modes et leurs banques, mais fait tout passer par `msx_mode`, qui choisit l'affichage (`SCENE`).
+- `Gfx_LoadStream` est remplacé par `sc_flux`, qui déplie droit dans la copie des tuiles. `VRAM_Copy` écrit une rangée de noms à la fois.
+- Ne jamais changer la longueur du code de la banque 0 : le jeu y saute à des adresses fixes.
+- Couper l'interruption de ligne avant tout autre registre en quittant un stage, sinon elle se répète sans fin.
+- Couleurs : `scenes.inc`, à mettre dans `NG_DATA/commun`, est produit par `tools/mode4/ecrans.py` à partir de captures de chaque écran.
+- Mesuré : 27 écrans, durées à 5 % près de la SMS sur MSX2, images identiques ou à quelques pixels près. Tous les enchaînements d'actes joués sur MSX2 en forçant la fin d'acte, plus mort, « continuer », démonstration et fin.
+- MSX2, corrigé en v16 : après un stage qui défile, la salle du boss gardait à l'écran la page du stage, sans bandeau.
+- Menu : « DEBUT » lance l'introduction ; un stage choisi démarre aussitôt, puis le jeu suit son cours normal.
 
 ## Mesures (openMSX, C-BIOS MSX2+)
 
@@ -111,7 +133,8 @@ Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique �
 - Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : coulent à la moitié de la vitesse de la SMS (0,16 s par dessin, table `rythmes`), pour ralentir moins quand l'écran est chargé : 0,24 s alors, parfois plus. Aucun dessin n'est sauté. Le changement balaie l'écran colonne par colonne.
 - Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : le changement de décor est immédiat, sans fondu par cases.
 - Un dessin vu sous plusieurs contenus de tuiles ne garde que le plus fréquent.
-- Pas de titre, d'introduction, de scène entre les stages, d'écran « continuer » ni de fin.
+- Écrans fixes : quelques pixels de couleur approchée là où la SMS montre plus de 16 couleurs, par exemple les bouts rouges du rouleau du titre, vert clair ici.
+- La démonstration dure plus ou moins longtemps qu'à l'origine : le hasard du jeu dépend du processeur.
 - Son : conversion approchée vers le PSG du MSX, le bruit partage la voie 3. Jamais comparé à l'oreille.
 - Rien n'est essayé sur une vraie machine.
 
