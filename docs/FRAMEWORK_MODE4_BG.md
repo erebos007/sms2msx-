@@ -191,6 +191,8 @@ Le V9938 n'a pas de défilement horizontal matériel, sauf le réglage d'écran 
 
 - La page 0 reste l'anneau où travaillent colonnes, objets fixes et tuiles animées. Les pages 2 et 3 sont montrées tour à tour : l'une glisse par `R#18` pendant que l'autre est préparée 16 pixels plus loin.
 - Seules les bandes qui changent sont recopiées (HMMM). Les copies attendent dans une file ; le VBlank et l'interruption de ligne les lancent.
+- Une colonne qui entre est recopiée en quelques morceaux pris dans les colonnes voisines, déjà dessinées, au lieu d'une copie par cellule : de 4 à 9 morceaux pour 22 cellules sur les parties étudiées de Ninja Gaiden. Elle a sa propre file, prioritaire.
+- Le premier saut de l'interruption doit être `m4pag_vite` : les interruptions de ligne sous le HUD évitent ainsi l'attente réservée à la coupure du HUD.
 - Le jeu n'attend jamais une page : sans page assez proche, l'image est sautée.
 - Tuiles animées : une phase par page neuve, donc plus lentes que sur MSX2+.
 - `M4SKIP_MAX` (`frameskip.inc`) : plus il est grand, mieux le jeu garde sa vitesse quand le Z80 sature, avec moins d'images.

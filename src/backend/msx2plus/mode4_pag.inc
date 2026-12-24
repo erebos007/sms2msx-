@@ -4,12 +4,14 @@
 ; Avant inclusion des fichiers mode4, definir :
 ;   M4PAG_RAM    64 octets de RAM exclusifs, visibles pendant l'interruption
 ;   M4PAG_Q      256 octets de RAM exclusifs, adresse multiple de 256, visibles pendant l'interruption
+;   M4PAG_CQ     256 octets de RAM exclusifs, de meme
 ;   M4PAG_BUF    3072 octets de RAM exclusifs, adresse multiple de 1024 ; inutiles pendant l'interruption
 ; puis, avant m4bg_load : m4pag_on = 1 si m4pag_38 = 1 et si le decor de l'ecran defile en largeur, 0 sinon (salle fixe : la
 ; page 0 est montree telle quelle, et mode4_mob.inc reste utilisable).
 ; A chaque image :
 ;   m4pag_cam    B       camera qui sera donnee a m4bg_scroll ; a appeler avant tout objet
 ; et dans l'interruption, une fois la musique servie, interruptions coupees :
+;   m4pag_vite           en tete : rend Z si c'etait une interruption de ligne sous le HUD, deja servie ; il n'y a plus qu'a sortir
 ;   m4pag_fin            relance une copie pendant le bord de l'ecran
 ;
 ; Principe. La page 0 reste l'anneau de 256 x 256 ou travaillent colonnes, objets fixes et tuiles animees. On montre les
@@ -20,7 +22,8 @@
 ; Tuiles animees : elles avancent d'une phase a chaque page neuve ; decor arrete, une page neuve est faite expres.
 ;
 ; Les copies attendent dans une file (M4PAG_Q) ; l'interruption de ligne lance la suivante quand la precedente doit etre
-; finie : le Z80 n'a pas a scruter le VDP.
+; finie : le Z80 n'a pas a scruter le VDP. Les colonnes entrantes passent par une file a elles (M4PAG_CQ), en quelques
+; morceaux deja dessines ailleurs dans l'anneau plutot que cellule par cellule (m4pag_morc).
 ; Page en retard : la plus proche reste montree, au bout de sa course ; decor et objets restent justes entre eux.
 ;
 ; R#18 ne doit jamais changer pendant une commande du VDP (la VRAM serait abimee) : l'interruption attend la fin de la
@@ -32,7 +35,6 @@ defc m4pag_38    = M4PAG_RAM+1          ; 1 = V9938
 defc m4pag_front = M4PAG_RAM+2          ; page montree, 0 ou 1
 defc m4pag_haut  = M4PAG_RAM+3          ; 1 = du VBlank a la ligne 16
 defc m4pag_lock  = M4PAG_RAM+4          ; 1 = commande en cours d'ecriture
-defc m4pag_reop  = M4PAG_RAM+5          ; 1 = registres communs de la colonne en cours a refaire
 defc m4pag_px    = M4PAG_RAM+6          ; x de l'anneau au bord gauche de chaque page
 defc m4pag_ok    = M4PAG_RAM+8          ; 1 = page complete
 defc m4pag_l     = M4PAG_RAM+10         ; largeur du masque gauche, 0 a 14 ; le droit fait 16 moins cela
@@ -71,6 +73,7 @@ defc m4pag_w     = M4PAG_RAM+54         ; nombre de bandes + 1
 defc m4pag_el    = M4PAG_RAM+55         ; masque gauche de la page en travaux
 defc m4pag_edge  = M4PAG_RAM+56         ; couleur du bord, sur deux pixels
 defc m4pag_w0    = M4PAG_RAM+46
+defc m4pag_att   = M4PAG_RAM+47         ; seconde copie de bord, remise a plus tard : a faire, x, x de l'anneau, page, largeur, commande
 defc m4pag_mp    = M4PAG_RAM+44         ; premieres commandes du bloc precedent, dans la file
 defc m4pag_ani   = M4PAG_RAM+60         ; 1 = le decor a des tuiles animees
 defc m4pag_vus   = M4PAG_RAM+58         ; 16 bits : pages montrees, pour les mesures
@@ -79,14 +82,23 @@ defc m4pag_vus   = M4PAG_RAM+58         ; 16 bits : pages montrees, pour les mes
 ; fixe, tuile animee). Puis, par bloc de deux colonnes, ses bandes : nombre + 1 (0 = inconnu), puis (rangee, hauteur) :
 ; ce qui differe du bloc situe 32 pixels a gauche. Une page est redessinee deux crans apres : seules ces bandes changent.
 defc m4pag_list  = M4PAG_BUF+$0400
+; File des colonnes, 8 octets par morceau : SX, SY, page source, DX, DY, NY, rien, 1 = dernier de sa colonne. Elle passe avant
+; l'autre. Un morceau : des cellules deja dessinees ailleurs dans l'anneau, sur les memes rangees, ou une cellule de la page 1.
+
+defc m4pag_cqw   = M4PAG_RAM+62         ; ecriture, lecture
+defc m4pag_cqr   = M4PAG_RAM+63
+defc m4pag_cdx   = M4PAG_BUF+$0500
+defc m4pag_bs    = M4PAG_BUF+$0501
 defc m4pag_cur   = M4PAG_RAM+43         ; camera du pas en cours, donnee par le jeu avant m4bg_column
 defc M4PAG_H     = M4BG_COLN*8
 defc M4PAG_Y     = M4BG_COL0*8
+; Ecart, en pixels, au-dela duquel une page ne vaut plus la peine d'etre montree
+defc M4PAG_LOIN  = 40
 ; Duree d'une commande, au plus, en lignes d'ecran
 IFNDEF M4PAG_VB
 defc M4PAG_VB    = 125                  ; lancee au VBlank ; 60 en NTSC
 ENDIF
-defc M4PAG_IM    = 64                   ; dans l'image
+defc M4PAG_IM    = 110                  ; dans l'image
 
 ; ---------------------------------------------------------------- mise en route
 ; S#1 : numero de la puce. Appele par m4bg_init.
@@ -138,6 +150,13 @@ m4pag_load:
         ld   (m4pag_r2),a
         ld   a,(M4BG_X)
         ld   (m4pag_cur),a
+        ld   hl,M4PAG_BUF               ; les rangees inutiles ne ressemblent a rien : m4pag_morc s'y arrete
+        ld   de,M4PAG_BUF+1
+        ld   bc,$03FF
+        ld   (hl),$FF
+        ldir
+        ld   hl,0
+        ld   (m4pag_cqw),hl
         xor  a
 m4pag_o1:
         push af
@@ -237,7 +256,7 @@ m4pag_vis:
         ld   e,b
 m4pag_a4:
         ld   a,d
-        cp   40
+        cp   M4PAG_LOIN
         jr   c,m4pag_a5
         or   1
         ret
@@ -329,36 +348,6 @@ m4pag_k9:
         ei
         ret
 
-; Registres communs de la colonne en cours, si l'interruption s'est servie des memes. Garde A.
-m4pag_open:
-        push af
-        ld   a,(m4pag_reop)
-        or   a
-        jr   z,m4pag_n9
-        xor  a
-        ld   (m4pag_reop),a
-        ld   a,(m4bg_qr)
-        call m4bg_slot
-        ld   a,(hl)
-        add  a,a
-        add  a,a
-        add  a,a
-        ld   d,$A4
-        call m4bg_dreg
-        ld   hl,m4bg_oreg
-m4pag_n1:
-        ld   d,(hl)
-        inc  hl
-        ld   a,(hl)
-        inc  hl
-        call m4bg_dreg
-        ld   a,d
-        cp   $AD
-        jr   nz,m4pag_n1
-m4pag_n9:
-        pop  af
-        ret
-
 ; ---------------------------------------------------------------- la page demandee est-elle prete ?
 ; Rend Z, A = 0 et E = son numero.
 m4pag_pret:
@@ -378,6 +367,7 @@ m4pag_t1:
         ld   e,a
         call m4pag_t2
         ret  z
+m4pag_perdu:
         xor  a                          ; reprise entre-temps : l'image demandee n'existe plus
         ld   (m4bg_dirty),a
         inc  a
@@ -449,11 +439,15 @@ m4pag_v1:
         ld   a,(m4pag_haut)
         or   a
         ret  z
+        ld   a,(m4pag_att)              ; le VDP est pris par un bord, et l'autre suivra
+        or   a
+        ret  nz
         ld   c,$99
         call m4pag_ce
         ld   b,M4PAG_VB
         jp   m4pag_go
 m4pag_marge:
+        call m4pag_reste
         ld   a,(m4pag_front)
         ld   e,a
         ld   d,0
@@ -490,7 +484,11 @@ m4pag_v2:
         pop  bc
         ld   a,c
         add  a,240
-        jr   m4pag_bord
+        ld   c,a
+        add  a,b
+        ld   b,a
+        ld   h,$D0
+        jr   m4pag_v5
 m4pag_v3:
         neg
         cp   8
@@ -509,6 +507,31 @@ m4pag_v4:
         pop  bc
         ld   a,c
         add  a,240
+        ld   c,a
+        ld   h,$C0
+; Le Z80 n'attend pas la premiere : la seconde partira apres la musique, ou au plus tard sous le HUD.
+m4pag_v5:
+        ld   a,1
+        ld   (m4pag_att),a
+        ld   (m4pag_att+1),bc           ; C = x, B = x de l'anneau
+        ld   (m4pag_att+3),de
+        ld   a,h
+        ld   (m4pag_att+5),a
+        ret
+; La seconde copie, si elle attend encore. Rend Z s'il n'y en a pas. Interruptions coupees, m4pag_lock a 0.
+m4pag_reste:
+        ld   hl,m4pag_att
+        ld   a,(hl)
+        or   a
+        ret  z
+        ld   (hl),0
+        ld   bc,(m4pag_att+1)
+        ld   de,(m4pag_att+3)
+        ld   a,(m4pag_att+5)
+        ld   h,a
+        call m4pag_b1
+        or   1
+        ret
 ; A = x, D = largeur, E = page
 m4pag_noir:
         ld   c,a
@@ -521,8 +544,6 @@ m4pag_bord:
         ld   b,a
         ld   h,$D0
 m4pag_b1:
-        ld   a,(m4bg_row)
-        ld   (m4pag_reop),a
         push bc
         ld   c,$99
         call m4pag_ce
@@ -600,14 +621,18 @@ m4pag_fin:
         ret  nz
         bit  6,b
         ret  z
+        push bc
+        call m4pag_reste
+        pop  bc
+        ret  nz
         ld   b,M4PAG_VB/3
 ; Lance la premiere commande de la file, s'il y en a une. B = lignes d'ecran
 ; disponibles : un rectangle trop long est coupe. VDP libre, interruptions coupees. Rend A = sa duree, 0 si rien n'est parti.
 m4pag_go:
-        ld   a,(m4bg_qn)                ; une colonne de l'anneau attend : elle d'abord, les pages la recopieront
-        or   a
-        ld   a,0
-        ret  nz
+        ld   hl,(m4pag_cqw)             ; un morceau de colonne attend : lui d'abord, les pages la recopieront
+        ld   a,h
+        cp   l
+        jp   nz,m4pag_goc
         call m4pag_marque
         ld   a,0
         ret  z
@@ -620,6 +645,32 @@ m4pag_go:
         add  a,3
         ld   l,a
         ld   d,(hl)                     ; D = duree de 4 lignes
+        ld   a,d                        ; 16 ou 32 pixels de large, presque toujours : duree 3/4 ou 3/2 de sa hauteur
+        cp   3
+        jr   z,m4pag_z9
+        cp   6
+        jr   nz,m4pag_za
+m4pag_z9:
+        ld   a,e
+        rrca
+        rrca
+        and  63
+        ld   c,a
+        ld   a,e
+        sub  c
+        bit  0,d
+        jr   nz,m4pag_zb
+        add  a,a
+        jr   c,m4pag_za
+m4pag_zb:
+        ld   c,a
+        ld   a,b
+        sub  c
+        jr   c,m4pag_za
+        ld   c,e                        ; il tient en entier
+        ld   e,0
+        jr   m4pag_z3
+m4pag_za:
         ld   c,0
         ld   a,d                        ; par 16 lignes d'abord
         add  a,a
@@ -680,8 +731,6 @@ m4pag_z3:
         sub  7
         ld   l,a
         ld   b,c
-        ld   a,(m4bg_row)
-        ld   (m4pag_reop),a
         ld   a,32
         out  ($99),a
         ld   a,$91
@@ -740,6 +789,94 @@ m4pag_z4:
         add  a,2
         ret
 
+; Morceau de colonne en A dans sa file ; B, et le resultat, comme m4pag_go. 8 pixels de large : 2 lignes par ligne d'ecran.
+m4pag_goc:
+        ld   l,a
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)              ; tranche d'objet en cours : elle passe avant la colonne
+        or   a
+        ld   a,0
+        ret  nz
+ENDIF
+        ld   a,b
+        and  $7E
+        add  a,a
+        ret  z
+        ld   d,a
+        ld   h,M4PAG_CQ/256
+        ld   a,l
+        add  a,5
+        ld   l,a
+        ld   a,(hl)
+        sub  d
+        jr   nc,m4pag_gc1
+        ld   d,(hl)
+        xor  a
+m4pag_gc1:
+        ld   (hl),a                     ; reste
+        ld   e,a
+        ld   a,l
+        sub  5
+        ld   l,a
+        ld   a,32
+        out  ($99),a
+        ld   a,$91
+        out  ($99),a
+        ld   c,$9B
+        outi                            ; SX
+        xor  a
+        out  ($9B),a
+        ld   a,(hl)                     ; SY
+        out  ($9B),a
+        add  a,d
+        ld   (hl),a
+        inc  l
+        outi                            ; sa page
+        nop
+        outi                            ; DX
+        xor  a
+        out  ($9B),a
+        ld   a,(hl)                     ; DY
+        out  ($9B),a
+        add  a,d
+        ld   (hl),a
+        xor  a
+        out  ($9B),a
+        ld   a,8                        ; NX
+        out  ($9B),a
+        xor  a
+        out  ($9B),a
+        ld   a,d                        ; NY
+        out  ($9B),a
+        xor  a
+        out  ($9B),a
+        nop
+        out  ($9B),a
+        nop
+        out  ($9B),a
+        ld   a,$D0
+        out  ($9B),a
+        ld   a,e
+        or   a
+        jr   nz,m4pag_gc2
+        inc  l
+        inc  l
+        inc  l
+        ld   a,(hl)
+        inc  l
+        ld   e,a
+        ld   a,l
+        ld   (m4pag_cqr),a
+        dec  e
+        jr   nz,m4pag_gc2
+        ld   hl,m4bg_qn                 ; colonne finie, a cette copie pres
+        dec  (hl)
+m4pag_gc2:
+        ld   a,d
+        srl  a
+        add  a,2
+        ret
+
 ; Consomme les marques de fin de page en tete de file. Rend Z si la file est vide, sinon L = prochaine commande.
 m4pag_marque:
         ld   hl,(m4pag_qw)
@@ -784,11 +921,20 @@ m4pag_z8:
 
 ; Interruption de ligne, sous le HUD : copie suivante, puis prochain rendez-vous. S#2 choisi.
 m4pag_ras:
+        ld   a,(m4pag_att)
+        or   a
+        jr   nz,m4pag_y7
+m4pag_y8:
+        ld   hl,(m4pag_cqw)
+        ld   a,h
+        cp   l
+        jr   nz,m4pag_y9
         ld   hl,(m4pag_qw)
         ld   a,h
         cp   l
         ld   d,44
-        jr   z,m4pag_y5                 ; file vide : m4pag_step lancera la premiere commande
+        jr   z,m4pag_y5                 ; files vides : m4pag_step lancera la premiere commande
+m4pag_y9:
         ld   a,(m4pag_lock)
         or   a
         ld   d,10
@@ -820,6 +966,56 @@ m4pag_y6:
         out  ($99),a
         ld   a,$93
         out  ($99),a
+        ret
+
+m4pag_y7:
+        ld   a,(m4pag_lock)             ; bord en retard
+        or   a
+        jr   nz,m4pag_y8
+        call m4pag_reste
+        ld   a,2
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        ld   d,10
+        jr   m4pag_y5
+
+; A appeler en tete d'interruption, avant tout delai : les interruptions de ligne sous le HUD n'ont pas besoin de la mise
+; au point de m4bg_line. Rend Z si tout est fait : ne pas lire S#0. Detruit AF, BC, DE et HL.
+m4pag_vite:
+        ld   a,(m4pag_haut)
+        or   a
+        ret  nz
+        ld   a,(m4pag_on)
+        dec  a
+        ret  nz
+        ld   a,(m4bg_lock)
+        dec  a
+        ret  nz
+        inc  a                          ; S#1
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        in   a,($99)
+        rra
+        jr   nc,m4pag_f1
+        ld   a,2
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        call m4pag_ras
+        xor  a
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        xor  a
+        ret
+m4pag_f1:
+        xor  a
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        or   a
         ret
 
 ; Fin du HUD, a la place de la suite de m4bg_line : memes instants, puis R#2 et R#18.
@@ -982,6 +1178,8 @@ m4pag_c0:
         xor  1
         ld   e,a
         call m4pag_loin
+        cp   M4PAG_LOIN                 ; trop loin, m4pag_cam ne la montrera jamais
+        jr   nc,m4pag_c1
         cp   b
         jr   c,m4pag_c1a
         or   a
@@ -1241,6 +1439,12 @@ m4pag_q2:
         dec  a                          ; places 1 a 32 : la 0 est deja celle de la 32
         cp   31
         jr   c,m4pag_q4
+        rla                             ; pas encore la : attendre. Deja sortie par l'autre bout : page a abandonner
+        sbc  a,a
+        ld   hl,m4pag_dir
+        xor  (hl)
+        rla
+        call c,m4pag_x7
         xor  a
         ret
 m4pag_q4:
@@ -1546,7 +1750,7 @@ m4pag_g4:                               ; rangee differente
         jr   z,m4pag_g5
         inc  b
         sub  c                          ; deux rangees justes au plus : les prendre avec
-        cp   3
+        cp   9
         jr   c,m4pag_g6
         ld   a,b
         cp   8                          ; plus de place : allonger la derniere
@@ -1656,6 +1860,9 @@ m4pag_col:
         ldir
         pop  af
         push af
+        call m4pag_morc
+        pop  af
+        push af
         call m4pag_ff
         pop  bc                         ; B = colonne
         ld   a,(m4pag_cur)
@@ -1705,6 +1912,188 @@ m4pag_l9:
         ld   h,m4pag_list/256
         ld   (hl),0
         ret
+
+; La colonne A, deja notee dans l'anneau, mais pas ses tuiles animees : morceaux a copier. La plus longue suite de rangees
+; identiques, dans quelques colonnes proches ou juste au-dessus ; 6 rangees suffisent pour ne pas chercher plus loin.
+; L'anneau et sa copie en RAM disent toujours la meme chose : n'importe quelle colonne peut servir. Detruit AF, BC, DE et HL.
+m4pag_morc:
+        push ix
+        push iy
+        ld   c,a
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   (m4pag_cdx),a
+        ld   a,(m4pag_cur)              ; de quel cote est le decor ?
+        rrca
+        rrca
+        rrca
+        ld   b,a
+        ld   a,c
+        sub  b
+        dec  a
+        and  $10
+        ld   iyh,a
+        ld   a,c
+        call m4pag_ring
+        ld   hl,M4BG_COLN
+        add  hl,de
+        ld   (hl),$FE                   ; borne
+        ld   a,(m4pag_cqw)
+        ld   ixl,a
+        ld   ixh,M4PAG_CQ/256
+m4pag_m1:
+        ld   iyl,0                      ; meilleure longueur
+        ld   a,iyh
+        or   a
+        jr   z,m4pag_m2
+        ld   bc,-4*32
+        call m4pag_essai
+        ld   bc,-2*32
+        call m4pag_essai
+        ld   bc,-8*32
+        call m4pag_essai
+        ld   bc,-1*32
+        call m4pag_essai
+        ld   bc,-1                      ; la cellule du dessus, repetee
+        call m4pag_essai
+        ld   bc,-16*32
+        call m4pag_essai
+        ld   bc,-6*32
+        call m4pag_essai
+        ld   bc,-12*32
+        call m4pag_essai
+        jr   m4pag_m3
+m4pag_m2:
+        ld   bc,4*32
+        call m4pag_essai
+        ld   bc,2*32
+        call m4pag_essai
+        ld   bc,8*32
+        call m4pag_essai
+        ld   bc,1*32
+        call m4pag_essai
+        ld   bc,-1
+        call m4pag_essai
+        ld   bc,16*32
+        call m4pag_essai
+        ld   bc,6*32
+        call m4pag_essai
+        ld   bc,12*32
+        call m4pag_essai
+m4pag_m3:
+        ld   a,iyl
+        or   a
+        jr   nz,m4pag_m4
+        ld   a,(de)                     ; nulle part : sa cellule, page 1
+        ld   c,a
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   (ix+0),a
+        ld   a,c
+        rrca
+        rrca
+        and  $38
+        ld   (ix+1),a
+        ld   (ix+2),1
+        inc  iyl
+        jr   m4pag_m5
+m4pag_m4:
+        ld   hl,(m4pag_bs)
+        ld   a,h
+        rrca
+        rrca
+        and  $C0
+        ld   c,a
+        ld   a,l
+        rrca
+        rrca
+        and  $38
+        or   c
+        ld   (ix+0),a
+        ld   a,l
+        call m4pag_my
+        ld   (ix+1),a
+        ld   (ix+2),0
+m4pag_m5:
+        ld   a,(m4pag_cdx)
+        ld   (ix+3),a
+        ld   a,e
+        call m4pag_my
+        ld   (ix+4),a
+        ld   a,iyl
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   (ix+5),a
+        ld   (ix+7),0
+        ld   a,ixl
+        add  a,8
+        ld   ixl,a
+        ld   a,e
+        add  a,iyl
+        ld   e,a
+        and  31
+        cp   M4BG_COLN
+        jp   nz,m4pag_m1
+        ld   a,$FF
+        ld   (de),a
+        ld   a,ixl
+        ld   e,a
+        dec  a
+        ld   l,a
+        ld   h,M4PAG_CQ/256
+        ld   (hl),1
+        ld   a,e
+        ld   (m4pag_cqw),a
+        pop  iy
+        pop  ix
+        ret
+; Rangee dans A -> ligne de l'anneau
+m4pag_my:
+        and  31
+        add  a,a
+        add  a,a
+        add  a,a
+        add  a,M4PAG_Y
+        ret
+; Combien de rangees, depuis DE, sont celles de DE + BC ? Garde DE ; IYL et m4pag_bs = la meilleure.
+m4pag_essai:
+        ld   h,d
+        ld   l,e
+        add  hl,bc
+        ld   a,h
+        and  3
+        or   M4PAG_BUF/256
+        ld   h,a
+        ld   a,(de)
+        cp   (hl)
+        ret  nz
+        ld   c,e
+m4pag_es1:
+        inc  l
+        inc  e
+        ld   a,(de)
+        cp   (hl)
+        jr   z,m4pag_es1
+        ld   a,e
+        sub  c
+        ld   e,c
+        cp   iyl
+        ret  z
+        ret  c
+        ld   iyl,a
+        ld   c,a
+        ld   a,l
+        sub  c
+        ld   l,a
+        ld   (m4pag_bs),hl
+        ld   a,c
+        cp   6
+        ret  c
+        pop  hl
+        jp   m4pag_m3
 
 ; Les tuiles animees de la colonne A : toujours a recopier.
 m4pag_ff:

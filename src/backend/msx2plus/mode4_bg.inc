@@ -579,8 +579,17 @@ IFDEF M4ANI_RAM
 ENDIF
         ld   c,a
 m4bg_k1:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; pages : la file ne tient qu'une colonne
+        ld   b,a
+        ld   a,(m4bg_qn)
+        add  a,b
+        cp   2
+        ld   a,(m4bg_qn)
+ELSE
         ld   a,(m4bg_qn)        ; file pleine : dessiner jusqu'a liberer une case
         cp   2
+ENDIF
         jr   c,m4bg_k2
         push bc
         push hl
@@ -762,11 +771,17 @@ IFDEF M4HUD_RAM
         or   (hl)
 ENDIF
         jr   nz,m4bg_wb
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)
+        or   a
+        jr   nz,m4bg_wb
+ENDIF
         ld   hl,(m4pag_qw)
         ld   a,l
         sub  h
+        jr   z,m4bg_wb          ; vide : l'interruption dort peut-etre, lancer la suite d'ici
         cp   3*8
-        jr   c,m4bg_wb
+        jp   c,m4pag_next       ; sinon completer la file suffit, sans toucher au VDP
         or   a                  ; NZ : a rappeler
         ret
 m4bg_wb:
@@ -850,24 +865,9 @@ ENDIF
         or   a
         jr   z,m4bg_rest
 IFDEF M4PAG_RAM
-        ld   a,(m4pag_on)       ; les pages attendent la colonne : la dessiner d'un trait
+        ld   a,(m4pag_on)       ; la colonne est deja dans la file de l'interruption ; le reste attend qu'elle soit dessinee
         or   a
-        jr   z,m4bg_ob
-m4bg_oc:
-        ld   a,(m4bg_row)
-        or   a
-        call z,m4bg_open
-        cp   M4BG_COLN+1
-        jr   z,m4bg_o3
-        call m4bg_cell
-        xor  a
-        ld   (m4pag_lock),a
-        ld   c,$8F
-m4bg_od:
-        call m4pag_ask
-        jr   nz,m4bg_od
-        jr   m4bg_oc
-m4bg_ob:
+        jp   nz,m4pag_step
 ENDIF
         ld   a,(m4bg_row)
         or   a
@@ -876,13 +876,6 @@ ENDIF
         jr   z,m4bg_o3
 ; Lance la cellule preparee, VDP libre ; A = m4bg_row. Prepare la suivante. Rend NZ.
 m4bg_cell:
-IFDEF M4PAG_RAM
-        push af
-        ld   a,(m4pag_reop)
-        or   a
-        call nz,m4pag_open
-        pop  af
-ENDIF
         inc  a
         ld   (m4bg_row),a
         ld   hl,m4bg_pre
@@ -974,6 +967,11 @@ IFDEF M4FIX_RAM
         ret  nz
 ENDIF
 m4bg_pu2:
+IFDEF M4PAG_RAM
+        ld   a,(m4bg_qn)        ; pages : la colonne d'abord
+        or   a
+        ret  nz
+ENDIF
         ld   a,(m4ani_busy)
         or   a
         ret  z
@@ -1136,6 +1134,14 @@ ENDIF
 m4bg_f3:
         call m4bg_wants
         ld   hl,m4bg_qn
+IFDEF M4PAG_RAM
+        jr   nz,m4bg_f4
+        ld   a,(m4pag_on)       ; aucune image n'attend une colonne
+        or   a
+        ld   a,0
+        ret  nz
+m4bg_f4:
+ENDIF
         or   (hl)
         ret  z
         call m4bg_work

@@ -105,6 +105,7 @@ defc M4HUD_RAM   = $FD00
 defc M4MOB_RAM   = $F080
 defc M4PAG_RAM   = $F480          ; MSX2 : defilement par pages
 defc M4PAG_Q     = $FB00
+defc M4PAG_CQ    = $F600
 defc M4PAG_BUF   = $3000          ; dans SEG_DECOR ; jamais en meme temps que M4MOB_BUF
 defc M4MOB_VAR   = $0C00           ; dans SEG_DECOR
 defc M4MOB_BUF   = $3000
@@ -831,7 +832,9 @@ msx_isr:
         push hl
         ld   a,B_MOTEUR
         call page1_a
-        ld   b,RETARD_LIGNE     ; m4bg_line est regle sur le delai du BIOS
+        call m4pag_vite
+        jp   z,isr_fin
+        ld   b,RETARD_LIGNE-4   ; m4bg_line est regle sur le delai du BIOS
 isr_1:  djnz isr_1
         call m4bg_line
         in   a,($99)
@@ -1147,20 +1150,35 @@ rythmes:
 palette:
         ld   hl,PALETTE
         ld   de,CRAM
-        ld   b,32
-        ld   c,0
-pa_1:   ld   a,(de)
-        xor  (hl)
-        or   c
-        ld   c,a
-        ld   a,(hl)
-        ld   (de),a
+        ld   b,8
+pa_1:   ld   a,(de)             ; presque toujours la meme : quatre comparaisons par tour
+        cp   (hl)
+        jr   nz,pa_4
+        inc  hl
+        inc  e
+        ld   a,(de)
+        cp   (hl)
+        jr   nz,pa_4
+        inc  hl
+        inc  e
+        ld   a,(de)
+        cp   (hl)
+        jr   nz,pa_4
+        inc  hl
+        inc  e
+        ld   a,(de)
+        cp   (hl)
+        jr   nz,pa_4
         inc  hl
         inc  e
         djnz pa_1
         ld   a,(PAL_NEUVE)
-        or   c
+        or   a
         ret  z
+pa_4:   ld   hl,PALETTE
+        ld   de,CRAM
+        ld   bc,32
+        ldir
 palette_1:
         xor  a
         ld   (PAL_NEUVE),a

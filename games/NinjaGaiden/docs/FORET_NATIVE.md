@@ -97,7 +97,7 @@ Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images
 
 ## MSX2 (V9938), même ROM
 
-Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique à la SMS, hors `$DFF9` (région) et `$C101`, déjà admis sur MSX2+. Images par seconde en moyenne : 1-1 : 20 ; 2-1 : 22 ; 3-1 : 13 ; 4-1 : 21 ; 6-2 : 18 ; les autres parties, de 23 à 47. Vitesse du jeu : 49 à 50 pas par seconde, sauf 3-1 (46). En 3-3 et 6-1 (46 à 47), le MSX2+ ralentit aux mêmes endroits. Le Z80 est saturé dans les stages les plus lents ; le VDP ne l'est pas. Feuilles de la forêt fixes ; eau, lave et pics animés par page neuve, donc un peu en retard.
+Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique à la SMS, hors `$DFF9` (région) et `$C101`, déjà admis sur MSX2+. Images par seconde en moyenne : 1-1 : 29 ; 2-1 : 32 ; 3-1 : 19 ; 3-2 : 33 ; 4-1 : 29 ; 6-2 : 25 ; les autres parties, de 33 à 47. Vitesse du jeu : 49 à 50 pas par seconde, sauf 3-3 et 6-1 (46 à 47), où le MSX2+ ralentit aux mêmes endroits. En 3-1, le Z80 reste saturé : un pas y prend 6,7 ms de jeu, 3,8 ms de VBlank et musique, 2 ms d'interruptions de ligne ; le reste seul sert à construire les images. Le VDP, lui, a de la marge. Feuilles de la forêt fixes ; eau, lave et pics animés par page neuve, donc un peu en retard.
 
 ## Limites
 

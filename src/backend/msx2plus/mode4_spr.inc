@@ -581,7 +581,31 @@ m4spr_x16:
 m4spr_color:
         push bc
         push de
-        call m4spr_datc
+        ld   a,d                ; ses couleurs : $8000 + (DE & 1023) x 16
+        srl  a
+        srl  a
+        ld   hl,m4spr_cbk
+        add  a,(hl)
+        call m4_bank
+        ld   a,e
+        rlca
+        rlca
+        rlca
+        rlca
+        ld   h,a
+        and  $F0
+        ld   l,a
+        xor  h
+        ld   h,a
+        ld   a,d
+        and  3
+        rlca
+        rlca
+        rlca
+        rlca
+        or   h
+        or   $80
+        ld   h,a
         ld   a,c                ; $3000 + $400 x table + 16 x sprite ; C = 2 x sprite + 64 x table
         rrca
         rrca
