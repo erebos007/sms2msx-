@@ -102,7 +102,7 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
 - `sn76489.inc` : retient ce que le jeu SMS écrit à sa puce sonore (`sn76489`, octet dans A).
 - `sn76489_ay.inc` : l'envoie au PSG. `sn_init` au départ, puis `sn_tour` une fois par image, après la musique.
-- `sn76489_scc.inc`, facultatif : l'envoie à une cartouche SCC (`sn_scc_init`, `sn_scc_tour`, `sn_scc_muet`). `scc_cherche.inc` la trouve au démarrage, BIOS présent. Ce code et la pile doivent être hors de la page 2, et l'interruption ne doit pas rappeler la musique pendant l'envoi.
+- `sn76489_scc.inc`, facultatif : l'envoie à une cartouche SCC (`sn_scc_init`, `sn_scc_tour`, `sn_scc_muet`). `scc_cherche.inc` la trouve au démarrage, BIOS présent, y compris dans la cartouche du jeu si son mapper est Konami SCC (définir alors `SN_BANQUE`). Ce code et la pile doivent être hors de la page 2, et l'interruption ne doit pas rappeler la musique pendant l'envoi.
 - `manette_sms.inc` : clavier et joystick MSX, rendus comme le port $DC de la SMS. `manette` rend A.
 
 ## Commun, propre au jeu, à généraliser

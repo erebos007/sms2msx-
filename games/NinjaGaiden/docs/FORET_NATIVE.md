@@ -14,7 +14,7 @@ Une partie = un stage et un acte du jeu, un dossier de même nom dans `NG_DATA` 
 3. Couleurs communes : `commun.py carte carte.json "02=02.dump;150;02/cat.bin" … --exactes 2,3,4,5,6` (les couleurs de Ryu). Image 720 pour 73.
 4. Tuiles animées, lues dans la table du jeu : `foret.py animations ROM.sms STAGE_ACTE anims.txt`. Puis conversion, avec `--animations anims.txt` : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --mobiles mobiles.txt --premier 0x10000 --catalogue cat.bin --index index.txt`.
 5. Personnages : `commun.py poses NG_DATA/commun carte.json 02=NG_DATA/02 …`.
-6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : ASCII16, 512 Ko, dont 26 Ko libres.
+6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : mapper Konami SCC (« konami5 »), 512 Ko, dont 26 Ko libres.
    Il faut 64 Ko de RAM avec memory mapper.
 
 Sources SMS, ROM et données converties sont privées : jamais dans le dépôt.
@@ -106,8 +106,9 @@ Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images
 
 ### Son SCC (v11)
 
-- Au démarrage, `scc_cherche.inc` cherche une cartouche SCC ou SCC+ dans les autres slots, sous-slots compris. Si elle existe, le menu affiche « S : SON SCC » et la touche S permet de revenir au PSG. Sans cartouche, rien ne change.
+- Au démarrage, `scc_cherche.inc` cherche une cartouche SCC ou SCC+ dans notre propre cartouche, puis dans les autres slots, sous-slots compris. Si elle existe, le menu affiche « S : SON SCC » et la touche S permet de revenir au PSG. Sans cartouche, rien ne change.
 - Sur SCC : les trois notes ont les hauteurs exactes de la SMS et le bruit blanc a la voie C du PSG pour lui seul. Sur PSG, la troisième note et le bruit se partagent cette voie.
-- Pas trouvée si elle est dans le même slot primaire que le jeu (cartouche flash avec SCC intégrée, multiplicateur de slots commun aux deux).
+- v12 : la ROM passe d'ASCII16 à Konami SCC, car la SCC intégrée d'une cartouche fait partie de ce mapper. Les numéros de banque du code restent de 16 Ko ; seules `m4_bank` et `page1_a` connaissent les registres. Coût : une image par seconde au plus.
+- Pas trouvée si elle est dans un autre sous-slot du slot primaire du jeu.
 - Mesuré sous openMSX : registres SCC et PSG comparés au calcul à chaque image, aucun écart ; bruit périodique compris, avec des valeurs au hasard, car le jeu ne s'en sert pas. Niveau des notes : 0,3 dB d'écart avec le PSG. Envoi : 0,55 ms par image, 0,48 sur PSG. Images par seconde inchangées.
 - `son_du` : une interruption d'écran en retard pouvait relancer la musique avant la fin du tour en cours, environ une fois par partie. Avec la SCC en page 2, c'était un plantage. Le tour dû est maintenant joué à la suite.

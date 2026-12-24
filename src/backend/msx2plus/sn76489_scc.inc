@@ -7,6 +7,9 @@
 ;   sn_scc_tour          remplace sn_tour. Detruit AF, BC, DE et HL
 ;   sn_scc_muet          coupe la SCC, avant de rendre la main au BIOS. Detruit AF, BC et HL
 ;
+; Si le jeu est dans une cartouche au mapper Konami SCC, la SCC peut etre la sienne : definir alors SN_BANQUE, adresse de
+; l'octet qui dit quelle banque de 16 Ko est en page 2 (sa premiere moitie est remise en $9000).
+;
 ; La page 2 montre la SCC le temps des ecritures, puis reprend son slot. Le code, la pile, SN_OCT et ce que lit une
 ; interruption qui surviendrait pendant ce temps doivent donc etre hors de la page 2.
 ; Meme horloge que sur SMS : hauteur SCC = hauteur SMS - 1, exact. Volumes : 2 dB par pas, au plus proche sur 16 niveaux.
@@ -45,7 +48,7 @@ sc_i5:  ld   (hl),a
         djnz sc_i5
         ld   (hl),15            ; $988F : voies 1 a 4 ouvertes
         pop  af
-        out  ($A8),a
+        call sn_scc_rend
         ld   l,$9F              ; PSG : bruit sur la voie C, aucune note
         ld   a,7
         call sn_ay
@@ -122,7 +125,7 @@ sc_t3:  inc  l
         or   (hl)
         call nz,sn_scc_bruit
         pop  af
-        out  ($A8),a
+        call sn_scc_rend
         jp   sn_vu_tout
 
 ; Bruit : blanc sur le PSG, periodique sur la voie 4. Une seule des deux sorties sonne.
@@ -192,7 +195,15 @@ sn_scc_muet:
         xor  a
         ld   ($988F),a
         ld   a,c
+
+; Remet la page 2, A = valeur du port $A8 rendue par sn_scc_vue. Detruit AF.
+sn_scc_rend:
         out  ($A8),a
+IFDEF SN_BANQUE
+        ld   a,(SN_BANQUE)
+        add  a,a
+        ld   ($9000),a
+ENDIF
         ret
 
 ; Montre la SCC en page 2. A = ancienne valeur du port $A8. Detruit B.

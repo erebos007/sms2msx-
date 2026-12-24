@@ -1,7 +1,7 @@
 ; Ninja Gaiden, foret (1-1), jouable sur MSX2+. Le code SMS tourne tel quel ; l'affichage est src/backend/msx2plus.
 ; Aucune VRAM SMS emulee : seules la table de noms (NOMS) et la palette (CRAM) ont une copie en RAM.
 ;
-; Cartouche ASCII16, 512 Ko : banque 0 = demarrage et menu, 1 a 16 = banques SMS 0 a 15, 17 = moteur (vu en $4000),
+; Cartouche Konami SCC, 512 Ko, vue par banques de 16 Ko : banque 0 = demarrage et menu, 1 a 16 = banques SMS 0 a 15, 17 = moteur (vu en $4000),
 ; 18 et suivantes = poses et tuiles communes a toutes les parties. Les fiches des parties sont dans les trous (foret.py).
 ; Banque SMS 0 : copiee en RAM, page 0. Banque SMS 1 : page 1, sauf pendant le moteur.
 ; RAM $C000-$DFFF : celle du jeu. $E000-$FFDF : ce fichier et le moteur. Pendant le moteur, la page 0 montre un autre
@@ -71,6 +71,7 @@ defc FICHE    = $EFD1           ; banque et adresse de ses objets fixes
 defc CHOIX    = $FFE2           ; stage et acte choisis au menu
 defc INVINCIBLE = $FFE4         ; 1 = option du menu
 defc SN_SCC   = $FFE5           ; slot primaire de la SCC * 16, $FF = PSG seul
+defc SN_BANQUE = P2             ; banque de 16 Ko a remettre en $9000 apres la SCC
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
@@ -196,8 +197,7 @@ msx_bank_a:
         ld   (BANQUE2),a
         push af
         inc  a
-        ld   (P2),a
-        ld   ($7000),a
+        call m4_bank
         pop  af
         ret
 ; Page 0 : donnees du decor pour le moteur, ou code du jeu.
@@ -210,13 +210,22 @@ seg_jeu:
         ld   a,(SEG_JEU)
         jr   seg_a
 ; Banque physique A en $8000. Ne detruit que AF.
+; Mapper Konami SCC (« konami5 ») : fenetres de 8 Ko, registres $5000, $7000, $9000 et $B000. Les numeros du programme
+; restent ceux de banques de 16 Ko. P1 et P2 sont ecrits d'abord : une interruption entre deux registres les remet tous.
 m4_bank:
         ld   (P2),a
-        ld   ($7000),a
+        add  a,a
+        ld   ($9000),a
+        inc  a
+        ld   ($B000),a
         ret
 page1:
         ld   (P1),a
-        ld   ($6000),a
+page1_a:
+        add  a,a
+        ld   ($5000),a
+        inc  a
+        ld   ($7000),a
         ret
 
 ; ---------------------------------------------------------------- acces VDP du code SMS : RST $00 + numero
@@ -791,7 +800,8 @@ msx_fin:
         call sn_scc_muet
         xor  a                  ; la cartouche telle qu'a l'allumage, puis le BIOS en page 0
         call page1
-        ld   ($7000),a
+        ld   a,1
+        call m4_bank
         in   a,($A8)
         and  $FC
         out  ($A8),a
@@ -816,7 +826,7 @@ msx_isr:
         push de
         push hl
         ld   a,B_MOTEUR
-        ld   ($6000),a
+        call page1_a
         ld   b,RETARD_LIGNE     ; m4bg_line est regle sur le delai du BIOS
 isr_1:  djnz isr_1
         call m4bg_line
@@ -906,7 +916,7 @@ vb_sans:
         ex   af,af'
 isr_fin:
         ld   a,(P1)
-        ld   ($6000),a
+        call page1_a
         pop  hl
         pop  de
         pop  bc
@@ -1715,8 +1725,10 @@ de_1:   in   a,($A8)
         jr   nz,de_2
         inc  a
 de_2:   out  ($FC),a
-        ld   a,1
-        ld   ($7000),a
+        ld   a,2                ; banque 1 du jeu
+        ld   ($9000),a
+        inc  a
+        ld   ($B000),a
         ld   hl,$8000
         ld   de,0
         ld   bc,$4000

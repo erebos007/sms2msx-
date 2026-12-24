@@ -3,7 +3,8 @@
 ;   scc_cherche  A = slot de notre cartouche, au format du BIOS. Remplit SN_SCC : slot primaire * 16, $FF si aucune.
 ;                BIOS en page 0 ; code et pile hors de la page 2. Interruptions coupees au retour. Detruit tout
 ;
-; Le slot primaire de notre cartouche n'est pas essaye : il faudrait changer son sous-slot a chaque ecriture.
+; Notre cartouche est essayee d'abord : la SCC integree d'une cartouche au mapper Konami SCC. Ses autres sous-slots ne le
+; sont pas : il faudrait en changer a chaque ecriture. Au retour, la banque en $9000 est a remettre par l'appelant.
 ; Si la SCC est dans un sous-slot, celui-ci reste choisi pour la page 2 de son slot : ne plus y toucher ensuite.
 
 scc_cherche:
@@ -11,6 +12,18 @@ scc_cherche:
         ld   e,a
         ld   a,$FF
         ld   (SN_SCC),a
+        ld   a,e
+        and  3
+        ld   c,a
+        push de
+        push bc
+        ld   a,e
+        ld   h,$80
+        call $0024              ; ENASLT
+        call cs_essai
+        pop  bc
+        pop  de
+        jr   z,cs_vu
         ld   c,0                ; slot primaire
 cs_1:   ld   a,e
         xor  c
