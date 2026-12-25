@@ -74,5 +74,17 @@ class Rangement(unittest.TestCase):
         self.assertIn('OUT ($7C),A', r)
 
 
+class Son(unittest.TestCase):
+    def test_ecarts(self):
+        sys.path.insert(0, str(RACINE / 'tools/son'))
+        import compare_son as c
+        sms = [0x123, 2, 0, 15, 0, 15, 4, 15, 900]
+        jeu = [0x83, 0x92, 0xA0, 0xBF, 0xC0, 0xDF, 0xE4, 0xFF, 0x12] + [0] * 7
+        scc = [0x22, 1, 0, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 15]
+        self.assertFalse(any(c.ecarts(sms, [jeu, [0] * 16, scc], 'scc').values()))
+        scc[0] += 1
+        self.assertEqual(c.ecarts(sms, [jeu, [0] * 16, scc], 'scc')['hauteur SCC'], 1)
+
+
 if __name__ == '__main__':
     unittest.main()

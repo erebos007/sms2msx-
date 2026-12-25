@@ -77,6 +77,10 @@ vb_fin:
         ld   a,(hl)
         dec  a
         jr   nz,vb_sans         ; la musique de l'image d'avant n'est pas finie : elle fera ce tour ensuite
+IFDEF CPU_RAPIDE
+        inc  a                  ; 3,58 MHz pour la musique : la puce FM a ses delais (cpu_rapide.inc)
+        out  ($41),a
+ENDIF
         ld   a,(P1)
         ld   b,a
         ld   a,(P2)
@@ -115,6 +119,10 @@ ENDIF
         call m4_bank
         ld   a,b
         ld   (P1),a
+IFDEF CPU_RAPIDE
+        xor  a
+        out  ($41),a
+ENDIF
 vb_sans:
         pop  iy
         pop  ix

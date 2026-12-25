@@ -370,6 +370,8 @@ imm_bornes:
         ret
 ; Ses cases sont a redessiner au prochain m4ver_maj
 imm_cases:
+        ld   a,255
+        ld   (m4ver_fini),a
         call imm_bornes
 imm_c1:  push bc
         ld   a,m4ver_rang & 255

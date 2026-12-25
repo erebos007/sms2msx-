@@ -1,5 +1,6 @@
 #!/bin/sh
 # Penguin Land pour MSX2 et MSX2+, avec l'affichage de src/backend/msx2plus. Voir LISEZMOI.md.
+# PL_DEFS=-DCPU_RAPIDE : variante 5,37 MHz pour les MSX2+ Panasonic ; sans, la ROM ne touche jamais a ce mode.
 # PL_SRC : sources SMS privees. PL_DATA : dossier rempli par penguin.py convertir. PL_OUT : dossier de sortie, recree.
 set -eu
 cd "$(dirname "$0")"

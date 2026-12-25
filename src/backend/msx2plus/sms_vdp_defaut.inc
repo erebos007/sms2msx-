@@ -2,6 +2,9 @@
 
 ; Avant de redemarrer pour le menu (il a besoin du BIOS) : interruptions du VDP et defilement a zero.
 vdp_defaut:
+IFDEF CPU_RAPIDE
+        call cpu_lent
+ENDIF
         ld   a,(SCENE)          ; m4pag_38 a pu etre efface
         or   a
         call nz,m4bg_init

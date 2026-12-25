@@ -87,6 +87,7 @@ defc M4EC_COPIES = 1
 defc M4EC_IMAGES = B_IMAGES
 
 defc PAUSE_UN    = 1
+; CPU_RAPIDE se definit a la construction : mode 5,37 MHz des MSX2+ Panasonic, voir build.sh
 defc SMS_PORT_C  = 1
 defc RETARD_LIGNE = 6
 defc M4BG_MODE   = $62
@@ -278,6 +279,7 @@ man_1:  ld   a,(BG_IMAGE)
         ld   (IMG_FOND),a
         ret
 
+        include "sms_pause.inc"
         defs $0200-$                    ; $ compte depuis le debut de la section
         include "sms_ports.inc"
         include "sms_copies.inc"
@@ -327,7 +329,6 @@ eteint: ld   a,$80
         ld   a,$81
         jp   vctrl
 
-        include "sms_pause.inc"
         include "sms_attente.inc"
         include "sms_fin.inc"
 
@@ -455,17 +456,8 @@ ra_2:   ld   a,l
 
 ; ---------------------------------------------------------------- chargement, interruptions coupees
 ; Un ecran fixe laisse la place au niveau : la RAM du moteur repart de zero
-; Ecran eteint, la SMS n'a plus d'interruption : la musique s'arrete jusqu'a l'allumage (charger), et Round_Setup la coupe.
-; Sans cela, elle rouvre les voies, et la derniere note dure tout le chargement.
 entrer_niveau:
-        ld   a,$9F
-en_muet:
-        call sn76489
-        add  a,$20
-        jr   nc,en_muet
-        call son_envoi
-        ld   a,1                ; un tour semble en cours : l'interruption n'en lance pas d'autre
-        ld   (son_du),a
+        call son_coupe
         ld   hl,M4SPR_RAM
         ld   de,M4SPR_RAM+1
         ld   bc,$FDFF-M4SPR_RAM
@@ -514,30 +506,12 @@ ch_1:   ld   a,B_DECOR
         xor  a
         ld   (DUS),a
         ld   (SAUTS),a
-        ld   (son_du),a         ; la musique repart
+        call son_reprend
         call m4bg_show
         or   a
         ret
 
-son_debut:
-        call fm_muet
-        call sn_init
-        ld   a,(SN_SCC)
-        inc  a
-        ret  z
-        jp   sn_scc_init
-son_envoi:
-        ld   a,(FM_LA)          ; en FM, le jeu demande a la console de couper le PSG
-        or   a
-        ret  nz
-        ld   a,(SN_SCC)
-        inc  a
-        jp   z,sn_tour
-        jp   sn_scc_tour
-
-        include "fm_muet.inc"
-        include "sn76489_ay.inc"
-        include "sn76489_scc.inc"
+        include "son_sms.inc"
         include "sms_vdp_defaut.inc"
         include "sms_palette.inc"
         include "mode4_bg.inc"

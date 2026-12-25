@@ -16,7 +16,8 @@ Touches : flèches, Espace et N pour les boutons, P pour Pause, Échap pour red�
 |---|---|
 | RAM du jeu contre la SMS, à chaque pas | identique : 8 parcours de 1 400 à 1 500 pas, manches 1, 7 et 20 |
 | Vitesse dans une manche | 100 % de la SMS ; 98 % en ouvrant et fermant la carte |
-| Images par seconde dans une manche | 16 à 24 ; 38 à 42 quand la carte défile |
+| Images par seconde dans une manche | 18 à 25 ; 38 à 45 quand la carte défile |
+| Les mêmes, ROM 5,37 MHz sur MSX2+ Panasonic | 32 à 34 ; 47 quand la carte défile |
 | Vitesse des écrans fixes, chargements compris | 77 à 79 % de la SMS |
 | Image contre celle de la SMS | titre, présentation, attente : aucun pixel différent. Manche : décor et personnages exacts, avec 2 à 6 pas de retard |
 
@@ -24,25 +25,33 @@ Touches : flèches, Espace et N pour les boutons, P pour Pause, Échap pour red�
 
 Non comparés à la SMS : la pile, la table des sprites que le jeu ne relit jamais, et la mémoire du pilote de son, qui avance à chaque image et non à chaque pas. Le son sort sur la SCC ; il a son propre contrôle, ci-dessous.
 
+## Deux ROM
+
+- **Normale** : MSX2 et MSX2+, à 3,58 MHz. Elle n'écrit jamais sur les ports `$40` et `$41` (vérifié).
+- **5,37 MHz** (`PL_DEFS=-DCPU_RAPIDE sh build.sh`) : pour les MSX2+ Panasonic FS-A1FX, WX et WSX. Sur une autre machine, elle marche comme la normale. Essayée seulement sous openMSX, sur une machine C-BIOS à laquelle ce mode a été ajouté.
+
+Un jeu qui défile de haut en bas n'a rien à gagner au V9958 lui-même : ses registres en plus servent au défilement horizontal.
+
 ## Le son
 
-Le pilote de son du jeu tourne tel quel, une fois par image ; seule la sortie change (`sn76489*.inc`). Mesuré sous openMSX, en demandant les sons $81 à $96 aux mêmes instants sur SMS et sur MSX :
+Le pilote de son du jeu tourne tel quel, une fois par image ; seule la sortie change (`son_sms.inc`). Refaire le contrôle : `tools/son/banc_son.sh`. Mesuré sous openMSX, en demandant les sons $81 à $96 aux mêmes instants sur SMS et sur MSX :
 
 - 11 125 tours de musique sur 11 125 : mêmes notes, volumes et bruits demandés, et registres de la SCC et du PSG conformes, sur MSX2 et MSX2+. 50,16 tours par seconde, comme les images.
 - Trois parties : mêmes sons, au même pas à un près. Aucun tour perdu pendant une manche.
 - Au chargement d'une manche, silence comme sur la SMS, mais 0,76 s au lieu de 0,23 s.
 - Coût en manche : 1,3 ms sur 20 pour le pilote, 0,4 ms pour l'envoi aux puces.
 
-Écarts : le bruit blanc est environ 3 dB plus fort par rapport aux notes, avec les réglages de volume d'openMSX ; sans SCC, il partage la voie C avec la troisième note. 
+Écarts : le bruit blanc est environ 3 dB plus fort par rapport aux notes, avec les réglages de volume d'openMSX ; sans SCC, il partage la voie C avec la troisième note.
+
 **Puce FM.** Le jeu contient une seconde version de ses sons pour l'unité FM de la Master System (YM2413), la puce du MSX-MUSIC. Si le MSX a un MSX-MUSIC interne ou une FM-PAC, elle est jouée à la place de la SCC, comme le jeu le fait sur SMS. Mesuré sur les mêmes 22 sons :
 
-- 30 122 écritures dans la puce : mêmes valeurs, même ordre, même tour que sur SMS ; avec MSX-MUSIC interne (C-BIOS_MSX2+_EU) et avec FM-PAC (MSX2, signature sans la vraie ROM).
+- Plus de 30 000 écritures dans la puce : mêmes valeurs, même ordre, même tour que sur SMS ; avec MSX-MUSIC interne (C-BIOS_MSX2+_EU) et avec FM-PAC (MSX2, signature sans la vraie ROM).
 - Les deux présentes : seule l'interne joue. Aucune : SCC, sans changement. SCC et PSG muets pendant la FM ; silence au retour au menu.
 - Pilote : 1,6 ms par image en manche ; même vitesse de jeu.
 
 Non essayés : machine réelle, manche terminée, fin du jeu, éditeur, démonstration.
 
-Temps moyens d'une image de manche : cases du décor 6 ms, sprites 10 ms, objets immobiles 6 ms. Le jeu lui-même prend environ 9 ms sur 20, musique comprise.
+Le jeu lui-même prend environ 9 ms sur 20, musique comprise : le reste seul sert à dessiner.
 
 ## Comparaison avec la version native du 18 décembre 2026
 
@@ -51,7 +60,7 @@ L'autre version (commit `5ad8fbce`, ROM ASCII8 de 256 Ko) réécrit le jeu au li
 | | Version native | Moteur commun |
 |---|---|---|
 | Pas du jeu par seconde, dans une manche | 50 | 50 |
-| Images par seconde, dans une manche | 12 à 13 | 14 à 18 |
+| Images par seconde, dans une manche | 12 à 13 | 14 à 18, avant l'accélération du décor |
 | Titre visible après l'allumage | moins de 5 s | environ 6,8 s, dont 1 s d'attente du jeu SMS |
 
 - **Repris dans le moteur** : les écrans fixes convertis d'avance et compressés (`M4EC_IMAGES`), l'écran éteint pendant les chargements.

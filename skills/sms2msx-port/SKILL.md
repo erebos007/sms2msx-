@@ -1,9 +1,26 @@
 ---
 name: sms2msx-port
-description: Porter un jeu Sega Master System vers MSX2 avec SMS2MSX, corriger un écart de fidélité à partir du Z80 source ou intégrer au framework une recette vérifiée sur un portage.
+description: Porter un jeu Sega Master System (SMS) vers MSX2 ou MSX2+ avec SMS2MSX, l'accélérer, porter ou vérifier son son (PSG, SCC, FM), corriger un écart de fidélité à partir du Z80 source, ou intégrer au framework une recette vérifiée. À lire avant tout travail sur Penguin Land, Ninja Gaiden, Ghouls'n Ghosts ou un nouveau jeu dans ce dépôt.
 ---
 
-# Portage SMS vers MSX2
+# Portage SMS vers MSX2 et MSX2+
+
+## Choisir la méthode
+
+| Situation | Méthode | Lire |
+|---|---|---|
+| Sources Z80 désassemblées qui se réassemblent à l'identique | **Moteur commun** : le code SMS tourne tel quel, seuls l'affichage et la sortie du son sont refaits. À prendre par défaut | [moteur-commun.md](references/moteur-commun.md), puis `docs/MOTEUR_SMS_VERS_MSX.md` |
+| Pas de telles sources, ou jeu trop lourd pour son propre code | Réécriture native, décrite dans la suite de ce fichier | `docs/TUTORIEL_PORTAGE.md` |
+
+Pour une ROM sans sources, commencer par la skill `tools/sms-z80/skills/sms-z80`.
+
+Selon la demande :
+- porter ou contrôler la musique et les bruitages : [son.md](references/son.md) ;
+- accélérer, ou faire une version MSX2+ : [vitesse.md](references/vitesse.md).
+
+Règles communes : la vitesse du jeu est celle de la ROM d'origine, on saute des images, jamais du temps. Dire ce qui est mesuré, calculé ou supposé. Ni ROM, ni source SMS, ni BIOS, ni relevé, ni capture dans le dépôt.
+
+## Réécriture native
 
 Lire les instructions du dépôt et les entrées pertinentes de `NEXT_SESSION.md`. Identifier le jeu, la version de référence, le profil matériel et les livrables demandés. Garder les sources privées et les ROM originales dans les entrées locales du build.
 

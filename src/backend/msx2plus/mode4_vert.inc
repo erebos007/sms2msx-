@@ -19,6 +19,8 @@
 ; L'anneau SMS fait 224 lignes, celui du V9938 256 : une meme rangee SMS change donc de place en VRAM au fil du niveau,
 ; m4ver_rang dit laquelle s'y trouve. Le decor est dessine droit dans la page affichee : bon pour une rangee qui entre par
 ; le bord ou un bloc qui change, pas pour un ecran entier qui bouge.
+; m4ver_maj rend la main de suite si rien n'a change ; sans case changee, il ne regarde que les numeros de rangee.
+; Un autre module qui ecrit dans m4ver_rang doit mettre m4ver_fini a 255.
 ; 255 cellules au plus. Sans HUD verrouille. Detruisent AF, BC, DE, HL et IX.
 ;
 ; Mesure, C-BIOS MSX2 a 3,58 MHz : voir games/PenguinLand/moteur/LISEZMOI.md.
@@ -29,10 +31,13 @@ defc m4ver_rang = M4VER_RAM+2           ; rangee SMS de chaque rangee de VRAM, 2
 defc m4ver_ani  = M4VER_RAM+34          ; 1 = cette rangee contient une tuile animee
 defc m4ver_grp  = M4VER_RAM+66          ; par groupe anime : premiere cellule, nombre, decalage de la phase ; 8 au plus
 defc m4ver_cmd  = M4VER_RAM+90          ; DY de la rangee en cours
+defc m4ver_fini = M4VER_RAM+91          ; rangee du haut, en VRAM et sur SMS, au dernier m4ver_maj ; 255 : a poser par qui touche a m4ver_rang
 
 m4ver_init:
         ld   (m4ver_r9),a
         ld   (m4ver_y),a
+        ld   a,255
+        ld   (m4ver_fini),a
         ld   hl,m4ver_rang
         ld   de,m4ver_rang+1
         ld   bc,63
@@ -97,6 +102,8 @@ mv_a2:  djnz mv_a1
         cp   (hl)
         ret  z
         ld   (hl),a
+        ld   a,255
+        ld   (m4ver_fini),a
         ld   hl,m4ver_ani
         ld   de,m4ver_rang
         ld   b,32
@@ -110,6 +117,64 @@ mv_a4:  inc  hl
         ret
 
 m4ver_maj:
+        ld   hl,(M4VER_SALE)            ; rien de change et memes rangees : le cas courant
+        ld   a,h
+        or   l
+        ld   hl,(M4VER_SALE+2)
+        or   h
+        or   l
+        ld   hl,(M4VER_SALE+4)
+        or   h
+        or   l
+        ld   hl,M4VER_SALE+6
+        or   (hl)
+        ld   b,a                        ; B <> 0 : des cases ont change
+        ld   c,a
+        ld   hl,m4ver_fini
+        ld   a,(m4ver_y)
+        and  $F8
+        cp   (hl)
+        ld   (hl),a
+        jr   z,mv_m8
+        ld   c,1
+mv_m8:  inc  hl
+        ld   a,(m4ver_r9)
+        and  $F8
+        cp   (hl)
+        ld   (hl),a
+        jr   nz,mv_m9
+        ld   a,c
+        or   a
+        ret  z
+mv_m9:  ld   a,b
+        or   a
+        jr   nz,mv_m0
+        call mv_haut                    ; seulement des rangees entrees ou a refaire
+mv_v1:  ld   a,m4ver_rang & 255
+        add  a,e
+        ld   l,a
+        ld   a,(hl)
+        cp   d
+        call nz,mv_v2
+        inc  e
+        res  5,e
+        inc  d
+        ld   a,d
+        cp   28
+        jr   nz,mv_v3
+        ld   d,0
+mv_v3:  djnz mv_v1
+        ret
+mv_v2:  ld   (hl),d
+        push bc
+        push de
+        call mv_ligne
+        pop  de
+        pop  bc
+        ld   h,m4ver_rang/256
+        ret
+; E = rangee de VRAM du haut, D = rangee SMS, B = 25, H = page de m4ver_rang
+mv_haut:
         ld   a,(m4ver_y)
         rrca
         rrca
@@ -123,6 +188,9 @@ m4ver_maj:
         and  31
         ld   d,a
         ld   b,25
+        ld   h,m4ver_rang/256
+        ret
+mv_m0:  call mv_haut
 mv_m1:  ld   a,m4ver_rang & 255
         add  a,e
         ld   l,a
@@ -214,27 +282,66 @@ mv_ligne:
         ld   a,(M4BG_HEAD+$46)          ; premiere cellule animee, 255 = aucune
         ld   ixl,a
         ld   ixh,0
-        ld   b,32
-mv_l1:  ld   a,(de)
+mv_l1:                                  ; quatre cases par tour
+        ld   a,(de)
         ld   c,a
         inc  e
         ld   a,(de)
         inc  e
         and  $0F
         or   M4BG_TABLE/256
-        push de
-        ld   d,a
-        ld   e,c
-        ld   a,(de)
-        pop  de
+        ld   b,a
+        ld   a,(bc)
         cp   ixl
         call nc,mv_groupe
         cp   (hl)
-        jr   z,mv_l2
-        ld   (hl),a
-        call mv_case
-mv_l2:  inc  l
-        djnz mv_l1
+        call nz,mv_neuve
+        inc  l
+        ld   a,(de)
+        ld   c,a
+        inc  e
+        ld   a,(de)
+        inc  e
+        and  $0F
+        or   M4BG_TABLE/256
+        ld   b,a
+        ld   a,(bc)
+        cp   ixl
+        call nc,mv_groupe
+        cp   (hl)
+        call nz,mv_neuve
+        inc  l
+        ld   a,(de)
+        ld   c,a
+        inc  e
+        ld   a,(de)
+        inc  e
+        and  $0F
+        or   M4BG_TABLE/256
+        ld   b,a
+        ld   a,(bc)
+        cp   ixl
+        call nc,mv_groupe
+        cp   (hl)
+        call nz,mv_neuve
+        inc  l
+        ld   a,(de)
+        ld   c,a
+        inc  e
+        ld   a,(de)
+        inc  e
+        and  $0F
+        or   M4BG_TABLE/256
+        ld   b,a
+        ld   a,(bc)
+        cp   ixl
+        call nc,mv_groupe
+        cp   (hl)
+        call nz,mv_neuve
+        inc  l
+        ld   a,e
+        and  63
+        jp   nz,mv_l1
         pop  de
         ld   a,m4ver_ani & 255
         add  a,e
@@ -270,7 +377,9 @@ mv_g3:  pop  bc
         pop  hl
         ret
 
-; Copie la cellule A dans la colonne L & 31 de la rangee en cours. Garde BC, DE et HL
+; Nouvelle cellule A dans la colonne L & 31 de la rangee en cours. Garde BC, DE et HL
+mv_neuve:
+        ld   (hl),a
 mv_case:
         push bc
         ld   b,a

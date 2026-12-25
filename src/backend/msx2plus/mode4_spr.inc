@@ -638,6 +638,10 @@ m4spr_c1:
         or   a
         jr   nz,m4spr_c2
         dec  c
+IFDEF CPU_RAPIDE
+        ld   a,1                ; 16 octets de suite : plus vite a 3,58 MHz (cpu_rapide.inc)
+        out  ($41),a
+ENDIF
         outi
         outi
         outi
@@ -654,6 +658,10 @@ m4spr_c1:
         outi
         outi
         outi
+IFDEF CPU_RAPIDE
+        xor  a
+        out  ($41),a
+ENDIF
         pop  de
         pop  bc
         ret
@@ -733,8 +741,16 @@ m4spr_s5:
         ld   d,a
         call m4spr_vram
         ld   c,$98
+IFDEF CPU_RAPIDE
+        ld   a,1                ; 32 octets de suite : plus vite a 3,58 MHz (cpu_rapide.inc)
+        out  ($41),a
+ENDIF
         call m4spr_o16
         call m4spr_o16
+IFDEF CPU_RAPIDE
+        xor  a
+        out  ($41),a
+ENDIF
         pop  de
         pop  bc
         ld   a,c

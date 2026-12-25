@@ -26,7 +26,7 @@ Pour porter un jeu Master System sans récrire sa logique : le code Z80 d'origin
 | 5. Afficher les écrans fixes : titre, scènes, textes | `mode4_ecran`, `ecrans.py` | le titre s'affiche |
 | 6. Afficher un stage | `convert.py`, `mode4_bg`, `mode4_hud`, `sms_palette`, et `mode4_pag` pour le MSX2 | le décor défile. S'il défile de haut en bas : `mode4_vert` et `M4BG_FIXE`, sans `mode4_hud` ni `mode4_pag` |
 | 7. Afficher les personnages | `mode4_spr`, `mode4_objets`, `sprites.py` | aucun objet manquant |
-| 8. Le son | `sn76489`, `sn76489_ay`, `sn76489_scc`, `scc_cherche` | musique et bruitages |
+| 8. Le son | `sn76489`, `scc_cherche`, `son_sms` ; `fm_cherche` si le jeu a une version FM | `tools/son/banc_son.sh` rend IDENTIQUE |
 | 9. Tous les écrans, taille normale | `commun.py`, `mode4_tiles`, `cartouche.py` | la ROM tient dans la taille visée |
 
 Les modules sont dans `src/backend/msx2plus`, les outils dans `tools/mode4`. Exemples complets : `build.sh`, `msx/penguin.asm` et `tools/penguin.py` de Penguin Land ; `build-foret.sh`, `msx/foret/foret.asm` et `tools/foret.py` de Ninja Gaiden.
@@ -66,6 +66,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Plus de 16 couleurs dans un écran fixe | `ecrans.py` change de palette en cours d'image | 8 lignes sans couleur propre au haut ou au bas |
 | La ROM est trop grosse | tuiles et poses rangées une seule fois, données logées dans les motifs de sprites que le moteur ne lit plus : `commun.py`, `cartouche.py` | chargement un peu plus long |
 | La logique du jeu prend trop de temps | dérouler ses boucles les plus lentes, sans changer un résultat ; exemple : `games/NinjaGaiden/msx/boucles*.asm` | à refaire pour chaque jeu, RAM comparée à la SMS |
+| Un MSX2+ Panasonic pourrait calculer plus vite | `CPU_RAPIDE` : mode 5,37 MHz (`cpu_rapide`). Penguin Land, manches chargées : de 18-25 à 32-34 images par seconde | une seconde ROM ; la ROM normale ne touche jamais à ce mode |
 | Le son manque de fidélité sur le PSG | SCC si une cartouche est trouvée | PSG sinon |
 | Le jeu a une version FM de ses musiques (ports `$F0` à `$F2`) | MSX-MUSIC ou FM-PAC : `fm_cherche`, `fm_muet`, et `fm_directe` de `acces_vdp.py`. Le pilote du jeu écrit lui-même sur la puce, la même que sur SMS | mettre `FM_LA` à la place de la détection du jeu ; ne plus rien envoyer au PSG ni à la SCC |
 
@@ -81,7 +82,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 ## Pièges déjà payés
 
 - **Longueurs.** Une routine raccourcie déplace tout ce qui suit. Compléter par des NOP.
-- **Écran éteint, plus d'interruption.** Sur SMS, le registre 1 à $80 arrête aussi la musique. Si elle continue sur MSX, elle rouvre les voies que le jeu vient de couper, et la dernière note dure tout le chargement : couper le son et bloquer `son_du` à l'extinction, le remettre à 0 à l'allumage (Penguin Land, `entrer_niveau` et `charger`).
+- **Écran éteint, plus d'interruption.** Sur SMS, le registre 1 à $80 arrête aussi la musique. Si elle continue sur MSX, elle rouvre les voies que le jeu vient de couper, et la dernière note dure tout le chargement : `son_coupe` à l'extinction, `son_reprend` à l'allumage (`son_sms`).
 - **`RST $00`.** Le jeu ne doit plus utiliser l'adresse 0 pour son propre démarrage.
 - **Interruption de ligne.** L'éteindre (R#0) avant tout autre registre en quittant un écran, et lire S#1 : sinon la suivante part au mauvais moment, ou tourne sans fin.
 - **D'un acte à l'autre.** Tester les enchaînements, pas seulement chaque écran lancé du menu : sur MSX2, un décor fixe chargé après un décor défilant gardait l'ancienne page.
@@ -92,6 +93,8 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 - **Bord.** Il lui faut sa propre entrée de palette si sa couleur change, et aucun personnage ne doit s'en servir.
 - **Position des sprites.** La SMS montre un sprite une ligne plus bas que son y ; `mode4_objets` attend y + 16, donc ajouter 17 si le jeu donne le y du matériel.
 - **Tuiles jamais écrites.** La copie des tuiles en RAM contient n'importe quoi là où le jeu n'a rien écrit : ne comparer que les tuiles montrées.
+- **Raccourci « rien n'a changé ».** Tout module qui demande un dessin doit aussi l'annuler. `m4ver_maj` rend la main si `m4ver_fini` est à jour : qui écrit dans `m4ver_rang` met `m4ver_fini` à 255. Oublié une fois, il restait une traînée derrière les blocs, RAM pourtant identique : contrôler aussi les images.
+- **Mode 5,37 MHz.** La machine espace alors les écritures au VDP de 8 µs, contre 5 pour un `OUTI` à 3,58 MHz : passer en lent pour les envois de 16 octets et plus, et pour la musique, dont la puce FM a ses délais.
 - **Banque des poses.** `traduire` lit la banque `B_POSES` : la mettre en place avant.
 - **Hasard.** Beaucoup de jeux lisent le registre R. Le figer pour comparer, garder l'original dans la ROM livrée.
 - **Région.** Un jeu qui mesure la vitesse du processeur se trompe sur MSX : écrire directement la valeur attendue.
@@ -102,6 +105,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 - Image : comparer à l'image calculée depuis la VRAM de la SMS.
 - Une capture d'écran montre l'image d'avant : attendre que le numéro d'image soit stable, puis chercher le pas SMS le plus proche.
 - Vitesse : comparer la durée de chaque pas à celle de la SMS, chargements compris. Compter les images distinctes à part.
+- Son : `tools/son/banc_son.sh`, avec un fichier de réglages par jeu (exemple : `games/PenguinLand/moteur/tools/son.conf`). Il demande chaque son aux mêmes instants sur SMS et sur MSX, et compare les registres des puces.
 - Rangement du code : après une réorganisation, la ROM doit rester identique octet pour octet.
 
 ## Ce que le deuxième jeu a confirmé, et ce qui reste propre à chaque jeu
