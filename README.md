@@ -8,6 +8,8 @@
 
 ## Project architecture
 
+- **Porting a complete SMS game to MSX2/MSX2+ (SCREEN 5):** start with [docs/MOTEUR_SMS_VERS_MSX.md](docs/MOTEUR_SMS_VERS_MSX.md) (French).
+
 - **Shared framework (repository root):** Z80 toolchain, openMSX runtime and machine profiles, MSX reference ROMs, build dependencies, generic tools/tests, reusable SMS2MSX core and MSX2/V9938 backend.
 - **Per-game modules (`games/<GameName>/`):** game-specific reverse engineering, adapters, data extraction/conversion, assets, level-specific tests, research and checkpoints.
 

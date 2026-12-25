@@ -21,7 +21,9 @@ defc READY = $D003
 defc SNSMAT = $0141
 defc INV = $D004            ; 1 = invincible
 defc TOUCHE = $D005
-defc NENT = 27
+defc SCC_VUE = $D006        ; SN_SCC tel que trouve
+defc TOUCHE_S = $D007
+defc NENT = 28
 menu:
     di
     ld a,15
@@ -40,6 +42,9 @@ menu:
     ld (INV),a
     inc a
     ld (TOUCHE),a
+    ld (TOUCHE_S),a
+    ld a,(SN_SCC)
+    ld (SCC_VUE),a
     call draw_all
     ld a,$5A
     ld (READY),a
@@ -155,6 +160,26 @@ chk_fire:
     ld (INV),a
     call dessine_inv
 cf_1:
+    ld a,5                      ; touche S : SCC ou PSG, si une SCC est la
+    call SNSMAT
+    and 1
+    ld hl,TOUCHE_S
+    cp (hl)
+    ld (hl),a
+    jr z,cf_2
+    or a
+    jr nz,cf_2
+    ld a,(SCC_VUE)
+    ld b,a
+    ld a,(SN_SCC)
+    inc a
+    ld a,b
+    jr z,cf_3
+    ld a,$FF
+cf_3:
+    ld (SN_SCC),a
+    call dessine_son
+cf_2:
     call getfire
     or a
     jp z,ml
@@ -254,6 +279,7 @@ da_l:
     call POSIT
     ld hl,txt_echap
     call puts
+    call dessine_son
 dessine_inv:
     ld h,3
     ld l,21
@@ -265,6 +291,20 @@ dessine_inv:
     ld hl,txt_non
     jr z,puts
     ld hl,txt_oui
+dessine_son:
+    ld a,(SCC_VUE)
+    inc a
+    ret z
+    ld h,3
+    ld l,20
+    call POSIT
+    ld hl,txt_son
+    call puts
+    ld a,(SN_SCC)
+    inc a
+    ld hl,txt_psg
+    jr z,puts
+    ld hl,txt_scc
 puts:
     ld a,(hl)
     or a
@@ -316,13 +356,20 @@ txt_help:
     db "CURSEURS : CHOISIR   ESPACE : JOUER",0
 txt_inv:
     db "I : INVINCIBLE  ",0
+txt_son:
+    db "S : SON  ",0
+txt_psg:
+    db "PSG",0
+txt_scc:
+    db "SCC",0
 txt_non:
     db "NON",0
 txt_oui:
     db "OUI",0
 txt_echap:
     db "ECHAP : REVENIR A CE MENU",0
-entries:                        ; stage * 4 + acte
+entries:                        ; stage * 4 + acte ; 0 = le jeu depuis l'introduction
+    db 0,"DEBUT ",0
     db 2,"1-1   ",0
     db 3,"1 BOSS",0
     db 5,"2-1   ",0

@@ -364,6 +364,23 @@ m4fix_e1:
         ld   a,l
         add  a,9
         ld   l,a
+        dec  c
+        jr   z,m4fix_e9
+        ld   a,d                ; toujours donne : seulement voir s'il lui reste a dessiner
+        or   (hl)
+        inc  l
+        or   (hl)
+        inc  l
+        or   (hl)
+        inc  l
+        or   (hl)
+        inc  l
+        or   (hl)
+        and  1
+        ld   d,a
+        jr   m4fix_e6
+m4fix_e9:
+        inc  c
         ld   e,0                ; tranches presentes
         push bc
         ld   b,5
@@ -459,6 +476,12 @@ ENDIF
         call m4fix_find
         jr   nz,m4fix_w1
         ld   (hl),0
+IFDEF M4PAG_RAM
+        push bc
+        ld   a,1
+        call m4pag_fix
+        pop  bc
+ENDIF
         call m4fix_save
         ld   hl,(m4fix_cmd)     ; de la sauvegarde vers le decor
         ld   de,(m4fix_cmd+4)
@@ -578,6 +601,14 @@ m4fix_step:
         xor  a
 m4fix_t1:
         ld   (m4fix_seq),a
+IFDEF M4PAG_RAM
+        or   a
+        jr   nz,m4fix_t4
+        push bc
+        call m4pag_fix
+        pop  bc
+m4fix_t4:
+ENDIF
         ld   a,c
         call m4fix_h
         call m4fix_geom

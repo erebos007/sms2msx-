@@ -30,6 +30,9 @@
 ; Le defilement n'est montre qu'une fois ses colonnes dessinees : un retard repete une image, sans jamais montrer
 ; un decor faux. m4bg_late (16 bits) compte ces images repetees.
 ;
+; M4BG_FIXE, a definir avant si le jeu ne defile jamais de gauche a droite : R#25 a R#27, absents du V9938, ne sont pas
+; ecrits. Decor plus haut que l'ecran : mode4_vert.inc (M4VER_RAM defini), qui dessine alors a la place de m4bg_load.
+;
 ; Toutes detruisent AF, BC, DE et HL. R#15 vaut 0 a l'entree et a la sortie, comme le veut le BIOS.
 ;
 ; VRAM : page 0 = decor, anneau de 256 x 256 ; page 1 = cellules de 8 x 8.
@@ -92,6 +95,9 @@ defc M4BG_CELLS = $9800
 
 ; ---------------------------------------------------------------- mise en route
 m4bg_init:
+IFDEF M4PAG_RAM
+        call m4pag_puce
+ENDIF
 IFDEF M4ANI_RAM
         xor  a                  ; m4bg_idle peut servir avant le premier ecran
         ld   (m4ani_busy),a
@@ -104,6 +110,15 @@ m4bg_i1:
         ret  z
         ld   b,(hl)
         inc  hl
+IFDEF M4PAG_RAM
+        cp   25                 ; absent du V9938
+        jr   nz,m4bg_i3
+        ld   a,(m4pag_38)
+        or   a
+        jr   nz,m4bg_i1
+        ld   a,25
+m4bg_i3:
+ENDIF
         call m4bg_wreg
         jr   m4bg_i1
 
@@ -115,7 +130,9 @@ m4bg_regs:
         defb 9,$02              ; 192 lignes, 50 Hz
         defb 15,0
         defb 18,0
+IFNDEF M4BG_FIXE
         defb 25,$02
+ENDIF
         defb 45,0
         defb $FF
 
@@ -144,11 +161,19 @@ ENDIF
         ld   b,a
         xor  a
         call m4bg_wreg
+IFNDEF M4BG_FIXE
         ld   a,c
         and  2
         ld   b,a                ; masque des 8 pixels de gauche
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_38)
+        or   a
+        jr   nz,m4bg_i4
+ENDIF
         ld   a,25
         call m4bg_wreg
+ENDIF
+m4bg_i4:
         ld   a,(M4BG_EDGE)
         ld   b,a
         ld   a,7
@@ -184,12 +209,17 @@ IFDEF M4BG_KEPT                 ; octet non nul : les cellules de cet ecran sont
 ELSE
         call m4bg_cells
 ENDIF
+IFNDEF M4VER_RAM
         call m4bg_draw
+ENDIF
 IFDEF M4HUD_RAM
         call m4hud_init
 ENDIF
 IFDEF M4ANI_RAM
         call m4ani_init
+ENDIF
+IFDEF M4PAG_RAM
+        call m4pag_load
 ENDIF
         ld   a,(M4BG_X)
         ld   b,a
@@ -334,6 +364,13 @@ m4bg_wreg:
 ; ---------------------------------------------------------------- defilement : pris en compte au VBlank suivant
 ; R#26 = ((B + 7) >> 3) & 31 ; R#27 = -B & 7 ; R#23 = C
 m4bg_scroll:
+IFDEF M4PAG_RAM
+        push bc
+        call m4pag_cam
+        pop  bc
+        ret  nz                 ; aucune page a montrer encore
+m4bg_scrol2:                    ; meme chose, m4pag_cam deja fait pour cette image
+ENDIF
         xor  a                  ; le VBlank ignore une demande incomplete : inutile de couper les interruptions
         ld   (m4bg_dirty),a
         ld   hl,m4bg_next
@@ -357,6 +394,22 @@ m4bg_scroll:
 
 ; Rend A = 0 et Z si l'image demandee a tout ce qu'il lui faut. HUD et tuiles animees ne la retiennent pas.
 m4bg_wants:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; l'anneau n'est pas a l'ecran : seules comptent les pages
+        or   a
+        jr   z,m4bg_wa
+        xor  a
+IFDEF M4MOB_RAM
+        ld   hl,m4mob_busy
+        or   (hl)
+ENDIF
+IFDEF M4FIX_RAM
+        ld   hl,m4fix_busy
+        or   (hl)
+ENDIF
+        ret
+m4bg_wa:
+ENDIF
         ld   a,(m4bg_qn)
 IFDEF M4MOB_RAM
         ld   hl,m4mob_busy
@@ -373,6 +426,12 @@ m4bg_vblank:
         ld   a,(m4bg_dirty)
         or   a
         jr   z,m4bg_v2
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
+        call nz,m4pag_pret
+        jr   nz,m4bg_v1
+ENDIF
 IFDEF M4MOB_RAM
         ld   a,(m4mob_rdy)      ; image entiere : ce qui est venu apres ne la retient pas
         or   a
@@ -391,6 +450,14 @@ m4bg_v0:
         ld   (m4bg_now),hl
         ld   a,(m4bg_next+2)
         ld   (m4bg_nowy),a
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
+        jr   z,m4bg_v8
+        call m4pag_pret
+        call m4pag_show
+m4bg_v8:
+ENDIF
 IFDEF M4SPR_RAM
         call m4spr_flip
 ENDIF
@@ -419,6 +486,10 @@ m4bg_v2:
         ld   bc,$209A
         otir
 m4bg_v3:
+IFDEF M4PAG_RAM
+        xor  a
+        ld   (m4pag_haut),a
+ENDIF
         ld   a,(m4bg_nowy)
         ld   b,a
         ld   a,23
@@ -433,6 +504,10 @@ m4bg_v3:
         cp   32
         jr   c,m4bg_v4          ; HUD sorti par le haut : rien a separer
 m4bg_v6:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        ld   (m4pag_haut),a
+ENDIF
         ld   b,M4BG_IRQ
         ld   a,19
         call m4bg_wreg
@@ -451,12 +526,27 @@ m4bg_v5:
         otir
         ld   hl,0
 m4bg_v4:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_38)
+        or   a
+        jr   z,m4bg_v9
+        ld   a,(m4pag_on)
+        or   a
+        ret  z
+        ld   a,(m4pag_haut)
+        jp   m4pag_vb
+m4bg_v9:
+ENDIF
+IFDEF M4BG_FIXE
+        ret
+ELSE
         ld   b,l
         ld   a,26
         call m4bg_wreg
         ld   b,h
         ld   a,27
         jp   m4bg_wreg
+ENDIF
 
 ; ---------------------------------------------------------------- palette
 m4bg_palette:
@@ -502,8 +592,17 @@ IFDEF M4ANI_RAM
 ENDIF
         ld   c,a
 m4bg_k1:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; pages : la file ne tient qu'une colonne
+        ld   b,a
+        ld   a,(m4bg_qn)
+        add  a,b
+        cp   2
+        ld   a,(m4bg_qn)
+ELSE
         ld   a,(m4bg_qn)        ; file pleine : dessiner jusqu'a liberer une case
         cp   2
+ENDIF
         jr   c,m4bg_k2
         push bc
         push hl
@@ -541,6 +640,11 @@ ENDIF
         ld   (de),a
         inc  de
         djnz m4bg_k3
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
+        call nz,m4pag_col
+ENDIF
         ld   hl,m4bg_qn
         inc  (hl)
         ret
@@ -588,7 +692,20 @@ m4bg_r3:
         ld   hl,2*M4BG_COLN
         add  hl,sp
         ld   sp,hl
-        jp   m4bg_flush
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
+        jp   z,m4bg_flushb
+        call m4pag_jette
+m4bg_r4:
+        call m4bg_work          ; les pages suivront l'image demandee ensuite
+        ld   a,(m4bg_qn)
+        or   a
+        jr   nz,m4bg_r4
+        ret
+ELSE
+        jp   m4bg_flushb
+ENDIF
 
 ; A impair ou pair -> HL = case. L'ancien HL passe dans DE.
 m4bg_slot:
@@ -603,6 +720,17 @@ m4bg_slot:
 ; La copie suivante est calculee pendant que le VDP execute la precedente.
 ; Entre deux petits travaux : une cellule de colonne, ou une copie d'animation, si le VDP est libre deja, sinon rien. Preserve IX, IY et l'autre jeu.
 m4bg_pump:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; pages : c'est l'interruption qui lance les copies, rien a faire entre deux sprites
+        dec  a
+        ret  z
+        call m4bg_pumpb
+m4bg_ul:
+        ld   hl,m4pag_lock      ; garde AF
+        ld   (hl),0
+        ret
+m4bg_pumpb:
+ENDIF
 IFDEF M4MOB_RAM
         ld   a,(m4mob_rdy)      ; image prete : ne rien lancer avant le VBlank
         or   a
@@ -618,10 +746,19 @@ IFDEF M4MOB_RAM
 ELSE
         or   a
 ENDIF
+IFDEF M4PAG_RAM
+        jr   nz,m4bg_o9
+        ld   a,(m4pag_on)
+        or   a
+        jr   nz,m4bg_o9
+        jp   m4bg_pu1
+m4bg_o9:
+ELSE
 IFDEF M4ANI_RAM
         jp   z,m4bg_pu1
 ELSE
         ret  z
+ENDIF
 ENDIF
 IFDEF M4FIX_RAM
         ld   a,(m4fix_seq)
@@ -633,6 +770,38 @@ ENDIF
         jr   m4bg_o0
 
 m4bg_work:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
+        jr   z,m4bg_wb
+        ld   a,(m4bg_qn)        ; rien d'urgent et de l'avance dans la file : tout de suite fini
+IFDEF M4FIX_RAM
+        ld   hl,m4fix_busy
+        or   (hl)
+ENDIF
+IFDEF M4HUD_RAM
+        ld   hl,m4hud_busy
+        or   (hl)
+ENDIF
+        jr   nz,m4bg_wb
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_seq)
+        or   a
+        jr   nz,m4bg_wb
+ENDIF
+        ld   hl,(m4pag_qw)
+        ld   a,l
+        sub  h
+        jr   z,m4bg_wb          ; vide : l'interruption dort peut-etre, lancer la suite d'ici
+        cp   3*8
+        jp   c,m4pag_next       ; sinon completer la file suffit, sans toucher au VDP
+        or   a                  ; NZ : a rappeler
+        ret
+m4bg_wb:
+        call m4bg_workb
+        jr   m4bg_ul
+m4bg_workb:
+ENDIF
 IFDEF M4MOB_RAM
         ld   a,(m4mob_rdy)      ; image prete : ne rien lancer avant le VBlank
         or   a
@@ -654,11 +823,19 @@ IFDEF M4HUD_RAM
         ld   hl,m4hud_busy
         or   (hl)
 ENDIF
+IFDEF M4PAG_RAM
+        ld   hl,m4pag_on
+        or   (hl)
+ENDIF
         or   a
         ret  z
         ld   e,3
         ld   c,$8F
 m4bg_o0:
+IFDEF M4PAG_RAM
+        call m4pag_ask
+        jr   z,m4bg_o1
+ELSE
         ld   a,2                ; S#2 : copie en cours ?
         di
         out  ($99),a
@@ -673,8 +850,22 @@ m4bg_o0:
         ei
         bit  0,b
         jr   z,m4bg_o1
+ENDIF
         dec  e
         jr   nz,m4bg_o0
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; VDP pris : preparer la suite des pages
+        or   a
+        jr   z,m4bg_oa
+IFDEF M4FIX_RAM
+        ld   a,(m4fix_busy)
+        or   a
+ENDIF
+        call z,m4pag_next
+        or   1
+        ret
+m4bg_oa:
+ENDIF
         inc  e                  ; NZ : a rappeler
         ret
 m4bg_o1:
@@ -686,6 +877,11 @@ ENDIF
         ld   a,(m4bg_qn)
         or   a
         jr   z,m4bg_rest
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; la colonne est deja dans la file de l'interruption ; le reste attend qu'elle soit dessinee
+        or   a
+        jp   nz,m4pag_step
+ENDIF
         ld   a,(m4bg_row)
         or   a
         call z,m4bg_open
@@ -748,12 +944,22 @@ IFDEF M4HUD_RAM
         or   a
         jp   nz,m4hud_step
 ENDIF
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
+        jp   nz,m4pag_step
+ENDIF
         xor  a
         ret
 
 IFDEF M4ANI_RAM
 ; Pour l'attente seule : m4bg_work puis, s'il ne reste rien, une case animee.
 m4bg_idle:
+IFDEF M4PAG_RAM
+        call m4bg_idleb
+        jp   m4bg_ul
+m4bg_idleb:
+ENDIF
         call m4bg_work
         ret  nz
 IFDEF M4MOB_RAM
@@ -774,9 +980,22 @@ IFDEF M4FIX_RAM
         ret  nz
 ENDIF
 m4bg_pu2:
+IFDEF M4PAG_RAM
+        ld   a,(m4bg_qn)        ; pages : la colonne d'abord
+        or   a
+        ret  nz
+ENDIF
         ld   a,(m4ani_busy)
         or   a
         ret  z
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_haut)
+        or   a
+        ret  nz
+        ld   c,$8F
+        call m4pag_ask
+        ret  nz
+ELSE
         ld   a,2                ; S#2 : copie en cours ?
         ld   c,$8F
         di
@@ -792,6 +1011,7 @@ m4bg_pu2:
         ei
         bit  0,b
         ret  nz
+ENDIF
         jp   m4ani_step
 ENDIF
 
@@ -880,6 +1100,12 @@ m4bg_prep:
 
 ; Finit les colonnes en attente et les objets fixes.
 m4bg_flush:
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)       ; de meme : aucune image n'attend une colonne
+        or   a
+        jr   nz,m4bg_f3
+ENDIF
+m4bg_flushb:                    ; tout le decor, meme cache
         ld   a,(m4bg_row)
         or   a
         jr   z,m4bg_f3
@@ -892,6 +1118,10 @@ IFDEF M4FIX_RAM
 ENDIF
         ld   c,$8F
 m4bg_f1:
+IFDEF M4PAG_RAM
+        call m4pag_ask
+        jr   nz,m4bg_f1
+ELSE
         ld   a,2
         di
         out  ($99),a
@@ -906,14 +1136,29 @@ m4bg_f1:
         ei
         bit  0,b
         jr   nz,m4bg_f1
+ENDIF
         ld   a,(m4bg_row)
         call m4bg_cell
-        jr   m4bg_flush
+IFDEF M4PAG_RAM
+        xor  a
+        ld   (m4pag_lock),a
+ENDIF
+        jr   m4bg_flushb
 m4bg_f3:
         call m4bg_wants
+        ld   hl,m4bg_qn
+IFDEF M4PAG_RAM
+        jr   nz,m4bg_f4
+        ld   a,(m4pag_on)       ; aucune image n'attend une colonne
+        or   a
+        ld   a,0
+        ret  nz
+m4bg_f4:
+ENDIF
+        or   (hl)
         ret  z
         call m4bg_work
-        jr   m4bg_flush
+        jr   m4bg_flushb
 
 ; Registre D - 128 = A
 m4bg_dreg:
@@ -954,6 +1199,11 @@ m4bg_line:
         ld   a,(m4bg_lock)
         or   a
         ret  z
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_38)
+        or   a
+        jp   nz,m4pag_line
+ENDIF
         ld   a,1                ; S#1
         out  ($99),a
         ld   a,$8F
@@ -973,7 +1223,11 @@ m4bg_line:
         out  ($99),a
         ld   a,$91
         out  ($99),a
+IFDEF M4PAG_RAM
+        ld   b,6
+ELSE
         ld   b,8                ; 115 T : laisse environ 160 T de retard possible (sections DI, BIOS plus lent)
+ENDIF
 m4bg_la:
         djnz m4bg_la
 m4bg_l0:

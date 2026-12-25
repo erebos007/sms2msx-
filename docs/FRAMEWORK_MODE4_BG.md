@@ -1,5 +1,7 @@
 # Décor et personnages SMS sur MSX2+ : `mode4_bg`, `mode4_spr`, `mode4_fix`, `mode4_hud`, `mode4_anim`
 
+Première visite : commencer par [MOTEUR_SMS_VERS_MSX.md](MOTEUR_SMS_VERS_MSX.md).
+
 Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SCREEN 5, avec défilement et sprites matériels. Rien n'y est propre à un jeu.
 
 | Pièce | Rôle |
@@ -14,6 +16,8 @@ Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SC
 | `src/backend/msx2plus/mode4_fix.inc` | moteur Z80 : dessine les objets immobiles (bonus) dans le décor, facultatif |
 | `src/backend/msx2plus/mode4_hud.inc` | moteur Z80 : met à jour le score, le temps et les barres de vie, facultatif |
 | `src/backend/msx2plus/mode4_anim.inc` | moteur Z80 : anime les tuiles du décor (feuilles, eau, torches), facultatif |
+| `src/backend/msx2plus/mode4_ecran.inc` | moteur Z80 : écrans fixes (titre, scènes, textes), sans conversion à l'avance |
+| `tools/mode4/ecrans.py` | choisit les 16 couleurs de chaque écran fixe |
 | `tests/msx2plus/viewer.asm` | exemple complet, le plus court possible |
 | `tests/msx2plus/replay.asm` | rejoue un stage entier : défilement, colonnes entrantes, personnages, frameskip adaptatif |
 | `tools/mode4/pack.py` | assemble la cartouche ASCII16 |
@@ -100,7 +104,9 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 - `m4bg_pump`, semé dans les longs calculs, lance une cellule de colonne si le VDP est libre. Le constructeur de sprites l'appelle déjà.
 - `m4bg_redraw` redessine tout le décor d'après la table de noms. Obligatoire quand le jeu change d'écran d'un coup sans l'éteindre (porte, passage, salle suivante), sinon l'ancien décor reste affiché alors que les collisions suivent le nouveau. Chercher dans le jeu SMS les routines qui réécrivent toute la table de noms.
 - `m4bg_flush` finit d'un trait le décor de l'image, plus vite que `m4bg_work` en boucle.
-- `sn76489_ay.inc` : son SMS vers PSG MSX. `sn_init`, puis `sn76489` avec l'octet dans A : il ne fait que le retenir. Appeler `sn_tour` une fois par image, après la musique du jeu : sans lui, aucun son.
+- `sn76489.inc` : retient ce que le jeu SMS écrit à sa puce sonore (`sn76489`, octet dans A).
+- `sn76489_ay.inc` : l'envoie au PSG. `sn_init` au départ, puis `sn_tour` une fois par image, après la musique.
+- `sn76489_scc.inc`, facultatif : l'envoie à une cartouche SCC (`sn_scc_init`, `sn_scc_tour`, `sn_scc_muet`). `scc_cherche.inc` la trouve au démarrage, BIOS présent, y compris dans la cartouche du jeu si son mapper est Konami SCC (définir alors `SN_BANQUE`). Ce code et la pile doivent être hors de la page 2, et l'interruption ne doit pas rappeler la musique pendant l'envoi.
 - `manette_sms.inc` : clavier et joystick MSX, rendus comme le port $DC de la SMS. `manette` rend A.
 
 ## Commun, propre au jeu, à généraliser
@@ -109,9 +115,9 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 |---|---|
 | Décor, sprites, objets en bitmap ou fixes, HUD, tuiles animées, frameskip, son, manette : `src/backend/msx2plus`, `tools/mode4` | commun, sans adresse de jeu |
 | Adresses de la RAM du jeu, points d'accroche, menu, rythmes de l'eau : `foret.asm`, `foret.py`, `menu.asm` | propre à Ninja Gaiden |
-| Accès au VDP SMS remplacés par `RST $00` et table de sauts (`msx_rst0`, `vctrl`, `vdata`, `vread`), et la réécriture des sources qui va avec (`patch_sources.py`) | à généraliser : utile à tout jeu SMS réassemblé |
-| Changement de segments et de banques, interruption, attente d'image (`msx_wfc`, `msx_isr`), chargement d'une partie | à généraliser : l'ordre des appels est commun, les adresses non |
-| Rangement de la cartouche (`foret.py ranger`) et catalogue des poses (`catalogue_foret.py`) | à généraliser : le format est commun, la lecture des données du jeu non |
+| Accès au VDP SMS remplacés par `RST $00` et table de sauts : `acces_vdp.py`, `sms_sauts.inc`, `sms_ports.inc` | commun ; les accroches de chaque jeu restent dans son outil (`patch_sources.py`) |
+| Démarrage, banques, interruption, attente d'image, palette, objets : `cartouche_msx`, `sms_*.inc`, `mode4_objets.inc` | commun ; chargement d'une partie (`charger`) encore propre au jeu |
+| Rangement de la cartouche : `cartouche.py` | commun ; la lecture des données du jeu (`foret.py`, `catalogue_foret.py`) ne l'est pas |
 
 Testé avec un seul jeu : le deuxième dira ce qui manque.
 
@@ -183,6 +189,37 @@ Principe : la page 2 garde le décor sans objet. Chaque rectangle qui change est
 
 Limites : 8 objets à la fois, 64 pixels de large et 2 816 pixels par pose, 256 lignes de poses par salle ; toujours derrière les sprites ; pas sur des tuiles animées ; pas dans une partie qui défile en largeur ou qui a des objets fixes.
 
+## Défilement sur MSX2 : `mode4_pag.inc`
+
+Le V9938 n'a pas de défilement horizontal matériel, sauf le réglage d'écran `R#18` (−8 à +7 pixels). La même ROM reconnaît la puce : sur V9958, rien ne change.
+
+- La page 0 reste l'anneau où travaillent colonnes, objets fixes et tuiles animées. Les pages 2 et 3 sont montrées tour à tour : l'une glisse par `R#18` pendant que l'autre est préparée 16 pixels plus loin.
+- Seules les bandes qui changent sont recopiées (HMMM). Les copies attendent dans une file ; le VBlank et l'interruption de ligne les lancent.
+- Une colonne qui entre est recopiée en quelques morceaux pris dans les colonnes voisines, déjà dessinées, au lieu d'une copie par cellule : de 4 à 9 morceaux pour 22 cellules sur les parties étudiées de Ninja Gaiden. Elle a sa propre file, prioritaire.
+- Le premier saut de l'interruption doit être `m4pag_vite` : les interruptions de ligne sous le HUD évitent ainsi l'attente réservée à la coupure du HUD.
+- Le jeu n'attend jamais une page : sans page assez proche, l'image est sautée.
+- Tuiles animées : une phase par page neuve, donc plus lentes que sur MSX2+.
+- `M4SKIP_MAX` (`frameskip.inc`) : plus il est grand, mieux le jeu garde sa vitesse quand le Z80 sature, avec moins d'images.
+- Définitions et ordre des appels : en tête du fichier.
+
+Limites : image large de 240 pixels, bords noirs où un sprite peut dépasser un peu ; un demi-tour brusque peut figer le décor un instant ; `R#18` ne doit pas changer pendant une commande du VDP, ce qu'openMSX ne permet pas de vérifier. Rien n'a été essayé sur une vraie machine.
+
+## Écrans fixes : `mode4_ecran.inc`
+
+Pour un titre, une scène ou un écran de texte. Le code du jeu reste intact : ses écritures en VRAM vont dans une copie en RAM (tuiles et noms), et seules les cases qui changent sont redessinées. MSX2 et MSX2+.
+
+1. Relever chaque écran : une liste `pickle` d'images (numéro, VRAM, CRAM, registres, 256 octets de RAM), format en tête de `ecrans.py`.
+2. `ecrans.py SORTIE.inc CAPTURE…` donne la carte des couleurs de chaque écran. Un écran inconnu reçoit une carte faite sur place, une entrée par couleur, dans l'ordre.
+3. Inclure le module et le fichier produit, puis définir les adresses décrites en tête du module : 2 816 octets de RAM, plus 14 Ko pour les tuiles et 1 Ko de table.
+4. Quand le jeu allume l'écran : `m4ec_allume`. À chaque image : `m4ec_dessine`, puis `m4ec_montre` juste après le retour de trame.
+5. En retard ? Sauter `m4ec_dessine` : les cases en attente seront dessinées au passage suivant, le jeu ne ralentit pas.
+
+- **Plus de 16 couleurs** : `ecrans.py` cherche une ligne où changer de palette. Une couleur du haut et une du bas partagent alors la même entrée, soit jusqu'à 31 couleurs, la noire étant commune. Les cases dessinées ne changent pas, l'animation des couleurs non plus. Il faut 8 lignes ne montrant que des couleurs communes ; sinon l'outil rapproche les couleurs les plus voisines. Appeler `m4ec_isr` dans l'interruption, `m4ec_uni` avant de quitter ces écrans.
+- SCREEN 8 (256 couleurs fixes) écarté : ses couleurs ne s'animent pas par palette, chaque fondu redessinerait l'écran, avec deux fois plus d'octets.
+- Une tuile est convertie une fois par palette, puis recopiée par le VDP. Les cases sous un sprite sont recomposées par le Z80 : aucun sprite matériel, donc ni limite par ligne ni clignotement.
+- Une couleur qui clignote n'est jamais réunie à une couleur fixe sans pénalité : sinon un détail immobile clignoterait avec elle.
+- Limites : sprites de 8 × 8 et tuiles 0 à 255 pour eux, pas de tuiles retournées ni de priorité du décor sur les sprites, les sprites ne suivent pas le défilement, qui n'est exact que sur fond noir.
+
 ## Limites
 
 - Tuiles animées : 8 groupes, 7 bandes par colonne (une bande = des cases identiques l'une sous l'autre, hauteur libre). Au-delà, la case reste figée. Derrière un bonus, l'eau est recomposée hors écran (page 1, x 240-255, lignes 112-143) ; elle reste figée si deux bonus couvrent la même bande, ou s'il n'y a pas au-dessus ou au-dessous assez d'eau de la même bande. Une grande surface (chute d'eau, lave) est étirée par le VDP : une copie par bande, une seule pour plusieurs colonnes semblables. Si un passage dure plus qu'une phase, l'animation ralentit. Pas de motifs du HUD changés en cours de jeu.
@@ -194,5 +231,5 @@ Limites : 8 objets à la fois, 64 pixels de large et 2 816 pixels par pose, 256 
 - Si le jeu ne masque pas les 8 pixels de gauche, le V9958 laisse 1 à 7 colonnes à la couleur du bord quand le décalage n'est pas multiple de 8.
 - Vertical : ±16 lignes autour de la position chargée. Un jeu à défilement vertical continu demandera de dessiner les rangées entrantes.
 - Colonnes de droite verrouillées et registres modifiés en cours d'image : refusés ou non gérés.
-- MSX2 (V9938) : pas de défilement horizontal matériel, donc décor fixe seulement. Redessiner l'écran à chaque cran de 8 pixels demanderait environ 0,2 s (704 cellules à 0,3 ms, calculé). Un jeu qui défile demanderait un autre moteur, en SCREEN 4.
+- MSX2 (V9938) : voir « Défilement sur MSX2 ». Sans `mode4_pag.inc`, décor fixe seulement.
 - Tremblement vertical (registre 9 de 240 à 255 ou de 1 à 16) : le HUD suit, comme sur la SMS.

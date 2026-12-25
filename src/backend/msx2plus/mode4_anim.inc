@@ -356,6 +356,9 @@ m4ani_n0:                       ; saute les colonnes sans tuile animee
         cp   33
         jr   c,m4ani_n0
 m4ani_n1:
+IFDEF M4PAG_RAM
+        call m4pag_eaux
+ENDIF
         xor  a
         ld   (m4ani_clean),a
         ld   (m4ani_col),a
@@ -456,7 +459,16 @@ m4ani_m2:
         rrca
         rrca
         ld   c,a
+IFDEF M4PAG_RAM
+        ld   a,(m4pag_on)
+        or   a
         ld   a,M4ANI_WIDE
+        jr   z,m4ani_w4
+        ld   a,22               ; l'interruption attend la fin des copies
+m4ani_w4:
+ELSE
+        ld   a,M4ANI_WIDE
+ENDIF
         sub  c
         ld   b,a
 m4ani_w1:
@@ -495,6 +507,16 @@ m4ani_w3:
         ld   (hl),a
         jr   m4ani_w1
 m4ani_w9:
+        ld   a,(m4ani_epos)     ; la suite se lit dans la derniere colonne du lot : c'est elle que m4ani_open surveille
+        and  $1F
+        ld   c,a
+        ld   a,(m4ani_col)
+        dec  a
+        call m4ani_block
+        ld   a,l
+        or   c
+        ld   l,a
+        ld   (m4ani_epos),hl
         call m4ani_x            ; derniere colonne du lot -> premiere
         ld   hl,m4ani_cmd+8
         sub  (hl)
