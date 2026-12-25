@@ -42,6 +42,25 @@ Au mieux +0,7 image/s, en acceptant jusqu'à deux pas de retard de plus (40 ms) 
 
 Dans les passages lents, seul compte le prix d'une image. Le plus gros morceau est la pose des personnages : 3,7 à 5,6 ms par pas **[M]**, travail de décor intercalé compris. Dedans : couleurs des sprites 0,6 à 1,0 ms, motifs 0,4 à 0,55, test des 8 par ligne 0,15 à 0,3 (MSX2+), le reste en calcul et en lancements de copies.
 
+### Fait : pose des personnages allégée
+
+Dans `mode4_spr` : couleurs des sprites notées pendant la pose et envoyées d'un trait en fin d'image, adresse et banque refaites seulement si deux plans ne se suivent pas ; tampon des blocs lu par HL au lieu de IX ; décor appelé seulement s'il a du travail. Dans `mode4_fix` : objets déjà dessinés survolés. Aucune RAM hors de celle déjà réservée au module.
+
+Images par seconde, avant puis après, 1 200 pas **[M]** :
+
+| Stage | MSX2 | MSX2+ |
+|---|---|---|
+| 1-1 | 32,1 -> 33,3 | 37,1 -> 38,4 |
+| 2-1 | 34,5 -> 35,3 | 36,1 -> 37,0 |
+| 3-1 | 22,0 -> 23,2 | 28,9 -> 30,6 |
+| 4-1 | 30,9 -> 32,4 | 37,6 -> 39,4 |
+| 6-2 | 29,5 -> 30,4 | 37,6 -> 39,1 |
+| Penguin Land, 3 manches | 17,5 à 22,1 -> 18,6 à 23,6 | 18,0 à 22,9 -> 19,3 à 24,2 |
+
+Vérifié : RAM comme la SMS sur 26 parties de Ninja Gaiden (hors octets déjà connus) et 3 manches de Penguin Land ; sprites en VRAM identiques à position de page égale sur Ninja Gaiden, et à demandes égales sur 3 manches de Penguin Land, versions normale (MSX2) et 5,37 MHz (MSX2+). En 5,37 MHz : +0,6 à 0,8 image par seconde.
+
+Pour comparer deux versions de vitesse différente, prendre comme clé ce que le module reçoit (ligne du haut, puis chaque pose demandée), et non le numéro du pas ou l'écran : les images ne tombent pas au même moment. En 5,37 MHz, relire la VRAM 0,2 ms après la dernière écriture ; lue tout de suite, la marque de fin de liste paraît manquer.
+
 ## Essayé ou chiffré, sans intérêt ici
 
 | Idée | Résultat |

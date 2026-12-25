@@ -67,6 +67,8 @@ defc m4spr_miss  = M4SPR_RAM+M4SPR_PLANS+656       ; 1 = bloc retire de l'objet 
 defc m4spr_low   = M4SPR_RAM+M4SPR_PLANS+657       ; images restant a faire en versions reduites
 defc m4spr_was   = M4SPR_RAM+M4SPR_PLANS+658       ; m4spr_lost au debut de l'image
 defc m4spr_cbk   = M4SPR_RAM+M4SPR_PLANS+659       ; premiere banque des couleurs
+defc m4spr_nc    = M4SPR_RAM+M4SPR_PLANS+660       ; couleurs a envoyer en fin d'image : nombre, puis sprites (2 x sprite + 64 x table)
+defc m4spr_lc    = M4SPR_RAM+M4SPR_PLANS+661
 defc m4spr_lst   = M4SPR_RAM+M4SPR_PLANS+768       ; par bloc pose : y + 16, plans, plans presents sur sa premiere ligne
 
 m4spr_init:
@@ -98,6 +100,7 @@ m4spr_init:
         xor  a
         ld   (m4spr_miss),a
         ld   (m4spr_low),a
+        ld   (m4spr_nc),a
         ld   a,1                ; differe de m4spr_age : toutes les cases sont libres
         ld   (m4spr_fid),a
         ld   de,$3200           ; deux tables vides
@@ -143,6 +146,9 @@ m4spr_va:
 
 ; ---------------------------------------------------------------- debut d'image
 m4spr_begin:
+        push bc
+        call m4spr_couls        ; image recommencee : ses couleurs sont notees comme envoyees
+        pop  bc
         di
         xor  a                  ; retire une image prete mais pas encore montree
         ld   (m4bg_dirty),a
@@ -222,7 +228,9 @@ m4spr_p1:
         ld   b,(hl)
         inc  hl
         ex   de,hl              ; DE = donnees des blocs, B = blocs restants
-        ld   ix,m4spr_buf
+        ld   a,(m4spr_y0)
+        ld   ixl,a
+        ld   hl,m4spr_buf       ; aligne sur 256
         exx                     ; BC' = x, DE' = y + 16 de l'objet, pour tous ses blocs
         ld   bc,(m4spr_x)
         ld   de,(m4spr_y)
@@ -246,13 +254,12 @@ m4spr_r1:
         jp   nc,m4spr_r8
         inc  a
         ld   c,a
-        ld   a,(m4spr_y0)       ; deja moins 17
-        add  a,c
+        add  a,ixl              ; m4spr_y0, deja moins 17
         cp   216                ; 216 arreterait la table
         jr   nz,m4spr_r2
         inc  a
 m4spr_r2:
-        ld   (ix+0),a
+        ld   (hl),a
         ld   a,(de)             ; dx
         exx
         ld   l,a
@@ -272,23 +279,34 @@ m4spr_r2:
         ld   l,a
         ld   h,$80
 m4spr_r3:
-        ld   (ix+1),l
-        ld   (ix+2),h
+        ld   a,l
         exx
+        inc  l
+        ld   (hl),a             ; X
+        exx
+        ld   a,h
+        exx
+        inc  l
+        ld   (hl),a             ; EC
+        inc  l
         inc  de
         ld   a,(de)
+        ld   (hl),a             ; plans
+        ld   ixh,a
+        inc  l
         inc  de
-        ld   l,a
-        ld   (ix+3),a
         ld   a,(de)
+        ld   (hl),a
+        inc  l
         inc  de
-        ld   (ix+4),a
         ld   a,(de)
+        ld   (hl),a
+        inc  l
         inc  de
-        ld   (ix+5),a
         push bc
         push de
-        ld   e,l
+        push hl
+        ld   e,ixh
         ld   d,e                ; D = plans sur la premiere ligne du bloc ; bit 7 = depassement
         ld   a,(m4spr_tot)
         add  a,e
@@ -349,9 +367,7 @@ m4spr_w6:
         jr   nc,m4spr_over
         ld   hl,m4spr_blk
         inc  (hl)
-        ld   de,6
-        add  ix,de
-        call m4bg_pump          ; le decor avance pendant ce temps
+        pop  hl
         pop  de
         pop  bc
         dec  b
@@ -379,12 +395,17 @@ m4spr_over:                     ; trop de plans : annule, puis version reduite
         ld   (m4spr_tot),a
         ld   a,1
         ld   (m4spr_miss),a
+        pop  hl
+        ld   a,l
+        sub  6                  ; sa place resservira
+        ld   l,a
         pop  de
         pop  bc
         dec  b
         jp   nz,m4spr_r1
         jp   m4spr_emit
 m4spr_u0:
+        pop  hl
         pop  hl
         pop  hl
 m4spr_u1:
@@ -526,9 +547,26 @@ m4spr_e5:
         djnz m4spr_e3
         ld   de,6
         add  ix,de
+        ld   a,(m4bg_qn)        ; le decor avance pendant ce temps, s'il a quelque chose a faire
+IFDEF M4MOB_RAM
+        ld   hl,m4mob_busy
+        or   (hl)
+ELSE
+        or   a
+ENDIF
+IFDEF M4ANI_RAM
+        jr   nz,m4spr_e6
+        ld   a,(m4ani_late)
+        cp   M4ANI_LATE
+        jr   c,m4spr_ea
+ELSE
+        jr   z,m4spr_ea
+ENDIF
+m4spr_e6:
         push bc
         call m4bg_pump
         pop  bc
+m4spr_ea:
         ld   hl,m4spr_blk
         dec  (hl)
         jr   nz,m4spr_e2
@@ -541,7 +579,12 @@ m4spr_e8:
         inc  l
 m4spr_e9:
         ld   (hl),e
-        call m4spr_color
+        ld   hl,m4spr_nc
+        ld   a,(hl)
+        inc  (hl)
+        add  a,m4spr_lc & 255
+        ld   l,a
+        ld   (hl),c
         jr   m4spr_e5
 
 ; Plan DE -> HL = son motif, banque en place
@@ -579,69 +622,84 @@ m4spr_x16:
         add  hl,hl
         ret
 
-; Couleurs du plan DE pour le sprite que designe C. Preserve BC et DE.
-m4spr_color:
-        push bc
-        push de
-        ld   a,d                ; ses couleurs : $8000 + (DE & 1023) x 16
-        srl  a
-        srl  a
-        ld   hl,m4spr_cbk
-        add  a,(hl)
-        call m4_bank
-        ld   a,e
-        rlca
-        rlca
-        rlca
-        rlca
-        ld   h,a
-        and  $F0
-        ld   l,a
-        xor  h
-        ld   h,a
-        ld   a,d
-        and  3
-        rlca
-        rlca
-        rlca
-        rlca
-        or   h
-        or   $80
-        ld   h,a
-        ld   a,c                ; $3000 + $400 x table + 16 x sprite ; C = 2 x sprite + 64 x table
-        rrca
-        rrca
-        rrca
-        rrca
-        rrca
+; Envoie les couleurs notees par m4spr_emit. Deux sprites qui se suivent, avec deux plans qui se suivent, partent d'un trait :
+; ni adresse, ni banque a refaire. HL' = m4spr_lc, B' = reste, C' = sprite attendu ; DE = plan attendu, bit 7 de D = EC.
+m4spr_couls:
+        ld   hl,m4spr_nc
+        ld   a,(hl)
+        or   a
+        ret  z
+        ld   (hl),0
+IFDEF CPU_RAPIDE
         ld   b,a
+        ld   a,1                ; 16 octets de suite : plus vite a 3,58 MHz (cpu_rapide.inc)
+        out  ($41),a
+        ld   a,b
+ENDIF
+        ld   de,$FFFF
+        exx
+        ld   b,a
+        ld   c,$FF
+        ld   hl,m4spr_lc
+m4spr_k1:
+        ld   a,(hl)             ; 2 x sprite + 64 x table
+        inc  l
+        cp   c
+        ld   c,a
+        jr   z,m4spr_k2
+        rrca                    ; $3000 + $400 x table + 16 x sprite, bit 6 : ecriture
+        rrca
+        rrca
+        rrca
+        rrca
+        ld   d,a
         and  $F8
         ld   e,a
-        ld   a,b
+        ld   a,d
         and  1
         bit  6,c
-        jr   z,m4spr_c1
+        jr   z,m4spr_k3
         or   4
-m4spr_c1:
-        or   $70                ; bit 6 : ecriture
+m4spr_k3:
+        or   $70
         ld   d,a
-        ld   c,$99
         ld   a,2
         di
         out  ($99),a
         ld   a,$8E
         out  ($99),a
-        out  (c),e
-        out  (c),d
+        ld   a,e
+        out  ($99),a
+        ld   a,d
+        out  ($99),a
         ei
-        ld   a,(m4spr_ec)
-        or   a
-        jr   nz,m4spr_c2
-        dec  c
-IFDEF CPU_RAPIDE
-        ld   a,1                ; 16 octets de suite : plus vite a 3,58 MHz (cpu_rapide.inc)
-        out  ($41),a
-ENDIF
+m4spr_k2:
+        ld   e,c
+        ld   d,m4spr_own/256
+        ld   a,(de)
+        inc  e
+        exx
+        ld   b,a
+        exx
+        ld   a,(de)
+        exx
+        cp   e
+        jr   nz,m4spr_k4
+        ld   a,b
+        cp   d
+        jr   z,m4spr_k5
+        ld   a,e
+m4spr_k4:
+        ld   e,a
+        ld   d,b
+        push de
+        res  7,d
+        call m4spr_datc
+        pop  de
+m4spr_k5:
+        ld   bc,$0098
+        bit  7,d
+        jr   nz,m4spr_k6
         outi
         outi
         outi
@@ -658,26 +716,29 @@ ENDIF
         outi
         outi
         outi
+m4spr_k7:
+        inc  e
+        jr   nz,m4spr_k8
+        ld   d,$FF              ; autre banque peut-etre : refaire l'adresse
+m4spr_k8:
+        exx
+        inc  c
+        inc  c
+        djnz m4spr_k1
 IFDEF CPU_RAPIDE
         xor  a
         out  ($41),a
 ENDIF
-        pop  de
-        pop  bc
         ret
-m4spr_c2:
+m4spr_k6:                       ; bit EC a ajouter a chaque ligne
         ld   b,16
-        ld   c,a
-m4spr_c3:
+m4spr_k9:
         ld   a,(hl)
-        or   c
+        or   $80
         out  ($98),a
         inc  hl
-        djnz m4spr_c3
-m4spr_c4:
-        pop  de
-        pop  bc
-        ret
+        djnz m4spr_k9
+        jr   m4spr_k7
 
 ; Plan DE absent de la VRAM (HL = m4spr_map + DE) -> A = case attribuee, motif envoye. Preserve BC et DE.
 m4spr_slot:
@@ -795,6 +856,7 @@ m4spr_a1:
         ret
 
 m4spr_end:
+        call m4spr_couls
         ld   de,$3200
         ld   a,(m4spr_front)
         or   a

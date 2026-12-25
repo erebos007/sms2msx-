@@ -364,6 +364,23 @@ m4fix_e1:
         ld   a,l
         add  a,9
         ld   l,a
+        dec  c
+        jr   z,m4fix_e9
+        ld   a,d                ; toujours donne : seulement voir s'il lui reste a dessiner
+        or   (hl)
+        inc  l
+        or   (hl)
+        inc  l
+        or   (hl)
+        inc  l
+        or   (hl)
+        inc  l
+        or   (hl)
+        and  1
+        ld   d,a
+        jr   m4fix_e6
+m4fix_e9:
+        inc  c
         ld   e,0                ; tranches presentes
         push bc
         ld   b,5
