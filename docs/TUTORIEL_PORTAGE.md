@@ -1,5 +1,7 @@
 # Tutoriel SMS2MSX — porter un jeu complet
 
+Pour garder le code Z80 du jeu et ne refaire que l’affichage, en SCREEN 5 sur MSX2 et MSX2+, voir [MOTEUR_SMS_VERS_MSX.md](MOTEUR_SMS_VERS_MSX.md).
+
 Ce guide décrit le portage d’un jeu SMS vers un MSX2 avec V9938 et 128 Kio de VRAM. Le socle Z80 fournit la boucle de simulation, les entrées, la cadence adaptative, les accès PSG et les transactions VDP. Le module du jeu prend en charge les règles, les actifs et leur présentation. Le porteur choisit le degré de fidélité et les changements propres à son édition.
 
 ## 1. Réunir les entrées

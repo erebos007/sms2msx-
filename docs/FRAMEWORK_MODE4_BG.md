@@ -1,5 +1,7 @@
 # Décor et personnages SMS sur MSX2+ : `mode4_bg`, `mode4_spr`, `mode4_fix`, `mode4_hud`, `mode4_anim`
 
+Première visite : commencer par [MOTEUR_SMS_VERS_MSX.md](MOTEUR_SMS_VERS_MSX.md).
+
 Affiche le décor et les objets d'un jeu Master System (mode 4) sur V9958, en SCREEN 5, avec défilement et sprites matériels. Rien n'y est propre à un jeu.
 
 | Pièce | Rôle |
@@ -113,9 +115,9 @@ Un parcours enregistré ne montre pas tout. Pour un vrai jeu :
 |---|---|
 | Décor, sprites, objets en bitmap ou fixes, HUD, tuiles animées, frameskip, son, manette : `src/backend/msx2plus`, `tools/mode4` | commun, sans adresse de jeu |
 | Adresses de la RAM du jeu, points d'accroche, menu, rythmes de l'eau : `foret.asm`, `foret.py`, `menu.asm` | propre à Ninja Gaiden |
-| Accès au VDP SMS remplacés par `RST $00` et table de sauts (`msx_rst0`, `vctrl`, `vdata`, `vread`), et la réécriture des sources qui va avec (`patch_sources.py`) | à généraliser : utile à tout jeu SMS réassemblé |
-| Changement de segments et de banques, interruption, attente d'image (`msx_wfc`, `msx_isr`), chargement d'une partie | à généraliser : l'ordre des appels est commun, les adresses non |
-| Rangement de la cartouche (`foret.py ranger`) et catalogue des poses (`catalogue_foret.py`) | à généraliser : le format est commun, la lecture des données du jeu non |
+| Accès au VDP SMS remplacés par `RST $00` et table de sauts : `acces_vdp.py`, `sms_sauts.inc`, `sms_ports.inc` | commun ; les accroches de chaque jeu restent dans son outil (`patch_sources.py`) |
+| Démarrage, banques, interruption, attente d'image, palette, objets : `cartouche_msx`, `sms_*.inc`, `mode4_objets.inc` | commun ; chargement d'une partie (`charger`) encore propre au jeu |
+| Rangement de la cartouche : `cartouche.py` | commun ; la lecture des données du jeu (`foret.py`, `catalogue_foret.py`) ne l'est pas |
 
 Testé avec un seul jeu : le deuxième dira ce qui manque.
 

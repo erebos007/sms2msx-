@@ -1,0 +1,48 @@
+"""Outils communs du moteur mode 4 : python3 -m unittest tests/test_mode4_outils.py"""
+import sys
+import unittest
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RACINE / 'tools/mode4'))
+from acces_vdp import HANDLERS, ID, remplace        # noqa: E402
+from cartouche import Place, pose, trous            # noqa: E402
+
+
+class Acces(unittest.TestCase):
+    def test_nom_et_valeur_du_port(self):
+        for l in ('    out (PORT_VDP_CTRL),a   ; adresse\n', '    out ($BF),a\n'):
+            t, n = remplace(l)
+            self.assertEqual(n, 1)
+            self.assertIn(f'db {ID["ctrl_a"]}\n', t)
+
+    def test_laisse_le_reste(self):
+        l = '    ld a,($BF00)\n; out ($BF),a\n    out ($12),a\n'
+        self.assertEqual(remplace(l), (l, 0))
+
+    def test_meme_ordre_que_la_table_asm(self):
+        asm = (RACINE / 'src/backend/msx2plus/sms_sauts.inc').read_text(encoding='utf8')
+        sauts = [l.split() for l in asm.splitlines() if 'jp ' in l and not l.startswith(';')]
+        self.assertEqual(len(sauts), len(HANDLERS))
+        for h, s in zip(HANDLERS, sauts):
+            self.assertTrue(s[-1] == 'h_' + h or 'rx' in s, (h, s))
+
+
+class Rangement(unittest.TestCase):
+    def test_plus_petit_trou_et_alignement(self):
+        p = Place([(3, 10, 1000), (5, 1, 100)])
+        self.assertEqual(p.placer(b'x' * 32, 32), (5, 0x8000 + 32))
+        self.assertEqual(p.placer(b'x' * 200), (3, 0x8000 + 10))
+
+    def test_n_ecrase_rien(self):
+        with self.assertRaises(AssertionError):
+            pose(bytearray(b'\xff' * 8 + b'\0' * 8), 0, 4, b'abcdefgh')
+
+    def test_trou_sans_tuile_du_decor(self):
+        a, b = b'a' * 32, b'b' * 32
+        rom = b'\0' * 0x8000 + (a * 64 + b + a * 10).ljust(0x4000, b'\0')
+        self.assertEqual(trous(rom, {b}, {a, b}), [(0x8000, 0x8000 + 2048)])
+
+
+if __name__ == '__main__':
+    unittest.main()

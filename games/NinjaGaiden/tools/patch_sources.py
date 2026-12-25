@@ -8,25 +8,11 @@ src, dst = map(Path, sys.argv[1:3])
 if dst.exists(): shutil.rmtree(dst)
 shutil.copytree(src, dst)
 
-HANDLERS = ['ctrl_a','data_a','outc_a','outc_b','outc_d','outc_e','outc_h','outc_l','outi','outd','otir',
-            'in_stat','in_data','in_pad1','in_pad2','inc_a','inc_l','inc_c','irq','nop']
-ID = {h: i*4 for i, h in enumerate(HANDLERS)}
-# table de sauts du shim
-Path('msx/shim_jt.inc').write_text(''.join(f'    jp h_{h}\n    nop\n' for h in HANDLERS))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools/mode4'))
+from acces_vdp import HANDLERS, remplace, rst       # noqa: E402
 
-def rst(h, comment):
-    return f'    rst $00                        ; MSX2 shim : {comment}\n    db {ID[h]}'
-
-RULES = [
-    (r'out \(PORT_VDP_CTRL\),a', 'ctrl_a'), (r'out \(PORT_VDP_DATA\),a', 'data_a'),
-    (r'out \(c\),a', 'outc_a'), (r'out \(c\),b', 'outc_b'), (r'out \(c\),d', 'outc_d'),
-    (r'out \(c\),e', 'outc_e'), (r'out \(c\),h', 'outc_h'), (r'out \(c\),l', 'outc_l'),
-    (r'outi', 'outi'), (r'outd', 'outd'), (r'otir', 'otir'),
-    (r'in a,\(PORT_VDP_CTRL\)', 'in_stat'), (r'in a,\(PORT_VDP_DATA\)', 'in_data'),
-    (r'in a,\(PORT_IO_A\)', 'in_pad1'), (r'in a,\(PORT_IO_B\)', 'in_pad2'),
-    (r'in a,\(c\)', 'inc_a'), (r'in l,\(c\)', 'inc_l'), (r'in c,\(c\)', 'inc_c'),
-    (r'out \(PORT_IO_CTRL\),a', 'nop'), (r'out \(PORT_MEM_CTRL\),a', 'nop'), (r'out \(PORT_FM_CTRL\),a', 'nop'),
-]
+# table de sauts du shim ; le son y est traite autrement
+Path('msx/shim_jt.inc').write_text(''.join(f'    jp h_{h}\n    nop\n' for h in HANDLERS if h != 'son'))
 
 # tailles d'origine (pour SAT_Upload) : assemble les sources d'origine avec z88dk-z80asm
 Z80ASM = os.environ.get('NG_Z80ASM', 'z88dk-z80asm')
@@ -97,9 +83,8 @@ for f in sorted(dst.glob('banque*.asm')):
         t = rg.sub(lambda m: 'loc_38BB:\n    call msx_names20             ; MSX2 : 20 lectures de noms depuis NAMES\n    jp ng_names_done\n    ds %d\nng_names_done:\n' % (NAMES_LEN - 6), t, count=1)
         t, k5 = re.subn(r'(sub_0648:\n)    outi\n    outi\n', r'\1    jp msx_outi32                  ; MSX2 : copie native d\'une tuile\n    nop\n', t)
         assert k5 == 1, 'sub_0648 introuvable'
-    for pat, h in RULES:
-        t, k = re.subn(r'^[ \t]*' + pat + r'[ \t]*(?:;[^\n]*)?$', lambda m: rst(h, pat.replace('\\', '')), t, flags=re.M)
-        io += k
+    t, k = remplace(t)
+    io += k
     f.write_text(t, encoding='utf8')
 with open(dst / 'materiel.inc', 'a', encoding='utf8') as m:
     m.write('\nmsx_bank_a           equ $E100  ; MSX2 : thunk de banque (stage2)\n')

@@ -10,7 +10,9 @@ import re
 import sys
 from pathlib import Path
 
-ID_PSG = 80                                     # rang dans la table sauts de foret.asm, x 4
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools/mode4'))
+from acces_vdp import ID                                # noqa: E402
+from cartouche import Place, catalogue, pose, symboles, trous   # noqa: E402
 
 
 def remplace(t, a, b, n=1):
@@ -27,7 +29,7 @@ def adapter(src):
     src = Path(src)
     for f in sorted(src.glob('banque*.asm')):
         t = f.read_text(encoding='utf8')
-        t = re.sub(r'^    out \(PORT_PSG\),a[^\n]*', f'    rst $00                        ; MSX2 : son\n    db {ID_PSG}', t, flags=re.M)
+        t = re.sub(r'^    out \(PORT_PSG\),a[^\n]*', f'    rst $00                        ; MSX2 : son\n    db {ID["son"]}', t, flags=re.M)
         # DI protegeait l'acces au VDP SMS : ici il retarderait la fin du HUD et la musique
         i = t.index('IRQ_Vector:') + 40 if f.name == 'banque00.asm' else 0
         t = t[:i] + re.sub(r'^    di\b', '    nop', t[i:], flags=re.M)
@@ -182,37 +184,6 @@ def etapes(rom, partie, index):
     return bytes((n,)) + bytes(x for e in r for x in e)
 
 
-def catalogue(chemin):
-    """Tuiles des cases et des poses d'un catalogue (format : convert.py)."""
-    d, p, cases, poses = chemin.read_bytes(), 0, set(), set()
-    while p < len(d):
-        if d[p] < 3:
-            cases.add(d[p + 3:p + 35])
-            p += 35
-        else:
-            k = d[p + 9]
-            p += 10 + 3 * k
-            poses |= {d[p + 32 * i:p + 32 * i + 32] for i in range(k)}
-            p += 32 * k
-    return cases, poses
-
-
-def trous(rom, cases, poses):
-    """Zones de la ROM SMS qui ne contiennent que des motifs de sprites : l'affichage ne les lit plus."""
-    libre = bytearray(len(rom))
-    for tuiles, v in ((poses, 1), (cases, 0)):
-        for t in tuiles:
-            o = rom.find(t)
-            while o >= 0:
-                libre[o:o + 32] = bytes((v,)) * 32
-                o = rom.find(t, o + 1)
-    r = []
-    for b in range(0x8000, len(rom), 0x4000):       # la banque 1 du jeu reste en page 1 : ne pas y toucher
-        for m in re.finditer(b'\1{2048,}', libre[b:b + 0x4000]):
-            r.append((b + m.start(), b + m.end()))
-    return r
-
-
 def tables(rom, donnees, sortie):
     """donnees : un dossier par partie, nomme stage et acte du jeu (02, 03, 11...), et commun, rempli par commun.py poses.
     Ecrit tables.inc, banques.inc, poses.bin, et donnees.txt : ce que ranger() pose dans les trous."""
@@ -255,21 +226,9 @@ def tables(rom, donnees, sortie):
     for a, b in trous(rom, cases, motifs_poses):
         libres.append((1 + a // 0x4000, a % 0x4000, (b - 1) % 0x4000 + 1))
     libres += [(17, TROU_MOTEUR, 0x4000), (0, TROU_BOOT, 0x4000)] + [(b, TROU_SCENES if b == 31 else 0, 0x4000) for b in range(suivante, 32)]
-    total, pose = sum(c - b for _, b, c in libres), []
-
-    def placer(o, pas=1):
-        """Le plus petit trou qui suffit."""
-        q = [(c - b, n) for n, (_, b, c) in enumerate(libres) if c - (b + pas - 1 & -pas) >= len(o)]
-        if not q:
-            sys.exit(f'plus de place pour {len(o)} octets ; il reste {sorted(c - b for _, b, c in libres)[-5:]}')
-        n = min(q)[1]
-        b, a, c = libres[n]
-        a = a + pas - 1 & -pas
-        libres[n] = b, a + len(o), c
-        pose.append((b, a, o))
-        return b, 0x8000 + a
+    place = Place(libres)
     octets = b''.join(tuiles)
-    groupes = [placer(octets[i:i + 0x2000], 32) for i in range(0, len(octets), 0x2000)]
+    groupes = [place.placer(octets[i:i + 0x2000], 32) for i in range(0, len(octets), 0x2000)]
     fiches = {}
     for d in parties:
         p, ps, src = int(d.name[0]) * 4 + int(d.name[1]), (d / 'ps.bin').read_bytes(), (d / 'sources.bin').read_bytes()
@@ -282,23 +241,14 @@ def tables(rom, donnees, sortie):
                      + (commun / f'{d.name}.mob').read_bytes() + (commun / f'{d.name}.fix').read_bytes().rstrip(b'\xff'))
     adresses = [(0, 0)] * 32
     for p in sorted(fiches, key=lambda p: -len(fiches[p])):
-        adresses[p] = placer(fiches[p])
+        adresses[p] = place.placer(fiches[p])
     print(f'{len(tuiles)} tuiles de decor, {len(parties)} parties : {sum(map(len, fiches.values())) // 1024} Ko ; '
-          f'libre {sum(c - b for _, b, c in libres) // 1024} Ko sur {total // 1024}')
-    (sortie / 'donnees.txt').write_text(''.join(f'{b} {a} {o.hex()}\n' for b, a, o in pose))
+          f'libre {place.reste() // 1024} Ko sur {place.total // 1024}')
+    (sortie / 'donnees.txt').write_text(''.join(f'{b} {a} {o.hex()}\n' for b, a, o in place.poses))
     fiche = lambda q: OCTETS(b''.join(bytes((b, a & 255, a >> 8)) for b, a in q))
     (sortie / 'tables.inc').write_text('couleurs:\n' + OCTETS(couleurs) + 'parties:                        ; banque, adresse ; 0 = absente\n'
                                        + fiche(adresses) + 'm4til_banks:\n' + fiche(groupes))
     (sortie / 'banques.inc').write_text(f'defc pose_ninja = ${0x8000 + base:04X}\ndefc pose_haut = ${0x8200 + base:04X}\n')
-
-
-def symboles(carte):
-    r = {}
-    for l in open(carte):
-        m = re.match(r'^(\w+)\s*=\s*\$([0-9A-Fa-f]+)', l)
-        if m:
-            r[m[1]] = int(m[2], 16)
-    return r
 
 
 def lier(carte, src):
@@ -325,14 +275,10 @@ def ranger(bins, rom, sortie):
     r = bytearray((r + lire(b / 'poses.bin')).ljust(0x80000, b'\xff'))
     assert set(r[31 * 0x4000:31 * 0x4000 + TROU_SCENES]) == {255}
     r[31 * 0x4000:31 * 0x4000 + len(scenes)] = scenes
+    decalee = b'\xff' * 0x4000 + rom                     # la cartouche : la ROM SMS commence en banque 1
     for l in open(b / 'donnees.txt'):
         q, a, o = l.split()
-        a, o = int(q) * 0x4000 + int(a), bytes.fromhex(o)
-        if 0 < int(q) < 17:                         # trou de la ROM SMS : bien les octets attendus, pas du code deplace
-            assert r[a:a + len(o)] == rom[a - 0x4000:a - 0x4000 + len(o)], hex(a)
-        else:
-            assert set(r[a:a + len(o)]) <= {255}, hex(a)
-        r[a:a + len(o)] = o
+        pose(r, int(q), int(a), bytes.fromhex(o), decalee if 0 < int(q) < 17 else None)
     assert len(r) == 0x80000, len(r)
     print(f'liaison {len(liaison)} octets, moteur {len(moteur)}, ecrans fixes {len(scenes)}, cartouche {len(r) // 1024} Ko')
     open(sortie, 'wb').write(r)
