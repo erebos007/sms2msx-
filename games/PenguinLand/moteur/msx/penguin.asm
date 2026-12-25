@@ -69,6 +69,7 @@ defc SCENE_VUE = SC_VU
 defc SC_CLE   = $EFD9           ; 2 octets
 defc SC_SAUTS = $EFDB
 defc M4EC_NEUF = $EFDC
+defc VIDE_SP  = $EFDD           ; 2 octets
 defc SN_OCT   = $EFE0           ; 32 octets
 defc SN_SCC   = $FFE5
 defc SN_BANQUE = P2

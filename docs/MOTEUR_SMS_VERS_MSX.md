@@ -56,7 +56,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Le jeu ralentit quand l'écran est chargé | `frameskip` : sauter des images | moins d'images |
 | Des sprites disparaissent, plus de 8 par ligne | objets immobiles dans le décor : `mode4_fix` avec un défilement horizontal, `mode4_immo` avec un vertical | presque rien avec `mode4_fix` ; 6 ms par image avec `mode4_immo`, qui n'a pas besoin de liste |
 | Un écran fixe rame dès qu'un gros personnage bouge | `M4EC_COPIES` : le VDP mélange à la place du Z80. Mesuré sur 36 sprites : de 620 à 100 ms par dessin | 128 Ko de VRAM |
-| Un écran fixe met longtemps à s'afficher | rien à activer : `mode4_ecran` regroupe les copies et convertit par table. Mesuré sur 17 écrans de Ninja Gaiden : dessin de 0,69 à 0,46 s en moyenne. Regarder aussi ce que fait le jeu avant : effacer et déplier les dessins y prenait autant de temps (`sc_vide`, `sc_flux`) | 1 Ko de table dans la banque |
+| Un écran fixe met longtemps à s'afficher | rien à activer : `mode4_ecran` regroupe les copies et convertit par table. Mesuré sur 17 écrans de Ninja Gaiden : dessin de 0,69 à 0,46 s en moyenne. Regarder aussi ce que fait le jeu avant : effacer et déplier les dessins y prenait presque autant de temps : `vide_rapide`, et « Accélérer les écrans fixes » plus bas | 1 Ko de table dans la banque |
 | Un écran fixe met plus d'une seconde à s'afficher, ou change de couleurs avant son dessin | `M4EC_IMAGES`, et `ecrans.py --images` : écrans déjà convertis et compressés, écran éteint pendant l'envoi. Mesuré : scène d'attente de Penguin Land, de 1,67 à 0,61 s | environ 8 Ko de ROM par image (14 images, 7 banques pour Penguin Land) |
 | Tout l'écran fixe est redessiné alors que rien ne bouge | le jeu inverse l'ordre de ses sprites à chaque image : le rendre constant avant `mode4_ecran` ; exemple : `sc_sprites` de Penguin Land | presque rien |
 | Le jeu passe du temps à remplir une table de sprites qui ne sert plus | la supprimer dans les stages, après avoir vérifié que la logique ne la relit pas. Penguin Land : de 10 à 16 images par seconde | à vérifier pour chaque jeu |
@@ -70,6 +70,38 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Un MSX2+ Panasonic pourrait calculer plus vite | `CPU_RAPIDE` : mode 5,37 MHz (`cpu_rapide`). Penguin Land, manches chargées : de 18-25 à 32-34 images par seconde | une seconde ROM ; la ROM normale ne touche jamais à ce mode |
 | Le son manque de fidélité sur le PSG | SCC si une cartouche est trouvée | PSG sinon |
 | Le jeu a une version FM de ses musiques (ports `$F0` à `$F2`) | MSX-MUSIC ou FM-PAC : `fm_cherche`, `fm_muet`, et `fm_directe` de `acces_vdp.py`. Le pilote du jeu écrit lui-même sur la puce, la même que sur SMS | mettre `FM_LA` à la place de la détection du jeu ; ne plus rien envoyer au PSG ni à la SCC |
+
+## Accélérer les écrans fixes
+
+Un écran fixe apparaît après trois travaux : le jeu charge ses dessins, le moteur les convertit, le VDP les copie. À faire dans cet ordre.
+
+**1. Mesurer.** `tools/mode4/banc_ecrans.sh` chronomètre chaque écran sous openMSX et note une somme de chaque image montrée, sans enregistrer d'image du jeu :
+
+```
+bash tools/mode4/banc_ecrans.sh games/NinjaGaiden/tools/ecrans.conf avant.rom avant.map sortie/avant C-BIOS_MSX2_EU 6_0:500
+bash tools/mode4/banc_ecrans.sh games/NinjaGaiden/tools/ecrans.conf apres.rom apres.map sortie/apres C-BIOS_MSX2_EU 6_0:500
+python3 tools/mode4/compare_ecrans.py sortie/avant sortie/apres
+```
+
+La comparaison donne les deux temps, le nombre d'images différentes et le retard des changements de palette. Elle rend 1 si une image diffère, ou si rien n'est comparable. « Dessin » est le temps du moteur ; le reste, depuis la demande de l'écran, est celui du jeu.
+
+Pour un nouveau jeu, écrire deux petits fichiers, sur le modèle de `games/PenguinLand/moteur/tools` : `ecrans.conf` (banque du module, écrans à essayer) et `ecrans.tcl` (comment arriver à ces écrans, hasard figé).
+
+**2. Choisir.**
+
+| Quoi | Comment l'activer | ROM | RAM | Gain mesuré |
+|---|---|---|---|---|
+| Copies regroupées, conversion par table | toujours actif dans `mode4_ecran` | 1 Ko de table | rien de plus | Ninja Gaiden, 17 écrans : dessin de 0,69 à 0,46 s. Penguin Land, déjà en images préparées : 0,43 à 0,41 s |
+| Effacer un gros bloc de RAM | `include "vide_rapide.inc"`, `VIDE_SP` (2 octets), puis `vide_rapide` à la place d'un `LDIR` de zéros | 125 octets environ | 2 octets | 14 Ko : de 92 à 28 ms |
+| Écrans préparés d'avance | `M4EC_IMAGES`, et `ecrans.py --images` | 3 à 8 Ko par écran | rien de plus | Penguin Land : de 1,67 à 0,61 s |
+
+**3. Regarder le code du jeu.** Une boucle qui recopie octet par octet, comme un dépliage, se remplace souvent par un `LDIR` dans le cas courant. Garder l'ancienne boucle pour les cas rares. Exemple : `fx_11` dans `games/NinjaGaiden/msx/foret/scenes.asm`. Avec l'effacement rapide, le travail d'avant le dessin y est passé de 0,64 à 0,37 s pour la scène du premier stage.
+
+**Limites.**
+
+- `vide_rapide` coupe les interruptions 4 lignes de suite. Écran à deux palettes : définir `VIDE_COUPE = m4ec_coupe`, il passe alors seul par `LDIR`. Dans un stage qui a ses propres coupures : appeler `vide_lent`.
+- `mode4_ecran` se sert des registres secondaires : l'interruption doit les garder, ce que fait `sms_irq`.
+- Le banc compare deux ROM du portage entre elles, pas à la SMS.
 
 ## Ce que chaque jeu doit fournir
 
@@ -108,6 +140,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 - Une capture d'écran montre l'image d'avant : attendre que le numéro d'image soit stable, puis chercher le pas SMS le plus proche.
 - Vitesse : comparer la durée de chaque pas à celle de la SMS, chargements compris. Compter les images distinctes à part.
 - Son : `tools/son/banc_son.sh`, avec un fichier de réglages par jeu (exemple : `games/PenguinLand/moteur/tools/son.conf`). Il demande chaque son aux mêmes instants sur SMS et sur MSX, et compare les registres des puces.
+- Écrans fixes, avant et après un changement : `tools/mode4/banc_ecrans.sh`, puis `compare_ecrans.py`.
 - Rangement du code : après une réorganisation, la ROM doit rester identique octet pour octet.
 
 ## Ce que le deuxième jeu a confirmé, et ce qui reste propre à chaque jeu

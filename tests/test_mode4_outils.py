@@ -1,5 +1,8 @@
 """Outils communs du moteur mode 4 : python3 -m unittest tests/test_mode4_outils.py"""
+import contextlib
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -84,6 +87,41 @@ class Son(unittest.TestCase):
         self.assertFalse(any(c.ecarts(sms, [jeu, [0] * 16, scc], 'scc').values()))
         scc[0] += 1
         self.assertEqual(c.ecarts(sms, [jeu, [0] * 16, scc], 'scc')['hauteur SCC'], 1)
+
+
+class Ecrans(unittest.TestCase):
+    AVANT = 'A 3 0.9500 1.5900\nI 4 11\nI 5 22\nI 5 23\nI 6 33\nC 3 40\nFIN\n'
+
+    def passage(self, d, nom, texte):
+        (Path(d) / nom).mkdir(exist_ok=True)
+        (Path(d) / nom / '6_0.txt').write_text(texte)
+        return Path(d) / nom
+
+    def code(self, apres):
+        import compare_ecrans
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            return compare_ecrans.main(self.passage(d, 'a', self.AVANT), self.passage(d, 'b', apres))
+
+    def test_lecture(self):
+        import compare_ecrans as c
+        images, dessins, retards, fini = c.lire(self.AVANT + 'O 6\n')
+        self.assertEqual(images, {4: '11', 5: '23'})        # derniere image du pas ; VDP occupe : pas de comparaison
+        self.assertEqual((dessins, retards, fini), ([(3, .95, 1.59)], {3: 40}, True))
+
+    def test_images(self):
+        self.assertEqual(self.code('A 3 0.6 1.0\nI 5 23\nI 6 33\nI 7 1\nFIN\n'), 0)     # pas sautes : permis
+        self.assertEqual(self.code('A 3 0.6 1.0\nI 5 24\nI 6 33\nFIN\n'), 1)
+
+    def test_rien_ou_pas_fini(self):
+        self.assertEqual(self.code('A 3 0.6 1.0\nFIN\n'), 1)
+        self.assertEqual(self.code('I 5 23\n'), 1)
+
+    def test_reglages_des_jeux(self):
+        for j in ('games/NinjaGaiden/tools', 'games/PenguinLand/moteur/tools'):
+            t = (RACINE / j / 'ecrans.conf').read_text(encoding='utf8')
+            for cle in ('ECR_BANQUE', 'ECR_PILOTE', 'ECR_CAS'):
+                self.assertIn(f'\n{cle}=', t)
+            self.assertTrue((RACINE / j / 'ecrans.tcl').exists())
 
 
 if __name__ == '__main__':

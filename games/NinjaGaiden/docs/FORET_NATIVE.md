@@ -80,7 +80,7 @@ Le code SMS des écrans fixes tourne tel quel : mêmes textes, mêmes durées, m
 | Scènes d'avant, moyenne des 8 | 0,34 s | 1,23 s | 0,78 s |
 | Scènes d'après, moyenne de 6 | 0,34 s | 1,18 s | 0,75 s |
 
-- v18 contre v17 : 1 207 images relevées sur 20 écrans (MSX2), toutes identiques, avec les mêmes données du jeu ; 147 de plus sur MSX2+. Changements de palette : tous à la même ligne. 26 parcours de 1 200 pas sur MSX2 et MSX2+ : mêmes écarts connus que la v17, dont `$C102` au pas 0 de la partie 32, sur MSX2.
+- v18 contre v17, par `tools/mode4/banc_ecrans.sh` : 32 842 images comparées sur 20 écrans (MSX2) et 18 870 sur 18 (MSX2+), toutes identiques. Changements de palette : mêmes lignes. 26 parcours de 1 200 pas sur MSX2 et MSX2+ : mêmes écarts connus que la v17, dont `$C102` au pas 0 de la partie 32, sur MSX2.
 - Images préparées d'avance (`M4EC_IMAGES`) : environ 3 Ko par écran, 89 Ko pour tous, 15 libres. Non fait.
 - MSX2, corrigé en v16 : après un stage qui défile, la salle du boss gardait à l'écran la page du stage, sans bandeau.
 - Menu : « DEBUT » lance l'introduction ; un stage choisi démarre aussitôt, puis le jeu suit son cours normal.

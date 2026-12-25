@@ -100,3 +100,4 @@ bash tools/banc.sh build C-BIOS_MSX2_EU g2.pad g2 sortie/g2 1500 0 "100 700"
 | `tools/penguin.py` | modifications des sources SMS, conversion, rangement de la cartouche |
 | `tools/ref_sms.c`, `releves.sh`, `touches.py` | référence SMS |
 | `tools/banc.tcl`, `banc.sh`, `comparer.py`, `vue_sms.py` | vérification |
+| `tools/ecrans.conf`, `ecrans.tcl` | réglages du chronomètre commun des écrans fixes, `tools/mode4/banc_ecrans.sh` |

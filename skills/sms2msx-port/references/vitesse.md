@@ -11,7 +11,7 @@ Le jeu garde sa vitesse grâce à `frameskip` : tout le temps gagné devient des
 | Idée | Où | Gain mesuré sur Penguin Land |
 |---|---|---|
 | Ne rien parcourir si rien n'a changé | `m4ver_maj` de `mode4_vert` | manche chargée : de 16 à 18-19 images par seconde, sur toutes les machines |
-| Écrans fixes : copies regroupées, conversion par table, effacement par la pile, dépliage par blocs | `mode4_ecran` ; `sc_vide`, `sc_flux` de Ninja Gaiden | scènes de Ninja Gaiden : 1,2 à 0,8 s, sans place perdue ou presque |
+| Écrans fixes : copies regroupées, conversion par table, effacement par la pile, dépliage par blocs | `mode4_ecran`, `vide_rapide` ; `sc_flux` de Ninja Gaiden ; mesurer avec `tools/mode4/banc_ecrans.sh` | scènes de Ninja Gaiden : 1,2 à 0,8 s, sans place perdue ou presque |
 | Écrans fixes convertis d'avance | `M4EC_IMAGES` | scène d'attente : 1,67 à 0,61 s |
 | Ne pas remplir une table de sprites que personne ne relit | dans le jeu | 10 à 16 images par seconde |
 | Objets immobiles dessinés dans le décor | `mode4_immo`, `mode4_fix` | moins de sprites perdus |

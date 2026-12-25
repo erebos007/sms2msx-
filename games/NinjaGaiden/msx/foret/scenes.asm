@@ -355,49 +355,12 @@ fx_9:   ld   hl,$D000
         ldir
         ld   hl,$D000+$820
         ld   b,16
-; Met a zero les B x 128 octets qui finissent avant HL, par la pile. Garde l'etat des interruptions. Chaque tour les
-; coupe pendant 4 lignes : dans un stage, ou si la palette change en cours d'image, un LDIR les laisse passer
+; Un stage a ses propres interruptions de ligne : pas de coupure
 sc_vide:
         ld   a,(SCENE)
         or   a
-        jr   z,sv_5
-        ld   a,(m4ec_coupe)
-        or   a
-        jr   z,sv_6
-sv_5:   ld   c,0                        ; BC = octets, HL = debut
-        srl  b
-        rr   c
-        or   a
-        sbc  hl,bc
-        ld   d,h
-        ld   e,l
-        inc  de
-        dec  bc
-        ld   (hl),0
-        ldir
-        ret
-sv_6:   ld   a,i
-        ld   c,0
-        jp   po,sv_1
-        inc  c
-sv_1:   ld   de,0
-sv_2:   di
-        ld   (SC_DEB),sp
-        ld   sp,hl
-        REPT 64
-        push de
-        ENDR
-        ld   sp,(SC_DEB)
-        bit  0,c
-        jr   z,sv_3
-        ei
-sv_3:   ld   a,l
-        sub  128
-        ld   l,a
-        jr   nc,sv_4
-        dec  h
-sv_4:   djnz sv_2
-        ret
+        jp   z,vide_lent
+        jp   vide_rapide
 
 ; Palette_Upload efface la VRAM : les noms par msx_vclear, les tuiles ici
 sc_efface:
@@ -409,5 +372,8 @@ sc_efface:
         jp   seg_jeu
 
         include "mode4_ecran.inc"
+defc VIDE_SP = SC_DEB
+defc VIDE_COUPE = m4ec_coupe
+        include "vide_rapide.inc"
         align 256
         include "scenes.inc"            ; tools/mode4/ecrans.py : couleurs, m4ec_cartes

@@ -156,12 +156,10 @@ ss_dir: ld   hl,SPRITE_Y
 
 ; Le niveau laisse la place a un ecran fixe. Interruptions coupees
 sc_entrer:
-        ld   hl,M4EC_RAM
-        ld   de,M4EC_RAM+1
-        ld   bc,$AFF
+        ld   hl,M4EC_RAM+$B00
+        ld   b,$B00/128
+        call vide_rapide
         xor  a
-        ld   (hl),a
-        ldir
         ld   (SC_VU),a
         ld   (V_R8),a
         ld   hl,0
@@ -179,5 +177,6 @@ sc_entrer:
         ret
 
         include "mode4_ecran.inc"
+        include "vide_rapide.inc"
         align 256
         include "scenes.inc"            ; tools/mode4/ecrans.py : couleurs, m4ec_cartes
