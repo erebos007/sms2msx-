@@ -72,6 +72,7 @@ defc M4EC_NEUF = $EFDC
 defc SN_OCT   = $EFE0           ; 32 octets
 defc SN_SCC   = $FFE5
 defc SN_BANQUE = P2
+defc FM_LA    = $FFE6           ; 1 = puce FM : le jeu la pilote lui-meme, comme sur SMS
 defc CRAM     = $F000
 defc CIDX     = $F020
 defc TMP_PAL  = $F040
@@ -115,12 +116,14 @@ defc M4EC_NAMES  = NOMS
         section BOOT
         org $4000
         include "cartouche_msx.inc"
+        call fm_cherche
         ld   hl,$4200           ; la liaison, placee ici par penguin.py
         ld   de,$E000
         ld   bc,$0800
         ldir
         jp   demarre
         include "scc_cherche.inc"
+        include "fm_cherche.inc"
         include "sms_demarre.inc"
 
 ; ================================================================ RAM $E000
@@ -517,17 +520,22 @@ ch_1:   ld   a,B_DECOR
         ret
 
 son_debut:
+        call fm_muet
         call sn_init
         ld   a,(SN_SCC)
         inc  a
         ret  z
         jp   sn_scc_init
 son_envoi:
+        ld   a,(FM_LA)          ; en FM, le jeu demande a la console de couper le PSG
+        or   a
+        ret  nz
         ld   a,(SN_SCC)
         inc  a
         jp   z,sn_tour
         jp   sn_scc_tour
 
+        include "fm_muet.inc"
         include "sn76489_ay.inc"
         include "sn76489_scc.inc"
         include "sms_vdp_defaut.inc"

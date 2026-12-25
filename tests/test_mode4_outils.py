@@ -63,6 +63,16 @@ class Rangement(unittest.TestCase):
         rom = b'\0' * 0x8000 + (a * 64 + b + a * 10).ljust(0x4000, b'\0')
         self.assertEqual(trous(rom, {b}, {a, b}), [(0x8000, 0x8000 + 2048)])
 
+    def test_fm_directe(self):
+        import acces_vdp
+        src = '    ld c,$F0\n    outi\n    ld c,$F1\n    out (c),l\n    out (PORT_FM_ADDR),a   ; registre\n    out (PORT_PSG),a\n    otir\n'
+        t, n = acces_vdp.fm_directe(src)
+        self.assertEqual(n, 5)
+        self.assertEqual(t.split('\n')[:5], ['    ld c,$7C', '    OUTI', '    ld c,$7D', '    OUT (C),L', '    OUT ($7C),A   ; registre'])
+        r, k = acces_vdp.remplace(t, acces_vdp.REGLES + [acces_vdp.SON])
+        self.assertEqual(k, 2)              # PSG et OTIR seulement
+        self.assertIn('OUT ($7C),A', r)
+
 
 if __name__ == '__main__':
     unittest.main()

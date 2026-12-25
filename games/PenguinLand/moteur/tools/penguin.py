@@ -36,7 +36,7 @@ def bloc(t, nom, avant, apres, n=1):
 
 
 def adapter(src):
-    from acces_vdp import REGLES, SON, remplace
+    from acces_vdp import REGLES, SON, fm_directe, remplace
     src = Path(src)
     m = src / 'materiel.inc'
     t, k = re.subn(r'(MAPPER_SLOT2\s+equ )\$FFFF', r'\1$DFFF', m.read_text(encoding='utf8'))
@@ -59,6 +59,10 @@ def adapter(src):
     for e in ('SRAM_SaveUnlocked', 'SRAM_SaveRound', 'SRAM_LoadRound'):
         u = bloc(u, e, 'ld a,$08', 'ret; nop')
     u = re.sub(r'(?m)^ +ld \(MAPPER_CTRL\),a.*$', '    nop\n    nop\n    nop', u)
+    # Puce FM : trouvee au demarrage par fm_cherche ; ensuite le pilote de son lui ecrit directement
+    z = bloc(z, 'loc_01C2', 'and $01; out (PORT_FM_CTRL),a; ld (ram_FMPresent),a', 'ld a,($FFE6); nop; ld (ram_FMPresent),a')
+    u, k = fm_directe(u)
+    assert k == 33, k
     # D'un ecran a l'autre
     for t, e in ((z, 'Restart'), (z, 'State_Title'), (z, 'State_NewGame'), (z, 'RoundIntro_Run'), (z, 'Editor_Run'),
                  (z, 'Editor_Save'), (z, 'Editor_Load')):

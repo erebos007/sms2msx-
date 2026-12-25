@@ -67,6 +67,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | La ROM est trop grosse | tuiles et poses rangées une seule fois, données logées dans les motifs de sprites que le moteur ne lit plus : `commun.py`, `cartouche.py` | chargement un peu plus long |
 | La logique du jeu prend trop de temps | dérouler ses boucles les plus lentes, sans changer un résultat ; exemple : `games/NinjaGaiden/msx/boucles*.asm` | à refaire pour chaque jeu, RAM comparée à la SMS |
 | Le son manque de fidélité sur le PSG | SCC si une cartouche est trouvée | PSG sinon |
+| Le jeu a une version FM de ses musiques (ports `$F0` à `$F2`) | MSX-MUSIC ou FM-PAC : `fm_cherche`, `fm_muet`, et `fm_directe` de `acces_vdp.py`. Le pilote du jeu écrit lui-même sur la puce, la même que sur SMS | mettre `FM_LA` à la place de la détection du jeu ; ne plus rien envoyer au PSG ni à la SCC |
 
 ## Ce que chaque jeu doit fournir
 
@@ -111,4 +112,4 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 - `charger`, `pas` et la liste des modifications du code restent à écrire pour chaque jeu. Penguin Land : environ 720 lignes d'assembleur et 260 de Python.
 - Le format des fiches d'écran reste celui de Ninja Gaiden : Penguin Land n'a qu'un jeu de tuiles pour ses 50 manches et n'en a pas eu besoin.
 - Le suivi des colonnes de décor, le rythme des animations et le menu des stages restent propres à Ninja Gaiden.
-- La puce FM de la SMS n'est pas jouée.
+- La puce FM de la SMS est jouée si son pilote est redirigé (« Le jeu a une version FM de ses musiques », plus haut) ; Ninja Gaiden ne le fait pas.

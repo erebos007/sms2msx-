@@ -36,6 +36,7 @@ REGLES = [
     (rf'in a,{port("PORT_FM_CTRL", "F2")}', 'absent'),     # detection de la puce FM : jamais trouvee
 ]
 SON = (rf'out {port("PORT_PSG", "7E", "7F")},a', 'son')
+FM = {'PORT_FM_ADDR': '$7C', 'PORT_FM_DATA': '$7D'}      # YM2413 : la meme puce, aux ports du MSX-MUSIC
 LIGNE = r'^[ \t]*{}[ \t]*(?:;[^\n]*)?$'
 ES = re.compile(r'^[ \t]*(?:in|out|ini|ind|inir|indr|outi|outd|otir|otdr)\b[^\n]*', re.M | re.I)
 
@@ -53,6 +54,21 @@ def remplace(t, regles=REGLES):
         t, k = re.subn(LIGNE.format(motif), lambda m: rst(h, m[0].split(';')[0].strip()), t, flags=re.M)
         n += k
     return t, n
+
+
+def fm_directe(t):
+    """Texte d'un fichier dont les OUT (C),r et OUTI ne servent qu'a la puce FM -> texte, nombre de remplacements.
+
+    Le pilote du jeu ecrit alors lui-meme sur les ports du MSX, sans passer par RST $00. A appeler avant remplace(), qui
+    ne touche pas aux instructions en majuscules. Puce cherchee par fm_cherche.inc ; sans elle, ces ecritures se perdent."""
+    n = 0
+    for nom, p in FM.items():
+        v = '$F0' if p == '$7C' else '$F1'
+        for a, b in ((rf'^([ \t]*)out \((?:{nom}|\{v})\),a', rf'\1OUT ({p}),A'), (rf'^([ \t]*)ld c,\{v}', rf'\1ld c,{p}')):
+            t, k = re.subn(a, b, t, flags=re.M)
+            n += k
+    t, k = re.subn(r'^([ \t]*)(out \(c\),[a-ehl]|outi)\b', lambda m: m[1] + m[2].upper(), t, flags=re.M)
+    return t, n + k
 
 
 def sources(src):

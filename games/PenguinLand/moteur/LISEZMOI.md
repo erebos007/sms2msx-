@@ -30,10 +30,15 @@ Le pilote de son du jeu tourne tel quel, une fois par image ; seule la sortie ch
 
 - 11 125 tours de musique sur 11 125 : mêmes notes, volumes et bruits demandés, et registres de la SCC et du PSG conformes, sur MSX2 et MSX2+. 50,16 tours par seconde, comme les images.
 - Trois parties : mêmes sons, au même pas à un près. Aucun tour perdu pendant une manche.
-- Au chargement d'une manche, silence comme sur la SMS, mais 0,5 s au lieu de 0,23 s.
+- Au chargement d'une manche, silence comme sur la SMS, mais 0,76 s au lieu de 0,23 s.
 - Coût en manche : 1,3 ms sur 20 pour le pilote, 0,4 ms pour l'envoi aux puces.
 
-Écarts : le bruit blanc est environ 3 dB plus fort par rapport aux notes, avec les réglages de volume d'openMSX ; sans SCC, il partage la voie C avec la troisième note. Le jeu contient aussi ses musiques pour la puce FM YM2413, non utilisées ici.
+Écarts : le bruit blanc est environ 3 dB plus fort par rapport aux notes, avec les réglages de volume d'openMSX ; sans SCC, il partage la voie C avec la troisième note. 
+**Puce FM.** Le jeu contient une seconde version de ses sons pour l'unité FM de la Master System (YM2413), la puce du MSX-MUSIC. Si le MSX a un MSX-MUSIC interne ou une FM-PAC, elle est jouée à la place de la SCC, comme le jeu le fait sur SMS. Mesuré sur les mêmes 22 sons :
+
+- 30 122 écritures dans la puce : mêmes valeurs, même ordre, même tour que sur SMS ; avec MSX-MUSIC interne (C-BIOS_MSX2+_EU) et avec FM-PAC (MSX2, signature sans la vraie ROM).
+- Les deux présentes : seule l'interne joue. Aucune : SCC, sans changement. SCC et PSG muets pendant la FM ; silence au retour au menu.
+- Pilote : 1,6 ms par image en manche ; même vitesse de jeu.
 
 Non essayés : machine réelle, manche terminée, fin du jeu, éditeur, démonstration.
 
