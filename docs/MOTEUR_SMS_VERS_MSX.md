@@ -71,6 +71,8 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Le son manque de fidélité sur le PSG | SCC si une cartouche est trouvée | PSG sinon |
 | Le jeu a une version FM de ses musiques (ports `$F0` à `$F2`) | MSX-MUSIC ou FM-PAC : `fm_cherche`, `fm_muet`, et `fm_directe` de `acces_vdp.py`. Le pilote du jeu écrit lui-même sur la puce, la même que sur SMS | mettre `FM_LA` à la place de la détection du jeu ; ne plus rien envoyer au PSG ni à la SCC |
 
+Pour la vitesse en jeu, lire d'abord [TECHNIQUES_MESUREES.md](TECHNIQUES_MESUREES.md) : où passe le temps, et les idées déjà essayées sans gain.
+
 ## Accélérer les écrans fixes
 
 Un écran fixe apparaît après trois travaux : le jeu charge ses dessins, le moteur les convertit, le VDP les copie. À faire dans cet ordre.
