@@ -4,12 +4,13 @@
   ecrans.py SORTIE.inc CAPTURE...
 
 La SMS montre 32 couleurs, SCREEN 5 en a 16. Pour chaque ecran, reunit les couleurs toujours egales, fondus et
-clignotements compris, puis, s'il en reste plus de 16, les plus proches, en comptant les pixels.
+clignotements compris, puis, s'il en reste plus de 16, cherche une ligne ou changer de palette (coupe), et a defaut reunit les plus proches.
 Une capture est une liste pickle d'images : (numero, VRAM de 16 Ko, 32 octets de CRAM, 11 registres du VDP, RAM), dont on
 ne garde que celles qui changent. RAM : 256 octets, avec en $C0 les couleurs visees et en $E0 celles du moment."""
 import pickle
 import sys
 from collections import Counter
+from functools import reduce
 
 NIV = (0, 2, 5, 7)
 
@@ -48,6 +49,31 @@ def usage(v, r):
     return n
 
 
+def lignes(v, r):
+    """Pour chaque ligne, bits des 32 couleurs presentes."""
+    memo = {}
+
+    def tuile(t):
+        if t not in memo:
+            d = v[t * 32:t * 32 + 32]
+            memo[t] = [sum(1 << c for c in {sum((d[y + p] >> i & 1) << p for p in range(4)) for i in range(8)})
+                       for y in range(0, 32, 4)]
+        return memo[t]
+    s = [0] * 192
+    for i in range(768):
+        t = v[0x3800 + 2 * i] | v[0x3801 + 2 * i] << 8
+        for y, q in enumerate(tuile(t & 511)):
+            s[(i >> 5) * 8 + (7 - y if t & 0x400 else y)] |= q << (t >> 7 & 16)
+    for i in range(64):
+        y = v[0x3F00 + i]
+        if y == 0xD0:
+            break
+        for j, q in enumerate(tuile(v[0x3F81 + 2 * i] | (r[6] & 4) << 6)):
+            if y + 1 + j < 192:
+                s[y + 1 + j] |= (q & 0xFFFE) << 16
+    return s
+
+
 def ecrans(capture):
     """Suites d'images entre un allumage, ou un changement des couleurs visees, et le suivant."""
     suite = []
@@ -68,8 +94,8 @@ def ajoute(ecr, suite):
     ram = suite[0][4]
     vise = ram[0xE0:0x100] if any(ram[0xE0:0x100]) else ram[0xC0:0xE0]
     k = bytes(c & 63 for c in vise)
-    n, pal = ecr.setdefault(k, (Counter(), {}))
-    vus, pas = set(), max(1, len(suite) // 40)
+    n, pal, lig = ecr.setdefault(k, (Counter(), {}, [0] * 192))
+    vus, pas = set(), max(1, len(suite) // 400)
     for i, (f, v, c, r, _) in enumerate(suite):
         if i or len(suite) == 1:                        # la premiere peut porter encore les couleurs d'avant
             q = bytes(x & 63 for x in c)
@@ -80,6 +106,7 @@ def ajoute(ecr, suite):
                 vus.add(h)
                 for x, q in usage(v, r).items():
                     n[x] = max(n[x], q)
+                lig[:] = [a | b for a, b in zip(lig, lignes(v, r))]
 
 
 COMP = [[c >> s & 3 for s in (0, 2, 4)] for c in range(64)]
@@ -135,6 +162,43 @@ def essai(n, pals, k):
     return m, [chef(q) for q in g] + [0] * (16 - len(g)), err
 
 
+ZONE = 8                                                # lignes que prend le changement de palette
+
+
+def coupe(n, pals, lig):
+    """Deux palettes, exactes toutes les deux : 32 entrees MSX, 16 couleurs du haut, ligne, 16 du bas ; ou None."""
+    g = {}
+    for i in sorted(n):
+        g.setdefault(tuple(p[i] for p in pals), []).append(i)
+    g = list(g.values())
+    ou = lambda l: reduce(int.__or__, l, 0)
+    bons = {}
+    for y in range(1, 192 - ZONE):
+        haut, bas = ou(lig[:y + ZONE]) | 0x10001, ou(lig[y:]) | 0x10001
+        t = [(sum(1 << i for i in q), max(q, key=lambda i: n[i])) for q in g]
+        h, b = [bool(m & haut) for m, _ in t], [bool(m & bas) for m, _ in t]
+        deux = [k for k in range(len(g)) if h[k] and b[k]]
+        hs, bs = [k for k in range(len(g)) if h[k] and not b[k]], [k for k in range(len(g)) if b[k] and not h[k]]
+        if len(deux) + max(len(hs), len(bs)) > 16:
+            continue
+        m, ch, cb = [0] * 32, [], []
+        for r in range(16):
+            a = deux[r] if r < len(deux) else hs[r - len(deux)] if r - len(deux) < len(hs) else None
+            c = deux[r] if r < len(deux) else bs[r - len(deux)] if r - len(deux) < len(bs) else None
+            ch.append(0 if a is None else t[a][1])
+            cb.append(0 if c is None else t[c][1])
+            for k in {a, c} - {None}:
+                for i in g[k]:
+                    m[i] = r
+        for i in range(32):                             # couleurs jamais vues ici : la plus proche
+            if i not in n:
+                m[i] = min(range(len(deux) + max(len(hs), len(bs))), key=lambda r: sum(
+                    w * (x - y) ** 2 for p, w in pals.items() for c in (ch[r], cb[r]) for x, y in zip(COMP[p[c]], COMP[p[i]])))
+        bons[y] = m, ch, y, cb
+    debuts = [y for y in bons if y - 1 not in bons]     # la plus longue suite de lignes possibles : le plus de marge
+    return bons[max(debuts, key=lambda y: next(k for k in range(192) if y + k not in bons))] if bons else None
+
+
 def main(sortie, *captures):
     ecr = {}
     for c in captures:
@@ -145,11 +209,18 @@ def main(sortie, *captures):
     assert len(cles) == len(ecr) < 256, 'deux ecrans ont la meme cle'
     t = 'm4ec_couleurs:\n' + ''.join(l(sum(([NIV[c & 3] << 4 | NIV[c >> 4], NIV[c >> 2 & 3]] for c in range(i, i + 8)), [])) for i in range(0, 64, 8))
     t += f'm4ec_cartes:\n        defb {len(ecr)}\n'
-    pire = []
-    for k, (n, pals) in ecr.items():
+    pire, deux = [], []
+    for k, (n, pals, lig) in ecr.items():
         m, chefs, e = carte(n, pals)
+        c = coupe(n, pals, lig) if e else None
+        if c:
+            m, chefs, y, bas = c
+            print(f'ecran {cle(k):5} : deux palettes, coupure ligne {y}, au lieu de {round(e)} pixels faux')
+            deux.append(f'        defw {cle(k)}\n        defb {y}\n' + l(bas))
+            e = 0
         t += f'        defw {cle(k)}\n' + l(m) + l(chefs)
         pire.append(round(e))
+    t += f'm4ec_coupes:\n        defb {len(deux)}\n' + ''.join(deux)
     open(sortie, 'w').write(t)
     print(len(ecr), 'ecrans, pixels faux, en moyenne :', sorted(pire)[-8:])
 

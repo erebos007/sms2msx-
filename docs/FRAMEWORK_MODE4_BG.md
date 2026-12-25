@@ -212,6 +212,8 @@ Pour un titre, une scène ou un écran de texte. Le code du jeu reste intact : s
 4. Quand le jeu allume l'écran : `m4ec_allume`. À chaque image : `m4ec_dessine`, puis `m4ec_montre` juste après le retour de trame.
 5. En retard ? Sauter `m4ec_dessine` : les cases en attente seront dessinées au passage suivant, le jeu ne ralentit pas.
 
+- **Plus de 16 couleurs** : `ecrans.py` cherche une ligne où changer de palette. Une couleur du haut et une du bas partagent alors la même entrée, soit jusqu'à 31 couleurs, la noire étant commune. Les cases dessinées ne changent pas, l'animation des couleurs non plus. Il faut 8 lignes ne montrant que des couleurs communes ; sinon l'outil rapproche les couleurs les plus voisines. Appeler `m4ec_isr` dans l'interruption, `m4ec_uni` avant de quitter ces écrans.
+- SCREEN 8 (256 couleurs fixes) écarté : ses couleurs ne s'animent pas par palette, chaque fondu redessinerait l'écran, avec deux fois plus d'octets.
 - Une tuile est convertie une fois par palette, puis recopiée par le VDP. Les cases sous un sprite sont recomposées par le Z80 : aucun sprite matériel, donc ni limite par ligne ni clignotement.
 - Une couleur qui clignote n'est jamais réunie à une couleur fixe sans pénalité : sinon un détail immobile clignoterait avec elle.
 - Limites : sprites de 8 × 8 et tuiles 0 à 255 pour eux, pas de tuiles retournées ni de priorité du décor sur les sprites, les sprites ne suivent pas le défilement, qui n'est exact que sur fond noir.

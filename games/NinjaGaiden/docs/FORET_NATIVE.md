@@ -69,7 +69,7 @@ Le code SMS des écrans fixes tourne tel quel : mêmes textes, mêmes durées, m
 - Ne jamais changer la longueur du code de la banque 0 : le jeu y saute à des adresses fixes.
 - Couper l'interruption de ligne avant tout autre registre en quittant un stage, sinon elle se répète sans fin.
 - Couleurs : `scenes.inc`, à mettre dans `NG_DATA/commun`, est produit par `tools/mode4/ecrans.py` à partir de captures de chaque écran.
-- Mesuré : 27 écrans, durées à 5 % près de la SMS sur MSX2, images identiques ou à quelques pixels près. Tous les enchaînements d'actes joués sur MSX2 en forçant la fin d'acte, plus mort, « continuer », démonstration et fin.
+- Mesuré : 27 écrans, durées à 5 % près de la SMS sur MSX2, images aux couleurs exactes (v17) ; les seuls écarts relevés sont des textes ou des effets en train de changer, à une image près. Tous les enchaînements d'actes joués sur MSX2 en forçant la fin d'acte, plus mort, « continuer », démonstration et fin.
 - MSX2, corrigé en v16 : après un stage qui défile, la salle du boss gardait à l'écran la page du stage, sans bandeau.
 - Menu : « DEBUT » lance l'introduction ; un stage choisi démarre aussitôt, puis le jeu suit son cours normal.
 
@@ -133,7 +133,7 @@ Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique �
 - Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : coulent à la moitié de la vitesse de la SMS (0,16 s par dessin, table `rythmes`), pour ralentir moins quand l'écran est chargé : 0,24 s alors, parfois plus. Aucun dessin n'est sauté. Le changement balaie l'écran colonne par colonne.
 - Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : le changement de décor est immédiat, sans fondu par cases.
 - Un dessin vu sous plusieurs contenus de tuiles ne garde que le plus fréquent.
-- Écrans fixes : quelques pixels de couleur approchée là où la SMS montre plus de 16 couleurs, par exemple les bouts rouges du rouleau du titre, vert clair ici.
+- Écrans fixes : 18 écrans sur 26 changent de palette en cours d'image (v17). Fin du changement mesurée sous openMSX 7 lignes après la coupure, 8 au pire, pour 8 réservées ; à confirmer sur une vraie machine.
 - La démonstration dure plus ou moins longtemps qu'à l'origine : le hasard du jeu dépend du processeur.
 - Son : conversion approchée vers le PSG du MSX, le bruit partage la voie 3. Jamais comparé à l'oreille.
 - Rien n'est essayé sur une vraie machine.

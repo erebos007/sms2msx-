@@ -105,6 +105,9 @@ sc_differe:
 
 ; Le jeu entre dans un mode. Rend HL = ou aller
 sc_mode:
+        ld   a,(SCENE)
+        or   a
+        call nz,m4ec_uni
         ld   a,(ram_GameMode)
         cp   7
         jr   z,sm_jeu

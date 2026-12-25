@@ -12,6 +12,8 @@
 ; et fournir :
 ;   m4ec_cartes  couleurs de chaque ecran, par tools/mode4/ecrans.py : nombre ; puis cle (16 bits), entree MSX des 32
 ;                couleurs SMS, couleur SMS a montrer dans chacune des 16 entrees
+;   m4ec_coupes  ecrans a deux palettes, par le meme outil : nombre ; puis cle, ligne de VRAM, couleur SMS des 16 entrees
+;                sous cette ligne. Les 8 lignes a partir d'elle ne montrent que des couleurs communes aux deux palettes
 ;   m4ec_couleurs  64 fois 2 octets, multiple de 256 : couleur SMS -> palette MSX
 ;
 ;   m4ec_on             registres du VDP, ecran eteint
@@ -19,6 +21,10 @@
 ;   m4ec_tout           tout est a comparer
 ;   m4ec_dessine        redessine les cases et les sprites qui ont change
 ;   m4ec_montre  HL     a appeler juste apres un VBlank : palette (32 couleurs SMS) et defilement
+;   m4ec_isr            dans l'interruption, a la place de la lecture de S#0 : rend A = S#0, ou 0 si c'etait la coupure.
+;                       Detruit AF, BC, HL
+;   m4ec_uni            plus de coupure : avant de quitter ces ecrans ou d'en changer
+; Deux palettes : la ligne de coupure doit rester visible pendant un defilement vertical.
 ; m4ec_x, m4ec_y : registres 8 et 9 de la SMS. Limite : si m4ec_y > 32, le haut de l'ecran montre du vide jusqu'a la
 ; rangee 0 (bon pour une image qui descend d'un fond noir). Interruptions permises ; elles ne doivent toucher ni a R#14, ni a R#17.
 ; Detruisent tout sauf IY.
@@ -43,6 +49,11 @@ defc m4ec_xvu   = M4EC_RAM+$9A6
 defc m4ec_mode  = M4EC_RAM+$9A7
 defc m4ec_nb    = M4EC_RAM+$9A8         ; sprites visibles
 defc m4ec_chg   = M4EC_RAM+$9A9
+defc m4ec_coupe = M4EC_RAM+$9AF         ; ligne ou la palette change, 0 = une seule palette ; suivie de m4ec_carte2
+defc m4ec_carte2 = M4EC_RAM+$9B0        ; sous la coupure, couleur SMS des 16 entrees
+defc m4ec_arme  = M4EC_RAM+$9C0         ; 1 = c'est l'interruption qui envoie les palettes
+defc m4ec_haut  = M4EC_RAM+$9D0         ; palettes au format du VDP, 32 octets chacune
+defc m4ec_bas   = M4EC_RAM+$9F0
 
 m4ec_reg:                               ; registre A = B
         push af
@@ -149,7 +160,8 @@ me_ca1: push bc
         djnz me_ca1
         ex   de,hl
         ret
-me_ca8:
+me_ca8: push de
+        pop  ix
         ld   hl,m4ec_cartes
         ld   b,(hl)
         inc  hl
@@ -173,7 +185,8 @@ me_ca4: inc  hl
         ld   de,m4ec_carte
         ld   bc,48
         ldir
-me_ca5: ld   hl,m4ec_carte              ; m4ec_quart : le rang d'une couleur y a ses quatre bits retournes
+me_ca5: call me_coupe
+        ld   hl,m4ec_carte              ; m4ec_quart : le rang d'une couleur y a ses quatre bits retournes
         ld   b,0
 me_ca6: ld   a,b
         and  15
@@ -1136,6 +1149,9 @@ me_x1:  ld   a,(m4ec_y)                 ; la SMS replie a 224 lignes, le MSX a 2
 me_x5:  ld   b,a
         ld   a,23
         call m4ec_reg
+        ld   a,(m4ec_coupe)
+        or   a
+        jr   nz,me_deux
         ld   hl,m4ec_pal
         ld   bc,m4ec_carte+32
 me_x2:  ld   a,(bc)                     ; couleur SMS de cette entree
@@ -1176,4 +1192,143 @@ me_x4:  inc  hl
         ld   a,l
         cp   (m4ec_pal & 255)+16
         jr   nz,me_x2
+        ret
+
+; ---------------------------------------------------------------- deux palettes
+; L'interruption envoie m4ec_haut au VBlank et m4ec_bas a la ligne de coupure : une image de retard sur le jeu.
+me_deux:
+        ld   b,a
+        ld   a,19                       ; comptee en lignes de VRAM : la coupure suit le defilement
+        call m4ec_reg
+        ld   hl,m4ec_haut
+        ld   bc,m4ec_carte+32
+        call me_cv
+        ld   hl,m4ec_bas
+        ld   bc,m4ec_carte2
+        call me_cv
+        ld   hl,m4ec_arme
+        ld   a,(hl)
+        or   a
+        ret  nz
+        di
+        ld   (hl),1
+        call mi_s1                      ; oublie une ancienne coupure
+        ld   a,$16
+        out  ($99),a
+        ld   a,$80
+        out  ($99),a
+        ei
+        ret
+
+me_cv:  ld   ixl,16                     ; 16 couleurs de la palette DE, choisies par BC -> HL
+me_cv1: ld   a,(bc)
+        inc  bc
+        push bc
+        add  a,e
+        ld   c,a
+        ld   a,d
+        adc  a,0
+        ld   b,a
+        ld   a,(bc)
+        and  63
+        add  a,a
+        ld   c,a
+        ld   b,m4ec_couleurs/256
+        ld   a,(bc)
+        ld   (hl),a
+        inc  hl
+        inc  c
+        ld   a,(bc)
+        ld   (hl),a
+        inc  hl
+        pop  bc
+        dec  ixl
+        jr   nz,me_cv1
+        ret
+
+mi_s1:  ld   a,1                        ; B = S#1, interruptions coupees
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        nop
+        nop
+        in   a,($99)
+        ld   b,a
+        xor  a
+        out  ($99),a
+        ld   a,$8F
+        out  ($99),a
+        ret
+
+m4ec_isr:
+        ld   a,(m4ec_arme)
+        or   a
+        jr   nz,mi_1
+        in   a,($99)
+        ret
+mi_1:   call mi_s1
+        rrc  b
+        jr   nc,mi_2
+        ld   hl,m4ec_bas
+        call mi_pal
+        xor  a
+        ret
+mi_2:   in   a,($99)
+        or   a
+        ret  p
+        ld   hl,m4ec_haut
+mi_pal: ld   c,a
+        xor  a
+        out  ($99),a
+        ld   a,$90
+        out  ($99),a
+        ld   a,c
+        ld   bc,32*256+$9A
+        otir
+        ret
+
+; IX = cle de l'ecran
+me_coupe:
+        ld   hl,m4ec_coupes
+        ld   b,(hl)
+        inc  hl
+        inc  b
+        jr   me_cp2
+me_cp1: ld   a,(hl)
+        inc  hl
+        cp   ixl
+        jr   nz,me_cp3
+        ld   a,(hl)
+        cp   ixh
+        jr   z,me_cp4
+me_cp3: ld   de,18
+        add  hl,de
+me_cp2: djnz me_cp1
+m4ec_uni:
+        xor  a
+        ld   (m4ec_coupe),a
+        ld   hl,m4ec_arme
+        cp   (hl)
+        ret  z
+        ld   a,i
+        push af
+        di
+        ld   (hl),0
+        ld   a,$06
+        out  ($99),a
+        ld   a,$80
+        out  ($99),a
+        pop  af
+        jp   po,me_un1
+        ei
+me_un1: ld   hl,m4ec_pal                ; tout est a renvoyer
+        ld   b,16
+me_un2: ld   (hl),255
+        inc  hl
+        djnz me_un2
+        ret
+me_cp4: inc  hl
+        ld   de,m4ec_coupe
+        ld   bc,17
+        ldir
         ret

@@ -963,14 +963,23 @@ msx_isr:
         call page1_a
         ld   a,(SCENE)
         or   a
-        jr   nz,isr_s
+        jr   nz,isr_e
         call m4pag_vite
         jp   z,isr_fin
         ld   b,RETARD_LIGNE-4   ; m4bg_line est regle sur le delai du BIOS
 isr_1:  djnz isr_1
         call m4bg_line
+        jr   isr_s
+isr_e:  ld   a,B_SCENES         ; ecran fixe : peut-etre le changement de palette en cours d'image
+        call page1_a
+        call m4ec_isr
+        ld   b,a
+        ld   a,B_MOTEUR
+        call page1_a
+        ld   a,b
+        jr   isr_v
 isr_s:  in   a,($99)
-        rla
+isr_v:  rla
         jp   nc,isr_fin
         ld   hl,DUS
         ld   a,(hl)
