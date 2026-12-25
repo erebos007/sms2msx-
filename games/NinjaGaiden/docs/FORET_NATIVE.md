@@ -14,7 +14,7 @@ Une partie = un stage et un acte du jeu, un dossier de même nom dans `NG_DATA` 
 3. Couleurs communes : `commun.py carte carte.json "02=02.dump;150;02/cat.bin" … --exactes 2,3,4,5,6` (les couleurs de Ryu). Image 720 pour 73.
 4. Tuiles animées, lues dans la table du jeu : `foret.py animations ROM.sms STAGE_ACTE anims.txt`. Puis conversion, avec `--animations anims.txt` : `convert.py X.dump 150 ps.bin --fin 1700 --objets X.objs --carte carte.json --nom X --sources sources.bin --fixes fixes.bin --mobiles mobiles.txt --premier 0x10000 --catalogue cat.bin --index index.txt`.
 5. Personnages : `commun.py poses NG_DATA/commun carte.json 02=NG_DATA/02 …`.
-6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : mapper Konami SCC (« konami5 »), 512 Ko, dont 26 Ko libres.
+6. `NG_SRC=… NG_ROM=… NG_DATA=… sh build-foret.sh` donne `foret.rom` : mapper Konami SCC (« konami5 »), 512 Ko, dont 15 Ko libres.
    Il faut 64 Ko de RAM avec memory mapper.
 
 Sources SMS, ROM et données converties sont privées : jamais dans le dépôt.
@@ -70,6 +70,18 @@ Le code SMS des écrans fixes tourne tel quel : mêmes textes, mêmes durées, m
 - Couper l'interruption de ligne avant tout autre registre en quittant un stage, sinon elle se répète sans fin.
 - Couleurs : `scenes.inc`, à mettre dans `NG_DATA/commun`, est produit par `tools/mode4/ecrans.py` à partir de captures de chaque écran.
 - Mesuré : 27 écrans, durées à 5 % près de la SMS sur MSX2, images aux couleurs exactes (v17) ; les seuls écarts relevés sont des textes ou des effets en train de changer, à une image près. Tous les enchaînements d'actes joués sur MSX2 en forçant la fin d'acte, plus mort, « continuer », démonstration et fin.
+- v18, apparition des écrans depuis l'entrée dans le mode, MSX2 et MSX2+ (openMSX, à 0,01 s près entre les deux) :
+
+| Écran | SMS | v17 | v18 |
+|---|---|---|---|
+| Titre | 0,90 s | 0,85 s | 0,47 s |
+| Titre de chapitre | 0,88 s | 0,82 s | 0,41 s |
+| « Continuer » | 0,36 s | 0,75 s | 0,43 s |
+| Scènes d'avant, moyenne des 8 | 0,34 s | 1,23 s | 0,78 s |
+| Scènes d'après, moyenne de 6 | 0,34 s | 1,18 s | 0,75 s |
+
+- v18 contre v17 : 1 207 images relevées sur 20 écrans (MSX2), toutes identiques, avec les mêmes données du jeu ; 147 de plus sur MSX2+. Changements de palette : tous à la même ligne. 26 parcours de 1 200 pas sur MSX2 et MSX2+ : mêmes écarts connus que la v17, dont `$C102` au pas 0 de la partie 32, sur MSX2.
+- Images préparées d'avance (`M4EC_IMAGES`) : environ 3 Ko par écran, 89 Ko pour tous, 15 libres. Non fait.
 - MSX2, corrigé en v16 : après un stage qui défile, la salle du boss gardait à l'écran la page du stage, sans bandeau.
 - Menu : « DEBUT » lance l'introduction ; un stage choisi démarre aussitôt, puis le jeu suit son cours normal.
 

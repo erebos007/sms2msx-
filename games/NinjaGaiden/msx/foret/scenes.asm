@@ -292,6 +292,28 @@ fx_11:  ld   h,d                        ; HL = DE - BC, zero avant le debut
         or   a
         sbc  hl,bc
         ld   (SC_LON),a
+        jr   c,fx_12
+        ld   a,b                        ; cas courant : tout est deja la, d'un seul tenant
+        or   a
+        jr   nz,fx_17
+        ld   a,(SC_LON)
+        dec  a
+        cp   c
+        jr   nc,fx_12
+fx_17:  push de
+        ld   de,(SC_DEB)
+        ld   a,l
+        sub  e
+        ld   a,h
+        sbc  a,d
+        pop  de
+        jr   c,fx_12
+        ld   a,(SC_LON)
+        ld   c,a
+        ld   b,0
+        ldir
+        pop  hl
+        jp   fx_1
 fx_12:  push de
         ld   de,(SC_DEB)
         ld   a,h
@@ -328,20 +350,62 @@ fx_16:  ld   a,(SC_LON)
 fx_8:   call seg_jeu
 fx_9:   ld   hl,$D000
         ld   de,$D001
-        ld   bc,$81F
+        ld   bc,$1F
         ld   (hl),0
         ldir
+        ld   hl,$D000+$820
+        ld   b,16
+; Met a zero les B x 128 octets qui finissent avant HL, par la pile. Garde l'etat des interruptions. Chaque tour les
+; coupe pendant 4 lignes : dans un stage, ou si la palette change en cours d'image, un LDIR les laisse passer
+sc_vide:
+        ld   a,(SCENE)
+        or   a
+        jr   z,sv_5
+        ld   a,(m4ec_coupe)
+        or   a
+        jr   z,sv_6
+sv_5:   ld   c,0                        ; BC = octets, HL = debut
+        srl  b
+        rr   c
+        or   a
+        sbc  hl,bc
+        ld   d,h
+        ld   e,l
+        inc  de
+        dec  bc
+        ld   (hl),0
+        ldir
+        ret
+sv_6:   ld   a,i
+        ld   c,0
+        jp   po,sv_1
+        inc  c
+sv_1:   ld   de,0
+sv_2:   di
+        ld   (SC_DEB),sp
+        ld   sp,hl
+        REPT 64
+        push de
+        ENDR
+        ld   sp,(SC_DEB)
+        bit  0,c
+        jr   z,sv_3
+        ei
+sv_3:   ld   a,l
+        sub  128
+        ld   l,a
+        jr   nc,sv_4
+        dec  h
+sv_4:   djnz sv_2
         ret
 
 ; Palette_Upload efface la VRAM : les noms par msx_vclear, les tuiles ici
 sc_efface:
         call m4ec_tout
         call seg_decor
-        ld   hl,M4EC_TILES
-        ld   de,M4EC_TILES+1
-        ld   bc,$37FF
-        ld   (hl),0
-        ldir
+        ld   hl,M4EC_TILES+$3800
+        ld   b,112
+        call sc_vide
         jp   seg_jeu
 
         include "mode4_ecran.inc"

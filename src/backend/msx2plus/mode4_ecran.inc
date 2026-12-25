@@ -35,7 +35,10 @@
 ; eteint pendant ce temps. M4EC_TILES doit etre multiple de 256.
 ; m4ec_x, m4ec_y : registres 8 et 9 de la SMS. Limite : si m4ec_y > 32, le haut de l'ecran montre du vide jusqu'a la
 ; rangee 0 (bon pour une image qui descend d'un fond noir). Interruptions permises ; elles ne doivent toucher ni a R#14, ni a R#17.
-; Detruisent tout sauf IY.
+; Detruisent tout sauf IY, registres secondaires compris : l'interruption doit les garder.
+;
+; Premier dessin (m4ec_allume), ecran du MSX eteint : le VDP remplit le fond pendant que le Z80 prepare sa table ; les
+; cases voisines de tuiles qui se suivent partent en une copie, une rangee deja vue plus haut aussi.
 ;
 ; VRAM : page 0 = l'ecran ; page 1 = une cellule par tuile et palette deja convertie, rangee a son numero.
 
@@ -63,6 +66,13 @@ defc m4ec_carte2 = M4EC_RAM+$9B0        ; sous la coupure, couleur SMS des 16 en
 defc m4ec_arme  = M4EC_RAM+$9C0         ; 1 = c'est l'interruption qui envoie les palettes
 defc m4ec_haut  = M4EC_RAM+$9D0         ; palettes au format du VDP, 32 octets chacune
 defc m4ec_bas   = M4EC_RAM+$9F0
+defc m4ec_suite = M4EC_RAM+$A10        ; premier dessin, copie en attente : nombre de cases, cellule, case, puis celles attendues ensuite
+defc m4ec_fin   = M4EC_RAM+$A19         ; dernier sprite visible, x 4
+defc m4ec_blanc = M4EC_RAM+$A1A         ; premier dessin : nom d'une case vide, puis 1 si la derniere case l'etait
+defc m4ec_rang  = M4EC_RAM+$A1D         ; y des cases dont m4ec_liste donne les sprites
+IFNDEF M4EC_COPIES
+defc m4ec_liste = M4EC_RAM+$A20         ; ces sprites, x 4, du dernier au premier ; 1 = fin ; 65
+ENDIF
 IFDEF M4EC_COPIES
 defc m4ec_fspr  = M4EC_RAM+$A20         ; bits : tuiles de sprites deja en page 2, 32
 defc m4ec_dst   = M4EC_RAM+$A40         ; page ou vont les cases : 0, ou 3 pendant la composition
@@ -97,10 +107,10 @@ m4ec_regs:                              ; R#0 d'abord : plus d'interruption de l
 
 ; ---------------------------------------------------------------- premier dessin
 m4ec_allume:
-IFDEF M4EC_IMAGES
-        ld   a,1
+        ld   a,1                        ; ecran eteint : le VDP copie bien plus vite
         ld   b,$20
         call m4ec_reg
+IFDEF M4EC_IMAGES
         push hl
 ENDIF
         call me_carte
@@ -130,6 +140,8 @@ ENDIF
         call m4ec_tout
         ld   a,1
         ld   (m4ec_plein),a
+        dec  a
+        ld   (m4ec_suite),a
         ld   hl,$FFFF
         ld   (m4ec_vide),hl
         ld   (m4ec_pal),hl              ; palette a renvoyer
@@ -163,6 +175,7 @@ ENDIF
 IFDEF M4EC_IMAGES
 me_al1:
 ENDIF
+        call me_table                   ; pendant que le VDP remplit la page
         call m4ec_dessine
         xor  a
         ld   (m4ec_plein),a
@@ -432,6 +445,8 @@ me_ca7: add  a,m4ec_quart & 255
         inc  b
         bit  5,b
         jr   z,me_ca6
+        ret
+me_table:
         ld   hl,M4EC_TAB                ; octet haut : palettes des deux pixels ; octet bas : leurs plans
 me_ta1: ld   a,h                        ; premier pixel
         and  2
@@ -455,25 +470,25 @@ me_ta1: ld   a,h                        ; premier pixel
         rlca
         rlca
         ld   b,a
-        ld   a,h
+        ld   a,h                        ; second pixel : 16 couleurs de suite
         and  1
         rlca
         rlca
         rlca
         rlca
-        ld   c,a
-me_ta2: ld   a,l                        ; second pixel
-        and  15
-        or   c
         add  a,m4ec_quart & 255
         ld   e,a
+        REPT 16
         ld   a,(de)
+        inc  e
         or   b
         ld   (hl),a
-        inc  hl
+        inc  l
+        ENDR
         ld   a,l
-        and  15
-        jr   nz,me_ta2
+        or   a
+        jr   nz,me_ta1
+        inc  h
         ld   a,h
         cp   M4EC_TAB/256+4
         jr   nz,me_ta1
@@ -627,6 +642,8 @@ me_adr: di
 ; ---------------------------------------------------------------- cases changees
 m4ec_dessine:
         call me_sprites
+        ld   a,1
+        ld   (m4ec_rang),a
         ld   a,(m4ec_x)
         rrca
         rrca
@@ -635,6 +652,9 @@ m4ec_dessine:
         cp   (hl)
         ld   (hl),a
         call nz,m4ec_tout
+        ld   a,(m4ec_plein)
+        or   a
+        jp   nz,me_premier
         ld   hl,m4ec_vu
         ld   d,M4EC_NAMES/256
 me_d0:  ld   ixl,0                      ; debut de la rangee, octet bas
@@ -657,12 +677,12 @@ me_d2:  ld   a,c
         ld   e,a
         ld   a,(de)
         cp   (hl)
-        jr   nz,me_d4
+        jp   nz,me_d4
         inc  e
         inc  l
         ld   a,(de)
         cp   (hl)
-        jr   nz,me_d3
+        jp   nz,me_d3
 me_d5:  inc  l
         ld   a,c
         add  a,2
@@ -678,6 +698,7 @@ me_d7:  inc  d
         ld   a,d
         cp   M4EC_NAMES/256+7
         jr   nz,me_d0
+me_d8:
 IFDEF M4EC_COPIES
         ld   hl,m4ec_refait
         ld   a,(hl)
@@ -688,9 +709,246 @@ ENDIF
         ret
 me_d6:  inc  h
         jr   me_d7
+; Premier dessin : toutes les cases, sans comparer. Les cases vides sont deja faites
+me_premier:
+        ld   hl,$FFFF
+        ld   (m4ec_blanc),hl
+        xor  a
+        ld   (m4ec_blanc+2),a
+        call me_to0
+        ld   a,(m4ec_colx)
+        neg
+        and  $3E
+        ld   e,a
+        ld   d,M4EC_NAMES/256
+        ld   hl,m4ec_vu
+me_pr1: push hl                         ; IXL <> 0 : des sprites couvrent cette rangee
+        ld   a,h
+        sub  m4ec_vu/256
+        ld   h,a
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        ld   l,h
+        ld   h,0
+        ld   bc,m4ec_sous
+        add  hl,bc
+        ld   a,(hl)
+        inc  hl
+        or   (hl)
+        inc  hl
+        or   (hl)
+        inc  hl
+        or   (hl)
+        ld   ixl,a
+        pop  hl
+        or   a
+        call z,me_deja
+        jr   z,me_pr6b
+        ld   ixh,32
+me_pr2: ld   a,(de)
+        ld   c,a
+        ld   (hl),a
+        inc  e
+        inc  l
+        ld   a,(de)
+        ld   b,a
+        ld   (hl),a
+        inc  l
+        inc  e
+        ld   a,e
+        and  $3F
+        jr   nz,me_pr3
+        ld   a,e
+        sub  64
+        ld   e,a
+me_pr3: ld   a,ixl
+        or   a
+        jr   nz,me_pr4
+        ld   a,(m4ec_blanc)
+        cp   c
+        jr   nz,me_pr4
+        ld   a,(m4ec_blanc+1)
+        cp   b
+        jr   z,me_pr6
+me_pr4: push hl
+        push de
+        push ix
+        push bc
+        dec  l
+        dec  l
+        ld   a,h
+        sub  m4ec_vu/256
+        ld   h,a                        ; HL = 2 x case, BC = nom
+        ld   a,ixl
+        or   a
+        push af
+        call nz,me_case
+        pop  af
+        call z,me_c1
+        pop  bc
+        ld   hl,m4ec_blanc+2
+        ld   a,(hl)
+        ld   (hl),0
+        or   a
+        jr   z,me_pr5
+        ld   (m4ec_blanc),bc
+me_pr5: pop  ix
+        pop  de
+        pop  hl
+me_pr6: dec  ixh
+        jr   nz,me_pr2
+me_pr6b:
+        ld   a,l
+        or   a
+        jr   nz,me_pr7
+        inc  h
+me_pr7: ld   a,e
+        add  a,64
+        ld   e,a
+        jr   nc,me_pr8
+        inc  d
+me_pr8: ld   a,h
+        cp   m4ec_vu/256+7
+        jp   nz,me_pr1
+        call me_suite
+        jp   me_d8
+; La rangee HL (noms affiches), DE (noms du jeu) est-elle celle d'une, deux ou quatre rangees plus haut, sans sprites ?
+; Z : oui, elle est copiee, et HL est a la rangee suivante
+me_deja:
+        ld   a,(de)                     ; une rangee vide va plus vite case par case
+        ld   b,a
+        ld   a,(m4ec_blanc)
+        sub  b
+        jr   nz,me_dj0
+        inc  a
+        ret
+me_dj0: ld   c,1
+me_dj1: push hl
+        push de
+        ld   a,e
+        and  $C0
+        ld   e,a
+        ld   l,a                        ; HL = DE - 64 x C
+        ld   h,d
+        ld   a,c
+me_dj2: ex   af,af'
+        ld   a,l
+        sub  64
+        ld   l,a
+        jr   nc,me_dj3
+        dec  h
+me_dj3: ex   af,af'
+        dec  a
+        jr   nz,me_dj2
+        ld   a,h
+        cp   M4EC_NAMES/256
+        jr   c,me_dj8
+        ld   b,64
+me_dj4: ld   a,(de)
+        cp   (hl)
+        jr   nz,me_dj8
+        inc  de
+        inc  hl
+        djnz me_dj4
+        pop  de
+        pop  hl
+        push hl
+        push de
+        push bc
+        ld   a,h                        ; sa rangee
+        sub  m4ec_vu/256
+        ld   h,a
+        add  hl,hl
+        add  hl,hl
+        ld   a,h
+        ld   b,a
+        sub  c
+        ld   c,a                        ; B = rangee, C = modele
+        add  a,a
+        add  a,a
+        ld   e,a
+        ld   d,0
+        ld   hl,m4ec_sous
+        add  hl,de
+        ld   a,(hl)
+        inc  hl
+        or   (hl)
+        inc  hl
+        or   (hl)
+        inc  hl
+        or   (hl)
+        jr   nz,me_dj7
+        push bc
+        call me_suite
+        call me_libre
+        ld   b,32
+        ld   a,17
+        call m4ec_reg
+        pop  bc
+        ld   h,b
+        ld   b,3
+        ld   a,c
+        ld   c,$9B
+        ld   de,me_rangee
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   l,a
+        ld   a,h
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   h,a                        ; L = y du modele, H = y
+        xor  a
+        out  ($9B),a
+        out  (c),a
+        out  (c),l
+        out  (c),a
+        out  (c),a
+        out  (c),a
+        out  (c),h
+        ex   de,hl
+        ld   b,8
+        otir
+        pop  bc
+        pop  de
+        pop  hl
+        push de
+        ld   e,l
+        ld   d,h
+me_dj5: ld   a,l                        ; ses noms affiches
+        sub  64
+        ld   l,a
+        jr   nc,me_dj6
+        dec  h
+me_dj6: dec  c
+        jr   nz,me_dj5
+        ld   bc,64
+        ldir
+        ex   de,hl
+        ld   a,l                        ; comme me_pr2 : H ne bouge pas encore
+        or   a
+        jr   nz,me_dj9
+        dec  h
+me_dj9: pop  de
+        xor  a
+        ret
+me_dj7: pop  bc
+me_dj8: pop  de
+        pop  hl
+        sla  c
+        ld   a,c
+        cp   8
+        jp   nz,me_dj1
+        or   a
+        ret
+me_rangee:
+        defb 0,0,1, 8,0, 0,0,$D0        ; DY haut, puis 256 x 8, de page 0 a page 0
 m4ec_tout:
-        ld   b,7
-        ld   a,b
+        ld   a,7
+me_to0: ld   b,7
         ld   hl,M4EC_SALE
 me_to1: ld   (hl),a
         inc  hl
@@ -720,7 +978,7 @@ me_d4:  push bc
         pop  de
         pop  bc
         inc  l
-        jr   me_d5
+        jp   me_d5
 
 ; Case HL / 2, nom BC
 me_case:
@@ -764,7 +1022,10 @@ ENDIF
         jr   nz,me_c2
         ld   a,(m4ec_vide+1)
         cp   b
-        ret  z
+        jr   nz,me_c2
+        ld   a,1
+        ld   (m4ec_blanc+2),a
+        ret
 me_c2:  push hl
         ld   h,b
         ld   l,c
@@ -782,7 +1043,68 @@ me_c2:  push hl
         call me_tuile
         pop  bc
 me_c3:  pop  hl
-        push hl                         ; copie de cellule, page 1 -> page 0
+        ld   a,(m4ec_plein)
+        or   a
+        jr   z,me_copie
+IFDEF M4EC_COPIES
+        ld   a,(m4ec_dst)
+        or   a
+        jr   nz,me_copie
+ENDIF
+; Premier dessin : des cellules qui se suivent, dans des cases voisines, font une seule copie
+        ld   a,(m4ec_suite)
+        or   a
+        jr   z,me_n2
+        ld   a,c
+        and  31
+        jr   z,me_n1
+        ld   a,l
+        and  $3E
+        jr   z,me_n1
+        ex   de,hl                      ; DE = 2 x case
+        ld   hl,(m4ec_suite+5)
+        or   a
+        sbc  hl,bc
+        jr   nz,me_n0
+        ld   hl,(m4ec_suite+7)
+        sbc  hl,de
+        ex   de,hl
+        jr   nz,me_n1
+        ld   a,(m4ec_suite)
+        inc  a
+        jr   me_n3
+me_n0:  ex   de,hl
+me_n1:  push hl
+        push bc
+        call me_suite
+        pop  bc
+        pop  hl
+me_n2:  ld   (m4ec_suite+1),bc
+        ld   (m4ec_suite+3),hl
+        ld   a,1
+me_n3:  ld   (m4ec_suite),a
+        inc  bc
+        ld   (m4ec_suite+5),bc
+        inc  hl
+        inc  hl
+        ld   (m4ec_suite+7),hl
+        ret
+; Envoie la copie en attente
+me_suite:
+        ld   hl,m4ec_suite
+        ld   a,(hl)
+        or   a
+        ret  z
+        ld   (hl),0
+        ld   bc,(m4ec_suite+1)
+        ld   hl,(m4ec_suite+3)
+        jr   me_cop1
+; Cellule BC, page 1 -> case HL / 2, page 0
+me_copie:
+        ld   a,1
+me_cop1:
+        push af
+        push hl
         push bc
         call me_libre
         ld   b,32
@@ -835,15 +1157,21 @@ ELSE
         xor  a
 ENDIF
         out  ($9B),a
-        ld   de,$0800
+        pop  af                         ; largeur : 8 x A
+        rlca
+        rlca
+        rlca
+        ld   d,a
+        and  $F8
+        out  ($9B),a
         ld   a,d
+        and  7
         out  ($9B),a
-        ld   a,e
+        ld   a,8
         out  ($9B),a
-        ld   a,d
+        xor  a
         out  ($9B),a
-        ld   a,e
-        out  ($9B),a
+        nop
         out  ($9B),a
         nop
         out  ($9B),a
@@ -854,14 +1182,12 @@ ENDIF
 me_bit: ld   a,l
         rrca
         and  7
-        srl  h
-        rr   l
-        srl  h
-        rr   l
-        srl  h
-        rr   l
-        srl  h
-        rr   l
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        ld   l,h
+        ld   h,0
         ex   de,hl
         ld   hl,me_bits
         add  a,l
@@ -930,47 +1256,67 @@ me_t2:  add  a,M4EC_TAB/256
         and  1
         or   2
         ld   c,a
-        ld   b,8
-me_t3:  push bc
+; Motif IX, table D -> adresse C, HL. Les registres secondaires servent aussi : l'interruption doit les garder
+me_t3:  push de
         call me_adr
+        ld   a,h                        ; ensuite, ces 14 bits suffisent a chaque ligne
+        and  $3F
+        or   $40
+        ld   h,a
+        ex   de,hl
+        pop  af
+        ld   h,a
+        ld   b,8
+        exx
+        push ix
+        pop  hl
+me_t4:  ld   b,(hl)
+        inc  hl
+        ld   c,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        ld   e,(hl)
+        inc  hl
         push hl
-        push de
-        ld   h,d
-        ld   b,(ix+0)
-        ld   c,(ix+1)
-        ld   d,(ix+2)
-        ld   e,(ix+3)
+        exx
+        ld   a,e
+        di
+        out  ($99),a
+        ld   a,d
+        out  ($99),a
+        ei
+        ld   a,e
+        add  a,128
+        ld   e,a
+        jr   nc,me_t5
+        inc  d
+me_t5:  exx
+        ld   h,me_ecart/256
         REPT 4
-        xor  a
-        sla  b
-        rla
-        sla  c
-        rla
-        sla  d
-        rla
-        sla  e
-        rla
-        sla  b
-        rla
-        sla  c
-        rla
-        sla  d
-        rla
-        sla  e
-        rla
+        ld   l,e
+        ld   a,(hl)
+        rrca
+        ld   l,d
+        or   (hl)
+        rrca
+        ld   l,c
+        or   (hl)
+        rrca
+        ld   l,b
+        or   (hl)
+        exx
         ld   l,a
         ld   a,(hl)
         out  ($98),a
+        exx
+        inc  h
         ENDR
-        ld   de,4
-        add  ix,de
-        pop  de
         pop  hl
-        ld   bc,128
-        add  hl,bc
-        pop  bc
+        exx
         dec  b
-        jp   nz,me_t3
+        exx
+        jp   nz,me_t4
         ret
 
 ; ---------------------------------------------------------------- case sous des sprites : HL = 2 x case, BC = nom
@@ -1034,29 +1380,27 @@ IFNDEF M4EC_COPIES
         srl  h
         rra
         ld   b,a                        ; y
-        ld   hl,m4ec_spr+255
-        ld   a,64
-me_m2:  push af
-        dec  l
-        ld   e,(hl)                     ; tuile
-        dec  l
-        ld   a,(hl)                     ; x
-        sub  c
-        ld   d,a
-        dec  l
+        ld   a,(m4ec_rang)
+        cp   b
+        call nz,me_liste
+        ld   hl,m4ec_liste
+me_m2:  ld   a,(hl)
+        bit  0,a
+        jr   nz,me_m6
+        inc  hl
+        push hl
+        ld   l,a
+        ld   h,m4ec_spr/256
         ld   a,(hl)
-        cp   $E0                        ; hors ecran : $E0 a $F7
-        jr   c,me_m3
-        cp   $F8
-        jr   c,me_m6
-me_m3:  inc  a
+        inc  a
         sub  b
-        add  a,7
-        cp   15
-        jr   nc,me_m6
-        sub  7
         push af
-        ld   a,d                        ; a droite du bord de l'ecran : pas de retour a gauche
+        inc  l
+        ld   a,(hl)                     ; x
+        inc  l
+        ld   e,(hl)                     ; tuile
+        sub  c
+        ld   d,a                        ; a droite du bord de l'ecran : pas de retour a gauche
         add  a,7
         cp   15
         jr   nc,me_m5
@@ -1067,16 +1411,14 @@ me_m3:  inc  a
         jr   nz,me_m5
 me_m4:  pop  af
         push bc
-        push hl
         call me_pose
-        pop  hl
         pop  bc
-        jr   me_m6
+        pop  hl
+        jr   me_m2
 me_m5:  pop  af
-me_m6:  dec  l
-        pop  af
-        dec  a
-        jr   nz,me_m2
+        pop  hl
+        jr   me_m2
+me_m6:
 ENDIF
         pop  hl                         ; adresse : rangee x 1024 + colonne x 4
         ld   a,l
@@ -1107,57 +1449,72 @@ ENDIF
         jr   z,me_m7
         inc  c
 me_m7:  call me_libre2
-        ld   ix,m4ec_buf
-        ld   b,8
-me_m8:  push bc
         call me_adr
+        ld   a,h                        ; ensuite, ces 14 bits suffisent a chaque ligne
+        and  $3F
+        or   $40
+        ld   h,a
+        ex   de,hl
+        ld   b,8
+        exx
+        ld   hl,m4ec_buf
+me_m8:  ld   b,(hl)
+        inc  hl
+        ld   c,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        ld   e,(hl)
+        inc  hl
+        ld   a,(hl)                     ; pixels de sprites
+        inc  hl
         push hl
-        ld   b,(ix+0)
-        ld   c,(ix+1)
-        ld   d,(ix+2)
-        ld   e,(ix+3)
-        ld   l,(ix+4)
-        ld   a,4
-me_m9:  push af
+        exx
+        ld   c,a
+        ld   a,e
+        di
+        out  ($99),a
+        ld   a,d
+        out  ($99),a
+        ei
+        ld   a,e
+        add  a,128
+        ld   e,a
+        jr   nc,me_m9
+        inc  d
+me_m9:  exx
+        ld   h,me_ecart/256
+        REPT 4
+        ld   l,e
+        ld   a,(hl)
+        rrca
+        ld   l,d
+        or   (hl)
+        rrca
+        ld   l,c
+        or   (hl)
+        rrca
+        ld   l,b
+        or   (hl)
+        exx
+        ld   l,a
         xor  a
-        sla  l
+        sla  c
         rla
-        sla  l
+        sla  c
         rla
         add  a,M4EC_TAB/256
         ld   h,a
-        push hl
-        xor  a
-        sla  b
-        rla
-        sla  c
-        rla
-        sla  d
-        rla
-        sla  e
-        rla
-        sla  b
-        rla
-        sla  c
-        rla
-        sla  d
-        rla
-        sla  e
-        rla
-        ld   l,a
         ld   a,(hl)
         out  ($98),a
+        exx
+        inc  h
+        ENDR
         pop  hl
-        pop  af
-        dec  a
-        jr   nz,me_m9
-        ld   de,5
-        add  ix,de
-        pop  hl
-        ld   bc,128
-        add  hl,bc
-        pop  bc
-        djnz me_m8
+        exx
+        dec  b
+        exx
+        jp   nz,me_m8
         ret
 IFDEF M4EC_MIROIR
 me_mx:  ld   hl,m4ec_buf                ; gauche-droite
@@ -1439,7 +1796,6 @@ me_motif:
         ld   l,a
         ld   d,M4EC_TAB/256+1
         ld   c,4
-        ld   b,8
         call me_t3
         pop  ix
         ret
@@ -1683,6 +2039,18 @@ me_s7:  push bc
         add  ix,de
         pop  bc
         djnz me_s7
+IFNDEF M4EC_COPIES
+        ld   hl,m4ec_spr+252
+me_s13: ld   a,(hl)
+        add  a,$20
+        cp   $18                        ; $E0 a $F7 : cache
+        ld   a,l
+        jr   nc,me_s14
+        sub  4
+        ld   l,a
+        jr   nc,me_s13
+me_s14: ld   (m4ec_fin),a
+ENDIF
 IFDEF M4EC_COPIES
         ld   hl,m4ec_avant              ; cases que plus rien ne couvre : le decor est a remettre
         ld   de,m4ec_sous
@@ -2080,3 +2448,65 @@ me_cp4: inc  hl
         ld   bc,17
         ldir
         ret
+
+IFNDEF M4EC_COPIES
+; Les sprites qui touchent les cases d'ordonnee B. Ceux d'ordonnee $E0 a $F7, hors ecran, n'en touchent aucune
+me_liste:
+        ld   a,b
+        ld   (m4ec_rang),a
+        ld   de,m4ec_liste
+        ld   a,(m4ec_fin)
+        ld   l,a
+        ld   h,m4ec_spr/256
+me_l1:  ld   a,(hl)
+        inc  a
+        sub  b
+        add  a,7
+        cp   15
+        ld   a,l
+        jr   nc,me_l2
+        ld   (de),a
+        inc  de
+me_l2:  sub  4
+        ld   l,a
+        jr   nc,me_l1
+        ld   a,1
+        ld   (de),a
+        ret
+ENDIF
+
+; Un octet de plan -> les bits de deux pixels voisins, en 7 et 3 : une page par paire de pixels
+        align 256
+me_ecart:
+        defb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        defb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        defb 8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8
+        defb 8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8
+        defb 128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128
+        defb 128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128
+        defb 136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136
+        defb 136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136
+        defb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8
+        defb 128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136
+        defb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8
+        defb 128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136
+        defb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8
+        defb 128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136
+        defb 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8
+        defb 128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,128,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136,0,0,0,0,8,8,8,8,128,128,128,128,136,136,136,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136
+        defb 0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136,0,8,128,136

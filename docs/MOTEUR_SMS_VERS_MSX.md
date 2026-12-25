@@ -56,6 +56,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Le jeu ralentit quand l'écran est chargé | `frameskip` : sauter des images | moins d'images |
 | Des sprites disparaissent, plus de 8 par ligne | objets immobiles dans le décor : `mode4_fix` avec un défilement horizontal, `mode4_immo` avec un vertical | presque rien avec `mode4_fix` ; 6 ms par image avec `mode4_immo`, qui n'a pas besoin de liste |
 | Un écran fixe rame dès qu'un gros personnage bouge | `M4EC_COPIES` : le VDP mélange à la place du Z80. Mesuré sur 36 sprites : de 620 à 100 ms par dessin | 128 Ko de VRAM |
+| Un écran fixe met longtemps à s'afficher | rien à activer : `mode4_ecran` regroupe les copies et convertit par table. Mesuré sur 17 écrans de Ninja Gaiden : dessin de 0,69 à 0,46 s en moyenne. Regarder aussi ce que fait le jeu avant : effacer et déplier les dessins y prenait autant de temps (`sc_vide`, `sc_flux`) | 1 Ko de table dans la banque |
 | Un écran fixe met plus d'une seconde à s'afficher, ou change de couleurs avant son dessin | `M4EC_IMAGES`, et `ecrans.py --images` : écrans déjà convertis et compressés, écran éteint pendant l'envoi. Mesuré : scène d'attente de Penguin Land, de 1,67 à 0,61 s | environ 8 Ko de ROM par image (14 images, 7 banques pour Penguin Land) |
 | Tout l'écran fixe est redessiné alors que rien ne bouge | le jeu inverse l'ordre de ses sprites à chaque image : le rendre constant avant `mode4_ecran` ; exemple : `sc_sprites` de Penguin Land | presque rien |
 | Le jeu passe du temps à remplir une table de sprites qui ne sert plus | la supprimer dans les stages, après avoir vérifié que la logique ne la relit pas. Penguin Land : de 10 à 16 images par seconde | à vérifier pour chaque jeu |
@@ -94,6 +95,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 - **Position des sprites.** La SMS montre un sprite une ligne plus bas que son y ; `mode4_objets` attend y + 16, donc ajouter 17 si le jeu donne le y du matériel.
 - **Tuiles jamais écrites.** La copie des tuiles en RAM contient n'importe quoi là où le jeu n'a rien écrit : ne comparer que les tuiles montrées.
 - **Raccourci « rien n'a changé ».** Tout module qui demande un dessin doit aussi l'annuler. `m4ver_maj` rend la main si `m4ver_fini` est à jour : qui écrit dans `m4ver_rang` met `m4ver_fini` à 255. Oublié une fois, il restait une traînée derrière les blocs, RAM pourtant identique : contrôler aussi les images.
+- **Interruption coupée.** Un écran à deux palettes change de couleurs en cours d'image. Un effacement rapide par la pile, qui coupe l'interruption 4 lignes, l'a retardé une fois sur 3 595 images : l'éviter quand une coupure est active, et compter les retards au lieu de regarder des captures.
 - **Mode 5,37 MHz.** La machine espace alors les écritures au VDP de 8 µs, contre 5 pour un `OUTI` à 3,58 MHz : passer en lent pour les envois de 16 octets et plus, et pour la musique, dont la puce FM a ses délais.
 - **Banque des poses.** `traduire` lit la banque `B_POSES` : la mettre en place avant.
 - **Hasard.** Beaucoup de jeux lisent le registre R. Le figer pour comparer, garder l'original dans la ROM livrée.
