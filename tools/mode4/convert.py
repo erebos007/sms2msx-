@@ -517,7 +517,7 @@ if __name__ == '__main__':
     o = a.parse_args()
     if o.fixes and not o.objets:
         a.error('--fixes demande --objets')
-    if bool(o.objets) != bool(o.poses or o.carte):
+    if o.objets and not (o.poses or o.carte) or o.poses and not o.objets:
         a.error('--objets va avec --poses ou --carte')
     if bool(o.carte) != bool(o.nom):
         a.error('--carte et --nom vont ensemble')

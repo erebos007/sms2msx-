@@ -156,7 +156,33 @@ def carte(sortie, parties, exactes, secondes):
             '' if all(D[q['cram'][16 + i], p[c[i]]] == 0 for i in exactes) else 'COULEUR EXACTE NON TENUE')
 
 
-def poses(sortie, fichier, parties):
+def feuille(toutes, c):
+    """Dessins de toutes les poses, pour mode4_immo.inc : fiches de 8 octets, puis les pages 2 et 3 de la VRAM."""
+    d = [sprites.dessin(pa, ti) for pa, ti in toutes]
+    assert len(d) < 256, 'plus de 255 poses'
+    page, fiches = np.zeros((512, 256), np.uint8), bytearray(2048)
+    x = y = h = 0
+    for i in sorted(range(len(d)), key=lambda i: -d[i][2].shape[0]):
+        y0, x0, m = d[i]
+        a, b = m.shape
+        if x + b > 256:
+            x, y, h = 0, y + h, 0
+        if y % 256 + a > 256:
+            x, y = 0, 256
+        if y + a > 512:
+            print('immobiles : dessin sans place, il restera en sprites')
+            fiches[8 * i + 8:8 * i + 16] = bytes((0, 0, 2, 127, 0, 1, 1, 0))
+            continue
+        page[y:y + a, x:x + b] = np.where(m < 0, 0, np.array(c)[m])
+        fiches[8 * i + 8:8 * i + 16] = struct.pack('<BBBbbBBB', x, y & 255, 2 + (y >> 8), x0, y0, b & 255, a, 0)
+        x, h = x + b, max(h, a)
+    n = -(-(y + h) // 128)
+    b = (page[:, 0::2] << 4 | page[:, 1::2])[:128 * n].tobytes()
+    print(f'immobiles : {len(d)} dessins, {y + h} lignes, {n + 1} banques')
+    return (bytes(fiches) + bytes((n,))).ljust(0x4000, b'\xff') + b
+
+
+def poses(sortie, fichier, parties, immobiles=False):
     c, sortie = json.load(open(fichier))['carte'], Path(sortie)
     toutes, cle_num, dossiers = {}, {}, []
     for p in parties:
@@ -188,6 +214,10 @@ def poses(sortie, fichier, parties):
     for p in pal:                                     # ecart moyen entre deux entrees, sur toutes les parties
         ref += DIST[np.ix_(p, p)] / len(pal)
     plans = jeu.convertir(list(range(16)), ref)
+    if immobiles:                                     # tous les dessins ont un numero
+        assert not num and not fixes
+        fixes = {i: i + 1 for i in range(len(toutes))}
+        (sortie / 'immo.bin').write_bytes(feuille(toutes, c))
     b, adresses = jeu.banques(plans, {**num, **fixes})
     for nom, _, _, mob in dossiers:
         mob = [q for q in mob if q[0] in num]
@@ -210,5 +240,6 @@ if __name__ == '__main__':
     q.add_argument('sortie')
     q.add_argument('carte')
     q.add_argument('parties', nargs='+')
+    q.add_argument('--immobiles', action='store_true', help='ecrit aussi immo.bin, pour mode4_immo.inc')
     o = a.parse_args()
-    carte(o.sortie, o.parties, o.exactes, o.secondes) if o.action == 'carte' else poses(o.sortie, o.carte, o.parties)
+    carte(o.sortie, o.parties, o.exactes, o.secondes) if o.action == 'carte' else poses(o.sortie, o.carte, o.parties, o.immobiles)

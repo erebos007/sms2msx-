@@ -7,6 +7,8 @@
 Chaque instruction garde sa longueur (deux octets) : aucune adresse du jeu ne bouge. Les routines sont dans
 src/backend/msx2plus/sms_ports.inc, leur table dans sms_sauts.inc : meme ordre que HANDLERS. Le jeu doit laisser
 l'adresse $0000 a la routine : remplacer son demarrage par JP msx_rst0.
+PSG ou puce FM ecrits par OUT (C),r ou OTIR : definir SMS_PORT_C (sms_ports.inc). Region : la detection se lit dans le
+code du jeu, ou ecrire la valeur attendue.
 Ports reconnus par leur nom (PORT_VDP_CTRL, PORT_VDP_DATA, PORT_IO_A, PORT_IO_B, PORT_PSG) ou leur valeur usuelle."""
 import re
 import shutil
@@ -30,6 +32,8 @@ REGLES = [
     (rf'out {port("PORT_IO_CTRL", "3F")},a', 'nop'), (rf'out {port("PORT_MEM_CTRL", "3E")},a', 'nop'),
     (rf'out {port("PORT_FM_CTRL", "F2")},a', 'nop'),        # puce FM : ecritures ignorees, le jeu garde le SN76489
     (rf'out {port("PORT_FM_ADDR", "F0")},a', 'nop'), (rf'out {port("PORT_FM_DATA", "F1")},a', 'nop'),
+    (rf'out {port("PORT_KBD_SEL", "DE")},a', 'nop'), (rf'out {port("PORT_KBD_CTRL", "DF")},a', 'nop'),   # clavier SC-3000
+    (rf'in a,{port("PORT_FM_CTRL", "F2")}', 'absent'),     # detection de la puce FM : jamais trouvee
 ]
 SON = (rf'out {port("PORT_PSG", "7E", "7F")},a', 'son')
 LIGNE = r'^[ \t]*{}[ \t]*(?:;[^\n]*)?$'
@@ -37,6 +41,8 @@ ES = re.compile(r'^[ \t]*(?:in|out|ini|ind|inir|indr|outi|outd|otir|otdr)\b[^\n]
 
 
 def rst(h, commentaire):
+    if h == 'absent':
+        return f'    ld a,$FF                       ; MSX2 : {commentaire}'
     return f'    rst $00                        ; MSX2 : {commentaire}\n    db {ID[h]}'
 
 

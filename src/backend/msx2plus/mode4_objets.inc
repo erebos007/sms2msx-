@@ -7,7 +7,8 @@
 ;                       du heros, sinon adresse du dessin dans la ROM SMS
 ;   LISTE               1 + 6 x 40 octets, multiple de 256 ; MANQUE : compte les poses inconnues
 ;   B_POSES, pose_ninja, pose_haut   index des poses, fait au rangement de la cartouche
-; Appeler traduire, puis mobiles, puis objets.
+; Appeler traduire (banque B_POSES en place), puis mobiles, puis objets. mode4_mob.inc et mode4_fix.inc sont facultatifs : sans M4MOB_RAM ni
+; M4FIX_RAM, tout va aux sprites, et mobiles n'existe pas.
 
 ; BRUT -> LISTE : nombre, puis adresse de la fiche, x, y
 traduire:
@@ -122,6 +123,7 @@ ob_13:  call poser
         djnz ob_13
         ret
 
+IFDEF M4MOB_RAM
 ; Les objets que le decor peut porter : dessines en bitmap, retires de LISTE (octet haut de la fiche a 0).
 mobiles:
         ld   a,(m4mob_tot)
@@ -167,6 +169,7 @@ mo_2:   pop  hl
         pop  bc
         djnz mo_1
         jp   m4mob_end
+ENDIF
 
 ; Pose l'objet en HL, avance de 6. Preserve B et DE.
 poser:  push bc
@@ -190,6 +193,25 @@ poser:  push bc
         ld   a,b
         or   a
         jr   z,po_2             ; deja dessine par mobiles
+IFDEF M4IMM_RAM
+        dec  bc                         ; son numero parmi les dessins, 0 = aucun
+        ld   a,(bc)
+        inc  bc
+        or   a
+        jr   z,po_i1
+        push bc
+        push de
+        push hl
+        call m4imm_put
+        pop  hl
+        pop  de
+        pop  bc
+        jp   nc,po_2                    ; il est dans le decor
+        ld   a,B_POSES
+        call m4_bank
+po_i1:
+ENDIF
+IFDEF M4FIX_RAM
         dec  bc
         ld   a,(bc)             ; son numero d'objet fixe, 0 = aucun, 128 et plus = mobile
         inc  bc
@@ -204,6 +226,7 @@ poser:  push bc
         pop  de
         pop  bc
         jr   nc,po_2
+ENDIF
 po_1:   call m4spr_pose
 po_2:   call m4bg_work
         pop  hl

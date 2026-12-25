@@ -10,6 +10,11 @@
 ;   HUD_DE, HUD_A       a la suite : cases des rangees 0 et 1 ecrites, de ... a ; remettre 64, 0 apres lecture
 ;   SCENE               1 = ecran fixe (mode4_ecran.inc) : les motifs sont alors gardes en M4EC_TILES
 ;   M4EC_SALE           rangees a redessiner, voir mode4_ecran.inc
+; Facultatif :
+;   SMS_PORT_C          defini si le jeu ecrit au PSG ou a la puce FM par OUT (C),r ou OTIR : port lu dans C. Sinon, tout
+;                       acces par C est pour le VDP
+;   M4EC_NEUF           1 octet, mis a 1 quand un motif d'ecran fixe change
+; Et fournir :
 ;   allume              appelee quand le jeu allume l'ecran (sms_attente.inc) ; seg_decor, seg_jeu (sms_banques.inc)
 ; Fournit aussi msx_outi32, qui remplace une suite de 32 OUTI.
 
@@ -147,7 +152,14 @@ inc_v:  bit  0,c
         ld   (V_LATCH),a
         ret
 
-outc:   bit  0,c
+outc:
+IFDEF SMS_PORT_C
+        bit  7,c
+        jp   z,sn76489          ; $7E, $7F : PSG
+        bit  6,c
+        ret  nz                 ; $C0 et plus : puce FM, clavier
+ENDIF
+        bit  0,c
         jr   z,vdata
 ; Port de controle. Ne detruit que AF et HL.
 vctrl:
@@ -260,6 +272,9 @@ vd_2:   inc  hl
 vd_t:   ld   a,(SCENE)           ; motif : garde pour les ecrans fixes seulement
         or   a
         jr   z,vd_2
+IFDEF M4EC_NEUF
+        ld   (M4EC_NEUF),a
+ENDIF
         call seg_decor
         ld   a,h
         inc  h                  ; M4EC_TILES

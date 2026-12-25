@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Couleurs des ecrans fixes de src/backend/msx2plus/mode4_ecran.inc.
 
-  ecrans.py SORTIE.inc CAPTURE...
+  ecrans.py [--copies] SORTIE.inc CAPTURE...
+
+--copies : pour M4EC_COPIES de mode4_ecran.inc, aucune couleur de sprite dans l'entree 0, qui veut dire transparent.
 
 La SMS montre 32 couleurs, SCREEN 5 en a 16. Pour chaque ecran, reunit les couleurs toujours egales, fondus et
 clignotements compris, puis, s'il en reste plus de 16, cherche une ligne ou changer de palette (coupe), et a defaut reunit les plus proches.
@@ -199,7 +201,22 @@ def coupe(n, pals, lig):
     return bons[max(debuts, key=lambda y: next(k for k in range(192) if y + k not in bons))] if bons else None
 
 
+def liberer(n, m, *chefs):
+    """Echange l'entree 0 avec une autre, sans couleur de sprite."""
+    prises = {m[i] for i in range(17, 32) if n.get(i)}
+    e = next((e for e in range(16) if e not in prises), None)
+    if e is None:
+        print('attention : aucune entree sans couleur de sprite, des pixels seront transparents')
+        return
+    m[:] = [{0: e, e: 0}.get(x, x) for x in m]
+    for c in chefs:
+        c[0], c[e] = c[e], c[0]
+
+
 def main(sortie, *captures):
+    copies = sortie == '--copies'
+    if copies:
+        sortie, *captures = captures
     ecr = {}
     for c in captures:
         for s in ecrans(c):
@@ -215,9 +232,13 @@ def main(sortie, *captures):
         c = coupe(n, pals, lig) if e else None
         if c:
             m, chefs, y, bas = c
+            if copies:
+                liberer(n, m, chefs, bas)
             print(f'ecran {cle(k):5} : deux palettes, coupure ligne {y}, au lieu de {round(e)} pixels faux')
             deux.append(f'        defw {cle(k)}\n        defb {y}\n' + l(bas))
             e = 0
+        elif copies:
+            liberer(n, m, chefs)
         t += f'        defw {cle(k)}\n' + l(m) + l(chefs)
         pire.append(round(e))
     t += f'm4ec_coupes:\n        defb {len(deux)}\n' + ''.join(deux)

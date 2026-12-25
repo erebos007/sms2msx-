@@ -30,6 +30,9 @@
 ; Le defilement n'est montre qu'une fois ses colonnes dessinees : un retard repete une image, sans jamais montrer
 ; un decor faux. m4bg_late (16 bits) compte ces images repetees.
 ;
+; M4BG_FIXE, a definir avant si le jeu ne defile jamais de gauche a droite : R#25 a R#27, absents du V9938, ne sont pas
+; ecrits. Decor plus haut que l'ecran : mode4_vert.inc (M4VER_RAM defini), qui dessine alors a la place de m4bg_load.
+;
 ; Toutes detruisent AF, BC, DE et HL. R#15 vaut 0 a l'entree et a la sortie, comme le veut le BIOS.
 ;
 ; VRAM : page 0 = decor, anneau de 256 x 256 ; page 1 = cellules de 8 x 8.
@@ -127,7 +130,9 @@ m4bg_regs:
         defb 9,$02              ; 192 lignes, 50 Hz
         defb 15,0
         defb 18,0
+IFNDEF M4BG_FIXE
         defb 25,$02
+ENDIF
         defb 45,0
         defb $FF
 
@@ -156,6 +161,7 @@ ENDIF
         ld   b,a
         xor  a
         call m4bg_wreg
+IFNDEF M4BG_FIXE
         ld   a,c
         and  2
         ld   b,a                ; masque des 8 pixels de gauche
@@ -166,6 +172,7 @@ IFDEF M4PAG_RAM
 ENDIF
         ld   a,25
         call m4bg_wreg
+ENDIF
 m4bg_i4:
         ld   a,(M4BG_EDGE)
         ld   b,a
@@ -202,7 +209,9 @@ IFDEF M4BG_KEPT                 ; octet non nul : les cellules de cet ecran sont
 ELSE
         call m4bg_cells
 ENDIF
+IFNDEF M4VER_RAM
         call m4bg_draw
+ENDIF
 IFDEF M4HUD_RAM
         call m4hud_init
 ENDIF
@@ -528,12 +537,16 @@ IFDEF M4PAG_RAM
         jp   m4pag_vb
 m4bg_v9:
 ENDIF
+IFDEF M4BG_FIXE
+        ret
+ELSE
         ld   b,l
         ld   a,26
         call m4bg_wreg
         ld   b,h
         ld   a,27
         jp   m4bg_wreg
+ENDIF
 
 ; ---------------------------------------------------------------- palette
 m4bg_palette:

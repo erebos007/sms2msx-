@@ -7,6 +7,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / 'tools/mode4'))
 from acces_vdp import HANDLERS, ID, remplace        # noqa: E402
 from cartouche import Place, pose, trous            # noqa: E402
+from ecrans import liberer                          # noqa: E402
 
 
 class Acces(unittest.TestCase):
@@ -15,6 +16,17 @@ class Acces(unittest.TestCase):
             t, n = remplace(l)
             self.assertEqual(n, 1)
             self.assertIn(f'db {ID["ctrl_a"]}\n', t)
+
+    def test_clavier_et_puce_fm(self):
+        t, n = remplace('    out (PORT_KBD_SEL),a\n    in a,(PORT_FM_CTRL)\n')
+        self.assertEqual(n, 2)
+        self.assertIn('ld a,$FF', t)
+
+    def test_entree_0_sans_sprite(self):
+        m, chefs = [0] + [1] * 15 + [2, 0, 1] + [2] * 13, [17, 1, 16] + [0] * 13
+        liberer({0: 5, 1: 5, 16: 5, 17: 9, 18: 9}, m, chefs)
+        self.assertNotIn(0, (m[17], m[18]))
+        self.assertEqual((chefs[m[17]], chefs[m[16]]), (17, 16))
 
     def test_laisse_le_reste(self):
         l = '    ld a,($BF00)\n; out ($BF),a\n    out ($12),a\n'

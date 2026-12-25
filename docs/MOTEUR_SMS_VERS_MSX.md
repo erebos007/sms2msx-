@@ -2,7 +2,10 @@
 
 Pour porter un jeu Master System sans récrire sa logique : le code Z80 d'origine tourne tel quel, seul l'affichage est refait pour le VDP du MSX. Ce guide dit quoi prendre, dans quel ordre, et quand. Le détail de chaque module est en tête de son fichier ; celui du décor et des sprites est dans [FRAMEWORK_MODE4_BG.md](FRAMEWORK_MODE4_BG.md).
 
-État : un seul jeu complet l'utilise, Ninja Gaiden, vérifié sous openMSX et non sur machine réelle. Il faut des sources qui se réassemblent à l'identique.
+État : deux jeux l'utilisent, vérifiés sous openMSX et non sur machine réelle. Il faut des sources qui se réassemblent à l'identique.
+
+- **Ninja Gaiden**, complet, défilement surtout horizontal : `games/NinjaGaiden`.
+- **Penguin Land**, titre et manches, défilement vertical : [games/PenguinLand/moteur](../games/PenguinLand/moteur/LISEZMOI.md). Plus petit : le meilleur exemple pour commencer.
 
 ## Le principe
 
@@ -15,24 +18,45 @@ Pour porter un jeu Master System sans récrire sa logique : le code Z80 d'origin
 
 | Étape | Prendre | Fini quand |
 |---|---|---|
+| 0. Une référence SMS | un petit émulateur qui note la RAM et la VRAM à chaque pas ; exemple : `ref_sms.c` de Penguin Land | titre et stage calculés, bons à l'œil |
 | 1. Compter les accès au matériel | `acces_vdp.py bilan SOURCES` | rien « à traiter à la main », ou chaque cas compris |
 | 2. Les remplacer | `acces_vdp.py remplace` | le jeu réassemblé a la même longueur |
-| 3. Installer la liaison | `cartouche_msx`, `sms_demarre`, `sms_sauts`, `sms_ports`, `sms_banques` | le jeu démarre |
+| 3. Installer la liaison | `cartouche_msx`, `sms_demarre`, `sms_sauts`, `sms_ports`, `sms_banques` ; `sms_copies` si le jeu copie par une routine unique | le jeu démarre |
 | 4. Brancher l'attente et l'interruption | `sms_attente`, `sms_irq`, `sms_pause`, `sms_fin`, `sms_vdp_defaut`, `frameskip` | 50 pas de jeu par seconde, RAM identique à la SMS |
 | 5. Afficher les écrans fixes : titre, scènes, textes | `mode4_ecran`, `ecrans.py` | le titre s'affiche |
-| 6. Afficher un stage | `convert.py`, `mode4_bg`, `mode4_hud`, `sms_palette`, et `mode4_pag` pour le MSX2 | le décor défile |
+| 6. Afficher un stage | `convert.py`, `mode4_bg`, `mode4_hud`, `sms_palette`, et `mode4_pag` pour le MSX2 | le décor défile. S'il défile de haut en bas : `mode4_vert` et `M4BG_FIXE`, sans `mode4_hud` ni `mode4_pag` |
 | 7. Afficher les personnages | `mode4_spr`, `mode4_objets`, `sprites.py` | aucun objet manquant |
 | 8. Le son | `sn76489`, `sn76489_ay`, `sn76489_scc`, `scc_cherche` | musique et bruitages |
 | 9. Tous les écrans, taille normale | `commun.py`, `mode4_tiles`, `cartouche.py` | la ROM tient dans la taille visée |
 
-Les modules sont dans `src/backend/msx2plus`, les outils dans `tools/mode4`. Exemple complet : `games/NinjaGaiden/build-foret.sh`, puis `msx/foret/foret.asm` et `tools/foret.py`.
+Les modules sont dans `src/backend/msx2plus`, les outils dans `tools/mode4`. Exemples complets : `build.sh`, `msx/penguin.asm` et `tools/penguin.py` de Penguin Land ; `build-foret.sh`, `msx/foret/foret.asm` et `tools/foret.py` de Ninja Gaiden.
+
+## Quels modules pour quel jeu
+
+Les modules s'activent par des définitions, listées en tête de chaque fichier. Ce qui n'est pas défini n'est pas assemblé.
+
+| Le jeu | Définir |
+|---|---|
+| défile de gauche à droite | rien de plus ; `mode4_pag` pour le MSX2 |
+| défile de haut en bas | `M4BG_FIXE`, `M4VER_RAM`, `M4VER_VU`, `M4VER_SALE` ; la même ROM va alors au MSX2 et au MSX2+ |
+| écrit au son par `OUT (C)` ou `OTIR` | `SMS_PORT_C` |
+| efface lui-même son drapeau de pause | `PAUSE_UN` |
+| éteint et rallume un écran fixe entre deux attentes | `SCENE_VUE` et `M4EC_NEUF` |
+| a des cases en miroir dans ses écrans fixes | `M4EC_MIROIR` |
+| montre de gros personnages sur ses écrans fixes | `M4EC_COPIES`, et `ecrans.py --copies` |
+| a des objets souvent immobiles | `M4IMM_RAM`, `mode4_immo`, et `commun.py poses --immobiles` |
+
+`M4EC_COPIES` et `mode4_immo` demandent 128 Ko de VRAM.
 
 ## Quel remède pour quel problème
 
 | Problème | Remède | Prix |
 |---|---|---|
 | Le jeu ralentit quand l'écran est chargé | `frameskip` : sauter des images | moins d'images |
-| Des sprites disparaissent, plus de 8 par ligne | objets immobiles dans le décor : `mode4_fix` | presque rien |
+| Des sprites disparaissent, plus de 8 par ligne | objets immobiles dans le décor : `mode4_fix` avec un défilement horizontal, `mode4_immo` avec un vertical | presque rien avec `mode4_fix` ; 6 ms par image avec `mode4_immo`, qui n'a pas besoin de liste |
+| Un écran fixe rame dès qu'un gros personnage bouge | `M4EC_COPIES` : le VDP mélange à la place du Z80. Mesuré sur 36 sprites : de 620 à 100 ms par dessin | 128 Ko de VRAM |
+| Tout l'écran fixe est redessiné alors que rien ne bouge | le jeu inverse l'ordre de ses sprites à chaque image : le rendre constant avant `mode4_ecran` ; exemple : `sc_sprites` de Penguin Land | presque rien |
+| Le jeu passe du temps à remplir une table de sprites qui ne sert plus | la supprimer dans les stages, après avoir vérifié que la logique ne la relit pas. Penguin Land : de 10 à 16 images par seconde | à vérifier pour chaque jeu |
 | Un gros ennemi clignote ou apparaît découpé | le dessiner en bitmap : `mode4_mob` | des images en moins ; mesurer, un très gros boss peut coûter trop |
 | Le défilement du MSX2 (V9938), sans registre horizontal | pages décalées : `mode4_pag` | 240 pixels de large, VDP très occupé |
 | Eau, lave, feuilles animées | `mode4_anim` | ralentir ou couper l'animation sur MSX2 si la surface est grande |
@@ -48,6 +72,8 @@ Les modules sont dans `src/backend/msx2plus`, les outils dans `tools/mode4`. Exe
 - Les accroches : la boucle d'attente, la pose des sprites, le chargement de la palette.
 - La routine `pas` : que faire à chaque attente. Celle de Ninja Gaiden est dans `foret.asm`.
 - La routine `charger` : préparer un écran.
+- Le passage d'un écran fixe à un stage, et retour : le plus simple est de l'accrocher là où le jeu éteint l'écran.
+- Le travail que le jeu fait dans son interruption (manette, copies) : l'appeler dans l'attente, une fois par pas, et ne laisser que la musique sous interruption.
 
 ## Pièges déjà payés
 
@@ -55,6 +81,13 @@ Les modules sont dans `src/backend/msx2plus`, les outils dans `tools/mode4`. Exe
 - **`RST $00`.** Le jeu ne doit plus utiliser l'adresse 0 pour son propre démarrage.
 - **Interruption de ligne.** L'éteindre (R#0) avant tout autre registre en quittant un écran, et lire S#1 : sinon la suivante part au mauvais moment, ou tourne sans fin.
 - **D'un acte à l'autre.** Tester les enchaînements, pas seulement chaque écran lancé du menu : sur MSX2, un décor fixe chargé après un décor défilant gardait l'ancienne page.
+- **Écran éteint.** `R#1` bit 6 à zéro ne veut pas dire « nouvel écran » : la pause peut éteindre puis rallumer le même. Ne recharger que si les motifs ou les couleurs ont changé.
+- **Lecture du mapper.** Certains jeux relisent `$FFFF` : sur MSX, c'est le registre des sous-slots. Remplacer aussi la lecture.
+- **RAM de sauvegarde.** Les écritures en `$8000-$BFFF` tombent sur les registres du mapper MSX, ou sur la SCC. Les neutraliser.
+- **Couleurs.** Un relevé d'un seul niveau n'a pas toutes les couleurs du jeu : ajouter au relevé une image avec toutes les cases. Donner une valeur unique aux couleurs qui changent d'un niveau à l'autre, sinon l'outil les confond avec une autre.
+- **Bord.** Il lui faut sa propre entrée de palette si sa couleur change, et aucun personnage ne doit s'en servir.
+- **Position des sprites.** La SMS montre un sprite une ligne plus bas que son y ; `mode4_objets` attend y + 16, donc ajouter 17 si le jeu donne le y du matériel.
+- **Banque des poses.** `traduire` lit la banque `B_POSES` : la mettre en place avant.
 - **Hasard.** Beaucoup de jeux lisent le registre R. Le figer pour comparer, garder l'original dans la ROM livrée.
 - **Région.** Un jeu qui mesure la vitesse du processeur se trompe sur MSX : écrire directement la valeur attendue.
 
@@ -62,12 +95,16 @@ Les modules sont dans `src/backend/msx2plus`, les outils dans `tools/mode4`. Exe
 
 - Logique : comparer la RAM du jeu à celle de la SMS à chaque pas, mêmes touches, hasard figé.
 - Image : comparer à l'image calculée depuis la VRAM de la SMS.
-- Vitesse : compter les pas de jeu et les images distinctes, séparément.
+- Une capture d'écran montre l'image d'avant : attendre que le numéro d'image soit stable, puis chercher le pas SMS le plus proche.
+- Vitesse : comparer la durée de chaque pas à celle de la SMS, chargements compris. Compter les images distinctes à part.
 - Rangement du code : après une réorganisation, la ROM doit rester identique octet pour octet.
 
-## Ce qui reste propre à Ninja Gaiden
+## Ce que le deuxième jeu a confirmé, et ce qui reste propre à chaque jeu
 
-- `charger` et le format des fiches d'écran : bons candidats, à rendre communs avec un deuxième jeu.
-- Le suivi des colonnes de décor, le rythme des animations, le menu des stages.
-- `acces_vdp.py bilan` a aussi été essayé sur Penguin Land : il ne prouve que la reconnaissance des accès, ce jeu n'a pas été porté sur ce moteur.
+- Repris sans changement : démarrage, table de sauts, banques, attente, interruption, son, manette, sprites, conversion.
+- Complété pour Penguin Land : défilement vertical, copies en bloc, miroirs et gros personnages des écrans fixes, objets immobiles. La ROM de Ninja Gaiden est restée identique octet pour octet.
+
+- `charger`, `pas` et la liste des modifications du code restent à écrire pour chaque jeu. Penguin Land : environ 720 lignes d'assembleur et 260 de Python.
+- Le format des fiches d'écran reste celui de Ninja Gaiden : Penguin Land n'a qu'un jeu de tuiles pour ses 50 manches et n'en a pas eu besoin.
+- Le suivi des colonnes de décor, le rythme des animations et le menu des stages restent propres à Ninja Gaiden.
 - La puce FM de la SMS n'est pas jouée.

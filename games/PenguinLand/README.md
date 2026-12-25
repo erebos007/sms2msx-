@@ -66,6 +66,10 @@ rendering components exist, but neither is connected to a complete playable
 game loop. Physical MSX2 hardware validation remains outstanding.
 
 
+## Shared SMS-to-MSX engine
+
+The original SMS code running on the shared engine (title and rounds, MSX2 and MSX2+) lives in [moteur/](moteur/LISEZMOI.md). It does not depend on the other experiments in this directory.
+
 ## Porting guide review
 
 See [Penguin Land SMS-to-MSX2 porting guide review](../../docs/research/PENGUIN_LAND_PORTING_GUIDE_REVIEW_2026-11-15.md) for the technical audit and recommendations.

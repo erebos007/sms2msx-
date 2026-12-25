@@ -4,6 +4,8 @@
 ; A definir : SPS (2 octets), PILE, SCENE, B_MOTEUR, B_SCENES, B_SMS1 (banque physique de la banque SMS 1) ; et, a la
 ; meme adresse dans les banques B_MOTEUR et B_SCENES, la routine pas (A = valeur du drapeau) ; charger : prepare la
 ; partie en cours, retenue = pas de donnees ; msx_fin.
+; Facultatif : SCENE_VUE (1 octet), remis a 0 quand un ecran fixe est rallume ; utile si le jeu l'eteint et le rallume
+; entre deux attentes.
 
 ; ---------------------------------------------------------------- attente d'image du jeu. HL = $C6E0
 msx_wfc:
@@ -66,7 +68,15 @@ rend:   pop  iy
 allume:
         ld   a,(SCENE)
         or   a
+IFDEF SCENE_VUE
+        jr   z,al_1
+        xor  a
+        ld   (SCENE_VUE),a
+        ret
+al_1:
+ELSE
         ret  nz
+ENDIF
         di
         ld   (SPS),sp
         ld   sp,PILE

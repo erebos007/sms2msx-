@@ -3,6 +3,7 @@
 ; le jeu gardent la vitesse d'origine meme quand des images sautent.
 ; A definir : DUS (pas de jeu dus, 5 au plus), PRET et VU (numeros d'image, pour les mesures), RETARD_LIGNE,
 ; SON_BANQUE et SON_JEU (banque SMS et adresse de la routine de musique du jeu), son_envoi, msx_fin, SCENE.
+; Sans mode4_pag.inc (M4PAG_RAM non defini), ses appels ne sont pas assembles.
 
 ; ---------------------------------------------------------------- interruption
 msx_isr:
@@ -15,8 +16,10 @@ msx_isr:
         ld   a,(SCENE)
         or   a
         jr   nz,isr_e
+IFDEF M4PAG_RAM
         call m4pag_vite
         jp   z,isr_fin
+ENDIF
         ld   b,RETARD_LIGNE-4   ; m4bg_line est regle sur le delai du BIOS
 isr_1:  djnz isr_1
         call m4bg_line
@@ -98,9 +101,11 @@ sn_fait:
         ld   hl,son_du
         dec  (hl)
         jr   nz,vb_son
+IFDEF M4PAG_RAM
         ld   a,(SCENE)
         or   a
         call z,m4pag_fin
+ENDIF
         pop  af
         call seg_a
         pop  af
