@@ -2,7 +2,7 @@
 
 Deuxième jeu du moteur décrit dans [MOTEUR_SMS_VERS_MSX.md](../../../docs/MOTEUR_SMS_VERS_MSX.md). Le code Z80 de la Master System tourne tel quel ; l'affichage vient de `src/backend/msx2plus`. Rien ne dépend des autres essais de `games/PenguinLand`.
 
-La même ROM sert aux deux machines : 512 Ko, mapper Konami SCC, 352 Ko occupés. Il faut 64 Ko de RAM libres en memory mapper, et 128 Ko de VRAM.
+La même ROM sert aux deux machines : 512 Ko, mapper Konami SCC, 464 Ko occupés. Il faut 64 Ko de RAM libres en memory mapper, et 128 Ko de VRAM.
 
 ## Ce qui marche
 
@@ -17,7 +17,7 @@ Touches : flèches, Espace et N pour les boutons, P pour Pause, Échap pour red�
 | RAM du jeu contre la SMS, à chaque pas | identique : 8 parcours de 1 400 à 1 500 pas, manches 1, 7 et 20 |
 | Vitesse dans une manche | 100 % de la SMS ; 98 % en ouvrant et fermant la carte |
 | Images par seconde dans une manche | 16 à 24 ; 38 à 42 quand la carte défile |
-| Vitesse des écrans fixes, chargements compris | 68 à 71 % de la SMS |
+| Vitesse des écrans fixes, chargements compris | 77 à 79 % de la SMS |
 | Image contre celle de la SMS | titre, présentation, attente : aucun pixel différent. Manche : décor et personnages exacts, avec 2 à 6 pas de retard |
 
 Écarts d'image restants : la SMS perd des sprites que le MSX montre (second chiffre de TIME), et le MSX perd parfois un bloc qui tombe quand trop de sprites bougent sur la même ligne.
@@ -28,10 +28,25 @@ Non essayés : machine réelle, manche terminée, fin du jeu, éditeur, démonst
 
 Temps moyens d'une image de manche : cases du décor 6 ms, sprites 10 ms, objets immobiles 6 ms. Le jeu lui-même prend environ 9 ms sur 20, musique comprise.
 
+## Comparaison avec la version native du 18 décembre 2026
+
+L'autre version (commit `5ad8fbce`, ROM ASCII8 de 256 Ko) réécrit le jeu au lieu d'exécuter son code SMS. Même parcours sous C-BIOS_MSX2_EU, à 50 Hz :
+
+| | Version native | Moteur commun |
+|---|---|---|
+| Pas du jeu par seconde, dans une manche | 50 | 50 |
+| Images par seconde, dans une manche | 12 à 13 | 14 à 18 |
+| Titre visible après l'allumage | moins de 5 s | environ 6,8 s, dont 1 s d'attente du jeu SMS |
+
+- **Repris dans le moteur** : les écrans fixes convertis d'avance et compressés (`M4EC_IMAGES`), l'écran éteint pendant les chargements.
+- **Déjà présent** : le cache des motifs et des couleurs de sprites, le saut d'images quand le jeu est en retard.
+- **Écarté** : deux pages d'écran avec le pingouin en bitmap. Il faut trois pages de VRAM, or les dessins des objets immobiles occupent les pages 2 et 3.
+- **Essayé puis retiré** : garder les objets à la même place dans la table des sprites. Envois de couleurs par image : de 16,2 à 15,1, sans gain visible.
+
 ## Limites
 
 - Pas de sauvegarde : la RAM de la cartouche SMS manque. Le jeu démarre comme avec une cartouche neuve, 30 manches au choix, et l'éditeur ne garde rien.
-- Chargement de la scène d'attente : 1,6 s, le temps de convertir ses tuiles.
+- Chargements : 0,55 s pour le titre, 0,6 s pour la présentation et la scène d'attente, 0,8 s pour une manche.
 
 ## Construire
 

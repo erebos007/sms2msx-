@@ -18,7 +18,7 @@ from pathlib import Path
 
 OUTILS = Path(__file__).resolve().parents[4] / 'tools/mode4'
 sys.path.insert(0, str(OUTILS))
-B_POSES, B_IMMO, BANQUES = 12, 18, 32
+B_POSES, B_IMMO, B_IMAGES, BANQUES = 12, 18, 22, 32
 PINGOUIN, OEUF = 0x1454, 0x1845             # dessins dont le jeu change les motifs
 BONUS = (0x433E, 0x4357, 0x4372, 0x4381, 0x438A, 0x4393, 0x439C)       # dessins rares, que les releves peuvent manquer
 VARIABLES = {0: 0x15, 10: 0x04, 16: 0x10}   # couleurs propres a chaque manche : ici des couleurs que rien d'autre n'emploie
@@ -198,7 +198,7 @@ def convertir(rom, releves, sortie):
         n = sortie / (f.stem + '.pkl')
         pickle.dump(images, open(n, 'wb'))
         captures.append(n)
-    py('ecrans.py', '--copies', sortie / 'scenes.inc', *captures)
+    py('ecrans.py', '--copies', '--images', sortie / 'images.bin', sortie / 'scenes.inc', *captures)
 
 
 # ---------------------------------------------------------------- cartouche
@@ -243,6 +243,8 @@ def ranger(bins, sortie):
     r += b''.join(x.ljust(0x4000, b'\xff') for x in (moteur, scenes, lire('decor.bin'))) + lire('poses.bin')
     assert len(r) == B_IMMO * 0x4000, f'B_IMMO = {len(r) // 0x4000} dans penguin.asm et ici'
     r += lire('immo.bin')
+    assert len(r) == B_IMAGES * 0x4000, f'B_IMAGES = {len(r) // 0x4000} dans penguin.asm et ici'
+    r += lire('images.bin')
     assert len(r) <= BANQUES * 0x4000, len(r) / 0x4000
     Path(sortie).write_bytes(r.ljust(BANQUES * 0x4000, b'\xff'))
     print(f'liaison {len(liaison)} octets, moteur {len(moteur)}, ecrans fixes {len(scenes)}, '

@@ -43,6 +43,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | efface lui-même son drapeau de pause | `PAUSE_UN` |
 | éteint et rallume un écran fixe entre deux attentes | `SCENE_VUE` et `M4EC_NEUF` |
 | a des cases en miroir dans ses écrans fixes | `M4EC_MIROIR` |
+| met trop de temps à charger ses écrans fixes | `M4EC_IMAGES`, et `ecrans.py --images` |
 | montre de gros personnages sur ses écrans fixes | `M4EC_COPIES`, et `ecrans.py --copies` |
 | a des objets souvent immobiles | `M4IMM_RAM`, `mode4_immo`, et `commun.py poses --immobiles` |
 
@@ -55,6 +56,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Le jeu ralentit quand l'écran est chargé | `frameskip` : sauter des images | moins d'images |
 | Des sprites disparaissent, plus de 8 par ligne | objets immobiles dans le décor : `mode4_fix` avec un défilement horizontal, `mode4_immo` avec un vertical | presque rien avec `mode4_fix` ; 6 ms par image avec `mode4_immo`, qui n'a pas besoin de liste |
 | Un écran fixe rame dès qu'un gros personnage bouge | `M4EC_COPIES` : le VDP mélange à la place du Z80. Mesuré sur 36 sprites : de 620 à 100 ms par dessin | 128 Ko de VRAM |
+| Un écran fixe met plus d'une seconde à s'afficher, ou change de couleurs avant son dessin | `M4EC_IMAGES`, et `ecrans.py --images` : écrans déjà convertis et compressés, écran éteint pendant l'envoi. Mesuré : scène d'attente de Penguin Land, de 1,67 à 0,61 s | environ 8 Ko de ROM par image (14 images, 7 banques pour Penguin Land) |
 | Tout l'écran fixe est redessiné alors que rien ne bouge | le jeu inverse l'ordre de ses sprites à chaque image : le rendre constant avant `mode4_ecran` ; exemple : `sc_sprites` de Penguin Land | presque rien |
 | Le jeu passe du temps à remplir une table de sprites qui ne sert plus | la supprimer dans les stages, après avoir vérifié que la logique ne la relit pas. Penguin Land : de 10 à 16 images par seconde | à vérifier pour chaque jeu |
 | Un gros ennemi clignote ou apparaît découpé | le dessiner en bitmap : `mode4_mob` | des images en moins ; mesurer, un très gros boss peut coûter trop |
@@ -87,6 +89,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 - **Couleurs.** Un relevé d'un seul niveau n'a pas toutes les couleurs du jeu : ajouter au relevé une image avec toutes les cases. Donner une valeur unique aux couleurs qui changent d'un niveau à l'autre, sinon l'outil les confond avec une autre.
 - **Bord.** Il lui faut sa propre entrée de palette si sa couleur change, et aucun personnage ne doit s'en servir.
 - **Position des sprites.** La SMS montre un sprite une ligne plus bas que son y ; `mode4_objets` attend y + 16, donc ajouter 17 si le jeu donne le y du matériel.
+- **Tuiles jamais écrites.** La copie des tuiles en RAM contient n'importe quoi là où le jeu n'a rien écrit : ne comparer que les tuiles montrées.
 - **Banque des poses.** `traduire` lit la banque `B_POSES` : la mettre en place avant.
 - **Hasard.** Beaucoup de jeux lisent le registre R. Le figer pour comparer, garder l'original dans la ROM livrée.
 - **Région.** Un jeu qui mesure la vitesse du processeur se trompe sur MSX : écrire directement la valeur attendue.

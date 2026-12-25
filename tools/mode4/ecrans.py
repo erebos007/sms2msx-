@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Couleurs des ecrans fixes de src/backend/msx2plus/mode4_ecran.inc.
 
-  ecrans.py [--copies] SORTIE.inc CAPTURE...
+  ecrans.py [--copies] [--images IMAGES.bin] SORTIE.inc CAPTURE...
 
 --copies : pour M4EC_COPIES de mode4_ecran.inc, aucune couleur de sprite dans l'entree 0, qui veut dire transparent.
+
+--images : pour M4EC_IMAGES, chaque ecran deja converti et compresse, par banques de 16 Ko. Contient des dessins du jeu.
 
 La SMS montre 32 couleurs, SCREEN 5 en a 16. Pour chaque ecran, reunit les couleurs toujours egales, fondus et
 clignotements compris, puis, s'il en reste plus de 16, cherche une ligne ou changer de palette (coupe), et a defaut reunit les plus proches.
@@ -213,14 +215,82 @@ def liberer(n, m, *chefs):
         c[0], c[e] = c[e], c[0]
 
 
+def suites(d):
+    """Morceaux : 0 = fin ; 1 a 127 = octets tels quels ; 128 + n = n fois l'octet suivant."""
+    r, brut, i = [], bytearray(), 0
+
+    def vide():
+        r.extend(bytes((len(brut[k:k + 127]),)) + brut[k:k + 127] for k in range(0, len(brut), 127))
+        brut.clear()
+    while i < len(d):
+        n = 1
+        while n < 127 and i + n < len(d) and d[i + n] == d[i]:
+            n += 1
+        if n > 3:
+            vide()
+            r.append(bytes((128 + n, d[i])))
+        else:
+            brut += d[i:i + n]
+        i += n
+    vide()
+    return r + [b'\0']
+
+
+def image(v, m):
+    """Le decor seul, sans defilement : 256 lignes de SCREEN 5, puis les noms."""
+    e = bytearray([m[0] * 17]) * 0x8000
+    for i in range(896):
+        t = v[0x3800 + 2 * i] | v[0x3801 + 2 * i] << 8
+        for y in range(8):
+            d = v[(t & 511) * 32 + 4 * (7 - y if t & 0x400 else y):][:4]
+            q = [m[sum((d[p] >> (x if t & 0x200 else 7 - x) & 1) << p for p in range(4)) + (t >> 7 & 16)] for x in range(8)]
+            a = (i >> 5) * 1024 + y * 128 + (i & 31) * 4
+            e[a:a + 4] = bytes(q[k] << 4 | q[k + 1] for k in (0, 2, 4, 6))
+    return suites(e) + suites(v[0x3800:0x3F00])
+
+
+def signature(v):
+    """Somme de quatre octets par tuile montree, puis ces tuiles par suites : nombre, premiere ; 0 a la fin."""
+    t = sorted({(v[a] | v[a + 1] << 8) & 511 for a in range(0x3800, 0x3F00, 2)} & set(range(448)))
+    r = bytearray((sum(v[32 * i + k] for i in t for k in (2, 11, 20, 29)) & 0xFFFF).to_bytes(2, 'little'))
+    while t:
+        n = next((k for k in range(1, len(t)) if t[k] != t[0] + k), len(t))
+        n = min(n, 255)
+        r += bytes((n, t[0] & 255, t[0] >> 8))
+        t = t[n:]
+    return bytes(r) + b'\0'
+
+
+def ranger_images(fichier, prets, cartes):
+    d, t = bytearray(), ''
+    for (k, s), v in prets.items():
+        if len(d) % 0x4000 + len(s) > 0x3FFF:           # la signature tient dans une banque
+            d += b'\xff' * (-len(d) % 0x4000)
+        t += f'        defw {cle(k)}\n        defb {len(d) >> 14}\n        defw {0x8000 + len(d) % 0x4000}\n'
+        d += s
+        for q in image(v, cartes[k]):
+            if len(d) % 0x4000 + len(q) > 0x3FFF:       # 128 : la suite est dans la banque suivante
+                d += b'\x80'.ljust(0x4000 - len(d) % 0x4000, b'\xff')
+            d += q
+    open(fichier, 'wb').write(d + b'\xff' * (-len(d) % 0x4000))
+    print(len(prets), 'images pretes,', len(d), 'octets')
+    return f'm4ec_images:\n        defb {len(prets)}\n' + t
+
+
 def main(sortie, *captures):
-    copies = sortie == '--copies'
-    if copies:
+    copies, images = False, None
+    while sortie.startswith('--'):
+        if sortie == '--images':
+            images, *captures = captures
+        copies |= sortie == '--copies'
         sortie, *captures = captures
-    ecr = {}
+    ecr, prets, cartes = {}, {}, {}
     for c in captures:
         for s in ecrans(c):
             ajoute(ecr, s)
+            _, v, _, _, ram = s[0]                      # motifs a l'allumage
+            vise = ram[0xE0:0x100] if any(ram[0xE0:0x100]) else ram[0xC0:0xE0]
+            prets.setdefault((bytes(x & 63 for x in vise), signature(v)), v)
     l = lambda b: '        defb ' + ','.join(map(str, b)) + '\n'
     cles = {cle(k) for k in ecr}
     assert len(cles) == len(ecr) < 256, 'deux ecrans ont la meme cle'
@@ -239,9 +309,12 @@ def main(sortie, *captures):
             e = 0
         elif copies:
             liberer(n, m, chefs)
+        cartes[k] = m
         t += f'        defw {cle(k)}\n' + l(m) + l(chefs)
         pire.append(round(e))
     t += f'm4ec_coupes:\n        defb {len(deux)}\n' + ''.join(deux)
+    if images:
+        t += ranger_images(images, prets, cartes)
     open(sortie, 'w').write(t)
     print(len(ecr), 'ecrans, pixels faux, en moyenne :', sorted(pire)[-8:])
 

@@ -7,7 +7,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / 'tools/mode4'))
 from acces_vdp import HANDLERS, ID, remplace        # noqa: E402
 from cartouche import Place, pose, trous            # noqa: E402
-from ecrans import liberer                          # noqa: E402
+from ecrans import liberer, suites                          # noqa: E402
 
 
 class Acces(unittest.TestCase):
@@ -27,6 +27,14 @@ class Acces(unittest.TestCase):
         liberer({0: 5, 1: 5, 16: 5, 17: 9, 18: 9}, m, chefs)
         self.assertNotIn(0, (m[17], m[18]))
         self.assertEqual((chefs[m[17]], chefs[m[16]]), (17, 16))
+
+    def test_suites_compressees(self):
+        d = bytes(300) + bytes(range(200)) + b'\1\1\2\2\2\2'
+        r = b''
+        for q in suites(d)[:-1]:
+            self.assertNotIn(q[0], (0, 128))            # reserves : fin, banque suivante
+            r += q[1:] if q[0] < 128 else q[1:] * (q[0] - 128)
+        self.assertEqual(r, d)
 
     def test_laisse_le_reste(self):
         l = '    ld a,($BF00)\n; out ($BF),a\n    out ($12),a\n'

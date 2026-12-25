@@ -14,6 +14,7 @@ defc B_SCENES = 10
 defc B_DECOR  = 11
 defc B_POSES  = 12
 defc B_IMMO   = 18
+defc B_IMAGES = 22
 
 ; ---- jeu
 defc ram_Round = $C10B
@@ -82,6 +83,7 @@ defc PILE     = $FFE0
 defc PALETTE  = CRAM
 defc M4EC_MIROIR = 1
 defc M4EC_COPIES = 1
+defc M4EC_IMAGES = B_IMAGES
 
 defc PAUSE_UN    = 1
 defc SMS_PORT_C  = 1

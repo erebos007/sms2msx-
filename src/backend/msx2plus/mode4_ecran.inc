@@ -29,6 +29,10 @@
 ; Facultatif : M4EC_COPIES defini si de gros personnages bougent sur ces ecrans. Leurs cases sont composees en page 3 par le
 ; VDP (copies avec transparence), depuis une copie des tuiles de sprites en page 2, au lieu du processeur. Demande 128 Ko de
 ; VRAM, et ecrans.py --copies : l'entree 0 de la palette ne doit servir a aucune couleur de sprite.
+; Facultatif : M4EC_IMAGES = premiere banque du fichier de ecrans.py --images, et m4_bank (place la banque A en $8000). Un ecran
+; connu est alors envoye deja converti, en 0,2 s au lieu de 1 a 1,6 ; seules les cases qui different de l'image sont
+; redessinees. Un ecran inconnu, ou dont les motifs montres ont une autre somme, est converti comme sans cette option. L'ecran du MSX est
+; eteint pendant ce temps. M4EC_TILES doit etre multiple de 256.
 ; m4ec_x, m4ec_y : registres 8 et 9 de la SMS. Limite : si m4ec_y > 32, le haut de l'ecran montre du vide jusqu'a la
 ; rangee 0 (bon pour une image qui descend d'un fond noir). Interruptions permises ; elles ne doivent toucher ni a R#14, ni a R#17.
 ; Detruisent tout sauf IY.
@@ -53,6 +57,7 @@ defc m4ec_xvu   = M4EC_RAM+$9A6
 defc m4ec_mode  = M4EC_RAM+$9A7
 defc m4ec_nb    = M4EC_RAM+$9A8         ; sprites visibles
 defc m4ec_chg   = M4EC_RAM+$9A9
+defc m4ec_ban   = M4EC_RAM+$9AA         ; M4EC_IMAGES : banque lue
 defc m4ec_coupe = M4EC_RAM+$9AF         ; ligne ou la palette change, 0 = une seule palette ; suivie de m4ec_carte2
 defc m4ec_carte2 = M4EC_RAM+$9B0        ; sous la coupure, couleur SMS des 16 entrees
 defc m4ec_arme  = M4EC_RAM+$9C0         ; 1 = c'est l'interruption qui envoie les palettes
@@ -92,6 +97,12 @@ m4ec_regs:                              ; R#0 d'abord : plus d'interruption de l
 
 ; ---------------------------------------------------------------- premier dessin
 m4ec_allume:
+IFDEF M4EC_IMAGES
+        ld   a,1
+        ld   b,$20
+        call m4ec_reg
+        push hl
+ENDIF
         call me_carte
         xor  a
         ld   hl,m4ec_faits
@@ -131,6 +142,11 @@ ENDIF
         ld   b,a
         ld   a,7
         call m4ec_reg
+IFDEF M4EC_IMAGES
+        pop  hl
+        call me_image
+        jr   nz,me_al1
+ENDIF
         ld   hl,me_fond                 ; page 0 : la couleur 0 du fond
         ld   de,m4ec_cmd
         ld   bc,15
@@ -144,6 +160,9 @@ ENDIF
         or   c
         ld   (m4ec_cmd+12),a
         call me_lance
+IFDEF M4EC_IMAGES
+me_al1:
+ENDIF
         call m4ec_dessine
         xor  a
         ld   (m4ec_plein),a
@@ -153,6 +172,190 @@ ENDIF
         jp   m4ec_reg
 me_fond:
         defb 0,0,0,0, 0,0,0,0, 0,1,0,1, 0,0,$C0
+
+IFDEF M4EC_IMAGES
+; HL = 32 couleurs. L'image deja convertie de cet ecran, si elle existe : NZ, page 0 et m4ec_vu remplis
+me_image:
+        call me_cle
+        ld   b,d
+        ld   c,e
+        ld   hl,m4ec_images
+        ld   a,(hl)
+        inc  hl
+mg_3:   or   a                          ; A = images restantes, BC = cle
+        ret  z
+        dec  a
+        push af
+        push hl
+        ld   a,(hl)
+        inc  hl
+        cp   c
+        jr   nz,mg_4
+        ld   a,(hl)
+        inc  hl
+        cp   b
+        jr   nz,mg_4
+        ld   a,(hl)
+        inc  hl
+        add  a,M4EC_IMAGES
+        ld   (m4ec_ban),a
+        call m4_bank
+        ld   a,(hl)
+        inc  hl
+        ld   h,(hl)
+        ld   l,a
+        call mg_somme
+        jr   z,mg_5
+mg_4:   pop  hl
+        ld   de,5
+        add  hl,de
+        pop  af
+        jr   mg_3
+; HL = somme attendue, puis suites de tuiles (nombre, premiere sur 16 bits), 0. Z si les motifs du jeu ont cette somme ; HL avance
+mg_somme:
+        push bc
+        ld   e,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        push de
+        exx
+        ld   de,0
+        exx
+mg_1:   ld   a,(hl)
+        inc  hl
+        or   a
+        jr   z,mg_2
+        ld   b,a
+        ld   e,(hl)
+        inc  hl
+        ld   d,(hl)
+        inc  hl
+        push hl
+        ex   de,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        add  hl,hl
+        ld   de,M4EC_TILES
+        add  hl,de
+mg_16:  ld   c,4                        ; quatre octets par tuile : 2, 11, 20 et 29
+        inc  l
+        inc  l
+        jr   mg_18
+mg_17:  ld   a,l
+        add  a,9
+        ld   l,a
+mg_18:  ld   a,(hl)
+        exx
+        add  a,e
+        ld   e,a
+        jr   nc,mg_19
+        inc  d
+mg_19:  exx
+        dec  c
+        jr   nz,mg_17
+        inc  l
+        inc  l
+        inc  hl
+        djnz mg_16
+        pop  hl
+        jr   mg_1
+mg_2:   exx
+        push de
+        exx
+        pop  bc
+        pop  de
+        ld   a,b
+        cp   d
+        ld   a,c
+        pop  bc
+        ret  nz
+        cp   e
+        ret
+mg_5:   pop  af
+        pop  af
+        push hl
+        call me_libre
+        ld   c,0
+        ld   h,c
+        ld   l,c
+        call me_adr
+        pop  hl
+; Suites : 0 = fin ; 1 a 127 = autant d'octets tels quels ; 128 + n = n fois l'octet suivant ;
+; 128 = la suite est au debut de la banque suivante. Ecran eteint : pas d'attente du VDP
+mg_7:   ld   a,(hl)
+        inc  hl
+        or   a
+        jr   z,mg_9
+        ld   b,0
+        jp   m,mg_8
+        ld   c,a
+        ex   de,hl
+        ld   hl,mg_outi
+        sbc  hl,bc                      ; OR A : pas de retenue
+        sbc  hl,bc
+        ex   de,hl
+        push de
+        ld   c,$98
+        ret
+mg_8:   and  $7F
+        jr   z,mg_14
+        ld   c,a
+        ex   de,hl
+        ld   hl,mg_out
+        sbc  hl,bc
+        sbc  hl,bc
+        sbc  hl,bc
+        ex   de,hl
+        ld   a,(hl)
+        inc  hl
+        push de
+        ret
+mg_9:   ld   de,m4ec_vu                 ; puis les noms de cette image
+mg_10:  ld   a,(hl)
+        inc  hl
+        or   a
+        jr   z,mg_12
+        jp   m,mg_11
+        ld   c,a
+        ld   b,0
+        ldir
+        jr   mg_10
+mg_14:  call mg_ban
+        jr   mg_7
+mg_15:  call mg_ban
+        jr   mg_10
+mg_ban: ld   hl,m4ec_ban
+        inc  (hl)
+        ld   a,(hl)
+        call m4_bank
+        ld   hl,$8000
+        ret
+mg_11:  and  $7F
+        jr   z,mg_15
+        ld   b,a
+        ld   a,(hl)
+        inc  hl
+mg_13:  ld   (de),a
+        inc  de
+        djnz mg_13
+        jr   mg_10
+mg_12:  ld   (m4ec_plein),a             ; une case vide est a dessiner comme les autres
+        inc  a
+        ret
+        REPT 127
+        outi
+        ENDR
+mg_outi:
+        jp   mg_7
+        REPT 127
+        out  ($98),a
+        nop
+        ENDR
+mg_out: jp   mg_7
+ENDIF
 
 ; Couleurs : la carte dont la cle est celle des 32 couleurs en HL ; a defaut, une entree par couleur, dans l'ordre.
 me_carte:
