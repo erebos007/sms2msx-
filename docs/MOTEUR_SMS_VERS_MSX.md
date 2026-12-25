@@ -80,6 +80,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 ## Pièges déjà payés
 
 - **Longueurs.** Une routine raccourcie déplace tout ce qui suit. Compléter par des NOP.
+- **Écran éteint, plus d'interruption.** Sur SMS, le registre 1 à $80 arrête aussi la musique. Si elle continue sur MSX, elle rouvre les voies que le jeu vient de couper, et la dernière note dure tout le chargement : couper le son et bloquer `son_du` à l'extinction, le remettre à 0 à l'allumage (Penguin Land, `entrer_niveau` et `charger`).
 - **`RST $00`.** Le jeu ne doit plus utiliser l'adresse 0 pour son propre démarrage.
 - **Interruption de ligne.** L'éteindre (R#0) avant tout autre registre en quittant un écran, et lire S#1 : sinon la suivante part au mauvais moment, ou tourne sans fin.
 - **D'un acte à l'autre.** Tester les enchaînements, pas seulement chaque écran lancé du menu : sur MSX2, un décor fixe chargé après un décor défilant gardait l'ancienne page.

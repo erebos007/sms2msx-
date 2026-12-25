@@ -452,7 +452,17 @@ ra_2:   ld   a,l
 
 ; ---------------------------------------------------------------- chargement, interruptions coupees
 ; Un ecran fixe laisse la place au niveau : la RAM du moteur repart de zero
+; Ecran eteint, la SMS n'a plus d'interruption : la musique s'arrete jusqu'a l'allumage (charger), et Round_Setup la coupe.
+; Sans cela, elle rouvre les voies, et la derniere note dure tout le chargement.
 entrer_niveau:
+        ld   a,$9F
+en_muet:
+        call sn76489
+        add  a,$20
+        jr   nc,en_muet
+        call son_envoi
+        ld   a,1                ; un tour semble en cours : l'interruption n'en lance pas d'autre
+        ld   (son_du),a
         ld   hl,M4SPR_RAM
         ld   de,M4SPR_RAM+1
         ld   bc,$FDFF-M4SPR_RAM
@@ -501,6 +511,7 @@ ch_1:   ld   a,B_DECOR
         xor  a
         ld   (DUS),a
         ld   (SAUTS),a
+        ld   (son_du),a         ; la musique repart
         call m4bg_show
         or   a
         ret

@@ -22,7 +22,18 @@ Touches : flèches, Espace et N pour les boutons, P pour Pause, Échap pour red�
 
 Écarts d'image restants : la SMS perd des sprites que le MSX montre (second chiffre de TIME), et le MSX perd parfois un bloc qui tombe quand trop de sprites bougent sur la même ligne.
 
-Non comparés à la SMS : la pile, la table des sprites que le jeu ne relit jamais, et la mémoire du pilote de son, qui avance à chaque image et non à chaque pas. Le son sort sur la SCC ; il n'a pas été comparé à l'oreille.
+Non comparés à la SMS : la pile, la table des sprites que le jeu ne relit jamais, et la mémoire du pilote de son, qui avance à chaque image et non à chaque pas. Le son sort sur la SCC ; il a son propre contrôle, ci-dessous.
+
+## Le son
+
+Le pilote de son du jeu tourne tel quel, une fois par image ; seule la sortie change (`sn76489*.inc`). Mesuré sous openMSX, en demandant les sons $81 à $96 aux mêmes instants sur SMS et sur MSX :
+
+- 11 125 tours de musique sur 11 125 : mêmes notes, volumes et bruits demandés, et registres de la SCC et du PSG conformes, sur MSX2 et MSX2+. 50,16 tours par seconde, comme les images.
+- Trois parties : mêmes sons, au même pas à un près. Aucun tour perdu pendant une manche.
+- Au chargement d'une manche, silence comme sur la SMS, mais 0,5 s au lieu de 0,23 s.
+- Coût en manche : 1,3 ms sur 20 pour le pilote, 0,4 ms pour l'envoi aux puces.
+
+Écarts : le bruit blanc est environ 3 dB plus fort par rapport aux notes, avec les réglages de volume d'openMSX ; sans SCC, il partage la voie C avec la troisième note. Le jeu contient aussi ses musiques pour la puce FM YM2413, non utilisées ici.
 
 Non essayés : machine réelle, manche terminée, fin du jeu, éditeur, démonstration.
 
