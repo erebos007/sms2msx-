@@ -31,7 +31,7 @@ L'abandon (les deux boutons tenus) reste possible avec l'œuf protégé. Le code
 |---|---|
 | RAM du jeu contre la SMS, à chaque pas | identique : 8 parcours de 1 400 à 1 500 pas, manches 1, 7 et 20 |
 | Vitesse dans une manche | 100 % de la SMS ; 98 % en ouvrant et fermant la carte |
-| Images par seconde dans une manche | 18 à 25 ; 38 à 45 quand la carte défile |
+| Images par seconde dans une manche | 26 à 32 ; 41 à 46 quand la carte défile ; 37 en 5,37 MHz (une manche) |
 | Les mêmes, ROM 5,37 MHz sur MSX2+ Panasonic | 32 à 34 ; 47 quand la carte défile |
 | Vitesse des écrans fixes, chargements compris | 77 à 79 % de la SMS |
 | Image contre celle de la SMS | titre, présentation, attente : aucun pixel différent. Manche : décor et personnages exacts, avec 2 à 6 pas de retard |
@@ -68,7 +68,7 @@ Le pilote de son du jeu tourne tel quel, une fois par image ; seule la sortie ch
 
 Non essayés : machine réelle, éditeur, démonstration. Manche gagnée et fin du jeu : vues en déclarant la manche 50 gagnée (`POKE`), RAM identique à la SMS jusqu'aux crédits ; pas en jouant une manche jusqu'en bas.
 
-Le jeu lui-même prend environ 9 ms sur 20, musique comprise : le reste seul sert à dessiner.
+Trois boucles du code SMS sont réécrites, avec la même RAM à la sortie (`msx/boucles.inc`) : lecture des cases du décor, mise à jour des objets, liste des objets. Relevé du temps et gains : [TECHNIQUES_MESUREES.md](../../../docs/TECHNIQUES_MESUREES.md).
 
 ## Comparaison avec la version native du 18 décembre 2026
 
@@ -114,6 +114,7 @@ bash tools/banc.sh build C-BIOS_MSX2_EU g2.pad g2 sortie/g2 1500 0 "100 700"
 |---|---|
 | `msx/penguin.asm` | adresses, accroches du jeu, pas d'affichage et chargement d'une manche |
 | `msx/scenes.asm` | écrans fixes |
+| `msx/boucles.inc` | boucles du code SMS réécrites pour la vitesse |
 | `msx/ajouts.inc` | codes du titre, écran de crédits |
 | `tools/penguin.py` | modifications des sources SMS, conversion, rangement de la cartouche |
 | `tools/ref_sms.c`, `releves.sh`, `touches.py` | référence SMS |

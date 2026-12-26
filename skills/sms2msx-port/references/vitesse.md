@@ -2,7 +2,7 @@
 
 ## Mesurer d'abord
 
-Relever le temps passé par routine sur 500 pas d'une manche chargée, puis **compter** les appels : le coût réel est souvent ailleurs que prévu. Pour les écrans fixes de Ninja Gaiden, la conversion des dessins semblait coupable ; elle ne faisait qu'un tiers du temps, le reste allait aux copies case par case et au travail d'avant le dessin. Autre exemple : dans Penguin Land, la mise à jour du décor prenait 4 ms, surtout à parcourir 25 rangées où rien n'avait changé.
+Relever le temps passé par routine sur 500 pas d'une manche chargée (`tools/mode4/profil.sh`, `profil.py`), puis **compter** les appels : le coût réel est souvent ailleurs que prévu. Pour les écrans fixes de Ninja Gaiden, la conversion des dessins semblait coupable ; elle ne faisait qu'un tiers du temps, le reste allait aux copies case par case et au travail d'avant le dessin. Autre exemple : dans Penguin Land, la mise à jour du décor prenait 4 ms, surtout à parcourir 25 rangées où rien n'avait changé.
 
 Le jeu garde sa vitesse grâce à `frameskip` : tout le temps gagné devient des images en plus.
 
@@ -15,6 +15,7 @@ Le jeu garde sa vitesse grâce à `frameskip` : tout le temps gagné devient des
 | Écrans fixes convertis d'avance | `M4EC_IMAGES` | scène d'attente : 1,67 à 0,61 s |
 | Ne pas remplir une table de sprites que personne ne relit | dans le jeu | 10 à 16 images par seconde |
 | Objets immobiles dessinés dans le décor | `mode4_immo`, `mode4_fix` | moins de sprites perdus |
+| Boucles les plus chaudes du code SMS réécrites, même RAM à la sortie ; rien de préparé pour une image qui sautera | `tools/mode4/boucles.py`, `frameskip_sur.inc` ; exemple : `boucles.inc` et `msx_objets` de Penguin Land | manches : de 20-26 à 27-32 images par seconde |
 | Mode 5,37 MHz des Panasonic | `CPU_RAPIDE` | de 18-25 à 32-34 images par seconde |
 
 Essayé sans gain : garder les objets à la même place dans la table des sprites.

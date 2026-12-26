@@ -40,6 +40,7 @@ def bloc(t, nom, avant, apres, n=1):
 
 def adapter(src):
     from acces_vdp import REGLES, SON, fm_directe, remplace
+    from boucles import adresses, boucles
     src = Path(src)
     m = src / 'materiel.inc'
     t, k = re.subn(r'(MAPPER_SLOT2\s+equ )\$FFFF', r'\1$DFFF', m.read_text(encoding='utf8'))
@@ -91,8 +92,9 @@ def adapter(src):
     # table des sprites : le moteur la lit dans la RAM du jeu
     z = bloc(z, 'SAT_Upload', 'ld c,$BE; ld hl,ram_SpriteY', 'ret' + nop(4))
     # Personnages et tuiles animees
-    z = bloc(z, 'Sprites_Build', 'xor a; ld (ram_SpriteCount),a', 'call msx_objets0; nop')
-    z = bloc(z, 'loc_0684', 'call nz,Object_AddSprites', 'call nz,msx_objet')
+    # Boucles les plus lentes, reecrites : meme RAM a la sortie
+    z = boucles(z, (Path(__file__).resolve().parents[1] / 'msx/boucles.inc').read_text(encoding='utf8'),
+                adresses(src.parent / 'orig/fixe.map'))
     z = bloc(z, 'Gfx_FrameUpdates', 'call VRAM_Copy', 'call msx_oeuf')
     z = bloc(z, 'loc_0878', 'call VRAM_Copy', 'call msx_pingouin')
     z = bloc(z, 'BgAnim_Upload', 'ld a,e; out (PORT_VDP_CTRL),a', 'jp msx_anime')

@@ -107,6 +107,23 @@ class Son(unittest.TestCase):
         self.assertEqual(c.ecarts(sms, [jeu, [0] * 16, scc], 'ronde')['hauteur doublure'], 1)
 
 
+
+class Vitesse(unittest.TestCase):
+    def test_boucles(self):
+        from boucles import boucles
+        t = boucles('\nA:\n  nop\n  nop\nB:\n  ret\n', ';; de A a B\nA:\n  inc a\n', {'B': 0x102})
+        self.assertEqual(t, '\nA:\n  inc a\n    defs $0102-$\nB:\n  ret\n')
+        with self.assertRaises(ValueError):
+            boucles('\nA:\n', ';; de A a Z\nA:\n', {})
+
+    def test_profil(self):
+        from profil import bilan
+        zones = [('jeu', 0, 0, 0x4000, [(0x100, 'Lire'), (0x200, 'Poser')]), ('moteur', 9, 0x4000, 0x8000, [(0x4000, 'pas')])]
+        z, r = bilan([[(0, 0x110, 1), (0, 0x210, 1), (9, 0x4100, 2)]], zones)
+        self.assertEqual(z, {'jeu': [10], 'moteur': [10]})
+        self.assertEqual(r['jeu Lire'], [5])
+
+
 class Ecrans(unittest.TestCase):
     AVANT = 'A 3 0.9500 1.5900\nI 4 11\nI 5 22\nI 5 23\nI 6 33\nC 3 40\nFIN\n'
 

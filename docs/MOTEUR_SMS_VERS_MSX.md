@@ -43,6 +43,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | efface lui-même son drapeau de pause | `PAUSE_UN` |
 | éteint et rallume un écran fixe entre deux attentes | `SCENE_VUE` et `M4EC_NEUF` |
 | a des cases en miroir dans ses écrans fixes | `M4EC_MIROIR` |
+| passe plus de 4 ms sur 20 dans son propre code (`tools/mode4/profil.sh`) | un `boucles.inc` posé par `tools/mode4/boucles.py`, et `m4skip_sur` |
 | met trop de temps à charger ses écrans fixes | `M4EC_IMAGES`, et `ecrans.py --images` |
 | doit montrer un logo ou un texte en plus sur un écran fixe | `ecrans.py --calques` : cuit dans l'image, ou rangé à part. Voir Penguin Land |
 | montre de gros personnages sur ses écrans fixes | `M4EC_COPIES`, et `ecrans.py --copies` |
