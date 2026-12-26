@@ -1,14 +1,29 @@
 # Penguin Land sur MSX2 et MSX2+, avec le moteur commun
 
-Deuxième jeu du moteur décrit dans [MOTEUR_SMS_VERS_MSX.md](../../../docs/MOTEUR_SMS_VERS_MSX.md). Le code Z80 de la Master System tourne tel quel ; l'affichage vient de `src/backend/msx2plus`. Rien ne dépend des autres essais de `games/PenguinLand`.
+Deuxième jeu du moteur décrit dans [MOTEUR_SMS_VERS_MSX.md](../../../docs/MOTEUR_SMS_VERS_MSX.md). Le code Z80 de la Master System tourne tel quel ; l'affichage vient de `src/backend/msx2plus`. Des autres essais de `games/PenguinLand`, seuls les logos du titre sont repris (`assets/title_logos.json`).
 
-La même ROM sert aux deux machines : 512 Ko, mapper Konami SCC, 464 Ko occupés. Il faut 64 Ko de RAM libres en memory mapper, et 128 Ko de VRAM.
+La même ROM sert aux deux machines : 512 Ko, mapper Konami SCC, toutes les banques occupées, 12 Ko libres dans la dernière. Il faut 64 Ko de RAM libres en memory mapper, et 128 Ko de VRAM.
 
 ## Ce qui marche
 
-Titre, menu, présentation, scène d'attente, manche, défilement vertical, carte en pause, œuf perdu, reprise de la manche.
+Titre, menu, présentation, scène d'attente, manche, défilement vertical, carte en pause, œuf perdu, reprise de la manche, manche gagnée, fin du jeu.
 
 Touches : flèches, Espace et N pour les boutons, P pour Pause, Échap pour redémarrer. Joystick du port 1.
+
+## Ajouts à la version SMS
+
+Repris de la version native du 18 décembre 2026 (`msx/ajouts.inc`) :
+
+- **Titre** : les deux logos. Aucun pixel différent de la version native.
+- **Fin** : le texte de la release sur la première image, jusqu'à un appui sur un bouton, puis « THE END ».
+- **Deux codes**, à l'écran titre, avant ou après avoir choisi GAME START : haut, haut, bas, bas, gauche, droite, gauche, droite, puis les deux boutons l'un après l'autre. Code accepté : l'écran blanchit un instant et un bruitage du jeu sonne, différent pour chaque code. Il reste actif jusqu'à Échap ou l'extinction.
+
+| Fin du code | Au clavier | Effet |
+|---|---|---|
+| bouton 2, puis bouton 1 | N, puis Espace | l'œuf ne se perd plus : chute, écrasement, ennemis |
+| bouton 1, puis bouton 2 | Espace, puis N | les 50 manches au choix |
+
+L'abandon (les deux boutons tenus) reste possible avec l'œuf protégé. Le code du jeu SMS pour essayer les sons (gauche, gauche, droite, droite, bas, haut, gauche, droite) n'est pas touché. Sans code, la RAM du jeu reste identique à celle de la SMS.
 
 ## Mesures, sous openMSX (C-BIOS_MSX2_EU et C-BIOS_MSX2+_EU, 50 Hz)
 
@@ -43,13 +58,15 @@ Le pilote de son du jeu tourne tel quel, une fois par image ; seule la sortie ch
 
 Écarts : le bruit blanc est environ 3 dB plus fort par rapport aux notes, avec les réglages de volume d'openMSX ; sans SCC, il partage la voie C avec la troisième note.
 
+**Timbres ronds de la SCC** (`SCC_RONDE`, `scc_ronde.inc`). Choix du 26/12/2026 : avec l'onde carrée de la SMS, la SCC sonnait comme le PSG. Trois ondes plus douces, basse renforcée, et les voies 4 et 5 doublent la mélodie et la basse une octave dessous. Le jeu ne se sert jamais du bruit périodique, qui aurait pris la voie 4. Mêmes notes que la SMS ; seuls le timbre et l'équilibre changent. Mesuré : 11 125 tours conformes, envoi 0,37 ms par image ; graves 24 à 50 % du son, aigus 27 à 10 %. Pour changer les timbres : `tools/son/timbres_scc.py`. Pour revenir au carré : enlever `SCC_RONDE` de `penguin.asm`.
+
 **Puce FM.** Le jeu contient une seconde version de ses sons pour l'unité FM de la Master System (YM2413), la puce du MSX-MUSIC. Si le MSX a un MSX-MUSIC interne ou une FM-PAC, elle est jouée à la place de la SCC, comme le jeu le fait sur SMS. Mesuré sur les mêmes 22 sons :
 
 - Plus de 30 000 écritures dans la puce : mêmes valeurs, même ordre, même tour que sur SMS ; avec MSX-MUSIC interne (C-BIOS_MSX2+_EU) et avec FM-PAC (MSX2, signature sans la vraie ROM).
 - Les deux présentes : seule l'interne joue. Aucune : SCC, sans changement. SCC et PSG muets pendant la FM ; silence au retour au menu.
 - Pilote : 1,6 ms par image en manche ; même vitesse de jeu.
 
-Non essayés : machine réelle, manche terminée, fin du jeu, éditeur, démonstration.
+Non essayés : machine réelle, éditeur, démonstration. Manche gagnée et fin du jeu : vues en déclarant la manche 50 gagnée (`POKE`), RAM identique à la SMS jusqu'aux crédits ; pas en jouant une manche jusqu'en bas.
 
 Le jeu lui-même prend environ 9 ms sur 20, musique comprise : le reste seul sert à dessiner.
 
@@ -71,7 +88,7 @@ L'autre version (commit `5ad8fbce`, ROM ASCII8 de 256 Ko) réécrit le jeu au li
 ## Limites
 
 - Pas de sauvegarde : la RAM de la cartouche SMS manque. Le jeu démarre comme avec une cartouche neuve, 30 manches au choix, et l'éditeur ne garde rien.
-- Chargements : 0,55 s pour le titre, 0,6 s pour la présentation et la scène d'attente, 0,8 s pour une manche.
+- Chargements : 0,55 s pour le titre, 0,6 s pour la présentation et la scène d'attente, 0,8 s pour une manche. La première image de la fin demande 3,4 s : ses dessins sont dépliés par le code SMS.
 
 ## Construire
 
@@ -97,6 +114,7 @@ bash tools/banc.sh build C-BIOS_MSX2_EU g2.pad g2 sortie/g2 1500 0 "100 700"
 |---|---|
 | `msx/penguin.asm` | adresses, accroches du jeu, pas d'affichage et chargement d'une manche |
 | `msx/scenes.asm` | écrans fixes |
+| `msx/ajouts.inc` | codes du titre, écran de crédits |
 | `tools/penguin.py` | modifications des sources SMS, conversion, rangement de la cartouche |
 | `tools/ref_sms.c`, `releves.sh`, `touches.py` | référence SMS |
 | `tools/banc.tcl`, `banc.sh`, `comparer.py`, `vue_sms.py` | vérification |

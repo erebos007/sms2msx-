@@ -26,6 +26,13 @@ defc SPRITE_ORDRE = $C149        ; 0 = objets poses du premier au dernier, sinon
 defc SPRITE_Y = $C300
 defc SPRITE_XN = $C360
 defc BANQUE2  = $DFFF
+defc MANCHES  = $C10F           ; derniere manche au choix
+defc ETAT     = $C110           ; $10 = titre
+defc APPUIS   = $C114           ; touches nouvelles de ce pas : haut, bas, gauche, droite, bouton 1, bouton 2
+defc C145     = $C145           ; titre : 0 = a dessiner, 1 = menu, 2 = choix de la manche
+defc C2B2     = $C2B2
+defc CURSEUR_Y = $C406
+defc SON_VOULU = $DD03
 defc SON_BANQUE = 0             ; musique du jeu : banque SMS (indifferente) et adresse
 defc SON_JEU  = Sound_Update
 
@@ -56,6 +63,12 @@ defc ETAPE    = $EFBA           ; drapeau de msx_wfc
 defc IMG_PINGOUIN = $EFBB       ; motifs que le jeu a envoyes : pingouin, oeuf
 defc IMG_OEUF = $EFBC
 defc IMG_FOND = $EFBD
+defc T_OEUF   = $EFBE           ; codes du titre, ajouts.inc
+defc T_MANCHES = $EFBF
+defc T_RANG   = $EFC0
+defc T_BOUTON = $EFC1
+defc T_BLANC  = $EFC2
+defc CREDIT   = $EFC3           ; 1 = l'ecran de credits est demande
 defc V_R9     = $EFC6
 defc SEG_JEU  = $EFCA
 defc SEG_DECOR = $EFCB
@@ -73,6 +86,7 @@ defc VIDE_SP  = $EFDD           ; 2 octets
 defc SN_OCT   = $EFE0           ; 32 octets
 defc SN_SCC   = $FFE5
 defc SN_BANQUE = P2
+defc SCC_RONDE = 1          ; timbres ronds, notes 1 et 2 doublees une octave dessous (choix du 26/12/2026)
 defc FM_LA    = $FFE6           ; 1 = puce FM : le jeu la pilote lui-meme, comme sur SMS
 defc CRAM     = $F000
 defc CIDX     = $F020
@@ -280,6 +294,16 @@ man_1:  ld   a,(BG_IMAGE)
         ld   (IMG_FOND),a
         ret
 
+; L'oeuf est perdu : retenue, et la manche s'arrete, sauf avec le code du titre
+msx_perdu:
+        ld   a,(T_OEUF)
+        or   a
+        ret  nz
+        ld   a,$80
+        ld   (ETAT),a
+        scf
+        ret
+
         include "sms_pause.inc"
         defs $0200-$                    ; $ compte depuis le debut de la section
         include "sms_ports.inc"
@@ -329,6 +353,13 @@ eteint: ld   a,$80
         call vctrl
         ld   a,$81
         jp   vctrl
+
+; Fin du jeu, a la place de DisplayOff apres la premiere image : un pas de plus, que l'ecran de credits fait durer
+msx_credit:
+        ld   a,1
+        ld   (CREDIT),a
+        call WaitFrame
+        jp   DisplayOff
 
         include "sms_attente.inc"
         include "sms_fin.inc"

@@ -44,6 +44,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | éteint et rallume un écran fixe entre deux attentes | `SCENE_VUE` et `M4EC_NEUF` |
 | a des cases en miroir dans ses écrans fixes | `M4EC_MIROIR` |
 | met trop de temps à charger ses écrans fixes | `M4EC_IMAGES`, et `ecrans.py --images` |
+| doit montrer un logo ou un texte en plus sur un écran fixe | `ecrans.py --calques` : cuit dans l'image, ou rangé à part. Voir Penguin Land |
 | montre de gros personnages sur ses écrans fixes | `M4EC_COPIES`, et `ecrans.py --copies` |
 | a des objets souvent immobiles | `M4IMM_RAM`, `mode4_immo`, et `commun.py poses --immobiles` |
 

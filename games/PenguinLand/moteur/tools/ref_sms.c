@@ -12,6 +12,8 @@
  * SORTIE.obj : objets poses par le jeu pendant une manche : pas (u32), objet, dessin (u16), y, x, image du pingouin, de
  * l'oeuf (0 a 255), puis les tuiles du dessin : nombre, et 32 octets chacune ; seulement la premiere fois qu'on les voit.
  * SORTIE.cas : cases vues pendant une manche : nom (u16) et 32 octets de tuile, une fois chacune.
+ * POKE (variable d'environnement) : « pas:adresse:valeur » en hexadecimal sauf le pas, separes par des espaces : ecrit en RAM au
+ * debut de ce pas, comme banc.tcl. Pour aller voir la fin du jeu sans le jouer.
  * SORTIE.img : numero de l'image de la console, a 50 par seconde, a chaque pas (u32).
  * Les fichiers contiennent des donnees du jeu : ne pas les publier. */
 #include "z80.c"
@@ -102,6 +104,10 @@ int main(int c, char **v) {
                             }
                         pad = tours < nt ? touches[tours] & 63 : 0;
                         if (tours < nt && touches[tours] & 128) ram[0x144] = 1;     /* bouton Pause : ce que fait la NMI */
+                        for (char *q = getenv("POKE"); q && *q; q += strcspn(q, " "), q += strspn(q, " ")) {
+                            int t, a, x;
+                            if (sscanf(q, "%d:%x:%x", &t, &a, &x) == 3 && t == tours) ram[a & 8191] = x;
+                        }
                         tours++; vide = 0;
                     }
                     if (z.pc == 0x0694 && ram[0x110] & 0xA1) {                     /* Object_AddSprites */

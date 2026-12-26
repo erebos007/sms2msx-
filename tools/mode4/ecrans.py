@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """Couleurs des ecrans fixes de src/backend/msx2plus/mode4_ecran.inc.
 
-  ecrans.py [--copies] [--images IMAGES.bin] SORTIE.inc CAPTURE...
+  ecrans.py [--copies] [--images IMAGES.bin] [--calques CALQUES.json] SORTIE.inc CAPTURE...
 
 --copies : pour M4EC_COPIES de mode4_ecran.inc, aucune couleur de sprite dans l'entree 0, qui veut dire transparent.
 
 --images : pour M4EC_IMAGES, chaque ecran deja converti et compresse, par banques de 16 Ko. Contient des dessins du jeu.
 
+--calques, avec --images : dessins ajoutes par-dessus un ecran du jeu, un logo sur le titre par exemple. Liste de
+{"fond": 16 couleurs SMS du decor de cet ecran, "x", "y", "lignes"} ; dans lignes, un caractere par pixel : rang de la couleur en
+hexadecimal, ou "." pour laisser le jeu. Ils ne tiennent que sur des cases que le jeu ne redessine pas. Avec "nom", le dessin
+n'est pas dans l'image : il est range a part, m4ec_NOM = y, x / 2, octets par ligne, lignes, octets de SCREEN 5 fond compris.
+
 La SMS montre 32 couleurs, SCREEN 5 en a 16. Pour chaque ecran, reunit les couleurs toujours egales, fondus et
 clignotements compris, puis, s'il en reste plus de 16, cherche une ligne ou changer de palette (coupe), et a defaut reunit les plus proches.
 Une capture est une liste pickle d'images : (numero, VRAM de 16 Ko, 32 octets de CRAM, 11 registres du VDP, RAM), dont on
 ne garde que celles qui changent. RAM : 256 octets, avec en $C0 les couleurs visees et en $E0 celles du moment."""
+import json
 import pickle
 import sys
 from collections import Counter
@@ -236,8 +242,8 @@ def suites(d):
     return r + [b'\0']
 
 
-def image(v, m):
-    """Le decor seul, sans defilement : 256 lignes de SCREEN 5, puis les noms."""
+def decor(v, m, calques=()):
+    """Le decor seul, sans defilement : 256 lignes de SCREEN 5."""
     e = bytearray([m[0] * 17]) * 0x8000
     for i in range(896):
         t = v[0x3800 + 2 * i] | v[0x3801 + 2 * i] << 8
@@ -246,7 +252,27 @@ def image(v, m):
             q = [m[sum((d[p] >> (x if t & 0x200 else 7 - x) & 1) << p for p in range(4)) + (t >> 7 & 16)] for x in range(8)]
             a = (i >> 5) * 1024 + y * 128 + (i & 31) * 4
             e[a:a + 4] = bytes(q[k] << 4 | q[k + 1] for k in (0, 2, 4, 6))
-    return suites(e) + suites(v[0x3800:0x3F00])
+    for q in calques:
+        for y, l in enumerate(q['lignes'], q['y']):
+            for x, c in enumerate(l, q['x']):
+                if c != '.':
+                    a, s = y * 128 + x // 2, 4 * (~x & 1)
+                    e[a] = e[a] & 0xF0 >> s | m[int(c, 16)] << s
+    return e
+
+
+def image(v, m, calques=()):
+    """Le decor, puis les noms."""
+    return suites(decor(v, m, calques)) + suites(v[0x3800:0x3F00])
+
+
+def a_part(v, m, q):
+    """Un calque range a part, avec le fond autour, en octets entiers."""
+    e = decor(v, m, [q])
+    x, n, h = q['x'] // 2, max(map(len, q['lignes'])), len(q['lignes'])
+    n = (q['x'] + n + 1) // 2 - x
+    d = bytes((q['y'], x, n, h)) + b''.join(e[128 * y + x:128 * y + x + n] for y in range(q['y'], q['y'] + h))
+    return f"m4ec_{q['nom']}:\n" + ''.join('        defb ' + ','.join(map(str, d[i:i + 32])) + '\n' for i in range(0, len(d), 32))
 
 
 def signature(v):
@@ -261,27 +287,36 @@ def signature(v):
     return bytes(r) + b'\0'
 
 
-def ranger_images(fichier, prets, cartes):
-    d, t = bytearray(), ''
+def ranger_images(fichier, prets, cartes, calques=()):
+    d, t, apart, mis = bytearray(), '', {}, set()
     for (k, s), v in prets.items():
         if len(d) % 0x4000 + len(s) > 0x3FFF:           # la signature tient dans une banque
             d += b'\xff' * (-len(d) % 0x4000)
         t += f'        defw {cle(k)}\n        defb {len(d) >> 14}\n        defw {0x8000 + len(d) % 0x4000}\n'
         d += s
-        for q in image(v, cartes[k]):
+        ici = [(i, q) for i, q in enumerate(calques) if bytes(q['fond']) == k[:16]]
+        mis |= {i for i, _ in ici}
+        for i, q in ici:
+            if 'nom' in q and i not in apart:
+                apart[i] = a_part(v, cartes[k], q)
+        for q in image(v, cartes[k], [q for _, q in ici if 'nom' not in q]):
             if len(d) % 0x4000 + len(q) > 0x3FFF:       # 128 : la suite est dans la banque suivante
                 d += b'\x80'.ljust(0x4000 - len(d) % 0x4000, b'\xff')
             d += q
+    assert len(mis) == len(calques), 'calque sans ecran'
     open(fichier, 'wb').write(d + b'\xff' * (-len(d) % 0x4000))
     print(len(prets), 'images pretes,', len(d), 'octets')
-    return f'm4ec_images:\n        defb {len(prets)}\n' + t
+    return f'm4ec_images:\n        defb {len(prets)}\n' + t + ''.join(apart.values())
 
 
 def main(sortie, *captures):
-    copies, images = False, None
+    copies, images, calques = False, None, []
     while sortie.startswith('--'):
         if sortie == '--images':
             images, *captures = captures
+        if sortie == '--calques':
+            f, *captures = captures
+            calques = json.load(open(f))
         copies |= sortie == '--copies'
         sortie, *captures = captures
     ecr, prets, cartes = {}, {}, {}
@@ -298,6 +333,12 @@ def main(sortie, *captures):
     t += f'm4ec_cartes:\n        defb {len(ecr)}\n'
     pire, deux = [], []
     for k, (n, pals, lig) in ecr.items():
+        for q in calques:                               # leurs couleurs comptent, meme si le jeu ne les montre pas
+            if bytes(q['fond']) == k[:16]:
+                for y, rang in enumerate(q['lignes'], q['y']):
+                    for c in rang.replace('.', ''):
+                        n[int(c, 16)] += 1
+                        lig[y] |= 1 << int(c, 16)
         m, chefs, e = carte(n, pals)
         c = coupe(n, pals, lig) if e else None
         if c:
@@ -314,7 +355,7 @@ def main(sortie, *captures):
         pire.append(round(e))
     t += f'm4ec_coupes:\n        defb {len(deux)}\n' + ''.join(deux)
     if images:
-        t += ranger_images(images, prets, cartes)
+        t += ranger_images(images, prets, cartes, calques)
     open(sortie, 'w').write(t)
     print(len(ecr), 'ecrans, pixels faux, en moyenne :', sorted(pire)[-8:])
 

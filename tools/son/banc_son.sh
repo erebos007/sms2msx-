@@ -3,7 +3,7 @@
 #
 #   banc_son.sh REGLAGES JEU.sms ROM MAP SORTIE [MACHINE:PUCE ...]
 #
-# MAP : penguin.map ou equivalent (son_envoi, sn_fait, vb_fin, DUS, SN_OCT). PUCE : scc, psg ou fm, celle attendue.
+# MAP : penguin.map ou equivalent (son_envoi, sn_fait, vb_fin, DUS, SN_OCT). PUCE : scc, ronde (SCC_RONDE), psg ou fm, celle attendue.
 # Par defaut : C-BIOS_MSX2_EU:scc C-BIOS_MSX2+_EU:fm. OPENMSX_OPT : options d'openMSX. Z80CORE : dossier de z80.c.
 #
 # REGLAGES, un fichier par jeu (exemple : games/PenguinLand/moteur/tools/son.conf) :

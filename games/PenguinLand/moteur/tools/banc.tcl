@@ -16,6 +16,7 @@ proc pas {} {
  if {$::env(MANCHE) && [debug read memory 0xc110]==0x40} { debug write memory 0xc10b $::env(MANCHE) }
  puts -nonewline $::out [debug read_block memory 0xc000 0x2000]
  set p 0; if {$::tk<[string length $::pads]} { scan [string index $::pads $::tk] %c p }
+ if {[info exists ::env(POKE)]} { foreach q $::env(POKE) { lassign [split $q :] t a x; if {$t==$::tk} { debug write memory 0x$a 0x$x } } }
  incr ::tk
  key 8 0x20 [expr {$p&1}]; key 8 0x40 [expr {$p&2}]; key 8 0x10 [expr {$p&4}]; key 8 0x80 [expr {$p&8}]; key 8 1 [expr {$p&16}]; key 4 8 [expr {$p&32}]
  if {$p&128} { debug write memory 0xc144 1 }

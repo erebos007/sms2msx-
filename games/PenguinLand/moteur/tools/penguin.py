@@ -21,6 +21,9 @@ sys.path.insert(0, str(OUTILS))
 B_POSES, B_IMMO, B_IMAGES, BANQUES = 12, 18, 22, 32
 PINGOUIN, OEUF = 0x1454, 0x1845             # dessins dont le jeu change les motifs
 BONUS = (0x433E, 0x4357, 0x4372, 0x4381, 0x438A, 0x4393, 0x439C)       # dessins rares, que les releves peuvent manquer
+LOGOS = Path(__file__).resolve().parents[2] / 'assets/title_logos.json'
+CREDITS = 'MSX2 PORT', 'EREBOS007 & CODEX 2026'     # ecran de credits de la version native
+PASSANTS = (0x379A, 0x37A7, 0x37B4, 0x37C9, 0x37D6, 0x37E3)            # les trois pingouins d'une manche gagnee : motifs a part
 VARIABLES = {0: 0x15, 10: 0x04, 16: 0x10}   # couleurs propres a chaque manche : ici des couleurs que rien d'autre n'emploie
 
 
@@ -70,6 +73,16 @@ def adapter(src):
     z = bloc(z, 'Round_Setup', 'ld bc,$8001; call VDP_SetReg', 'call msx_manche' + nop(3))
     u = bloc(u, 'State_Boot', 'ld bc,$8001; call VDP_SetReg', 'call msx_scene' + nop(3))
     u = bloc(u, 'Ending_Sequence', 'call DisplayOff', 'call msx_scene')
+    # Ecran de credits, puis la suite de la fin
+    a, b = u.split('\nEnding_Sequence:')
+    u = a + '\nEnding_Sequence:' + bloc(b, 'loc_479F', 'ld b,$80; call WaitFrames; call DisplayOff', 'ld b,$80; call WaitFrames; call msx_credit')
+    # Oeuf perdu, partout ou le jeu le decide : msx_perdu, qui l'ignore avec le code du titre. Abandon et temps : inchanges
+    son = 'ld a,$80; ld (ram_GameState),a; ld a,$90; ld (ram_SoundRequest),a; ret'
+    for e, suite in (('Egg_Fall', 'loc_165A'), ('Egg_Broken', 'loc_16FF')):
+        z = bloc(z, e, son, f'call msx_perdu; jr nc,{suite}; ld a,$90; ld (ram_SoundRequest),a; ret')
+    for e in ('loc_088A', 'loc_1A78', 'loc_26DE', 'loc_2923', 'CameelBrick_Update'):
+        z = bloc(z, e, 'ld a,$80; ld (ram_GameState),a', 'call msx_perdu; nop; nop')
+    z = bloc(z, 'loc_10C9', 'ld a,$80; ld (ram_GameState),a; ret', 'call msx_perdu; ret c; nop; nop')
     # Copies vers la VRAM, table des sprites
     z = bloc(z, 'VRAM_Copy', 'ld a,e; out (PORT_VDP_CTRL),a', 'jp msx_copie')
     z = bloc(z, 'VRAM_FillWords', 'ld a,e; out (PORT_VDP_CTRL),a', 'jp msx_remplit')
@@ -103,6 +116,15 @@ def catalogue(rom, cas, obj):
             assert cases.setdefault(n, cas[i + 2:i + 34]) == cas[i + 2:i + 34]
     for i in range(4):
         cases[0x140 + i] = rom[0x14B20 + 32 * i:0x14B40 + 32 * i]
+    # Manche gagnee, jamais dans les releves : panneau BONUS (cadre, points, temps), prises dans la ROM
+    panneau = [rom[a] | rom[a + 1] << 8 for a in range(0x18000, 0x18000 + 5 * 44, 2)]
+    panneau += [0x100 | t for t in (*range(0x44, 0x4E), *rom[0x3946:0x394B])]
+    for n in panneau:
+        t = n & 511
+        assert 0x100 <= t < 0x1BE, hex(n)
+        q = rom[(0x14000 if t < 0x159 else 0x167A0 - 0x59 * 32) + 32 * (t - 0x100):][:32]
+        if n and not 0x140 <= n < 0x144:
+            assert cases.setdefault(n, q) == q, hex(n)
     while p < len(obj):
         ds, k = struct.unpack_from('<5xH4xB', obj, p)
         dessins.add(ds)
@@ -124,8 +146,38 @@ def catalogue(rom, cas, obj):
     for i, a in oeuf.items():
         if vu(a):
             r += pose(0x200 + i, OEUF, lambda t: rom[a + 32 * (t - 12):a + 32 * (t - 11)])
-    for d in sorted(dessins - {PINGOUIN, OEUF}):
+    for d in PASSANTS:
+        r += pose(d, d, lambda t: rom[0x17440 + 32 * (t - 0x40):][:32])
+    for d in sorted(dessins - {PINGOUIN, OEUF, *PASSANTS}):
         r += pose(d, d, tuile)
+    return r
+
+
+def calques(rom):
+    """Ce que la version MSX ajoute aux ecrans du jeu, pour ecrans.py : logos du titre, credits de la fin."""
+    c = lambda a: [x & 63 for x in rom[a:a + 16]]
+    r = [{'fond': c(0x492), 'x': q['x'], 'y': q['y'], 'lignes': q['rows']} for q in json.loads(LOGOS.read_text())]
+    fin = c(0xEC00)
+    noir, lignes = f'{fin.index(0):X}', []
+    marques = {'&': (0, 24, 36, 24, 42, 36, 26, 0)}
+    for t in CREDITS:
+        g = []                                          # lettres du jeu, a chasse variable
+        for l in t:
+            if l == ' ':
+                g.append(['.' * 3] * 8)
+                continue
+            n = 17 + ord(l) - 65 if l.isalpha() else ord(l) - 47
+            d = marques.get(l) or [rom[0x6363 + 32 * n + 4 * y] & ~(rom[0x6364 + 32 * n + 4 * y] | rom[0x6365 + 32 * n + 4 * y]
+                                                                | rom[0x6366 + 32 * n + 4 * y]) for y in range(8)]
+            b = [f'{o:08b}' for o in d]
+            x = [i for i in range(8) if any(o[i] == '1' for o in b)]
+            g.append([''.join(noir if o[i] == '1' else '.' for i in range(x[0], x[-1] + 1)) + '.' for o in b])
+        lignes.append([''.join(q[y] for q in g) for y in range(8)])
+    n = max(len(l[0]) for l in lignes)
+    n += n & 1
+    centre = lambda s: s.rjust((n + len(s) + 1) // 2, '.').ljust(n, '.')
+    lignes = [centre(s) for l in lignes for s in l + ['']][:-1]
+    r.append({'fond': fin, 'x': 128 - n // 2, 'y': 175, 'lignes': lignes, 'nom': 'credit'})
     return r
 
 
@@ -202,7 +254,8 @@ def convertir(rom, releves, sortie):
         n = sortie / (f.stem + '.pkl')
         pickle.dump(images, open(n, 'wb'))
         captures.append(n)
-    py('ecrans.py', '--copies', '--images', sortie / 'images.bin', sortie / 'scenes.inc', *captures)
+    (sortie / 'calques.json').write_text(json.dumps(calques(rom)))
+    py('ecrans.py', '--copies', '--images', sortie / 'images.bin', '--calques', sortie / 'calques.json', sortie / 'scenes.inc', *captures)
 
 
 # ---------------------------------------------------------------- cartouche

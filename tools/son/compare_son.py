@@ -2,12 +2,15 @@
 """Compare tour par tour le son d'un jeu sur SMS et sur MSX. Lance par banc_son.sh.
 
   compare_son.py programme SORTIE MUSIQUES BRUITAGES [ARRET]   quels sons demander, et quand (numeros separes par des virgules)
-  compare_son.py compare SMS MSX psg|scc|fm                    1 si une difference"""
+  compare_son.py compare SMS MSX psg|scc|ronde|fm                    1 si une difference"""
 import sys
 from collections import Counter
 
+from timbres_scc import VOIX, niveaux
+
 AY = [15, 14, 14, 13, 12, 12, 11, 10, 10, 9, 8, 8, 7, 6, 6, 0]
 SCC = [15, 12, 9, 8, 6, 5, 4, 3, 2, 2, 2, 1, 1, 1, 1, 0]
+RONDE = [niveaux(f) for _, _, f in VOIX]
 
 
 def programme(sortie, musiques, bruitages, arret=''):
@@ -36,12 +39,21 @@ def ecarts(sms, msx, puce):
         e['PSG ou SCC audible en FM'] += any(ay[8:11]) or any(scc[10:15])
         return e
     blanc = sms[6] & 4
-    if puce == 'scc':
+    if puce in ('scc', 'ronde'):
         for v in range(3):
             h = scc[2 * v] | (scc[2 * v + 1] & 15) << 8
             e['hauteur SCC'] += sms[2 * v + 1] < 15 and h != max(sms[2 * v] - 1, 0)
-            e['volume SCC'] += scc[10 + v] != SCC[sms[2 * v + 1]]
+            e['volume SCC'] += scc[10 + v] != (RONDE[v] if puce == 'ronde' else SCC)[sms[2 * v + 1]]
         e['bruit blanc'] += ay[10] != (AY[sms[7]] if blanc else 0)
+        if puce == 'ronde':                             # doublures, une octave dessous
+            for v in range(2):
+                p, a = sms[2 * v], sms[2 * v + 1]
+                a = a if p > 9 else 15
+                h = scc[6 + 2 * v] | (scc[7 + 2 * v] & 15) << 8
+                e['hauteur doublure'] += a < 15 and h != 2 * p - 1
+                e['volume doublure'] += scc[13 + v] != RONDE[3 + v][a]
+            e['bruit periodique demande'] += not blanc and sms[7] < 15
+            return e
         e['bruit periodique'] += scc[13] != (0 if blanc else SCC[sms[7]])
     else:
         for v in range(3):
