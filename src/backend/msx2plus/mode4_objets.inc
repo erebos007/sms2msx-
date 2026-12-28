@@ -8,7 +8,7 @@
 ;   LISTE               1 + 6 x 40 octets, multiple de 256 ; MANQUE : compte les poses inconnues
 ;   B_POSES, pose_ninja, pose_haut   index des poses, fait au rangement de la cartouche
 ; Appeler traduire (banque B_POSES en place), puis mobiles, puis objets. mode4_mob.inc et mode4_fix.inc sont facultatifs : sans M4MOB_RAM ni
-; M4FIX_RAM, tout va aux sprites, et mobiles n'existe pas.
+; M4FIX_RAM, tout va aux sprites, et ni mobiles ni secours n'existent. secours s'appelle apres le dernier objets de l'image.
 
 ; BRUT -> LISTE : nombre, puis adresse de la fiche, x, y
 traduire:
@@ -97,6 +97,14 @@ tr_5:   pop  bc
 
 ; Le heros d'abord ; les autres dans un ordre, puis dans l'autre quand il en manque.
 objets:
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_sec)
+        or   a
+        jr   z,ob_s
+        xor  a                  ; image recommencee : ses objets en bitmap aussi
+        ld   (m4mob_n),a
+ob_s:
+ENDIF
         ld   a,(LISTE)
         or   a
         ret  z
@@ -129,6 +137,9 @@ mobiles:
         ld   a,(m4mob_tot)
         or   a
         ret  z
+        ld   a,(m4mob_sec)      ; salle en secours : les sprites d'abord
+        or   a
+        ret  nz
         ld   a,(LISTE)
         or   a
         jp   z,m4mob_end
@@ -169,6 +180,20 @@ mo_2:   pop  hl
         pop  bc
         djnz mo_1
         jp   m4mob_end
+
+; Apres les sprites, dans une salle en secours : dessine en bitmap ceux qui n'ont pas tenu, efface ceux de l'image d'avant
+secours:
+        ld   a,(m4mob_sec)
+        or   a
+        ret  z
+        ld   hl,m4mob_on
+        ld   a,(m4mob_n)
+        or   (hl)
+        ld   hl,m4mob_full
+        or   (hl)
+        jp   nz,m4mob_end
+        ld   (m4mob_nb),a
+        ret
 ENDIF
 
 ; Pose l'objet en HL, avance de 6. Preserve B et DE.
@@ -227,7 +252,46 @@ IFDEF M4FIX_RAM
         pop  bc
         jr   nc,po_2
 ENDIF
-po_1:   call m4spr_pose
+po_1:
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_sec)
+        or   a
+        jr   z,po_5
+        ld   a,(m4spr_low)      ; les versions reduites suffisent souvent : les essayer d'abord pour toute l'image
+        or   a
+        jr   z,po_5
+        ld   a,2
+        ld   (m4mob_sec),a
+        xor  a
+        ld   (m4mob_ref),a
+        push bc
+        push de
+        push hl
+        call m4spr_pose
+        ld   a,1
+        ld   (m4mob_sec),a
+        pop  hl
+        pop  de
+        pop  bc
+        ld   a,(m4mob_ref)
+        or   a
+        jr   z,po_2
+        push bc
+        push de
+        push hl
+        ld   a,B_POSES
+        call m4_bank
+        dec  bc
+        ld   a,(bc)
+        cp   128
+        call nc,m4mob_put
+        pop  hl
+        pop  de
+        pop  bc
+        jr   nc,po_2            ; sans place en bitmap non plus : en sprites, avec ce qui tient
+po_5:
+ENDIF
+        call m4spr_pose
 po_2:   call m4bg_work
         pop  hl
         pop  de

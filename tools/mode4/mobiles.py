@@ -128,6 +128,36 @@ def choisir(jeu, images, premier=None, animees=()):
     return r
 
 
+def secours(jeu, images, premier=None):
+    """Salle ou dessiner tout le temps couterait trop : les poses a garder pretes pour les images ou les versions reduites ne
+    tiennent pas dans les 8 sprites par ligne. Les plus utiles d'abord. Rien si cela arrive a moins d'une image sur cent."""
+    if len({int(g[8]) for _, _, _, g in images}) > 1:
+        return []
+    heros = {i for c, i in jeu.cles if premier is not None and c >= premier}
+    possible = lambda i: i not in heros and jeu.dessins[i][2].shape[1] <= LARGEUR and (jeu.dessins[i][2].shape[1] + 1 & -2) * jeu.dessins[i][2].shape[0] <= PIXELS
+
+    def lignes(o):
+        y, x, i = o
+        r = np.zeros(272, int)
+        for dy, dx, k, _ in jeu.versions[i][1]:
+            if -16 < x + dx < 256:
+                r[max(0, y + dy + 16):max(0, y + dy + 32)] += k
+        return r
+    poids, vues = collections.Counter(), 0
+    for l in jeu.suivi:
+        q = [lignes(o) for o in l]
+        t = sum(q, np.zeros(272, int))
+        b = t > PLANS
+        if b.any():
+            vues += 1
+            poids.update({o[2] for o, a in zip(l, q) if a[b].any() and possible(o[2])})
+    if vues * 100 < len(jeu.suivi):
+        return []
+    ch, place = ranger([i for i, _ in poids.most_common(120)], jeu.dessins)
+    print(f'{len(ch)} poses de secours en bitmap, pour {vues} images')
+    return [(i, *jeu.dessins[i][2].shape[::-1], jeu.dessins[i][1], jeu.dessins[i][0], *place[i]) for i in ch]
+
+
 def numeroter(parties, pris):
     """parties : (poses choisies, toutes les poses) par partie ; pris : poses qui ont deja un numero d'objet fixe.
     Pose -> numero de 128 a 255. Dans une partie, deux poses numerotees n'ont jamais le meme."""

@@ -167,7 +167,18 @@ Limites du matériel : 32 sprites, 8 par ligne, une couleur par ligne et par spr
 
 **GnG**, technique différente : sauver le décor, dessiner avec transparence, puis restaurer. Deux cellules voisines regroupées demandent 3 commandes au lieu de 6 ; +3,8 % de mises à jour dans le second couloir.
 
-### 5.9 Supprimer la table de sprites d'origine
+### 5.9 Moitié sprites, moitié bitmap : le secours
+
+**NG**, 1 BOSS et 8-2 (v20). Dessiner tous les personnages en bitmap y coûterait trop. Tout va donc aux sprites ; celui qui n'y tient pas, même en version allégée, est dessiné en bitmap **dans cette image-là**, et redevient sprite dès qu'il tient.
+
+- La décision vient de la pose elle-même : le personnage refusé est retiré en entier des sprites, puis confié à `mode4_mob.inc`. Pas de seuil à régler, pas d'image de retard.
+- Il passe derrière les sprites : c'est sa place, les refusés sont les derniers dans l'ordre de priorité.
+- 1 BOSS, 1 200 pas : images avec un morceau absent, de 88 à 0 sur MSX2, de 90 à 3 sur MSX2+ (les 3 au début, les poses n'étaient pas encore converties). Bitmap dans 1 image sur 12, 2 personnages au plus. De 38,6 à 37,0 images/s.
+- 8-2, 2 600 pas : de 31 à 0.
+- `mobiles.py` le choisit seul pour une salle sans défilement en largeur quand le bitmap permanent n'y gagne pas et que des images débordent encore en version allégée.
+- Pas dans un stage qui défile en largeur : `mode4_mob` demande un décor propre et immobile. Il y manque encore un morceau dans 0 à 3 % des images.
+
+### 5.10 Supprimer la table de sprites d'origine
 
 **PL.** Le code SMS remplissait une table que plus personne ne lisait. Supprimée : de 10 à 16 images/s. Vérifier d'abord que la logique ne la relit pas.
 
@@ -254,6 +265,8 @@ En mode 5,37 MHz, repasser en lent pour les envois de 16 octets et plus : la mac
 | Troisième page en libérant le cache de décor | GnG | cache perdu : −1,2 à −1,4 pas/s |
 | File de commandes seule dans le dessin des ennemis | GnG | aucun gain stable, il faut quand même attendre la fin |
 | Double table complète de sprites | GnG | mises à jour de 14,2 à 12,5 par seconde |
+| `YMMM` au lieu de `HMMM` | NG v20 | il faut la même colonne au départ et à l'arrivée, et aller jusqu'au bord : au plus 2 % des pixels copiés en jeu |
+| `HMMC` pour les blocs étroits | NG v20 | sans objet : en jeu, aucun dessin ne va du Z80 à la mémoire vidéo, le décor y est déjà converti |
 | Émuler la mémoire vidéo de la SMS | NG, premières versions | environ 34 pas de jeu et 6 images par seconde ; remplacé par le moteur actuel |
 
 ## 12. Méthode
@@ -270,7 +283,7 @@ En mode 5,37 MHz, repasser en lent pour les envois de 16 octets et plus : la mac
 
 | Jeu | MSX2 | MSX2+ | MSX2+ à 5,37 MHz |
 |---|---|---|---|
-| Ninja Gaiden v19, cinq stages | 23 à 35 images/s | 31 à 39 | non construit |
+| Ninja Gaiden v20, cinq stages | 23 à 35 images/s | 31 à 39 | non construit |
 | Penguin Land, dans une manche | 26 à 32 ; 41 à 46 quand la carte défile | même ROM | 37 (une manche) |
 
 Ghouls'n Ghosts compte des mises à jour de sprites et non des images : dernières mesures à 15,9 et 18,3 par seconde dans les deux premiers couloirs, le jeu tournant à environ 56 pas sur 60.

@@ -209,7 +209,10 @@ vc_2:   and  15                 ; registre : seuls l'allumage et la ligne du hau
         ld   (hl),a
         or   a
         jp   nz,allume
+        ld   a,i                ; relu si P/V = 0 : une interruption prise pendant LD A,I le met a 0 a tort (Z80 NMOS)
+        jp   pe,ldai_0
         ld   a,i
+ldai_0:
         push af
         di
         ld   a,$20

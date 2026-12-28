@@ -351,7 +351,7 @@ entry_adr:
     add hl,de
     ret
 txt_title:
-    db "NINJA GAIDEN MSX2+ - CHOIX DU STAGE",0
+    db " NINJA GAIDEN V20 - CHOIX DU STAGE",0
 txt_help:
     db "CURSEURS : CHOISIR   ESPACE : JOUER",0
 txt_inv:

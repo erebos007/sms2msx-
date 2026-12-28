@@ -111,7 +111,7 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 - `tests/compare_son.c` fait tourner les deux pilotes côte à côte : toutes les musiques, tous les bruitages, puis des demandes et des pauses au hasard. 2,2 millions d'images : même RAM, même état de la puce, mêmes registres de l'AY.
 - `msx/boucles.asm` : balayage des objets, défilement, apparitions et collisions, déroulés dans les zéros de la fin de la banque 1. RAM et liste d'objets affichés identiques sur les 26 parcours.
 - Son : registres de l'AY comparés à chaque image au calcul octet par octet, 4 parties, 6 042 images : identiques.
-- Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 : regardé, non comparé.
+- Enchaînement forcé des 27 parties, puis retour au menu : joué. Partie perdue, retour au menu : joué. 8-2 (v20) : 2 600 pas comparés, passage du 8-1 compris, RAM identique à la SMS sur les deux machines, hors `$DFF9` et `$C101` ; décor et barres conformes sur 5 captures.
 
 ### Boucles du jeu, suite (v15)
 
@@ -134,7 +134,7 @@ Parcours enregistrés : forêt (acte 2, 1 574 pas) et combat gagné contre le bo
 | 7 BOSS | boss | 37 -> 37 |
 | 8-1 | boss et flammes | 36 -> 31 |
 
-Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images dans les autres salles du tableau. 1 BOSS (156 images sur 1 600) et 8-2 restent en sprites : leurs tirs ou leurs boss bougent à chaque image, et le dessin coûterait plus qu'il ne rapporte.
+Morceaux de sprites absents : 8-1, 287 images avant, 0 après ; au plus 8 images dans les autres salles du tableau. 1 BOSS et 8-2 : en secours depuis la v20, un personnage n'est dessiné en bitmap que dans les images où il ne tient pas en sprites. 1 BOSS, 1 200 pas : de 88 images avec un morceau absent à 0 sur MSX2, de 90 à 3 sur MSX2+ ; de 38,6 à 37,0 images par seconde. 8-2, 2 600 pas : de 31 à 0.
 
 ## MSX2 (V9938), même ROM
 
@@ -143,7 +143,7 @@ Mesuré sous openMSX, C-BIOS MSX2, 26 parties de 1 200 pas : logique identique �
 ## Limites
 
 - Eau (4-1 à 4-3) et lave (6-1, 6-3, boss 6) : coulent à la moitié de la vitesse de la SMS (0,16 s par dessin, table `rythmes`), pour ralentir moins quand l'écran est chargé : 0,24 s alors, parfois plus. Aucun dessin n'est sauté. Le changement balaie l'écran colonne par colonne.
-- Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : le changement de décor est immédiat, sans fondu par cases.
+- Boss 6 : son apparition par morceaux n'est pas rendue, il se montre entier. 8-2 : sur SMS, le samouraï se dissout puis le décor change ligne par ligne, en 5 secondes environ ; ici l'image reste fixe pendant ce temps, puis change d'un coup.
 - Un dessin vu sous plusieurs contenus de tuiles ne garde que le plus fréquent.
 - Écrans fixes : 18 écrans sur 26 changent de palette en cours d'image (v17). Fin du changement mesurée sous openMSX 7 lignes après la coupure, 8 au pire, pour 8 réservées ; à confirmer sur une vraie machine.
 - La démonstration dure plus ou moins longtemps qu'à l'origine : le hasard du jeu dépend du processeur.

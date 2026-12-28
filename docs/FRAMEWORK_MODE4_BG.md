@@ -187,6 +187,8 @@ Le V9958 montre au plus 8 plans de sprites par ligne. Un boss en prend de 7 à 1
 
 Principe : la page 2 garde le décor sans objet. Chaque rectangle qui change est refait à part (décor, puis objets), et recopié dans l'image au VBlank, en même temps que les sprites changent. Il n'y a donc ni effacement visible, ni objet à moitié dessiné. Un objet qui n'a pas changé ne coûte rien.
 
+**Salle en secours.** Quand le bitmap permanent coûterait trop, `convert.py` écrit `secours` en tête de `mobiles.txt` : les poses sont prêtes, mais ne servent que pour l'objet qui ne tient pas en sprites, dans l'image où cela arrive. Avec `mode4_objets.inc`, il suffit d'appeler `secours` après le dernier `objets` de l'image, avant `m4spr_end`. Résultats : `TECHNIQUES_AFFICHAGE.md`, 5.9.
+
 Limites : 8 objets à la fois, 64 pixels de large et 2 816 pixels par pose, 256 lignes de poses par salle ; toujours derrière les sprites ; pas sur des tuiles animées ; pas dans une partie qui défile en largeur ou qui a des objets fixes.
 
 ## Défilement sur MSX2 : `mode4_pag.inc`

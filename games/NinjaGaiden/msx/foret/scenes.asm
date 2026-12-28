@@ -140,7 +140,10 @@ sm_1:   ld   hl,SCENE
         ld   a,(hl)
         or   a
         jr   nz,sm_3
+        ld   a,i                ; relu si P/V = 0 : une interruption prise pendant LD A,I le met a 0 a tort (Z80 NMOS)
+        jp   pe,ldai_4
         ld   a,i
+ldai_4:
         push af
         di
         inc  (hl)
