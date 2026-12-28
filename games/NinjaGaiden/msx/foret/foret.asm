@@ -680,6 +680,7 @@ im_1:   push bc
         call m4spr_again
         pop  bc
         jr   nz,im_1
+        call secours
         call m4spr_end
         call m4fix_end
         ld   hl,(PAS)
@@ -705,7 +706,10 @@ initialiser:
 
 ; Fin des ecrans fixes : le moteur repart comme au demarrage. Rend HL = ou aller
 reprendre:
+        ld   a,i                ; relu si P/V = 0 : une interruption prise pendant LD A,I le met a 0 a tort (Z80 NMOS)
+        jp   pe,ldai_3
         ld   a,i
+ldai_3:
         push af
         di
         ld   hl,M4SPR_RAM-$80

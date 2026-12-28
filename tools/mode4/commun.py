@@ -184,7 +184,7 @@ def feuille(toutes, c):
 
 def poses(sortie, fichier, parties, immobiles=False):
     c, sortie = json.load(open(fichier))['carte'], Path(sortie)
-    toutes, cle_num, dossiers = {}, {}, []
+    toutes, cle_num, dossiers, secours = {}, {}, [], set()
     for p in parties:
         nom, d = p.split('=', 1)
         d = Path(d)
@@ -197,7 +197,11 @@ def poses(sortie, fichier, parties, immobiles=False):
             if l[0].isdigit():
                 k, n = map(int, l.split())
                 locaux.setdefault(n, cle_num[k])
-        mob = [list(map(int, l.split())) for l in open(d / 'mobiles.txt')] if (d / 'mobiles.txt').exists() else []
+        mob = open(d / 'mobiles.txt').read().split('\n') if (d / 'mobiles.txt').exists() else []
+        if mob[:1] == ['secours']:                    # voir mode4_mob.inc
+            secours.add(nom)
+            del mob[0]
+        mob = [list(map(int, l.split())) for l in mob if l]
         dossiers.append((nom, (d / 'fixes.bin').read_bytes(), locaux, [[locaux[q[0]]] + q[1:] for q in mob]))
     fixes = {}
     for nom, b, locaux, _ in dossiers:
@@ -221,7 +225,7 @@ def poses(sortie, fichier, parties, immobiles=False):
     b, adresses = jeu.banques(plans, {**num, **fixes})
     for nom, _, _, mob in dossiers:
         mob = [q for q in mob if q[0] in num]
-        (sortie / f'{nom}.mob').write_bytes(bytes((len(mob),)) + b''.join(
+        (sortie / f'{nom}.mob').write_bytes(bytes((len(mob) | (nom in secours and 128),)) + b''.join(
             struct.pack('<BHBBBBbb', num[i], adresses[i], x, y, l, h, x0, y0) for i, l, h, x0, y0, x, y in mob))
     (sortie / 'poses.bin').write_bytes(b)
     (sortie / 'poses.idx').write_text(''.join(f'{k} {adresses[i]}\n' for k, i in sorted(cle_num.items())))

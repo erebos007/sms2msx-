@@ -101,8 +101,44 @@ m4imm_put:
         add  a,e
         ld   e,a                        ; B = numero, C = x, E = y dans la VRAM
         ld   hl,m4imm_l
-        ld   d,M4IMM_N
-imm_p1: ld   a,(hl)                     ; deja dans le decor ?
+        ld   d,M4IMM_N/4
+        ld   a,b
+imm_p0: cp   (hl)                       ; deja dans le decor ? Quatre par tour jusqu'au premier du meme numero
+        jr   z,imm_pa
+        inc  l
+        inc  l
+        inc  l
+        inc  l
+        cp   (hl)
+        jr   z,imm_pa
+        inc  l
+        inc  l
+        inc  l
+        inc  l
+        cp   (hl)
+        jr   z,imm_pa
+        inc  l
+        inc  l
+        inc  l
+        inc  l
+        cp   (hl)
+        jr   z,imm_pa
+        inc  l
+        inc  l
+        inc  l
+        inc  l
+        dec  d
+        jr   nz,imm_p0
+        jr   imm_pb
+imm_pa: ld   a,l                        ; puis un par un
+        sub  m4imm_l & 255
+        rrca
+        rrca
+        ld   d,a
+        ld   a,M4IMM_N
+        sub  d
+        ld   d,a
+imm_p1: ld   a,(hl)
         cp   b
         jr   nz,imm_p4
         inc  l
@@ -140,7 +176,7 @@ imm_p4: ld   a,l
         ld   l,a
         dec  d
         jr   nz,imm_p1
-        ld   a,(m4imm_nc)               ; le noter pour l'image suivante
+imm_pb: ld   a,(m4imm_nc)               ; le noter pour l'image suivante
         cp   90
         jr   nc,imm_p5
         ld   l,a
@@ -368,17 +404,23 @@ imm_bornes:
         inc  a
         ld   b,a
         ret
-; Ses cases sont a redessiner au prochain m4ver_maj
+; Redessine le decor sous l'objet : ses seules cases, ou la rangee au prochain m4ver_maj si elle n'est pas a jour
 imm_cases:
-        ld   a,255
-        ld   (m4ver_fini),a
+        ld   a,B_DECOR
+        call m4_bank
+        ld   a,(M4BG_HEAD+$46)          ; premiere cellule animee, comme mv_ligne
+        ld   ixl,a
         call imm_bornes
 imm_c1:  push bc
         ld   a,m4ver_rang & 255
         add  a,e
         ld   l,a
         ld   h,m4ver_rang/256
-        ld   (hl),255
+        ld   a,(hl)
+        cp   28
+        jr   c,imm_c4
+        ld   a,255
+        ld   (m4ver_fini),a
         ld   a,e
         rrca
         rrca
@@ -394,12 +436,62 @@ imm_c1:  push bc
 imm_c2:  ld   (hl),255
         inc  l
         djnz imm_c2
-        pop  bc
+imm_c3:  pop  bc
         ld   a,e
         cp   d
         ret  z
         inc  e
         jr   imm_c1
+imm_c4:  push de                         ; A = rangee SMS montree en E
+        rrca
+        rrca
+        ld   d,a
+        and  $C0
+        ld   l,a
+        ld   a,c
+        add  a,a
+        or   l
+        ld   l,a                        ; L = nom de la premiere case
+        ld   a,d
+        and  7
+        add  a,M4BG_NAMES/256
+        ld   d,a
+        ld   a,e
+        add  a,a
+        add  a,a
+        add  a,a
+        ld   (m4ver_cmd),a
+        ld   a,e
+        rrca
+        rrca
+        rrca
+        ld   h,a
+        and  $E0
+        or   c
+        ld   e,l
+        ld   l,a
+        ld   a,h
+        and  3
+        add  a,M4VER_VU/256
+        ld   h,a                        ; HL = cellules affichees, DE = noms
+imm_c5:  push bc
+        ld   a,(de)
+        ld   c,a
+        inc  e
+        ld   a,(de)
+        inc  e
+        and  $0F
+        or   M4BG_TABLE/256
+        ld   b,a
+        ld   a,(bc)
+        cp   ixl
+        call nc,mv_groupe
+        call mv_neuve
+        inc  l
+        pop  bc
+        djnz imm_c5
+        pop  de
+        jr   imm_c3
 
 m4imm_refait:
         ld   hl,m4imm_l

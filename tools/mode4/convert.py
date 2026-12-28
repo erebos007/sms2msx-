@@ -467,7 +467,12 @@ def main(dump, tick, sortie, reference=None, prevision=None, run=None, fin=None,
             choix = mob.choisir(jeu, images, premier, {x for q in groupes for x in q[0]})
             if choix:                                 # un seul moyen par partie : les immobiles sont alors des mobiles
                 jeu.fixes = {}
-            open(mobiles, 'w').write(''.join(' '.join(map(str, q)) + '\n' for q in choix))
+            tete = ''
+            if not choix:
+                choix = mob.secours(jeu, images, premier)
+                if choix:
+                    jeu.fixes, tete = {}, 'secours\n'
+            open(mobiles, 'w').write(tete + ''.join(' '.join(map(str, q)) + '\n' for q in choix))
         if fixes:
             open(fixes, 'wb').write(jeu.banque_fixes(place))
             for i, q in jeu.fixes.items():

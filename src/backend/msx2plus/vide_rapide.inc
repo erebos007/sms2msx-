@@ -17,7 +17,10 @@ IFDEF VIDE_COUPE
         or   a
         jr   nz,vide_lent
 ENDIF
+        ld   a,i                ; relu si P/V = 0 : une interruption prise pendant LD A,I le met a 0 a tort (Z80 NMOS)
+        jp   pe,ldai_1
         ld   a,i
+ldai_1:
         ld   c,0
         jp   po,vr_1
         inc  c

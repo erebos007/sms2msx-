@@ -387,7 +387,25 @@ m4spr_r8:                       ; bloc hors ecran : DE est sur dx
 m4spr_over:                     ; trop de plans : annule, puis version reduite
         ld   a,(m4spr_try)
         dec  a
-        jr   nz,m4spr_u0
+        jp   nz,m4spr_u0
+IFDEF M4MOB_RAM
+        ld   a,(m4mob_sec)
+        cp   2
+        jr   nz,m4spr_v1
+        pop  hl                 ; salle en secours : l'objet entier ira en bitmap
+        pop  hl
+        pop  hl
+m4spr_v2:
+        call m4spr_undo
+        ld   a,(m4spr_nl0)
+        ld   hl,m4spr_nl
+        cp   (hl)
+        jr   nz,m4spr_v2
+        ld   a,1
+        ld   (m4mob_ref),a
+        ret
+m4spr_v1:
+ENDIF
         ; deja reduite : retire ce bloc seulement
         call m4spr_undo
         ld   a,(m4spr_tot)

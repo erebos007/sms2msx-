@@ -10,6 +10,8 @@
 ;
 ;   m4mob_load   HL      donnees de la salle, banque deja en place. Apres m4bg_load et m4spr_init, interruptions coupees.
 ;                        Rend HL = la suite des donnees
+;                        Nombre de poses + 128 : salle en secours. Tout va aux sprites ; l'objet qui n'y tient pas, meme en version
+;                        reduite, est dessine en bitmap dans cette image-la (mode4_objets.inc), et redevient sprite des qu'il tient
 ;   m4mob_page           decor redessine d'un coup (m4bg_redraw) : refait le fond propre
 ; puis, a chaque image, interruptions permises :
 ;   m4mob_begin  B, C    ceux que recevra m4bg_scroll
@@ -75,6 +77,8 @@ defc m4mob_col   = M4MOB_VAR+292        ; 16 octets
 defc m4mob_big   = M4MOB_VAR+308        ; le plus grand objet a refaire, son rectangle
 defc m4mob_brec  = M4MOB_VAR+310
 defc m4mob_nbig  = M4MOB_VAR+314
+defc m4mob_sec   = M4MOB_VAR+315        ; 0 = salle ordinaire, 1 = secours, 2 = secours permis pour l'objet en cours
+defc m4mob_ref   = M4MOB_VAR+316        ; 1 = l'objet en cours n'a pas tenu en sprites, rien n'en est pose
 
 ; ---------------------------------------------------------------- salle
 m4mob_load:
@@ -93,8 +97,13 @@ m4mob_load:
         pop  hl
         ld   a,(hl)
         inc  hl
+        ld   c,a
+        rlca
+        and  1
+        ld   (m4mob_sec),a
+        ld   a,c
+        and  127
         ld   (m4mob_tot),a
-        or   a
         ret  z
         ld   b,a
         ld   de,m4mob_ord

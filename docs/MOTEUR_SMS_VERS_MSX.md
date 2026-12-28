@@ -43,7 +43,9 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | efface lui-même son drapeau de pause | `PAUSE_UN` |
 | éteint et rallume un écran fixe entre deux attentes | `SCENE_VUE` et `M4EC_NEUF` |
 | a des cases en miroir dans ses écrans fixes | `M4EC_MIROIR` |
+| passe plus de 4 ms sur 20 dans son propre code (`tools/mode4/profil.sh`) | un `boucles.inc` posé par `tools/mode4/boucles.py`, et `m4skip_sur` |
 | met trop de temps à charger ses écrans fixes | `M4EC_IMAGES`, et `ecrans.py --images` |
+| doit montrer un logo ou un texte en plus sur un écran fixe | `ecrans.py --calques` : cuit dans l'image, ou rangé à part. Voir Penguin Land |
 | montre de gros personnages sur ses écrans fixes | `M4EC_COPIES`, et `ecrans.py --copies` |
 | a des objets souvent immobiles | `M4IMM_RAM`, `mode4_immo`, et `commun.py poses --immobiles` |
 
@@ -61,6 +63,7 @@ Les modules s'activent par des définitions, listées en tête de chaque fichier
 | Tout l'écran fixe est redessiné alors que rien ne bouge | le jeu inverse l'ordre de ses sprites à chaque image : le rendre constant avant `mode4_ecran` ; exemple : `sc_sprites` de Penguin Land | presque rien |
 | Le jeu passe du temps à remplir une table de sprites qui ne sert plus | la supprimer dans les stages, après avoir vérifié que la logique ne la relit pas. Penguin Land : de 10 à 16 images par seconde | à vérifier pour chaque jeu |
 | Un gros ennemi clignote ou apparaît découpé | le dessiner en bitmap : `mode4_mob` | des images en moins ; mesurer, un très gros boss peut coûter trop |
+| Des morceaux manquent par moments dans une salle fixe, mais tout dessiner en bitmap ralentit | rien à régler : `mobiles.py` choisit le secours, bitmap seulement pour ce qui déborde | 1,5 image par seconde au 1 BOSS de Ninja Gaiden |
 | Le défilement du MSX2 (V9938), sans registre horizontal | pages décalées : `mode4_pag` | 240 pixels de large, VDP très occupé |
 | Eau, lave, feuilles animées | `mode4_anim` | ralentir ou couper l'animation sur MSX2 si la surface est grande |
 | Plus de 16 couleurs dans un stage | `convert.py` choisit les 16 meilleures ; `--exactes` protège celles du héros | décor approché |

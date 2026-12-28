@@ -1,5 +1,7 @@
 # Ninja Gaiden SMS -> MSX2 (ASCII8)
 
+**Version actuelle** (v20, MSX2 et MSX2+) : [mode d'emploi](docs/MODE_D_EMPLOI.md) et [description technique](docs/FORET_NATIVE.md), construite par `build-foret.sh`. La suite de cette page decrit l'ancienne v4c.
+
 Branche unique de developpement : `work/ninja-gaiden`.
 
 ## Base v4c reproductible

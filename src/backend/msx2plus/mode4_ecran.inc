@@ -2426,7 +2426,10 @@ m4ec_uni:
         ld   hl,m4ec_arme
         cp   (hl)
         ret  z
+        ld   a,i                ; relu si P/V = 0 : une interruption prise pendant LD A,I le met a 0 a tort (Z80 NMOS)
+        jp   pe,ldai_2
         ld   a,i
+ldai_2:
         push af
         di
         ld   (hl),0

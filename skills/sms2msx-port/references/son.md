@@ -12,6 +12,8 @@ Garder le pilote de son du jeu : tempo, fondus et priorités restent justes sans
 
 `son_sms.inc` réunit le tout : `son_debut`, `son_envoi`, `son_coupe`, `son_reprend`.
 
+**Timbres.** Par défaut la SCC reprend l'onde carrée de la SMS : fidèle, mais elle sonne comme le PSG. `SCC_RONDE` met des ondes douces et double les notes 1 et 2 une octave dessous, sur les voies 4 et 5. À n'employer que si le jeu ne se sert pas du bruit périodique ; le banc le dit (`bruit periodique demande`). Réglages : `tools/son/timbres_scc.py`. Contrôle : puce `ronde` au lieu de `scc` dans `banc_son.sh`. Faire choisir l'utilisateur sur des enregistrements.
+
 ## Brancher un jeu
 
 1. Repérer dans les sources l'appel du pilote dans l'interruption, l'octet de demande de son, la RAM du pilote, la détection de la puce FM (port `$F2`).

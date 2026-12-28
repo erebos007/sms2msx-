@@ -61,6 +61,37 @@ Vérifié : RAM comme la SMS sur 26 parties de Ninja Gaiden (hors octets déjà 
 
 Pour comparer deux versions de vitesse différente, prendre comme clé ce que le module reçoit (ligne du haut, puis chaque pose demandée), et non le numéro du pas ou l'écran : les images ne tombent pas au même moment. En 5,37 MHz, relire la VRAM 0,2 ms après la dernière écriture ; lue tout de suite, la marque de fin de liste paraît manquer.
 
+### Fait : Penguin Land, les boucles du jeu et le travail perdu (26/12/2026)
+
+Le Z80 n'attendait presque jamais : tout temps gagné devient des images. Relevé par échantillonnage du compteur de programme, 400 pas, 4 manches **[M]** : code SMS 4,8 à 5,9 ms par pas de 20 ms, affichage 8,8 à 9,5, liaison 3,6 à 5,3, musique 1,1.
+
+| Quoi | Où | Images par seconde, cumulées, 4 parcours |
+|---|---|---|
+| Départ | | 20,2 ; 26,4 ; 26,4 ; 39,3 |
+| Trois boucles SMS réécrites : cases du décor lues sans passer par l'accès VRAM simulé, objets absents survolés, liste des objets faite d'un trait | `boucles.inc`, `msx_objets` | 24,3 ; 29,5 ; 29,7 ; 40,6 |
+| Liste des objets non refaite si l'image va sauter ; recherche déroulée et cases seules redessinées sous un objet effacé, au lieu de comparer toute la rangée | `msx_objets`, `mode4_immo` | 27,2 ; 31,6 ; 31,4 ; 41,6 |
+
+Vérifié : RAM comme la SMS sur 8 parcours ; liste d'objets identique à celle d'avant sur 502 images de même pas ; 153 000 cases du décor relues en VRAM, aucune trace qui dure.
+
+Pièges : la liste ne peut être sautée que si `m4skip_ask` sautera sûrement l'image (`M4SKIP_LATE` + 1 pas dus) ; avec un pas de moins, on perdait des images au lieu d'en gagner (24 à 14). Et la refaire si le jeu ne le fait pas au pas suivant.
+
+**Pour un autre jeu**, dans cet ordre :
+
+1. `tools/mode4/profil.sh`, puis `profil.py` : temps par routine, code SMS et moteur, sur plusieurs parcours. Au-dessus de 4 ms pour le code SMS, y chercher d'abord ; les coupables habituels sont le parcours d'une table d'objets presque vide et la lecture du décor case par case.
+2. Réécrire ces routines dans un `boucles.inc`, posé par `tools/mode4/boucles.py` sans déplacer la suite. Garder la RAM et les registres que les appelants relisent.
+3. `m4skip_sur` (`frameskip_sur.inc`) : ne rien préparer pour une image qui sautera.
+4. Refaire le profil, la comparaison de RAM et celle des images.
+
+**Ninja Gaiden, même relevé (26/12/2026)**, MSX2, 500 pas, ROM d'avant l'allègement de la pose **[M]** :
+
+| Stage (numéro interne) | Code du jeu | Moteur, en $4000 | Liaison | Images/s |
+|---|---|---|---|---|
+| 2-0 | 4,4 ms | 11,7 ms | 2,2 ms | 33,6 |
+| 3-0 | 3,3 ms | 13,1 ms | 2,2 ms | 31,4 |
+| 5-1 | 2,2 ms | 14,5 ms | 2,2 ms | 26,7 |
+
+Ses boucles d'objets sont déjà réécrites (`games/NinjaGaiden/msx/boucles.asm`), il n'emploie pas `mode4_immo` : la recette de Penguin Land n'y apporterait presque rien. Son temps est dans le décor qui défile, réparti sur des dizaines de routines ; la première, `m4bg_work`, prend 0,9 à 1,4 ms.
+
 ## Essayé ou chiffré, sans intérêt ici
 
 | Idée | Résultat |
@@ -85,4 +116,4 @@ Pour comparer deux versions de vitesse différente, prendre comme clé ce que le
 
 ## Non vérifié
 
-Penguin Land n'a pas été mesuré ici. Dans le Datapack, lus : les sommaires traduits et la page 554 (accélération des commandes), qui ne conseille que de couper les sprites ou l'écran.
+Dans le Datapack, lus : les sommaires traduits et la page 554 (accélération des commandes), qui ne conseille que de couper les sprites ou l'écran.

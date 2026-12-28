@@ -10,7 +10,7 @@ RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / 'tools/mode4'))
 from acces_vdp import HANDLERS, ID, remplace        # noqa: E402
 from cartouche import Place, pose, trous            # noqa: E402
-from ecrans import liberer, suites                          # noqa: E402
+from ecrans import a_part, decor, liberer, suites                          # noqa: E402
 
 
 class Acces(unittest.TestCase):
@@ -24,6 +24,14 @@ class Acces(unittest.TestCase):
         t, n = remplace('    out (PORT_KBD_SEL),a\n    in a,(PORT_FM_CTRL)\n')
         self.assertEqual(n, 2)
         self.assertIn('ld a,$FF', t)
+
+    def test_calque(self):
+        v, m = bytes(0x4000), [5] + list(range(1, 32))
+        q = {'x': 3, 'y': 2, 'lignes': ['1.F', '...'], 'nom': 'essai'}
+        e = decor(v, m, [q])
+        self.assertEqual(bytes(e[256:260]), bytes((0x55, 0x51, 0x5F, 0x55)))
+        self.assertEqual(set(e[:256] + e[260:]), {0x55})
+        self.assertEqual(a_part(v, m, q), 'm4ec_essai:\n        defb 2,1,2,2,81,95,85,85\n')
 
     def test_entree_0_sans_sprite(self):
         m, chefs = [0] + [1] * 15 + [2, 0, 1] + [2] * 13, [17, 1, 16] + [0] * 13
@@ -87,6 +95,33 @@ class Son(unittest.TestCase):
         self.assertFalse(any(c.ecarts(sms, [jeu, [0] * 16, scc], 'scc').values()))
         scc[0] += 1
         self.assertEqual(c.ecarts(sms, [jeu, [0] * 16, scc], 'scc')['hauteur SCC'], 1)
+
+
+    def test_ronde(self):
+        import compare_son as c
+        sms = [0x123, 2, 5, 0, 0, 15, 4, 15]
+        jeu = [0x83, 0x92, 0xA5, 0xB0, 0xC0, 0xDF, 0xE4, 0xFF, 0x12] + [0] * 7
+        scc = [0x22, 1, 4, 0, 0, 0, 0x45, 2, 0, 0, 15, 15, 0, 10, 0, 31]      # note 2 trop aigue : doublure muette
+        self.assertFalse(any(c.ecarts(sms, [jeu, [0] * 16, scc], 'ronde').values()))
+        scc[6] += 1
+        self.assertEqual(c.ecarts(sms, [jeu, [0] * 16, scc], 'ronde')['hauteur doublure'], 1)
+
+
+
+class Vitesse(unittest.TestCase):
+    def test_boucles(self):
+        from boucles import boucles
+        t = boucles('\nA:\n  nop\n  nop\nB:\n  ret\n', ';; de A a B\nA:\n  inc a\n', {'B': 0x102})
+        self.assertEqual(t, '\nA:\n  inc a\n    defs $0102-$\nB:\n  ret\n')
+        with self.assertRaises(ValueError):
+            boucles('\nA:\n', ';; de A a Z\nA:\n', {})
+
+    def test_profil(self):
+        from profil import bilan
+        zones = [('jeu', 0, 0, 0x4000, [(0x100, 'Lire'), (0x200, 'Poser')]), ('moteur', 9, 0x4000, 0x8000, [(0x4000, 'pas')])]
+        z, r = bilan([[(0, 0x110, 1), (0, 0x210, 1), (9, 0x4100, 2)]], zones)
+        self.assertEqual(z, {'jeu': [10], 'moteur': [10]})
+        self.assertEqual(r['jeu Lire'], [5])
 
 
 class Ecrans(unittest.TestCase):

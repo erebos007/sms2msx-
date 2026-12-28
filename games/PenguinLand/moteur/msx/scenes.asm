@@ -6,7 +6,11 @@
         jp   sc_entrer
 
 ; Page 0 = SEG_DECOR (copie des tuiles)
-sc_pas: ld   a,(V_R1)
+sc_pas: call triche
+        ld   a,(CREDIT)
+        or   a
+        jp   nz,credit
+        ld   a,(V_R1)
         or   a
         ret  z                          ; ecran eteint : rien a dessiner
         ld   a,(V_R8)
@@ -176,6 +180,7 @@ sc_entrer:
         di
         ret
 
+        include "ajouts.inc"
         include "mode4_ecran.inc"
         include "vide_rapide.inc"
         align 256
